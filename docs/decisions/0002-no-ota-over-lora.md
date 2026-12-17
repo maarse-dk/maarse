@@ -3,7 +3,7 @@
 - **Status:** shelved for LoRa; replaced in practice by the fast update over GFSK (released in 0.9.19)
 - **Date:** 2026-11-14
 
-> **Since this decision:** a repeater that is only on LoRa is updated with **Update a repeater** (fast GFSK from a radio within about 20 metres, from 0.9.19). See the [technical guide](../GUIDE.md#updating-firmware-guided-from-0919). What stays shelved is sending firmware over LoRa itself, hop by hop.
+> **Since this decision:** a repeater that is only on LoRa is updated with **Update a repeater** (fast GFSK from a radio 100+ metres away, from 0.9.19). See the [technical guide](../GUIDE.md#updating-firmware-guided-from-0919). What stays shelved is sending firmware over LoRa itself, hop by hop.
 
 ## Context
 

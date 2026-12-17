@@ -8,7 +8,7 @@ Format of every page: **Context**, **Options**, **Decision**, **Consequences**, 
 | No. | Decision | Status | Date |
 | --- | --- | --- | --- |
 | [0001](0001-documentation-structure.md) | Documentation follows Diataxis; generator and design not yet chosen | accepted / proposed | 2026-11-27 |
-| [0002](0002-no-ota-over-lora.md) | No firmware updates over LoRa (GFSK update from 20 m instead) | shelved | 2026-11-14 |
+| [0002](0002-no-ota-over-lora.md) | No firmware updates over LoRa (GFSK update from 100+ m instead) | shelved | 2026-11-14 |
 | [0003](0003-one-radio-setting.md) | One radio setting for every node and link | accepted | 2026-11-16 |
 | [0004](0004-load-control-rejected.md) | Send priorities yes; SF-scaled slot only with scaled timeouts; path request quota no | accepted / rejected (measured) | 2026-11-16 |
 | [0005](0005-network-key-maybe.md) | Optional network key for closed nets | parked | 2026-11-15 |

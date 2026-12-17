@@ -48,7 +48,7 @@ Use the web client's *Firmware* page (USB, Bluetooth or the network). Updates ar
 signed: a node installs only an image signed with its built-in release key, for
 its own board, with a newer version. The new firmware runs on trial for 15
 minutes and the node goes back unless it is kept (the host does this by itself;
-after a direct update press *Fetch status* and *Keep this version*). A repeater up a mast is updated from the ground: **Firmware > Update a repeater** sends the image over fast GFSK while you stand within about 20 metres ([technical guide](../GUIDE.md#updating-firmware-guided-from-0919)). Sending firmware over LoRa itself is `shelved` ([decision 0002](../decisions/0002-no-ota-over-lora.md)).
+after a direct update press *Fetch status* and *Keep this version*). A repeater up a mast is updated from the ground: **Firmware > Update a repeater** sends the image over fast GFSK from 100+ metres away ([technical guide](../GUIDE.md#updating-firmware-guided-from-0919)). Sending firmware over LoRa itself is `shelved` ([decision 0002](../decisions/0002-no-ota-over-lora.md)).
 
 ## If something goes wrong
 
