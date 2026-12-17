@@ -234,7 +234,7 @@ private fun FlowScreen(f: Firmware.Flow, d: JSONObject) {
         }
         Firmware.Step.READY -> {
             Title("Ready")
-            val lines = if (rep) listOf("Stand within about 20 metres of the repeater, with a clear view of it if you can.", "It takes a few minutes.", "The repeater is offline while it updates.", keep)
+            val lines = if (rep) listOf("The range is 100+ metres. A clear view of the repeater helps.", "It takes a few minutes.", "The repeater is offline while it updates.", keep)
             else listOf("It takes a few minutes.", "Your radio is offline while it updates.", keep)
             for (line in lines) Line(line)
             if (rep) {

@@ -7057,7 +7057,7 @@ function fwFlowBuild(w, d) {
     }
   } else if (f.step === "ready") {
     head("Ready");
-    const lines = rep ? ["Stand within about 20 metres of the repeater, with a clear view of it if you can.", "It takes a few minutes.",
+    const lines = rep ? ["The range is 100+ metres. A clear view of the repeater helps.", "It takes a few minutes.",
       "The repeater is offline while it updates.", "Keep Må:rse open and do not move your radio."]
       : ["It takes a few minutes.", "Your radio is offline while it updates.", "Keep Må:rse open and do not unplug your radio."];
     box.append(el("ul", { className: "wz-chk" }, ...lines.map(l => el("li", { textContent: l }))));
