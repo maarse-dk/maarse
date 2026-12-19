@@ -377,7 +377,7 @@ private fun NeighboursPage() {
                 val sub = if (n.ageS >= 0) tr("heard {0}", time(System.currentTimeMillis() - n.ageS * 1000)) else tr("heard {0}×", n.count) + " · ${n.rssi} dBm"
                 ListRow(title, raw = true, sub = sub,
                     leading = { if (person) Tile(Icons.Outlined.Person, category = Category.PEOPLE) else Tile(Icons.Outlined.CellTower, category = Category.NETWORK) },
-                    trailing = Trailing.Custom { SignalBadge(n.snr) })
+                    trailing = Trailing.Custom { SignalBadge(n.snr, none = if (n.ageS >= 0) "no signal value" else "not heard") })
                 if (i < list.lastIndex) RowDivider(60.dp)
             }
         }

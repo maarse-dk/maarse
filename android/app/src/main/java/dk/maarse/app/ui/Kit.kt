@@ -118,7 +118,7 @@ fun SignalBars(snr: Int?, modifier: Modifier = Modifier) {
 
 /** The mockup's signal badge: bars and the value ("+6 dB") in a pill, green, amber or red by how good it is; "not heard" without a value. */
 @Composable
-fun SignalBadge(snr: Int?, modifier: Modifier = Modifier) {
+fun SignalBadge(snr: Int?, modifier: Modifier = Modifier, none: String = "not heard") {
     val p = Palette.c
     val c = when { snr == null -> p.textSub; snr >= 0 -> p.ok; snr > -8 -> p.warn; else -> p.bad }
     Row(modifier.clip(Radius.pill).background(c.copy(alpha = 0.16f)).padding(horizontal = 8.dp, vertical = 3.dp),
@@ -129,7 +129,7 @@ fun SignalBadge(snr: Int?, modifier: Modifier = Modifier) {
                 listOf(4, 6, 8, 11).forEachIndexed { i, h -> Box(Modifier.width(3.dp).height(h.dp).clip(RoundedCornerShape(1.dp)).background(if (i < on) c else c.copy(alpha = 0.3f))) }
             }
             RawText((if (snr > 0) "+" else "") + tr("{0} dB", snr), style = Type.tag, color = c)
-        } else RawText(tr("not heard"), style = Type.tag, color = c)
+        } else RawText(tr(none), style = Type.tag, color = c)
     }
 }
 

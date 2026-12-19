@@ -6483,6 +6483,7 @@
     "Use a cable that can carry data": "Brug et kabel, der kan overføre data",
     "[A message from this contact could not be decrypted. A new encryption session was started; ask them to send it again.]": "[En besked fra denne kontakt kunne ikke dekrypteres. En ny krypteret session er startet; bed dem sende den igen.]",
     "Usual time ({0})": "Normal tid ({0})",
+    "no signal value": "ingen signalværdi",
     "hour": "time",
     "hours": "timer",
     "minute": "minut",
