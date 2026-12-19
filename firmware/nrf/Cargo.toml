@@ -12,6 +12,8 @@ default = []
 # The button is on P0.09, a pin the chip also uses for NFC: the feature frees it (a one-time
 # UICR write at the first start, followed by a reset).
 board-wismesh-tag = ["embassy-nrf/nfc-pins-as-gpio", "maarse-fw-common/tones"]
+# Heltec Mesh Node T114: nRF52840 + SX1262 (TCXO, DIO2 as RF switch), 1.14" colour TFT, GPS.
+board-heltec-t114 = ["dep:embedded-graphics", "maarse-fw-common/display"]
 # The header's free pins can read sensors (sensors/README.md).
 board-xiao-nrf52840 = ["sensor"]
 # Sensor setups: for boards with free pins.
@@ -32,6 +34,7 @@ embassy-nrf = { version = "0.11.0", features = ["nrf52840", "time-driver-rtc1", 
 embassy-sync = "0.8.0"
 embassy-time = "0.5.1"
 embassy-usb = "0.6.0"
+embedded-graphics = { version = "0.8.2", optional = true }
 embedded-hal-async = "1.0"
 embedded-hal-bus = { version = "0.3.0", features = ["async"] }
 embedded-storage = "0.3.2"

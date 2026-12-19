@@ -50,6 +50,7 @@ pub mod board {
     pub const HELTEC_V4: u16 = 3;
     pub const XIAO_ESP32S3: u16 = 4;
     pub const HELTEC_V3: u16 = 7;
+    pub const HELTEC_T114: u16 = 8;
 
     pub fn name(id: u16) -> &'static str {
         match id {
@@ -58,12 +59,13 @@ pub mod board {
             HELTEC_V4 => "heltec-v4",
             XIAO_ESP32S3 => "xiao-esp32s3",
             HELTEC_V3 => "heltec-v3",
+            HELTEC_T114 => "heltec-t114",
         _ => "unknown",
         }
     }
 
     pub fn from_name(s: &str) -> Option<u16> {
-        [XIAO_NRF52840, WISMESH_TAG, HELTEC_V4, XIAO_ESP32S3, HELTEC_V3]
+        [XIAO_NRF52840, WISMESH_TAG, HELTEC_V4, XIAO_ESP32S3, HELTEC_V3, HELTEC_T114]
             .into_iter()
             .find(|&b| name(b) == s)
     }

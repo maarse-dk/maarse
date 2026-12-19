@@ -29,7 +29,9 @@ use maarse_nrfboot::{State, map, vectors_ok};
 
 #[cfg(feature = "board-wismesh-tag")]
 const BOARD: u16 = board::WISMESH_TAG;
-#[cfg(not(feature = "board-wismesh-tag"))]
+#[cfg(feature = "board-heltec-t114")]
+const BOARD: u16 = board::HELTEC_T114;
+#[cfg(feature = "board-xiao-nrf52840")]
 const BOARD: u16 = board::XIAO_NRF52840;
 
 /// Reads from the swap state whether this run is a trial or follows a rollback.

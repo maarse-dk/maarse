@@ -4,7 +4,7 @@
 #   .\scripts\build-firmware.ps1 heltec-v4 [-Flash]   -> dist\maarse-heltec-v4.bin
 #   .\scripts\build-firmware.ps1 xiao-esp32s3 [-Flash]
 param(
-    [Parameter(Mandatory = $true)][ValidateSet("wismesh-tag", "xiao-nrf52840", "heltec-v4", "xiao-esp32s3")][string]$Board,
+    [Parameter(Mandatory = $true)][ValidateSet("wismesh-tag", "xiao-nrf52840", "heltec-t114", "heltec-v3", "heltec-v4", "xiao-esp32s3")][string]$Board,
     [switch]$Flash,
     [string]$Port
 )
@@ -24,7 +24,7 @@ function Sign-Image($img) {
     cargo run --release -q -p maarse-uf2 --bin maarse-sign -- sign --board $Board --version $env:MAARSE_FW_VERSION @keyArg $img "dist\maarse-$Board-ota"
 }
 
-if ($Board -in @("wismesh-tag", "xiao-nrf52840")) {
+if ($Board -in @("wismesh-tag", "xiao-nrf52840", "heltec-t114")) {
     rustup target add thumbv7em-none-eabihf
     # The Bluetooth part (nrf-sdc) uses bindgen, which needs libclang.
     if (-not $env:LIBCLANG_PATH) {

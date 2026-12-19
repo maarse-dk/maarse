@@ -27,7 +27,7 @@ A host stops publishing an address that has gone quiet: after 30 hours without a
 Windows:  .\scripts\build-firmware.ps1 <board>  [-Flash]
 Linux:    ./scripts/build-firmware.sh <board>  [flash]
 
-board:    wismesh-tag | xiao-nrf52840 | heltec-v3 | heltec-v4 | xiao-esp32s3
+board:    wismesh-tag | xiao-nrf52840 | heltec-t114 | heltec-v3 | heltec-v4 | xiao-esp32s3
 ```
 
 - **nRF52840** (WisMesh Tag, XIAO nRF52840): the script makes `dist/maarse-<board>.uf2`. Double-click the board's reset button and drag the file onto the USB drive that shows up.

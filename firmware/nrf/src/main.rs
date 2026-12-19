@@ -22,6 +22,14 @@ mod sensor;
 mod storage;
 #[cfg(feature = "board-wismesh-tag")]
 mod tag;
+#[cfg(feature = "board-heltec-t114")]
+mod tft;
+// The pictures are drawn by tools/make_display_art.py into the ESP32 firmware's file; the T114 draws the same
+// boot picture on its colour screen.
+#[cfg(feature = "board-heltec-t114")]
+#[allow(dead_code)]
+#[path = "../../esp/src/art.rs"]
+mod art;
 mod usb;
 mod watchdog;
 
@@ -67,6 +75,9 @@ bind_interrupts!(pub struct Irqs {
     TWISPI0 => embassy_nrf::twim::InterruptHandler<peripherals::TWISPI0>;
     #[cfg(feature = "board-wismesh-tag")]
     UARTE1 => embassy_nrf::uarte::InterruptHandler<peripherals::UARTE1>;
+    // The T114's colour screen (SPIM1: SPIM3 has errata about its DMA).
+    #[cfg(feature = "board-heltec-t114")]
+    TWISPI1 => spim::InterruptHandler<peripherals::TWISPI1>;
     EGU0_SWI0 => nrf_sdc::mpsl::LowPrioInterruptHandler;
     CLOCK_POWER => nrf_sdc::mpsl::ClockInterruptHandler;
     RADIO => nrf_sdc::mpsl::HighPrioInterruptHandler;
@@ -129,6 +140,8 @@ async fn main(spawner: Spawner) {
     interrupt::TWISPI0.set_priority(Priority::P3);
     #[cfg(feature = "board-wismesh-tag")]
     interrupt::UARTE1.set_priority(Priority::P3);
+    #[cfg(feature = "board-heltec-t114")]
+    interrupt::TWISPI1.set_priority(Priority::P3);
 
     // ----- board-specific pins -----
     #[cfg(feature = "board-wismesh-tag")]
@@ -155,6 +168,25 @@ async fn main(spawner: Spawner) {
     };
     #[cfg(feature = "board-wismesh-tag")]
     let blue = Output::new(p.P1_04, Level::High, OutputDrive::Standard);
+    #[cfg(feature = "board-heltec-t114")]
+    let (sck, miso, mosi, cs, reset, dio1, busy, rf_rx, led) = (
+        // Heltec Mesh Node T114: SX1262 on P0.19 SCK, P0.22 MOSI, P0.23 MISO, CS P0.24, RESET P0.25,
+        // DIO1 P0.20, BUSY P0.17. DIO2 drives the RF switch itself, so there is no RXEN pin; the
+        // TCXO is powered from DIO3 (1.8 V, set below).
+        p.P0_19,
+        p.P0_23,
+        p.P0_22,
+        Output::new(p.P0_24, Level::High, OutputDrive::Standard),
+        Output::new(p.P0_25, Level::High, OutputDrive::Standard),
+        Input::new(p.P0_20, Pull::None),
+        Input::new(p.P0_17, Pull::None),
+        None::<Output<'static>>,
+        // Green LED on P1.03, lit when low.
+        (
+            Output::new(p.P1_03, Level::High, OutputDrive::Standard),
+            false,
+        ),
+    );
     #[cfg(feature = "board-xiao-nrf52840")]
     let (sck, miso, mosi, cs, reset, dio1, busy, rf_rx, led) = (
         // Wio-SX1262 for the XIAO: CS D4, DIO1 D1, BUSY D3, RESET D2, RXEN D5.
@@ -189,6 +221,12 @@ async fn main(spawner: Spawner) {
         );
         #[cfg(feature = "board-wismesh-tag")]
         let (pin, enable) = (p.P0_05, None::<Output<'static>>);
+        #[cfg(feature = "board-heltec-t114")]
+        let (pin, enable) = (
+            p.P0_04,
+            // ADC_CTRL (P0.06) high = the divider is on; kept on, like the XIAO's.
+            Some(Output::new(p.P0_06, Level::High, OutputDrive::Standard)),
+        );
         let mut ch = ChannelConfig::single_ended(pin);
         ch.gain = Gain::Gain1_5; // 0.6 V / (1/5) = 3.0 V full scale
         ch.time = Time::_40US; // high source impedance (MΩ divider)
@@ -377,6 +415,33 @@ async fn main(spawner: Spawner) {
     #[cfg(not(feature = "gfsk-lab"))]
     if !low_power {
         spawner.spawn(usb::usb_task(p.USBD, Irqs).unwrap());
+    }
+
+    // ----- Heltec T114: the colour screen -----
+    // TFT: SCK P1.08, MOSI P1.09, CS P0.11, DC P0.12, RESET P0.02; VDD_CTL P0.03 (low = powered), backlight
+    // P0.15 (low = on); the user button is P1.10 (low when pressed).
+    #[cfg(feature = "board-heltec-t114")]
+    {
+        let vdd = Output::new(p.P0_03, Level::Low, OutputDrive::Standard);
+        core::mem::forget(vdd);
+        embassy_time::Timer::after_millis(10).await;
+        let mut scfg = spim::Config::default();
+        // The ST7789 wants SPI mode 3 (clock idle high); 4 MHz while the screen is being brought up.
+        scfg.frequency = spim::Frequency::M4;
+        scfg.mode = spim::MODE_3;
+        let spi = Spim::new_txonly(p.TWISPI1, Irqs, p.P1_08, p.P1_09, scfg);
+        spawner.spawn(
+            tft::tft_task(
+                spi,
+                Output::new(p.P0_11, Level::High, OutputDrive::Standard),
+                Output::new(p.P0_12, Level::High, OutputDrive::Standard),
+                Output::new(p.P0_02, Level::High, OutputDrive::Standard),
+                // Backlight: LOW = on, so it starts off.
+                Output::new(p.P0_15, Level::High, OutputDrive::Standard),
+                Input::new(p.P1_10, Pull::Up),
+            )
+            .unwrap(),
+        );
     }
 
     // ----- WisMesh Tag: button, LEDs, buzzer and GPS -----

@@ -15,7 +15,7 @@
 //!     Checks the signature and that all files match SHA256SUMS.
 //! ```
 //!
-//! Boards: xiao-nrf52840, wismesh-tag, heltec-v4, xiao-esp32s3. On the nRF52840
+//! Boards: xiao-nrf52840, wismesh-tag, heltec-t114, heltec-v3, heltec-v4, xiao-esp32s3. On the nRF52840
 //! the image must start at the app's address (0x27000 on the XIAO, 0x26000 on the
 //! WisMesh). On the ESP32-S3 the input is an ESP-IDF app image from
 //! `espflash save-image --chip esp32s3 <elf> <bin>`.
@@ -37,7 +37,7 @@ fn hex(b: &[u8]) -> String {
 
 fn usage() -> ! {
     eprintln!(
-        "Usage:\n  maarse-sign keygen <private.key>\n  maarse-sign check-release-key --pubkey <hex> [--key <file>]\n  maarse-sign sign --board <board> --version <x.y.z> (--key <file> | --dev-key) <firmware.elf|.uf2|.bin> <out>\n  maarse-sign verify (--pubkey <hex> | --dev-key) <out.bin> <out.manifest>\n  maarse-sign sign-release --key <file> <dir>\n  maarse-sign verify-release --pubkey <hex> <dir>\nBoards: xiao-nrf52840, wismesh-tag, heltec-v4, xiao-esp32s3"
+        "Usage:\n  maarse-sign keygen <private.key>\n  maarse-sign check-release-key --pubkey <hex> [--key <file>]\n  maarse-sign sign --board <board> --version <x.y.z> (--key <file> | --dev-key) <firmware.elf|.uf2|.bin> <out>\n  maarse-sign verify (--pubkey <hex> | --dev-key) <out.bin> <out.manifest>\n  maarse-sign sign-release --key <file> <dir>\n  maarse-sign verify-release --pubkey <hex> <dir>\nBoards: xiao-nrf52840, wismesh-tag, heltec-t114, heltec-v3, heltec-v4, xiao-esp32s3"
     );
     exit(2)
 }
@@ -45,7 +45,7 @@ fn usage() -> ! {
 /// The app's start address on nRF52840 boards: firmware slot A.
 fn nrf_origin(b: u16) -> Option<u32> {
     match b {
-        board::XIAO_NRF52840 | board::WISMESH_TAG => Some(maarse_nrfboot::map::APP),
+        board::XIAO_NRF52840 | board::WISMESH_TAG | board::HELTEC_T114 => Some(maarse_nrfboot::map::APP),
         _ => None,
     }
 }

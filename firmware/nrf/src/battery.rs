@@ -26,6 +26,9 @@ use maarse_fw_common::power;
 const DIVIDER_X1000: u32 = 2961;
 #[cfg(feature = "board-wismesh-tag")]
 const DIVIDER_X1000: u32 = 1730;
+/// Heltec T114: divider factor 4.9 (Meshtastic and MeshCore), switched on by ADC_CTRL (P0.06, high).
+#[cfg(feature = "board-heltec-t114")]
+const DIVIDER_X1000: u32 = 4900;
 
 pub fn vbus_present() -> bool {
     // POWER (0x4000_0000) + USBREGSTATUS (0x438), bit 0 = VBUSDETECT.

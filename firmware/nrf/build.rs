@@ -10,9 +10,10 @@ fn main() {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let wismesh = env::var_os("CARGO_FEATURE_BOARD_WISMESH_TAG").is_some();
     let xiao = env::var_os("CARGO_FEATURE_BOARD_XIAO_NRF52840").is_some();
-    if wismesh == xiao {
+    let t114 = env::var_os("CARGO_FEATURE_BOARD_HELTEC_T114").is_some();
+    if [wismesh, xiao, t114].iter().filter(|&&b| b).count() != 1 {
         panic!(
-            "Choose exactly one board: --features board-wismesh-tag or --features board-xiao-nrf52840"
+            "Choose exactly one board: --features board-wismesh-tag, board-xiao-nrf52840 or board-heltec-t114"
         );
     }
     let memory = format!(

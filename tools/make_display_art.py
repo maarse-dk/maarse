@@ -136,6 +136,7 @@ def main():
 
     boot = make_boot("HELTEC V4")
     boot_v3 = make_boot("HELTEC V3")
+    boot_t114 = make_boot("HELTEC T114")
 
     # Heavy hex digits, all in one cell size.
     digits = "0123456789abcdef"
@@ -160,6 +161,7 @@ def main():
           "//! 1 bit per pixel, rows padded to bytes, most significant bit first.", ""]
     rs.append(rust_bytes("BOOT", pack(boot), "Boot screen, 128 x 64."))
     rs.append(rust_bytes("BOOT_V3", pack(boot_v3), "Boot screen for the Heltec V3, 128 x 64."))
+    rs.append(rust_bytes("BOOT_T114", pack(boot_t114), "Boot screen for the Heltec T114 (drawn in colour on its TFT), 128 x 64."))
     rs.append(f"pub const HEX_W: u32 = {gw};\npub const HEX_H: u32 = {gh};\n")
     hex_data = b"".join(pack(c) for c in cells)
     per = len(pack(cells[0]))

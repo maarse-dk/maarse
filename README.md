@@ -80,7 +80,7 @@ That is 63 radio hops and one jump over the internet. With 5-10 km per radio hop
 3. The browser opens http://127.0.0.1:8080 and connects.
 ```
 
-Flash a radio with `scripts/build-firmware.ps1 <board> -Flash` (Windows) or `scripts/build-firmware.sh <board> flash` (Linux), with `heltec-v3`, `heltec-v4`, `xiao-esp32s3`, `xiao-nrf52840` or `wismesh-tag`. Without a toolchain, use the web flasher at [flash.maarse.dk](https://flash.maarse.dk/), or `http://127.0.0.1:8080/flash.html` from your own host (Chrome or Edge). The Android app is on the [latest release](https://github.com/maarse-dk/maarse/releases/latest) as `maarse.apk`. Running your own backbone server, the Android app, the Windows service and everything else are in the [technical guide](docs/GUIDE.md).
+Flash a radio with `scripts/build-firmware.ps1 <board> -Flash` (Windows) or `scripts/build-firmware.sh <board> flash` (Linux), with `heltec-t114`, `heltec-v3`, `heltec-v4`, `xiao-esp32s3`, `xiao-nrf52840` or `wismesh-tag`. Without a toolchain, use the web flasher at [flash.maarse.dk](https://flash.maarse.dk/), or `http://127.0.0.1:8080/flash.html` from your own host (Chrome or Edge). The Android app is on the [latest release](https://github.com/maarse-dk/maarse/releases/latest) as `maarse.apk`. Running your own backbone server, the Android app, the Windows service and everything else are in the [technical guide](docs/GUIDE.md).
 
 ## Roadmap
 

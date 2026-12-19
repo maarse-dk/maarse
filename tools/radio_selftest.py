@@ -16,7 +16,7 @@ import time
 
 import serial
 
-BOARDS = {1: "xiao-nrf52840", 2: "wismesh-tag", 3: "heltec-v4", 4: "xiao-esp32s3", 7: "heltec-v3"}
+BOARDS = {1: "xiao-nrf52840", 2: "wismesh-tag", 3: "heltec-v4", 4: "xiao-esp32s3", 7: "heltec-v3", 8: "heltec-t114"}
 K_UPTIME, K_RX_OK, K_RX_ERR, K_TX_OK, K_TX_ERR = 1, 30, 31, 32, 33
 K_RSSI, K_SNR, K_FREQ, K_SF, K_BATT, K_STACK = 34, 35, 45, 46, 49, 87
 
@@ -142,7 +142,10 @@ def main():
     time.sleep(4)
     s2 = dut.stats()
     check("uptime advances", K_UPTIME in s1 and s2.get(K_UPTIME, 0) > s1[K_UPTIME], f"({s1.get(K_UPTIME)} -> {s2.get(K_UPTIME)} s)")
-    check("stack spare above 8 KB", s2.get(K_STACK, 0) > 8192, f"({s2.get(K_STACK)} bytes)")
+    if K_STACK in s2:  # only the ESP32 boards report it
+        check("stack spare above 8 KB", s2[K_STACK] > 8192, f"({s2[K_STACK]} bytes)")
+    else:
+        print("      stack spare not reported by this board (skipped)")
     check("no radio TX errors at rest", s2.get(K_TX_ERR, 0) == 0, f"(tx_err={s2.get(K_TX_ERR)})")
     batt = s2.get(K_BATT)
     print(f"      battery {batt} mV" + (" (no battery connected, or USB only)" if batt is not None and batt < 2500 else ""))
@@ -189,7 +192,7 @@ def main():
     print("By eye (a program cannot see these):")
     print("  [ ] boot screen says the right board name, then the pages show")
     print("  [ ] the button (PRG) steps through the display pages")
-    print("  [ ] the white LED blinks when the radio sends or hears")
+    print("  [ ] the LED blinks when the radio sends or hears")
     print(f"RESULT: {'OK' if not failed else 'FAIL: ' + ', '.join(failed)}")
     return 0 if not failed else 1
 

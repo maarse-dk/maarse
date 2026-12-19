@@ -35,7 +35,7 @@ command -v cargo >/dev/null 2>&1 || { echo "Rust is missing: https://rustup.rs";
 mkdir -p dist
 
 case "$BOARD" in
-  wismesh-tag|xiao-nrf52840)
+  wismesh-tag|xiao-nrf52840|heltec-t114)
     rustup target add thumbv7em-none-eabihf
     # The Bluetooth part (nrf-sdc) uses bindgen, which needs libclang
     # (the package libclang-dev / clang). Set LIBCLANG_PATH if it is not found.
@@ -85,6 +85,6 @@ case "$BOARD" in
     fi
     ;;
   *)
-    echo "Usage: $0 <wismesh-tag | xiao-nrf52840 | heltec-v3 | heltec-v4 | xiao-esp32s3> [flash]"
+    echo "Usage: $0 <wismesh-tag | xiao-nrf52840 | heltec-t114 | heltec-v3 | heltec-v4 | xiao-esp32s3> [flash]"
     exit 1 ;;
 esac
