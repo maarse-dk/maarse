@@ -11291,6 +11291,298 @@ const QR = (() => {
   return { encode, svg };
 })();
 // </qr>
+// <qrscan>
+// Reads a QR code from a camera picture or a file (no library, no network). Version 1 to 40, all four error levels,
+// numeric, alphanumeric and byte text, a code that is turned, tilted or seen at an angle. tools/qrscan_test.mjs checks it
+// against QR.encode above.
+const QRS = (() => {
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gmul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+  const gdiv = (a, b) => a ? EXP[(LOG[a] + 255 - LOG[b]) % 255] : 0;
+  // Error correction codewords per block and data codewords in all, per level (index: L, M, Q, H) and version.
+  const EPB = [
+    [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    [0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    [0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  ];
+  const CAP = [
+    [0, 19, 34, 55, 80, 108, 136, 156, 194, 232, 274, 324, 370, 428, 461, 523, 589, 647, 721, 795, 861, 932, 1006, 1094, 1174, 1276, 1370, 1468, 1531, 1631, 1735, 1843, 1955, 2071, 2191, 2306, 2434, 2566, 2702, 2812, 2956],
+    [0, 16, 28, 44, 64, 86, 108, 124, 154, 182, 216, 254, 290, 334, 365, 415, 453, 507, 563, 627, 669, 714, 782, 860, 914, 1000, 1062, 1128, 1193, 1267, 1373, 1455, 1541, 1631, 1725, 1812, 1914, 1992, 2102, 2216, 2334],
+    [0, 13, 22, 34, 48, 62, 76, 88, 110, 132, 154, 180, 206, 244, 261, 295, 325, 367, 397, 445, 485, 512, 568, 614, 664, 718, 754, 808, 871, 911, 985, 1033, 1115, 1171, 1231, 1286, 1354, 1426, 1502, 1582, 1666],
+    [0, 9, 16, 26, 36, 46, 60, 66, 86, 100, 122, 140, 158, 180, 197, 223, 253, 283, 313, 341, 385, 406, 442, 464, 514, 538, 596, 628, 661, 701, 745, 793, 845, 901, 961, 986, 1054, 1096, 1142, 1222, 1276],
+  ];
+  const rawModules = v => {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+    return r;
+  };
+  // Blocks of a (version, level) or 0 when the tables do not fit together.
+  const blocksOf = (v, lv) => { const left = Math.floor(rawModules(v) / 8) - CAP[lv][v], e = EPB[lv][v]; return left > 0 && left % e === 0 ? left / e : 0; };
+  // Format bits: level bits (L 01, M 00, Q 11, H 10) and mask, with the BCH check, as the code stores them.
+  const LV_BITS = [1, 0, 3, 2];
+  const fmtCode = d => { let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); return ((d << 10) | r) ^ 0x5412; };
+  const FORMATS = []; for (let lv = 0; lv < 4; lv++) for (let m = 0; m < 8; m++) FORMATS.push([fmtCode(LV_BITS[lv] << 3 | m), lv, m]);
+  const pop = x => { let c = 0; while (x) { c += x & 1; x >>>= 1; } return c; };
+  const MASKS = [
+    (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0,
+  ];
+  const alignPos = v => {
+    if (v === 1) return [];
+    const n = Math.floor(v / 7) + 2, step = v === 32 ? 26 : Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, r = [6];
+    for (let p = v * 4 + 10; r.length < n; p -= step) r.splice(1, 0, p);
+    return r;
+  };
+  // Which modules are not data (finders, timing, alignment, format, version).
+  const fnCache = new Map();
+  function fnMap(v) {
+    if (fnCache.has(v)) return fnCache.get(v);
+    const size = v * 4 + 17, f = Array.from({ length: size }, () => new Uint8Array(size));
+    for (let i = 0; i < size; i++) { f[6][i] = 1; f[i][6] = 1; }
+    for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) f[y][x] = 1;
+    }
+    const al = alignPos(v), na = al.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) f[al[j] + dy][al[i] + dx] = 1;
+    }
+    for (let i = 0; i < 9; i++) { f[8][i] = 1; f[i][8] = 1; }
+    for (let i = 0; i < 8; i++) { f[8][size - 1 - i] = 1; f[size - 1 - i][8] = 1; }
+    if (v >= 7) for (let i = 0; i < 18; i++) { const a = size - 11 + i % 3, c = Math.floor(i / 3); f[c][a] = 1; f[a][c] = 1; }
+    fnCache.set(v, f); return f;
+  }
+  // Reed-Solomon: repair a block in place. Returns false when it cannot be repaired.
+  function rsFix(cw, nec) {
+    const n = cw.length, S = new Array(nec).fill(0); let bad = false;
+    for (let i = 0; i < nec; i++) { let s = 0; for (let j = 0; j < n; j++) s = gmul(s, EXP[i]) ^ cw[j]; S[i] = s; if (s) bad = true; }
+    if (!bad) return true;
+    let C = [1], B = [1], L = 0, m = 1, b = 1;
+    const addShift = (P, Q, coef, sh) => { const r = P.slice(); while (r.length < Q.length + sh) r.push(0); for (let i = 0; i < Q.length; i++) r[i + sh] ^= gmul(coef, Q[i]); return r; };
+    for (let k = 0; k < nec; k++) {
+      let d = S[k]; for (let i = 1; i <= L; i++) d ^= gmul(C[i] || 0, S[k - i]);
+      if (d === 0) { m++; continue; }
+      if (2 * L <= k) { const T = C.slice(); C = addShift(C, B, gdiv(d, b), m); L = k + 1 - L; B = T; b = d; m = 1; }
+      else { C = addShift(C, B, gdiv(d, b), m); m++; }
+    }
+    if (L * 2 > nec) return false;
+    const ev = (P, x) => { let r = 0; for (let i = P.length - 1; i >= 0; i--) r = gmul(r, x) ^ P[i]; return r; };
+    const pos = [];
+    for (let j = 0; j < n; j++) { const X = EXP[(n - 1 - j) % 255]; if (ev(C, EXP[(255 - (n - 1 - j) % 255) % 255]) === 0) pos.push([j, X]); }
+    if (pos.length !== L) return false;
+    const omega = new Array(nec).fill(0);
+    for (let i = 0; i < nec; i++) for (let j = 0; j <= i && j < C.length; j++) omega[i] ^= gmul(C[j], S[i - j]);
+    const dC = []; for (let i = 1; i < C.length; i += 2) { dC[i - 1] = C[i]; }
+    for (const [j, X] of pos) {
+      const xi = EXP[(255 - LOG[X]) % 255], den = ev(dC.map(x => x || 0), xi);
+      if (!den) return false;
+      cw[j] ^= gmul(X, gdiv(ev(omega, xi), den));
+    }
+    for (let i = 0; i < nec; i++) { let s = 0; for (let j = 0; j < n; j++) s = gmul(s, EXP[i]) ^ cw[j]; if (s) return false; }
+    return true;
+  }
+  // Text from the data codewords.
+  function parseData(data, v) {
+    let p = 0; const bits = data.length * 8;
+    const take = n => { let r = 0; for (let i = 0; i < n; i++, p++) r = r << 1 | ((data[p >>> 3] >>> (7 - (p & 7))) & 1); return r; };
+    const out = [], ALN = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+    const ci = k => v < 10 ? [10, 9, 8][k] : v < 27 ? [12, 11, 16][k] : [14, 13, 16][k];
+    while (p + 4 <= bits) {
+      const mode = take(4);
+      if (mode === 0) break;
+      if (mode === 4) { let n = take(v < 10 ? 8 : 16); if (p + n * 8 > bits) return null; while (n--) out.push(take(8)); }
+      else if (mode === 2) {
+        let n = take(ci(1)); const s = [];
+        while (n >= 2) { const x = take(11); s.push(ALN[Math.floor(x / 45)], ALN[x % 45]); n -= 2; }
+        if (n === 1) s.push(ALN[take(6)]);
+        for (const ch of s.join("")) out.push(ch.charCodeAt(0));
+      } else if (mode === 1) {
+        let n = take(ci(0)); const s = [];
+        while (n >= 3) { s.push(String(take(10)).padStart(3, "0")); n -= 3; }
+        if (n === 2) s.push(String(take(7)).padStart(2, "0")); else if (n === 1) s.push(String(take(4)));
+        for (const ch of s.join("")) out.push(ch.charCodeAt(0));
+      } else if (mode === 7) { const b = take(8); if (b & 0x80) take(b & 0x40 ? 16 : 8); }
+      else return null;
+    }
+    return new Uint8Array(out);
+  }
+  // From a module matrix (rows of 0/1, true = dark) of a given version to bytes, or null.
+  function decodeMatrix(m, v) {
+    const size = v * 4 + 17, g = (x, y) => m[y][x] ? 1 : 0;
+    let fb1 = 0, fb2 = 0;
+    for (let i = 0; i <= 5; i++) fb1 |= g(8, i) << i;
+    fb1 |= g(8, 7) << 6; fb1 |= g(8, 8) << 7; fb1 |= g(7, 8) << 8;
+    for (let i = 9; i < 15; i++) fb1 |= g(14 - i, 8) << i;
+    for (let i = 0; i < 8; i++) fb2 |= g(size - 1 - i, 8) << i;
+    for (let i = 8; i < 15; i++) fb2 |= g(8, size - 15 + i) << i;
+    let best = null, bd = 99;
+    for (const [code, lv, mk] of FORMATS) { const d = Math.min(pop(code ^ fb1), pop(code ^ fb2)); if (d < bd) { bd = d; best = [lv, mk]; } }
+    if (bd > 3) return null;
+    const [lv, mk] = best, nb = blocksOf(v, lv); if (!nb) return null;
+    const f = fnMap(v), bytes = []; let acc = 0, nbit = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+        if (f[y][x]) continue;
+        acc = acc << 1 | (g(x, y) ^ (MASKS[mk](x, y) ? 1 : 0)); if (++nbit === 8) { bytes.push(acc); acc = 0; nbit = 0; }
+      }
+    }
+    const ec = EPB[lv][v], raw = Math.floor(rawModules(v) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    if (bytes.length < raw) return null;
+    const blocks = Array.from({ length: nb }, (_, i) => new Array(shortLen + (i < nShort ? 0 : 1)));
+    let k = 0;
+    for (let i = 0; i < shortLen - ec; i++) for (let j = 0; j < nb; j++) blocks[j][i] = bytes[k++];
+    for (let j = nShort; j < nb; j++) blocks[j][shortLen - ec] = bytes[k++];
+    for (let i = 0; i < ec; i++) for (let j = 0; j < nb; j++) blocks[j][blocks[j].length - ec + i] = bytes[k++];
+    const data = [];
+    for (const b of blocks) { if (!rsFix(b, ec)) return null; for (let i = 0; i < b.length - ec; i++) data.push(b[i]); }
+    return parseData(data, v);
+  }
+  // Picture -> black and white (1 = dark), with the limit following the light of the neighbourhood.
+  function binarize(rgba, w, h) {
+    const gray = new Uint8Array(w * h), I = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let row = 0;
+      for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, gv = (rgba[o] * 299 + rgba[o + 1] * 587 + rgba[o + 2] * 114) / 1000; gray[y * w + x] = gv; row += gv; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row; }
+    }
+    const r = Math.max(8, Math.round(Math.max(w, h) / 16)), bin = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1), n = (x1 - x0) * (y1 - y0);
+        const mean = (I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0]) / n;
+        bin[y * w + x] = gray[y * w + x] < mean * 0.9 ? 1 : 0;
+      }
+    }
+    return bin;
+  }
+  // The three big squares.
+  function finders(bin, w, h) {
+    const cands = [];
+    const ok = (runs) => {
+      const t = runs[0] + runs[1] + runs[2] + runs[3] + runs[4]; if (t < 7) return 0;
+      const ms = t / 7, tol = ms * 0.7;
+      return Math.abs(runs[0] - ms) < tol && Math.abs(runs[1] - ms) < tol && Math.abs(runs[2] - 3 * ms) < 3 * tol && Math.abs(runs[3] - ms) < tol && Math.abs(runs[4] - ms) < tol ? ms : 0;
+    };
+    // Runs through (x, y) along a direction: [dark, light, centre dark, light, dark], and where the centre run starts.
+    const line = (x, y, dx, dy) => {
+      const at = i => { const px = x + dx * i, py = y + dy * i; return px < 0 || py < 0 || px >= w || py >= h ? -1 : bin[py * w + px]; };
+      if (at(0) !== 1) return null;
+      const run = (i0, sgn, val) => { let n = 0, i = i0; while (at(i) === val) { n++; i += sgn; } return [n, i]; };
+      const [c1, e1] = run(0, 1, 1), [c0, s1] = run(-1, -1, 1);
+      const [l1] = run(e1, 1, 0), [d1] = run(e1 + l1, 1, 1);
+      const [l0] = run(s1, -1, 0), [d0] = run(s1 - l0, -1, 1);
+      return { runs: [d0, l0, c0 + c1, l1, d1], mid: (-c0 + c1) / 2 };
+    };
+    for (let y = 0; y < h; y++) {
+      let x = 0;
+      while (x < w) {
+        while (x < w && !bin[y * w + x]) x++;
+        const runs = [];
+        let px = x, val = 1;
+        for (let k = 0; k < 5 && px < w; k++) { let n = 0; while (px < w && bin[y * w + px] === val) { n++; px++; } runs.push(n); val ^= 1; }
+        if (runs.length === 5 && ok(runs)) {
+          const cx = Math.round(x + runs[0] + runs[1] + runs[2] / 2 - 0.5), a = line(cx, y, 0, 1);
+          if (a && ok(a.runs)) {
+            const cy = Math.round(y + a.mid), b = line(cx, cy, 1, 0);
+            if (b && ok(b.runs)) {
+              const fx = cx + b.mid, ms = (ok(a.runs) + ok(b.runs)) / 2, m = cands.find(c => Math.hypot(c.x - fx, c.y - cy) < ms * 2);
+              if (m) { m.x = (m.x * m.n + fx) / (m.n + 1); m.y = (m.y * m.n + cy) / (m.n + 1); m.ms = (m.ms * m.n + ms) / (m.n + 1); m.n++; }
+              else cands.push({ x: fx, y: cy, ms, n: 1 });
+            }
+          }
+        }
+        let adv = runs[0] + (runs[1] || 1); x += Math.max(1, adv);
+      }
+    }
+    return cands.filter(c => c.n >= 2).sort((a, b) => b.n - a.n).slice(0, 9);
+  }
+  // Find the three that make the corner of a code: [top left, top right, bottom left].
+  function corners(c) {
+    let best = null, bs = 1e9;
+    for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) for (let k = j + 1; k < c.length; k++) {
+      const t = [c[i], c[j], c[k]];
+      for (let o = 0; o < 3; o++) {
+        const P = t[o], A = t[(o + 1) % 3], Bq = t[(o + 2) % 3];
+        const a = Math.hypot(A.x - P.x, A.y - P.y), b = Math.hypot(Bq.x - P.x, Bq.y - P.y), hy = Math.hypot(A.x - Bq.x, A.y - Bq.y);
+        const ms = (P.ms + A.ms + Bq.ms) / 3;
+        if (Math.max(P.ms, A.ms, Bq.ms) > Math.min(P.ms, A.ms, Bq.ms) * 1.8) continue;
+        const sc = Math.abs(a - b) / Math.max(a, b) + Math.abs(hy - Math.SQRT2 * (a + b) / 2) / hy + Math.abs((a + b) / 2 / ms - 0) * 0;
+        if (sc < bs && sc < 0.35 && a / ms > 6 && b / ms > 6) {
+          const cross = (A.x - P.x) * (Bq.y - P.y) - (A.y - P.y) * (Bq.x - P.x);
+          best = cross > 0 ? [P, A, Bq] : [P, Bq, A]; bs = sc;
+        }
+      }
+    }
+    return best;
+  }
+  // A projection from four points to four points: returns the function (u, v) -> (x, y).
+  function homography(src, dst) {
+    const A = [], bb = [];
+    for (let i = 0; i < 4; i++) {
+      const [u, v] = src[i], [x, y] = dst[i];
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); bb.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); bb.push(y);
+    }
+    for (let i = 0; i < 8; i++) {
+      let p = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      if (Math.abs(A[p][i]) < 1e-12) return null;
+      [A[i], A[p]] = [A[p], A[i]]; [bb[i], bb[p]] = [bb[p], bb[i]];
+      for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; bb[r] -= f * bb[i]; }
+    }
+    const h = bb.map((x, i) => x / A[i][i]);
+    return (u, v) => { const d = h[6] * u + h[7] * v + 1; return [(h[0] * u + h[1] * v + h[2]) / d, (h[3] * u + h[4] * v + h[5]) / d]; };
+  }
+  // Try one size of code.
+  function sample(bin, w, h, cr, v, ms) {
+    const size = v * 4 + 17, [P, TR, BL] = cr;
+    const para = [TR.x + BL.x - P.x, TR.y + BL.y - P.y];
+    const base = [[3.5, 3.5], [size - 3.5, 3.5], [3.5, size - 3.5]], px = [[P.x, P.y], [TR.x, TR.y], [BL.x, BL.y]];
+    const px_ = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : bin[(y | 0) * w + (x | 0)];
+    let H = homography([...base, [size - 3.5, size - 3.5]], [...px, para]);
+    if (!H) return null;
+    // The small square near the bottom right corner pulls the picture straight when it is seen at an angle.
+    if (v >= 2) {
+      const ac = size - 6.5, [ex, ey] = H(ac, ac), step = ms / 3; let bestS = -1, bx = ex, by = ey;
+      for (let dy = -3 * ms; dy <= 3 * ms; dy += step) for (let dx = -3 * ms; dx <= 3 * ms; dx += step) {
+        let s = 0;
+        for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+          const d = Math.max(Math.abs(i), Math.abs(j)), want = d !== 1 ? 1 : 0;
+          s += px_(ex + dx + i * ms, ey + dy + j * ms) === want ? 1 : 0;
+        }
+        if (s > bestS) { bestS = s; bx = ex + dx; by = ey + dy; }
+      }
+      if (bestS >= 23) { const H2 = homography([...base, [ac, ac]], [...px, [bx, by]]); if (H2) H = H2; }
+    }
+    const m = Array.from({ length: size }, () => new Uint8Array(size)), q = 0.22 * ms;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const [cx, cy] = H(x + 0.5, y + 0.5);
+      m[y][x] = (px_(cx, cy) + px_(cx - q, cy) + px_(cx + q, cy) + px_(cx, cy - q) + px_(cx, cy + q)) >= 3 ? 1 : 0;
+    }
+    return m;
+  }
+  // The text of the first code found in the picture (RGBA bytes), or null.
+  function decode(rgba, w, h) {
+    const bin = binarize(rgba, w, h), cr = corners(finders(bin, w, h));
+    if (!cr) return null;
+    const ms = (cr[0].ms + cr[1].ms + cr[2].ms) / 3, dist = (Math.hypot(cr[1].x - cr[0].x, cr[1].y - cr[0].y) + Math.hypot(cr[2].x - cr[0].x, cr[2].y - cr[0].y)) / 2;
+    const v0 = Math.round((dist / ms + 7 - 17) / 4);
+    for (const dv of [0, 1, -1, 2, -2, 3, -3]) {
+      const v = v0 + dv; if (v < 1 || v > 40) continue;
+      const m = sample(bin, w, h, cr, v, dist / (v * 4 + 17 - 7));
+      const data = m && decodeMatrix(m, v);
+      if (data && data.length) return new TextDecoder().decode(data);
+    }
+    return null;
+  }
+  return { decode, decodeMatrix, blocksOf, rsFix, EPB, CAP, rawModules };
+})();
+// </qrscan>
 
 // ---------- safety numbers and private channels: state and links ----------
 
@@ -18849,7 +19141,15 @@ function openChannelGuide() {
         : g.kind === "group" ? (hasGroups() ? "You own the group: you let people in and can remove them again." : "Only those you give the invitation to can read and write in the group.") : "";
       body.push(el("h4", { textContent: g.kind === "channel" ? "Name the channel" : g.kind === "group" ? "Name the group" : "Paste the invitation" }));
       if (g.kind === "channel") body.push(el("p", { className: "hint", style: "margin:0", textContent: "A name nobody has used yet creates a new channel." }));
-      body.push(inp, note); if (why) body.push(el("p", { className: "hint", style: "margin:0", textContent: why }));
+      body.push(inp);
+      if (g.kind === "invitation") {
+        const got = text => { inp.value = text; upd(); if (!go.disabled) go.focus(); };
+        const bad = m => { note.textContent = m; note.style.color = "var(--err, #e5736b)"; };
+        body.push(el("div", { className: "row", style: "gap:8px;flex-wrap:wrap" },
+          el("button", { type: "button", textContent: "Scan with the camera", onclick: () => scanInvitationCamera(got, bad) }),
+          el("button", { type: "button", textContent: "Choose a picture", onclick: () => scanInvitationFile(got, bad) })));
+      }
+      body.push(note); if (why) body.push(el("p", { className: "hint", style: "margin:0", textContent: why }));
       setTimeout(() => inp.focus(), 0); upd();
     } else {
       if (g.waiting) body.push(el("h4", { textContent: "Making the group…" }), el("p", { className: "hint", style: "margin:0", textContent: "Your node makes the group. The chat opens when it is ready." }));
@@ -18868,6 +19168,52 @@ function openChannelGuide() {
     d.replaceChildren(el("h3", { textContent: "Channel or group" }), dots, ...body, foot);
   };
   draw(); sc.append(d); document.body.append(sc);
+}
+
+// Reads an invitation from a QR code: with the camera (live) or from a picture file. Calls done(text) with what was read.
+function qrFromImage(img) {
+  const k = Math.min(1, 1000 / Math.max(img.width || img.videoWidth, img.height || img.videoHeight)), w = Math.round((img.width || img.videoWidth) * k), h = Math.round((img.height || img.videoHeight) * k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h);
+  return QRS.decode(px.data, w, h);
+}
+function scanInvitationFile(done, fail) {
+  const pick = el("input", { type: "file", accept: "image/*" });
+  pick.onchange = () => {
+    const f = pick.files?.[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const r = qrFromImage(img); URL.revokeObjectURL(url); r ? done(r) : fail(t("No QR code found in that picture.")); };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(t("No QR code found in that picture.")); };
+    img.src = url;
+  };
+  pick.click();
+}
+function scanInvitationCamera(done, fail) {
+  if (!navigator.mediaDevices?.getUserMedia) { fail(t("This browser cannot use the camera here. Choose a picture instead.")); return; }
+  const video = el("video", { autoplay: true, muted: true, playsInline: true, style: "width:100%;max-height:50vh;background:#000;border-radius:10px" });
+  const msg = el("p", { className: "hint", style: "margin:0", textContent: "Hold the QR code in front of the camera." });
+  const sc = el("div", { className: "scrim" }), box = el("div", { className: "dlg", role: "dialog", style: "max-width:420px" });
+  let stream = null, timer = 0, gone = false;
+  const stop = () => { gone = true; clearInterval(timer); stream?.getTracks().forEach(x => x.stop()); sc.remove(); };
+  box.append(el("h3", { textContent: "Scan the invitation" }), video, msg, el("div", { className: "foot" }, el("button", { type: "button", textContent: "Cancel", onclick: stop })));
+  sc.append(box); document.body.append(sc);
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(s => {
+    if (gone) { s.getTracks().forEach(x => x.stop()); return; }
+    stream = s; video.srcObject = s; video.play?.();
+    const det = typeof BarcodeDetector !== "undefined" ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
+    let busy = false;
+    timer = setInterval(async () => {
+      if (busy || !video.videoWidth) return; busy = true;
+      try {
+        let r = null;
+        if (det) r = (await det.detect(video))[0]?.rawValue || null;
+        if (!r) r = qrFromImage(video);
+        if (r) { stop(); done(r); }
+      } catch { /* try again on the next picture */ }
+      busy = false;
+    }, 250);
+  }, () => { stop(); fail(t("The camera could not be opened. Allow it, or choose a picture instead.")); });
 }
 
 // ---------- right-click menus ----------

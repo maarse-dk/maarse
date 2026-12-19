@@ -17,11 +17,11 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | Four places: Chats, Map, Explore, You | found (seen on the phone, 2026-12-19) | found (seen in Chrome, 2026-12-19) | level |
 | Search, Ctrl+K palette | found (Chat search) | found | check look |
 | New chat sheet | found | found (`openNewChat`) | check |
-| Channel or group guide (3 steps: kind, name or invitation, result) | found (`GuideId.CHANNEL`) | found (`openChannelGuide`, built 2026-12-19, tried in Chrome; scanning an invitation QR is not on the web) | check look |
+| Channel or group guide (3 steps: kind, name or invitation, result) | found (`GuideId.CHANNEL`) | found (`openChannelGuide`, built 2026-12-19, tried in Chrome; scanning an invitation QR with the camera or from a picture file, built 2026-12-19, reader tested in Node and in Chrome; the live camera is untried) | check look |
 | Private groups with members | found (`PrivateGroups.kt`) | found (`btn-private-new`, `group.rs`) | check look |
 | Reply, forward, poll | found | found | check |
 | Game shortcut in the message field (person chats, empty field) and "Play a game" in the ⋮ menu | found | found (shortcut added 2026-12-19, tested in `games_browser_test`) | level |
-| Private group page: members, ask to join, let in or refuse, remove, invite link and QR, leave or delete, "not confirmed" note | found (`MembersDialog`) | found (`groupPage`) | level in code; the web leave confirmation lacks the explaining line the phone has |
+| Private group page: members, ask to join, let in or refuse, remove, invite link and QR, leave or delete, "not confirmed" note | found (`MembersDialog`) | found (`groupPage`) | level in code; the web leave confirmation was added 2026-12-19|
 | Disappearing messages | found | found | check |
 | Voice messages, files, pictures | found | found (browser test passes) | level |
 | Calls | found | found (browser test passes) | level |
@@ -74,7 +74,7 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 
 - Structure and menu names are level.
 - Gaps found and closed on 2026-12-19: the channel guide, Signal per neighbour and the battery and temperature history. The sensor sub pages were not a gap.
-- Still open: archive (probably not a feature on either side) and scanning an invitation QR on the web.
+- Still open: archive (probably not a feature on either side) and the live camera scan of an invitation on the web (the reader itself is tested).
 - Every "check" row needs one run on both sides before it can be called level: same texts, same steps, same states, light and dark, large text.
 - Games, sensors and groups are the largest to check by hand.
 
