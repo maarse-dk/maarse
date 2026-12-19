@@ -127,7 +127,9 @@ private fun ToolTile(c: ToolCard, modifier: Modifier, needs: Boolean, onClick: (
             ToolArtDrawing(c.art, Modifier.fillMaxWidth().height(80.dp))
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).heightIn(min = 52.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(c.page.title, style = Type.rowTitle.copy(fontWeight = FontWeight.Bold), color = p.text, maxLines = 2)
+            // Two to a row: with a large system font a long word (Netværks-crawl) would break in the middle, so the title steps down a little.
+            val big = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+            Text(c.page.title, style = Type.rowTitle.copy(fontWeight = FontWeight.Bold).let { if (big) it.copy(fontSize = it.fontSize * 0.8f) else it }, color = p.text, maxLines = 2)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (needs) StatusDot(Dot.WARN, 7.dp)
                 RawText(if (needs) tr("Needs a radio") else c.sub, style = Type.rowSub.copy(fontSize = 12.5.sp, lineHeight = 16.sp), color = p.textSub, maxLines = 2)

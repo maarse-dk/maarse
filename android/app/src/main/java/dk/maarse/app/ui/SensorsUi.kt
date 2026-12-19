@@ -500,7 +500,7 @@ fun SensorAlarmsScreen(node: String) {
         Group {
             if (alarms.isEmpty()) ListRow("None so far", trailing = Trailing.None)
             alarms.take(30).forEachIndexed { i, (t, raised, text) ->
-                ListRow((if (raised) "" else tr("Cleared: ")) + text, sub = time(t * 1000), raw = true, titleColor = if (raised) pal.bad else Color.Unspecified, trailing = Trailing.None)
+                ListRow((if (raised) "" else tr("Cleared: ")) + text, sub = java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(t * 1000)), raw = true, titleColor = if (raised) pal.bad else Color.Unspecified, trailing = Trailing.None)
                 if (i < minOf(29, alarms.lastIndex)) RowDivider(16.dp)
             }
         }
@@ -586,7 +586,7 @@ private fun ColumnScope.OwnersPage(node: String) {
                     val self = o.person == me
                     val title = if (self) tr("You") else tr("Owner {0}", o.slot + 1)
                     val subText = if (self) tr("Owner {0} · that is you", o.slot + 1)
-                        else tr("Owner {0} · {1}", o.slot + 1, o.person.take(8)) + " · " + (if (o.devices == 1) tr("1 device") else tr("{0} devices", o.devices))
+                        else o.person.take(8) + " · " + (if (o.devices == 1) tr("1 device") else tr("{0} devices", o.devices))
                     ListRow(title, sub = subText, raw = true, leading = { Avatar(title, o.person, size = 36.dp) },
                         trailing = if (owners!!.size > 1) Trailing.Custom { TextButton(onClick = { remove = o }) { Text(if (self) "Remove me" else "Remove") } } else Trailing.None)
                     if (i < owners.orEmpty().lastIndex) RowDivider(16.dp)

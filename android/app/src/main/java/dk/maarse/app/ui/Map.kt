@@ -496,7 +496,14 @@ internal fun MapArea(all: List<MapPoint>, shown: List<MapPoint>, selected: Strin
 
 private fun makeView(points: List<MapPoint>, w: Float, h: Float): View {
     // APRS stations come from all over the world: they never decide where the map looks.
-    val points = points.filter { it.kind != PKind.APRS }
+    val points = points.filter { it.kind != PKind.APRS && !(it.lat == 0.0 && it.lon == 0.0) }.let { ps ->
+        // One far-away point (a bad fix, a spot from another country) must not zoom the map out to the whole world:
+        // keep what lies within about 300 km of the middle of the points, unless that would leave nothing.
+        if (ps.size < 3) ps else {
+            val mLat = ps.map { it.lat }.sorted()[ps.size / 2]; val mLon = ps.map { it.lon }.sorted()[ps.size / 2]
+            ps.filter { kotlin.math.abs(it.lat - mLat) < 2.7 && kotlin.math.abs(it.lon - mLon) < 2.7 / max(cos(Math.toRadians(mLat)), 0.2) }.ifEmpty { ps }
+        }
+    }
     if (points.isEmpty() || w <= 0f) return View(0.0, 0.0, 1.0, 1.0, w, h)
     val latMin = points.minOf { it.lat }; val latMax = points.maxOf { it.lat }
     val lonMin = points.minOf { it.lon }; val lonMax = points.maxOf { it.lon }

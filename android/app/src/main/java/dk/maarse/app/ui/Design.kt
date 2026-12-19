@@ -413,25 +413,33 @@ fun Banner(
         BannerKind.WARN -> Triple(p.warnContainer, p.text, p.warn)
         BannerKind.INFO -> Triple(p.accentContainer, p.text, p.accent)
     }
+    // With a large system font the button goes under the text, so the text keeps the width.
+    val big = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+    val stacked = big && action != null && onAction != null
+    val lines = if (big) 4 else 2
     Row(
         modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().heightIn(min = 64.dp).clip(Radius.card).background(bg)
             .clickable(onClick = onClick)
             .semantics { liveRegion = if (kind == BannerKind.ALARM) LiveRegionMode.Assertive else LiveRegionMode.Polite }
-            .padding(start = 12.dp, end = if (action != null) 8.dp else 14.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 12.dp, end = if (action != null && !stacked) 8.dp else 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(32.dp).clip(CircleShape).background(iconBg), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(18.dp), tint = if (p.dark) p.onAccent else Color.White)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            if (raw) RawText(title, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            else Text(title, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (raw) RawText(title, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = fg, maxLines = lines, overflow = TextOverflow.Ellipsis)
+            else Text(title, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = fg, maxLines = lines, overflow = TextOverflow.Ellipsis)
             if (text.isNotEmpty()) {
-                if (raw) RawText(text, style = Type.rowSub, color = p.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                else Text(text, style = Type.rowSub, color = p.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (raw) RawText(text, style = Type.rowSub, color = p.textSub, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                else Text(text, style = Type.rowSub, color = p.textSub, maxLines = lines, overflow = TextOverflow.Ellipsis)
             }
+            if (stacked) Box(
+                Modifier.padding(top = 6.dp).heightIn(min = 48.dp).clip(Radius.button).background(iconBg).clickable(onClick = onAction!!).padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(action!!, style = Type.button, color = if (p.dark) p.onAccent else Color.White, maxLines = 1) }
         }
-        if (action != null && onAction != null) Box(
+        if (action != null && onAction != null && !stacked) Box(
             Modifier.heightIn(min = 48.dp).clip(Radius.button).background(iconBg).clickable(onClick = onAction).padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) { Text(action, style = Type.button, color = if (p.dark) p.onAccent else Color.White, maxLines = 1) }
