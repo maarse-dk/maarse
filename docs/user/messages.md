@@ -10,7 +10,7 @@ for them.
 
 | | Android app | Web client (PC) |
 |---|---|---|
-| 1 | Open **Chats** and tap the pencil, or open a contact under **Contacts** and tap **Message** | Click the person in the list on the left |
+| 1 | Open **Chats** and tap the pencil, or search for the person in **Chats** and tap their name | Click the person in the list on the left |
 | 2 | Type and tap **Send** | Type in *Write a message* and press **Enter** |
 | 3 | Watch the line under the message (see below) | The same line under the message |
 

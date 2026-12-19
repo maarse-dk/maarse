@@ -39,7 +39,7 @@ DS18B20, GPS og partikelsensorer og 5 V-gassensorer. Tjek en ny sensors første 
 
 ## Sæt en sensor op
 
-1. Åbn **Noder > Sensorer > Sæt en sensor op** på computeren.
+1. Åbn **Dig > Sensorer > Sæt en sensor op** på computeren.
 2. Vælg et udgangspunkt, fx **Frostalarm**.
 3. Ret sætningerne, hvis du vil. "Når Temperatur er under 10 °C i 2 målinger,
    send en alarm." Testen til højre viser en simuleret dag og hvor meget af
@@ -52,7 +52,7 @@ DS18B20, GPS og partikelsensorer og 5 V-gassensorer. Tjek en ny sensors første 
    opsætningen.
 5. Tag kablet ud. Sensoren sover nu mellem målingerne.
 
-Dine værdier og alarmer vises under **Noder > Sensorer** på computeren og på
+Dine værdier og alarmer vises under **Dig > Sensorer** på computeren og på
 telefonen. Tryk på stjernen for at have en sensor øverst.
 
 ## Ret den senere

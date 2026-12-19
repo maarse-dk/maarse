@@ -10,7 +10,7 @@ på dem.
 
 | | Android-app | Webklient (pc) |
 |---|---|---|
-| 1 | Åbn **Chats** og tryk på blyanten, eller åbn en kontakt under **Noder** og tryk på **Besked** | Klik på personen i listen til venstre |
+| 1 | Åbn **Chats** og tryk på blyanten, eller søg efter personen i **Chats** og tryk på navnet | Klik på personen i listen til venstre |
 | 2 | Skriv og tryk på **Send** | Skriv i *Skriv en besked* og tryk på **Enter** |
 | 3 | Se linjen under beskeden (se nedenfor) | Den samme linje under beskeden |
 

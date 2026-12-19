@@ -2738,6 +2738,9 @@ function remoteWaiting(box, what) {
 }
 const plural = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);
 // A message from another device of the same account arrives from the account address, which no node answers to.
+// One address per person: a node that announced "I belong to person X" is written to, played with and shown as X.
+// The host already shows incoming mail from a device as its person; this does the same for what we open or send.
+const peerAddr = a => state.nodeInfo.get(a)?.personAddr || a;
 const ownAccount = a => { try { return !!a && acct.p?.person === a; } catch { return false; } };
 const OWN_ACCOUNT_NOTE = "This is your own account: it shows messages written on your other devices. To answer, use the device you want to write on.";
 function label(addr) { return ownAccount(addr) ? t("My other device") : nicknames[addr] || announcedName(addr) || "Unnamed · " + addr.slice(0, 4); }
@@ -3435,6 +3438,7 @@ function areaFilterBar(chatKey, keys, after) {
 }
 
 function openChat(key) {
+  if (key.startsWith("dm:")) key = "dm:" + peerAddr(key.slice(3));
   markTab("chats"); setView("chat"); state.active = key; state.unread.delete(key); mentioned.delete(key); histMarkRead(key); renderSide(); renderChat();
 }
 function markChatRead(key) { state.unread.delete(key); mentioned.delete(key); histMarkRead(key); renderSide(); }
@@ -3488,7 +3492,22 @@ function chatHidden(key) {
   return !newer;
 }
 
+// A chat that was started on a device address moves into the person's chat once we know whose device it is.
+function mergeDeviceChats() {
+  for (const key of [...state.convs.keys()]) {
+    if (!key.startsWith("dm:")) continue;
+    const dev = key.slice(3), person = peerAddr(dev);
+    if (person === dev) continue;
+    const to = "dm:" + person, from = state.convs.get(key) || [];
+    const merged = [...conv(to), ...from].sort((a, b) => (a.ts || a.sentAt || 0) - (b.ts || b.sentAt || 0));
+    state.convs.set(to, merged); state.convs.delete(key);
+    if (state.unread.has(key)) { state.unread.set(to, (state.unread.get(to) || 0) + state.unread.get(key)); state.unread.delete(key); }
+    if (nicknames[dev] && !nicknames[person]) { nicknames[person] = nicknames[dev]; store.set("nicknames", nicknames); }
+    if (state.active === key) state.active = to;
+  }
+}
 function renderSide() {
+  mergeDeviceChats();
   const ch = $("channels"); ch.replaceChildren();
   const ct = $("contacts"); ct.replaceChildren();
   // One list of conversations, as on the phone: pinned first (the last one pinned on top), then the newest.
@@ -5399,6 +5418,7 @@ async function send() {
 }
 // Sends a text to a conversation ("dm:<addr>" or "ch:<addr>") and shows it there.
 async function sendTextTo(key, text) {
+  if (key.startsWith("dm:")) key = "dm:" + peerAddr(key.slice(3));
   const [kind, addr] = key.split(":");
   const req = state.nextReq++ & 0xffff;
   const m = { mine: true, text, time: now(), sentAt: Date.now(), status: "sending…", kind: kind === "ch" ? "ch" : "dm" };
@@ -16385,6 +16405,7 @@ function gmConnected() {
 }
 async function gmSend(peer, text) {
   if (!transport) return;
+  peer = peerAddr(peer);
   const key = "dm:" + peer, req = state.nextReq++ & 0xffff;
   const m = { mine: true, text, time: now(), sentAt: Date.now(), status: "sending…", kind: "dm" };
   if (!state.contacts.has(peer)) state.contacts.set(peer, { heard: false });
@@ -17070,6 +17091,7 @@ function gmInfo(g) { editDialog(t("How to play"), el("p", { style: "margin:0", t
 
 // Choose a game for this contact; `only` shows one of them (play again).
 async function gmPick(peer, only) {
+  peer = peerAddr(peer);
   try { await gmCall({ op: "list" }); } catch {}
   const box = el("div", { className: "gm-pick" });
   const close = editDialog(t("Play with {0}", label(peer)), box);
@@ -17764,7 +17786,7 @@ function selectNode(id) {
 const narrowWide = () => window.matchMedia("(max-width: 1100px)").matches;
 function messageNode(r) {
   if (r.net === "c") { mc.node = null; markTab("chats"); setView("meshcore"); mcOpenConversation({ kind: "direct", id: r.id, title: r.name }); return; }
-  state.active = "dm:" + r.id; state.unread.delete(state.active); markTab("chats"); setView("chat"); renderSide(); renderChat();
+  state.active = "dm:" + peerAddr(r.id); state.unread.delete(state.active); markTab("chats"); setView("chat"); renderSide(); renderChat();
 }
 const nodeSegOf = a => ["Backbone", "Repeater"].includes(nodeKindOf(a)) ? "repeaters" : "people";
 function openNode(a) { state.nodeSel = a; state.target = null; state.nodeKindSeg = nodeSegOf(a); markTab("nodes"); state.seg = "nodes"; setView("node"); }

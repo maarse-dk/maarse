@@ -124,6 +124,12 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         return writableDatabase.insertWithOnConflict("msg", null, v, SQLiteDatabase.CONFLICT_IGNORE)
     }
 
+    /** All messages of one conversation key move to another (a device chat into its person's chat). */
+    fun moveConv(from: String, to: String) {
+        if (from == to) return
+        writableDatabase.execSQL("UPDATE OR IGNORE msg SET conv = ? WHERE conv = ?", arrayOf(to, from))
+    }
+
     /** A message the app already has from a live event: give it the host's history id instead of a second row. */
     fun adopt(histId: Long, conv: String, mine: Boolean, from: String, text: String, ts: Long): Boolean {
         // Already imported (the host sends its history again on every connect).

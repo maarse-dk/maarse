@@ -158,6 +158,17 @@ try {
   else fail(`call: too little audio (A ${ab}, B ${ba})`);
   await ev("callHangup()");
   if (await until2("call.state === 'idle'", 10)) ok("call: hung up on both sides"); else fail("call: B did not hang up");
+  // One address per person: a chat started on a device address is the person's chat.
+  {
+    const dev = "d".repeat(32), person = "e".repeat(32);
+    await ev(`state.nodeInfo.set("${dev}", { addr: "${dev}", name: "Phone", personAddr: "${person}", person: true });
+      conv("dm:${dev}").push({ mine: true, text: "from the device chat", ts: 1 }); renderSide();
+      openChat("dm:${dev}"); true`);
+    const r = await ev(`JSON.stringify({ active: state.active, hasDev: state.convs.has("dm:${dev}"), n: (state.convs.get("dm:${person}") || []).length, peer: peerAddr("${dev}") === "${person}", plain: peerAddr("${"f".repeat(32)}") === "${"f".repeat(32)}" })`);
+    const o = JSON.parse(r);
+    if (o.active === "dm:" + "e".repeat(32) && !o.hasDev && o.n === 1 && o.peer && o.plain) ok("one address: a device chat moves into the person's chat, and a plain node keeps its address");
+    else fail("one address: " + r);
+  }
   void cliAddr;
   ws2.close();
   ws.close();

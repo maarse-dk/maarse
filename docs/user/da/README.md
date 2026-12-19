@@ -19,7 +19,7 @@ den danske app (Indstillinger, Noder, Chats ...).
 | Kanaler | planlagt |
 | Filer, billeder og tale | planlagt |
 | Opkald | planlagt |
-| `maarse://`-sider | planlagt |
+| `maarse://`-Pages | planlagt |
 | Advarsler | planlagt |
 | Én konto på flere enheder | planlagt |
 | Sikkerhedsnumre | planlagt |

@@ -7,8 +7,7 @@ hold sends the app file; the other phone installs it.
 ## From your Android phone
 
 1. Open **You** (the last tab at the bottom) and choose
-   **Share Må:rse with another phone**. In the full settings it is under
-   **This phone**.
+   **Share Må:rse with another phone** (under **Share and help**).
 2. Press **Send the app**. Android opens its share list.
 3. Choose **Quick Share** (also called Nearby Share) or **Bluetooth**, and then
    the other phone.

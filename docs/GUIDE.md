@@ -37,18 +37,16 @@ Then connect with the web client via **USB / serial** (needs Chrome or Edge) or 
 
 ## Finding your way
 
-The phone app and the web client each have four places. In the working copy (not yet released) the phone app has moved to
-the new layout; the web client still has the old one, with **Contacts** where the phone has **Explore**:
+The phone app and the web client each have the same four places: **Chats**, **Map**, **Explore** and **You**. In the working copy (not yet released) both have moved to the new layout; the web client's look was tried in Chrome on 2026-12-19, but not every row is checked on both sides (see the [parity matrix](design/parity-matrix.md)):
 
 | Place | What is there |
 |---|---|
 | **Chats** | All conversations. Search (people, chats, filters All, Unread, Direct and Channels, mark all as read) and + (New chat: scan QR, channel or group, link or address, your contact card, people nearby). A conversation's ⋮ holds game, members, invite, who gets your messages, contact and Delete chat |
 | **Map** | Where people, repeaters and sensors are; search; layers (on a PC also the list beside the map) |
-| **Explore** (phone) | Pages: favourites, address or search, page servers |
-| **Contacts** (web client) | People, Repeaters, Sensors and Pages; add a contact |
-| **You** | Your name and QR code, search in the settings, Network (status, role and regions, troubleshooting), Radio, Sensors, Repeaters (with Announces), Profile and account, Notifications, Appearance and language, and under More: Tools, MeshCore, Internet and sharing |
+| **Explore** | Pages: search, favourites, announced and saved Pages, your own Pages and Pages settings |
+| **You** | Your name and QR code, search in the settings. Your equipment (Radio, Sensors), The network (Network with role and regions, repeaters, neighbours, backbones, alerts and MeshCore; Tools), Account and app (account and devices, notifications and sounds, appearance and language, connected apps), Share and help, and the Simple or Advanced view |
 
-On the phone, people are found through Chats › Search and New chat; Sensors and Repeaters are under You.
+People are found through Chats › Search and New chat; Sensors and Repeaters are under You. The design is in the [Android design direction](design/android-design-direction.md).
 
 In the car (Android Auto) the map is the first screen, with buttons for **Chats**, **Contacts**, **You** and war
 driving. The car has no keyboard while driving, so names, searching, joining channels, pairing, backup words, camera
@@ -617,10 +615,10 @@ The web client has a **Diagnostics** page (the button next to Status/Radio):
 ## Managing a repeater in the field (2026-11-26)
 
 An administrator of a node can manage it over LoRa or the internet without a login: every command travels end-to-end encrypted, and the encryption proves which address sent it (the commands carry no separate signature).
-Web client: Contacts > the node > Manage. Android: contact page > **Manage this node**.
+Web client and Android: You > The network > Network > Repeaters > the repeater > **Manage**.
 
 **Setting the administrators** (at most 4) is done while connected to the node itself (USB or Bluetooth), never over the mesh:
-web client: Settings > **Radios, role and regions**; Android: Settings > **Role and regions** (2026-11-27) >
+web client and Android: You > The network > Network > **Administrators** (Advanced view),
 **Administrators of this node**. Enter one address per line and press **Save administrators**; the list replaces the old one,
 and nothing is saved if a line is not a 32-character address. Use the address of the device you will manage the node *from*
 (its address in Settings, or **Copy address** on its node page), not the node's own, and for linked devices each device's
@@ -673,9 +671,8 @@ only choose a new one: no messages, settings or administrators. USB works as bef
   a node with the factory code. 123456 cannot be chosen again. The device that sets the code over Bluetooth stays paired.
 - **Choose it right after flashing, preferably over USB:** until then anyone within Bluetooth range can use 123456 to
   choose the code first. If that happens, set a new one over USB.
-- **Change it** while connected to the node: web client Settings > **Radios, role and regions** > **Bluetooth code**;
-  Android: Settings > **Role and regions** > **Bluetooth code**. The node never shows or sends the code.
-- **Change it from afar** as administrator: Contacts > the node > **Manage** (web), **Manage this node** (Android). The
+- **Change it** while connected to the node: You > Your equipment > Radio > **Bluetooth** (web client and Android). The node never shows or sends the code.
+- **Change it from afar** as administrator: You > The network > Network > Repeaters > the repeater > **Manage** (web client and Android). The
   command travels end-to-end encrypted.
 - **Pairing:** the phone or computer asks for the code when it connects. Before the Android app pairs with a radio it does not know, and on the web client's connection page, the factory code 123456 is named (from 0.9.22), because the system's own pairing window may suggest 0000 or 1234. Up to 4 devices are remembered. If a computer
   does not ask by itself, pair the node in its Bluetooth settings first.
@@ -790,7 +787,7 @@ Status keys 103-117 in `docs/protocol-spec.md`. Verified: unit tests for the NME
 
 ## Experimental (Android, 2026-11-25)
 
-Settings › **Experimental** (beta) holds the tools below. Apart from the three signal tools and Sight's bearing sweep (both below), they only read from the radio:
+You › The network › **Tools** (beta; some tools only in Advanced view) holds the tools below. Apart from the three signal tools and Sight's bearing sweep (both below), they only read from the radio:
 
 - **Spectrum and waterfall**: the radio measures the signal strength on 64 frequencies (EU 863-870 MHz in steps of 110 kHz; the tag's radio part is built for 863-928 MHz, so there is no 433 MHz band: a test on the tag showed a higher, flat noise floor there) and the app draws the latest sweep as a line and the last minutes as a waterfall that slides down smoothly. **Live** repeats sweeps (about 5-8 a second on the SX1262, an estimate) and stops by itself after 2 minutes and when you leave the page; **Sweep once** does one. While it sweeps, the radio does not receive messages. Needs the new firmware. Commands `0x3d`/`0xBF`, see the protocol specification.
 - **GPS**: sky view with every satellite (in use filled), signal per satellite, height, speed, accuracy (HDOP), position and time from the satellites. Needs the new firmware on a board with a GPS module (RAK WisMesh Tag); the GPS is only on while position sharing is on. Satellites that are used are matched by number only, so with several systems a number can be marked used for the wrong one.
@@ -798,7 +795,7 @@ Settings › **Experimental** (beta) holds the tools below. Apart from the three
 - **Battery and temperature**: the radio's battery with time left, what uses power, 24 hour and 7 day history with charging marked, and chip temperature. A WisMesh Tag with the new firmware works out the time left itself: an estimate from its 1000 mAh battery and typical currents at first, measured from the fall of the voltage once it has been off power for an hour. What uses power (basic running, listening, sending, GPS) is always an estimate: no board can measure current. With other radios the app estimates the time left from its last 6 hours of history. The PC web client shows the same under Settings, Experimental, Battery.
 - **War driving on the map**: a choice on the Map tab (the War driving chip, or Experimental): a dot where the radio heard someone and the position was known then (green strong, amber weak, red barely) and the outline of the reach. Outside a war driving trip the app looks once a minute, with the same rules for freshness, and saves at most one dot per 25 m.
 
-History (battery, temperature, neighbour signals, war driving points) is kept for 7 days in the app's own files on the phone, one value a minute while the app runs and a radio answers; it can be switched off under Experimental. The PC web client has the Spectrum and Recordings pages (below) and a Battery tab without history; GPS, signal per neighbour, battery history and the war driving dots on the map are not in the web client yet (war driving trips and upload are, see below). 
+History (battery, temperature, neighbour signals, war driving points) is kept for 7 days in the app's own files on the phone, one value a minute while the app runs and a radio answers; it can be switched off under Tools. The PC web client has the Spectrum and Recordings pages (below); per the [parity matrix](design/parity-matrix.md), signal per neighbour and the battery and temperature history were added to it on 2026-12-19 (working copy, tried in Chrome with sample data only, not with a real radio). GPS and the war driving dots on the map: not confirmed for the web client here (war driving trips and upload are, see below). 
 
 **Spectrum recordings** (web client and Android app, You › Tools › Spectrum › Record; in the app the saved scans are under Experimental › Recordings): choose 1, 2, 5 or 10 minutes and press Record. The radio sweeps the whole time, so it hears no messages meanwhile. The result is a small file (a few hundred bytes for 5 minutes) saved in the browser under Recordings, with the player: a picture of the band over time, the spectrum at the chosen moment, what stands out (constant carriers, regular bursts, rising noise, pulses) in plain words, and statistics. **Save file** and **Open a file…** move a recording between devices. The file format is in the protocol specification (`MSR2`; files of the first format are still read). The frequencies shown come from the file, so a recording stays readable on any device. **Record on a radio** (web client: You › Tools › Record on a radio; app: Experimental › Recordings): choose the radio connected to this computer or phone, or a repeater you are an administrator of, and a duration (1, 2, 5 or 10 minutes). The radio records on its own, 10 sweeps a second, and hears and sends nothing until it is done (a repeater is out of the network for that time), then sends the finished file (a few hundred bytes) back: over USB or Bluetooth at once, from a repeater over LoRa in a minute or two. The file lands under Recordings. The file has 1 s cells (4 bit each, range coded), so 5 minutes of real, busy band is about 600 bytes. Status 2026-11-26: the format and all three writers and readers are tested against each other (Rust, JavaScript and Kotlin give the same bytes); a recording on a Heltec V4 was made over USB and, through maarse-host and a XIAO as modem, over LoRa (60 s, the file came back and played). The ESP32 takes the memory for a recording from its file buffers, because its stack is what is left of its RAM.
 
@@ -1070,7 +1067,7 @@ The client asks for the picture like a page, with the step as the first path seg
 
 **Title.** A line `@title Hals Havn BBS` (anywhere, usually first) is the page's title, like `<title>` on a web page: shown above the page and in the lists of pages, not on the page itself. Without it the first heading is used.
 
-**Favourites and search.** Contacts › Announces has a Users and a Pages tab, each with a search field; a star makes a user or a node's pages a favourite (shown first). The star is also on a node's page and above an open page.
+**Favourites and search.** Explore has Pages search with Favourites, Announced and Saved; the Network page lists Nearby (announces), each with a search field; a star makes a user or a node's pages a favourite (shown first). The star is also on a node's page and above an open page.
 
 **Pictures in chats.** When a picture goes over LoRa, the web client and the Android app ask how to send it: colour (up to 8 KB), grey (about 1.3 KB) or dots, each shown with its real size and air time.
 

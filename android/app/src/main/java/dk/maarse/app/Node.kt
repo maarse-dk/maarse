@@ -163,6 +163,12 @@ object Node : LinkListener {
     /** Device address to the person it claims to belong to (from announces). A person has no announce of its own. */
     private val personOfDevice = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    /** One address per person: a device that announced whose it is, is written to, played with and shown as that person. */
+    fun peerAddr(addr: String): String = personOfDevice[addr] ?: addr
+
+    /** The conversation key with a device address turned into the person's address ("dm:<device>" to "dm:<person>"). */
+    fun canonConv(conv: String): String = if (conv.startsWith("dm:")) "dm:" + peerAddr(conv.removePrefix("dm:")) else conv
+
     /** The name a device that claims to belong to this person calls itself (chats and games come from the person's address). */
     private fun nameViaDevice(addr: String): String? =
         personOfDevice.entries.firstOrNull { it.value == addr && nodes.value[it.key]?.name?.isNotEmpty() == true }?.let { nodes.value[it.key]?.name }
@@ -424,7 +430,8 @@ object Node : LinkListener {
 
     fun maxText(conv: String) = if (conv.startsWith("ch:")) 190 else (me.value?.maxText ?: 148)
 
-    fun sendText(conv: String, text: String): String? {
+    fun sendText(convIn: String, text: String): String? {
+        val conv = canonConv(convIn)
         val t = text.trim()
         if (t.isEmpty()) return null
         if (t.toByteArray().size > maxText(conv)) return "The message is too long"
@@ -1504,7 +1511,13 @@ object Node : LinkListener {
             is Ev.Route -> heard(ev.dest) { it.copy(hops = ev.hops) }
             is Ev.NodeInfo -> heard(ev.addr) {
                 ev.caps?.let { Pages.noteCaps(ev.addr, it) }
-                ev.personAddr?.let { p -> personOfDevice[ev.addr] = p }
+                ev.personAddr?.let { p ->
+                    if (personOfDevice.put(ev.addr, p) != p && p != ev.addr) {
+                        // A chat started on the device address moves into the person's chat.
+                        db.moveConv("dm:${ev.addr}", "dm:$p")
+                        bump()
+                    }
+                }
                 it.copy(hops = ev.hops, name = ev.name ?: it.name, mv = ev.mv ?: it.mv, usb = ev.usb ?: it.usb, lat = ev.lat ?: it.lat, lon = ev.lon ?: it.lon, role = ev.role ?: it.role, person = ev.person || it.person, prec = ev.prec ?: it.prec)
             }
             is Ev.Sent -> pending.remove(ev.req)?.let { setStatus(it, "sent", ev.msgId) }

@@ -217,7 +217,9 @@ class Nav(start: Screen) {
     val mcChatOpen: Boolean get() = welcome == null && tab == Tab.CHATS && stacks.getValue(tab).isEmpty() && McNav.open != null
     val canGoBack get() = mcChatOpen || stacks.getValue(tab).isNotEmpty() || tab != Tab.CHATS
     fun clearChats() = stacks.getValue(Tab.CHATS).clear()
-    fun go(s: Screen) {
+    fun go(screen: Screen) {
+        // One address per person: a chat opened on a device address opens on the person's address.
+        val s = if (screen is Screen.Chat) Screen.Chat(Node.canonConv(screen.conv)) else screen
         // Picked in the list beside an open screen: it takes that screen's place.
         if (listTouched) {
             listTouched = false

@@ -37,7 +37,7 @@ DS18B20, GPS and particle sensors, and 5 V gas sensors. Check a new sensor's fir
 
 ## Set up a sensor
 
-1. On the computer open **Contacts > Sensors > Set up a sensor**.
+1. On the computer open **You > Sensors > Set up a sensor**.
 2. Pick a starting point, for example **Frost alarm**.
 3. Change the sentences if you like. "When Temperature is below 10 °C for 2
    readings, send an alarm." The test on the right shows a simulated day and
@@ -50,7 +50,7 @@ DS18B20, GPS and particle sensors, and 5 V gas sensors. Check a new sensor's fir
    owner and gets the setup.
 5. Unplug the cable. The sensor now sleeps between readings.
 
-Your values and alarms show up under **Contacts > Sensors** on the computer and
+Your values and alarms show up under **You > Sensors** on the computer and
 on the phone. Press the star to keep a sensor at the top.
 
 ## Change it later

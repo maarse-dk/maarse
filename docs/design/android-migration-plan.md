@@ -1,6 +1,6 @@
 # Android migration plan
 
-> **Type:** how-to · **Status:** stages 1 to 6 `working copy` (Android: built, seen on a phone); some deeper pages keep their old order of rows. Where this plan and the v8.1 menu mockup differ, the mockup wins. This plan moves the Android app to the [Android design direction](android-design-direction.md). Web client parity is **not done**; see [Web client parity](#web-client-parity).
+> **Type:** how-to · **Status:** stages 1 to 6 `working copy` (Android: built, seen on a phone); some deeper pages keep their old order of rows. Where this plan and the v8.1 menu mockup differ, the mockup wins. This plan moves the Android app to the [Android design direction](android-design-direction.md). The PC web client also has the four places (built, working copy; not every row verified on both sides); see [Web client parity](#web-client-parity).
 
 This plan describes how today's Android code (`android/app/src/main/java/dk/maarse/app`) moves to the design direction:
 
@@ -127,7 +127,9 @@ Each stage builds, passes its tests and can be shipped on its own.
 
 ## New navigation types
 
-Replace the flat `MePage` and `NetPage` with typed destinations. Each one knows:
+**Not built.** The flat `MePage` enum is kept (about 200 uses in the code, counted 2026-12-19) and the `Dest` tree below was not built. Only `Tab` (Chats, Map, Explore, You) follows this section. The text below stays as the design that was planned.
+
+The plan was to replace the flat `MePage` and `NetPage` with typed destinations. Each one knows:
 
 - its title
 - its parent (which builds the back path and the search path)
@@ -437,7 +439,7 @@ Status labels in the documentation follow [the index](../index.md#status-labels)
 
 ## Web client parity
 
-**Status: not done.** CLAUDE.md requires the Android app and the PC web client (`maarse-client`, served by `maarse-host`) to stay level. The owner chose to build Android first. Until the web client follows, every stage report must say plainly that web client parity is not done.
+**Status:** `working copy`. Both sides have the four places and the same You tree; this was found by reading both codebases on 2026-12-19 and seeing both in Chrome and on a phone. It is **not** verified row by row on both sides: see the [parity matrix](parity-matrix.md) for each feature and its verdict (level or check). CLAUDE.md requires the Android app and the PC web client (`maarse-client`, served by `maarse-host`) to stay level; the owner chose to build Android first.
 
 What the web client must follow, stage by stage:
 
@@ -456,16 +458,16 @@ How:
 - Follow the same sitemap and the same 20 rules. Use the PC's space for side-by-side panes, not for different content.
 - `tools/client_browser_test.mjs` and `tools/client_syntax_test.mjs` must pass.
 - The simulated phone in `docs/denmark/phone-app` is checked with `tools/phone_parity_test.mjs`. That test covers commands, not layout. Update the simulated phone's screens when the web client's change.
-- Track parity in a table in this page, one row per stage, with `not done`, `in progress` or `done`.
+- Track parity in the [parity matrix](parity-matrix.md); the table below gives the state per stage.
 
 | Stage | Android | Web client |
 | --- | --- | --- |
-| 1 Theme and components | not started | not done |
-| 2 Shell and Chats | not started | not done |
-| 3 You, Radio and Network | not started | not done |
-| 4 Guides | not started | not done |
-| 5 Explore and Pages | not started | not done |
-| 6 Sounds and tones | not started | not done |
+| 1 Theme and components | built (working copy) | built (working copy), look to check |
+| 2 Shell and Chats | built (working copy) | built (working copy), seen in Chrome |
+| 3 You, Radio and Network | built (working copy) | built (working copy), most rows still to check |
+| 4 Guides | built (working copy) | built (working copy); channel guide tried in Chrome |
+| 5 Explore and Pages | built (working copy) | built (working copy), seen in Chrome |
+| 6 Sounds and tones | built (working copy) | built (working copy), to check |
 
 ## Documentation to update
 
