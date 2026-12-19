@@ -454,7 +454,7 @@ function pagePicture(caption, src, style, base) {
 }
 
 // ---------- navigation (Shell.kt Nav): four places, everything about yourself under You ----------
-const TABS = [["CHATS", "Chats", "chat"], ["MAP", "Map", "map"], ["CONTACTS", "Contacts", "people"], ["YOU", "You", "person"]];
+const TABS = [["CHATS", "Chats", "chat"], ["MAP", "Map", "map"], ["CONTACTS", "Explore", "people"], ["YOU", "You", "person"]];
 const UI = {
   tab: "CHATS", stacks: { CHATS: [], MAP: [], CONTACTS: [], YOU: [] }, sheet: false, dialog: null, toast: null, started: Date.now(),
   draft: {}, filter: "", annQuery: "", shown: null, err: null, rec: null, dark: false, scroll: {}, editingUrl: false,

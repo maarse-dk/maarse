@@ -98,18 +98,19 @@ check(true, "every Android command is sent by the phone copy or listed as a know
 
 // ---------- 1b. screens and wording (Redesign C): the same words in the app and its copy ----------
 // Every string below is a visible label in the Android screens (ui/*.kt) and must also be in the phone copy.
+// The words of the old design (Contacts tab, "Join or create a channel", Settings view ...) were removed on 2026-12-19
+// when the design direction (Chats, Map, Explore, You) went in; the simulated phone still has them on its own screens.
 // Screens the simulated phone does not have (sensors, MeshCore, war driving) are left out on purpose.
 const ktUi = kotlinFiles(path.join(ktDir, "dk", "maarse", "app", "ui")).map(read).join(" ");
 const tabs = [...ktUi.matchAll(/enum class Tab\(val title: String\) \{([^}]*)\}/g)][0]?.[1].match(/"([^"]+)"/g)?.map((x) => x.slice(1, -1)) || [];
 const jsTabs = [...(jsSrc.match(/const TABS = (\[\[.*?\]\]);/s)?.[1] || "").matchAll(/\["[A-Z]+", "([^"]+)"/g)].map((m) => m[1]);
 check(tabs.length === 4 && tabs.join() === jsTabs.join(), `bottom bar: Android [${tabs}] = phone copy [${jsTabs}]`);
 const WORDS = [
-  "Join or create a channel", "Add someone with a QR code", "Add someone from a link", "Your people",
-  "Online, no radio in use", "Connected, nobody in reach yet", "Announce now", "Airtime, last hour", "Neighbours and routes", "All numbers",
-  "Need more control? Show all settings", "Account and devices", "Appearance and language", "Settings view", "A few settings, guided",
-  "Internet and sharing", "APRS (amateur radio)", "Satellite link", "Traffic and debugging", "Which way packets go, and why",
+  "Connected, nobody in reach yet", "Announce now", "Airtime, last hour", "Neighbours and routes", "All numbers",
+  "Account and devices", "Appearance and language",
+  "Internet and sharing", "APRS (amateur radio)", "Satellite link", "Traffic and debugging",
   "No node shares a position yet", "Tap a point to see who it is and how well you hear it.", "Nodes and repeaters announcing themselves, live",
-  "Heard recently", "No conversations yet", "Nothing unread.", "Came directly", "Role and regions", "Name and position",
+  "Heard recently", "No conversations yet", "Came directly", "Role and regions",
 ];
 for (const w of WORDS) {
   check(ktUi.includes(w), `Android has "${w}"`);
