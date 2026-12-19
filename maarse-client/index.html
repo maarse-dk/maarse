@@ -2628,7 +2628,7 @@ let hiddenChats = store.get("hiddenChats", {});
 let heardSaveTimer = null;
 function rememberHeard(addr, name) {
   const old = heardStore[addr], k = state.nodeInfo.get(addr);
-  heardStore[addr] = { at: Date.now(), name: name ?? old?.name, role: k?.role ?? old?.role, person: k?.person || old?.person };
+  heardStore[addr] = { at: Date.now(), name: name ?? old?.name, role: k?.role ?? old?.role, person: k?.person || old?.person, pa: k?.personAddr || old?.pa };
   clearTimeout(heardSaveTimer);
   heardSaveTimer = setTimeout(() => store.set("heard", heardStore), 2000);
 }
@@ -2698,6 +2698,8 @@ function log(s) {
 function announcedName(addr) {
   let n = state.nodeInfo.get(addr)?.name;
   if (!n) for (const v of state.nodeInfo.values()) if (v.personAddr === addr && v.name) { n = v.name; break; }
+  // After a restart the devices are not heard yet: what was remembered about them still names the person.
+  if (!n) for (const v of Object.values(heardStore)) if (v.pa === addr && v.name) { n = v.name; break; }
   return n ? "~" + n : null;
 }
 // A node without a name is shown as "Unnamed · 4230" (the first four characters of its address), never as a bare hex code.
@@ -3621,7 +3623,22 @@ function renderChatInner() {
   const areaBar = areaFilterBar(key, areaKeys);
   if (areaBar) box.append(areaBar);
   const areaPick = areaFilterOf(key, areaKeys);
+  // A game of many moves would fill the chat with "played in": only the last move line of a run stays.
+  const hiddenMoves = new Set();
+  if (kind === "dm") {
+    const next = {};
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (!isGameText(msgs[i].text)) continue;
+      const mt = gmShown(msgs[i].text);
+      const g = /^(.+): (my move|no thanks|I give up|I take it back)$/.exec(mt)?.slice(1) || (/^Shall we play (.+)\?$/.exec(mt) ? [/^Shall we play (.+)\?$/.exec(mt)[1], "challenge"] : null);
+      if (!g) continue;
+      const play = g[1] === "my move";
+      if (play && next[g[0]]) hiddenMoves.add(i);
+      next[g[0]] = play;
+    }
+  }
   for (const [i, m] of msgs.entries()) {
+    if (hiddenMoves.has(i)) continue;
     if (kind === "ch" && !areaMatches(areaPick, areaKeys[i])) continue;
     if (m.ts) { const day = mcDayName(m.ts); if (day !== lastDay) { box.appendChild(el("div", { className: "day", textContent: day })); lastDay = day; } }
     if (kind === "dm" && isGameText(m.text)) { box.appendChild(gmEventLine(m, addr)); continue; }

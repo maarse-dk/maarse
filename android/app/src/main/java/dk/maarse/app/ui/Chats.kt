@@ -1,5 +1,6 @@
 package dk.maarse.app.ui
 
+import dk.maarse.app.event
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.CellTower
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -710,7 +711,18 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
             if (msgs.isEmpty()) item(key = "empty") { EmptyScene(Scene.CHATS, "No messages yet", if (isChannel) "Say hello to the channel." else "Say hello. The message waits if they are not reachable.") }
             var lastDay = ""
+            // A game of many moves would fill the chat with "played in": only the last move line of a run stays.
+            val hiddenMoves = HashSet<Any>()
+            if (isDm) {
+                val next = HashMap<String, Boolean>()
+                for (m in msgs.asReversed()) {
+                    val ev = (if (dk.maarse.app.GameText.isGame(m.text)) dk.maarse.app.GameText.event(m.text) else null) ?: continue
+                    if (ev.kind == "play" && next[ev.game] == true) hiddenMoves.add(m.id)
+                    next[ev.game] = ev.kind == "play"
+                }
+            }
             msgs.forEach { m ->
+                if (m.id in hiddenMoves) return@forEach
                 val day = SimpleDateFormat("EEEE d MMM", Locale.getDefault()).format(Date(m.ts))
                 if (day != lastDay) {
                     lastDay = day

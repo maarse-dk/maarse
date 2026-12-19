@@ -172,6 +172,7 @@ object Node : LinkListener {
     /** The name a device that claims to belong to this person calls itself (chats and games come from the person's address). */
     private fun nameViaDevice(addr: String): String? =
         personOfDevice.entries.firstOrNull { it.value == addr && nodes.value[it.key]?.name?.isNotEmpty() == true }?.let { nodes.value[it.key]?.name }
+            ?: runCatching { app.getSharedPreferences("person-names", Context.MODE_PRIVATE).getString(addr, null) }.getOrNull()?.takeIf { it.isNotEmpty() }
 
     fun label(addr: String): String =
         if (addr == person.value?.person) tr("My other device") else nicknames.value[addr] ?: (nodes.value[addr]?.name ?: nameViaDevice(addr))?.let { "~$it" } ?: shortAddr(addr)
@@ -1512,6 +1513,8 @@ object Node : LinkListener {
             is Ev.NodeInfo -> heard(ev.addr) {
                 ev.caps?.let { Pages.noteCaps(ev.addr, it) }
                 ev.personAddr?.let { p ->
+                    // The person's name is what their device calls itself; kept so a chat keeps its name after a restart.
+                    if (p != ev.addr && !ev.name.isNullOrEmpty()) runCatching { app.getSharedPreferences("person-names", Context.MODE_PRIVATE).edit().putString(p, ev.name).apply() }
                     if (personOfDevice.put(ev.addr, p) != p && p != ev.addr) {
                         // A chat started on the device address moves into the person's chat.
                         db.moveConv("dm:${ev.addr}", "dm:$p")

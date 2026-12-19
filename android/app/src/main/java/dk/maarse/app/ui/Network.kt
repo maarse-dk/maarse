@@ -438,7 +438,7 @@ private fun AllStats() {
         if (s.isEmpty()) Hint("No numbers yet.")
         else {
             GroupTitle("Counters")
-            val rows = s.keys.sorted().map { k -> tr(STATS[k]?.label ?: "Key $k") to formatStat(k, s[k] ?: 0) }
+            val rows = s.keys.sorted().map { k -> tr(STATS[k]?.label ?: "Key $k") to tr(formatStat(k, s[k] ?: 0)) }
             val width = rows.maxOf { it.first.length } + 2
             Group {
                 RawText(rows.joinToString("\n") { (l, v) -> l.padEnd(width) + v }, Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
