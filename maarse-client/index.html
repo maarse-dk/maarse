@@ -19950,7 +19950,7 @@ function snDetail(wrap, n) {
     el("div", { className: "sn-hero-top" }, el("span", { className: "sn-hero-k", textContent: snName(n) + (main?.name ? " · " + t(main.name) : "") }), star));
   if (main && main.value != null) hero.append(el("div", { className: "sn-hero-v" }, snFmt(main.value), el("small", { textContent: main.unit ? " " + main.unit : "" })));
   else hero.append(el("div", { className: "sn-hero-empty" }, el("b", { textContent: "No reading yet" }), el("span", { textContent: "The first reading shows up here when the sensor has reported." })));
-  if (n.alarm) hero.append(el("div", { className: "sn-hero-al" }, "⚠ " + n.alarm.text));
+  if (n.alarm) hero.append(el("div", { className: "sn-hero-al" }, "⚠ " + n.alarm.text + (n.alarm.t ? " · " + t("since {0}", new Date(n.alarm.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : "")));
   else if (q && !noData) hero.append(el("div", { className: "sn-hero-al" }, t("No reading for {0}. The battery may be flat, or the sensor is out of range.", t(snAgo(n.age_s)).replace(/ (ago|siden)$/, ""))));
   if (!noData) hero.append(el("small", { className: "sn-hero-s", textContent: t("Measured {0}", t(snAgo(n.age_s))) }));
   wrap.append(hero);

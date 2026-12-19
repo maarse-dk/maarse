@@ -117,6 +117,16 @@ object SensorsNav {
 }
 
 private fun JSONArray.objs(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
+/** A reading with its unit: volts keep three decimals (3,927 V, the same as the PC client), everything else one. */
+private fun fmtU(v: Double?, unit: String): String {
+    if (v != null && unit == "V") {
+        val s = String.format(java.util.Locale.ROOT, "%.3f", v).trimEnd('0').trimEnd('.')
+        val lang = I18n.active
+        return if (lang == "en" || java.text.DecimalFormatSymbols.getInstance(java.util.Locale.forLanguageTag(lang)).decimalSeparator == '.') s else s.replace('.', java.text.DecimalFormatSymbols.getInstance(java.util.Locale.forLanguageTag(lang)).decimalSeparator)
+    }
+    return fmt(v)
+}
+
 /** A number for the screen: one decimal at most, with the decimal sign of the app's language (3,9 in Danish). */
 private fun fmt(v: Double?): String {
     if (v == null) return "–"
@@ -525,6 +535,19 @@ private fun AreaChartCard(node: String, lead: SensorChan?, range: Long, rangeIx:
                 Text(listOf("−24 h", "−7 d", "−30 d")[rangeIx], style = Type.rowSub, color = pal.textSub)
                 Text("now", style = Type.rowSub, color = pal.textSub)
             }
+            // The same four numbers as the PC client's graph: what the graph spans, so the line can be read without an axis.
+            val vals = pts.mapNotNull { it.second }
+            val unit = lead?.unit.orEmpty()
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                @Composable fun stat(label: String, value: String) = Column {
+                    Text(label, style = Type.rowSub, color = pal.textSub)
+                    RawText(value, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = pal.text)
+                }
+                stat("Lowest", (fmtU(vals.min(), unit) + " " + unit).trim())
+                stat("Average", (fmtU(vals.average(), unit) + " " + unit).trim())
+                stat("Highest", (fmtU(vals.max(), unit) + " " + unit).trim())
+                stat("Readings", vals.size.toString())
+            }
         } else Column(Modifier.fillMaxWidth().height(140.dp).clip(Radius.field).background(pal.surface2).padding(16.dp), verticalArrangement = Arrangement.Center) {
             Text(if (lead?.value == null) "No graph yet" else if (loaded) "No readings in this period" else "Loading …", style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = pal.text)
             Text(if (lead?.value == null) "The graph appears with the first reading from the sensor. Until then there is nothing to draw." else "Pick a longer period to see older readings.", style = Type.rowSub, color = pal.textSub)
@@ -634,7 +657,7 @@ private fun ChannelCard(node: String, c: SensorChan, range: Long, alarmed: Boole
     SCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RawText(tr(c.name), Modifier.weight(1f), style = Type.rowSub, color = Palette.c.textSub)
-            RawText(fmt(c.value) + " " + c.unit, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = if (alarmed) Palette.c.bad else Palette.c.text)
+            RawText(fmtU(c.value, c.unit) + " " + c.unit, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = if (alarmed) Palette.c.bad else Palette.c.text)
         }
         LineChart(pts)
     }
