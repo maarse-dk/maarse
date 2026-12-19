@@ -31,7 +31,9 @@ use maarse_fw_common::storage::OtaConfig;
 
 #[cfg(feature = "board-heltec-v4")]
 const BOARD: u16 = board::HELTEC_V4;
-#[cfg(not(feature = "board-heltec-v4"))]
+#[cfg(feature = "board-heltec-v3")]
+const BOARD: u16 = board::HELTEC_V3;
+#[cfg(not(any(feature = "board-heltec-v3", feature = "board-heltec-v4")))]
 const BOARD: u16 = board::XIAO_ESP32S3;
 
 const OTA_0: u32 = 0x10000;

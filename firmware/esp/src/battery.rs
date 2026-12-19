@@ -38,6 +38,15 @@ pub fn setup(
     (Adc::new(adc1, cfg), pin, pin4)
 }
 
+/// ADC_CTRL switches the divider on: high on the Heltec V4, low on the V3.
+fn set_divider(ctrl: &mut Output<'static>, on: bool) {
+    if on == cfg!(not(feature = "board-heltec-v3")) {
+        ctrl.set_high();
+    } else {
+        ctrl.set_low();
+    }
+}
+
 #[embassy_executor::task]
 pub async fn battery_task(
     mut adc: Adc<'static, ADC1<'static>, esp_hal::Blocking>,
@@ -46,7 +55,7 @@ pub async fn battery_task(
     mut pin4: Option<Pin4>,
 ) {
     loop {
-        ctrl.set_high();
+        set_divider(&mut ctrl, true);
         Timer::after_millis(10).await;
         let mut samples = [0u16; power::SAMPLES];
         for s in samples.iter_mut() {
@@ -55,7 +64,7 @@ pub async fn battery_task(
             *s = (mv * DIVIDER_X1000 / 1000).min(u16::MAX as u32) as u16;
             Timer::after_millis(5).await;
         }
-        ctrl.set_low();
+        set_divider(&mut ctrl, false);
         power::store_battery(samples);
         // Wait for the next battery measurement; a sensor may ask for the
         // analogue input in between.

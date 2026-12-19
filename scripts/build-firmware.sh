@@ -55,7 +55,7 @@ case "$BOARD" in
       echo "Flash with:  $0 $BOARD flash <port>  (or double-click reset and drag the file over)"
     fi
     ;;
-  heltec-v4|xiao-esp32s3)
+  heltec-v3|heltec-v4|xiao-esp32s3)
     if ! rustup toolchain list | grep -q '^esp'; then
       echo "Installing Espressif's Rust toolchain (espup) — takes a few minutes the first time."
       command -v espup >/dev/null 2>&1 || cargo install espup --locked
@@ -67,7 +67,7 @@ case "$BOARD" in
     (cd firmware/esp && cargo +esp build --release --features "board-$BOARD")
     ELF=firmware/esp/target/xtensa-esp32s3-none-elf/release/maarse-fw-esp
     # Flash size: Heltec V4 16 MB, XIAO ESP32-S3 8 MB (the table needs more than 4 MB).
-    if [ "$BOARD" = heltec-v4 ]; then FLASH=16mb; else FLASH=8mb; fi
+    if [ "$BOARD" = heltec-v4 ]; then FLASH=16mb; else FLASH=8mb; fi  # V3: 8 MB
     rm -f "dist/maarse-$BOARD.bin"
     espflash save-image --chip esp32s3 --merge --flash-size "$FLASH" \
       --partition-table firmware/esp/partitions.csv "$ELF" "dist/maarse-$BOARD.bin"
@@ -85,6 +85,6 @@ case "$BOARD" in
     fi
     ;;
   *)
-    echo "Usage: $0 <wismesh-tag | xiao-nrf52840 | heltec-v4 | xiao-esp32s3> [flash]"
+    echo "Usage: $0 <wismesh-tag | xiao-nrf52840 | heltec-v3 | heltec-v4 | xiao-esp32s3> [flash]"
     exit 1 ;;
 esac

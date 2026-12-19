@@ -3,7 +3,7 @@ name = "maarse-fw-esp"
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-description = "Må:rse firmware for ESP32-S3 + SX1262 (Heltec V4, XIAO ESP32-S3 + Wio-SX1262)"
+description = "Må:rse firmware for ESP32-S3 + SX1262 (Heltec V3, Heltec V4, XIAO ESP32-S3 + Wio-SX1262)"
 
 # Own workspace: built with Espressif's Xtensa toolchain (espup).
 [workspace]
@@ -11,6 +11,7 @@ description = "Må:rse firmware for ESP32-S3 + SX1262 (Heltec V4, XIAO ESP32-S3 
 [features]
 default = ["ble", "wifi"]
 # Choose exactly one board.
+board-heltec-v3 = ["esp32s3", "display"]
 board-heltec-v4 = ["esp32s3", "display", "sensor"]
 board-xiao-esp32s3 = ["esp32s3", "sensor"]
 # Bluetooth (Nordic UART) to the phone app. On by default.

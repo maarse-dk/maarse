@@ -15,7 +15,7 @@
 
 extern crate alloc;
 
-#[cfg(feature = "board-heltec-v4")]
+#[cfg(any(feature = "board-heltec-v3", feature = "board-heltec-v4"))]
 mod battery;
 #[cfg(feature = "ble")]
 mod ble;
@@ -311,6 +311,23 @@ async fn main(spawner: Spawner) {
             },
         )
     };
+    #[cfg(feature = "board-heltec-v3")]
+    let (sck, miso, mosi, cs, reset, dio1, busy, rf_rx, rf_tx, led, default_radio) = (
+        // Heltec WiFi LoRa 32 V3: SX1262 on the same pins as the V4, but no
+        // PA module: the chip's own output (up to 22 dBm) goes straight to the
+        // antenna, and the RF switch is driven by the SX1262 itself (DIO2).
+        p.GPIO9,
+        p.GPIO11,
+        p.GPIO10,
+        Output::new(p.GPIO8, Level::High, OutputConfig::default()),
+        Output::new(p.GPIO12, Level::High, OutputConfig::default()),
+        Input::new(p.GPIO14, InputConfig::default().with_pull(Pull::None)),
+        Input::new(p.GPIO13, InputConfig::default().with_pull(Pull::None)),
+        None::<Output<'static>>,
+        None::<Output<'static>>,
+        Output::new(p.GPIO35, Level::Low, OutputConfig::default()),
+        RadioConfig::EU_DEFAULT,
+    );
     #[cfg(feature = "board-xiao-esp32s3")]
     let (sck, miso, mosi, cs, reset, dio1, busy, rf_rx, rf_tx, led, default_radio) = (
         // Wio-SX1262 on the XIAO ESP32-S3 (B2B connector).
@@ -450,8 +467,12 @@ async fn main(spawner: Spawner) {
         spawner.spawn(radio::radio_task(lora, led, led_on_high, rng.next_u64(), radio_cfg).unwrap());
     }
 
-    // ----- USB (USB-Serial-JTAG) -----
+    // ----- USB (USB-Serial-JTAG; UART0 on the Heltec V3) -----
+    #[cfg(not(feature = "board-heltec-v3"))]
     spawner.spawn(usb::usb_task(p.USB_DEVICE).unwrap());
+    // Heltec V3: the USB-C goes to a CP2102 on UART0.
+    #[cfg(feature = "board-heltec-v3")]
+    spawner.spawn(usb::usb_task(p.UART0, p.GPIO44, p.GPIO43).unwrap());
 
     // ----- Bluetooth (Nordic UART Service) -----
     // Only one radio at a time: with both drivers built in (features `ble` and
@@ -565,20 +586,21 @@ async fn main(spawner: Spawner) {
         spawner.spawn(sensor::sleep_task(p.LPWR).unwrap());
     }
 
-    // ----- battery (Heltec V4; the XIAO ESP32-S3 has no divider: unknown) -----
-    #[cfg(feature = "board-heltec-v4")]
+    // ----- battery (Heltec V3/V4; the XIAO ESP32-S3 has no divider: unknown) -----
+    #[cfg(any(feature = "board-heltec-v3", feature = "board-heltec-v4"))]
     {
         #[cfg(not(feature = "sensor"))]
         let gpio4_adc = None::<esp_hal::peripherals::GPIO4<'static>>;
         let (adc, pin, pin4) = battery::setup(adc1, p.GPIO1, gpio4_adc);
-        let ctrl = Output::new(p.GPIO37, Level::Low, OutputConfig::default());
+        // ADC_CTRL (GPIO37) switches the divider on: high on the V4, low on the V3.
+        let ctrl = Output::new(p.GPIO37, if cfg!(feature = "board-heltec-v3") { Level::High } else { Level::Low }, OutputConfig::default());
         spawner.spawn(battery::battery_task(adc, pin, ctrl, pin4).unwrap());
     }
-    #[cfg(not(feature = "board-heltec-v4"))]
+    #[cfg(not(any(feature = "board-heltec-v3", feature = "board-heltec-v4")))]
     let _ = adc1;
 
-    // ----- display (Heltec V4) -----
-    #[cfg(feature = "board-heltec-v4")]
+    // ----- display (Heltec V3/V4) -----
+    #[cfg(any(feature = "board-heltec-v3", feature = "board-heltec-v4"))]
     {
         // Vext (GPIO36, active low) powers the OLED; reset on GPIO21.
         let vext = Output::new(p.GPIO36, Level::Low, OutputConfig::default());

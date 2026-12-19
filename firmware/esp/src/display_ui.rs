@@ -148,11 +148,16 @@ pub fn role_name(r: u8) -> &'static str {
     }
 }
 
+/// The boot picture for this board (the V3 has its own name under the logo).
+fn boot_art() -> &'static [u8; 1024] {
+    if cfg!(feature = "board-heltec-v3") { &art::BOOT_V3 } else { &art::BOOT }
+}
+
 /// The boot screen: mast, lightning and waves, "MÅ:RSE", "HELTEC V4 /
 /// LORA MESH" (a picture from tools/make_display_art.py).
 pub fn draw_boot<D: DrawTarget<Color = BinaryColor>>(d: &mut D, _v: &View) {
     let _ = d.clear(BinaryColor::Off);
-    let raw = ImageRaw::<BinaryColor>::new(&art::BOOT, 128);
+    let raw = ImageRaw::<BinaryColor>::new(boot_art(), 128);
     let _ = Image::new(&raw, Point::zero()).draw(d);
 }
 
