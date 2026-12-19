@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('heltec_v4_kiss_backbone', 'heltec_v4_kiss_backbone_tft')]
+    [ValidateSet('heltec_v4_kiss_backbone', 'heltec_v4_kiss_backbone_tft', 'heltec_v4_maarse_repeater', 'heltec_v4_tft_maarse_repeater', 'heltec_v4_repeater')]
     [string[]] $Environment = @('heltec_v4_kiss_backbone', 'heltec_v4_kiss_backbone_tft')
 )
 

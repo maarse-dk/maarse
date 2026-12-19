@@ -1,0 +1,80 @@
+#pragma once
+// Må:rse repeater overlay: device glue of the MQTT observer publisher (stage C library).
+// Everything here runs in the NetTask thread (core 0): the tick hook, the RX/TX tap observers and
+// the publisher itself. Other tasks only call requestReconfigure() and snapshot().
+
+#include <Arduino.h>
+#include <atomic>
+#include <memory>
+#include <mutex>
+
+#include "../MaarseMesh.h"
+#include "../net/NetTask.h"
+#include "../observer/Publisher.h"
+
+namespace maarse {
+namespace glue {
+
+// Heap needed to even try a TLS connect (mbedTLS needs two 16 KB record buffers plus the handshake).
+constexpr uint32_t kMinHeapForTls = 56 * 1024;
+constexpr uint32_t kMinHeapForPlain = 12 * 1024;
+
+struct ObserverSnapshot {
+  bool active = false;          // a publisher exists (at least one broker slot is configured)
+  uint8_t slotState[obs::kMaxSlots] = {0, 0, 0, 0};  // obs::SlotState
+  uint32_t published = 0, dropped = 0, failures = 0, queued = 0, skippedUnsynced = 0;
+};
+
+class ObserverGlue : public obs::Signer,
+                     public obs::ClockSource,
+                     public obs::RandomSource,
+                     public obs::TransportFactory,
+                     public obs::StatusSource {
+public:
+  static ObserverGlue& instance();
+
+  // Registers the tap observers on `net` and applies `initial`. Call before NetTask::begin().
+  void begin(MaarseMesh& mesh, net::NetTask& net, const obs::ObserverConfig& initial);
+  // Any task. The NetTask thread applies it on its next pass (drops all broker connections).
+  void requestReconfigure(const obs::ObserverConfig& c);
+  // NetTask thread, once per pass.
+  void tick(uint32_t nowMs);
+  ObserverSnapshot snapshot() const;
+
+  // obs::Signer
+  const uint8_t* publicKey() const override { return _mesh->self_id.pub_key; }
+  void sign(uint8_t out[64], const uint8_t* msg, size_t len) override;
+  bool verify(const uint8_t sig[64], const uint8_t* msg, size_t len) override;
+  // obs::ClockSource
+  bool synced() const override { return _net->clockSynced(); }
+  uint32_t unixSeconds() const override;
+  uint32_t microsOfSecond() const override;
+  // obs::RandomSource
+  uint32_t next32() override;
+  // obs::TransportFactory
+  std::unique_ptr<obs::Transport> createStream() override;
+  // obs::StatusSource
+  void fill(obs::StatusInfo& out) override;
+
+private:
+  ObserverGlue() = default;
+  static void onRx(const RxTapEntry& e, void* self);
+  static void onTx(const RxTapEntry& e, void* self);
+  void applyPending();
+
+  MaarseMesh* _mesh = nullptr;
+  net::NetTask* _net = nullptr;
+  std::unique_ptr<obs::PacketDecoder> _decoder;
+  std::unique_ptr<obs::ObserverPublisher> _pub;
+  std::mutex _lock;
+  obs::ObserverConfig _pending;
+  std::atomic<bool> _hasPending{false};
+  // snapshot, written by the NetTask thread
+  mutable ObserverSnapshot _snap;
+  uint32_t _lastSnapMs = 0;
+};
+
+bool anySlotEnabled(const obs::ObserverConfig& c);
+
+}  // namespace glue
+}  // namespace maarse
