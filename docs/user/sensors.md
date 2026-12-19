@@ -15,8 +15,8 @@ battery because it sleeps between readings.
   **Grove** modules (motion, door contact, soil moisture, relay and more). Four
   wires to the board; the designer shows which pins to use. A chip that is not in
   the list can be added with **Build your own**, from its data sheet.
-- A computer with Chrome or Edge and a USB cable, for the first setup.
-- An account (You > Account and devices): a sensor belongs to a person.
+- A USB cable for the first setup, from the Android app (with an OTG adapter) or from a computer with Chrome or Edge.
+- An account (You > Profile and account): a sensor belongs to a person.
 
 ## What works on which board
 

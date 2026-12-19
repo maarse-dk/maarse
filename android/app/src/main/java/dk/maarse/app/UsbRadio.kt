@@ -64,6 +64,36 @@ object UsbRadio {
 
     fun find(ctx: Context, address: String): UsbDevice? = devices(ctx).firstOrNull { addressOf(it) == address }
 
+    /** Devices (by Android's device name) the app's own node connection holds right now: never touched by anything else. */
+    val inUse: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /**
+     * Opens a device for a one-off job, asking the person once for permission if Android has not given it yet.
+     * [onAsk] is called before the permission dialog appears. Throws [FlashError] with a text for the person.
+     */
+    suspend fun openAllowed(ctx: Context, d: UsbDevice, action: String, onAsk: () -> Unit = {}): UsbDeviceConnection {
+        val usb = ctx.getSystemService(Context.USB_SERVICE) as UsbManager
+        if (!usb.hasPermission(d)) {
+            onAsk()
+            val answer = kotlinx.coroutines.CompletableDeferred<Boolean>()
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(c: Context, i: Intent) {
+                    answer.complete(i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false))
+                }
+            }
+            val filter = IntentFilter(action)
+            if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED) else ctx.registerReceiver(receiver, filter)
+            try {
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                usb.requestPermission(d, PendingIntent.getBroadcast(ctx, 1, Intent(action).setPackage(ctx.packageName), flags))
+                if (kotlinx.coroutines.withTimeoutOrNull(60_000) { answer.await() } != true) throw FlashError("USB access was not allowed.")
+            } finally {
+                ctx.unregisterReceiver(receiver)
+            }
+        }
+        return usb.openDevice(d) ?: throw FlashError("Could not open the USB radio")
+    }
+
     /**
      * The name the radio's owner gave it, asked over the cable for a moment (the same command the app uses over Bluetooth).
      * Blocking, about a second at most. Null when Android has not given us access to the radio yet, when the app is already
@@ -152,6 +182,7 @@ class UsbLink(private val ctx: Context, private val address: String, private val
         port.control?.let { c.claimInterface(it, true) }
         if (!c.claimInterface(port.data, true)) { c.close(); return finish("Another app is using the USB radio") }
         conn = c
+        UsbRadio.inUse += d.deviceName
         // CDC: 115200 baud 8N1, then raise DTR and RTS (the radio only talks to a port that is open).
         val ctl = port.control?.id ?: 0
         c.controlTransfer(0x21, 0x20, 0, ctl, byteArrayOf(0x00, 0xC2.toByte(), 0x01, 0x00, 0x00, 0x00, 0x08), 7, 500)
@@ -204,6 +235,7 @@ class UsbLink(private val ctx: Context, private val address: String, private val
         receiver = null
         conn?.let { c -> runCatching { UsbRadio.portOf(device ?: return@let)?.let { p -> c.releaseInterface(p.data) } }; c.close() }
         conn = null
+        device?.let { UsbRadio.inUse -= it.deviceName }
         l.onClosed(this, why)
     }
 

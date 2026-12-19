@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -101,7 +99,7 @@ fun GpsPage() {
                 color = if (state == 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
             Text(
                 when (state) {
-                    0 -> "The GPS is only switched on while you share your position. Turn it on under Name and position."
+                    0 -> "The GPS is only switched on while you share your position. Turn it on under Profile and account."
                     1 -> "The module is powered but sends nothing. If this stays, it is not talking to the radio."
                     2 -> "Searching. It needs at least 4 satellites: stay in the open, a first fix can take a few minutes."
                     else -> (g?.let { "${it.used} of ${it.view} satellites in use" } ?: "")
@@ -373,6 +371,15 @@ fun SpectrumPage(go: (MePage) -> Unit) {
             }
         }
         if (rows.takeLast(LINES + 1).any { isOverload(it) }) Text("Dark red: a transmitter very close overloads the radio. Left out of the numbers.", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE08A78))
+    }
+    // Mockup: the radio's frequency and bandwidth as two rows under the picture.
+    val cfg by Node.radio.collectAsState()
+    cfg?.let { r ->
+        Group(Modifier.padding(top = 12.dp)) {
+            ListRow("Frequency", trailing = Trailing.Value("%.3f MHz".format(r.freq / 1e6)))
+            RowDivider()
+            ListRow("Bandwidth", trailing = Trailing.Value("%.0f kHz".format(r.bw / 1e3)))
+        }
     }
     RecordBar(go)
     Text(

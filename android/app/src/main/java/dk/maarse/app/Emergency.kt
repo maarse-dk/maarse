@@ -16,8 +16,9 @@ object Emergency {
 
     private fun channel(channels: Map<String, String>) = channels.entries.firstOrNull { it.value.removePrefix("#") == CHANNEL }?.key
 
-    fun send(at: CarMap.Geo?) {
-        val text = Drive.emergencyText(at)
+    /** [note] is the person's own optional words, sent after the standard text. */
+    fun send(at: CarMap.Geo?, note: String = "") {
+        val text = Drive.emergencyText(at) + note.trim().let { if (it.isEmpty()) "" else "\n$it" }
         favourites().forEach { Node.sendText("dm:$it", text) }
         val joined = channel(Node.channels.value)
         if (joined != null) { Node.sendText("ch:$joined", text); return }

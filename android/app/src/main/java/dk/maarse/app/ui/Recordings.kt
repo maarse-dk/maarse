@@ -1,5 +1,6 @@
 package dk.maarse.app.ui
 
+import dk.maarse.app.tr
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,13 +20,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -75,34 +75,30 @@ fun RecordBar(go: (MePage) -> Unit) {
     val message by SweepRecording.message.collectAsState()
     val saved by SweepRecording.saved.collectAsState()
     var minutes by remember { mutableIntStateOf(5) }
-    Card2(Modifier.padding(top = 4.dp)) {
-        val a = active
-        if (a == null) {
-            Text("Record a scan", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                DURATIONS.forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text("$m min") }) }
-            }
-            Button({ SweepRecording.start(minutes * 60) }, Modifier.padding(top = 8.dp)) { Text("Record") }
-            Text(
-                "The result is a file of about 1 KB with a summary of what stands out. The radio hears no messages while it records.",
-                Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            Text("Recording ${clock(elapsed / 1000.0)} of ${clock(a.durationS.toDouble())}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            LinearProgressIndicator(progress = { (elapsed / (a.durationS * 1000f)).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
-            Text(
-                "The radio hears no messages meanwhile." + if (a.masked > 0) " ${a.masked} overloaded sweeps are left out." else "",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ SweepRecording.finish() }) { Text("Stop and save") }
-                OutlinedButton({ SweepRecording.cancel() }) { Text("Cancel") }
-            }
+    // Mockup: the group Record (minutes, one button), then a shortcut to the saved scans.
+    GroupTitle("Record")
+    val a = active
+    if (a == null) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            DURATIONS.forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text("$m min") }) }
         }
-        if (message.isNotEmpty() && a == null) {
-            Text(message, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
-            if (saved != null) TextButton({ go(MePage.X_RECORDINGS) }) { Text("Open Recordings") }
+        PrimaryButton("Record", { SweepRecording.start(minutes * 60) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        PageNote("The result is a file of about 1 KB with a summary of what stands out. The radio hears no messages while it records.")
+    } else {
+        Text(tr("Recording {0} of {1}", clock(elapsed / 1000.0), clock(a.durationS.toDouble())), Modifier.padding(horizontal = 20.dp), style = Type.rowTitle, color = Palette.c.text)
+        LinearProgressIndicator(progress = { (elapsed / (a.durationS * 1000f)).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+        PageNote(tr("The radio hears no messages meanwhile.") + if (a.masked > 0) " " + tr("{0} overloaded sweeps are left out.", a.masked) else "")
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrimaryButton("Stop and save", { SweepRecording.finish() })
+            SecondaryButton("Cancel", { SweepRecording.cancel() })
         }
+    }
+    if (message.isNotEmpty() && a == null) {
+        PageNote(message)
+        if (saved != null) TextButton({ go(MePage.X_RECORDINGS) }) { Text("Open Recordings") }
+    }
+    Group(Modifier.padding(top = 16.dp)) {
+        NavRow("Saved scans", Icons.Outlined.GraphicEq, shortcut = true, last = true) { go(MePage.X_RECORDINGS) }
     }
 }
 
@@ -118,36 +114,29 @@ fun RadioRecordCard() {
     val target by RadioRec.target.collectAsState()
     val st by RadioRec.state.collectAsState()
     val message by RadioRec.message.collectAsState()
-    val nodes by Node.nodes.collectAsState()
     var minutes by remember { mutableIntStateOf(5) }
     var picking by remember { mutableStateOf(false) }
     val running = st?.state in 1..3
     val names = listOf("Recording", "", "Done, about to send", "Sending the file over LoRa", "Failed")
-    Card2(Modifier.padding(top = 4.dp)) {
-        Text("Record on a radio", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Text(
-            "The radio records on its own, 10 sweeps a second, and sends a small file back when it is done (a few hundred bytes for 5 minutes). Over LoRa that takes a minute or two. While it records it hears and sends nothing, so a repeater is out of the network for up to 10 minutes. A repeater only obeys administrators.",
-            Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedButton({ picking = !picking }, Modifier.padding(top = 8.dp), enabled = !running) { Text(if (target.isEmpty()) "This phone's radio" else Node.label(target)) }
-        if (picking) {
-            TextButton({ RadioRec.target.value = ""; picking = false }) { Text("This phone's radio") }
-            nodes.keys.sortedBy { Node.label(it) }.forEach { a -> TextButton({ RadioRec.target.value = a; picking = false }) { Text(Node.label(a)) } }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            DURATIONS.forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, enabled = !running, label = { Text("$m min") }) }
-        }
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button({ RadioRec.start(minutes * 60) }, enabled = st?.state != 1) { Text("Start recording") }
-            if (running) OutlinedButton({ RadioRec.stop() }) { Text("Stop") }
-        }
-        st?.let { s ->
-            LinearProgressIndicator(progress = { if (s.state == 1 && s.durationS > 0) (s.elapsedS / s.durationS.toFloat()).coerceIn(0f, 1f) else 1f }, Modifier.fillMaxWidth().padding(top = 8.dp))
-            val extra = (if (s.state == 1) " · ${clock(s.elapsedS.toDouble())} of ${clock(s.durationS.toDouble())} · ${s.sweeps} sweeps" else "") + (if (s.bytes > 0) " · file ${size(s.bytes)}" else "")
-            Text((names.getOrNull(s.state)?.ifEmpty { "Idle" } ?: "Idle") + extra, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall)
-        }
-        if (message.isNotEmpty()) Text(message, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium)
+    // Mockup: a group "Record on a radio" with two rows: this phone's radio, or a repeater over LoRa (a node sheet).
+    GroupTitle("Record on a radio")
+    Group {
+        ListRow("This phone's radio", sub = if (target.isEmpty() && running) tr("Recording") else null, enabled = !running, trailing = Trailing.None, onClick = { RadioRec.target.value = ""; RadioRec.start(minutes * 60) })
+        RowDivider()
+        ListRow("A repeater over LoRa", sub = if (target.isNotEmpty() && running) Node.label(target) else tr("It sends the file back"), enabled = !running, onClick = { picking = true })
     }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        DURATIONS.forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, enabled = !running, label = { Text("$m min") }) }
+    }
+    if (running) SecondaryButton("Stop", { RadioRec.stop() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+    st?.let { s ->
+        LinearProgressIndicator(progress = { if (s.state == 1 && s.durationS > 0) (s.elapsedS / s.durationS.toFloat()).coerceIn(0f, 1f) else 1f }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+        val extra = (if (s.state == 1) " · ${clock(s.elapsedS.toDouble())} of ${clock(s.durationS.toDouble())} · ${s.sweeps} sweeps" else "") + (if (s.bytes > 0) " · file ${size(s.bytes)}" else "")
+        PageNote(tr(names.getOrNull(s.state)?.ifEmpty { "Idle" } ?: "Idle") + extra)
+    }
+    if (message.isNotEmpty()) PageNote(message)
+    PageNote("The radio records on its own, 10 sweeps a second, and sends a small file back when it is done (a few hundred bytes for 5 minutes). Over LoRa that takes a minute or two. While it records it hears and sends nothing, so a repeater is out of the network for up to 10 minutes. A repeater only obeys administrators.")
+    if (picking) NodePickerSheet(target, { picking = false }, repeatersOnly = true) { RadioRec.target.value = it; picking = false; RadioRec.start(minutes * 60) }
 }
 
 /** Experimental > Recordings: the saved scans, with a player for the open one. */
@@ -174,17 +163,15 @@ fun RecordingsPage() {
             .onFailure { error = "Could not save the file." }
     }
     RadioRecordCard()
-    Card2(Modifier.padding(top = 4.dp)) {
-        Text("Scans you recorded on the Spectrum page, or opened from a file. Each one is a small file you can keep or send to someone else.", style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton({ pick.launch(arrayOf("*/*")) }, Modifier.padding(top = 8.dp)) { Text("Open a file…") }
-        if (error.isNotEmpty()) Text(error, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-    }
-    if (items.isEmpty()) {
-        Hint("No recordings yet. Open Spectrum and press Record.")
-        return
-    }
+    // Mockup: "Saved scans" with an empty state; opening a file is a row.
     GroupTitle("Saved scans")
-    Group {
+    if (items.isEmpty()) EmptyScene(Scene.RADIO, tr("No recordings"), tr("Record a scan under Spectrum, and play it here."))
+    Group(Modifier.padding(top = 8.dp)) {
+        ListRow("Open a file…", sub = tr("Each scan is a small file you can keep or send to someone else."), trailing = Trailing.None, onClick = { pick.launch(arrayOf("*/*")) })
+    }
+    if (error.isNotEmpty()) Text(error, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    if (items.isEmpty()) return
+    Group(Modifier.padding(top = 8.dp)) {
         items.forEachIndexed { i, it ->
             val parsed = remember(it.id, it.at) { runCatching { SweepRec.parse(SweepStore.read(it)) }.getOrNull() }
             val sub = parsed?.let { r -> "${clock(r.lengthMs / 1000.0)} · ${size(r.size)} · ${r.groups.count { g -> g.severity != SweepRec.Severity.Low }} things stand out" } ?: "Damaged file"
@@ -370,7 +357,7 @@ private fun RecordingPlayer(r: SweepRec.Recording, name: String) {
             }
         }
     }
-    if (groups.size > 12) Text("… and ${groups.size - 12} smaller groups", Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = ink, style = MaterialTheme.typography.bodySmall)
+    if (groups.size > 12) Text(tr("… and {0} smaller groups", groups.size - 12), Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = ink, style = MaterialTheme.typography.bodySmall)
     if (groups.isEmpty()) Hint("Nothing stands out over the threshold.")
     val big = groups.filter { it.severity != SweepRec.Severity.Low }.take(6).ifEmpty { groups.take(3) }
     if (big.isNotEmpty()) Card2(Modifier.padding(top = 8.dp)) {

@@ -1,5 +1,12 @@
 package dk.maarse.app.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Text as RawText
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
 import android.net.Uri
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -9,12 +16,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
+
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -36,7 +41,7 @@ import dk.maarse.app.tr
 
 /** "New radio by cable": choose the board, plug it in, press Install. */
 @Composable
-fun FlashSection() {
+fun FlashSection(onClose: () -> Unit) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val state by Flasher.state.collectAsState()
@@ -64,79 +69,113 @@ fun FlashSection() {
         if (!readError) Flasher.install(ctx, board, bytes, erase)
     }
 
-    Hint("Put Må:rse on a new radio, or repair one, with a USB cable from the phone.")
+    var step by remember { mutableStateOf(0) }
+    var variants by remember { mutableStateOf(board.gateway) }
+    val p = Palette.c
+    val failed = state.error.isNotEmpty() || readError
+    // The mockup's order; the technical variants (gateways) come last. later: "Heltec V3" has no firmware build yet.
+    val order = listOf("heltec-v4", "wismesh-tag", "xiao-nrf52840", "xiao-esp32s3")
+    val shown = FlashBoard.ALL.filter { variants || !it.gateway }.sortedBy { order.indexOf(it.id).let { i -> if (i < 0) order.size else i } }
 
-    if (state.busy) {
-        Card2 {
-            Text(tr(state.step), style = MaterialTheme.typography.titleMedium)
-            if (state.progress >= 0f) {
-                LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
-                Text("${(state.progress * 100).toInt()} %", style = MaterialTheme.typography.bodySmall)
-            } else LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
-        }
-        return
-    }
-
-    GroupTitle("Which radio is it?")
-    Group {
-        FlashBoard.ALL.forEach { b ->
-            GroupRow(b.name, last = b == FlashBoard.ALL.last(), leading = { RadioButton(selected = b == board, onClick = null) }) {
-                board = b; own = null; erase = false; Flasher.reset()
+    FullGuide {
+        GuideScaffold(
+            "New radio by cable", if (state.busy || state.done || failed) 2 else step, 3,
+            onBack = { if (state.busy) Unit else if (step > 0 && !state.done && !failed) step-- else onClose() },
+            onClose = { if (!state.busy) onClose() },
+            primary = when {
+                state.busy -> null
+                state.done && !failed -> "Done"
+                failed -> "Try again"
+                step < 2 -> "Continue"
+                else -> "Install"
+            },
+            onPrimary = {
+                when {
+                    state.done && !failed -> { Flasher.reset(); onClose() }
+                    failed -> { readError = false; Flasher.reset(); step = 2 }
+                    step < 2 -> step++
+                    erase -> confirm = true
+                    else -> install()
+                }
+            },
+        ) {
+            when {
+                state.busy -> {
+                    GuideQuestion(Scene.CABLE, "Installing", "Do not unplug the cable.")
+                    Card2(Modifier.padding(horizontal = 16.dp)) {
+                        RawText(tr(state.step), style = Type.rowTitle, color = p.text)
+                        if (state.progress >= 0f) {
+                            LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(10.dp).clip(Radius.pill), color = p.accent, trackColor = p.surface2)
+                            RawText("${(state.progress * 100).toInt()} %", style = Type.rowSub, color = p.textSub)
+                        } else LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp).clip(Radius.pill), color = p.accent, trackColor = p.surface2)
+                    }
+                }
+                state.done && !failed -> GuideResult(true, tr("Må:rse is on the radio"), tr("Set it up now: purpose, name, place and code."))
+                failed -> {
+                    GuideResult(false, tr(if (readError) "Could not read the file." else "The radio does not answer"), tr(if (readError) "Choose the file again." else state.error))
+                    GroupTitle("Try this")
+                    Group {
+                        ListRow("Unplug the cable and plug it in again", trailing = Trailing.None); RowDivider(16.dp)
+                        ListRow("Hold the BOOT button while you plug it in", trailing = Trailing.None); RowDivider(16.dp)
+                        ListRow("Use a cable that can carry data", trailing = Trailing.None)
+                    }
+                }
+                step == 0 -> {
+                    GuideQuestion(Scene.RADIO, "Which radio is it?", "Put Må:rse on a new radio, or repair one, with a USB cable from the phone.")
+                    GuideNote("Tip: the name is printed on the board or on its box.")
+                    Group {
+                        shown.forEachIndexed { i, b ->
+                            ListRow(boardName(b), sub = if (b.gateway) tr("MeshCore gateway") else null, trailing = Trailing.Radio(b == board),
+                                onClick = { board = b; own = null; erase = false; Flasher.reset() })
+                            if (i < shown.lastIndex) RowDivider(16.dp)
+                        }
+                    }
+                    if (!variants) Quiet("Advanced: show technical variants") { variants = true }
+                }
+                step == 1 -> {
+                    GuideQuestion(Scene.CABLE, "Plug it in", "Plug the radio into the phone's USB port. Use a cable that can carry data.")
+                    Group {
+                        SwitchRow("Erase everything on the radio", "Factory reset. Leave it off for an ordinary update.", erase, last = true) { erase = it }
+                    }
+                    if (erase) GuideNote("This cannot be undone. The radio loses its identity, name, radio settings, contacts, administrators, stored messages, sensor setup and Bluetooth pairings. Afterwards it is a new radio that others have to add again.", bad = true)
+                    WhyCard("A new board has no Må:rse yet, so the phone writes it over the cable. Android asks once whether Må:rse may use the USB device: tap Allow.", "Why a cable?")
+                }
+                else -> {
+                    GuideQuestion(null, "Ready to install")
+                    Group {
+                        ListRow("Radio", trailing = Trailing.Value(boardName(board))); RowDivider(16.dp)
+                        ListRow("Version", trailing = Trailing.Value(tr(if (own != null) "Your own file" else "Newest, from this phone or the internet"))); RowDivider(16.dp)
+                        ListRow("Settings", trailing = Trailing.Value(tr(if (erase) "Erased" else "Kept")), titleColor = if (erase) p.bad else androidx.compose.ui.graphics.Color.Unspecified)
+                    }
+                    Quiet(if (own == null) "Use my own firmware file instead" else "Using your own file. Choose another") { pick.launch(arrayOf("*/*")) }
+                    Hint("Without your own file the newest version is downloaded from the internet first.")
+                    FirmwareKept()
+                }
             }
         }
     }
-
-    GroupTitle("Plug it in")
-    Card2 {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tr("1. Connect the radio to the phone with a USB cable. A small USB adapter may be needed."), style = MaterialTheme.typography.bodyMedium)
-            Text(tr("2. Tap Install, and Allow when Android asks."), style = MaterialTheme.typography.bodyMedium)
-            Text(tr("3. Leave the cable in until it says ready."), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-
-    GroupTitle("Start over")
-    Group {
-        SwitchRow("Erase everything on the radio", "Factory reset. Leave it off for an ordinary update.", erase, last = true) { erase = it }
-    }
-    if (erase) {
-        Text(
-            tr("This cannot be undone. The radio loses its identity, name, radio settings, contacts, administrators, stored messages, sensor setup and Bluetooth pairings. Afterwards it is a new radio that others have to add again."),
-            Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-    if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(tr("Erase everything?")) },
-            text = { Text(tr("The radio's identity and everything stored on it is removed. It cannot be brought back.")) },
-            confirmButton = { TextButton(onClick = { confirm = false; install() }) { Text(tr("Yes, erase the radio"), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr("Cancel")) } },
-        )
-    }
-
-    Button(
-        onClick = { if (erase) confirm = true else install() },
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth().height(56.dp),
-    ) { Text(tr("Install")) }
-
-    if (state.done) Hint(state.step)
-    if (state.error.isNotEmpty() || readError) {
-        Text(
-            tr(if (readError) "Could not read the file." else state.error),
-            Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-    TextButton(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.padding(horizontal = 8.dp)) {
-        Text(tr(if (own == null) "Use my own firmware file instead" else "Using your own file. Choose another"))
-    }
-    Hint("Without your own file the newest version is downloaded from the internet first.")
-    FirmwareKept()
+    if (confirm) ConfirmDialog("Erase everything?", "The radio's identity and everything stored on it is removed. It cannot be brought back.", "Yes, erase the radio", { confirm = false; install() }, { confirm = false })
 }
 
-/** The choice to keep the newest firmware on the phone, and what is kept now. */
+/** The short name people know a board by; the technical variants say what they are in a second line. */
+private fun boardName(b: FlashBoard): String = when (b.id) {
+    "heltec-v4" -> "Heltec V4"
+    "xiao-esp32s3" -> "Seeed XIAO ESP32-S3"
+    "xiao-nrf52840" -> "Seeed XIAO nRF52840"
+    "heltec-v4-gateway" -> "Heltec V4 (OLED)"
+    "heltec-v4-tft-gateway" -> "Heltec V4 (TFT)"
+    else -> b.name
+}
+
 @Composable
-private fun FirmwareKept() {
+private fun Quiet(text: String, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(text, style = Type.button, color = Palette.c.accent)
+    }
+}
+
+@Composable
+internal fun FirmwareKept() {
     val ctx = LocalContext.current
     val status by FirmwareLibrary.status.collectAsState()
     var keep by remember { mutableStateOf(Node.prefs.keepFirmware) }

@@ -2,6 +2,15 @@
 
 package dk.maarse.app.ui
 
+import androidx.compose.material3.Text as RawText
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.GpsFixed
+import androidx.compose.material.icons.Icons
 import android.Manifest
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,12 +27,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -61,89 +68,79 @@ fun PingPage() {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> gps = ok }
     val busy = run?.finished == false
 
+    var sheet by remember { mutableStateOf<String?>(null) }
+    var find by remember { mutableStateOf("") }
+    fun export() {
+        val r = run ?: return
+        val i = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "ping-test.csv")
+            putExtra(Intent.EXTRA_TEXT, PingTest.csv(r))
+        }
+        runCatching { ctx.startActivity(Intent.createChooser(i, tr("Export CSV"))) }
+    }
+
+    // The mockup's form: rows that open sheets, then one Start button across the width.
     Column(Modifier.fillMaxWidth()) {
-        Card2(Modifier.padding(top = 4.dp)) {
-            Text(
-                tr("Sends a trace route again and again and counts the answers: loss, round trip, hops and the worst SNR on the way. " +
-                    "Use it on a walk or a drive (switch on the position) to find how far you reach, and to check a route over time. " +
-                    "A ping costs airtime, so keep the interval at 10 seconds or more."),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        GroupTitle("Target")
-        Card2 {
-            val known = nodes.values.sortedBy { Node.label(it.addr).lowercase() }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { menu = true }, enabled = !busy) {
-                    androidx.compose.material3.Text(if (dest.isEmpty()) tr("Choose a node") else Node.label(dest))
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    for (n in known) DropdownMenuItem(text = { androidx.compose.material3.Text(Node.label(n.addr)) }, onClick = { dest = n.addr; menu = false })
-                }
-            }
-            OutlinedTextField(
-                value = dest, onValueChange = { dest = it.trim().lowercase() }, enabled = !busy, singleLine = true,
-                label = { Text(tr("or an address (32 hex characters)")) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            )
-        }
-        GroupTitle("Test")
-        Card2 {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = count, onValueChange = { count = it.filter(Char::isDigit).take(3) }, enabled = !busy, singleLine = true,
-                    label = { Text(tr("Pings")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = interval, onValueChange = { interval = it.filter(Char::isDigit).take(3) }, enabled = !busy, singleLine = true,
-                    label = { Text(tr("Seconds between")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                )
-            }
-            Text(tr("Links the pings may use"), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PingTest.VIA_NAMES.forEachIndexed { i, n -> FilterChip(selected = via == i, enabled = !busy, onClick = { via = i }, label = { Text(tr(n)) }) }
-            }
-            if (via != 0) Text(
-                tr("LoRa only and TCP only need a host with both a radio and internet links: the route is looked for again over that kind of link only."),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            SwitchRow(
-                "Record my position with each ping", "For a walk or a drive. Asks for the location permission.", gps, last = true,
-            ) { on ->
+        PageIntro("Sends a trace route again and again and counts the answers.")
+        WhyCard(tr("It counts loss, round trip, hops and the worst SNR on the way. Use it on a walk or a drive to find how far you reach. A ping costs airtime, so keep the interval at 10 seconds or more."), "What does it measure?")
+        Group(Modifier.padding(top = 8.dp)) {
+            NavRow("Target", Icons.Outlined.GpsFixed, value = if (dest.isEmpty()) tr("Choose") else Node.label(dest)) { if (!busy) sheet = "target" }
+            NavRow("Pings", Icons.Outlined.Repeat, value = count) { if (!busy) sheet = "count" }
+            NavRow("Seconds between", Icons.Outlined.Timer, value = tr("{0} s", interval)) { if (!busy) sheet = "interval" }
+            NavRow("Links the pings may use", Icons.Outlined.Hub, value = tr(PingTest.VIA_NAMES[via])) { if (!busy) sheet = "via" }
+            ToggleRow("Save my position", "With each ping, for a walk or a drive", gps, last = true) { on ->
                 if (!on) gps = false
                 else if (Node.hasLocation(ctx)) gps = true
                 else permission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                Button(onClick = {
-                    if (busy) PingTest.stop()
-                    else if (Regex("[0-9a-f]{32}").matches(dest)) {
-                        PingTest.start(ctx, dest, count.toIntOrNull() ?: 10, interval.toIntOrNull() ?: 10, gps, via)
-                    } else Node.lastError.value = "Choose a node or enter an address"
-                }) { Text(if (busy) tr("Stop") else tr("Start")) }
-                OutlinedButton(enabled = run?.pings?.isNotEmpty() == true, onClick = {
-                    val r = run ?: return@OutlinedButton
-                    val i = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/csv"
-                        putExtra(Intent.EXTRA_SUBJECT, "ping-test.csv")
-                        putExtra(Intent.EXTRA_TEXT, PingTest.csv(r))
-                    }
-                    runCatching { ctx.startActivity(Intent.createChooser(i, "Export CSV")) }
-                }) { Text(tr("Export CSV")) }
-            }
         }
+        if (via != 0) PageNote("LoRa only and TCP only need a host with both a radio and internet links: the route is looked for again over that kind of link only.")
+        PrimaryButton(if (busy) "Stop" else "Start", {
+            if (busy) PingTest.stop()
+            else if (Regex("[0-9a-f]{32}").matches(dest)) PingTest.start(ctx, dest, count.toIntOrNull() ?: 10, interval.toIntOrNull() ?: 10, gps, via)
+            else sheet = "target"
+        }, Modifier.padding(16.dp), color = if (busy) Palette.c.bad else Color.Unspecified)
+    }
+    when (sheet) {
+        "target" -> Sheet("Target", { sheet = null }) {
+            SearchField(find, { find = it }, tr("Name or address (32 hex characters)"))
+            val f = find.trim().lowercase()
+            if (Regex("[0-9a-f]{32}").matches(f)) Group { ListRow(f.take(8) + "…", raw = true, sub = tr("This address"), onClick = { dest = f; sheet = null }) }
+            val known = nodes.values.filter { f.isEmpty() || Node.label(it.addr).lowercase().contains(f) || it.addr.startsWith(f) }.sortedBy { Node.label(it.addr).lowercase() }
+            Group {
+                known.forEachIndexed { i, n ->
+                    ListRow(friendlyName(Node.label(n.addr)), raw = true, sub = listOfNotNull(kindLabel(n), hopsText(n.hops)).joinToString(" · "), trailing = Trailing.Radio(n.addr == dest), onClick = { dest = n.addr; sheet = null })
+                    if (i < known.lastIndex) RowDivider(16.dp)
+                }
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+        }
+        "count" -> Sheet("Pings", { sheet = null }) { ChoiceList(listOf("5", "10", "20", "50").map { it to it }, count, raw = true) { count = it; sheet = null } }
+        "interval" -> Sheet("Seconds between", { sheet = null }) { ChoiceList(listOf("10", "20", "30", "60").map { it to tr("{0} s", it) }, interval, raw = true) { interval = it; sheet = null } }
+        "via" -> Sheet("Links the pings may use", { sheet = null }) { ChoiceList(PingTest.VIA_NAMES.mapIndexed { i, n -> i.toString() to tr(n) }, via.toString(), raw = true) { via = it.toInt(); sheet = null } }
+    }
+    Column(Modifier.fillMaxWidth()) {
         val r = run
         if (r != null) {
             val e = nodes[r.dest]
             val s = PingTest.summary(r, if (e?.lat != null && e.lon != null && (e.lat != 0.0 || e.lon != 0.0)) e.lat!! to e.lon!! else null)
             GroupTitle("Result")
             Card2 {
-                Text("${Node.label(r.dest)}: ${s.answered} of ${s.sent} answered, ${s.lossPct} % lost", fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    LossRing(if (s.sent == 0) 0f else s.answered.toFloat() / s.sent)
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("{0} of {1} answered", s.answered, s.sent), fontWeight = FontWeight.SemiBold)
+                        Text(tr("{0} % lost", s.lossPct), style = Type.rowSub, color = Palette.c.textSub)
+                    }
+                }
+                RoundTrips(r)
                 if (s.avgMs != null) {
-                    Text("Round trip ${s.minMs} / ${s.avgMs} / ${s.maxMs} ms (fastest / average / slowest)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Round trip {0} / {1} / {2} ms (fastest / average / slowest)", s.minMs, s.avgMs, s.maxMs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (s.farthestM != null) {
                     Text(
-                        "Farthest answered ping: ${s.farthestM} m from ${if (s.baseIsTarget) "the node" else "the first position"}",
+                        tr(if (s.baseIsTarget) "Farthest answered ping: {0} m from the node" else "Farthest answered ping: {0} m from the first position", s.farthestM),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -151,28 +148,63 @@ fun PingPage() {
             if (s.byVia.size > 1) {
                 Card2 {
                     for (v in s.byVia) Text(
-                        "${PingTest.VIA_NAMES[v.via]}: ${v.answered} of ${v.sent} answered, ${v.lossPct} % lost" +
-                            (if (v.avgMs != null) ", round trip ${v.avgMs} ms on average, ${v.avgHops} hops on average" else ""),
+                        tr(PingTest.VIA_NAMES[v.via]) + ": " + tr("{0} of {1} answered", v.answered, v.sent) + ", " + tr("{0} % lost", v.lossPct) +
+                            (if (v.avgMs != null) ", " + tr("round trip {0} ms on average, {1} hops on average", v.avgMs, v.avgHops) else ""),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             }
+            Group(Modifier.padding(top = 8.dp)) { ListRow("Export CSV", leading = { Tile(Icons.Outlined.Download) }, trailing = Trailing.None, enabled = r.pings.isNotEmpty(), onClick = { export() }) }
             GroupTitle("Pings")
             Card2 {
                 for (p in r.pings) {
                     val what = when (p.state) {
-                        PingTest.State.OK -> "${p.rttMs} ms · ${p.hops} ${if (p.hops == 1) "hop" else "hops"} · out ${snr(p.outMin)} · back ${snr(p.backMin)}"
-                        PingTest.State.WAITING -> "waiting…"
-                        PingTest.State.ERROR -> "error: ${p.text}"
-                        PingTest.State.LOST -> "no answer"
+                        PingTest.State.OK -> "${p.rttMs} ms · " + tr(plural(p.hops ?: 0, "hop")) + " · " + tr("out {0}", snr(p.outMin)) + " · " + tr("back {0}", snr(p.backMin))
+                        PingTest.State.WAITING -> tr("waiting…")
+                        PingTest.State.ERROR -> tr("error: {0}", p.text)
+                        PingTest.State.LOST -> tr("no answer")
                     }
-                    Text("#${p.seq}  ${if (r.via != 0) "[" + PingTest.VIA_NAMES[p.via].substringBefore(" only") + "] " else ""}${tr(what)}", style = MaterialTheme.typography.bodyMedium)
+                    Text("#${p.seq}  ${if (r.via != 0) "[" + PingTest.VIA_NAMES[p.via].substringBefore(" only") + "] " else ""}$what", style = MaterialTheme.typography.bodyMedium)
                     if (p.lat != null && p.lon != null) {
                         Text("%.5f, %.5f (±%d m)".format(p.lat, p.lon, p.accM ?: 0), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Track(r)
             }
+        }
+    }
+}
+
+/** How many answered, as a ring: green for the answered share. */
+@Composable
+private fun LossRing(share: Float) {
+    val p = Palette.c
+    Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(56.dp)) {
+            val w = 6.dp.toPx(); val sz = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
+            drawArc(p.bad.copy(alpha = 0.35f), 0f, 360f, false, Offset(w / 2, w / 2), sz, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+            drawArc(p.ok, -90f, 360f * share, false, Offset(w / 2, w / 2), sz, style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        }
+        RawText("${(share * 100).toInt()} %", style = Type.tag, color = p.text)
+    }
+}
+
+/** The round trip of each ping as a small line graph (a gap where no answer came). */
+@Composable
+private fun RoundTrips(r: PingTest.Run) {
+    val ms = r.pings.map { if (it.state == PingTest.State.OK) it.rttMs else null }
+    if (ms.count { it != null } < 2) return
+    val max = ms.filterNotNull().max().coerceAtLeast(1)
+    val c = Palette.c.accent
+    Canvas(Modifier.fillMaxWidth().height(64.dp).padding(top = 10.dp)) {
+        val step = size.width / (ms.size - 1).coerceAtLeast(1)
+        var prev: Offset? = null
+        ms.forEachIndexed { i, v ->
+            if (v == null) { prev = null; return@forEachIndexed }
+            val pt = Offset(i * step, size.height - v.toFloat() / max * size.height)
+            prev?.let { drawLine(c, it, pt, 2.dp.toPx()) }
+            drawCircle(c, 3.dp.toPx(), pt)
+            prev = pt
         }
     }
 }

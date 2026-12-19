@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -91,7 +90,7 @@ fun WarFoundPage() {
     val context = LocalContext.current
     LaunchedEffect(Unit) { KnownNodes.refresh(context) }
     var order by remember { mutableStateOf(WarFound.Order.NEWEST) }
-    if (trip.found.isEmpty()) { Hint("Nothing found yet. Start war driving and drive: the repeaters your radio hears are listed here."); return }
+    if (trip.found.isEmpty()) { EmptyScene(Scene.PLACE, tr("Nothing found yet"), tr("Start war driving and drive. The repeaters the radio hears are shown here.")); return }
     val sum = WarFound.summary(trip.found.values, trip.before)
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

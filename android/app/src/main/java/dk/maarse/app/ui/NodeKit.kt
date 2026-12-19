@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -49,18 +47,11 @@ object SensorColors {
     val tealContainer: Color @Composable get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF16363A) else Color(0xFFDDF0F1)
 }
 
-/** A row of filter chips that scrolls sideways instead of wrapping. `violet` marks the MeshCore chip. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** A row of filter pills that scrolls sideways instead of wrapping. `violet` marks the MeshCore pill. */
 @Composable
 fun ChipRow(items: List<String>, selected: Int, onSelect: (Int) -> Unit, violet: Int = -1, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEachIndexed { i, label ->
-            val mc = i == violet
-            FilterChip(
-                selected = i == selected, onClick = { onSelect(i) }, label = { Text(label, maxLines = 1) },
-                colors = if (mc) FilterChipDefaults.filterChipColors(selectedContainerColor = Mc.container, selectedLabelColor = Mc.onContainer) else FilterChipDefaults.filterChipColors(),
-            )
-        }
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEachIndexed { i, label -> Pill(label, i == selected, { onSelect(i) }, violet = i == violet) }
     }
 }
 

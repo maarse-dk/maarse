@@ -7,11 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.TextButton
@@ -115,11 +112,11 @@ fun rememberPhoneTiles(onTap: (CarMap.View, Float, Float) -> Unit): PhoneTiles {
     return tiles
 }
 
-private fun megabytes(b: Long) = if (b >= 100_000_000) "${b / 1_000_000} MB" else "%.1f MB".format(b / 1e6)
+internal fun megabytes(b: Long) = if (b >= 10_000_000_000) "%.0f GB".format(b / 1e9) else if (b >= 1_000_000_000) "%.1f GB".format(b / 1e9) else if (b >= 100_000_000) "${b / 1_000_000} MB" else "%.1f MB".format(b / 1e6)
 
-private fun builtOn(build: String) = if (build.length == 8) "${build.take(4)}-${build.substring(4, 6)}-${build.drop(6)}" else build
+internal fun builtOn(build: String) = if (build.length == 8) "${build.take(4)}-${build.substring(4, 6)}-${build.drop(6)}" else build
 
-private fun plainError(e: String) = when {
+internal fun plainError(e: String) = when {
     Regex("(?i)sha|hash|checksum|size|damaged").containsMatchIn(e) -> "The downloaded file was damaged and has been thrown away. Press Download to try again."
     Regex("(?i)resolve|connect|network|timed? ?out|unreachable|HTTP|map list").containsMatchIn(e) -> "The map server could not be reached. Check the internet connection and try again."
     else -> "The download did not finish. Check the internet connection and try again."
@@ -141,7 +138,7 @@ fun OfflineMapDialog(onClose: () -> Unit) {
             if (s.installed != null && s.download == null) TextButton({ asking = true }) { RawText(tr("Delete the map"), color = MaterialTheme.colorScheme.error) }
         },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier /* the dialog scrolls */, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val here = s.installed
                 val name = { level: String -> tr(levels.firstOrNull { it.first == level }?.second ?: level) }
                 RawText(
@@ -183,7 +180,7 @@ fun OfflineMapDialog(onClose: () -> Unit) {
             }
         },
     )
-    if (asking) AlertDialog(
+    if (asking) AlertDialog(danger = true, 
         onDismissRequest = { asking = false },
         text = { RawText(tr("Delete the map file from this phone? The map then comes from the internet again (or shows the plain grid if the online map is turned off).")) },
         confirmButton = { TextButton({ asking = false; OfflineMap.delete() }) { RawText(tr("Delete"), color = MaterialTheme.colorScheme.error) } },

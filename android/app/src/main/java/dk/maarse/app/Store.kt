@@ -69,6 +69,9 @@ data class NodeEntry(
 )
 
 class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
+    /** The application context, for code that has no Context of its own (a notification from Pages, say). */
+    val context: Context = ctx.applicationContext
+
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE msg (id INTEGER PRIMARY KEY AUTOINCREMENT, conv TEXT NOT NULL, mine INTEGER NOT NULL,
             sender TEXT NOT NULL, text TEXT NOT NULL, ts INTEGER NOT NULL, status TEXT NOT NULL, msg_id INTEGER NOT NULL,
@@ -98,6 +101,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         runCatching { db.execSQL("ALTER TABLE node ADD COLUMN role INTEGER") }
         runCatching { db.execSQL("ALTER TABLE node ADD COLUMN person INTEGER") }
         runCatching { db.execSQL("ALTER TABLE node ADD COLUMN prec INTEGER") }
+        // Pages saved for offline use (markup only; pictures need a connection).
+        runCatching { db.execSQL("CREATE TABLE IF NOT EXISTS page_offline (key TEXT PRIMARY KEY, markup TEXT NOT NULL, at INTEGER NOT NULL)") }
         // Pages belong on the Pages screen only; remove any that once
         // ended up in a chat as a file.
         runCatching { db.delete("msg", "mime = ?", arrayOf(Pages.PAGE_MIME)) }
@@ -214,6 +219,15 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         c.getColumnIndex("info").takeIf { it >= 0 && !c.isNull(it) }?.let { MsgInfo.read(c.getString(it)) },
     )
 
+    /** A Page kept for offline use: key is "address/path". */
+    fun offlineSave(key: String, markup: String) {
+        writableDatabase.insertWithOnConflict("page_offline", null, ContentValues().apply { put("key", key); put("markup", markup); put("at", System.currentTimeMillis()) }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun offlineLoad(key: String): String? = readableDatabase.rawQuery("SELECT markup FROM page_offline WHERE key = ?", arrayOf(key)).use { if (it.moveToFirst()) it.getString(0) else null }
+
+    fun offlineDelete(key: String) { writableDatabase.delete("page_offline", "key = ?", arrayOf(key)) }
+
     fun saveNode(n: NodeEntry) {
         val v = ContentValues().apply {
             put("addr", n.addr); put("name", n.name); put("hops", n.hops); put("last_heard", n.lastHeard)
@@ -275,6 +289,18 @@ class Prefs(ctx: Context) {
     val firmwareAsked: Boolean get() = p.contains("keepFirmware")
     /** Settings view: false = Simple (a few settings, guided), true = Advanced (every setting). */
     var settingsAdvanced: Boolean get() = p.getBoolean("settingsAdvanced", false); set(v) = p.edit().putBoolean("settingsAdvanced", v).apply()
+    /** The app's theme: "" follows the phone, "light" or "dark". */
+    var theme: String get() = p.getString("theme", "") ?: ""; set(v) = p.edit().putString("theme", v).apply()
+    /** Who makes the message sounds: "both" (as before), "phone" or "radio". Alarms always sound on the phone too. */
+    var soundWhere: String get() = p.getString("soundWhere", "both") ?: "both"; set(v) = p.edit().putString("soundWhere", v).apply()
+    /** The radio's message tones from before "phone only" silenced them, so they come back ("1,0,3,..."). */
+    var radioKindsSaved: String get() = p.getString("radioKindsSaved", "") ?: ""; set(v) = p.edit().putString("radioKindsSaved", v).apply()
+    /** The You pages opened last (MePage names, newest first), shown as shortcuts on You. */
+    var recentPages: List<String> get() = (p.getString("recentPages", "") ?: "").split(",").filter { it.isNotEmpty() }; set(v) = p.edit().putString("recentPages", v.joinToString(",")).apply()
+    /** What Explore shows under Announced now: "all" nearby, only "favs" (favourites and contacts), or "off". */
+    /** The phone's own tones (at most [PhoneTones.MAX]), as JSON: id, name, notes (base64) and the sound file's spec. */
+    var phoneTones: String get() = p.getString("phoneTones", "[]") ?: "[]"; set(v) = p.edit().putString("phoneTones", v).apply()
+    var pagesFeed: String get() = p.getString("pagesFeed", "all") ?: "all"; set(v) = p.edit().putString("pagesFeed", v).apply()
     /** May the phone's GPS be used when the radio has no position (it has no GPS, or no radio is connected)? */
     var usePhoneGps: Boolean get() = p.getBoolean("phoneGps", true); set(v) = p.edit().putBoolean("phoneGps", v).apply()
     /** The war driving equipment (without the board, which the radio reports); null until it has been set up. */
@@ -349,7 +375,92 @@ class Prefs(ctx: Context) {
         get() = runCatching { JSONObject(p.getString("verified", "{}")!!).let { o -> o.keys().asSequence().associateWith { o.getString(it) } } }.getOrDefault(emptyMap())
         set(v) = p.edit().putString("verified", JSONObject(v).toString()).apply()
 
+    /** Pinned conversations (conversation ids), newest pin first: they stay at the top of Chats. */
+    var pinnedChats: List<String>
+        get() = (p.getString("pinnedChats", "") ?: "").split('\n').filter { it.isNotEmpty() }
+        set(v) = p.edit().putString("pinnedChats", v.joinToString("\n")).apply()
+
+    /** Muted conversations: conversation id to the time (ms) the mute ends. */
+    var mutedChats: Map<String, Long>
+        get() = runCatching { JSONObject(p.getString("mutedChats", "{}")!!).let { o -> o.keys().asSequence().associateWith { o.getLong(it) } } }.getOrDefault(emptyMap())
+        set(v) = p.edit().putString("mutedChats", JSONObject(v).toString()).apply()
+
+    /** Pages kept for offline use ("address/path"); the text itself is in the database. */
+    var offlinePages: Set<String>
+        get() = p.getStringSet("offlinePages", emptySet())?.toSet() ?: emptySet()
+        set(v) = p.edit().putStringSet("offlinePages", v).apply()
+    /** Page nodes hidden from Announced now with "Not interested" (addresses). */
+    var hiddenPages: Set<String>
+        get() = p.getStringSet("hiddenPages", emptySet())?.toSet() ?: emptySet()
+        set(v) = p.edit().putStringSet("hiddenPages", v).apply()
+    /** Keep new versions of favourite Pages offline (on by default). */
+    var pagesAutoOffline: Boolean get() = p.getBoolean("pagesAutoOffline", true); set(v) = p.edit().putBoolean("pagesAutoOffline", v).apply()
+    /** Tell when a favourite or a contact starts sharing Pages (off by default). */
+    var pagesNotify: Boolean get() = p.getBoolean("pagesNotify", false); set(v) = p.edit().putBoolean("pagesNotify", v).apply()
+    /** The "Your first trip" guide of war driving has been through. */
+    var warGuideDone: Boolean get() = p.getBoolean("warGuideDone", false); set(v) = p.edit().putBoolean("warGuideDone", v).apply()
+
     var dismissedAlerts: Set<String>
         get() = p.getStringSet("dismissed", emptySet()) ?: emptySet()
         set(v) = p.edit().putStringSet("dismissed", v).apply()
+}
+
+/** Pinned and muted conversations (kept in [Prefs]); [version] changes whenever either set changes, so lists redraw. */
+object ChatMarks {
+    val version = kotlinx.coroutines.flow.MutableStateFlow(0)
+    const val MUTE_MS = 8L * 60 * 60 * 1000
+
+    fun isPinned(conv: String) = conv in Node.prefs.pinnedChats
+
+    fun togglePin(conv: String) {
+        val list = Node.prefs.pinnedChats
+        Node.prefs.pinnedChats = if (conv in list) list - conv else listOf(conv) + list
+        version.value++
+    }
+
+    /** Position of a pinned conversation (0 = first); null when it is not pinned. */
+    fun pinIndex(conv: String): Int? = Node.prefs.pinnedChats.indexOf(conv).takeIf { it >= 0 }
+
+    /** When the mute ends (ms), or 0 when the conversation is not muted. Past mutes are forgotten. */
+    fun mutedUntil(conv: String): Long {
+        val until = Node.prefs.mutedChats[conv] ?: return 0
+        return if (until > System.currentTimeMillis()) until else 0
+    }
+
+    fun isMuted(conv: String) = mutedUntil(conv) > 0
+
+    /**
+     * Safety messages that a mute must never hide: the Are you OK? alarm, the emergency message and its channel.
+     * They are recognised by their start, in English and in the language of this phone.
+     */
+    fun isUrgent(text: String): Boolean {
+        val t = text.trimStart()
+        val starts = listOf("ALARM:", "EMERGENCY!", "NØD!")
+        return starts.any { t.startsWith(it, ignoreCase = true) }
+    }
+
+    /** True when the conversation is the emergency channel (the address maps to the name "nød"). */
+    fun isEmergencyChannel(conv: String): Boolean {
+        if (!conv.startsWith("ch:")) return false
+        val name = Node.channels.value[conv.removePrefix("ch:")] ?: return false
+        return name.removePrefix("#") == Emergency.CHANNEL
+    }
+
+    fun toggleMute(conv: String) {
+        val m = Node.prefs.mutedChats.filterValues { it > System.currentTimeMillis() }.toMutableMap()
+        val on = m.remove(conv) == null
+        if (on) m[conv] = System.currentTimeMillis() + MUTE_MS
+        Node.prefs.mutedChats = m
+        version.value++
+        // The speaker icon goes when the time is up.
+        if (on) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ version.value++ }, MUTE_MS + 1_000)
+    }
+
+    /** Forgets pin and mute of a conversation that has been deleted. */
+    fun forget(conv: String) {
+        var changed = false
+        if (conv in Node.prefs.pinnedChats) { Node.prefs.pinnedChats = Node.prefs.pinnedChats - conv; changed = true }
+        if (Node.prefs.mutedChats.containsKey(conv)) { Node.prefs.mutedChats = Node.prefs.mutedChats - conv; changed = true }
+        if (changed) version.value++
+    }
 }

@@ -1,5 +1,12 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Radio
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Text as RawText
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,12 +23,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
@@ -31,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,25 +110,21 @@ fun FirmwareSection() {
     }
     val f = flow
     if (f == null) {
+        // No radio: say so first, with the way to connect one (mockup).
+        val conn by Node.conn.collectAsState()
+        val radio = (conn.mode == dk.maarse.app.Mode.BLE && conn.state == dk.maarse.app.Conn.State.ONLINE) || dk.maarse.app.ModemBridge.connected
+        if (!radio) Banner(BannerKind.WARN, Icons.Outlined.Radio, tr("No radio connected"), tr("Connect your radio to update it."), Modifier.padding(top = 8.dp),
+            action = tr("Connect"), onAction = { ConnectNav.open() }) { ConnectNav.open() }
         Home(d)
         Advanced(d)
+        FirmwareKept()
     } else FlowScreen(f, d)
 }
 
 @Composable
 private fun Choice(title: String, status: String, chosen: Boolean? = null, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick, shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, if (chosen == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).heightIn(min = 72.dp),
-    ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (chosen != null) RadioButton(selected = chosen, onClick = null)
-        }
+    Group(Modifier.padding(vertical = 6.dp)) {
+        ListRow(title, sub = status, trailing = if (chosen != null) Trailing.Radio(chosen) else Trailing.Chevron, onClick = onClick)
     }
 }
 
@@ -146,39 +148,31 @@ private fun Home(d: JSONObject) {
 }
 
 @Composable
-private fun Title(title: String, sub: String? = null) {
-    Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-    if (sub != null) Line(sub)
+private fun Title(title: String, sub: String? = null, scene: Scene? = null) {
+    GuideQuestion(scene, title, sub)
 }
 
 @Composable
-private fun Line(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-}
+private fun Line(text: String) = PageNote(tr(text))
 
 /** Back (or nothing) and the one primary button. */
 @Composable
 private fun Buttons(primary: String, onPrimary: () -> Unit, back: String? = "Back", enabled: Boolean = true, onBack: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (back != null) OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = 52.dp)) { Text(back) }
-        Button(onClick = onPrimary, enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(primary) }
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PrimaryButton(primary, onPrimary, enabled = enabled)
+        if (back != null) SecondaryButton(back, onBack)
     }
 }
 
 @Composable
 private fun Quiet(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) { Text(text) }
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        RawText(text, style = Type.button, color = Palette.c.accent)
+    }
 }
 
 @Composable
-private fun Dots(at: Int, count: Int) {
-    val label = tr("Step {0} of {1}", at + 1, count)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).semantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(count) { i ->
-            Surface(Modifier.weight(1f).height(4.dp), RoundedCornerShape(2.dp), if (i <= at) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) {}
-        }
-    }
-}
+private fun Dots(at: Int, count: Int) = StepDots(at, count)
 
 @Composable
 private fun FlowScreen(f: Firmware.Flow, d: JSONObject) {
@@ -204,52 +198,56 @@ private fun FlowScreen(f: Firmware.Flow, d: JSONObject) {
             Buttons("Continue", { Firmware.runCheck() }) { Firmware.home() }
         }
         Firmware.Step.CHECK -> {
-            Title(if (rep) "Checking the repeater…" else "Checking your radio…")
-            for ((i, name) in listOf("Your radio", if (rep) "The repeater" else null, "The new version").withIndex()) {
-                if (name == null) continue
-                Row(Modifier.padding(horizontal = 16.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                        if (i < f.at) Text("✓", color = MaterialTheme.colorScheme.primary) else if (i == f.at) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    }
-                    Text(name, style = MaterialTheme.typography.bodyLarge, color = if (i > f.at) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                }
-            }
-            OutlinedButton(onClick = { toStart() }, modifier = Modifier.padding(16.dp).heightIn(min = 52.dp)) { Text("Back") }
+            Title(if (rep) "Checking the repeater…" else "Checking your radio…", "Asking for the version.", Scene.SEARCH)
+            GuideChecks(listOfNotNull("Your radio", if (rep) "The repeater" else null, "The new version").mapIndexed { i, name ->
+                Triple(tr(name), if (i < f.at) "done" else if (i == f.at) "run" else "wait", "")
+            })
+            SecondaryButton("Back", { toStart() }, Modifier.padding(16.dp))
         }
         Firmware.Step.CHECKED -> when (f.outcome) {
             "new" -> {
-                Title("New version available", f.name + ": " + tr("version {0} → {1}", f.from, f.to))
+                Title("A new version is ready", f.name + ": " + tr("version {0} → {1}", f.from, f.to), Scene.RADIO)
                 Buttons("Continue", { Firmware.go(Firmware.Step.READY) }) { toStart() }
             }
             "current" -> {
-                Title("Already up to date", if (rep) "The repeater has the newest version." else "Your radio has the newest version.")
+                GuideResult(true, tr("Already up to date"), tr(if (rep) "The repeater has the newest version." else "Your radio has the newest version."))
                 Buttons("Done", { Firmware.home() }) { toStart() }
             }
             else -> {
                 val p = PROBLEMS[f.outcome] ?: PROBLEMS.getValue("download")
-                Title(p.first, p.second)
+                GuideResult(false, tr(p.first), tr(p.second))
                 if (f.outcome == "not_admin") SelectionContainer { Line(Node.me.value?.addr ?: "") }
                 Buttons("Try again", { Firmware.runCheck() }) { toStart() }
             }
         }
         Firmware.Step.READY -> {
-            Title("Ready")
+            Title("Ready to update", null, Scene.RADIO)
             val lines = if (rep) listOf("The range is 100+ metres. A clear view of the repeater helps.", "It takes a few minutes.", "The repeater is offline while it updates.", keep)
             else listOf("It takes a few minutes.", "Your radio is offline while it updates.", keep)
             for (line in lines) Line(line)
             if (rep) {
-                Title("Send speed", if (f.failedFast) "The fast speed failed last time. Choose Slower." else null)
-                Choice("Fast", if (f.failedFast) "Failed last time" else "Recommended", !f.slow) { Firmware.speed(false) }
-                Choice("Slower", if (f.failedFast) "Recommended now" else "Copes better with a weak signal", f.slow) { Firmware.speed(true) }
+                // Mockup: a row "Send speed" that opens the sheet with Fast / Slower.
+                var speedSheet by remember { mutableStateOf(false) }
+                if (f.failedFast && !f.slow) GuideNote("The fast speed failed last time. Choose Slower.", bad = true)
+                Group(Modifier.padding(top = 8.dp)) {
+                    NavRow("Send speed", value = tr(if (f.slow) "Slower" else "Fast"), last = true) { speedSheet = true }
+                }
+                if (speedSheet) Sheet("Send speed", { speedSheet = false }) {
+                    Group {
+                        ListRow("Fast", sub = tr(if (f.failedFast) "Failed last time" else "Recommended"), trailing = Trailing.Radio(!f.slow), onClick = { Firmware.speed(false); speedSheet = false })
+                        RowDivider(16.dp)
+                        ListRow("Slower", sub = tr(if (f.failedFast) "Recommended now" else "Copes better with a weak signal"), trailing = Trailing.Radio(f.slow), onClick = { Firmware.speed(true); speedSheet = false })
+                    }
+                }
             }
             Buttons("Start update", { Firmware.start() }) { Firmware.go(Firmware.Step.CHECKED) }
         }
         Firmware.Step.PROGRESS -> {
-            Title(if (rep) "Updating the repeater" else "Updating your radio")
+            Title(if (rep) "Updating the repeater" else "Updating your radio", null, Scene.RADIO)
             val j = d.optJSONObject("job")?.takeIf { it.optLong("started") == f.job }
             val sent = j?.optLong("sent") ?: 0L
             val total = j?.optLong("total") ?: 0L
-            LinearProgressIndicator(progress = { if (total > 0) sent.toFloat() / total else 0f }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).height(18.dp))
+            LinearProgressIndicator(progress = { if (total > 0) sent.toFloat() / total else 0f }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).height(10.dp).clip(Radius.pill), color = Palette.c.accent, trackColor = Palette.c.surface2)
             Line(timeLeft(f, sent, total))
             Line(keep)
             // Once everything is sent, stopping would only make the radio go back.
@@ -262,8 +260,7 @@ private fun FlowScreen(f: Firmware.Flow, d: JSONObject) {
                 rep -> "Nothing was changed, the repeater works as before"
                 else -> "Nothing was changed, your radio works as before"
             }
-            Text(if (f.ok) "✓" else "!", style = MaterialTheme.typography.displayMedium, color = if (f.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
-            Title(title, if (f.ok) null else if (f.unsure) "Wait a few minutes, then try again to check." else WHY[f.reason] ?: "Something went wrong along the way.")
+            GuideResult(f.ok, tr(title), tr(if (f.ok) "The new version is being tried out. Keep it, or go back." else if (f.unsure) "Wait a few minutes, then try again to check." else WHY[f.reason] ?: "Something went wrong along the way."))
             if (!f.ok && f.failedFast && !f.slow) Line("Try again and choose the slower speed. What was already sent is kept.")
             if (f.ok) Buttons("Done", { Firmware.home() }, back = null)
             else Buttons("Try again", { if (rep && f.node.isEmpty()) Firmware.begin(true) else Firmware.runCheck() }, back = "Done") { Firmware.home() }
@@ -271,10 +268,10 @@ private fun FlowScreen(f: Firmware.Flow, d: JSONObject) {
         Firmware.Step.TRIAL -> {
             val dev = list(d, "devices").firstOrNull { it.optInt("id") == f.id }
             if (dev == null || !dev.optBoolean("trial")) {
-                Title("Your radio is ready")
+                GuideResult(true, tr("Your radio is ready"), "")
                 Buttons("Done", { Firmware.home() }, back = null)
             } else {
-                Title("A new version is being tried out", tr("{0} minutes left. Keep it if your radio works as it should.", maxOf(1, (dev.optInt("trial_left") + 59) / 60)))
+                Title("A new version is being tried out", scene = Scene.RADIO, sub = tr("{0} minutes left. Keep it if your radio works as it should.", maxOf(1, (dev.optInt("trial_left") + 59) / 60)))
                 Buttons("Keep this version", { Firmware.confirm(f.id, true); Firmware.home() }) { Firmware.home() }
                 // The radio refuses "go back" over Wi-Fi; a restart takes it back instead.
                 if (dev.optString("kind") == "wifi-modem") Line("To go back, restart the radio.")

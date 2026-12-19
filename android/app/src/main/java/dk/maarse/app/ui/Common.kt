@@ -16,8 +16,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,40 +34,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-val Green = Color(0xFF2F7D5B)
+/** Status colours for places without the theme (the light theme's OK, warn and bad); prefer [Palette] in screens. */
+val Green = Color(0xFF256B43)
 val Amber = Color(0xFFB7791F)
 val Red = Color(0xFFC0392B)
-
-@Composable
-fun MaarseTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    // The mockup's palette: one green accent, calm grey-green grounds; amber
-    // only for warnings and mail waiting. Dark follows the system.
-    val scheme = if (dark) darkColorScheme(
-        primary = Color(0xFF7FD1A5), onPrimary = Color(0xFF00391F),
-        primaryContainer = Color(0xFF1F4D36), onPrimaryContainer = Color(0xFFBFEFD2),
-        secondaryContainer = Color(0xFF243B30), onSecondaryContainer = Color(0xFFCDE8D8),
-        background = Color(0xFF111412), onBackground = Color(0xFFE2E6E3),
-        surface = Color(0xFF111412), onSurface = Color(0xFFE2E6E3),
-        surfaceVariant = Color(0xFF1C211E), onSurfaceVariant = Color(0xFFB4BCB7),
-        surfaceContainer = Color(0xFF1A1E1C), surfaceContainerHigh = Color(0xFF222825),
-        outline = Color(0xFF3A423D), outlineVariant = Color(0xFF2C332F),
-        tertiaryContainer = Color(0xFF4A3214), onTertiaryContainer = Color(0xFFFFDDB8),
-        error = Color(0xFFFFB4A9),
-    ) else lightColorScheme(
-        primary = Green, onPrimary = Color.White,
-        primaryContainer = Color(0xFFD8EEDF), onPrimaryContainer = Color(0xFF0E3A26),
-        secondaryContainer = Color(0xFFE6F1EB), onSecondaryContainer = Color(0xFF1A3A2A),
-        background = Color(0xFFF7F8F6), onBackground = Color(0xFF1A1D1B),
-        surface = Color(0xFFF7F8F6), onSurface = Color(0xFF1A1D1B),
-        surfaceVariant = Color(0xFFFFFFFF), onSurfaceVariant = Color(0xFF5B635E),
-        surfaceContainer = Color(0xFFFFFFFF), surfaceContainerHigh = Color(0xFFEEF1EE),
-        outline = Color(0xFFC9CFCB), outlineVariant = Color(0xFFE3E7E4),
-        tertiaryContainer = Color(0xFFFDF1E6), onTertiaryContainer = Color(0xFF5A2D05),
-        error = Red,
-    )
-    MaterialTheme(colorScheme = scheme, content = content)
-}
 
 /** Always-visible line: how we are connected, and what the node is doing. */
 @Composable
@@ -184,11 +152,9 @@ fun AlertBar() {
 }
 
 @Composable
-fun SectionTitle(t: String) {
-    Text(t, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
-}
+fun SectionTitle(t: String) = GroupTitle(t)
 
 @Composable
 fun Hint(t: String) {
-    Text(t, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
+    Text(t, style = Type.rowSub, color = Palette.c.textSub, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
 }

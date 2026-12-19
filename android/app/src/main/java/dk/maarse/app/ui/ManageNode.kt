@@ -1,5 +1,6 @@
 package dk.maarse.app.ui
 
+import dk.maarse.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,12 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -176,6 +173,7 @@ private fun RadioPart(addr: String) {
         "Radio settings", { editing = false },
         warning = "Do not raise the transmit power above what your country allows, and do not leave the default band unless you know the rules. A wrong value can break the law and heat the radio.",
     ) {
+        PageNote("Only settings that are legal in Denmark (EU 868) are shown.")
         PRESETS.forEach { (name, p) ->
             TextButton(onClick = { freq = "%.3f".format(p.freq / 1e6); sf = p.sf.toString(); bw = (p.bw / 1000).toString(); power = p.power.toString() }) { Text(name) }
         }
@@ -190,8 +188,7 @@ private fun RadioPart(addr: String) {
     }
     ask?.let { cfg ->
         AlertDialog(onDismissRequest = { ask = null }, title = { Text("Try these settings?") },
-            text = { Text("The node tries the new radio settings for ${RemoteAdmin.TRIAL_MINUTES} minutes. It saves them only if you confirm in time " +
-                "(your own radio must hear it on the new settings); otherwise it goes back.") },
+            text = { Text(tr("The node tries the new radio settings for {0} minutes. It saves them only if you confirm in time (your own radio must hear it on the new settings); otherwise it goes back.", RemoteAdmin.TRIAL_MINUTES)) },
             confirmButton = { TextButton(onClick = { ask = null; RemoteAdmin.tryRadio(cfg) }) { Text("Try") } },
             dismissButton = { TextButton(onClick = { ask = null }) { Text("Cancel") } })
     }
@@ -209,8 +206,8 @@ private fun TrialCard(t: RemoteAdmin.Trial) {
             "saved" -> Text("Saved. The node confirmed the new radio settings.", fontWeight = FontWeight.SemiBold)
             "expired" -> Text("Not confirmed. The node goes back to its old settings (or already has). Fetch the status again to see which it uses.", fontWeight = FontWeight.SemiBold)
             else -> {
-                Text("On trial. The node uses the new settings but has not saved them. Time left: ${left / 60}:${"%02d".format(left % 60)}" +
-                    (if (t.phase == "confirming") ". Confirming, trying every 15 seconds…" else "."), fontWeight = FontWeight.SemiBold)
+                Text(tr(if (t.phase == "confirming") "On trial. The node uses the new settings but has not saved them. Time left: {0}. Confirming, trying every 15 seconds…" else "On trial. The node uses the new settings but has not saved them. Time left: {0}.",
+                    "${left / 60}:${"%02d".format(left % 60)}"), fontWeight = FontWeight.SemiBold)
                 Text("Make sure your own radio hears it on the new settings, then confirm.", style = MaterialTheme.typography.bodySmall)
                 FilledTonalButton(onClick = { mine = true }, Modifier.heightIn(min = 48.dp)) { Text("Switch my radio to these settings too") }
                 Button(onClick = { RemoteAdmin.confirm() }, Modifier.heightIn(min = 48.dp)) { Text(if (t.phase == "confirming") "Confirm again" else "Confirm and save") }

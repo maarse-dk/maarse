@@ -36,7 +36,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -131,8 +130,13 @@ internal fun WarMap(
         }
 
         val more: @Composable () -> Unit = {
+                // The mockup's row "Heard on the trip": the newest repeater as its value, a tap opens the full list page.
+                Group {
+                    NavRow("Heard on this trip", value = trip.latest.entries.maxByOrNull { it.value.second }?.let { Node.label(it.key) } ?: tr("None yet"), last = true) {
+                        PageNav.open(MePage.WAR_FOUND)
+                    }
+                }
                 if (trip.latest.isNotEmpty()) {
-                    Heading("Heard on this trip")
                     trip.latest.entries.sortedByDescending { it.value.second }.take(12).forEach { (addr, last) -> HeardRow(addr, last.first, last.second, now) }
                 }
                 Heading("Show on the map")

@@ -1,12 +1,26 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.Text as RawText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -23,6 +37,9 @@ import dk.maarse.app.Node
 import dk.maarse.app.tr
 import org.json.JSONObject
 import java.net.URLEncoder
+
+/** The + in Your Pages' top bar. */
+object SharePagesNav { var newPage by mutableStateOf(false) }
 
 /**
  * Your pages: the page files of this phone's own host. Only a node that passes traffic on for others
@@ -63,39 +80,64 @@ fun SharePagesPage() {
             }
         }
     }
+    var importing by remember { mutableStateOf(false) }
+    // The + in the top bar asks for the name of a new page.
+    if (SharePagesNav.newPage) EditSheet("New page", { SharePagesNav.newPage = false }) {
+        OutlinedTextField(newName, { newName = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Name, e.g. index.mu") })
+        PrimaryButton("Create", {
+            val n = newName.trim().trimStart('/')
+            if (n.isNotEmpty()) { editing = if (Regex(".*\\.[A-Za-z0-9]+$").matches(n)) n else "$n.mu"; newName = ""; SharePagesNav.newPage = false }
+        }, enabled = newName.isNotBlank())
+    }
+    if (importing) Sheet("Import", { importing = false }) {
+        Group {
+            ListRow("Import files", sub = tr("Pages (.mu) and pictures from this phone"), leading = { Tile(Icons.Outlined.Description) }, onClick = { importing = false; pickFiles.launch(arrayOf("*/*")) }); RowDivider(60.dp)
+            ListRow("Import a folder", sub = tr("A whole folder, with its picture folders"), leading = { Tile(Icons.Outlined.Folder) }, onClick = { importing = false; pickFolder.launch(null) })
+        }
+        dk.maarse.app.PagesImport.inbox(ctx)?.let { PageNote(tr("From a computer: connect the phone with a USB cable and put files in the folder {0}. They are added when you open this page and when the app starts.", "Android/data/com.nullkit.dk.maarse/files/pages")) }
+        androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 12.dp))
+    }
+    val me by Node.me.collectAsState()
+    val pages = files.filter { it.first.endsWith(".mu", true) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Hint("Pages are Må:rse markup files (.mu) that others can open as maarse:// pages. Only a node that passes traffic on for others shares them: a repeater, relay or anchor. A client, such as a phone that comes and goes, does not.")
-        if (err.isNotEmpty()) Hint(err)
-        status?.let { s ->
-            Card2 {
-                Text(when (s) {
-                    "sharing" -> if (index) "Sharing pages. The front page is index.mu." else "Ready to share, but there is no front page yet: create index.mu."
-                    "needs_role" -> "Not sharing: this node is a client. Give it the role Repeater or Anchor (Role and regions) and pages are shared."
-                    "off" -> "Switched off with --no-pages."
-                    else -> "Not known yet."
-                }, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            }
+        if (status != "sharing" && pages.isEmpty()) {
+            // Nothing shared yet: one picture and one way on.
+            EmptyScene(Scene.PAGE, tr("This phone does not share Pages yet"), tr(if (status == "needs_role") "Pages are shared by a node that passes messages on for others. Give it the role Repeater under Role and regions." else "Write a page or import one, and others can open it over the radio."),
+                button = tr("Share your own Pages"), onButton = { importing = true })
+            if (err.isNotEmpty()) PageNote(err)
+            if (note.isNotEmpty()) PageNote(note)
+            return@Column
         }
-        GroupTitle("Add files")
+        // The state as one chip: sharing (and from which host), or why not.
+        val sharing = status == "sharing"
+        Row(Modifier.padding(horizontal = 16.dp).clip(Radius.pill).background(if (sharing) Palette.c.accentContainer else Palette.c.surface).padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (sharing) Palette.c.ok else Palette.c.warn))
+            RawText(when (status) {
+                "sharing" -> tr("Sharing Pages · host: {0}", me?.name?.ifBlank { null } ?: tr("this phone")) + if (index) "" else " · " + tr("no front page yet")
+                "needs_role" -> tr("Not sharing: the node is a client")
+                "off" -> tr("Pages are switched off on the host")
+                else -> tr("Not known yet")
+            }, style = Type.rowSub.copy(fontWeight = FontWeight.SemiBold), color = Palette.c.text)
+        }
+        GroupTitle("Your Pages")
         Group {
-            GroupRow("Import files", "Pages (.mu) and pictures from this phone") { pickFiles.launch(arrayOf("*/*")) }
-            GroupRow("Import a folder", "A whole folder, with its picture folders", last = true) { pickFolder.launch(null) }
-        }
-        dk.maarse.app.PagesImport.inbox(ctx)?.let { Hint(tr("From a computer: connect the phone with a USB cable and put files in the folder {0}. They are added when you open this page and when the app starts.", "Android/data/com.nullkit.dk.maarse/files/pages")) }
-        if (note.isNotEmpty()) Hint(note)
-        GroupTitle("New page")
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(newName, { newName = it }, Modifier.weight(1f), singleLine = true, label = { Text("e.g. index.mu") })
-            Button(onClick = { val n = newName.trim().trimStart('/'); if (n.isNotEmpty()) { editing = if (Regex(".*\\.[A-Za-z0-9]+$").matches(n)) n else "$n.mu"; newName = "" } },
-                Modifier.heightIn(min = 56.dp)) { Text("New page") }
-        }
-        GroupTitle("Files")
-        if (files.isEmpty()) Hint("No page files yet.")
-        Group {
+            if (files.isEmpty()) ListRow("No Pages yet", sub = tr("Write one with + or import one"), trailing = Trailing.None)
             files.forEachIndexed { i, (path, size) ->
-                GroupRow(path, "%.1f KB".format(size / 1024.0), last = i == files.lastIndex) { if (path.endsWith(".mu", true)) editing = path }
+                val mu = path.endsWith(".mu", true)
+                ListRow(path, raw = true, sub = if (size < 1024) tr("{0} bytes", size) else tr("{0} KB", String.format(java.util.Locale.US, "%.1f", size / 1024.0)),
+                    leading = { Tile(if (mu) Icons.Outlined.Description else Icons.Outlined.Image) },
+                    trailing = if (mu) Trailing.Custom { TagPill(if (sharing) "Published" else "Draft", if (sharing) TagKind.NEW else TagKind.NEUTRAL) } else Trailing.None,
+                    onClick = if (mu) ({ editing = path }) else null)
+                if (i < files.lastIndex) RowDivider(60.dp)
             }
         }
+        Group(Modifier.padding(top = 8.dp)) {
+            me?.addr?.let { a -> ListRow("Copy the address", sub = "maarse://" + a.take(8) + "…", leading = { Tile(Icons.Outlined.ContentCopy) }, trailing = Trailing.None, onClick = { copy(ctx, "Pages address", "maarse://$a/") }); RowDivider(60.dp) }
+            ListRow("Import", sub = tr("Files or a folder from this phone or a computer"), leading = { Tile(Icons.Outlined.Download) }, onClick = { importing = true })
+        }
+        if (err.isNotEmpty()) PageNote(err)
+        if (note.isNotEmpty()) PageNote(note)
     }
     editing?.let { path ->
         var text by remember(path) { mutableStateOf("") }

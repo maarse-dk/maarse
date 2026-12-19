@@ -59,6 +59,7 @@ Each page says which type it is.
 | Decision log (including rejected ideas) | [decisions/](decisions/README.md) | Explanation | maintained |
 | What is verified, and how | [verification/](verification/README.md) | Reference | maintained |
 | Interactive manual | [manual/index.html](manual/index.html) | Mixed | released |
+| Android design direction and migration plan | [design/android-design-direction.md](design/android-design-direction.md), [design/android-migration-plan.md](design/android-migration-plan.md) | Reference + how-to | stages 1-6 working copy (Android) |
 
 ## Status labels
 

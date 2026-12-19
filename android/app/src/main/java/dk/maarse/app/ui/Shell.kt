@@ -1,5 +1,6 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material.icons.outlined.Add
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -17,12 +18,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.IconButton
@@ -54,7 +60,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -73,29 +78,42 @@ import dk.maarse.app.Node
 import dk.maarse.app.Sensors
 import kotlinx.coroutines.delay
 
-/** The four places in the bottom bar, as in the common chat apps. Sensors and Pages are parts of Contacts; everything
- * about me, the radio, the network and the tools is under You. */
-enum class Tab(val title: String) { CHATS("Chats"), MAP("Map"), CONTACTS("Contacts"), YOU("You") }
+/**
+ * The four fixed tabs of the design direction: Chats (conversations; people are found with Search and + New chat),
+ * Map, Explore (Pages) and You (your equipment, the network and the settings).
+ */
+enum class Tab(val title: String) { CHATS("Chats"), MAP("Map"), EXPLORE("Explore"), YOU("You") }
 
 /** Pages behind the You place. */
 enum class MePage(val title: String) {
-    ACCOUNT("Account and devices"), MESHCORE("MeshCore setup"), NODE("Name and position"), RADIO("Role and regions"), APP("Notifications and sounds"), ATAK("ATAK"),
+    MESHCORE("MeshCore"), NODE("Profile and account"), RADIO("Role and regions"), APP("Notifications and sound"), ATAK("ATAK"),
     HOST("Internet and sharing"), FIRMWARE("Firmware"), FLASH("New radio by cable"), TONES("Radio tones"), WARDRIVING("War driving"), WAR_FOUND("Found on this trip"),
     EXPERIMENTAL("Tools"), RADIOHOME("Radio"), NETHOME("Network"), TROUBLE("Troubleshooting"), X_SPECTRUM("Spectrum"), X_RECORDINGS("Recordings"), X_GPS("GPS"), X_NEIGHBOURS("Signal per neighbour"), X_POWER("Battery and temperature"), X_PING("Ping test"), X_CRAWL("Network crawl"), X_DHT("DHT check"), X_SIGHT("Sight"), X_AIM("Antenna aiming"), X_WALK("Range walk"), X_FOX("Fox hunt"), X_OK("Are you OK?"), X_JOURNEY("A message's journey"),
     TRAFFIC("Traffic and debugging"), APPEARANCE("Appearance and language"),
     BATCH("Change several repeaters"),
-    SHARE_PAGES("Your pages"),
-    SHARE_APP("Share Må:rse with another phone"),
+    SHARE_PAGES("Your Pages"),
+    SHARE_APP("Share Må:rse"),
+    SENSORS("Sensors"), REPEATERS("Repeaters"),
+    HELP("Help and about"), LICENCES("Licences"), APPS("Connected apps and services"), BLUETOOTH("Bluetooth"), ADMINS("Administrators"),
+    X_EMERGENCY("Emergency message"), SERVER("Server on this phone"), PAGES_SETTINGS("Pages settings"), FOLLOWERS("Following this phone"), PHONE_TONES("Tones"),
+    APRS("APRS (amateur radio)"), MQTT("MQTT / Home Assistant"), SATELLITE("Satellite link"), CAR("Android Auto"), BACKUP("Backup and restore"), OFFLINE_MAP("Offline map"),
 }
+
+/** The guides that are a screen of their own. More move here with stage 4 of the migration plan. */
+enum class GuideId { CHANNEL }
 
 sealed interface Screen {
     data object Home : Screen
+    /** Search chats and people (Chats › Search), with the filters All, Unread, Direct and Channels. */
+    data object ChatSearch : Screen
     data class Chat(val conv: String) : Screen
     data class Contact(val addr: String) : Screen
     /** Manage another node you administer: status, neighbours, radio change on trial. */
     data class Manage(val addr: String) : Screen
-    /** New chat: join a channel, add by QR code or link, or pick one of your people. */
-    data object NewChat : Screen
+    /** A guide (stepper), full screen. */
+    data class Flow(val guide: GuideId) : Screen
+    /** The MeshCore nodes heard by the MeshCore radio; [node] opens one of them at once. */
+    data class McNodes(val node: String? = null) : Screen
     /** The top of the You place. */
     data object Me : Screen
     data class Page(val page: MePage) : Screen
@@ -110,6 +128,10 @@ sealed interface Screen {
     data object SensorDesign : Screen
     data class SensorRule(val index: Int) : Screen
     data object SensorSend : Screen
+    /** Sub-pages of one sensor (by node address): its outputs and relays, its owners and its alarm history. */
+    data class SensorOutputs(val node: String) : Screen
+    data class SensorOwners(val node: String) : Screen
+    data class SensorAlarms(val node: String) : Screen
 }
 
 /** One screen as text ("kind:argument", with ; and newlines escaped), for [Nav.save]. */
@@ -120,7 +142,9 @@ internal fun encodeScreen(s: Screen): String {
         is Screen.Chat -> "chat:" + e(s.conv)
         is Screen.Contact -> "contact:" + e(s.addr)
         is Screen.Manage -> "manage:" + e(s.addr)
-        Screen.NewChat -> "newchat"
+        Screen.ChatSearch -> "chatsearch"
+        is Screen.Flow -> "flow:" + s.guide.name
+        is Screen.McNodes -> "mcnodes:" + e(s.node.orEmpty())
         Screen.Me -> "me"
         is Screen.Page -> "page:" + s.page.name
         is Screen.Net -> "net:" + s.page.name
@@ -129,6 +153,9 @@ internal fun encodeScreen(s: Screen): String {
         Screen.SensorDesign -> "sensordesign"
         is Screen.SensorRule -> "sensorrule:" + s.index
         Screen.SensorSend -> "sensorsend"
+        is Screen.SensorOutputs -> "sensoroutputs:" + e(s.node)
+        is Screen.SensorOwners -> "sensorowners:" + e(s.node)
+        is Screen.SensorAlarms -> "sensoralarms:" + e(s.node)
         else -> "home"
     }
 }
@@ -140,29 +167,47 @@ internal fun decodeScreen(t: String): Screen? {
         "chat" -> Screen.Chat(d(arg))
         "contact" -> Screen.Contact(d(arg))
         "manage" -> Screen.Manage(d(arg))
-        "newchat" -> Screen.NewChat
+        "chatsearch" -> Screen.ChatSearch
+        "flow" -> GuideId.entries.firstOrNull { it.name == arg }?.let { Screen.Flow(it) }
+        "mcnodes" -> Screen.McNodes(d(arg).ifEmpty { null })
         "me" -> Screen.Me
-        "page" -> MePage.entries.firstOrNull { it.name == arg }?.let { Screen.Page(it) }
+        "page" -> MePage.entries.firstOrNull { it.name == (if (arg == "ACCOUNT") "NODE" else arg) }?.let { Screen.Page(it) }
         "net" -> NetPage.entries.firstOrNull { it.name == arg }?.let { Screen.Net(it) }
         "sensor" -> Screen.Sensor(d(arg))
         "sensorstart" -> Screen.SensorStart
         "sensordesign" -> Screen.SensorDesign
         "sensorrule" -> arg.toIntOrNull()?.let { Screen.SensorRule(it) }
         "sensorsend" -> Screen.SensorSend
+        "sensoroutputs" -> Screen.SensorOutputs(d(arg))
+        "sensorowners" -> Screen.SensorOwners(d(arg))
+        "sensoralarms" -> Screen.SensorAlarms(d(arg))
         else -> null
     }
 }
 
 /**
- * Navigation: four places in a bar (Chats, Map, Contacts, You). Each place has a small stack of screens
+ * Navigation: four places in a bar (Chats, Map, Explore, You). Each place has a small stack of screens
  * (a chat, a contact, a sub-page). Sub-pages and chats have a back arrow and no bar.
  * Back: one step back; with nothing left to go back to it goes to Chats, and from Chats it leaves the app.
  * A tap on a place always shows its top; only an open chat is remembered (it is a screen of its own).
  */
+/** Opens the connection sheet from pages that have no callback for it. Set by the shell. */
+object ConnectNav { var open: () -> Unit = {} }
+
+/** Opens a page of You from places that have no callback for it. Set by the shell. */
+object PageNav { var open: (MePage) -> Unit = {} }
+
+/** Opens a sensor from pages that have no callback for it. Set by the shell. */
+object SensorNav { var open: (String) -> Unit = {} }
+
 class Nav(start: Screen) {
     private val stacks = Tab.entries.associateWith { mutableStateListOf<Screen>() }
     var tab by mutableStateOf(Tab.CHATS)
     var sheet by mutableStateOf(false)
+    /** The New chat sheet (the + in Chats) is open. */
+    var newChat by mutableStateOf(false)
+    /** Counts taps on the tab that is already shown: its list goes to the top. */
+    var reselected by androidx.compose.runtime.mutableIntStateOf(0)
     /** Wide windows: the list beside the open screen was touched last. */
     var listTouched = false
     /** The first-start screens (no bar), until they are done. */
@@ -181,8 +226,8 @@ class Nav(start: Screen) {
         }
         when {
             s == Screen.Welcome || s == Screen.WelcomeAccount || s == Screen.WelcomeShare || s == Screen.WelcomeRadio -> welcome = s
-            // Pages is a part of Nodes now.
-            s == Screen.Net(NetPage.PAGES) -> { select(Tab.CONTACTS, reset = false); NodesNav.showPages() }
+            // Pages is the Explore tab.
+            s == Screen.Net(NetPage.PAGES) -> select(Tab.EXPLORE, reset = false)
             s == Screen.Me -> select(Tab.YOU)
             else -> stacks.getValue(tab).add(s)
         }
@@ -213,8 +258,8 @@ class Nav(start: Screen) {
     fun home(t: Tab? = null) { welcome = null; t?.let { tab = it }; stacks.getValue(tab).clear() }
     fun select(t: Tab, reset: Boolean = true) {
         if (reset) {
+            if (t == tab && stacks.getValue(t).isEmpty()) reselected++
             stacks.getValue(t).clear()
-            if (t == Tab.CONTACTS) McNav.node = null
         }
         tab = t
     }
@@ -222,6 +267,9 @@ class Nav(start: Screen) {
 
 @Composable
 fun AppShell(nav: Nav) {
+    ConnectNav.open = { nav.sheet = true }
+    SensorNav.open = { nav.go(Screen.Sensor(it)) }
+    PageNav.open = { nav.go(Screen.Page(it)) }
     LaunchedEffect(Unit) {
         while (true) {
             Node.pollMeshcoreUnread()
@@ -234,13 +282,14 @@ fun AppShell(nav: Nav) {
         if (recShow > 0 && nav.top != Screen.Page(MePage.X_RECORDINGS)) nav.go(Screen.Page(MePage.X_RECORDINGS))
     }
     BackHandler(nav.welcome == null && nav.canGoBack) { nav.back() }
-    PagesNav.open = { nav.select(Tab.CONTACTS, reset = false); NodesNav.showPages() }
+    PagesNav.open = { nav.select(Tab.EXPLORE, reset = false) }
     PagesNav.contact = { nav.go(Screen.Contact(it)) }
     // Edge to edge: lift the whole app above the keyboard, and hide the tab bar while it is open,
     // so the text field of any screen stays visible.
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val keyboardOpen = androidx.compose.foundation.layout.WindowInsets.Companion.isImeVisible
-    OwnCodeDialog()
+    // The welcome guide asks for the code itself (step 7): no second dialog over it.
+    if (nav.welcome == null) OwnCodeDialog()
     PairingFailedDialog()
     CheckInDialog()
     val relink by Node.relinkAsked.collectAsState()
@@ -248,7 +297,7 @@ fun AppShell(nav: Nav) {
         onDismissRequest = { Node.relinkAsked.value = null },
         title = { Text("A device asks to be linked again") },
         text = { Text("A device asks to be linked to your account again. It was removed, or linked after your backup.") },
-        confirmButton = { TextButton(onClick = { Node.relinkAsked.value = null; nav.go(Screen.Page(MePage.ACCOUNT)) }) { Text("Open") } },
+        confirmButton = { TextButton(onClick = { Node.relinkAsked.value = null; nav.go(Screen.Page(MePage.NODE)) }) { Text("Open") } },
         dismissButton = { TextButton(onClick = { Node.relinkAsked.value = null }) { Text("Later") } },
     )
     // Asked once of those who set the app up before the question was part of the welcome.
@@ -274,13 +323,15 @@ fun AppShell(nav: Nav) {
         else if (s == Screen.WelcomeAccount) WelcomeAccount(nav)
         else if (s == Screen.WelcomeShare) WelcomeShare(nav)
         else if (s == Screen.WelcomeRadio) WelcomeRadio(nav)
-        else if (PageView.full && s == Screen.Home && nav.tab == Tab.CONTACTS && NodesNav.seg == NodesNav.PAGES) FullPage()
+        else if (s is Screen.Flow) FlowContent(nav, s)
+        else if (PageView.full && s == Screen.Home && nav.tab == Tab.EXPLORE) FullPage()
         else if (isWide()) WideLayout(nav, keyboardOpen)
         else {
             val mcChat = nav.mcChatOpen
-            // A MeshCore node page (and the repeater screens) has its own back arrow: no place title, no bar.
-            val mcNode = s == Screen.Home && nav.tab == Tab.CONTACTS && McNav.node != null
-            val onHome = s == Screen.Home && !mcChat && !mcNode
+            dk.maarse.app.Pages.version.collectAsState().value
+            // An open Page is a page of its own: no tab bar under it (rule 1).
+            val reading = nav.tab == Tab.EXPLORE && dk.maarse.app.Pages.url != null
+            val onHome = s == Screen.Home && !mcChat && !reading
             Column(Modifier.fillMaxSize()) {
                 // Screens without the bar keep clear of the system navigation bar themselves.
                 Box(Modifier.weight(1f).then(if (onHome) Modifier else Modifier.navigationBarsPadding())) {
@@ -292,20 +343,42 @@ fun AppShell(nav: Nav) {
     }
     CallOverlay()
     if (nav.sheet) ConnectionSheet(onDismiss = { nav.sheet = false })
+    if (nav.newChat) NewChatSheet(
+        onDismiss = { nav.newChat = false },
+        onOpen = { c -> nav.newChat = false; nav.home(Tab.CHATS); nav.go(Screen.Chat(c)) },
+        onGuide = { nav.newChat = false; nav.go(Screen.Flow(GuideId.CHANNEL)) },
+        onMeshcore = { nav.newChat = false; nav.home(Tab.CHATS) },
+    )
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { UndoHost() }
 }
 
-/** The four places, on every top screen (not on sub-pages, chats or Settings). */
+/** A guide, over the whole screen (no bar). */
+@Composable
+private fun FlowContent(nav: Nav, s: Screen.Flow) {
+    when (s.guide) {
+        GuideId.CHANNEL -> ChannelGuide(onOpen = { c -> nav.home(Tab.CHATS); nav.go(Screen.Chat(c)) }, onClose = { nav.back() })
+    }
+}
+
+/** The four tabs, on a tab's root only (not on sub-pages, chats or guides). */
 @Composable
 private fun BottomBar(nav: Nav) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        Tab.entries.forEach { t ->
-            NavigationBarItem(
-                selected = nav.tab == t, onClick = { nav.select(t) },
-                // Short labels on one line: a label must never wrap into two lines.
-                label = { Text(t.title, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip) },
-                colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
-                icon = { TabIcon(t) },
-            )
+    val p = Palette.c
+    Column {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+        NavigationBar(containerColor = if (p.dark) p.surface else p.surface, tonalElevation = 0.dp) {
+            Tab.entries.forEach { t ->
+                NavigationBarItem(
+                    selected = nav.tab == t, onClick = { nav.select(t) },
+                    // Short labels on one line: a label must never wrap into two lines.
+                    label = { Text(t.title, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, style = Type.tag.copy(fontSize = 12.sp, fontWeight = if (nav.tab == t) FontWeight.Bold else FontWeight.Medium)) },
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = p.accentContainer, selectedIconColor = p.accent, selectedTextColor = p.text,
+                        unselectedIconColor = p.textSub, unselectedTextColor = p.textSub,
+                    ),
+                    icon = { TabIcon(t) },
+                )
+            }
         }
     }
 }
@@ -332,23 +405,38 @@ private fun ScreenContent(nav: Nav, s: Screen, mcChat: Boolean) {
     else when (s) {
         Screen.Home -> Home(nav)
         is Screen.Chat -> Box(Modifier.statusBarsPadding()) {
-            ChatScreen(s.conv, onBack = nav::back, onContact = { nav.go(Screen.Contact(it)) }, onRoute = { nav.go(Screen.Page(MePage.TRAFFIC)) })
+            ChatScreen(s.conv, onBack = nav::back, onContact = { nav.go(Screen.Contact(it)) }, onRoute = { nav.go(Screen.Page(MePage.TRAFFIC)) }, onJourney = { nav.go(Screen.Page(MePage.X_JOURNEY)) })
         }
         is Screen.Contact -> Box(Modifier.statusBarsPadding()) {
             ContactPage(s.addr, onBack = nav::back, onChat = { c -> nav.home(Tab.CHATS); nav.go(Screen.Chat(c)) },
-                onManage = { nav.go(Screen.Manage(it)) })
+                onManage = { nav.go(Screen.Manage(it)) }, onJourney = { nav.go(Screen.Page(MePage.X_JOURNEY)) })
         }
         is Screen.Manage -> Box(Modifier.statusBarsPadding()) { ManageNodeScreen(s.addr, onBack = nav::back) }
-        Screen.NewChat -> SubPage("New chat", nav::back) {
-            NewChatScreen(onOpen = { c -> nav.back(); nav.go(Screen.Chat(c)) }, onDone = { nav.back() })
+        Screen.ChatSearch -> Box(Modifier.statusBarsPadding()) {
+            ChatSearchScreen(onBack = nav::back, onOpen = { nav.go(Screen.Chat(it)) }, onMcNode = { nav.go(Screen.McNodes(it)) })
         }
-        Screen.Me -> MeScreen(nav)
-        is Screen.Page -> SubPage(s.page.title, nav::back) {
-            MePageContent(s.page, onNet = { nav.go(Screen.Net(it)) }, onConnect = { nav.sheet = true }, onRepeaterNode = { nav.select(Tab.CONTACTS, reset = false) }) { nav.go(Screen.Page(it)) }
+        is Screen.Flow -> FlowContent(nav, s)
+        is Screen.McNodes -> McNodesContent(nav, s)
+        Screen.Me -> YouScreen(nav)
+        is Screen.Page -> SubPage(s.page.title, nav::back, actions = {
+            if (s.page == MePage.SHARE_PAGES) BarIcon(Icons.Outlined.Add, "New page", { SharePagesNav.newPage = true })
+        }) {
+            LaunchedEffect(s.page) { RecentPages.add(s.page) }
+            when (s.page) {
+                MePage.PAGES_SETTINGS -> PagesSettingsPage()
+                MePage.SENSORS -> SensorsPanel(onOpen = { nav.go(Screen.Sensor(it)) }, onNew = { nav.go(Screen.SensorStart) })
+                MePage.REPEATERS -> RepeatersPage(onContact = { nav.go(Screen.Contact(it)) }, onAnnounces = { nav.go(Screen.Net(NetPage.ANNOUNCES)) }, onMcNode = { nav.go(Screen.McNodes(it)) })
+                else -> MePageContent(s.page, onNet = { nav.go(Screen.Net(it)) }, onConnect = { nav.sheet = true }, onRepeaterNode = { nav.go(Screen.McNodes(McNav.node)) },
+                    onWelcome = { nav.go(Screen.Welcome) }, onBack = { nav.back() }) { nav.go(Screen.Page(it)) }
+            }
         }
-        is Screen.Net -> SubPage(s.page.title, nav::back) { NetPageContent(s.page) }
+        is Screen.Net -> SubPage(s.page.title, nav::back) {
+            LaunchedEffect(Unit) { NetNav.open = { nav.go(Screen.Net(it)) } }
+            NetPageContent(s.page)
+        }
         is Screen.Sensor -> SubPage("Sensor", nav::back) {
-            SensorDetailScreen(s.node, onBack = nav::back, onEdit = { Sensors.openDesign(it, "blank"); nav.go(Screen.SensorDesign) })
+            SensorDetailScreen(s.node, onBack = nav::back, onEdit = { Sensors.openDesign(it, "blank"); nav.go(Screen.SensorDesign) },
+                onOutputs = { nav.go(Screen.SensorOutputs(it)) }, onOwners = { nav.go(Screen.SensorOwners(it)) }, onAlarms = { nav.go(Screen.SensorAlarms(it)) })
         }
         Screen.SensorStart -> SubPage("Set up a sensor", nav::back) {
             SensorStartScreen(onPick = { Sensors.openDesign(null, it); nav.go(Screen.SensorDesign) }, onImported = { nav.go(Screen.SensorDesign) })
@@ -358,9 +446,25 @@ private fun ScreenContent(nav: Nav, s: Screen, mcChat: Boolean) {
         }
         is Screen.SensorRule -> SubPage("Edit a rule", nav::back) { SensorRuleScreen(s.index, onBack = nav::back) }
         Screen.SensorSend -> SubPage("Test and send", nav::back) { SensorSendScreen() }
+        is Screen.SensorOutputs -> SubPage("Outputs and relays", nav::back) { SensorOutputsScreen(s.node) }
+        is Screen.SensorOwners -> SubPage("Owners", nav::back) { SensorOwnersScreen(s.node) }
+        is Screen.SensorAlarms -> SubPage("Alarm history", nav::back) { SensorAlarmsScreen(s.node) }
         else -> {}
     }
 
+}
+
+/**
+ * The MeshCore nodes, or one of them. A node's page has its own back arrow; when it was opened for one node, leaving
+ * that node leaves the screen too.
+ */
+@Composable
+private fun McNodesContent(nav: Nav, s: Screen.McNodes) {
+    var started by androidx.compose.runtime.remember(s) { mutableStateOf(false) }
+    LaunchedEffect(s) { if (s.node != null) McNav.node = s.node; started = true }
+    LaunchedEffect(McNav.node, started) { if (started && s.node != null && McNav.node == null) nav.back() }
+    if (McNav.node != null) Box(Modifier.fillMaxSize().statusBarsPadding()) { MeshCoreNodes(onChat = { nav.home(Tab.CHATS) }) }
+    else SubPage("MeshCore nodes", { McNav.node = null; nav.back() }) { MeshCoreNodes(onChat = { nav.home(Tab.CHATS) }) }
 }
 
 /** The layout follows the window, not the device: from 600 dp wide there is room for a rail and two panes. */
@@ -385,8 +489,7 @@ private fun WideLayout(nav: Nav, keyboardOpen: Boolean) {
     LaunchedEffect(McNav.open) { if (McNav.open != null) nav.clearChats() }
     val you = nav.tab == Tab.YOU
     val detail = s is Screen.Chat || s is Screen.Contact || s is Screen.Manage
-    val listPlace = (nav.tab == Tab.CHATS || nav.tab == Tab.CONTACTS) && (s == Screen.Home || detail) &&
-        !(nav.tab == Tab.CONTACTS && (McNav.node != null || NodesNav.seg == NodesNav.PAGES))
+    val listPlace = nav.tab == Tab.CHATS && (s == Screen.Home || detail)
     Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).navigationBarsPadding()) {
         when {
             you && (s == Screen.Home || s is Screen.Page || s is Screen.Net) -> {
@@ -404,7 +507,7 @@ private fun WideLayout(nav: Nav, keyboardOpen: Boolean) {
                 Box(Modifier.weight(1f).fillMaxHeight().paneTouched(nav, list = false)) {
                     // Keyed: what is typed in one chat must never show up in another.
                     if (mcChat || detail) key(if (mcChat) McNav.open else s) { ScreenContent(nav, s, mcChat) }
-                    else PaneHint(if (nav.tab == Tab.CHATS) "Choose a chat" else "Choose a contact")
+                    else PaneHint("Choose a chat")
                 }
             }
             else -> {
@@ -436,12 +539,13 @@ private fun PaneHint(text: String) {
 @Composable
 private fun Rail(nav: Nav, keyboardOpen: Boolean) {
     if (keyboardOpen && isShort()) return
-    NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    val p = Palette.c
+    NavigationRail(containerColor = p.surface) {
         Tab.entries.forEach { t ->
             NavigationRailItem(
                 selected = nav.tab == t, onClick = { nav.select(t) },
                 label = { Text(t.title, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip) },
-                colors = NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
+                colors = NavigationRailItemDefaults.colors(indicatorColor = p.accentContainer, selectedIconColor = p.accent, unselectedIconColor = p.textSub, unselectedTextColor = p.textSub),
                 icon = { TabIcon(t) },
             )
         }
@@ -455,15 +559,15 @@ private fun TabIcon(t: Tab) {
     val mc by Node.meshcoreAccess.collectAsState()
     val icon: ImageVector = when (t) {
         Tab.CHATS -> Icons.AutoMirrored.Outlined.Chat; Tab.MAP -> Icons.Outlined.Map
-        Tab.CONTACTS -> Icons.Outlined.People; Tab.YOU -> Icons.Outlined.Person
+        Tab.EXPLORE -> Icons.Outlined.Public; Tab.YOU -> Icons.Outlined.Person
     }
             // Må:rse unread in the primary colour; MeshCore unread as its own small violet badge.
             val n = if (t == Tab.CHATS) unread.values.sum() else 0
             val m = if (t == Tab.CHATS) mc.totalUnread else 0
             if (n > 0 || m > 0) BadgedBox(badge = {
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (n > 0) Badge(Modifier.border(1.5.dp, MaterialTheme.colorScheme.surfaceContainer, CircleShape), containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) { Text("$n") }
-                    if (m > 0) Badge(Modifier.border(1.5.dp, MaterialTheme.colorScheme.surfaceContainer, CircleShape), containerColor = Mc.color, contentColor = Mc.onColor) { Text("$m") }
+                    if (n > 0) Badge(Modifier.border(1.5.dp, Palette.c.surface, CircleShape), containerColor = Palette.c.accent, contentColor = Palette.c.onAccent) { Text(if (n > 99) "99+" else "$n") }
+                    if (m > 0) Badge(Modifier.border(1.5.dp, Palette.c.surface, CircleShape), containerColor = Mc.color, contentColor = Mc.onColor) { Text(if (m > 99) "99+" else "$m") }
                 }
             }) { Icon(icon, null) } else Icon(icon, null)
 }
@@ -471,11 +575,7 @@ private fun TabIcon(t: Tab) {
 @Composable
 private fun SubPage(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Text(title, Modifier.weight(1f), style = if (title.length > 22) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            actions()
-        }
+        SubTopBar(title, onBack) { actions() }
         Box(Modifier.weight(1f)) { content() }
     }
 }
@@ -490,37 +590,39 @@ fun MeAvatar(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
 
 @Composable
 private fun Home(nav: Nav) {
-    if (nav.tab == Tab.CONTACTS && McNav.node != null) {
+    // Chats draws its own top bar (it shrinks with the list) and its one banner.
+    if (nav.tab == Tab.CHATS) {
         Box(Modifier.fillMaxSize().statusBarsPadding()) {
-            ContactsScreen(onContact = { nav.go(Screen.Contact(it)) }, onMeshcoreChat = { nav.select(Tab.CHATS, reset = false) })
+            ChatsScreen(
+                reselected = nav.reselected,
+                onOpen = { nav.go(Screen.Chat(it)) }, onSearch = { nav.go(Screen.ChatSearch) }, onNew = { nav.newChat = true },
+                onAlerts = { nav.go(Screen.Net(NetPage.ALERTS)) }, onSensor = { nav.go(Screen.Sensor(it)) }, onConnect = { nav.sheet = true },
+            )
         }
         return
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        // The title of the place; the avatar opens Settings (and Back returns here).
-        // The war driving view has its own bar over the map.
+        // The map (on a phone) and war driving have their own bar over the map; an open Page has its own bar.
         val coverage by History.coverageOn.collectAsState()
         dk.maarse.app.Pages.version.collectAsState().value
-        val reading = nav.tab == Tab.CONTACTS && NodesNav.seg == NodesNav.PAGES && dk.maarse.app.Pages.url != null
-        if (!(nav.tab == Tab.MAP && coverage) && !(isWide() && isShort() && nav.tab != Tab.YOU) && !reading) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(nav.tab.title, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1)
-            when (nav.tab) {
-                Tab.CHATS -> ChatsMenu { nav.go(Screen.NewChat) }
-                Tab.YOU -> SettingsViewMenu()
-                else -> Box(Modifier.size(48.dp))
+        val reading = nav.tab == Tab.EXPLORE && dk.maarse.app.Pages.url != null
+        if (!(nav.tab == Tab.MAP && (coverage || !isWide())) && !(isWide() && isShort() && nav.tab != Tab.YOU) && !reading && !(nav.tab == Tab.EXPLORE && PagesSearchState.on.value)) {
+            RootTopBar(nav.tab.title, collapsed = nav.tab == Tab.YOU && youScroll.value > 24) {
+                if (nav.tab == Tab.EXPLORE) {
+                    BarIcon(Icons.Outlined.Description, "Your Pages", { nav.go(Screen.Page(MePage.SHARE_PAGES)) })
+                    BarIcon(Icons.Outlined.Tune, "Pages settings", { nav.go(Screen.Page(MePage.PAGES_SETTINGS)) })
+                }
             }
         }
-        ConnectionBanner { nav.sheet = true }
+        if (!reading) ConnectionBanner { nav.sheet = true }
         Box(Modifier.weight(1f)) {
             when (nav.tab) {
-                Tab.CHATS -> ChatsScreen(onOpen = { nav.go(Screen.Chat(it)) }, onAlerts = { nav.go(Screen.Net(NetPage.ALERTS)) },
-                    onNew = { nav.go(Screen.NewChat) }, onSensor = { nav.go(Screen.Sensor(it)) })
+                Tab.CHATS -> {}
                 Tab.MAP -> MapScreen(onNode = { nav.go(Screen.Contact(it)) }, onSensor = { nav.go(Screen.Sensor(it)) }, onMessage = { nav.go(Screen.Chat(it)) },
                     onWarDriving = { nav.go(Screen.Page(MePage.WARDRIVING)) })
-                Tab.CONTACTS -> ContactsScreen(onContact = { nav.go(Screen.Contact(it)) }, onMeshcoreChat = { nav.select(Tab.CHATS, reset = false) }, onPages = {},
-                    onAnnounces = { nav.go(Screen.Net(NetPage.ANNOUNCES)) }, onSensor = { nav.go(Screen.Sensor(it)) }, onSensorNew = { nav.go(Screen.SensorStart) },
-                    onAdd = { nav.go(Screen.NewChat) })
-                Tab.YOU -> MeScreen(nav)
+                // Until stage 5: today's Pages browser in the Explore frame.
+                Tab.EXPLORE -> PagesPage(onExit = { dk.maarse.app.Pages.home() })
+                Tab.YOU -> YouScreen(nav)
             }
         }
     }

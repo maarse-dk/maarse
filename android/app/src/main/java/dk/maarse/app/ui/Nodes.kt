@@ -2,6 +2,11 @@
 
 package dk.maarse.app.ui
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.CellTower
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,48 +66,28 @@ private fun reach(n: NodeEntry): String = buildList {
     n.mv?.let { add("%.1f V".format(it / 1000.0)) }
 }.joinToString(" · ")
 
-/** Which part of Contacts is open: People, Repeaters, Sensors or Pages. Kept when you go into something and back. */
-object NodesNav {
-    const val PEOPLE = 0
-    const val REPEATERS = 1
-    const val SENSORS = 2
-    const val PAGES = 3
-    var seg by mutableIntStateOf(PEOPLE)
-    fun showSensors() { seg = SENSORS }
-    /** Opens the Pages segment (for the Announces list and links that open a page). */
-    fun showPages() { seg = PAGES }
+/**
+ * Repeaters heard (Må:rse and, with a MeshCore radio, MeshCore), from the old Contacts tab. Until stage 3 of the
+ * migration plan gives it its place under You › Network › Repeaters, it is a page of its own under You.
+ */
+@Composable
+fun RepeatersPage(onContact: (String) -> Unit, onAnnounces: () -> Unit, onMcNode: (String) -> Unit) {
+    NodesList(true, onContact, onAnnounces, onMcNode)
 }
 
-/** The Contacts place: a segment control People | Repeaters | Sensors | Pages, and a button to add someone. */
-@Composable
-fun ContactsScreen(onContact: (String) -> Unit, onPages: () -> Unit = {}, onAnnounces: () -> Unit = {}, onMeshcoreChat: () -> Unit = {},
-                   onSensor: (String) -> Unit = {}, onSensorNew: () -> Unit = {}, onAdd: () -> Unit = {}) {
-    // A MeshCore node opened from the list shows its own page, with its own back.
-    if (McNav.node != null) { MeshCoreNodes(onMeshcoreChat); return }
-    Column(Modifier.fillMaxSize()) {
-        // An open page has one bar of its own; the segments return on its start page.
-        dk.maarse.app.Pages.version.collectAsState().value
-        if (!(NodesNav.seg == NodesNav.PAGES && dk.maarse.app.Pages.url != null))
-            SegmentedTabs(listOf("People", "Repeaters", "Sensors", "Pages"), NodesNav.seg, { NodesNav.seg = it; if (it == NodesNav.SENSORS) Sensors.refresh() })
-        when (NodesNav.seg) {
-            NodesNav.SENSORS -> SensorsPanel(onSensor, onSensorNew)
-            NodesNav.PAGES -> PagesPage(onExit = { dk.maarse.app.Pages.home() })
-            else -> Box(Modifier.fillMaxSize()) {
-                NodesList(NodesNav.seg == NodesNav.REPEATERS, onContact, onAnnounces)
-                if (NodesNav.seg == NodesNav.PEOPLE) FloatingActionButton(
-                    onClick = onAdd, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-                    containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
-                ) { Icon(Icons.Default.Add, "Add contact") }
-            }
-        }
-    }
+/** The people one can write to: Må:rse nodes that are not repeaters or sensors, saved ones first, then the newest heard. */
+fun peopleList(): List<NodeEntry> {
+    val me = Node.me.value?.addr
+    val sensorNodes = (Sensors.list.value ?: emptyList()).map { it.node }.toSet()
+    return Node.nodes.value.values.filter { it.addr != me && it.addr !in sensorNodes && kindOf(it) != NodeKind.REPEATER }
+        .sortedWith(compareByDescending<NodeEntry> { Node.nicknames.value.containsKey(it.addr) }.thenByDescending { it.lastHeard })
 }
 
 private val FILTERS = listOf("All", "MeshCore")
 
 /** People (with nodes not known to be repeaters) or repeaters heard, then the same from the MeshCore radio (violet tag). */
 @Composable
-private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounces: () -> Unit) {
+private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounces: () -> Unit, onMcNode: (String) -> Unit) {
     val mcState by Node.meshcoreAccess.collectAsState()
     val link by Node.mcLink.collectAsState()
     val nodes by Node.nodes.collectAsState()
@@ -115,7 +100,7 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
     if (!showMc) filter = 0
     // MeshCore nodes can fill the list: they can be left out everywhere but under their own filter. Remembered.
     var showMcNodes by remember { mutableStateOf(Node.prefs.showMeshcoreNodes) }
-    val mcVisible = showMc && (filter == 1 || showMcNodes)
+    val mcVisible = showMc && (repeaters || filter == 1 || showMcNodes)
     // Ask the MeshCore radio for its nodes while this list is open.
     LaunchedEffect(ready) {
         while (ready) {
@@ -138,15 +123,11 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
     val saved = marse.filter { Node.nicknames.value.containsKey(it.addr) }
     val showMarse = filter != 1
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
-        item {
-            OutlinedTextField(
-                query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), singleLine = true,
-                placeholder = { Text("Search by name or address") }, leadingIcon = { Icon(Icons.Default.Search, null) },
-                shape = RoundedCornerShape(24.dp),
-            )
-        }
-        if (showMc) item { ChipRow(FILTERS, filter, { filter = it }, violet = 1) }
-        if (showMc && filter != 1) item {
+        // Repeaters (mockup R9): no search here (search is on You), no announces row (that is Nearby).
+        if (repeaters) item { PageIntro("Fixed radios that pass messages on. The ones you look after are at the top.") }
+        else item { SearchField(query, { query = it }, "Search by name or address") }
+        if (showMc && !repeaters) item { ChipRow(FILTERS, filter, { filter = it }, violet = 1) }
+        if (showMc && filter != 1 && !repeaters) item {
             Row(
                 Modifier.fillMaxWidth().toggleable(showMcNodes, role = Role.Switch) { showMcNodes = it; Node.prefs.showMeshcoreNodes = it }
                     .heightIn(min = 48.dp).padding(horizontal = 20.dp),
@@ -156,7 +137,7 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
                 Switch(showMcNodes, null)
             }
         }
-        if (ready && mcVisible) item {
+        if (ready && mcVisible && !repeaters) item {
             Column {
                 FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.Center) {
                     Text("MeshCore radio", Modifier.align(Alignment.CenterVertically), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium, color = Mc.color, fontWeight = FontWeight.SemiBold)
@@ -165,35 +146,72 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
                 if (McNav.advertNote.isNotEmpty()) Text(McNav.advertNote, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (showMarse && q.isBlank()) item {
-            Group { GroupRow("Announces", "Nodes and repeaters announcing themselves, live", last = true) { onAnnounces() } }
+        if (showMarse && q.isBlank() && !repeaters) item {
+            Group(Modifier.padding(top = 8.dp)) { GroupRow("Announces", "Nodes and repeaters announcing themselves, live", last = true) { onAnnounces() } }
         }
         if (showMarse && marse.isEmpty() && (!mcVisible || mc.isEmpty())) item {
             Text(if (q.isNotBlank()) "Nobody matches." else if (repeaters) "No repeater heard yet." else "Nobody heard yet. People show up when they announce themselves or write to you. Give someone a name to save them.",
                 Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (showMarse && saved.isNotEmpty()) item { SectionLabel("Saved (${saved.size})") }
-        if (showMarse) items(saved, key = { "s" + it.addr }) { n -> ContactRow(n, onContact) }
-        if (showMarse && marse.size > saved.size) item { SectionLabel("Heard recently") }
-        if (showMarse) items(marse - saved.toSet(), key = { it.addr }) { n -> ContactRow(n, onContact) }
-        if (mcVisible && (mc.isNotEmpty() || filter == 1)) {
+        if (repeaters) {
+            // later: "You look after" needs the list of repeaters this account administers; until then all are under "Nearby".
+            val rows = buildList {
+                if (showMarse) marse.forEach { n ->
+                    add(RepRow(friendlyName(Node.label(n.addr)),
+                        listOfNotNull(hopsText(n.hops)?.let { if (n.hops == 0) tr("direct") else it }, if (n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null).joinToString(" · "),
+                        snrOf(n.addr), n.lastHeard, false, n.addr))
+                }
+                if (mcVisible) mc.forEach { n ->
+                    add(RepRow(n.name.ifEmpty { tr("Unnamed") + " · " + n.key.take(4) },
+                        listOfNotNull(hopsText(n.hops), if (n.seen > 0) tr("heard {0}", agoText(n.seen * 1000)) else null).joinToString(" · "),
+                        if (n.seen > 0) Math.round(n.snr).toInt() else null, n.seen * 1000, true, n.key))
+                }
+            }.sortedByDescending { it.seen }
+            if (rows.isNotEmpty()) {
+                item { GroupTitle("Nearby") }
+                item {
+                    Group {
+                        rows.forEachIndexed { i, r ->
+                            ListRow(r.name, raw = true, sub = r.sub, tag = if (r.mc) "MeshCore" to TagKind.MESHCORE else null,
+                                leading = { Tile(Icons.Outlined.CellTower, if (r.mc) null else Category.NETWORK, meshcore = r.mc) },
+                                trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { SignalBadge(r.snr); Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
+                                onClick = { if (r.mc) onMcNode(r.key) else onContact(r.key) })
+                            if (i < rows.lastIndex) RowDivider(60.dp)
+                        }
+                    }
+                }
+            }
+            item {
+                Group(Modifier.padding(top = 20.dp)) {
+                    if (SettingsView.advanced) NavRow("Change several repeaters", Icons.Outlined.Tune, category = Category.NETWORK) { PageNav.open(MePage.BATCH) }
+                    NavRow("Update a repeater", Icons.Outlined.Memory, shortcut = true, last = true) { PageNav.open(MePage.FIRMWARE) }
+                }
+            }
+        }
+        if (!repeaters && showMarse && saved.isNotEmpty()) item { SectionLabel("Saved (${saved.size})") }
+        if (!repeaters && showMarse) items(saved, key = { "s" + it.addr }) { n -> ContactRow(n, onContact) }
+        if (!repeaters && showMarse && marse.size > saved.size) item { SectionLabel("Heard recently") }
+        if (!repeaters && showMarse) items(marse - saved.toSet(), key = { it.addr }) { n -> ContactRow(n, onContact) }
+        if (!repeaters && mcVisible && (mc.isNotEmpty() || filter == 1)) {
             item { SectionLabel("MeshCore", meshcore = true) }
             if (mc.isEmpty()) item {
                 Text(if (mcState.nodes.isEmpty()) "No MeshCore nodes heard yet. Choose Scan now, or wait for adverts." else "Nobody matches.",
                     Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            items(mc, key = { "mc" + it.key }) { n -> McRow(n) }
+            items(mc, key = { "mc" + it.key }) { n -> McRow(n) { onMcNode(n.key) } }
         }
     }
 }
 
+private class RepRow(val name: String, val sub: String, val snr: Int?, val seen: Long, val mc: Boolean, val key: String)
+
 private val MC_KINDS = listOf("Node", "Chat", "Repeater", "Room", "Sensor")
 
 @Composable
-private fun McRow(n: Node.McNode) {
+private fun McRow(n: Node.McNode, onClick: () -> Unit) {
     val name = n.name.ifEmpty { tr("Unnamed") + " · " + n.key.take(4) }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { McNav.node = n.key }.padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Avatar(name, n.key, 44.dp)

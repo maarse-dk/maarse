@@ -52,10 +52,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -115,26 +113,19 @@ private val PANEL_TEXT = Color(0xFFE2E6E3)
 private val PANEL_MUTED = Color(0xFFB4BCB7)
 
 @Composable
-private fun Lead(text: String) = Text(text, Modifier.padding(horizontal = 20.dp, vertical = 6.dp), style = MaterialTheme.typography.bodyLarge)
+private fun Lead(text: String) = PageIntro(text)
 
 @Composable
-private fun Muted(text: String) =
-    Text(text, Modifier.padding(horizontal = 20.dp, vertical = 2.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Muted(text: String) = PageNote(tr(text))
 
 @Composable
-private fun Warn(text: String) = Text(text, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.error)
+private fun Warn(text: String) = GuideNote(text, bad = true)
 
 @Composable
-private fun Big(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).heightIn(min = 52.dp), enabled = enabled) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
-    }
-}
+private fun Big(text: String, enabled: Boolean = true, onClick: () -> Unit) = PrimaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), enabled = enabled)
 
 @Composable
-private fun Second(text: String, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp).heightIn(min = 48.dp)) { Text(text) }
-}
+private fun Second(text: String, onClick: () -> Unit) = SecondaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
 
 @Composable
 private fun Fact(name: String, value: String) {
@@ -145,15 +136,8 @@ private fun Fact(name: String, value: String) {
 }
 
 @Composable
-private fun Pick(title: String, note: String, onClick: () -> Unit) {
-    Row(
-        Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick).padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RawText(title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-        Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+private fun Pick(title: String, note: String, onClick: () -> Unit) = Group(Modifier.padding(vertical = 3.dp)) {
+    ListRow(title, raw = true, trailing = Trailing.Value(note), onClick = onClick)
 }
 
 private tailrec fun Context.activity(): Activity? = when (this) {
@@ -464,7 +448,7 @@ fun SightPage(go: (MePage) -> Unit) {
     }
 
     val noPosition = if (here != null) "" else tr(
-        if (!Node.prefs.usePhoneGps) "No position. \"Use the phone's GPS\" is switched off under Name and position, and the radio has no GPS fix."
+        if (!Node.prefs.usePhoneGps) "No position. \"Use the phone's GPS\" is switched off under Profile and account, and the radio has no GPS fix."
         else if (!Node.hasLocation(context)) "No position. Allow location for Må:rse, or use a radio with GPS."
         else "No position yet. Go outside, away from walls, and wait a moment."
     )

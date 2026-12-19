@@ -40,8 +40,8 @@ internal fun McGroupTitle(title: String = "MeshCore", note: String? = null) {
 /** A row's icon on a square of its own colour, as in the You list of the common chat apps. */
 @Composable
 internal fun ColorIcon(icon: ImageVector, color: androidx.compose.ui.graphics.Color) {
-    Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(color), contentAlignment = Alignment.Center) {
-        Icon(icon, null, Modifier.size(22.dp), tint = androidx.compose.ui.graphics.Color(0xFF0D1210))
+    Box(Modifier.size(30.dp).clip(Radius.tile).background(color), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(18.dp), tint = androidx.compose.ui.graphics.Color.White)
     }
 }
 
@@ -49,47 +49,35 @@ internal fun ColorIcon(icon: ImageVector, color: androidx.compose.ui.graphics.Co
 @Composable
 internal fun RowIcon(icon: ImageVector, meshcore: Boolean = false) {
     Box(
-        Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(if (meshcore) Mc.container else MaterialTheme.colorScheme.secondaryContainer),
+        Modifier.size(30.dp).clip(Radius.tile).background(if (meshcore) Mc.container else Palette.c.surface2),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, Modifier.size(20.dp), tint = if (meshcore) Mc.color else MaterialTheme.colorScheme.onSecondaryContainer) }
+    ) { Icon(icon, null, Modifier.size(18.dp), tint = if (meshcore) Mc.color else Palette.c.text) }
 }
 
-/** A row with a label, an optional line under it and a switch. The whole row toggles. */
+/** A row with a label, an optional line under it and a switch. The whole row toggles. Drawn as a [ListRow]. */
 @Composable
 internal fun SwitchRow(label: String, sub: String? = null, checked: Boolean, last: Boolean = false, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onChange(!checked) }.padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        Switch(checked, null)
-    }
+    ListRow(label, sub = sub, trailing = Trailing.Toggle(checked, onChange))
     if (!last) RowDivider()
 }
 
-/** A row with a label and the current value on the right; tapping it opens a choice. */
+/** A row with a label and the current value on the right; tapping it opens a choice. Drawn as a [ListRow]. */
 @Composable
 internal fun ValueRow(label: String, value: String, last: Boolean = false, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        leading?.invoke()
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(value, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline)
-    }
+    ListRow(label, leading = leading, trailing = Trailing.Custom {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(value, color = Palette.c.textSub, style = Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Palette.c.textSub)
+        }
+    }, onClick = onClick)
     if (!last) RowDivider()
 }
 
 @Composable
-internal fun RowDivider() = HorizontalDivider(Modifier.padding(start = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
+internal fun RowDivider() = HorizontalDivider(Modifier.padding(start = 16.dp), thickness = 1.dp, color = Palette.c.line)
 
 /** A paragraph of explanation inside a group, with the same side padding as the rows. */
 @Composable
 internal fun GroupNote(text: String) {
-    Text(text, Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), style = Type.rowSub, color = Palette.c.textSub)
 }

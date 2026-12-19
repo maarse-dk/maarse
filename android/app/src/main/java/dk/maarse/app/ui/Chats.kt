@@ -1,6 +1,37 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material.icons.outlined.Route
+import androidx.compose.material.icons.outlined.CellTower
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.DoneAll
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -16,6 +47,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
@@ -44,18 +77,19 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.TextButton
 import dk.maarse.app.Areas
+import dk.maarse.app.ChatMarks
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.PushPin
 import dk.maarse.app.Cmd
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -64,6 +98,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -112,283 +147,432 @@ import java.util.Date
 import java.util.Locale
 
 // ---------------------------------------------------------------------------------------------------
-// Chats: the list (Channels, Direct, MeshCore), an alert card only when there is an alert
+// Chats: only conversations (Må:rse and MeshCore, newest first), one slim top bar with Search and +, and at most one
+// banner above the list (alarm, then not connected, then nothing). Filters and people live in Search.
 // ---------------------------------------------------------------------------------------------------
 
-private val FILTERS = listOf("All", "Unread", "People", "Channels", "MeshCore")
+/** The filters of Chats › Search. */
+enum class ChatFilter(val title: String) { ALL("All"), UNREAD("Unread"), DIRECT("Direct"), CHANNELS("Channels") }
 
-@OptIn(ExperimentalFoundationApi::class)
-/** The menu at the top of Chats, where the common chat apps have theirs. */
-@Composable
-fun ChatsMenu(onNew: () -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        androidx.compose.material3.IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.MoreVert, "Menu") }
-        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            androidx.compose.material3.DropdownMenuItem(text = { Text("New chat or group") }, onClick = { open = false; onNew() })
-            androidx.compose.material3.DropdownMenuItem(text = { Text("Mark all as read") }, onClick = {
-                open = false
-                Node.unread.value.keys.toList().forEach { Node.markRead(it) }
-            })
-        }
+/**
+ * Whether a conversation passes a filter. [conv] is "dm:…", "ch:…" or, for MeshCore, "mc:<kind>:<id>" (kind
+ * "direct", "channel" or "public"). Pure, so it is unit-tested.
+ */
+internal fun passes(conv: String, unread: Int, f: ChatFilter): Boolean {
+    val direct = conv.startsWith("dm:") || conv.startsWith("mc:direct:")
+    return when (f) {
+        ChatFilter.ALL -> true
+        ChatFilter.UNREAD -> unread > 0
+        ChatFilter.DIRECT -> direct
+        ChatFilter.CHANNELS -> !direct
     }
 }
 
+/** One conversation in a list: Må:rse ([msg], from the node's history) or MeshCore ([mc]). [time] in ms. */
+internal class ChatItem(val key: String, val title: String, val time: Long, val unread: Int, val msg: Msg? = null, val mc: Node.McConversation? = null)
+
+/** Every conversation, newest first. */
 @Composable
-fun ChatsScreen(onOpen: (String) -> Unit, onAlerts: () -> Unit = {}, onNew: () -> Unit = {}, onSensor: (String) -> Unit = {}) {
+internal fun chatItems(): List<ChatItem> {
     val version by Node.msgVersion.collectAsState()
     val channels by Node.channels.collectAsState()
     val unread by Node.unread.collectAsState()
     Node.nicknames.collectAsState().value
     Node.person.collectAsState().value
-    val last = remember(version) { Node.db.lastPerConv() }
-    val convs = last.map { it.conv } + channels.keys.map { "ch:$it" }.filter { c -> last.none { it.conv == c } }
-    var removing by remember { mutableStateOf<String?>(null) }
-    var filterSaved by rememberSaveable { mutableStateOf("All") }
-    removing?.let { c ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text("Delete the chat with ${friendlyName(Node.convTitle(c))}?") },
-            text = { Text("Removes it from this phone and your node's history. The other person keeps their copy." +
-                if (c.startsWith("ch:")) " You stay in the channel." else " It comes back if they write again.") },
-            confirmButton = { TextButton(onClick = { Node.deleteConversation(c); removing = null }) { Text("Delete", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } },
-        )
-    }
     val mc by Node.meshcoreAccess.collectAsState()
     val link by Node.mcLink.collectAsState()
-    val showMcChip = link.state != 0
-    val ready = link.state == 2 && mc.allowed && mc.key != null
-    // The MeshCore list is refreshed while the Chats place is on screen.
-    LaunchedEffect(ready) { if (ready) while (true) { Node.mcAsk("overview"); delay(15_000) } }
-    val f = if (!showMcChip && filterSaved == "MeshCore") "All" else filterSaved
-    val chips = if (showMcChip) FILTERS else FILTERS.dropLast(1)
+    val mcReady = link.state == 2 && mc.allowed && mc.key != null
+    val last = remember(version) { Node.db.lastPerConv() }
+    val marse = last.map { ChatItem(it.conv, friendlyName(Node.convTitle(it.conv)), it.ts, unread[it.conv] ?: 0, msg = it) } +
+        channels.keys.map { "ch:$it" }.filter { c -> last.none { it.conv == c } }.map { ChatItem(it, friendlyName(Node.convTitle(it)), 0, unread[it] ?: 0) }
+    val meshcore = if (mcReady) mc.conversations.map { ChatItem("mc:${it.kind}:${it.id}", it.title, it.time * 1000, it.unread, mc = it) } else emptyList()
+    ChatMarks.version.collectAsState().value
+    // Pinned chats first (the last one pinned on top), then the rest, newest first.
+    return (marse + meshcore).sortedWith(compareBy<ChatItem> { ChatMarks.pinIndex(it.key) ?: Int.MAX_VALUE }.thenByDescending { it.time })
+}
 
-    val channelConvs = convs.filter { it.startsWith("ch:") && (f == "All" || f == "Channels" || (f == "Unread" && (unread[it] ?: 0) > 0)) }
-    val directConvs = convs.filter { it.startsWith("dm:") && (f == "All" || f == "People" || (f == "Unread" && (unread[it] ?: 0) > 0)) }
-    val mcRows = if (ready && (f == "All" || f == "MeshCore" || f == "Unread")) mc.conversations.filter { f != "Unread" || it.unread > 0 } else emptyList()
-    val nothing = channelConvs.isEmpty() && directConvs.isEmpty() && mcRows.isEmpty()
-
-    var query by rememberSaveable { mutableStateOf("") }
-    val q = query.trim()
-    fun matches(title: String) = q.isEmpty() || title.contains(q, ignoreCase = true)
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            androidx.compose.material3.OutlinedTextField(
-                query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), singleLine = true,
-                placeholder = { Text("Search") }, leadingIcon = { Icon(Icons.Default.Search, null) },
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-            )
-            ChipRow(chips, f, { filterSaved = it })
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 96.dp)) {
-                item(key = "alert-cards") { AlertCards(onAlerts, onSensor) }
-                if (nothing) item(key = "empty") {
-                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (convs.isEmpty() && f == "All") {
-                            Text("No conversations yet", style = MaterialTheme.typography.titleMedium)
-                            Text("Join a channel or write to someone with the button below. People who write to you show up here.",
-                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else Text(when (f) {
-                            "Unread" -> "Nothing unread."
-                            "MeshCore" -> if (ready) "No MeshCore chats yet." else "MeshCore is not connected."
-                            else -> "Nothing here yet."
-                        }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                if (channelConvs.any { matches(Node.convTitle(it)) }) item(key = "h-ch") { SectionLabel("Channels") }
-                items(channelConvs.filter { matches(Node.convTitle(it)) }, key = { it }) { c -> ChatRow(c, last.firstOrNull { it.conv == c }, unread[c] ?: 0, onOpen = { onOpen(c) }, onLong = { removing = c }) }
-                if (directConvs.any { matches(friendlyName(Node.convTitle(it))) }) item(key = "h-dm") { SectionLabel("Direct") }
-                items(directConvs.filter { matches(friendlyName(Node.convTitle(it))) }, key = { it }) { c -> ChatRow(c, last.firstOrNull { it.conv == c }, unread[c] ?: 0, onOpen = { onOpen(c) }, onLong = { removing = c }) }
-                if (mcRows.isNotEmpty() || (ready && f == "MeshCore")) item(key = "h-mc") { SectionLabel("MeshCore", meshcore = true) }
-                if (ready && f == "MeshCore") item(key = "mc-sending") { McSendingRow() }
-                items(mcRows.filter { matches(it.title) }, key = { "mc" + it.kind + it.id }) { c -> McChatRow(c, mc) { McNav.open = c } }
-            }
-        }
-        // Above the tab bar (this box ends where the bar starts); the list has bottom padding so the last row is never hidden.
-        FloatingActionButton(
-            onClick = onNew, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
-        ) { Icon(Icons.Default.Edit, "New chat") }
+/** Today: the time. Yesterday: the word. Within a week: the weekday. Older: the date. */
+private fun chatTime(ms: Long): String {
+    if (ms <= 0) return ""
+    val d = java.util.Calendar.getInstance().apply { timeInMillis = ms }
+    val now = java.util.Calendar.getInstance()
+    fun dayNo(c: java.util.Calendar) = c.get(java.util.Calendar.YEAR) * 400 + c.get(java.util.Calendar.DAY_OF_YEAR)
+    val days = dayNo(now) - dayNo(d)
+    return when {
+        days <= 0 -> SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))
+        days == 1 -> tr("Yesterday")
+        days < 7 -> SimpleDateFormat("EEE", Locale.getDefault()).format(Date(ms))
+        else -> SimpleDateFormat("d MMM", Locale.getDefault()).format(Date(ms))
     }
 }
 
+/** The picture of a conversation: a person round, a channel or group as a tile with its icon. */
+@Composable
+internal fun ConvAvatar(item: ChatItem, size: androidx.compose.ui.unit.Dp = 52.dp) {
+    val mcc = item.mc
+    when {
+        mcc != null && mcc.kind != "direct" -> ConvTile(Icons.Outlined.Tag, size)
+        mcc != null -> Avatar(if (mcc.title.endsWith("…")) "?" else mcc.title, mcc.id, size)
+        item.key.startsWith("ch:") -> ConvTile(if (Node.isGroup(item.key.substringAfter(":"))) Icons.Outlined.Groups else Icons.Outlined.Tag, size)
+        else -> Avatar(avatarTitle(item.title), item.key.substringAfter(":"), size)
+    }
+}
+
+/** The last line of a conversation, as the list shows it. */
+@Composable
+private fun previewOf(item: ChatItem): String {
+    val mcc = item.mc
+    if (mcc != null) return if (mcc.last.isEmpty()) tr("No messages yet") else (if (mcc.mine) tr("You") + ": " else "") + mcc.last
+    val m = item.msg ?: return tr("No messages yet")
+    val c = item.key
+    val channel = c.startsWith("ch:")
+    return if (!channel && dk.maarse.app.GameText.isGame(m.text)) gameEventLine(m.text, m.mine, friendlyName(Node.label(c.substringAfter(":"))))
+    else (if (m.mine) "" else if (channel) Node.label(m.from) + ": " else "") + dk.maarse.app.PrivateGroups.display(dk.maarse.app.GameText.display(fileLabelShown(m.text)))
+}
+
+/** Attachment labels are stored in English when the message is made; they are shown in the person's language. */
+private fun fileLabelShown(text: String): String = when {
+    text.startsWith("Voice message") -> tr("Voice message") + text.removePrefix("Voice message")
+    text == "Photo" -> tr("Photo")
+    else -> text
+}
+
+/** One conversation row: picture, name (with the MeshCore tag and, for a neighbour, signal bars), time, last line, unread. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ChatRow(c: String, m: Msg?, n: Int, onOpen: () -> Unit, onLong: () -> Unit) {
-    val title = friendlyName(Node.convTitle(c))
-    val channel = c.startsWith("ch:")
-    Node.channels.collectAsState().value
-    val area = if (channel) Node.channelArea(c) else ""
+internal fun ChatListRow(item: ChatItem, query: String = "", onOpen: () -> Unit, onLong: (() -> Unit)? = null) {
+    val p = Palette.c
+    val meshcore = item.mc != null
+    val channel = item.key.startsWith("ch:")
+    val area = if (channel) Node.channelArea(item.key) else ""
+    ChatMarks.version.collectAsState().value
+    val pinned = ChatMarks.isPinned(item.key)
+    val muted = ChatMarks.isMuted(item.key)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).combinedClickable(onClick = onOpen, onLongClick = onLong).padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 76.dp).combinedClickable(onClick = onOpen, onLongClick = onLong).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Avatar(avatarTitle(title), c.substringAfter(":"))
+        ConvAvatar(item)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (channel && Node.isGroup(c.substringAfter(":"))) Icon(Icons.Default.Lock, "Private group", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                RawText(if (area.isEmpty()) title else title + " · " + areaTitle(area), Modifier.weight(1f), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                m?.let { Text(time(it.ts), maxLines = 1, style = MaterialTheme.typography.labelSmall, color = if (n > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RawText(highlight(if (area.isEmpty()) item.title else item.title + " · " + areaTitle(area), query), Modifier.weight(1f, fill = false),
+                        style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (meshcore) TagPill("MeshCore", TagKind.MESHCORE)
+                    if (item.key.startsWith("dm:")) snrOf(item.key.substringAfter(":"))?.let { SignalBars(it, Modifier.semantics { contentDescription = tr("Heard directly") }) }
+                    if (muted) Icon(Icons.Outlined.NotificationsOff, tr("Muted"), Modifier.size(15.dp), tint = p.textMute)
+                    if (pinned) Icon(Icons.Outlined.PushPin, tr("Pinned"), Modifier.size(15.dp), tint = p.textMute)
+                }
+                Text(chatTime(item.time), maxLines = 1, style = Type.rowSub.copy(fontSize = 12.5.sp),
+                    color = when { item.unread > 0 && meshcore -> p.meshcore; item.unread > 0 -> p.accent; else -> p.textSub })
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (m?.mine == true) DeliveryIcon(m.status, channel)
-                if (m == null) Text("No messages yet", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else RawText(
-                    if (!channel && dk.maarse.app.GameText.isGame(m.text)) gameEventLine(m.text, m.mine, friendlyName(Node.label(c.substringAfter(":"))))
-                    else (if (m.mine) "" else if (channel) Node.label(m.from) + ": " else "") + dk.maarse.app.PrivateGroups.display(dk.maarse.app.GameText.display(m.text)),
-                    Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-                if (n > 0) CountBadge(n)
+                item.msg?.takeIf { it.mine }?.let { DeliveryIcon(it.status, channel) }
+                RawText(previewOf(item), Modifier.weight(1f), style = Type.rowSub.copy(fontSize = 14.sp), color = p.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (item.unread > 0) CountBadge(item.unread, meshcore = meshcore)
             }
         }
     }
 }
 
-/**
- * The alert card on top of Chats, only when there is something to act on: a verified public alert that is
- * live and loud, or a sensor that reports an alarm. Nothing at all otherwise (Alerts stays under Mesh > Details).
- */
+/** The one banner of Chats: an alarm first, then a connection problem, else nothing. */
 @Composable
-private fun AlertCards(onAlerts: () -> Unit, onSensor: (String) -> Unit) {
+private fun ChatsBanner(onAlerts: () -> Unit, onSensor: (String) -> Unit, onConnect: () -> Unit) {
     val alerts by Node.alerts.collectAsState()
     val dismissed by Node.dismissed.collectAsState()
     val sensors by Sensors.list.collectAsState()
-    val live = alerts.filter { Node.alertLoud(it) && it.key !in dismissed }.takeLast(2).reversed()
     val alarms = sensors.orEmpty().filter { it.alarm != null }
-    if (live.isEmpty() && alarms.isEmpty()) return
-    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        live.forEach { a -> Box(Modifier.clickable(onClick = onAlerts)) { AlertCard(a) { Node.dismissAlert(a) } } }
-        alarms.forEach { s ->
-            Row(
-                Modifier.padding(horizontal = 8.dp).fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).background(Red)
-                    .clickable { onSensor(s.node) }.padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(Icons.Default.Warning, null, tint = androidx.compose.ui.graphics.Color.White)
-                Column(Modifier.weight(1f)) {
-                    RawText(tr("Alarm") + " · " + s.title, color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    RawText(s.alarm ?: "", color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val live = alerts.filter { Node.alertLoud(it) && it.key !in dismissed }.reversed()
+    val more = alarms.size + live.size - 1
+    val moreText = if (more > 0) " · " + tr("{0} more", more) else ""
+    when {
+        alarms.isNotEmpty() -> {
+            val s = alarms.first()
+            SlimBanner(BannerKind.ALARM, AlarmIcon, s.title + ": " + (s.alarm ?: ""), time(s.alarmT.takeIf { it > 0 }?.let { if (it < 10_000_000_000L) it * 1000 else it } ?: System.currentTimeMillis()) + moreText,
+                action = tr("Acknowledge"), onAction = { Sensors.dismiss(s.node) }) { onSensor(s.node) }
+        }
+        live.isNotEmpty() -> {
+            val a = live.first()
+            SlimBanner(BannerKind.ALARM, AlarmIcon, tr(dk.maarse.app.Names.ALERT_EVENTS.getOrElse(a.event) { "Alert" }), a.text.ifEmpty { tr("Official warning") } + moreText,
+                action = tr("Hide"), onAction = { Node.dismissAlert(a) }, onClick = onAlerts)
+        }
+        else -> ConnectionBanner(onConnect)
+    }
+}
+
+@Composable
+fun ChatsScreen(reselected: Int, onOpen: (String) -> Unit, onSearch: () -> Unit, onNew: () -> Unit, onAlerts: () -> Unit, onSensor: (String) -> Unit, onConnect: () -> Unit) {
+    val items = chatItems()
+    val mc by Node.meshcoreAccess.collectAsState()
+    val link by Node.mcLink.collectAsState()
+    val ready = link.state == 2 && mc.allowed && mc.key != null
+    // The MeshCore list is refreshed while the Chats place is on screen.
+    LaunchedEffect(ready) { if (ready) while (true) { Node.mcAsk("overview"); delay(15_000) } }
+    val list = rememberLazyListState()
+    LaunchedEffect(reselected) { if (reselected > 0) list.animateScrollToItem(0) }
+    val collapsed by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 24 } }
+    var options by remember { mutableStateOf<ChatItem?>(null) }
+    Column(Modifier.fillMaxSize()) {
+        RootTopBar("Chats", collapsed) {
+            BarIcon(Icons.Outlined.Search, "Search chats and people", onSearch)
+            BarIcon(Icons.Outlined.Add, "New chat", onNew)
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(bottom = 16.dp)) {
+            item(key = "banner") { ChatsBanner(onAlerts, onSensor, onConnect) }
+            if (items.isEmpty()) item(key = "empty") {
+                EmptyScene(Scene.CHATS, "No conversations yet", "Write to someone nearby, or join a channel.", button = "Start a chat", onButton = onNew)
+            }
+            items(items.size, key = { items[it].key }) { i ->
+                val it = items[i]
+                ChatListRow(it, onOpen = { if (it.mc != null) McNav.open = it.mc else onOpen(it.key) }, onLong = if (it.mc == null) ({ options = it }) else null)
+                if (i < items.lastIndex) RowDivider(82.dp)
+            }
+        }
+    }
+    options?.let { ChatOptionsSheet(it, onDismiss = { options = null }) }
+}
+
+/** Long press on a chat: mark it as read, or delete it (with a confirm). */
+@Composable
+private fun ChatOptionsSheet(item: ChatItem, onDismiss: () -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    Sheet(item.title, onDismiss, rawTitle = true) {
+        ChatMarks.version.collectAsState().value
+        val pinned = ChatMarks.isPinned(item.key)
+        val muted = ChatMarks.isMuted(item.key)
+        Group {
+            ListRow(if (pinned) "Unpin from the top" else "Pin to the top", leading = { Tile(Icons.Outlined.PushPin) }, trailing = Trailing.None) { ChatMarks.togglePin(item.key); onDismiss() }
+            RowDivider(60.dp)
+            ListRow(if (muted) "Turn sound back on" else "Mute for 8 hours", leading = { Tile(if (muted) Icons.Outlined.Notifications else Icons.Outlined.NotificationsOff) }, sub = if (muted) null else tr("Quiets the phone. The radio's own beep may still sound. Alarms always get through."), trailing = Trailing.None) {
+                ChatMarks.toggleMute(item.key)
+                UndoBar.show(if (ChatMarks.isMuted(item.key)) "Muted for 8 hours" else "Sound is back on")
+                onDismiss()
+            }
+            RowDivider(60.dp)
+            ListRow("Mark as read", leading = { Tile(Icons.Outlined.DoneAll) }, trailing = Trailing.None, enabled = item.unread > 0) { Node.markRead(item.key); onDismiss() } }
+        Spacer(Modifier.height(8.dp))
+        DestructiveButton("Delete the chat", { confirm = true })
+    }
+    if (confirm) DeleteChatDialog(item.key, onDismiss = { confirm = false }) { onDismiss() }
+}
+
+/** "Delete the chat with X?": what happens, Cancel and the red Delete. */
+@Composable
+internal fun DeleteChatDialog(conv: String, onDismiss: () -> Unit, onDeleted: () -> Unit) {
+    val channel = conv.startsWith("ch:")
+    ConfirmDialog(
+        tr(if (channel) "Delete the chat in {0}?" else "Delete the chat with {0}?", friendlyName(Node.convTitle(conv))),
+        if (channel) tr("Removes the messages from this phone and your node's history. Others keep theirs. You stay in the channel.")
+        else tr("Removes it from this phone and your node's history. The other person keeps their copy.") + " " + tr("It comes back if they write again."),
+        "Delete", rawTitle = true, onDismiss = onDismiss,
+        onConfirm = { Node.deleteConversation(conv); UndoBar.show("Chat deleted"); onDeleted() },
+    )
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Search chats and people
+// ---------------------------------------------------------------------------------------------------
+
+/** Chats › Search: people first, then the conversations, with filters. "Mark all as read" sits under Unread. */
+@Composable
+fun ChatSearchScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onMcNode: (String) -> Unit) {
+    val p = Palette.c
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(ChatFilter.ALL) }
+    val q = query.trim()
+    val items = chatItems().filter { passes(it.key, it.unread, filter) && (q.isEmpty() || it.title.contains(q, true)) }
+    Node.nodes.collectAsState().value
+    Node.nicknames.collectAsState().value
+    val mc by Node.meshcoreAccess.collectAsState()
+    val link by Node.mcLink.collectAsState()
+    val mcReady = link.state == 2 && mc.allowed
+    LaunchedEffect(mcReady) { if (mcReady) Node.mcAsk("nodes") }
+    val showPeople = filter == ChatFilter.ALL || filter == ChatFilter.DIRECT
+    val people = if (!showPeople) emptyList() else peopleList().filter { q.isEmpty() || friendlyName(Node.label(it.addr)).contains(q, true) || (q.length >= 4 && it.addr.startsWith(q.lowercase())) }
+    val mcPeople = if (!showPeople || !mcReady || q.isEmpty()) emptyList() else mc.nodes.filter { it.type <= 1 && (it.name.contains(q, true) || (q.length >= 4 && it.key.startsWith(q.lowercase()))) }
+    val unreadAny = Node.unread.collectAsState().value.values.any { it > 0 }
+    BackHandler(onBack = onBack)
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, Modifier.size(48.dp)) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back", tint = p.text) }
+            SearchField(query, { query = it }, "Search chats and people", Modifier.weight(1f), focus = true, compact = true)
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChatFilter.entries.forEach { f -> Pill(f.title, f == filter, { filter = f }) }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            if (filter == ChatFilter.UNREAD && unreadAny) item(key = "markall") {
+                ListRow("Mark all as read", leading = { Tile(Icons.Outlined.DoneAll) }, trailing = Trailing.None) {
+                    Node.unread.value.keys.toList().forEach { Node.markRead(it) }
+                    UndoBar.show("All chats are marked as read")
                 }
+            }
+            if (q.isEmpty() && people.isNotEmpty()) {
+                item(key = "h-people") { GroupTitle("People") }
+                item(key = "people-row") {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(people.take(20), key = { it.addr }) { n ->
+                            val title = friendlyName(Node.label(n.addr))
+                            Column(
+                                Modifier.width(76.dp).clip(Radius.field).clickable { onOpen("dm:${n.addr}") }.padding(vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Box {
+                                    Avatar(avatarTitle(title), n.addr, 56.dp)
+                                    if (n.hops == 0) Box(Modifier.align(Alignment.BottomEnd).size(14.dp).clip(CircleShape).background(p.bg).padding(2.dp).clip(CircleShape).background(p.ok))
+                                }
+                                RawText(title, style = Type.rowSub.copy(fontSize = 12.5.sp), color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            if (q.isNotEmpty() && (people.isNotEmpty() || mcPeople.isNotEmpty())) {
+                item(key = "h-people") { GroupTitle("People") }
+                items(people.take(8), key = { "p" + it.addr }) { n ->
+                    val title = friendlyName(Node.label(n.addr))
+                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onOpen("dm:${n.addr}") }.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Avatar(avatarTitle(title), n.addr, 44.dp)
+                        Column(Modifier.weight(1f)) {
+                            RawText(highlight(title, q), style = Type.rowTitle, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(peopleReach(n), style = Type.rowSub, color = p.textSub, maxLines = 1)
+                        }
+                    }
+                }
+                items(mcPeople.take(8), key = { "m" + it.key }) { n ->
+                    val name = n.name.ifEmpty { n.key.take(8) + "…" }
+                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onMcNode(n.key) }.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Avatar(if (n.name.isEmpty()) "?" else name, n.key, 44.dp)
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                RawText(highlight(name, q), Modifier.weight(1f, fill = false), style = Type.rowTitle, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                TagPill("MeshCore", TagKind.MESHCORE)
+                            }
+                            Text(hopsText(n.hops) ?: "", style = Type.rowSub, color = p.textSub, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            if (items.isNotEmpty()) {
+                item(key = "h-chats") { GroupTitle("Conversations") }
+                items(items.size, key = { "c" + items[it].key }) { i ->
+                    val it = items[i]
+                    ChatListRow(it, q, onOpen = { if (it.mc != null) { McNav.open = it.mc; onBack() } else onOpen(it.key) })
+                    if (i < items.lastIndex) RowDivider(82.dp)
+                }
+            }
+            if (items.isEmpty() && people.isEmpty() && mcPeople.isEmpty()) item(key = "none") {
+                if (q.isEmpty() && filter == ChatFilter.UNREAD) EmptyScene(Scene.CHATS, "Nothing unread", "You have read every message.")
+                else EmptyScene(Scene.SEARCH, "Nothing found", if (q.isEmpty()) "No chats in this filter." else tr("Nothing matches \"{0}\". Try a name, a channel like #public, or the start of an address.", q))
             }
         }
     }
 }
 
 // ---------------------------------------------------------------------------------------------------
-// New chat: three ways (a channel, a QR code, a link), your people, the address as a last resort
+// New chat (the + in Chats): Scan QR, Channel or group (a guide), Link or address, My contact card, then people
 // ---------------------------------------------------------------------------------------------------
 
 private fun addressIn(text: String): String? = Regex("[0-9a-fA-F]{32}").find(text)?.value?.lowercase()
 
-/** One screen, no tab bar (shown as a sub-page). `onOpen` opens a Må:rse chat; `onDone` just leaves the screen. */
+/** One round quick action at the top of New chat. */
 @Composable
-fun NewChatScreen(onOpen: (String) -> Unit, onDone: () -> Unit = {}) {
-    var dialog by remember { mutableStateOf("") }   // channel, link, address, meshcore
-    val made by Node.madeGroup.collectAsState()
-    LaunchedEffect(made) { made?.let { Node.madeGroup.value = null; onOpen(it) } }
-    var error by remember { mutableStateOf("") }
+private fun QuickAction(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    val p = Palette.c
+    Column(
+        modifier.padding(horizontal = 3.dp).clip(Radius.field).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(56.dp).clip(CircleShape).background(p.accentContainer), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(24.dp), tint = p.accent) }
+        Text(label, style = Type.rowSub.copy(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium), color = p.text,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, minLines = 2)
+    }
+}
+
+/** The New chat sheet. [onOpen] opens a Må:rse chat; [onGuide] starts the Channel or group guide; [onMeshcore] shows Chats. */
+@Composable
+fun NewChatSheet(onDismiss: () -> Unit, onOpen: (String) -> Unit, onGuide: () -> Unit, onMeshcore: () -> Unit) {
+    val p = Palette.c
+    var dialog by remember { mutableStateOf("") }   // link, meshcore, card
     val nodes by Node.nodes.collectAsState()
-    val nicknames by Node.nicknames.collectAsState()
+    Node.nicknames.collectAsState().value
     val me by Node.me.collectAsState()
+    val myKey by Node.myKey.collectAsState()
     val link by Node.mcLink.collectAsState()
     val mc by Node.meshcoreAccess.collectAsState()
     val mcReady = link.state == 2 && mc.allowed && mc.key != null
     val scan = rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { r ->
         val text = r.contents ?: return@rememberLauncherForActivityResult
         val a = addressIn(text)
-        if (a != null) onOpen("dm:$a") else error = "That code does not hold a Må:rse address."
+        if (a != null) onOpen("dm:$a") else UndoBar.show("That code does not hold a Må:rse address.")
     }
-    val people = remember(nodes, nicknames, me) {
-        nodes.values.filter { it.addr != me?.addr && (!it.name.isNullOrBlank() || nicknames.containsKey(it.addr)) }.sortedByDescending { it.lastHeard }.take(12)
-    }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        Group {
-            GroupRow("Join or create a channel", "#public, #aarhus or your own channel", leading = { RowIcon(Icons.Default.Tag) }) { dialog = "channel" }
-            GroupRow("New private group", "Only those you invite can read it", leading = { RowIcon(Icons.Default.Lock) }) { dialog = "group" }
-            GroupRow("Join with an invitation", "Scan or paste the invitation you got", leading = { RowIcon(Icons.Default.GroupAdd) }) { dialog = "invitation" }
-            GroupRow("Add someone with a QR code", "Scan the code on their screen", leading = { RowIcon(Icons.Default.QrCodeScanner) }) {
-                error = ""
-                scan.launch(com.journeyapps.barcodescanner.ScanOptions().setPrompt("Scan their QR code").setBeepEnabled(false).setOrientationLocked(false))
+    val people = remember(nodes, me) { peopleList().filter { !it.name.isNullOrBlank() || Node.nicknames.value.containsKey(it.addr) }.take(12) }
+    val card = contactCard(Node.me.value?.addr, myKey) // later: the account address, once the host exposes the person key and the card format carries it
+    Sheet("New chat", onDismiss) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+            QuickAction(Icons.Outlined.QrCodeScanner, "Scan QR", Modifier.weight(1f)) {
+                scan.launch(com.journeyapps.barcodescanner.ScanOptions().setPrompt(tr("Scan their QR code")).setBeepEnabled(false).setOrientationLocked(false))
             }
-            GroupRow("Add someone from a link", "Paste the link they sent you", last = true, leading = { RowIcon(Icons.Default.Link) }) { dialog = "link" }
+            QuickAction(Icons.Outlined.Tag, "Channel or group", Modifier.weight(1f), onGuide)
+            QuickAction(Icons.Outlined.Link, "Link or address", Modifier.weight(1f)) { dialog = "link" }
+            QuickAction(Icons.Outlined.Share, "My contact card", Modifier.weight(1f)) { if (card != null) dialog = "card" else UndoBar.show("Connect first. Your contact card needs your address.") }
         }
-        if (error.isNotEmpty()) Text(error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        if (people.isNotEmpty()) {
-            SectionLabel("Your people")
-            Group {
-                people.forEachIndexed { i, n ->
-                    val title = friendlyName(Node.label(n.addr))
-                    GroupRow(title, peopleReach(n), last = i == people.lastIndex, leading = { Avatar(avatarTitle(title), n.addr, 40.dp) }) { onOpen("dm:${n.addr}") }
-                }
+        GroupTitle("People")
+        if (people.isEmpty()) Text("People show up here when they announce themselves or write to you.", Modifier.padding(horizontal = 32.dp, vertical = 4.dp), style = Type.rowSub, color = p.textSub)
+        else Group {
+            people.forEachIndexed { i, n ->
+                val title = friendlyName(Node.label(n.addr))
+                ListRow(title, sub = peopleReach(n), raw = true, leading = { Avatar(avatarTitle(title), n.addr, 40.dp) }) { onOpen("dm:${n.addr}") }
+                if (i < people.lastIndex) RowDivider(70.dp)
             }
         }
         if (mcReady) {
-            SectionLabel("MeshCore", meshcore = true)
+            GroupTitle("Other radio network")
             Group {
-                GroupRow("Join a MeshCore channel or message a node", "A separate radio network with its own identity", last = true, leading = { RowIcon(Icons.AutoMirrored.Filled.Chat, meshcore = true) }) { dialog = "meshcore" }
+                ListRow("MeshCore chat or channel", sub = "A separate radio network with its own identity", tag = "MeshCore" to TagKind.MESHCORE,
+                    leading = { Tile(Icons.Outlined.Hub, meshcore = true) }) { dialog = "meshcore" }
             }
         }
-        TextButton(onClick = { dialog = "address" }, Modifier.padding(horizontal = 8.dp, vertical = 4.dp).heightIn(min = 48.dp)) { Text("More ways to add: type a 32 character address") }
-        Hint("Public channels can be read and written by anyone, and messages can appear on the public Denmark map. Sender names are not verified.")
     }
     when (dialog) {
-        "channel" -> JoinChannelDialog(onDone = { joined -> dialog = ""; if (joined) onDone() })
-        "link" -> AddAddressDialog(true, onDone = { dialog = ""; it?.let { a -> onOpen("dm:$a") } })
-        "address" -> AddAddressDialog(false, onDone = { dialog = ""; it?.let { a -> onOpen("dm:$a") } })
-        "group" -> NewGroupDialog { c -> dialog = ""; c?.let(onOpen) }
-        "invitation" -> JoinInvitationDialog { c -> dialog = ""; c?.let(onOpen) }
-        "meshcore" -> NewMeshCoreChat(onDone = { opened -> dialog = ""; if (opened) onDone() })
+        "link" -> AddAddressDialog(onDone = { dialog = ""; it?.let { a -> onOpen("dm:$a") } })
+        "meshcore" -> NewMeshCoreChat(onDone = { opened -> dialog = ""; if (opened) onMeshcore() })
+        "card" -> card?.let { ContactCardDialog(it) { dialog = "" } }
     }
 }
 
 private fun sharedHowText(prec: Int) = when (prec) { 3 -> tr("Their exact position"); 2 -> tr("Roughly where they are (about 1 km)"); else -> tr("Roughly where they are (about 10 km)") }
 
 private fun peopleReach(n: NodeEntry): String = when (n.hops) {
-    null -> if (n.lastHeard > 0) "Heard " + time(n.lastHeard) else "Not heard yet"
-    0 -> "Nearby · direct"
-    else -> "Reachable · " + plural(n.hops, "hop")
-}
-
-@Composable
-private fun JoinChannelDialog(onDone: (joined: Boolean) -> Unit) {
-    var channel by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = { onDone(false) },
-        title = { Text("Join or create a channel") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(channel, { channel = it }, Modifier.fillMaxWidth(), label = { Text("Channel name, e.g. public") }, singleLine = true)
-                Text("Anyone who knows the name can read and post. A name nobody has used yet creates a new channel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        },
-        confirmButton = { TextButton(onClick = { if (channel.isNotBlank()) { Node.joinChannel(channel); onDone(true) } }, enabled = channel.isNotBlank()) { Text("Join") } },
-        dismissButton = { TextButton(onClick = { onDone(false) }) { Text("Cancel") } },
-    )
+    null -> if (n.lastHeard > 0) tr("Heard {0}", time(n.lastHeard)) else tr("Not heard yet")
+    0 -> tr("Nearby · direct")
+    else -> tr("Reachable") + " · " + tr(plural(n.hops, "hop"))
 }
 
 /** A pasted link or a typed 32 character address; both are searched for the address. */
 @Composable
-private fun AddAddressDialog(fromLink: Boolean, onDone: (String?) -> Unit) {
+private fun AddAddressDialog(onDone: (String?) -> Unit) {
     var text by remember { mutableStateOf("") }
     val ctx = LocalContext.current
     val addr = addressIn(text)
     AlertDialog(
         onDismissRequest = { onDone(null) },
-        title = { Text(if (fromLink) "Add someone from a link" else "Type an address") },
+        title = { Text("Link or address") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text(if (fromLink) "Their link" else "Their address (32 characters)") },
+                    label = { Text("Their link or address (32 characters)") },
                     supportingText = { if (text.isNotBlank() && addr == null) Text("No address found yet.") })
-                if (fromLink) OutlinedButton(onClick = {
+                OutlinedButton(onClick = {
                     val clip = ctx.getSystemService(android.content.ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
                     if (clip.isNotBlank()) text = clip
                 }, Modifier.heightIn(min = 48.dp)) { Text("Paste from the clipboard") }
             }
         },
-        confirmButton = { TextButton(onClick = { addr?.let { onDone(it) } }, enabled = addr != null) { Text("Open") } },
-        dismissButton = { TextButton(onClick = { onDone(null) }) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { addr?.let { onDone(it) } }, enabled = addr != null, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open chat") } },
+        dismissButton = { TextButton(onClick = { onDone(null) }, Modifier.heightIn(min = 48.dp)) { Text("Cancel") } },
     )
 }
 
@@ -415,7 +599,7 @@ private fun reachText(conv: String): String {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, onRoute: () -> Unit = {}) {
+fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, onRoute: () -> Unit = {}, onJourney: () -> Unit = {}) {
     val version by Node.msgVersion.collectAsState()
     val conn by Node.conn.collectAsState()
     val me by Node.me.collectAsState()
@@ -463,37 +647,54 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
     val title = friendlyName(Node.convTitle(conv))
     // The delivery state in words sits under the last message of mine; tapping any message shows it too.
     val lastOwn = msgs.lastOrNull { it.mine }?.id
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh).imePadding()) {
-        Row(
-            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 4.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    val p = Palette.c
+    var menuOpen by remember { mutableStateOf(false) }
+    var filterOpen by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().background(p.bg).imePadding()) {
+        val asking = memberGroup?.members?.values?.count { it == 3 } ?: 0
+        ChatTopBar(
+            onBack = onBack,
+            avatar = { if (isChannel) ConvTile(if (Node.isGroup(conv.substringAfter(":"))) Icons.Outlined.Groups else Icons.Outlined.Tag, 40.dp) else Avatar(avatarTitle(title), conv.substringAfter(":"), 40.dp) },
+            title = title, sub = reachText(conv), signal = if (isDm) snrOf(conv.substringAfter(":")) else null,
+            onTitle = if (isDm && !ownAccount) ({ onContact(conv.substringAfter(":")) }) else null,
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Row(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(enabled = isDm && !ownAccount) { onContact(conv.substringAfter(":")) }.padding(4.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Avatar(avatarTitle(title), conv.substringAfter(":"), 40.dp)
-                Column {
-                    RawText(title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(reachText(conv), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            if (isChannel && memberGroup == null) AreaChip(Node.channelArea(conv), meshcore = false, modifier = Modifier.padding(end = 4.dp)) { areaOpen = true }
-            if (memberGroup != null) IconButton(onClick = { members = true }) {
-                val asking = memberGroup.members.values.count { it == 3 }
-                BadgedBox(badge = { if (asking > 0) Badge { RawText("$asking") } }) { Icon(Icons.Default.Group, "Members") }
-            }
-            if (isChannel && Node.inviteLink(conv.substringAfter(":")) != null) IconButton(onClick = { inviting = true }) { Icon(Icons.Default.PersonAdd, "Invite") }
             if (isDm && !ownAccount && dk.maarse.app.Calls.possible()) {
                 val ctx = LocalContext.current
                 val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) dk.maarse.app.Calls.start(conv.substringAfter(":")) }
-                IconButton(onClick = {
+                BarIcon(Icons.Outlined.Call, "Call (over the internet)", {
                     if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) dk.maarse.app.Calls.start(conv.substringAfter(":"))
                     else perm.launch(android.Manifest.permission.RECORD_AUDIO)
-                }) { Icon(Icons.Default.Call, "Call (over the internet)") }
+                })
             }
-            if (isDm && !ownAccount) IconButton(onClick = { pickOnly = null; pickGame = true }) { Icon(Icons.Default.SportsEsports, "Play a small game with them") }
+            Box {
+                BarIcon(Icons.Outlined.MoreVert, "More", { menuOpen = true })
+                if (asking > 0) Box(Modifier.align(Alignment.TopEnd).padding(10.dp).size(9.dp).clip(CircleShape).background(p.accent))
+            }
+        }
+        if (menuOpen) Sheet("Conversation", { menuOpen = false }) {
+          Group {
+            if (isDm && !ownAccount) ListRow("Play a game", sub = "Chess, four in a row and more, over the mesh", leading = { Tile(Icons.Outlined.SportsEsports) }) { menuOpen = false; pickOnly = null; pickGame = true }
+            if (memberGroup != null) ListRow("Members", sub = if (asking > 0) tr("{0} ask to join", asking) else tr(memberGroupState(memberGroup)), leading = { Tile(Icons.Outlined.Groups) }, dot = if (asking > 0) Dot.WARN else null) { menuOpen = false; members = true }
+            if (isChannel && Node.inviteLink(conv.substringAfter(":")) != null) ListRow("Invite", sub = "Share the invitation as a QR code or a link", leading = { Tile(Icons.Outlined.PersonAdd) }) { menuOpen = false; inviting = true }
+            if (isChannel && memberGroup == null) ListRow("Area", sub = areaTitle(Node.channelArea(conv)), leading = { Tile(Icons.Outlined.Public) }) { menuOpen = false; areaOpen = true }
+            if (areaOptions.isNotEmpty()) ListRow("Show messages from", sub = when (areaFilter) { null -> tr("All areas"); "" -> tr("No area"); else -> areaTitle(areaFilter) }, leading = { Tile(Icons.Outlined.FilterList) }) { menuOpen = false; filterOpen = true }
+            if (isDm && !ownAccount) ListRow("Contact", sub = "Trust, route, nickname and position", leading = { Tile(Icons.Outlined.Person) }) { menuOpen = false; onContact(conv.substringAfter(":")) }
+            ListRow("A message's journey", sub = tr("Shortcut · You › Tools"), leading = { Tile(Icons.Outlined.Route) }, trailing = Trailing.Shortcut) { menuOpen = false; onJourney() }
+          }
+          Spacer(Modifier.height(8.dp))
+          Group { ListRow("Delete the chat", leading = { Tile(Icons.Outlined.DeleteOutline, danger = true) }, trailing = Trailing.None, titleColor = p.bad) { menuOpen = false; deleting = true } }
+        }
+        if (deleting) DeleteChatDialog(conv, onDismiss = { deleting = false }) { onBack() }
+        if (filterOpen) Sheet("Show messages from", { filterOpen = false }) {
+            @Composable fun option(v: String?, label: String) = ListRow(label, raw = true, trailing = Trailing.Radio(areaFilter == v)) {
+                filterRaw = when (v) { null -> null; "" -> "-"; else -> v }
+                Node.prefs.setAreaFilter(conv, filterRaw)
+                filterOpen = false
+            }
+            option(null, tr("All areas"))
+            for (o in areaOptions) option(o, if (o.isEmpty()) tr("No area") else areaTitle(o))
+            Text("Your own messages are always shown.", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = Type.rowSub, color = p.textSub)
         }
         if (isDm && !ownAccount) {
             val peer = conv.substringAfter(":")
@@ -505,21 +706,15 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
         if (inviting) InviteDialog(conv.substringAfter(":"), onForgot = { inviting = false; onBack() }) { inviting = false }
         if (members) MembersDialog(conv.substringAfter(":"), onLeft = { members = false; onBack() }) { members = false }
         if (areaOpen) AreaSheet(Node.channelArea(conv), meshcore = false, onDismiss = { areaOpen = false }, onPick = { Node.setChannelArea(conv, it); areaOpen = false })
-        if (areaOptions.isNotEmpty()) AreaFilterRow(areaOptions, areaFilter) { v ->
-            filterRaw = when (v) { null -> null; "" -> "-"; else -> v }
-            Node.prefs.setAreaFilter(conv, filterRaw)
-        }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+            if (msgs.isEmpty()) item(key = "empty") { EmptyScene(Scene.CHATS, "No messages yet", if (isChannel) "Say hello to the channel." else "Say hello. The message waits if they are not reachable.") }
             var lastDay = ""
             msgs.forEach { m ->
                 val day = SimpleDateFormat("EEEE d MMM", Locale.getDefault()).format(Date(m.ts))
                 if (day != lastDay) {
                     lastDay = day
                     item(key = "d$day${m.id}") {
-                        Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
-                            Text(day, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 10.dp, vertical = 4.dp))
-                        }
+                        DayPill(day)
                     }
                 }
                 if (isDm && dk.maarse.app.GameText.isGame(m.text)) {
@@ -551,7 +746,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                 }
             }
         }
-        menu?.let { MessageMenu(it, onRoute) { menu = null } }
+        menu?.let { MessageMenu(it, isDm, scopes[it.id].orEmpty(), onRoute, onJourney) { menu = null } }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
         val max = Node.maxText(conv)
         val used = text.toByteArray().size
@@ -622,95 +817,148 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
             if (r.start()) { recording = r; recSecs = 0 } else error = "The microphone could not be opened"
         }
         val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) startRec() else error = "Voice messages need the microphone" }
-        // In a channel without a name of your own, others see you as "Unnamed": offer to add one right here.
-        val myName = Node.me.collectAsState().value?.name.orEmpty()
-        var nudgeOff by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-        if (!ownAccount && conv.startsWith("ch:") && me != null && myName.isBlank() && !nudgeOff) {
-            var nm by remember { mutableStateOf("") }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text("Others see you without a name. Add your name so they know who you are.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(nm, { nm = it.take(24) }, Modifier.weight(1f), singleLine = true, label = { Text("Your name") })
-                    TextButton(onClick = { if (nm.isNotBlank()) { Node.send(Cmd.setName(nm.trim())); Node.send(Cmd.getName()); Node.send(Cmd.announce()) } }, enabled = nm.isNotBlank()) { Text("Save name") }
-                    TextButton(onClick = { nudgeOff = true }) { Text("Not now") }
-                }
-            }
-        }
         if (ownAccount) Text(
             "This is your own account: it shows messages written on your other devices. To answer, use the device you want to write on.",
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding(),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 10.dp, top = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        else Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 10.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (recording != null) {
-                IconButton(onClick = { recording?.cancel(); recording = null }) { Icon(Icons.Default.Close, "Cancel recording") }
-                Row(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.tertiaryContainer).padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error))
-                    Text("  Recording  0:%02d / 0:%02d".format(recSecs, Voice.MAX_S), color = MaterialTheme.colorScheme.onTertiaryContainer)
+                IconButton(onClick = { recording?.cancel(); recording = null }, Modifier.size(48.dp)) { Icon(Icons.Outlined.Close, "Cancel recording", tint = p.text) }
+                Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(p.badContainer).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(p.bad))
+                    Text(tr("Recording") + "  0:%02d / 0:%02d".format(recSecs, Voice.MAX_S), color = p.text, style = Type.body)
                 }
-                Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable {
+                SendCircle(Icons.AutoMirrored.Filled.Send, "Send voice message", true) {
                     val b = recording?.stop(); recording = null
                     error = if (b == null) "Too short" else Node.sendFile(conv, b, Voice.MIME, "voice.c2")
-                }, contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.Send, "Send voice message", tint = MaterialTheme.colorScheme.onPrimary) }
+                }
             } else {
-                if (isDm) IconButton(onClick = { pick.launch("*/*") }, enabled = me != null) { Icon(Icons.Default.AttachFile, "Send a picture or file") }
-                TextField(
-                    text, { text = it; error = null }, Modifier.weight(1f),
-                    placeholder = { Text(if (conn.state == Conn.State.ONLINE) "Message" else "Not connected — the message waits") },
-                    suffix = { if (used > max * 3 / 4) Text("$used/$max", color = if (used > max) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant) },
-                    shape = RoundedCornerShape(24.dp), maxLines = 5,
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                    enabled = me != null,
-                )
+                if (isDm) IconButton(onClick = { pick.launch("*/*") }, enabled = me != null, modifier = Modifier.size(48.dp)) { Icon(Icons.Outlined.Add, "Send a picture or file", tint = if (me != null) p.text else p.textMute) }
+                else Spacer(Modifier.width(6.dp))
+                ComposerField(text, { text = it; error = null }, Modifier.weight(1f),
+                    placeholder = if (conn.state == Conn.State.ONLINE) "Message" else "Not connected — the message waits",
+                    counter = if (used > max * 3 / 4) "$used/$max" else null, over = used > max, enabled = me != null,
+                    trailing = if (isDm && text.isEmpty()) ({ IconButton(onClick = { pickOnly = null; pickGame = true }) { Icon(Icons.Outlined.SportsEsports, tr("Play a game"), tint = p.textSub) } }) else null)
                 val canSend = me != null && text.isNotBlank() && used <= max
-                if (isDm && text.isBlank()) Box(
-                    Modifier.size(48.dp).clip(CircleShape).background(if (me != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
-                        .clickable(enabled = me != null) {
-                            if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) startRec()
-                            else micPerm.launch(android.Manifest.permission.RECORD_AUDIO)
-                        },
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Default.Mic, "Record a voice message", tint = MaterialTheme.colorScheme.onPrimary) }
-                else Box(
-                    Modifier.size(48.dp).clip(CircleShape).background(if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
-                        .clickable(enabled = canSend) {
-                            error = Node.sendText(conv, text)
-                            if (error == null) text = ""
-                        },
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.AutoMirrored.Filled.Send, "Send", tint = MaterialTheme.colorScheme.onPrimary) }
+                if (isDm && text.isBlank()) SendCircle(Icons.Outlined.Mic, "Record a voice message", me != null) {
+                    if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) startRec()
+                    else micPerm.launch(android.Manifest.permission.RECORD_AUDIO)
+                }
+                else SendCircle(Icons.AutoMirrored.Filled.Send, "Send", canSend) {
+                    error = Node.sendText(conv, text)
+                    if (error == null) text = ""
+                }
             }
         }
     }
 }
 
-/** Long press on a message: copy, stop sending, delete. */
+/** The top bar of a conversation: back, the picture, the name with how they are reached, and the actions. */
 @Composable
-private fun MessageMenu(m: Msg, onRoute: () -> Unit, onDone: () -> Unit) {
+internal fun ChatTopBar(
+    onBack: () -> Unit, avatar: @Composable () -> Unit, title: String, sub: String, signal: Int? = null, meshcore: Boolean = false,
+    onTitle: (() -> Unit)? = null, actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    val p = Palette.c
+    Column(Modifier.fillMaxWidth().background(p.bg)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, Modifier.size(48.dp)) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back", tint = p.text) }
+            Row(
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(Radius.field).then(if (onTitle != null) Modifier.clickable(onClick = onTitle) else Modifier).padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                avatar()
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        RawText(title, Modifier.weight(1f, fill = false), style = Type.topBarTitle, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (meshcore) TagPill("MeshCore", TagKind.MESHCORE)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        signal?.let { SignalBars(it, Modifier.size(width = 22.dp, height = 12.dp)) }
+                        Text(sub, style = Type.rowSub.copy(fontSize = 13.sp), color = p.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            actions()
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+    }
+}
+
+/** The day between messages, as a small pill. */
+@Composable
+internal fun DayPill(day: String) {
+    val p = Palette.c
+    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+        RawText(day, style = Type.tag.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = p.textSub,
+            modifier = Modifier.clip(Radius.pill).background(p.field).padding(horizontal = 12.dp, vertical = 4.dp))
+    }
+}
+
+/** The message field: rounded, on the surface colour, with a byte counter near the limit. */
+@Composable
+internal fun ComposerField(text: String, onChange: (String) -> Unit, modifier: Modifier, placeholder: String, counter: String? = null, over: Boolean = false, enabled: Boolean = true, maxLines: Int = 5, trailing: (@Composable () -> Unit)? = null) {
+    val p = Palette.c
+    TextField(
+        text, onChange, modifier.heightIn(min = 48.dp), trailingIcon = trailing,
+        placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Type.body.copy(fontSize = 16.sp)) },
+        suffix = { if (counter != null) RawText(counter, style = Type.rowSub, color = if (over) p.bad else p.textSub) },
+        textStyle = Type.body.copy(fontSize = 16.sp), shape = RoundedCornerShape(24.dp), maxLines = maxLines, enabled = enabled,
+        colors = TextFieldDefaults.colors(
+            focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+            disabledIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+            focusedContainerColor = p.field, unfocusedContainerColor = p.field, disabledContainerColor = p.field,
+            focusedTextColor = p.text, unfocusedTextColor = p.text, cursorColor = p.accent,
+            focusedPlaceholderColor = p.textSub, unfocusedPlaceholderColor = p.textSub, disabledPlaceholderColor = p.textMute,
+        ),
+    )
+}
+
+/** The round send (or record) button: green when it can be used. */
+@Composable
+internal fun SendCircle(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val p = Palette.c
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).background(if (enabled) p.accent else p.surface3).clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, label, tint = if (enabled) p.onAccent else p.textMute) }
+}
+
+/** Long press on a message (mockup sheet "Message"): Copy, Details, Stop sending and a red Delete the message. */
+@Composable
+private fun MessageMenu(m: Msg, isDm: Boolean, area: String, onRoute: () -> Unit, onJourney: () -> Unit, onDone: () -> Unit) {
     val ctx = LocalContext.current
     val traffic by dk.maarse.app.Traffic.shown.collectAsState()
-    AlertDialog(
-        onDismissRequest = onDone,
-        title = { Text(if (m.mine) "Your message" else "Message") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (m.file == null) TextButton(onClick = {
-                    ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Message", dk.maarse.app.GameText.display(m.text))); onDone()
-                }) { Text("Copy text") }
-                // Traffic shown (Settings > Traffic and debugging): the journey of your own message.
-                if (traffic && m.mine) TextButton(onClick = { dk.maarse.app.Traffic.open(m); onDone(); onRoute() }) { Text("Show the route") }
-                if (Node.cancellable(m)) TextButton(onClick = { Node.cancel(m); onDone() }) {
-                    Text(if (m.mine) "Stop sending" else "Stop receiving", color = MaterialTheme.colorScheme.error)
+    var details by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    if (details) MessageDetailsSheet(m, isDm, area, onJourney = { onDone(); onJourney() }, onDismiss = { details = false })
+    else Sheet("Message", onDone) {
+        Group {
+            if (m.file == null) {
+                ListRow("Copy", trailing = Trailing.None) {
+                    ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Message", dk.maarse.app.GameText.display(m.text)))
+                    UndoBar.show("Copied"); onDone()
                 }
-                TextButton(onClick = { Node.deleteMessage(m); onDone() }) { Text("Delete from this phone", color = MaterialTheme.colorScheme.error) }
-                if (m.mine && !Node.cancellable(m)) Text("Already sent messages cannot be called back; this only removes your copy.", style = MaterialTheme.typography.bodySmall)
+                RowDivider()
             }
-        },
-        confirmButton = { TextButton(onClick = onDone) { Text("Close") } },
-    )
+            ListRow("Details", trailing = Trailing.Custom { ValueChevron(tr("How it travelled")) }) { details = true }
+            // Traffic shown (Settings > Traffic and debugging): the journey of your own message.
+            if (traffic && m.mine) { RowDivider(); ListRow("Show the route", trailing = Trailing.None) { dk.maarse.app.Traffic.open(m); onDone(); onRoute() } }
+            if (Node.cancellable(m)) { RowDivider(); ListRow(if (m.mine) "Stop sending" else "Stop receiving", trailing = Trailing.None) { Node.cancel(m); onDone() } }
+        }
+        Spacer(Modifier.height(8.dp))
+        DestructiveButton("Delete the message", { deleting = true })
+        if (m.mine && !Node.cancellable(m)) Hint("Already sent messages cannot be called back; this only removes your copy.")
+    }
+    if (deleting) {
+        val other = if (isDm) friendlyName(Node.convTitle(m.conv)) else null
+        ConfirmDialog(
+            tr("Delete the message?"),
+            if (other != null) tr("It is deleted only on this phone. {0} still has their copy.", other) else tr("It is deleted only on this phone."),
+            "Delete message", onConfirm = { Node.deleteMessage(m); UndoBar.show("Message deleted"); onDone() }, onDismiss = { deleting = false },
+        )
+    }
 }
 
 /** A picture, a voice message or a file in a bubble. */
@@ -736,8 +984,8 @@ private fun Attachment(m: Msg) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = {
                     if (playing) { VoicePlayer.stop(); playing = false } else { playing = true; VoicePlayer.play(path) { playing = false } }
-                }) { Icon(if (playing) Icons.Default.Stop else Icons.Default.PlayArrow, if (playing) "Stop" else "Play") }
-                RawText(m.text, color = MaterialTheme.colorScheme.onSurface)
+                }) { Icon(if (playing) Icons.Default.Stop else Icons.Default.PlayArrow, if (playing) "Stop" else "Play", tint = bubbleText(m.mine)) }
+                RawText(fileLabelShown(m.text), color = bubbleText(m.mine))
             }
         }
         mime == RadioRec.MIME || path.endsWith(".msr", ignoreCase = true) -> {
@@ -746,14 +994,14 @@ private fun Attachment(m: Msg) {
                 val name = java.io.File(path).nameWithoutExtension.replaceFirst(Regex("^\\d+_"), "")
                 bad = !RadioRec.view(name, java.io.File(path).readBytes())
             }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Timeline, null)
-                Text("  View scan", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Outlined.Timeline, null, tint = bubbleText(m.mine))
+                Text("  View scan", color = bubbleText(m.mine), fontWeight = FontWeight.SemiBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
             }
-            if (bad) Text("Not a spectrum recording this app can read", color = MaterialTheme.colorScheme.error)
+            if (bad) Text("Not a spectrum recording this app can read", color = bubbleText(m.mine))
         }
         else -> Row(Modifier.clip(RoundedCornerShape(10.dp)).clickable { openFile(ctx, path, mime) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Description, null)
-            Text("  Open", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Icon(Icons.Default.Description, null, tint = bubbleText(m.mine))
+            Text("  Open", color = bubbleText(m.mine), fontWeight = FontWeight.SemiBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
         }
     }
 }
@@ -762,32 +1010,51 @@ private fun Attachment(m: Msg) {
 @Composable
 private fun FullImage(path: String, mime: String, onClose: () -> Unit) {
     val ctx = LocalContext.current
-    val bmp = remember(path) { Images.thumb(path, 2048) }
+    // A big picture is read and shrunk off the main thread.
+    val bmp by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(null, path) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Images.thumb(path, 2048) }
+    }
     var scale by remember { mutableStateOf(1f) }
     var offset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var area by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     val zoom = androidx.compose.foundation.gestures.rememberTransformableState { z, pan, _ ->
         scale = (scale * z).coerceIn(1f, 6f)
-        offset = if (scale == 1f) androidx.compose.ui.geometry.Offset.Zero else offset + pan
+        // The picture cannot be dragged further than its own edge.
+        val mx = area.width * (scale - 1f) / 2f
+        val my = area.height * (scale - 1f) / 2f
+        offset = if (scale == 1f) androidx.compose.ui.geometry.Offset.Zero
+            else androidx.compose.ui.geometry.Offset((offset.x + pan.x).coerceIn(-mx, mx), (offset.y + pan.y).coerceIn(-my, my))
     }
+    // Mockup page "Picture": a top bar with back, the picture (pinch to zoom, drag to move) and a Share button.
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
-            bmp?.let {
-                androidx.compose.foundation.Image(
-                    it.asImageBitmap(), "Picture",
-                    Modifier.fillMaxSize().androidx_transform(scale, offset).then(Modifier.transformable(zoom)),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                )
+        Column(Modifier.fillMaxSize().background(Palette.c.bg).systemBarsPadding()) {
+            SubTopBar("Picture", onClose)
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().androidx_onSize { area = it }, contentAlignment = Alignment.Center) {
+                bmp?.let {
+                    androidx.compose.foundation.Image(
+                        it.asImageBitmap(), "Picture",
+                        Modifier.fillMaxSize().androidx_transform(scale, offset).then(Modifier.transformable(zoom)),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    )
+                }
             }
-            Row(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                IconButton(onClick = { openFile(ctx, path, mime) }) { Icon(Icons.Default.Share, "Share or save", tint = androidx.compose.ui.graphics.Color.White) }
-                IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Close", tint = androidx.compose.ui.graphics.Color.White) }
-            }
+            SecondaryButton("Share", { shareFile(ctx, path, mime) }, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
         }
     }
 }
 
+private fun Modifier.androidx_onSize(f: (androidx.compose.ui.unit.IntSize) -> Unit) = this.onSizeChanged(f)
+
 private fun Modifier.androidx_transform(scale: Float, offset: androidx.compose.ui.geometry.Offset) =
     this.graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y)
+
+private fun shareFile(ctx: android.content.Context, path: String, mime: String) {
+    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", java.io.File(path))
+    val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime.ifBlank { "*/*" })
+        .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    runCatching { ctx.startActivity(android.content.Intent.createChooser(i, "Share")) }
+}
 
 private fun openFile(ctx: android.content.Context, path: String, mime: String) {
     val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", java.io.File(path))
@@ -801,9 +1068,9 @@ private fun openFile(ctx: android.content.Context, path: String, mime: String) {
 private fun BubbleMeta(m: Msg, isDm: Boolean, area: String = "") {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!m.mine) AreaLabel(area)
-        Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(m.ts)), maxLines = 1, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (m.mine) DeliveryIcon(m.status, !isDm)
-        else if (m.status == "unconfirmed") Text("not confirmed", maxLines = 1, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+        RawText(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(m.ts)), maxLines = 1, style = MaterialTheme.typography.labelSmall, color = bubbleMuted(m.mine))
+        if (m.mine) DeliveryIcon(m.status, !isDm, onBubble = true)
+        else if (m.status == "unconfirmed") Text("not confirmed", maxLines = 1, style = MaterialTheme.typography.labelSmall, color = Palette.c.bad)
     }
 }
 
@@ -823,27 +1090,30 @@ private fun Bubble(m: Msg, isDm: Boolean, open: Boolean, lastOwn: Boolean, area:
     val progress = fileProgress(m)
     val plain = m.file == null || !(m.mime == Voice.MIME || m.mime?.startsWith("image/") == true)
     val compact = !game && m.file == null && progress == null && m.text.length <= 22 && !m.text.contains("\n")
-    Column {
+    val p = Palette.c
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
         BubbleFrame(mine, onClick = onTap, onLong = onLong) {
             // In a channel: tap the sender to mention them (@name), press and hold to see them and write directly.
             // Names are never translated.
-            if (!mine && !isDm) RawText(Node.label(m.from), style = MaterialTheme.typography.labelMedium, color = avatarColor(m.from), fontWeight = FontWeight.SemiBold,
+            if (!mine && !isDm) RawText(Node.label(m.from), style = MaterialTheme.typography.labelMedium, color = senderColor(m.from), fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(6.dp)).combinedClickable(onClick = { onMention(m.from) }, onLongClick = { onSender(m.from) }).padding(vertical = 2.dp))
             Attachment(m)
             // A file on its way (either direction): a progress bar, as in the web client.
-            progress?.let { p ->
-                if (p < 0f) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 4.dp))
-                else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+            progress?.let { pr ->
+                val track = bubbleMuted(mine).copy(alpha = 0.3f)
+                if (pr < 0f) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 4.dp), color = bubbleText(mine), trackColor = track)
+                else LinearProgressIndicator(progress = { pr }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), color = bubbleText(mine), trackColor = track)
                 Text(
-                    if (p < 0f) (if (mine) "Waiting for the recipient…" else "Receiving…") else "${if (mine) "Sending" else "Receiving"} ${(p * 100).toInt()} %",
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (pr < 0f) (if (mine) "Waiting for the recipient…" else "Receiving…") else "${if (mine) "Sending" else "Receiving"} ${(pr * 100).toInt()} %",
+                    style = MaterialTheme.typography.labelSmall, color = bubbleMuted(mine),
                 )
             }
-            val color = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+            val color = bubbleText(mine)
+            val link = if (mine) p.onAccent else p.accent
             // A file from someone who is not a friend: nothing is sent until we say yes.
             if (!mine && m.status == "ask") {
                 Text("Someone you have not named wants to send you a file. Nothing is sent until you say yes.",
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    style = MaterialTheme.typography.labelSmall, color = p.textSub)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { Node.answerFile(m, true) }) { Text("Accept") }
                     TextButton(onClick = { Node.answerFile(m, false) }) { Text("Decline") }
@@ -853,22 +1123,26 @@ private fun Bubble(m: Msg, isDm: Boolean, open: Boolean, lastOwn: Boolean, area:
                 if (invite != null) InvitationBubble(invite, mine) else if (ask != null) AskBubble(ask, mine)
                 Box(Modifier.align(Alignment.End)) { BubbleMeta(m, isDm, area) }
             } else if (compact) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MessageText(m.text, color)
+                MessageText(m.text, color, linkColor = link)
                 BubbleMeta(m, isDm, area)
             } else {
                 // A picture or a voice message speaks for itself.
-                if (plain) MessageText(body, color)
-                if (game) TextButton(onClick = { onGame(dk.maarse.app.GameText.shown(m.text)) }) { Text("Open game") }
+                if (plain) MessageText(body, color, linkColor = link)
+                if (game) TextButton(onClick = { onGame(dk.maarse.app.GameText.shown(m.text)) }, colors = ButtonDefaults.textButtonColors(contentColor = color)) { Text("Open game") }
                 Box(Modifier.align(Alignment.End)) { BubbleMeta(m, isDm, area) }
             }
-            if (open || (mine && lastOwn)) {
-                val (words, wordColor) = statusText(m.status, !isDm, m.ts, !isDm && Node.isGroup(m.conv.substringAfter(":")))
-                val how = if (mine) words else if (m.hops > 0) "Came over " + plural(m.hops, "hop") else "Came directly"
-                Text(how, style = MaterialTheme.typography.labelSmall, color = readableTone(wordColor) ?: MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (open) MessageDetails(m, isDm, area)
         }
-        if (!mine && m.hops > 0) MiniChip(plural(m.hops, "hop"), Modifier.padding(start = 8.dp, bottom = 2.dp))
+        // How it went, under the bubble: the delivery in words under my last message (and on tap), the route on tap.
+        if (open || (mine && lastOwn)) {
+            val (words, wordColor) = statusText(m.status, !isDm, m.ts, !isDm && Node.isGroup(m.conv.substringAfter(":")))
+            val how = if (mine) words else if (m.hops > 0) tr("Came over {0} hops", m.hops) else tr("Came directly")
+            val c = when (wordColor) { Green -> p.ok; Amber -> p.warn; Red -> p.bad; else -> p.textSub }
+            Text(how, Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = c)
+        }
+        if (open) Column(Modifier.padding(horizontal = 4.dp, vertical = 2.dp).widthIn(max = 300.dp).clip(Radius.field).background(p.surface2).padding(horizontal = 10.dp, vertical = 6.dp)) {
+            MessageDetails(m, isDm, area)
+        }
+        if (!mine && m.hops > 0 && !open) MiniChip(plural(m.hops, "hop"), Modifier.padding(start = 6.dp, top = 2.dp, bottom = 2.dp))
     }
 }
 
@@ -879,10 +1153,10 @@ private fun hopName(id: String): String {
     return if (found.isEmpty()) "unknown ($id)" else if (found.size == 1) Node.label(found[0]) else "maybe " + Node.label(found[0])
 }
 
-/** What a tap on a message shows under it: how it travelled. */
+/** How a message travelled, as label and value pairs (null = nothing is known). Used under the bubble and in the Details sheet. */
 @Composable
-private fun MessageDetails(m: Msg, isDm: Boolean, area: String) {
-    val i = m.info ?: return
+private fun detailRows(m: Msg, isDm: Boolean, area: String): List<Pair<String, String>>? {
+    val i = m.info ?: return null
     val rows = mutableListOf<Pair<String, String>>()
     val names = i.path.map { hopName(it) }
     if (!m.mine) {
@@ -898,9 +1172,37 @@ private fun MessageDetails(m: Msg, isDm: Boolean, area: String) {
         if (i.secs > 0) rows += "Delivered after" to if (i.secs < 90) "${i.secs} s" else "${(i.secs + 30) / 60} min"
         if (i.tries > 0) rows += "Times sent" to "${i.tries}"
     }
+    return rows.takeIf { it.isNotEmpty() }
+}
+
+/** What a tap on a message shows under it: how it travelled. */
+@Composable
+private fun MessageDetails(m: Msg, isDm: Boolean, area: String) {
+    val rows = detailRows(m, isDm, area)
+    if (rows == null) { Text("No route details for this message.", style = MaterialTheme.typography.labelSmall, color = Palette.c.textSub); return }
     for ((k, v) in rows) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(k, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        RawText(tr(v), style = MaterialTheme.typography.labelSmall)
+        Text(k, style = MaterialTheme.typography.labelSmall, color = Palette.c.textSub)
+        RawText(tr(v), style = MaterialTheme.typography.labelSmall, color = Palette.c.text)
+    }
+}
+
+/** Mockup sheet "How it travelled": the rows of the journey and a shortcut to the whole journey. */
+@Composable
+private fun MessageDetailsSheet(m: Msg, isDm: Boolean, area: String, onJourney: () -> Unit, onDismiss: () -> Unit) {
+    val p = Palette.c
+    val rows = detailRows(m, isDm, area)
+    Sheet("How it travelled", onDismiss) {
+        if (rows == null) Hint("No route details for this message.")
+        else Group {
+            rows.forEachIndexed { i, (k, v) ->
+                ListRow(k, trailing = Trailing.Custom {
+                    RawText(tr(v), Modifier.widthIn(max = 220.dp), style = Type.body, color = p.textSub, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                })
+                if (i < rows.lastIndex) RowDivider()
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Group { ListRow("See the whole journey", sub = tr("Shortcut · You › Tools"), leading = { Tile(Icons.Outlined.Route) }, trailing = Trailing.Shortcut) { onDismiss(); onJourney() } }
     }
 }
 
@@ -910,7 +1212,7 @@ fun NicknameDialog(addr: String, onDone: () -> Unit) {
     var nick by remember { mutableStateOf(Node.nicknames.value[addr] ?: "") }
     AlertDialog(
         onDismissRequest = onDone,
-        title = { Text("Your name for ${shortAddr(addr)}") },
+        title = { Text(tr("Your name for {0}", shortAddr(addr))) },
         text = { OutlinedTextField(nick, { nick = it }, singleLine = true, label = { Text("Only on this phone") }) },
         confirmButton = { TextButton(onClick = { Node.setNickname(addr, nick); onDone() }) { Text("Save") } },
         dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
@@ -955,36 +1257,27 @@ private fun PictureChoice(bytes: ByteArray, mime: String, onCancel: () -> Unit, 
             )
         }
     }
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text("This picture goes over LoRa") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Pick how it is sent. Smaller arrives sooner and uses less air time.", style = MaterialTheme.typography.bodyMedium)
-                val list = opts
-                if (list == null) Text("Making the small versions…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else list.forEach { o ->
-                    val bmp = remember(o) { BitmapFactory.decodeByteArray(o.data, 0, o.data.size) }
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
-                        .clickable { onPick(o.data, o.mime, o.ext) }.padding(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        bmp?.let {
-                            androidx.compose.foundation.Image(it.asImageBitmap(), o.title, Modifier.size(72.dp).clip(RoundedCornerShape(6.dp)).background(androidx.compose.ui.graphics.Color.White),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                                filterQuality = if (o.mime == "image/png") androidx.compose.ui.graphics.FilterQuality.None else androidx.compose.ui.graphics.FilterQuality.Low)
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(o.title, fontWeight = FontWeight.SemiBold)
-                            Text("%.1f KB · about %d s".format(o.data.size / 1024f, Images.loraSecs(o.data.size)), style = MaterialTheme.typography.bodySmall)
-                            Text(o.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
+    // Mockup: a sheet "The picture is sent over LoRa" with one row per version: name, size and air time.
+    // later: "Full size (only over the internet)" needs to know that the contact is reached over the internet.
+    Sheet("The picture is sent over LoRa", onCancel) {
+        PageIntro("Smaller arrives sooner and uses less air time.")
+        val list = opts
+        if (list == null) Hint("Making the small versions…")
+        else Group {
+            list.forEachIndexed { i, o ->
+                val bmp = remember(o) { BitmapFactory.decodeByteArray(o.data, 0, o.data.size) }
+                ListRow(tr(o.title) + " " + "%.1f KB".format(o.data.size / 1024f), raw = true,
+                    sub = tr("about {0} s air time", Images.loraSecs(o.data.size)) + " · " + tr(o.sub),
+                    leading = bmp?.let { b -> {
+                        androidx.compose.foundation.Image(b.asImageBitmap(), null, Modifier.size(48.dp).clip(RoundedCornerShape(6.dp)).background(androidx.compose.ui.graphics.Color.White),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                            filterQuality = if (o.mime == "image/png") androidx.compose.ui.graphics.FilterQuality.None else androidx.compose.ui.graphics.FilterQuality.Low)
+                    } },
+                    onClick = { onPick(o.data, o.mime, o.ext) })
+                if (i < list.lastIndex) RowDivider(76.dp)
             }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
-    )
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -1002,125 +1295,167 @@ private fun ActionTile(icon: ImageVector, label: String, modifier: Modifier, onC
     }
 }
 
-/** One contact. Replaces the old contact screen: shown by the shell for every contact. */
+/** A value at the end of a row, optionally with a status dot in front and a chevron after it (mockup: value + chevron). */
 @Composable
-fun ContactPage(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onManage: (String) -> Unit = {}) {
+private fun ValueChevron(text: String, dot: Dot? = null, chevron: Boolean = true) {
+    val p = Palette.c
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        dot?.let { StatusDot(it, 7.dp) }
+        RawText(text, style = Type.body, color = p.textSub, maxLines = 1)
+        if (chevron) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = p.textSub)
+    }
+}
+
+/** The top of a contact or repeater page: a big avatar, the name, signal and how they are reached, then the action tiles. */
+@Composable
+private fun ContactHeader(avatar: @Composable () -> Unit, title: String, snr: Int?, sub: String, actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val p = Palette.c
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        avatar()
+        RawText(title, style = Type.topBarTitle.copy(fontSize = 24.sp, lineHeight = 30.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (snr != null) SignalBadge(snr)
+            RawText(sub, style = Type.rowSub, color = p.textSub)
+        }
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), content = actions)
+    }
+}
+
+/** One contact or repeater. The safety number is its own page (opened from the Trust row). */
+@Composable
+fun ContactPage(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onManage: (String) -> Unit = {}, onJourney: () -> Unit = {}) {
+    var safety by remember(addr) { mutableStateOf(false) }
+    BackHandler(safety) { safety = false }
+    if (safety) SafetyNumberPage(addr, onBack = { safety = false })
+    else ContactBody(addr, onBack, onChat, onManage, onJourney) { safety = true }
+}
+
+@Composable
+private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onManage: (String) -> Unit, onJourney: () -> Unit, onSafety: () -> Unit) {
     val nodes by Node.nodes.collectAsState()
-    Node.nicknames.collectAsState().value
+    val nicks by Node.nicknames.collectAsState()
     Node.keys.collectAsState().value
     Node.verified.collectAsState().value
     val traces by Node.traces.collectAsState()
     var naming by remember { mutableStateOf(false) }
-    var compare by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     val n = nodes[addr]
     val raw = Node.label(addr)
     val title = friendlyName(raw)
-    val unnamed = isUnnamed(raw)
     val trace = traces.firstOrNull { it.dest == addr }
+    val repeater = n != null && kindOf(n) == NodeKind.REPEATER
+    val snr = snrOf(addr)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
             Spacer(Modifier.weight(1f))
             FavStar('u', addr)
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Avatar(avatarTitle(title), addr, 88.dp)
-            RawText(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            n?.name?.let { RawText(tr("Announces as {0}", "~$it"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            if (unnamed) OutlinedButton(onClick = { naming = true }, Modifier.heightIn(min = 48.dp)) { Text("Give this contact a name") }
-            Text(n?.let { peopleReach(it) } ?: "Not heard yet", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        ContactHeader(
+            avatar = { if (repeater) Tile(Icons.Outlined.CellTower, category = Category.NETWORK, size = 88.dp) else Avatar(avatarTitle(title), addr, 88.dp) },
+            title = title, snr = snr,
+            sub = if (repeater) kindLabel(n!!) + " · " + (hopsText(n.hops) ?: peopleReach(n)) else n?.let { peopleReach(it) } ?: tr("Not heard yet"),
+        ) {
+            ActionTile(Icons.AutoMirrored.Filled.Chat, "Write", Modifier.width(88.dp)) { onChat("dm:$addr") }
+            if (repeater) ActionTile(Icons.Outlined.Route, "Trace", Modifier.width(88.dp)) { Node.trace(addr) }
+            else if (dk.maarse.app.Calls.possible()) ActionTile(Icons.Default.Call, "Call", Modifier.width(88.dp)) { dk.maarse.app.Calls.start(addr) }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActionTile(Icons.AutoMirrored.Filled.Chat, "Message", Modifier.weight(1f)) { onChat("dm:$addr") }
-            if (dk.maarse.app.Calls.possible()) ActionTile(Icons.Default.Call, "Call", Modifier.weight(1f)) { dk.maarse.app.Calls.start(addr) }
-            if (!unnamed) ActionTile(Icons.Default.Edit, "Name", Modifier.weight(1f)) { naming = true }
+        val copyAddress = {
+            ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Address", addr))
+            UndoBar.show("Copied")
         }
-        // About them: what the app knows, in plain words.
-        SectionLabel("About")
-        Card2 {
-            val msgs = remember(addr, nodes) { Node.db.messages("dm:$addr", 10_000) }
-            val kind = n?.let { kindOf(it) }
-            val rows = listOfNotNull(
-                kind?.let { tr("Type") to tr(when (it) { NodeKind.PERSON -> "Person"; NodeKind.REPEATER -> "Repeater"; NodeKind.UNKNOWN -> "Node" }) },
-                n?.takeIf { it.lastHeard > 0 }?.let { tr("Last heard") to time(it.lastHeard) },
-                msgs.takeIf { it.isNotEmpty() }?.let { tr("Messages") to tr("{0} since {1}", it.size, android.text.format.DateFormat.getMediumDateFormat(ctx).format(java.util.Date(it.first().ts))) },
-                n?.takeIf { it.lat != null && it.prec > 0 }?.let { tr("Shares") to sharedHowText(it.prec) },
-            )
-            if (rows.isEmpty()) Text("Nothing is known about them yet. It fills in when they announce themselves or you write.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            rows.forEach { (k, v) ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(k, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(v, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.weight(1f).padding(start = 12.dp))
-                }
+        if (repeater) {
+            // Status of the repeater: what the app knows from its announces.
+            GroupTitle("Status")
+            Group {
+                n?.takeIf { it.lastHeard > 0 }?.let { ListRow("Last heard", trailing = Trailing.Value(time(it.lastHeard))); RowDivider() }
+                n?.mv?.takeIf { it > 0 }?.let { ListRow("Battery", trailing = Trailing.Value("%.1f V".format(it / 1000.0))); RowDivider() }
+                n?.takeIf { it.prec > 0 }?.let { ListRow("Shares", trailing = Trailing.Value(tr(when (it.prec) { 3 -> "Exact position"; 2 -> "About 1 km"; else -> "About 10 km" }))); RowDivider() }
+                trace?.let { ListRow("Route", sub = tr(plural(it.path.size, "hop")) + "\n" + tr("Signal out: {0}", it.out.joinToString(" · ") { d -> "$d dB" }) + "\n" + tr("Signal back: {0}", it.back.joinToString(" · ") { d -> "$d dB" }), trailing = Trailing.None); RowDivider() }
+                // Administering a node is for its administrators; a node that is not ours answers with an error.
+                // later: "You manage it" / "You do not manage this repeater" and "Add admin access" need the list of repeaters you administer.
+                ListRow("Manage this node", sub = "Status, neighbours and radio settings, over LoRa or the internet (you must be its administrator)", onClick = { onManage(addr) })
             }
-        }
-        // Trust: verified, or what to do about it.
-        SectionLabel("Trust")
-        val verified = Node.isVerified(addr)
-        val changed = Node.keyChanged(addr)
-        Group {
-            GroupRow(
-                when { changed -> "Their security key has changed"; verified -> "Confirmed"; else -> "Not checked yet" },
-                when { changed -> "Check the numbers together again before you trust this contact"; verified -> "You checked the numbers together"; else -> "Compare numbers in person or on a call to be sure it is them" },
-                last = true,
-            ) { compare = !compare }
-        }
-        if (compare) SafetyNumberCard(addr)
-        // Route.
-        SectionLabel("Route")
-        Card2 {
-            if (trace != null) {
-                Text(plural(trace.path.size, "hop"), fontWeight = FontWeight.SemiBold)
-                Text("Signal out: ${trace.out.joinToString(" · ") { "$it dB" }}", style = MaterialTheme.typography.bodySmall)
-                Text("Signal back: ${trace.back.joinToString(" · ") { "$it dB" }}", style = MaterialTheme.typography.bodySmall)
-            } else Text(n?.let { peopleReach(it) } ?: "Not heard yet", style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = { Node.trace(addr) }, Modifier.heightIn(min = 48.dp)) { Text(if (trace == null) "Trace the route" else "Trace route again") }
-        }
-        n?.let {
-            if (it.lat != null && it.lon != null) {
-                SectionLabel("Position (shared by them)")
-                Card2 { Text("%.4f, %.4f".format(it.lat, it.lon)) }
+            GroupTitle("Address")
+            Group { ListRow("Copy full address", trailing = Trailing.Custom { ValueChevron(shortAddr(addr) + "…") }, onClick = copyAddress) }
+        } else {
+            GroupTitle("About")
+            Group {
+                val own = n?.name?.takeIf { it.isNotBlank() }
+                if (own != null) { ListRow("Name", trailing = Trailing.Value(tr("{0} (their own)", own))); RowDivider() }
+                ListRow("Give a nickname", trailing = Trailing.Custom { ValueChevron(nicks[addr]?.takeIf { it.isNotBlank() } ?: tr("Only you see it")) }, onClick = { naming = true })
+                if (n != null) { RowDivider(); ListRow("Type", trailing = Trailing.Value(kindLabel(n))) }
+                if (own != null) { RowDivider(); ListRow("Announces as", trailing = Trailing.Value("~$own")) }
             }
-        }
-        // Administering a node (a repeater in the field) is for its administrators; a node that is not ours answers with an error.
-        SectionLabel("Manage")
-        Group { GroupRow("Manage this node", "Status, neighbours and radio settings, over LoRa or the internet (you must be its administrator)", last = true) { onManage(addr) } }
-        // The address: short form and a copy button, not 32 characters on screen.
-        SectionLabel("Address")
-        Card2 {
-            Text(shortAddr(addr) + "…", fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyLarge)
-            Text("Messages to this address are end-to-end encrypted.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = {
-                ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Address", addr))
-            }, Modifier.heightIn(min = 48.dp)) { Text("Copy full address") }
+            GroupTitle("Trust")
+            val verified = Node.isVerified(addr)
+            val changed = Node.keyChanged(addr)
+            Group {
+                ListRow("Safety number", trailing = Trailing.Custom {
+                    ValueChevron(tr(when { changed -> "Changed"; verified -> "Confirmed"; else -> "Not checked" }), if (changed) Dot.BAD else if (verified) Dot.OK else Dot.WARN)
+                }, onClick = onSafety)
+            }
+            GroupTitle("Route")
+            Group {
+                val reach = n?.let { peopleReach(it) } ?: tr("Not heard yet")
+                ListRow("Trace the route",
+                    sub = if (trace != null) tr(plural(trace.path.size, "hop")) + "\n" + tr("Signal out: {0}", trace.out.joinToString(" · ") { d -> "$d dB" }) + "\n" + tr("Signal back: {0}", trace.back.joinToString(" · ") { d -> "$d dB" }) else reach,
+                    onClick = { Node.trace(addr) })
+                RowDivider()
+                ListRow("A message's journey", sub = tr("Shortcut · You › Tools"), leading = { Tile(Icons.Outlined.Route) }, trailing = Trailing.Shortcut, onClick = onJourney)
+            }
+            n?.takeIf { it.lat != null && it.lon != null }?.let {
+                GroupTitle("Position")
+                // later: tapping opens the map on this position.
+                Group { ListRow(tr("Shared by {0}", title), raw = true, sub = if (it.prec > 0) sharedHowText(it.prec) else "%.4f, %.4f".format(it.lat, it.lon), trailing = Trailing.None) }
+            }
+            GroupTitle("Address")
+            Group { ListRow("Copy full address", trailing = Trailing.Custom { ValueChevron(shortAddr(addr) + "…") }, onClick = copyAddress) }
         }
     }
     if (naming) NicknameDialog(addr) { naming = false }
 }
 
-/** The safety number with a contact: compare it with theirs in person or on a call, then mark it verified. */
+/** The safety number with a contact (mockup page): compare it with theirs in person or on a call, then mark it confirmed. */
 @Composable
-private fun SafetyNumberCard(addr: String) {
+private fun SafetyNumberPage(addr: String, onBack: () -> Unit) {
+    val p = Palette.c
     val mine by Node.myKey.collectAsState()
+    Node.keys.collectAsState().value
+    Node.verified.collectAsState().value
+    val title = friendlyName(Node.label(addr))
     val num = remember(addr, mine, Node.keys.value[addr]) { Node.safetyNumber(addr) }
-    Card2(Modifier.padding(top = 8.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        SubTopBar("Safety number", onBack)
         when {
-            mine == null -> Text("The node has not reported its own key (older firmware?).", style = MaterialTheme.typography.bodySmall)
-            num == null -> Text("The contact's key is not known yet. Wait for an announce from it.", style = MaterialTheme.typography.bodySmall)
+            mine == null -> PageIntro("The node has not reported its own key (older firmware?).")
+            num == null -> PageIntro("The contact's key is not known yet. Wait for an announce from it.")
             else -> {
-                if (Node.keyChanged(addr)) Text("Their security key has changed since you checked. Compare the numbers again before you trust them.",
-                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                Text("Ask them to read out the numbers on their screen, in person or on a call where you know their voice. If they match yours, you are really talking to them and nobody is listening in.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                // 12 groups of 5 digits, 4 per row.
-                num.chunked(5).chunked(4).forEach { row ->
-                    Row(Modifier.padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        row.forEach { Text(it, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium) }
+                if (Node.keyChanged(addr)) PageIntro("Their security key has changed since you checked. Compare the numbers again before you trust them.")
+                PageIntro(tr("Ask {0} to read out the numbers while you are together or on a call where you know the voice. If they match, you are talking to {0} and nobody is listening in.", title))
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(Radius.card).background(p.surface).padding(vertical = 16.dp, horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    @Composable fun side(label: String) = Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.size(40.dp).clip(CircleShape).background(p.accentContainer), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Person, null, tint = p.accent) }
+                        Text(label, style = Type.rowSub, color = p.text)
+                    }
+                    side(tr("Your numbers"))
+                    RawText("=", Modifier.padding(horizontal = 14.dp).padding(bottom = 20.dp), style = Type.body.copy(fontSize = 24.sp), color = p.textSub)
+                    side(tr("Their numbers"))
+                }
+                Hint("Equal numbers mean nobody is between you.")
+                // 12 groups of 5 digits, 3 per row.
+                num.chunked(5).chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                        row.forEach { RawText(it, Modifier.clip(Radius.field).background(p.surface).padding(horizontal = 14.dp, vertical = 12.dp), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = p.text) }
                     }
                 }
                 val ok = Node.isVerified(addr)
-                OutlinedButton(onClick = { Node.setVerified(addr, !ok) }, Modifier.heightIn(min = 48.dp)) { Text(if (ok) "Undo" else "Yes, the numbers match") }
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (ok) SecondaryButton("Undo", { Node.setVerified(addr, false) })
+                    else PrimaryButton("Yes, the numbers match", { Node.setVerified(addr, true); UndoBar.show("Confirmed") })
+                    SecondaryButton("Cancel", onBack)
+                }
             }
         }
     }

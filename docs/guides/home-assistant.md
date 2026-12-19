@@ -59,8 +59,8 @@ A sensor with a relay shows up in Home Assistant with a **switch** and a number,
 
 The add-on is a Må:rse host. It must be part of your account to read your sensors.
 
-1. In the add-on's web client: **Account and devices › Link this device to my account**. It shows an address.
-2. On your main device (PC or phone): **Account and devices › Link a device**. Paste the address and press **Link**.
+1. In the add-on's web client: **Profile and account › Link this device to my account**. It shows an address.
+2. On your main device (PC or phone): **Profile and account › Link a device**. Paste the address and press **Link**.
 
 > **Know what this means:** Home Assistant's host becomes one of your devices. It can read your messages like your
 > phone can, and it holds your account's keys. Keep Home Assistant as safe as your phone. A separate identity that

@@ -2,9 +2,27 @@
 
 package dk.maarse.app.ui
 
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.outlined.CellTower
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material3.Text as RawText
+import androidx.compose.ui.text.drawText
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.SettingsInputAntenna
+import androidx.compose.material.icons.outlined.Router
+import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.FormatListBulleted
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedButton
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -57,25 +75,28 @@ import dk.maarse.app.StatusSource
 import dk.maarse.app.formatStat
 
 /** Pages behind the Mesh place's Details list and backbones. */
-enum class NetPage(val title: String) { BACKBONE("Backbone"), ALERTS("Alerts"), NEIGHBOURS("Neighbours and routes"), NUMBERS("All numbers"), LOG("Log"), PAGES("Pages"), ANNOUNCES("Announces") }
+enum class NetPage(val title: String) { BACKBONE("Backbone"), BACKBONES("Backbones"), ALERTS("Alerts"), NEIGHBOURS("Neighbours and routes"), NUMBERS("All numbers"), LOG("Log"), PAGES("Pages"), ANNOUNCES("Nearby") }
 
 /**
- * Mesh: one honest sentence first, then only the tiles that apply, the airtime bar when a radio is in use,
- * backbones, the MeshCore status card and the details. `onConnect` opens how this phone connects (optional).
+ * Network: the net around you as a picture (you, the radios you hear, the backbones) with the state on top, then the
+ * pages about the network, your node, other radio networks and, in the Advanced view, the numbers and the log.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, onRole: (() -> Unit)? = null, onTrouble: (() -> Unit)? = null) {
+fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go: (MePage) -> Unit) {
     val s by Node.stats.collectAsState()
     val conn by Node.conn.collectAsState()
     val alerts by Node.alerts.collectAsState()
+    val nb by Node.neighbors.collectAsState()
+    val bbs by Node.backbones.collectAsState()
+    val ctx = LocalContext.current
     DisposableEffect(Unit) {
         Node.fastPoll = true
         Node.send(Cmd.getStats()); Node.send(Cmd.getNeighbors())
         if (dk.maarse.app.Calls.possible()) Node.send(Cmd.getBackbones())
         onDispose { Node.fastPoll = false }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (conn.mode == Mode.SERVER) { ServerPanel(); return@Column }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 24.dp)) {
         // Set up a radio: a guided setup for a radio over Bluetooth that is not set up yet.
         run {
             var guide by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -96,60 +117,152 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, on
                             Text("A new radio was found", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                             Text("Set it up in about two minutes: what it does, a name, where it stands and how it reaches the network.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                androidx.compose.material3.Button({ guide = true }, Modifier.heightIn(min = 48.dp)) { Text("Set up this radio") }
-                                androidx.compose.material3.OutlinedButton({ skipped = true }, Modifier.heightIn(min = 48.dp)) { Text("Not now") }
+                                Button({ guide = true }, Modifier.heightIn(min = 48.dp)) { Text("Set up this radio") }
+                                OutlinedButton({ skipped = true }, Modifier.heightIn(min = 48.dp)) { Text("Not now") }
                             }
                         }
                     }
                 } else androidx.compose.material3.TextButton({ guide = true }, Modifier.padding(horizontal = 8.dp)) { Text("Set up a radio") }
             }
         }
-        val person by Node.person.collectAsState()
         val online = conn.state == Conn.State.ONLINE
-        // Radios heard: only with a radio (over Bluetooth, or as the phone's modem).
-        val hasRadio = conn.mode == Mode.BLE || ((conn.mode == Mode.PHONE || conn.mode == Mode.SERVER) && dk.maarse.app.ModemBridge.enabled(androidx.compose.ui.platform.LocalContext.current))
-        // The phone's modem radio is switched on but the phone has no connection to it.
-        val radioLost = hasRadio && conn.mode != Mode.BLE && !dk.maarse.app.ModemBridge.connected
-        val near = if (hasRadio && !radioLost) s[83] ?: 0 else 0
         val off by Node.offline.collectAsState()
+        val hasRadio = conn.mode == Mode.BLE || ((conn.mode == Mode.PHONE || conn.mode == Mode.SERVER) && dk.maarse.app.ModemBridge.enabled(ctx))
+        val radioLost = hasRadio && conn.mode != Mode.BLE && !dk.maarse.app.ModemBridge.connected
         val links = s[5] ?: 0
-        val role = s[7]?.let { Names.ROLES.getOrElse(it) { null } }?.let { tr(it).lowercase() }
-        // The dot, the headline and the sentence always agree.
-        val (headline, color) = when {
-            !online -> "Not connected" to MaterialTheme.colorScheme.onSurfaceVariant
-            off -> "No connection" to Amber
-            radioLost -> "Radio not connected" to Amber
-            near == 0 && links == 0 -> "Connected, nobody in reach yet" to Amber
-            links > 0 && !hasRadio -> "Online, no radio in use" to MaterialTheme.colorScheme.primary
-            links > 0 && near == 0 -> "Online, no radio heard" to MaterialTheme.colorScheme.primary
-            links > 0 -> "Online, radios nearby" to MaterialTheme.colorScheme.primary
-            else -> "Radios nearby, no internet link" to MaterialTheme.colorScheme.primary
+        val (state, dot) = when {
+            !online -> "Not connected" to Dot.WARN
+            off -> "No connection" to Dot.WARN
+            radioLost -> "Radio not connected" to Dot.WARN
+            nb.isEmpty() && links == 0 -> "Connected, nobody in reach yet" to Dot.WARN
+            else -> "All good" to Dot.OK
         }
-        val story = when {
-            !online -> "Choose how this phone connects."
-            off -> tr(if (hasRadio) "The phone has no internet." else "The phone has no internet and no radio.") + " " + tr("Messages you write wait and go out when you are back online.")
-            else -> buildList {
-                if (links > 0) add(tr("You reach others over the internet ({0})", tr(plural(links, "link"))))
-                if (radioLost) add(tr("Your radio is not connected: LoRa is not used. Check that it is on and near the phone"))
-                else if (near > 0) add(tr("{0} heard nearby over LoRa", tr(plural(near, "radio"))))
-                else if (hasRadio) add(tr("No radio heard nearby yet"))
-                if (!hasRadio) add(tr("LoRa is not used. Add a radio to reach people nearby without internet"))
-                if (links == 0 && near == 0 && !radioLost) add(tr("No internet link and no radio heard yet. Messages wait and go when someone is in reach"))
-                if (SettingsView.advanced) role?.let { add(tr("This node works as {0}", it)) }
-            }.joinToString(". ") + "."
+        val via = when (conn.mode) {
+            Mode.BLE -> Node.prefs.bleName ?: tr("your radio")
+            Mode.REMOTE -> tr("your computer")
+            else -> if (hasRadio && !radioLost) Node.prefs.bleName ?: tr("your radio") else tr("the internet")
         }
-        Card2 {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(color))
-                Spacer(Modifier.width(8.dp))
-                Text(headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        NetHero(state, dot, tr("Via {0}", via), nb, bbs, airtime = if (hasRadio) s[41] else null) { onPage(NetPage.NEIGHBOURS) }
+        if (!online && onConnect != null) PrimaryButton("Connect", onConnect, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        val adv = SettingsView.advanced
+        GroupTitle("The network")
+        Group {
+            NavRow("Neighbours and routes", Icons.Outlined.People) { onPage(NetPage.NEIGHBOURS) }
+            NavRow("Nearby", Icons.Outlined.SettingsInputAntenna) { onPage(NetPage.ANNOUNCES) }
+            NavRow("Repeaters", Icons.Outlined.Router, sub = tr("The ones you manage, and the ones you see")) { go(MePage.REPEATERS) }
+            if (adv) NavRow("Signal per neighbour", Icons.Outlined.ShowChart) { go(MePage.X_NEIGHBOURS) }
+            if (bbs.isNotEmpty()) NavRow("Backbones", Icons.Outlined.Public, value = bbs.size.toString()) { onPage(NetPage.BACKBONES) }
+            NavRow("Alerts", Icons.Outlined.WarningAmber, value = if (alerts.isEmpty()) null else tr("{0} active", alerts.size), dot = if (alerts.isEmpty()) null else Dot.BAD, last = true) { onPage(NetPage.ALERTS) }
+        }
+        GroupTitle("Your node")
+        Group {
+            NavRow("Role and regions", Icons.Outlined.Tune, value = listOfNotNull(tr(roleSummary().substringBefore(" · ")), Node.regions.collectAsState().value?.names?.split(",")?.firstOrNull { it.isNotBlank() }?.let { tr(regionTitle(it)) }).joinToString(" · ").takeIf { online }) { go(MePage.RADIO) }
+            if (adv) NavRow("Administrators", Icons.Outlined.Key) { go(MePage.ADMINS) }
+            if (adv && (conn.mode == Mode.PHONE || conn.mode == Mode.SERVER)) NavRow("Internet and sharing", Icons.Outlined.Public) { go(MePage.HOST) }
+            if (adv) NavRow("Server on this phone", Icons.Outlined.Dns, value = tr(if (conn.mode == Mode.SERVER) "On" else "Off")) { go(MePage.SERVER) }
+            // "Announce now" lives on Profile and account (Advanced), as in the mockup.
+        }
+        GroupTitle("Other radio networks")
+        Group { NavRow("MeshCore", Icons.Outlined.Hub, sub = tr("A separate identity for writing with MeshCore users"), tag = "MeshCore" to TagKind.MESHCORE, last = true) { go(MePage.MESHCORE) } }
+        GroupTitle("For the technical")
+        Group {
+            if (adv) NavRow("All numbers", Icons.Outlined.FormatListBulleted) { onPage(NetPage.NUMBERS) }
+            if (adv) NavRow("Log", Icons.Outlined.FormatListBulleted) { onPage(NetPage.LOG) }
+            NavRow("Troubleshooting", Icons.Outlined.Build, sub = tr("Shortcut · You › Tools"), category = Category.APP, shortcut = true, last = true) { go(MePage.EXPERIMENTAL) }
+        }
+    }
+}
+
+/**
+ * The picture at the top of Network: you in the middle, the radios you hear around you (green, solid) and the
+ * backbones above (blue, dashed), with the state and three numbers. A tap opens the neighbours.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun NetHero(state: String, dot: Dot, via: String, nb: List<dk.maarse.app.Neighbor>, bbs: List<dk.maarse.app.Ev.Backbone>, airtime: Int?, onClick: () -> Unit) {
+    val p = Palette.c
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val near = nb.sortedByDescending { it.snr }.take(4).map { n ->
+        val addr = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }
+        // Names, not hex: an unnamed node is "Unnamed · 4391".
+        friendlyName(addr?.let { Node.label(it) } ?: n.prefix.take(8))
+    }
+    // A backbone by its short name ("nj01"), not its whole host name.
+    val back = bbs.take(2).map { backboneName(it).substringBefore('.') }
+    val me = tr("You")
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(Radius.card).background(p.surface)
+            .clickable(onClick = onClick).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.clip(Radius.pill).background(if (dot == Dot.OK) p.okContainer else p.warnContainer).padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatusDot(dot)
+                Text(state, style = Type.rowSub.copy(fontWeight = FontWeight.SemiBold), color = p.text)
             }
-            Text(story, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (online) FilledTonalButton(onClick = { Node.send(Cmd.announce()) }, Modifier.heightIn(min = 48.dp)) { Text("Announce now", maxLines = 1) }
-                if (!online || !hasRadio) onConnect?.let { OutlinedButton(onClick = it, Modifier.heightIn(min = 48.dp)) { Text(if (online) "Add a radio" else "Connection", maxLines = 1) } }
-            }
+            Spacer(Modifier.weight(1f))
+            RawText(via, style = Type.rowSub, color = p.textSub, maxLines = 1)
         }
+        val green = p.accent; val blue = Color(Category.NETWORK.color); val amber = p.warn
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(170.dp)) {
+            val c = androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.55f)
+            val r = 20.dp.toPx()
+            val label = androidx.compose.ui.text.TextStyle(color = p.textSub, fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp))
+            fun node(at: androidx.compose.ui.geometry.Offset, text: String, color: Color, initial: String) {
+                drawCircle(p.surface, 14.dp.toPx(), at); drawCircle(color, 14.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                val t = measurer.measure(initial, label.copy(color = p.text, fontWeight = FontWeight.Bold))
+                drawText(t, topLeft = at - androidx.compose.ui.geometry.Offset(t.size.width / 2f, t.size.height / 2f))
+                val l = measurer.measure(text.take(14), label)
+                drawText(l, topLeft = androidx.compose.ui.geometry.Offset((at.x - l.size.width / 2f).coerceIn(0f, size.width - l.size.width), at.y + 16.dp.toPx()))
+            }
+            back.forEachIndexed { i, b ->
+                val at = androidx.compose.ui.geometry.Offset(size.width * (if (i == 0) 0.22f else 0.82f), size.height * 0.16f)
+                drawLine(blue, c, at, 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
+                node(at, b, blue, "◎")
+            }
+            val angles = listOf(200f, 340f, 150f, 30f)
+            near.forEachIndexed { i, n ->
+                val a = Math.toRadians(angles[i].toDouble())
+                val at = androidx.compose.ui.geometry.Offset(c.x + (size.width * 0.33f) * Math.cos(a).toFloat(), c.y - (size.height * 0.30f) * Math.sin(a).toFloat() + size.height * 0.12f)
+                drawLine(if (i % 2 == 0) green else amber, c, at, 2.dp.toPx())
+                node(at, n, if (i % 2 == 0) green else amber, if (isUnnamed(n)) "?" else n.take(1).uppercase())
+            }
+            drawCircle(green, r, c)
+            val t = measurer.measure(me, label.copy(color = p.onAccent, fontWeight = FontWeight.Bold, fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp)))
+            drawText(t, topLeft = c - androidx.compose.ui.geometry.Offset(t.size.width / 2f, t.size.height / 2f))
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeroPill(nb.size.toString(), if (nb.size == 1) "neighbour" else "neighbours")
+            HeroPill(bbs.size.toString(), if (bbs.size == 1) "backbone" else "backbones")
+            airtime?.let { HeroPill(formatStat(41, it), "airtime") }
+        }
+    }
+}
+
+@Composable
+private fun HeroPill(value: String, label: String) {
+    val p = Palette.c
+    Row(Modifier.clip(Radius.pill).background(p.surface2).padding(horizontal = 10.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        RawText(value, style = Type.rowSub.copy(fontWeight = FontWeight.Bold), color = p.text)
+        Text(label, style = Type.rowSub, color = p.textSub)
+    }
+}
+
+/** The numbers that were on the network page: airtime, battery, in short and the tiles; now at the top of All numbers. */
+@Composable
+private fun NetworkNumbers() {
+    val s by Node.stats.collectAsState()
+    val conn by Node.conn.collectAsState()
+    val ctx = LocalContext.current
+    val online = conn.state == Conn.State.ONLINE
+    val person by Node.person.collectAsState()
+    val hasRadio = conn.mode == Mode.BLE || ((conn.mode == Mode.PHONE || conn.mode == Mode.SERVER) && dk.maarse.app.ModemBridge.enabled(ctx))
+    val radioLost = hasRadio && conn.mode != Mode.BLE && !dk.maarse.app.ModemBridge.connected
+    val near = if (hasRadio && !radioLost) s[83] ?: 0 else 0
+    val links = s[5] ?: 0
+    val role = s[7]?.let { Names.ROLES.getOrElse(it) { null } }?.let { tr(it).lowercase() }
+    Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (online && hasRadio && s.isNotEmpty()) {
             val permille = s[41] ?: 0
             Card2 {
@@ -188,38 +301,12 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, on
                 if (person?.state == dk.maarse.app.PersonState.MEMBER) TextButton(onClick = { Node.personSetup(dk.maarse.app.PersonOp.SYNC) }, Modifier.heightIn(min = 48.dp)) { Text("Sync now") }
             }
         }
-        MeshCoreCard()
-        val bbs by Node.backbones.collectAsState()
-        if (bbs.isNotEmpty()) {
-            GroupTitle("Backbones")
-            Group {
-                bbs.forEachIndexed { i, b ->
-                    GroupRow(backboneName(b), backboneSummary(b), last = i == bbs.lastIndex) { selectedBackbone = b.link; onPage(NetPage.BACKBONE) }
-                }
-            }
-        }
-        // The role belongs to whoever is the node (docs/concepts/who-is-the-node.md): the phone, the computer or the radio.
-        if (online && onRole != null) {
-            GroupTitle(if (conn.mode == Mode.BLE) "This radio is the node" else if (conn.mode == Mode.PHONE) "This phone is the node" else "This node")
-            Group { GroupRow("Role and regions", roleSummary(), last = true) { onRole() } }
-        }
-        GroupTitle("Details")
-        Group {
-            if (onTrouble != null) GroupRow("Troubleshooting", "A message's journey, ping test, traffic") { onTrouble() }
-            GroupRow("Neighbours and routes", "Who you hear, and how well") { onPage(NetPage.NEIGHBOURS) }
-            GroupRow("Alerts", if (alerts.isEmpty()) "None received" else "${alerts.size} received", last = !SettingsView.advanced) { onPage(NetPage.ALERTS) }
-            // Counters and the live log are for people who read them: only in the Advanced view.
-            if (SettingsView.advanced) {
-                GroupRow("All numbers", "Every counter the node keeps") { onPage(NetPage.NUMBERS) }
-                GroupRow("Log", "What happened, live", last = true) { onPage(NetPage.LOG) }
-            }
-        }
     }
 }
 
 /** The MeshCore status card: shown once a MeshCore radio is set up. A marker, not a theme. */
 @Composable
-private fun MeshCoreCard() {
+internal fun MeshCoreCard() {
     val link by Node.mcLink.collectAsState()
     val mc by Node.meshcoreAccess.collectAsState()
     if (link.state == 0 || !mc.allowed) return
@@ -260,7 +347,8 @@ fun NetPageContent(p: NetPage) {
     when (p) {
         NetPage.ALERTS -> AlertsPage()
         NetPage.NEIGHBOURS -> NeighboursPage()
-        NetPage.NUMBERS -> AllStats()
+        NetPage.NUMBERS -> Column(Modifier.verticalScroll(rememberScrollState())) { AllStats() }
+        NetPage.BACKBONES -> BackbonesPage()
         NetPage.LOG -> LogView()
         NetPage.BACKBONE -> BackbonePage()
         NetPage.PAGES -> PagesPage()
@@ -278,22 +366,22 @@ private fun NeighboursPage() {
     }
     Column(Modifier.verticalScroll(rememberScrollState())) {
         ScanCard()
-        if (nb.isEmpty()) Hint("No radios heard directly yet.")
+        if (nb.isEmpty()) Group { ListRow("No radios heard directly yet", trailing = Trailing.None) }
         else Group {
-            nb.sortedByDescending { it.snr }.forEachIndexed { i, n ->
+            // Names, not hex; the signal as a badge. later: a sparkline needs a signal history per neighbour.
+            val list = nb.sortedByDescending { it.snr }
+            list.forEachIndexed { i, n ->
                 val addr = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }
-                val title = addr?.let { Node.label(it) } ?: n.prefix
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Avatar(title, addr ?: n.prefix, 36.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(title, fontWeight = FontWeight.Medium)
-                        Text("Signal ${n.snr} dB · ${n.rssi} dBm · heard ${n.count}×", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                if (i < nb.size - 1) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val title = friendlyName(addr?.let { Node.label(it) } ?: n.prefix.take(8))
+                val person = addr?.let { Node.nodes.value[it] }?.let { kindOf(it) == NodeKind.PERSON } == true
+                val sub = if (n.ageS >= 0) tr("heard {0}", time(System.currentTimeMillis() - n.ageS * 1000)) else tr("heard {0}×", n.count) + " · ${n.rssi} dBm"
+                ListRow(title, raw = true, sub = sub,
+                    leading = { if (person) Tile(Icons.Outlined.Person, category = Category.PEOPLE) else Tile(Icons.Outlined.CellTower, category = Category.NETWORK) },
+                    trailing = Trailing.Custom { SignalBadge(n.snr) })
+                if (i < list.lastIndex) RowDivider(60.dp)
             }
         }
-        Hint("Trace a route from a contact's page.")
+        PageNote("Trace a route from a contact's page.")
     }
 }
 
@@ -304,36 +392,35 @@ private fun ScanCard() {
     val nodes by Node.nodes.collectAsState()
     val context = LocalContext.current
     var own by remember { mutableStateOf(Mapping.own(context)) }
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FilledTonalButton(onClick = { ScanNearby.start() }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !scan.scanning) {
-            Text(if (scan.scanning) "Scanning…" else "Scan nearby", maxLines = 1)
-        }
-        Text("Asks the repeaters and anchors in direct radio range to answer. Radios with older firmware do not answer.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        scan.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-    }
+    var picked by remember { mutableStateOf<ScanNearby.Hit?>(null) }
+    SecondaryButton(if (scan.scanning) tr("Scanning…") else tr("Scan nearby"), { ScanNearby.start() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !scan.scanning)
+    scan.note?.let { PageNote(it) }
     if (scan.hits.isNotEmpty()) {
         GroupTitle("Answered the scan")
         Group {
             scan.hits.forEachIndexed { i, hit ->
-                val title = if (hit.addr in nodes) Node.label(hit.addr) else hit.addr.take(8)
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Avatar(title, hit.addr, 36.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(title, fontWeight = FontWeight.Medium)
-                        Text(listOfNotNull(
-                            tr(roleName(hit.role)),
-                            if (hit.moving) tr("moving") else null,
-                            tr("We hear it {0} dB", hit.snr),
-                            hit.upSnr?.let { tr("It hears us {0} dB", it) },
-                        ).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        val ours = hit.addr in own
-                        TextButton(onClick = { Mapping.setOwn(context, hit.addr, !ours); own = Mapping.own(context) }) {
-                            Text(if (ours) "Count in war driving again" else "Mine: leave out of war driving")
-                        }
-                    }
-                }
-                if (i < scan.hits.size - 1) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val title = friendlyName(if (hit.addr in nodes) Node.label(hit.addr) else hit.addr.take(8))
+                val repeater = hit.role in 1..3
+                ListRow(title, raw = true,
+                    sub = listOfNotNull(
+                        tr(roleName(hit.role)),
+                        if (hit.moving) tr("moving") else null,
+                        hit.upSnr?.let { tr("It hears us {0} dB", it) },
+                    ).joinToString(" · "),
+                    leading = { if (repeater) Tile(Icons.Outlined.CellTower, category = Category.NETWORK) else Tile(Icons.Outlined.Person, category = Category.PEOPLE) },
+                    trailing = Trailing.Custom { SignalBadge(hit.snr) }, onClick = { picked = hit })
+                if (i < scan.hits.lastIndex) RowDivider(60.dp)
+            }
+        }
+    }
+    picked?.let { hit ->
+        val title = friendlyName(if (hit.addr in nodes) Node.label(hit.addr) else hit.addr.take(8))
+        Sheet(title, { picked = null }, rawTitle = true) {
+            val ours = hit.addr in own
+            Group {
+                ListRow(tr("We hear it {0} dB", hit.snr), trailing = Trailing.None); RowDivider()
+                ListRow("Mine: leave out of war driving",
+                    trailing = Trailing.Toggle(ours) { Mapping.setOwn(context, hit.addr, it); own = Mapping.own(context) })
             }
         }
     }
@@ -342,23 +429,20 @@ private fun ScanCard() {
 
 private fun roleName(role: Int) = when (role) { 1 -> "Repeater"; 2 -> "Relay"; 3 -> "Anchor"; else -> "Node" }
 
+/** All numbers (mockup): the LoRa radio, the data through the radio, then the raw counters as one block of text. */
 @Composable
 private fun AllStats() {
     val s by Node.stats.collectAsState()
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+    Column(Modifier.padding(bottom = 16.dp)) {
         StatusOverview(s)
         if (s.isEmpty()) Hint("No numbers yet.")
-        val groups = s.keys.groupBy { (STATS[it] ?: StatKey("Other", "Key $it")).group }
-        (STAT_GROUPS + "Other").forEach { g ->
-            val keys = groups[g] ?: return@forEach
-            GroupTitle(g)
+        else {
+            GroupTitle("Counters")
+            val rows = s.keys.sorted().map { k -> tr(STATS[k]?.label ?: "Key $k") to formatStat(k, s[k] ?: 0) }
+            val width = rows.maxOf { it.first.length } + 2
             Group {
-                keys.sorted().forEach { k ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-                        Text(STATS[k]?.label ?: "Key $k", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        Text(formatStat(k, s[k] ?: 0), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                    }
-                }
+                RawText(rows.joinToString("\n") { (l, v) -> l.padEnd(width) + v }, Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    style = Type.rowSub.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = Palette.c.text)
             }
         }
     }
@@ -367,9 +451,24 @@ private fun AllStats() {
 @Composable
 private fun AlertsPage() {
     val list by Node.alerts.collectAsState()
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        Hint("Alerts are signed by trusted issuers and checked by maarse-host (the phone node or your computer). A radio alone does not check them yet.")
-        if (list.isEmpty()) Hint("No alerts received.")
+    val sensors by dk.maarse.app.Sensors.list.collectAsState()
+    val alarms = (sensors ?: emptyList()).filter { it.alarm != null }
+    // Mockup: a banner for an alarm going on, then two groups, each with an empty row when quiet.
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        alarms.firstOrNull()?.let { s ->
+            Banner(BannerKind.ALARM, Icons.Outlined.WarningAmber, s.title, s.alarm ?: "", Modifier.padding(top = 8.dp), raw = true,
+                action = tr("Acknowledge"), onAction = { dk.maarse.app.Sensors.dismiss(s.node) }) { SensorNav.open(s.node) }
+        }
+        GroupTitle("Sensor alarms")
+        Group {
+            if (alarms.isEmpty()) ListRow("No sensor alarms", trailing = Trailing.None)
+            alarms.forEachIndexed { i, s ->
+                ListRow(s.title, raw = true, sub = s.alarm, leading = { Tile(Icons.Outlined.Sensors, danger = true) }, onClick = { SensorNav.open(s.node) })
+                if (i < alarms.lastIndex) RowDivider(60.dp)
+            }
+        }
+        GroupTitle("Official alerts")
+        if (list.isEmpty()) Group { ListRow("No alerts right now", trailing = Trailing.None) }
         list.reversed().forEach { AlertCard(it) }
     }
 }
@@ -403,6 +502,21 @@ private fun backboneSummary(b: dk.maarse.app.Ev.Backbone) = buildList {
 }.joinToString(" · ")
 
 /** One backbone: what it is, how well we reach it, and tests. */
+/** The backbones this node is linked to over the internet; one opens its page. */
+@Composable
+private fun BackbonesPage() {
+    val bbs by Node.backbones.collectAsState()
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+        if (bbs.isEmpty()) Hint("No backbone links right now.")
+        else Group {
+            bbs.forEachIndexed { i, b -> NavRow(backboneName(b), Icons.Outlined.Public, sub = backboneSummary(b), last = i == bbs.lastIndex) { selectedBackbone = b.link; NetNav.open(NetPage.BACKBONE) } }
+        }
+    }
+}
+
+/** Lets a network sub-page open another one (set by the shell). */
+object NetNav { var open: (NetPage) -> Unit = {} }
+
 @Composable
 private fun BackbonePage() {
     val bbs by Node.backbones.collectAsState()
@@ -429,8 +543,8 @@ private fun BackbonePage() {
             }
             Text("Version ${b.version.ifEmpty { "unknown" }}")
             Text(roles.joinToString(", ") { tr(it) })
-            Text("Connected for ${upFor(b.upSecs)}")
-            Text("Regions: ${if (b.regions == 0) "none set" else b.regions}")
+            Text(tr("Connected for {0}", upFor(b.upSecs)))
+            Text(if (b.regions == 0) tr("Regions: none set") else tr("Regions: {0}", b.regions))
             if (known) Text("Address ${b.addr.take(8)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!known) { Text("Its address is not heard yet; tests come when it has announced itself.", Modifier.padding(16.dp)); return@Column }
@@ -474,11 +588,9 @@ private fun verdict(lossPct: Double) = when {
 }
 
 @Composable
-private fun OverviewRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-    }
+private fun OverviewRow(label: String, value: String, divider: Boolean = false) {
+    ListRow(label, trailing = Trailing.Value(value))
+    if (divider) RowDivider()
 }
 
 /**
@@ -486,11 +598,11 @@ private fun OverviewRow(label: String, value: String) {
  * it (LoRa, Bluetooth, USB) and what the GPS sees. Same content as the web client's status page.
  */
 @Composable
-private fun StatusOverview(s: Map<Int, Int>) {
+private fun StatusOverview(s: Map<Int, Int>, full: Boolean = false) {
     val conn by Node.conn.collectAsState()
     val bytes = { k: Int -> formatStat(k, s[k] ?: 0) }
     // 0. The radio's battery, big and at the top.
-    if (s.isNotEmpty()) BatteryCard(s, if (conn.mode == Mode.BLE) StatusSource.RADIO else StatusSource.HOST)
+    if (full && s.isNotEmpty()) BatteryCard(s, if (conn.mode == Mode.BLE) StatusSource.RADIO else StatusSource.HOST)
     // 1. The LoRa radio.
     GroupTitle("LoRa radio")
     Group {
@@ -499,7 +611,7 @@ private fun StatusOverview(s: Map<Int, Int>) {
             conn.state != Conn.State.ONLINE -> OverviewRow("Connection", "Not connected")
             conn.mode == Mode.BLE -> OverviewRow("Connection", "Connected over Bluetooth")
             radios != null && radios > 0 -> {
-                OverviewRow("Connection", "Connected")
+                OverviewRow("Connection", "Connected", divider = s[115] != null)
                 s[115]?.let { OverviewRow("Last heard from it", formatAgo(it)) }
             }
             radios != null -> OverviewRow("Connection", "No radio connected")
@@ -519,24 +631,25 @@ private fun StatusOverview(s: Map<Int, Int>) {
         s[113]?.let { add("USB host last heard" to formatAgo(it)) }
     }
     GroupTitle("Data sent through the radio")
-    Group { if (rows.isEmpty()) OverviewRow("Counters", "None from the radio yet") else rows.forEach { (k, v) -> OverviewRow(k, v) } }
-    // 3. GPS.
+    Group { if (rows.isEmpty()) OverviewRow("Counters", "None from the radio yet") else rows.forEachIndexed { i, (k, v) -> OverviewRow(k, v, divider = i < rows.lastIndex) } }
+    // 3. GPS: its own page has it (Radio › GPS); kept here only for the full view.
+    if (!full) return
     GroupTitle("GPS")
     val gs = s[105]
     if (gs == null) {
         Hint("No GPS reported: the connected radio has no GPS module, or has not told its status yet.")
     } else {
         Group {
-            OverviewRow("State", GPS_STATES.getOrElse(gs) { "$gs" })
-            s[103]?.let { OverviewRow("Satellites in use", "$it") }
-            s[106]?.let { OverviewRow("Satellites in view", "$it") }
-            s[104]?.let { OverviewRow("Last position", formatAgo(it)) }
-            s[107]?.let { OverviewRow("Data from the module", formatStat(107, it)) }
+            OverviewRow("State", GPS_STATES.getOrElse(gs) { "$gs" }, divider = true)
+            s[103]?.let { OverviewRow("Satellites in use", "$it", divider = true) }
+            s[106]?.let { OverviewRow("Satellites in view", "$it", divider = true) }
+            s[104]?.let { OverviewRow("Last position", formatAgo(it), divider = true) }
+            s[107]?.let { OverviewRow("Data from the module", formatStat(107, it), divider = true) }
             val lat = s[116]; val lon = s[117]
             if (lat != null && lon != null) OverviewRow("Position", "%.5f°, %.5f°".format(lat / 1e7, lon / 1e7))
         }
         Hint(when (gs) {
-            0 -> "The GPS is only switched on while you share your position. Turn it on under Name and position."
+            0 -> "The GPS is only switched on while you share your position. Turn it on under Profile and account."
             1 -> "The module is powered but sends nothing. If the byte count stays at 0, it is not talking to the radio."
             2 -> "The module works. It needs at least 4 satellites for a position: stay in the open, a first fix can take a few minutes."
             else -> "The position is shown on the Map."

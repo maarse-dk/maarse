@@ -21,8 +21,8 @@ by" rules, changing the interval from a rule, and sending to a channel.
 
 ## What a person sees
 
-- **Contacts > Sensors** (web client and Android): your sensors with their last
-  values, alarms in red, quiet sensors in amber, favourites first.
+- **Contacts > Sensors** (web client) and **You > Sensors** (Android, working copy; before that Contacts > Sensors):
+  your sensors with their last values, alarms in red, quiet sensors in amber, favourites first.
 - **An alarm notifies once** (2026-12-16). Android shows a notification in the *Sensor alarms* channel; the app asks
   for the sensor list on every sensor event and once a minute while connected. The web client shows a browser
   notification when its tab is hidden and notifications are on.
@@ -33,10 +33,10 @@ by" rules, changing the interval from a rule, and sending to a channel.
 - **Set up a sensor**: pick a template (frost alarm, door or post box, weather
   station, battery watch, empty), adjust the sentences, watch a simulated day,
   and send it to the node.
-- **First setup is over USB from a computer** (Chrome or Edge): the node takes
-  your account as its owner and gets the recipe. After that, changes can be
-  sent over the radio from the PC or the phone; the node fetches them after
-  its next wake-up.
+- **First setup is over USB**, from the Android app (USB cable or OTG adapter) or
+  from a computer (Chrome or Edge): the node takes your account as its owner and
+  gets the recipe at once. After that, changes can be sent over the radio from
+  the PC or the phone; the node fetches them after its next wake-up.
 - **Owners are people** (accounts), up to four, equal. Each gets the
   readings and alarms you choose.
 

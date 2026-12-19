@@ -1,5 +1,31 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.DownloadForOffline
+import androidx.compose.material.icons.outlined.VerticalAlignTop
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.QrCode
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Language
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,12 +45,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -114,7 +138,7 @@ fun PagesPage(onExit: () -> Unit = {}) {
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         if (cur != null && !PageView.full && !PageView.barHidden) {
-        BrowserBar(cur, onExit, v)
+        PageTopBar(cur, onExit, v)
         if (Pages.loading) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp))
         else androidx.compose.foundation.layout.Spacer(Modifier.height(3.dp))
         androidx.compose.material3.HorizontalDivider()
@@ -150,10 +174,11 @@ fun PagesPage(onExit: () -> Unit = {}) {
                 }
             }
         }
-        if (!PageView.full && !PageView.barHidden && !isShort()) StatusBar(cur, v)
+        // The bar above says where the page came from and when; only loading shows here.
+        if (Pages.loading && !PageView.full && !isShort()) StatusBar(cur, v)
     }
     // Full screen: one small button leads back.
-    if (PageView.full && cur != null) androidx.compose.material3.FilledTonalButton(
+    if (PageView.full && cur != null) FilledTonalButton(
         onClick = { PageView.full = false }, Modifier.align(Alignment.BottomCenter).padding(12.dp),
     ) { Text("Leave full screen") }
     }
@@ -162,12 +187,13 @@ fun PagesPage(onExit: () -> Unit = {}) {
 /** The toolbar: back, forward, reload; the address pill; bookmark; home. */
 @Composable
 // `version` is passed so the bar redraws when Pages changes.
-private fun BrowserBar(cur: Pages.Url?, onExit: () -> Unit, @Suppress("UNUSED_PARAMETER") version: Int) {
+private fun BrowserBar(cur: Pages.Url?, onExit: () -> Unit, @Suppress("UNUSED_PARAMETER") version: Int, startEditing: Boolean = false, onDone: () -> Unit = {}) {
     // Read here too: a child given an unchanged-looking version may be skipped.
     Pages.version.collectAsState().value
-    var editing by remember(cur) { mutableStateOf(cur == null) }
+    var editing by remember(cur) { mutableStateOf(cur == null || startEditing) }
+    LaunchedEffect(editing) { if (!editing && startEditing) onDone() }
     // The keyboard comes only when the reader taps the address, never by itself (it would cover the bar).
-    var tapped by remember(cur) { mutableStateOf(false) }
+    var tapped by remember(cur) { mutableStateOf(startEditing) }
     val full = cur?.toString() ?: ""
     var input by remember(cur) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(full, androidx.compose.ui.text.TextRange(0, full.length))) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -241,6 +267,102 @@ private fun BrowserBar(cur: Pages.Url?, onExit: () -> Unit, @Suppress("UNUSED_PA
     }
 }
 
+/**
+ * The bar over a Page (mockup R8.2): back, the Pages tile, the title with where it came from and when, the star and ⋮.
+ * ⋮ opens the page's sheet; typing an address there turns the bar into the address field.
+ */
+@Composable
+private fun PageTopBar(cur: Pages.Url?, onExit: () -> Unit, version: Int) {
+    Pages.version.collectAsState().value
+    var editing by remember(cur) { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var qr by remember { mutableStateOf(false) }
+    var send by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    if (cur == null || editing) { BrowserBar(cur, onExit, version, startEditing = editing, onDone = { editing = false }); return }
+    val p = Palette.c
+    val title = Pages.markup(cur)?.let { Pages.title(it) }?.ifEmpty { null } ?: (if (cur.path == "index") Node.label(cur.addr) else cur.path)
+    val sub = listOfNotNull(Node.label(cur.addr), tr(if (Pages.overLora(cur.addr)) "over LoRa" else "direct"),
+        if (Pages.pageBytes > 0 && !Pages.loading) tr("fetched {0}", java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(Pages.pageAt))) else if (Pages.loading) tr("fetching…") else null).joinToString(" · ")
+    Row(Modifier.fillMaxWidth().background(p.bg).heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.IconButton(onClick = { if (Pages.history.isNotEmpty()) Pages.back() else Pages.home() }) {
+            Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, tr("Back"))
+        }
+        Tile(Icons.Outlined.Description, Category.PAGES)
+        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            RawText(title, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = p.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            RawText(sub, style = Type.rowSub, color = p.textSub, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        FavStar('p', cur.addr)
+        androidx.compose.material3.IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("More")) }
+    }
+    val link = cur.toString()
+    if (menu) Sheet(title, { menu = false }, rawTitle = true) {
+        Group {
+            ListRow("Copy link", leading = { Tile(Icons.Outlined.ContentCopy) }, trailing = Trailing.None, onClick = { menu = false; copy(ctx, "Page address", link) }); RowDivider(60.dp)
+            ListRow("Show QR code", sub = tr("Let others scan the address"), leading = { Tile(Icons.Outlined.QrCode) }, onClick = { menu = false; qr = true }); RowDivider(60.dp)
+            ListRow("Send in a chat", sub = tr("Choose a conversation"), leading = { Tile(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Send) }, onClick = { menu = false; send = true }); RowDivider(60.dp)
+            ListRow("Save offline", sub = tr("Can be opened without a connection"), leading = { Tile(androidx.compose.material.icons.Icons.Outlined.DownloadForOffline) },
+                trailing = Trailing.Toggle(Pages.isOffline(cur)) { if (it && !Pages.setOffline(cur, true)) UndoBar.show(tr("It is saved when you open it with a connection")) else if (!it) Pages.setOffline(cur, false) }); RowDivider(60.dp)
+            ListRow("Fetch again", leading = { Tile(androidx.compose.material.icons.Icons.Default.Refresh) }, trailing = Trailing.None, onClick = { menu = false; Pages.reload() }); RowDivider(60.dp)
+            ListRow("Full screen", leading = { Tile(Icons.Outlined.Fullscreen) }, trailing = Trailing.None, onClick = { menu = false; PageView.full = true }); RowDivider(60.dp)
+            ListRow("Open an address", leading = { Tile(Icons.Outlined.Edit) }, trailing = Trailing.None, onClick = { menu = false; editing = true }); RowDivider(60.dp)
+            ListRow("Start page", leading = { Tile(androidx.compose.material.icons.Icons.Default.Home) }, trailing = Trailing.None, onClick = { menu = false; Pages.home() })
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+    }
+    if (qr) PageQrDialog(title, link) { qr = false }
+    if (send) PageSendSheet(title, link) { send = false }
+}
+
+/** The QR code of a Page's address. */
+@Composable
+internal fun PageQrDialog(title: String, link: String, onClose: () -> Unit) {
+    val p = Palette.c
+    val bmp = remember(link) { qrBitmap(link) }
+    AlertDialog(onDismissRequest = onClose, confirmButton = { androidx.compose.material3.TextButton(onClose) { Text("Close") } },
+        title = { RawText(title) }, text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                androidx.compose.foundation.Image(bmp.asImageBitmap(), tr("QR code"), Modifier.size(240.dp))
+                RawText(link, style = Type.rowSub, color = p.textSub, fontFamily = FontFamily.Monospace)
+            }
+        })
+}
+
+/** The text sent for a Page: its title and address, cut so that it fits in one message. */
+internal fun pageMessage(title: String, link: String, maxBytes: Int): String {
+    var t = title.trim()
+    while (t.isNotEmpty() && "$t $link".toByteArray().size > maxBytes) t = t.dropLast(1).trimEnd()
+    return if (t.isEmpty()) link else "$t $link"
+}
+
+/** "Send in a chat": the conversations, newest first; a tap sends the Page's title and address there. */
+@Composable
+internal fun PageSendSheet(title: String, link: String, onClose: () -> Unit) {
+    val chats = chatItems().filter { it.mc == null }
+    var ask by remember { mutableStateOf<ChatItem?>(null) }
+    fun sendTo(c: ChatItem) {
+        val err = Node.sendText(c.key, pageMessage(title, link, Node.maxText(c.key)))
+        onClose()
+        UndoBar.show(if (err == null) tr("Sent to {0}", c.title) else tr(err))
+    }
+    // A channel is read by many: ask before the Page goes there.
+    ask?.let { c -> ConfirmDialog(tr("Send to {0}?", c.title), tr("Everyone in the channel will see it."), "Send", { ask = null; sendTo(c) }, { ask = null },
+        rawTitle = true, icon = Icons.Outlined.Share) }
+    Sheet("Send in a chat", onClose) {
+        if (chats.isEmpty()) Text("No conversations yet", Modifier.padding(16.dp), style = Type.rowSub, color = Palette.c.textSub)
+        else Group {
+            chats.forEachIndexed { i, c ->
+                ListRow(c.title, raw = true, leading = { ConvAvatar(c, 40.dp) }, trailing = Trailing.None, onClick = {
+                    if (c.key.startsWith("ch:")) ask = c else sendTo(c)
+                })
+                if (i < chats.lastIndex) RowDivider(66.dp)
+            }
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+    }
+}
+
 /** "LoRa" or "Net": how the page comes (pictures wait for a tap over LoRa). */
 @Composable
 private fun RouteBadge(lora: Boolean) {
@@ -258,9 +380,9 @@ private fun StatusBar(cur: Pages.Url?, @Suppress("UNUSED_PARAMETER") version: In
     Pages.version.collectAsState().value
     if (cur == null) return
     val text = when {
-        Pages.loading -> "Loading from ${Node.label(cur.addr)}…"
-        Pages.pageBytes > 0 -> "${if (Pages.overLora(cur.addr)) "Over LoRa" else "Over the internet"} · ${Pages.pageBytes} bytes · fetched " +
-            java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(Pages.pageAt))
+        Pages.loading -> tr("Loading from {0}…", Node.label(cur.addr))
+        Pages.pageBytes > 0 -> tr(if (Pages.overLora(cur.addr)) "Over LoRa · {0} bytes · fetched {1}" else "Over the internet · {0} bytes · fetched {1}",
+            Pages.pageBytes.toString(), java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(Pages.pageAt)))
         else -> ""
     }
     if (text.isEmpty()) return
@@ -268,63 +390,238 @@ private fun StatusBar(cur: Pages.Url?, @Suppress("UNUSED_PARAMETER") version: In
         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** The start page: bookmarks as tiles, nodes sharing pages, recently visited. */
+/**
+ * The start of Explore: the search (Pages or an address), the favourites as cards, and the Pages announced now.
+ * The search opens its own view with the pages visited last.
+ */
 @Composable
 private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
     // Read here too: a child given an unchanged-looking version may be skipped.
     Pages.version.collectAsState().value
     val nodes = Node.nodes.value
-    var q by remember { mutableStateOf("") }
-    fun name(a: String) = Pages.siteTitle(a).ifEmpty { Pages.siteName(a).let { if (it.isEmpty()) a.take(8) else "~$it" } }
-    fun hit(vararg t: String) = q.isBlank() || t.any { it.contains(q.trim(), ignoreCase = true) }
-    val head = MaterialTheme.typography.titleMedium
-    val small = MaterialTheme.typography.labelSmall
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    @Composable fun Server(a: String) = Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable { Pages.open("maarse://$a/") }.padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Avatar(name(a), a)
-        Column(Modifier.weight(1f)) {
-            Text(name(a), fontWeight = FontWeight.SemiBold)
-            Text("maarse://${a.take(8)}…/", style = small, color = muted)
+    var searching by PagesSearchState.on
+    var readGuide by rememberSaveable { mutableStateOf(false) }
+    // Never hex as a title: the announced title, the node's name, or "Unnamed".
+    fun name(a: String) = Pages.siteTitle(a).ifEmpty { Pages.siteName(a).let { if (it.isEmpty()) tr("Unnamed") else "~$it" } }
+    if (searching) { PagesSearch(::name) { searching = false }; return }
+    val p = Palette.c
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().height(48.dp).clip(Radius.field).background(p.field)
+                .clickable { searching = true }.padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(androidx.compose.material.icons.Icons.Default.Search, null, tint = p.textSub)
+            Text("Search Pages, or type an address", style = Type.body, color = p.textSub, maxLines = 1)
+        }
+        val favs = Pages.favPages.toList()
+        val feedChoice = Node.prefs.pagesFeed
+        val feed = Pages.sharing.filter { it !in favs && !Pages.isHidden(it) }.filter { feedChoice == "all" || (feedChoice == "favs" && Node.nodes.value[it]?.person == true) }
+        if (favs.isEmpty() && Pages.sharing.isEmpty()) {
+            EmptyScene(Scene.PAGE, "No Pages yet", "Pages show up here when a node nearby announces them. Over radio that happens every few hours, over the internet every ten minutes.",
+                button = tr("Get started with Pages"), onButton = { readGuide = true })
+            if (readGuide) FullGuide { PagesReadGuide { readGuide = false } }
+            return@Column
+        }
+        GroupTitle("Favourites")
+        if (favs.isEmpty()) Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Radius.card).background(p.surface).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(androidx.compose.material.icons.Icons.Outlined.StarOutline, null, tint = p.textSub)
+            Text("Tap the star by a Page to keep it here.", style = Type.rowSub, color = p.textSub)
+        } else Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            favs.forEach { a -> FavCard(name(a), Node.label(a), a) { Pages.open("maarse://$a/") } }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GroupTitle("Announced now")
+            if (feed.isNotEmpty()) Box(Modifier.padding(top = 14.dp).size(7.dp).clip(CircleShape).background(p.ok))
+        }
+        if (readGuide) FullGuide { PagesReadGuide { readGuide = false } }
+        if (feedChoice == "off") Text("Turned off under Pages settings.", Modifier.padding(horizontal = 32.dp), style = Type.rowSub, color = p.textSub)
+        else if (feed.isEmpty()) EmptyScene(Scene.SEARCH, "Nothing announced right now", "New Pages show here as soon as a node announces them.")
+        else Group {
+            feed.forEachIndexed { i, a ->
+                PageRow(name(a), listOfNotNull(hostOf(a), nodes[a]?.hops?.let { h -> if (h <= 0) tr("direct") else tr(plural(h, "hop")) }).joinToString(" · "), a, last = i == feed.lastIndex) { Pages.open("maarse://$a/") }
+            }
+        }
+        // New to Pages (no favourites yet): the guide is one tap away.
+        if (favs.isEmpty()) Group(Modifier.padding(top = 16.dp)) {
+            ListRow("Get started with Pages", sub = tr("What Pages are, and how to open one"), leading = { Tile(androidx.compose.material.icons.Icons.Outlined.Language, Category.PAGES) }, onClick = { readGuide = true })
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Favourites first, the address field second (it also filters the lists below).
-        val favs = Pages.favPages.filter { hit(name(it), it) }
-        Text("Favourites", style = head, fontWeight = FontWeight.SemiBold)
-        if (favs.isEmpty()) Text(if (q.isBlank()) "Star a page to keep it here." else "No favourite matches.", style = MaterialTheme.typography.bodySmall, color = muted)
-        favs.forEach { Server(it) }
-        val isAddress = q.trim().let { it.startsWith("maarse://") || Regex("[0-9a-fA-F]{32}(/.*)?").matches(it) }
-        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Address or search") },
-            placeholder = { Text("maarse://… or a name") },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, autoCorrectEnabled = false, keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri),
-            keyboardActions = KeyboardActions(onGo = { if (q.isNotBlank()) Pages.open(q.trim()) }),
-            trailingIcon = if (q.isNotBlank()) ({
-                androidx.compose.material3.IconButton(onClick = { if (isAddress) Pages.open(q.trim()) else q = "" }) {
-                    Icon(
-                        if (isAddress) androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowForward else androidx.compose.material.icons.Icons.Default.Close,
-                        if (isAddress) "Open" else "Clear")
+}
+
+/** Whether Explore shows its search (the tab's big title steps aside for it). */
+object PagesSearchState { val on = mutableStateOf(false) }
+
+/** The host of a Page by name; null when only its address is known. */
+private fun hostOf(a: String): String? = Node.label(a).takeUnless { Regex("[0-9a-f]{8,}").matches(it) }
+
+/** The small picture of a Page: its first letter on a colour made from its address. */
+@Composable
+private fun PageThumb(title: String, addr: String, size: androidx.compose.ui.unit.Dp) {
+    Box(Modifier.size(size).clip(Radius.tile).background(avatarColor(addr)), contentAlignment = Alignment.BottomStart) {
+        Column(Modifier.padding(size / 8), verticalArrangement = Arrangement.spacedBy(size / 24)) {
+            RawText(title.trimStart('~').take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value / 3).sp)
+            Box(Modifier.width(size / 2).height(size / 20).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.5f)))
+            Box(Modifier.width(size / 3).height(size / 20).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.35f)))
+        }
+    }
+}
+
+@Composable
+private fun FavCard(title: String, host: String, addr: String, onClick: () -> Unit) {
+    val p = Palette.c
+    var actions by remember { mutableStateOf(false) }
+    if (actions) PageActions(title, addr) { actions = false }
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    Column(Modifier.width(140.dp).clip(Radius.card).background(p.surface).combinedClickable(onClick = onClick, onLongClick = { actions = true }).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box {
+            PageThumb(title, addr, 124.dp)
+            Icon(androidx.compose.material.icons.Icons.Filled.Star, null, Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp), tint = p.accent)
+        }
+        RawText(title, style = Type.rowTitle.copy(fontWeight = FontWeight.Bold), color = p.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        RawText(host, style = Type.rowSub, color = p.textSub, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun PageRow(title: String, sub: String, addr: String, last: Boolean, onClick: () -> Unit) {
+    var actions by remember { mutableStateOf(false) }
+    // A long press opens the mockup's actions sheet for the Page.
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    ListRow(title, Modifier.combinedClickable(onClick = onClick, onLongClick = { actions = true }), sub = sub, raw = true,
+        leading = { PageThumb(title, addr, 44.dp) }, trailing = Trailing.Custom { FavStar('p', addr) })
+    if (!last) RowDivider(74.dp)
+    if (actions) PageActions(title, addr) { actions = false }
+}
+
+/** The sheet for one Page: open, favourite, keep offline, move first, share, hide. */
+@Composable
+private fun PageActions(title: String, addr: String, onClose: () -> Unit) {
+    Pages.version.collectAsState().value
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val site = Pages.Url(addr, "index")
+    val link = "maarse://$addr/"
+    var share by remember { mutableStateOf(false) }
+    var qr by remember { mutableStateOf(false) }
+    var send by remember { mutableStateOf(false) }
+    val I = androidx.compose.material.icons.Icons.Outlined
+    Sheet(title, onClose, rawTitle = true) {
+        Group {
+            ListRow("Open", leading = { Tile(I.Language) }, trailing = Trailing.None, onClick = { onClose(); Pages.open(link) })
+            RowDivider(60.dp)
+            ListRow("Favourite", sub = tr("At the top in Explore"), leading = { Tile(I.StarOutline) }, trailing = Trailing.Toggle(Pages.isFav('p', addr)) { Pages.toggleFav('p', addr) })
+            RowDivider(60.dp)
+            ListRow("Save offline", sub = tr("Can be opened without a connection"), leading = { Tile(I.DownloadForOffline) }, trailing = Trailing.Toggle(Pages.isOfflineSite(addr)) { if (it && !Pages.setOffline(site, true)) UndoBar.show(tr("It is saved when you open it with a connection")) else if (!it) Pages.setOffline(site, false) })
+            if (Pages.isFav('p', addr)) {
+                RowDivider(60.dp)
+                ListRow("Move first among favourites", leading = { Tile(I.VerticalAlignTop) }, trailing = Trailing.None, onClick = { Pages.moveFavFirst(addr); onClose(); UndoBar.show("Moved first") })
+            }
+            RowDivider(60.dp)
+            ListRow("Share", sub = tr("Link, QR code or chat"), leading = { Tile(I.Share) }, onClick = { share = true })
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+        Group {
+            ListRow("Not interested", sub = tr("Hide it from Announced now"), leading = { Tile(I.VisibilityOff, danger = true) }, trailing = Trailing.None, titleColor = Palette.c.bad, onClick = {
+                Pages.hide(addr); onClose()
+                UndoBar.show("Hidden from Announced now") { Node.prefs.hiddenPages = Node.prefs.hiddenPages - addr; Pages.version.value++ }
+            })
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+    }
+    if (share) Sheet("Share", { share = false }) {
+        Group {
+            ListRow("Copy link", leading = { Tile(I.ContentCopy) }, trailing = Trailing.None, onClick = { share = false; onClose(); copy(ctx, "Page address", link) }); RowDivider(60.dp)
+            ListRow("Show QR code", sub = tr("Let others scan the address"), leading = { Tile(I.QrCode) }, onClick = { qr = true }); RowDivider(60.dp)
+            ListRow("Send in a chat", sub = tr("Choose a conversation"), leading = { Tile(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Send) }, onClick = { send = true })
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+    }
+    if (qr) PageQrDialog(title, link) { qr = false }
+    if (send) PageSendSheet(title, link) { send = false; share = false; onClose() }
+}
+
+/** Search in Pages: by title and host; an address opens at once. Empty, it shows the Pages visited last. */
+@Composable
+private fun PagesSearch(name: (String) -> String, onBack: () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = onBack)
+    var q by rememberSaveable { mutableStateOf("") }
+    val p = Palette.c
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = p.text) }
+            Box(Modifier.weight(1f)) { SearchField(q, { q = it }, "Search Pages, or type an address", compact = true, focus = true) }
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            val t = q.trim()
+            val isAddress = t.startsWith("maarse://", ignoreCase = true) || Regex("[0-9a-fA-F]{32}(/.*)?").matches(t)
+            when {
+                t.isEmpty() -> {
+                    if (Pages.recent.isEmpty()) EmptyScene(Scene.SEARCH, "Search in Pages", "Search titles and hosts. An address starts with maarse://.")
+                    else {
+                        GroupTitle("Recently visited")
+                        Group {
+                            Pages.recent.forEachIndexed { i, (u, title) ->
+                                PageRow(title.ifEmpty { name(u.addr) }, listOfNotNull(hostOf(u.addr), Node.nodes.value[u.addr]?.hops?.let { h -> if (h <= 0) tr("direct") else tr(plural(h, "hop")) }).joinToString(" · ").ifEmpty { tr("Visited earlier") }, u.addr, last = i == Pages.recent.lastIndex) { Pages.open(u.toString()) }
+                            }
+                        }
+                        Text("Search titles and hosts.", Modifier.padding(horizontal = 32.dp, vertical = 8.dp), style = Type.rowSub, color = p.textSub)
+                    }
                 }
-            }) else null)
-        val recent = Pages.recent.filter { (u, t) -> hit(t, u.toString()) }
-        if (recent.isNotEmpty()) {
-            Text("Recently visited", style = head, fontWeight = FontWeight.SemiBold)
-            recent.forEach { (u, t) ->
-                Row(Modifier.fillMaxWidth().clickable { Pages.open(u.toString()) }.padding(vertical = 6.dp)) {
-                    Column {
-                        RawText(t.ifEmpty { u.path }, fontWeight = FontWeight.Medium)
-                        Text(u.toString(), style = small, color = muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                isAddress -> {
+                    GroupTitle("Address")
+                    Group { ListRow("Open the address", sub = t, leading = { Tile(androidx.compose.material.icons.Icons.Outlined.Language) }, onClick = { Pages.open(t) }) }
+                }
+                else -> {
+                    val all = (Pages.favPages + Pages.sharing).distinct().filter { a -> listOf(name(a), Node.label(a), a).any { it.contains(t, ignoreCase = true) } }
+                    if (all.isEmpty()) EmptyScene(Scene.SEARCH, "Nothing found", tr("No Page is called \"{0}\".", t))
+                    else {
+                        GroupTitle(tr(plural(all.size, "result")))
+                        Group { all.forEachIndexed { i, a -> PageRow(name(a), hostOf(a) ?: "", a, last = i == all.lastIndex) { Pages.open("maarse://$a/") } } }
                     }
                 }
             }
         }
-        // Nodes whose announces say they share pages.
-        val servers = Pages.sharing.filter { it !in Pages.favPages && hit(name(it), it, nodes[it]?.name ?: "") }
-        Text("Page servers", style = head, fontWeight = FontWeight.SemiBold)
-        if (servers.isEmpty()) Text(if (q.isBlank()) "No page servers heard yet." else "No page server matches.", style = MaterialTheme.typography.bodySmall, color = muted)
-        servers.forEach { Server(it) }
-        Text("An address looks like maarse://<32 hex characters>/.", style = MaterialTheme.typography.bodySmall, color = muted)
     }
+}
+
+/** Settings for Pages: what Explore shows under Announced now, and clearing the pages visited last. */
+@Composable
+fun PagesSettingsPage() {
+    var feed by remember { mutableStateOf(Node.prefs.pagesFeed) }
+    var clear by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        GroupTitle("What do you want to see under Announced now?")
+        val opts = listOf(Triple("all", "Everyone nearby", "Every Page announced within reach"), Triple("favs", "Only from favourites and contacts", "Fewer, from people you know"), Triple("off", "Off", "Announced now is not shown"))
+        Group {
+            opts.forEachIndexed { i, (v, t, sub) ->
+                ListRow(t, sub = tr(sub), trailing = Trailing.Radio(feed == v), onClick = { feed = v; Node.prefs.pagesFeed = v; Pages.version.value++ })
+                if (i < opts.lastIndex) RowDivider(16.dp)
+            }
+        }
+        val p = Palette.c
+        OutlinedButton(onClick = { clear = true }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp), enabled = Pages.recent.isNotEmpty(),
+            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = p.bad), border = androidx.compose.foundation.BorderStroke(1.dp, if (Pages.recent.isNotEmpty()) p.bad else p.line)) {
+            Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp)); Text("Clear Recently visited")
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+        var auto by remember { mutableStateOf(Node.prefs.pagesAutoOffline) }
+        var notify by remember { mutableStateOf(Node.prefs.pagesNotify) }
+        Group {
+            ListRow("Keep new versions of favourites offline", sub = tr("Kept when you open them, so they work without a connection"), trailing = Trailing.Toggle(auto) { auto = it; Node.prefs.pagesAutoOffline = it })
+            RowDivider(16.dp)
+            ListRow("Tell me about new Pages from favourites", sub = tr("When a favourite or a contact starts sharing Pages"), trailing = Trailing.Toggle(notify) { notify = it; Node.prefs.pagesNotify = it })
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+        Pages.version.collectAsState().value
+        val hidden = Pages.hiddenCount()
+        Group {
+            if (hidden > 0) ListRow("Show hidden Pages again", sub = tr("Hidden: {0}", hidden), trailing = Trailing.None, onClick = { Pages.showHidden(); UndoBar.show("Hidden Pages are shown again") })
+            else ListRow("Hidden Pages", trailing = Trailing.Value(tr("None")))
+        }
+    }
+    if (clear) ConfirmDialog("Clear Recently visited?", "The list of Pages you have opened is emptied. The Pages themselves are not touched.", "Clear",
+        onConfirm = { Pages.recent.clear(); Pages.version.value++; clear = false }, onDismiss = { clear = false })
 }
 
 private val PIC_LINE = Regex("""^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"(grey|dots|colour|color)(!?)")?\)\s*$""")

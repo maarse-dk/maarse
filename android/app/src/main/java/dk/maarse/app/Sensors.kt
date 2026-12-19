@@ -1,5 +1,7 @@
 package dk.maarse.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.os.Handler
 import android.os.Looper
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +43,8 @@ class SensorDesign(var node: String?, var setup: JSONObject) {
     var scenario = "cold_night"
     var note = ""
     var sent = ""
+    /** The way the person chose in Test and send: true = USB, false = radio, null = not chosen (the screen picks). */
+    var viaUsb by androidx.compose.runtime.mutableStateOf<Boolean?>(null)
 }
 
 class SensorTemplate(val key: String, val title: String, val text: String, val json: String)
@@ -56,8 +60,22 @@ object Sensors {
     val rev = MutableStateFlow(0)
     var design: SensorDesign? = null
     val status = MutableStateFlow<String?>(null)
+    /** The board this phone just took over USB: the setup goes to it by radio. */
+    @Volatile var claimedNode: String? = null
+    /**
+     * The board id (catalogue id) of the Må:rse board last seen on the USB port, used as the default board of a new design.
+     * The board's own info (getInfo) does not name its type, so this comes from the USB identity: only the nRF52840 firmware
+     * shows up as 1209:7a6e, so such a board is the XIAO nRF52840. Other boards are not guessed.
+     */
+    @Volatile var usbBoard: String? = null
+    fun boardOfUsb(d: android.hardware.usb.UsbDevice): String? =
+        if (d.vendorId == 0x1209 && d.productId == 0x7a6e) "xiao_nrf52840" else null
     /** Radio upload: packets sent so far and in all (null: nothing is being sent). */
     val progress = MutableStateFlow<Pair<Int, Int>?>(null)
+    /** Why the last send over USB failed (English, translated by the screen); null when nothing failed. */
+    val sendError = MutableStateFlow<String?>(null)
+    /** True while a send over USB is running. */
+    val sending = MutableStateFlow(false)
     private var debounce: Runnable? = null
     private var busy = 0
 
@@ -176,7 +194,7 @@ object Sensors {
     fun newSetup(tpl: String): JSONObject {
         val t = templates().firstOrNull { it.key == tpl }
             ?: SensorTemplate("blank", "", "", """{"name":"","sources":[{"chan":1,"kind":"voltage","name":"Battery","input":{"type":"battery"}}],"rules":[]}""")
-        val s = JSONObject("""{"v":1,"board":"heltec_v4","interval_s":900,"sleep":true,
+        val s = JSONObject("""{"v":1,"board":"${usbBoard?.takeIf { boardAvailable(it) } ?: "heltec_v4"}","interval_s":900,"sleep":true,
             "report_to":{"owners":[0],"channel":false},"alarm_to":{"owners":[0],"channel":false},"channel":""}""")
         val body = JSONObject(t.json)
         for (k in body.keys()) s.put(k, body.get(k))
@@ -244,6 +262,15 @@ object Sensors {
                 val p = JSONObject(t).getJSONArray("points")
                 done((0 until p.length()).map { val x = p.getJSONArray(it); x.getDouble(0) to (if (x.isNull(1)) null else x.getDouble(1)) })
             }
+        }
+    }
+
+    /** The alarm limits (compare rules) of the saved setup on one channel; nothing without a setup or a rule. */
+    fun thresholds(node: String, chan: Int, done: (List<Double>) -> Unit) {
+        call("GET", "/api/sensors/setup?node=$node") { r ->
+            val rules = r.getOrNull()?.let { runCatching { JSONObject(it).optJSONArray("rules") }.getOrNull() } ?: return@call
+            done((0 until rules.length()).mapNotNull { runCatching { rules.getJSONObject(it).getJSONObject("when") }.getOrNull() }
+                .filter { it.optString("type") == "compare" && it.optInt("chan", -1) == chan && it.has("value") }.map { it.getDouble("value") }.distinct())
         }
     }
 
@@ -332,10 +359,12 @@ object Sensors {
     /** Sends the compiled setup to a sensor we own, over the radio (it applies it after its next wake-up). */
     fun sendRadio(): String {
         val d = design ?: return "Nothing to send"
-        val node = d.node ?: return "A new sensor needs its first setup over USB from a computer (the sensor takes you as its owner). After that you can change it from here."
+        val node = d.node ?: claimedNode?.also { d.node = it } ?: return "Take the new board over USB first: Sensors, Set up a sensor, New board. After that you can send the setup from here."
         val hex = d.compiled?.takeIf { it.optBoolean("ok") }?.optString("hex") ?: return "Fix the setup first"
         val bytes = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
         val total = (bytes.size + 99) / 100
+        status.value = null
+        sendError.value = null
         progress.value = 0 to total
         Thread {
             var off = 0
@@ -351,6 +380,38 @@ object Sensors {
             main.post { status.value = "Sent. The pieces wait at a post office; the sensor applies the setup after its next wake-up." }
         }.start()
         return "Sending ..."
+    }
+
+    /**
+     * Writes the compiled setup to a board on the USB port (the person becomes its owner first when needed), then saves
+     * it on the host. Progress goes to [status], a failure to [sendError]. Returns true when the sensor has the setup.
+     */
+    suspend fun sendUsb(ctx: android.content.Context, device: android.hardware.usb.UsbDevice): Boolean {
+        val d = design ?: return false
+        val k = d.compiled?.takeIf { it.optBoolean("ok") }
+        if (k == null) { sendError.value = "Fix the setup first"; return false }
+        sending.value = true
+        status.value = null
+        sendError.value = null
+        progress.value = null
+        try {
+            val node = SensorUsbClaim.send(ctx, device, k.optString("hex"), k.optInt("crc")) { status.value = it }
+            d.node = node
+            claimedNode = node
+            saveSetup()
+            status.value = tr("Done. {0} is set up and you are the owner.", d.setup.optString("name").ifBlank { tr("The sensor") }) +
+                (if (d.setup.optBoolean("sleep", true)) " " + tr("Unplug USB so it can sleep between readings.") else "")
+            return true
+        } catch (e: FlashError) {
+            status.value = null
+            sendError.value = e.message ?: "Something went wrong. Unplug the board, plug it in and try again."
+        } catch (e: Exception) {
+            status.value = null
+            sendError.value = "Something went wrong. Unplug the board, plug it in and try again."
+        } finally {
+            sending.value = false
+        }
+        return false
     }
 
     // ----- sharing a setup: one line of text for a chat or an email -----
@@ -374,6 +435,8 @@ object Sensors {
 
     /** A setup from a link or from another sensor never brings its own recipients or channel. */
     fun openImported(s: JSONObject) {
+        // The power question belongs to a new design: an imported setup keeps its own sleep setting.
+        dk.maarse.app.ui.SensorsNav.mains = null
         loadCatalog()
         val t = newSetup("blank")
         for (k in s.keys()) t.put(k, s.get(k))
@@ -388,6 +451,7 @@ object Sensors {
 
     /** The setup this host saved for one of your sensors (to start another from it). */
     fun copyFrom(node: String, done: (Result<JSONObject>) -> Unit) {
+        dk.maarse.app.ui.SensorsNav.mains = null
         call("GET", "/api/sensors/setup?node=$node") { r ->
             done(r.mapCatching { text ->
                 val s = runCatching { JSONObject(text) }.getOrNull()
@@ -421,6 +485,25 @@ object Sensors {
     private const val ZERO = "00000000000000000000000000000000"
     val owners = MutableStateFlow<Map<String, List<Owner>>>(emptyMap())
     private var ownerInfoDone: ((ByteArray) -> Unit)? = null
+
+    /** Set while [awaitOwnerInfo] waits; completed by the next op 0x87 answer. Separate from [ownerInfoDone]. */
+    @Volatile private var ownerInfoWaiter: kotlinx.coroutines.CompletableDeferred<ByteArray>? = null
+
+    /**
+     * Asks the local node for the person's owner record (op 0x87) and waits for the answer: null after 6 seconds, or
+     * when the node cannot be reached. Used by the USB claim; does not disturb [ownerCode].
+     */
+    suspend fun awaitOwnerInfo(): ByteArray? {
+        val w = kotlinx.coroutines.CompletableDeferred<ByteArray>()
+        ownerInfoWaiter = w
+        try {
+            val sent = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { Node.send(Cmd.sensor(Node.req(), ZERO, 0x87)) }
+            if (!sent) return null
+            return kotlinx.coroutines.withTimeoutOrNull(6000) { w.await() }
+        } finally {
+            if (ownerInfoWaiter === w) ownerInfoWaiter = null
+        }
+    }
 
     /** Asks the sensor who its owners are (the answer comes as an event). */
     fun askOwners(node: String) = Node.send(Cmd.sensor(Node.req(), node, 8))
@@ -505,7 +588,10 @@ object Sensors {
                 }
                 owners.value = owners.value + (ev.node to l)
             }
-            0x87 -> ownerInfoDone?.let { ownerInfoDone = null; it(ev.data) }
+            0x87 -> {
+                ownerInfoWaiter?.let { ownerInfoWaiter = null; it.complete(ev.data) }
+                ownerInfoDone?.let { ownerInfoDone = null; it(ev.data) }
+            }
             2 -> if (ev.data.size >= 13) {
                 val err = ev.data[0].toInt() and 255
                 status.value = if (err == 0) "The sensor has the new setup." else "The sensor refused it: " + statusWords(err)

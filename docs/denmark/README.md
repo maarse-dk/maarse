@@ -322,7 +322,7 @@ messages of open channels. Both read `/api/public/network`.
    requires this one server-wide opt-in and uses the channel's existing
    public or private setting. Earlier `--public-channel` entries still work.
 2. For a TCP-only Android node, use **Phone node** mode for the phone's
-   own identity. In **Name and position**, turn on **Share my position**,
+   own identity. In **Profile and account**, turn on **Share my position**,
    allow location, and choose the precision. A PC host can set a position in
    **Sharing in announces**. The collector shows the position from the
    signed announce at the chosen precision and clears the pin when it

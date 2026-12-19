@@ -15,6 +15,7 @@ object Notify {
     const val CH_MESSAGES = "messages"
     const val CH_ALERTS = "alerts"
     const val CH_ALERTS_QUIET = "alerts-quiet"
+    const val CH_PAGES = "pages-new"
 
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -30,6 +31,7 @@ object Notify {
         nm.createNotificationChannel(NotificationChannel(CH_ALERTS_QUIET, tr("Alerts (other)"), NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = tr("Minor alerts, exercises, tests and cancellations")
         })
+        nm.createNotificationChannel(NotificationChannel(CH_PAGES, tr("New Pages"), NotificationManager.IMPORTANCE_LOW))
     }
 
     /** Id of the one ongoing notification, shared by the app's and the host's foreground service. */
@@ -65,18 +67,33 @@ object Notify {
      * Everything that comes from MeshCore (conversation ids start with "mc:") uses the separate
      * "meshcore" tone, so the person can hear which network called.
      */
-    fun message(ctx: Context, conv: String, title: String, message: String, kind: String = "dm") {
+    fun message(ctx: Context, conv: String, title: String, message: String, kind: String = "dm", urgent: Boolean = false) {
         val text = PrivateGroups.display(GameText.display(message))
         if (!allowed(ctx)) return
+        // A chat muted from its menu gives no notification and no sound until the time is up.
+        // Never for an urgent message: Are you OK? alarms, emergencies and the warning about someone writing in your name.
+        val important = urgent || ChatMarks.isUrgent(message) || ChatMarks.isEmergencyChannel(conv)
+        if (!important && ChatMarks.isMuted(conv)) return
         val meshcore = conv.startsWith("mc:")
         val tone = if (meshcore) "meshcore" else kind
         val n = NotificationCompat.Builder(ctx, Sounds.channelFor(ctx, tone, Node.prefs.sound(tone)))
             .setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
             .setContentIntent(open(ctx, conv)).setAutoCancel(true).setCategory(Notification.CATEGORY_MESSAGE)
+        // The radio rings for this one: the phone shows it but stays quiet (never for an urgent message).
+        if (!important && dk.maarse.app.ui.SoundPlace.phoneQuiet()) n.setSilent(true)
         // Må:rse chats are conversations that Android Auto can read aloud and answer; MeshCore ones are not yet.
         if (meshcore) n.setStyle(NotificationCompat.BigTextStyle().bigText(text))
         else CarActions.apply(ctx, n, conv, title, text, kind == "mention")
         ctx.getSystemService(NotificationManager::class.java).notify(conv, 0, n.build())
+    }
+
+    /** A favourite or a contact has started sharing Pages (Pages settings › Tell me about new Pages). */
+    fun pageNotice(ctx: Context, name: String) {
+        if (!allowed(ctx)) return
+        val n = NotificationCompat.Builder(ctx, CH_PAGES)
+            .setSmallIcon(R.drawable.ic_stat).setContentTitle(tr("New Pages")).setContentText(tr("{0} shares Pages now", name))
+            .setContentIntent(open(ctx, null)).setAutoCancel(true)
+        ctx.getSystemService(NotificationManager::class.java).notify("pages-new", name.hashCode(), n.build())
     }
 
     /** Asked for from the car: a notification that opens the war driving setup on the phone. */

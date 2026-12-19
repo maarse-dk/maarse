@@ -133,19 +133,19 @@ fun TrafficPage() {
         }
     }
 
-    Group {
+    // Mockup order: segments (Live / Links / Waiting for), the switch, filter pills, the list, Save log.
+    val tabs = listOf("live", "links", "waiting")
+    SegmentedControl(listOf(tr("Live"), tr("Links"), tr("Waiting for")), tabs.indexOf(tab).coerceAtLeast(0), { tab = tabs[it] })
+    Group(Modifier.padding(top = 8.dp)) {
         SwitchRow("Show traffic", "Every packet in and out, which link it used, and why", shown, last = true) { Traffic.setShown(ctx, it) }
     }
-    Hint("This host always records the traffic: every packet sent and received, which link it used and the reason for that choice, route searches, DHT lookups and what it is waiting for. It keeps no message text. This switch only shows it, here and as \"Show the route\" when you press and hold one of your own messages.")
+    if (!shown) Hint("This host always records the traffic: every packet sent and received, which link it used and the reason for that choice, route searches, DHT lookups and what it is waiting for. It keeps no message text. This switch only shows it, here and as \"Show the route\" when you press and hold one of your own messages.")
     if (!shown) return
     if (!Traffic.available()) { Hint("Traffic needs a host: the phone as node, or your home computer."); return }
     if (err.isNotEmpty()) Text(err, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
 
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((k, l) in listOf("live" to "Live", "links" to "Links and contacts", "waiting" to "Waiting for")) FilterChip(tab == k, { tab = k }, label = { Text(l) })
-        FilterChip(false, {
-            scope.launch { saveMsg = withContext(Dispatchers.IO) { Traffic.saveLog(ctx) } ?: "" }
-        }, label = { Text("Save log") })
+    Group(Modifier.padding(top = 8.dp)) {
+        ListRow("Save log", trailing = Trailing.None, onClick = { scope.launch { saveMsg = withContext(Dispatchers.IO) { Traffic.saveLog(ctx) } ?: "" } })
     }
     if (saveMsg.isNotEmpty()) Hint(saveMsg)
 
@@ -155,9 +155,7 @@ fun TrafficPage() {
         else -> {
             journey?.let { Journey(it) }
             if (journey == null && pending != null) Hint("Looking for this message in the recent traffic …")
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for ((k, l) in FILTERS) FilterChip(filter == k, { filter = k }, label = { Text(l) })
-            }
+            ChipRow(FILTERS.map { tr(it.second) }, FILTERS.indexOfFirst { it.first == filter }.coerceAtLeast(0), { filter = FILTERS[it].first }, modifier = Modifier.padding(vertical = 6.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(query, { query = it }, Modifier.weight(1f), singleLine = true, placeholder = { Text("Search (name, link, type, packet ID)") })
             }

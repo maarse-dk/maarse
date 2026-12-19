@@ -1,6 +1,29 @@
 package dk.maarse.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -13,8 +36,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,43 +69,39 @@ import dk.maarse.app.tr
  * Amber means "waiting" and red means "act"; MeshCore uses its own violet so the meanings never collide.
  */
 object Mc {
-    private val light = Color(0xFF5B4FC4)
-    private val dark = Color(0xFFB3A8FF)
-    private val containerLight = Color(0xFFEEEBFB)
-    private val containerDark = Color(0xFF2A2650)
     private val onContainerLight = Color(0xFF1F1A5C)
     private val onContainerDark = Color(0xFFE4E0FF)
-    val color: Color @Composable get() = if (isSystemInDarkTheme()) dark else light
-    val container: Color @Composable get() = if (isSystemInDarkTheme()) containerDark else containerLight
-    val onContainer: Color @Composable get() = if (isSystemInDarkTheme()) onContainerDark else onContainerLight
+    val color: Color @Composable get() = Palette.c.meshcore
+    val container: Color @Composable get() = Palette.c.meshcoreContainer
+    val onContainer: Color @Composable get() = if (Palette.c.dark) onContainerDark else onContainerLight
     /** Text on a solid MeshCore badge. */
-    val onColor: Color @Composable get() = if (isSystemInDarkTheme()) Color(0xFF1C1650) else Color.White
+    val onColor: Color @Composable get() = if (Palette.c.dark) Color(0xFF1C1650) else Color.White
 }
 
 /** The small "MeshCore" marker next to a row, a node or a section title. */
 @Composable
 fun NetworkTag(label: String = "MeshCore", modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Mc.container).padding(horizontal = 7.dp, vertical = 1.dp)) {
-        Text(tr(label).uppercase(), color = Mc.color, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp, maxLines = 1)
+    Box(modifier.clip(Radius.pill).background(Mc.container).padding(horizontal = 7.dp, vertical = 1.dp)) {
+        RawText(tr(label), color = Mc.color, style = Type.tag, maxLines = 1)
     }
 }
 
 /** An unread counter. `meshcore` uses the MeshCore marker colour instead of the primary green. */
 @Composable
 fun CountBadge(n: Int, meshcore: Boolean = false) {
-    val bg = if (meshcore) Mc.color else MaterialTheme.colorScheme.primary
-    val fg = if (meshcore) Mc.onColor else MaterialTheme.colorScheme.onPrimary
-    Box(Modifier.clip(CircleShape).background(bg).padding(horizontal = 7.dp, vertical = 2.dp)) {
-        Text("$n", color = fg, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+    val bg = if (meshcore) Mc.color else Palette.c.accent
+    val fg = if (meshcore) Mc.onColor else Palette.c.onAccent
+    Box(Modifier.heightIn(min = 22.dp).widthIn(min = 22.dp).clip(CircleShape).background(bg).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+        RawText(if (n > 99) "99+" else "$n", color = fg, style = Type.tag.copy(fontSize = 12.sp))
     }
 }
 
 /** A section title in a list; `meshcore` adds the MeshCore tag after it. */
 @Composable
 fun SectionLabel(text: String, meshcore: Boolean = false, modifier: Modifier = Modifier) {
-    Row(modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = if (meshcore) Mc.color else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-        if (meshcore) Text("separate radio network", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(modifier.padding(start = 32.dp, end = 16.dp, top = 22.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RawText(tr(text).uppercase(), style = Type.groupTitle, color = if (meshcore) Mc.color else Palette.c.textSub)
+        if (meshcore) Text("separate radio network", style = MaterialTheme.typography.labelSmall, color = Palette.c.textSub)
     }
 }
 
@@ -99,17 +116,118 @@ fun SignalBars(snr: Int?, modifier: Modifier = Modifier) {
     }
 }
 
-/** A segmented control with equal parts, e.g. Nodes | Sensors | Pages. */
+/** The mockup's signal badge: bars and the value ("+6 dB") in a pill, green, amber or red by how good it is; "not heard" without a value. */
 @Composable
-fun SegmentedTabs(items: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(3.dp)) {
+fun SignalBadge(snr: Int?, modifier: Modifier = Modifier) {
+    val p = Palette.c
+    val c = when { snr == null -> p.textSub; snr >= 0 -> p.ok; snr > -8 -> p.warn; else -> p.bad }
+    Row(modifier.clip(Radius.pill).background(c.copy(alpha = 0.16f)).padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        if (snr != null) {
+            val on = when { snr >= 8 -> 4; snr >= 4 -> 3; snr >= 0 -> 2; snr > -12 -> 1; else -> 0 }
+            Row(Modifier.height(11.dp), horizontalArrangement = Arrangement.spacedBy(1.5.dp), verticalAlignment = Alignment.Bottom) {
+                listOf(4, 6, 8, 11).forEachIndexed { i, h -> Box(Modifier.width(3.dp).height(h.dp).clip(RoundedCornerShape(1.dp)).background(if (i < on) c else c.copy(alpha = 0.3f))) }
+            }
+            RawText((if (snr > 0) "+" else "") + tr("{0} dB", snr), style = Type.tag, color = c)
+        } else RawText(tr("not heard"), style = Type.tag, color = c)
+    }
+}
+
+/** A segmented control with equal parts, e.g. Phone | Radio | Both. Same as [SegmentedControl]. */
+@Composable
+fun SegmentedTabs(items: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) =
+    SegmentedControl(items, selected, onSelect, modifier)
+
+/**
+ * Two to four equal segments (each at least 48 dp) on a surface2 track; the selected one is filled green. A segment in
+ * [disabled] is dimmed and struck through; a tap on it shows why ([whyDisabled], English, translated when shown).
+ * Read by TalkBack as a radio group.
+ */
+@Composable
+fun SegmentedControl(
+    items: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier,
+    disabled: Set<Int> = emptySet(), whyDisabled: (Int) -> String = { "" },
+) {
+    val p = Palette.c
+    Row(
+        modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(Radius.field).background(p.field).padding(3.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
         items.forEachIndexed { i, label ->
             val on = i == selected
+            val off = i in disabled
+            val bg by animateColorAsState(if (on && !off) p.accent else Color.Transparent, Motion.spec(Motion.T2), label = "seg")
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent)
-                    .clickable { onSelect(i) }.padding(vertical = 8.dp),
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(Radius.segment).background(bg)
+                    .selectable(on, role = Role.RadioButton) { if (off) UndoBar.show(whyDisabled(i).ifEmpty { "Not possible right now" }) else onSelect(i) }
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(label, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant) }
+            ) {
+                Text(label, style = Type.button, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = when { off -> p.textMute; on -> p.onAccent; else -> p.text },
+                    textDecoration = if (off) TextDecoration.LineThrough else null)
+            }
+        }
+    }
+}
+
+/** A rounded search field: filters as you type, with a clear button. */
+@Composable
+fun SearchField(
+    query: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier,
+    focus: Boolean = false, compact: Boolean = false,
+) {
+    val p = Palette.c
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(focus) { if (focus) runCatching { fr.requestFocus() } }
+    Row(
+        modifier.then(if (compact) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 4.dp)).fillMaxWidth().heightIn(min = 48.dp)
+            .clip(Radius.field).background(p.field).padding(start = 12.dp, end = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Search, null, Modifier.size(20.dp), tint = p.textSub)
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (query.isEmpty()) Text(placeholder, style = Type.body.copy(fontSize = 16.sp), color = p.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BasicTextField(
+                query, onChange, Modifier.fillMaxWidth().focusRequester(fr), singleLine = true,
+                textStyle = Type.body.copy(fontSize = 16.sp, color = p.text), cursorBrush = SolidColor(p.accent),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            )
+        }
+        if (query.isNotEmpty()) IconButton(onClick = { onChange("") }, Modifier.size(44.dp)) { Icon(Icons.Outlined.Close, "Clear the search", Modifier.size(18.dp), tint = p.textSub) }
+        else Spacer(Modifier.width(10.dp))
+    }
+}
+
+/** [text] with every match of [query] in bold green (search results). */
+@Composable
+fun highlight(text: String, query: String): AnnotatedString {
+    val q = query.trim()
+    if (q.isEmpty()) return AnnotatedString(text)
+    val accent = Palette.c.accent
+    return buildAnnotatedString {
+        var at = 0
+        while (true) {
+            val i = text.indexOf(q, at, ignoreCase = true)
+            if (i < 0) break
+            append(text.substring(at, i))
+            withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) { append(text.substring(i, i + q.length)) }
+            at = i + q.length
+        }
+        append(text.substring(at))
+    }
+}
+
+/** A filter pill: selected = filled green. At least 48 dp tall to touch, drawn 36 dp. */
+@Composable
+fun Pill(label: String, selected: Boolean, onClick: () -> Unit, violet: Boolean = false) {
+    val p = Palette.c
+    val bg = when { selected && violet -> p.meshcore; selected -> p.accent; else -> p.field }
+    val fg = when { selected && violet -> Mc.onColor; selected -> p.onAccent; else -> p.text }
+    Box(Modifier.heightIn(min = 48.dp).selectable(selected, role = Role.Tab, onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = 36.dp).clip(Radius.pill).background(bg).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+            Text(label, style = Type.button.copy(fontSize = 14.sp), color = fg, maxLines = 1)
         }
     }
 }
@@ -137,12 +255,11 @@ fun isUnnamed(title: String): Boolean = friendlyName(title) != title || title.st
 /** The text an avatar draws its letters from: unnamed people get "?", not the digits of their address. */
 fun avatarTitle(title: String): String = if (isUnnamed(title)) "?" else title
 
-/** A row of filter chips that scrolls sideways when it does not fit. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** A row of filter pills that scrolls sideways when it does not fit. */
 @Composable
 fun ChipRow(items: List<String>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { label -> FilterChip(selected = label == selected, onClick = { onSelect(label) }, label = { Text(label, maxLines = 1) }) }
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEach { label -> Pill(label, label == selected, { onSelect(label) }) }
     }
 }
 
@@ -153,23 +270,33 @@ fun ChipRow(items: List<String>, selected: String, onSelect: (String) -> Unit, m
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 fun BubbleFrame(mine: Boolean, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, onLong: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val p = Palette.c
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
             modifier.widthIn(max = 300.dp)
                 .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 6.dp, bottomEnd = if (mine) 6.dp else 18.dp))
-                .background(if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+                .background(if (mine) p.accent else p.surface)
                 .then(if (onClick != null || onLong != null) Modifier.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLong) else Modifier)
-                .padding(start = 12.dp, end = 10.dp, top = 7.dp, bottom = 5.dp),
-            content = content,
-        )
+                .padding(start = 12.dp, end = 10.dp, top = 7.dp, bottom = 6.dp),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides if (mine) p.onAccent else p.text) { content() }
+        }
     }
 }
 
+/** The text colour inside a bubble (on the green bubble of my own messages, or on a received one). */
+@Composable
+fun bubbleText(mine: Boolean): Color = if (mine) Palette.c.onAccent else Palette.c.text
+
+/** The quiet colour of times and notes inside a bubble. */
+@Composable
+fun bubbleMuted(mine: Boolean): Color = if (mine) Palette.c.onAccent.copy(alpha = 0.72f) else Palette.c.textSub
+
 /** A small rounded chip under a bubble or in a list, e.g. a route ("2 hops"). */
 @Composable
-fun MiniChip(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
-    Text(text, modifier.clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 7.dp, vertical = 2.dp),
-        style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
+fun MiniChip(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    Text(text, modifier.clip(RoundedCornerShape(8.dp)).background(Palette.c.surface2).padding(horizontal = 7.dp, vertical = 2.dp),
+        style = MaterialTheme.typography.labelSmall, color = if (color == Color.Unspecified) Palette.c.textSub else color, maxLines = 1)
 }
 
 // ---------- links in messages ----------
@@ -192,10 +319,11 @@ internal fun messageLinks(text: String): List<Triple<Int, Int, String>> = MESSAG
  * Pages browser. Used for Må:rse and MeshCore messages alike. Never translated (it is what people wrote).
  */
 @Composable
-fun MessageText(text: String, color: Color, modifier: Modifier = Modifier, onPage: () -> Unit = { PagesNav.open() }) {
+fun MessageText(text: String, color: Color, modifier: Modifier = Modifier, linkColor: Color = Color.Unspecified, onPage: () -> Unit = { PagesNav.open() }) {
     val links = messageLinks(text)
-    if (links.isEmpty()) { RawText(text, modifier, color = color); return }
-    val style = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+    val body = Type.body.copy(fontSize = 16.sp, lineHeight = 22.sp)
+    if (links.isEmpty()) { RawText(text, modifier, color = color, style = body); return }
+    val style = TextLinkStyles(SpanStyle(color = if (linkColor == Color.Unspecified) Palette.c.accent else linkColor, textDecoration = TextDecoration.Underline))
     val annotated = buildAnnotatedString {
         var at = 0
         for ((a, b, target) in links) {
@@ -207,5 +335,5 @@ fun MessageText(text: String, color: Color, modifier: Modifier = Modifier, onPag
         }
         append(text.substring(at))
     }
-    RawText(annotated, modifier, color = color)
+    RawText(annotated, modifier, color = color, style = body)
 }

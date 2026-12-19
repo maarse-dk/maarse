@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -47,50 +45,51 @@ fun CrawlPage() {
     val busy = run?.finished == false
 
     Column(Modifier.fillMaxWidth()) {
-        Card2(Modifier.padding(top = 4.dp)) {
-            Text(
-                tr("Maps who hears whom: asks a repeater you administer for its neighbours, then the neighbours you also administer, and so on, " +
-                    "one small question at a time. Shows every link with the signal as each side hears it, and flags links that are uneven or one-way."),
-                style = MaterialTheme.typography.bodyMedium,
+        // Mockup: one line, "Start at" as a row with a sheet, the start button; the numbers in the Advanced view.
+        PageIntro("Asks the repeaters you administer who they hear, one at a time.")
+        val known = nodes.values.sortedBy { Node.label(it.addr).lowercase() }
+        Group(Modifier.padding(top = 8.dp)) {
+            NavRow("Start at", value = if (start.isEmpty()) tr("Choose") else friendlyName(Node.label(start)), last = true) { if (!busy) menu = true }
+        }
+        if (menu) Sheet("Choose a node", { menu = false }) {
+            Group {
+                known.forEachIndexed { i, n ->
+                    ListRow(friendlyName(Node.label(n.addr)), raw = true, trailing = Trailing.Radio(start == n.addr), onClick = { start = n.addr; menu = false })
+                    if (i < known.lastIndex) RowDivider(16.dp)
+                }
+            }
+        }
+        if (SettingsView.advanced) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            OutlinedTextField(
+                value = max, onValueChange = { max = it.filter(Char::isDigit).take(2) }, enabled = !busy, singleLine = true, label = { Text(tr("Most nodes")) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = depth, onValueChange = { depth = it.filter(Char::isDigit).take(1) }, enabled = !busy, singleLine = true, label = { Text(tr("Hops")) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = interval, onValueChange = { interval = it.filter(Char::isDigit).take(3) }, enabled = !busy, singleLine = true, label = { Text(tr("Seconds between")) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
             )
         }
-        GroupTitle("Start at")
-        Card2 {
-            val known = nodes.values.sortedBy { Node.label(it.addr).lowercase() }
-            OutlinedButton(onClick = { menu = true }, enabled = !busy) { androidx.compose.material3.Text(if (start.isEmpty()) tr("Choose a node") else Node.label(start)) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                for (n in known) DropdownMenuItem(text = { androidx.compose.material3.Text(Node.label(n.addr)) }, onClick = { start = n.addr; menu = false })
+        PrimaryButton(if (busy) "Stop" else "Start crawl", {
+            if (busy) Crawl.stop()
+            else if (start.isNotEmpty()) Crawl.start(start, max.toIntOrNull() ?: 8, depth.toIntOrNull() ?: 3, interval.toIntOrNull() ?: 15)
+            else menu = true
+        }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        if (run?.edges?.isNotEmpty() == true) Group { NavRow("Export CSV", last = true) {
+            val r = run ?: return@NavRow
+            val i = Intent(Intent.ACTION_SEND).apply {
+                type = "text/csv"
+                putExtra(Intent.EXTRA_SUBJECT, "network-crawl.csv")
+                putExtra(Intent.EXTRA_TEXT, Crawl.csv(r))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                OutlinedTextField(
-                    value = max, onValueChange = { max = it.filter(Char::isDigit).take(2) }, enabled = !busy, singleLine = true, label = { Text(tr("Most nodes")) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = depth, onValueChange = { depth = it.filter(Char::isDigit).take(1) }, enabled = !busy, singleLine = true, label = { Text(tr("Hops")) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = interval, onValueChange = { interval = it.filter(Char::isDigit).take(3) }, enabled = !busy, singleLine = true, label = { Text(tr("Seconds between")) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                Button(onClick = {
-                    if (busy) Crawl.stop()
-                    else if (start.isNotEmpty()) Crawl.start(start, max.toIntOrNull() ?: 8, depth.toIntOrNull() ?: 3, interval.toIntOrNull() ?: 15)
-                    else Node.lastError.value = "Choose a node to start from"
-                }) { Text(if (busy) tr("Stop") else tr("Start")) }
-                OutlinedButton(enabled = run?.edges?.isNotEmpty() == true, onClick = {
-                    val r = run ?: return@OutlinedButton
-                    val i = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/csv"
-                        putExtra(Intent.EXTRA_SUBJECT, "network-crawl.csv")
-                        putExtra(Intent.EXTRA_TEXT, Crawl.csv(r))
-                    }
-                    runCatching { ctx.startActivity(Intent.createChooser(i, "Export CSV")) }
-                }) { Text(tr("Export CSV")) }
-            }
+            runCatching { ctx.startActivity(Intent.createChooser(i, "Export CSV")) }
+        } }
+        if (run == null) {
+            GroupTitle("Result")
+            EmptyScene(Scene.NET, tr("No links yet"), tr("Start a crawl."))
         }
         val r = run
         if (r != null) {
@@ -98,10 +97,10 @@ fun CrawlPage() {
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
             GroupTitle("Result")
             Card2 {
-                Text("${s.asked} nodes asked, ${s.answered} answered, ${s.links} links found" + if (busy) " (still going)" else "", fontWeight = FontWeight.SemiBold)
-                if (s.silent > 0) Text("${s.silent} did not answer: you must be an administrator of a node, and it must be in reach.", style = MaterialTheme.typography.bodySmall, color = muted)
-                if (s.odd > 0) Text("${s.odd} links look uneven or one-way: check the antennas or the settings at that end.", style = MaterialTheme.typography.bodySmall, color = muted)
-                if (s.unknown > 0) Text("${s.unknown} neighbours are not known here (no announce heard), so they were not asked.", style = MaterialTheme.typography.bodySmall, color = muted)
+                Text(tr(if (busy) "{0} nodes asked, {1} answered, {2} links found (still going)" else "{0} nodes asked, {1} answered, {2} links found", s.asked, s.answered, s.links), fontWeight = FontWeight.SemiBold)
+                if (s.silent > 0) Text(tr("{0} did not answer: you must be an administrator of a node, and it must be in reach.", s.silent), style = MaterialTheme.typography.bodySmall, color = muted)
+                if (s.odd > 0) Text(tr("{0} links look uneven or one-way: check the antennas or the settings at that end.", s.odd), style = MaterialTheme.typography.bodySmall, color = muted)
+                if (s.unknown > 0) Text(tr("{0} neighbours are not known here (no announce heard), so they were not asked.", s.unknown), style = MaterialTheme.typography.bodySmall, color = muted)
             }
             GroupTitle("Nodes asked")
             Card2 {

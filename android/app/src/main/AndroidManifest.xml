@@ -52,7 +52,7 @@
 
     <application
         android:name=".MaarseApp"
-        android:label="Må:rse"
+        android:label="${appLabel}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"

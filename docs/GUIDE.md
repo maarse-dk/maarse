@@ -27,7 +27,7 @@ A host stops publishing an address that has gone quiet: after 30 hours without a
 Windows:  .\scripts\build-firmware.ps1 <board>  [-Flash]
 Linux:    ./scripts/build-firmware.sh <board>  [flash]
 
-board:    wismesh-tag | xiao-nrf52840 | heltec-t114 | heltec-v3 | heltec-v4 | xiao-esp32s3
+board:    wismesh-tag | xiao-nrf52840 | heltec-v3 | heltec-v4 | xiao-esp32s3
 ```
 
 - **nRF52840** (WisMesh Tag, XIAO nRF52840): the script makes `dist/maarse-<board>.uf2`. Double-click the board's reset button and drag the file onto the USB drive that shows up.
@@ -37,14 +37,18 @@ Then connect with the web client via **USB / serial** (needs Chrome or Edge) or 
 
 ## Finding your way
 
-The phone app and the web client have the same four places, under the same names:
+The phone app and the web client each have four places. In the working copy (not yet released) the phone app has moved to
+the new layout; the web client still has the old one, with **Contacts** where the phone has **Explore**:
 
 | Place | What is there |
 |---|---|
-| **Chats** | All conversations, search, new chat or group, mark all as read |
+| **Chats** | All conversations. Search (people, chats, filters All, Unread, Direct and Channels, mark all as read) and + (New chat: scan QR, channel or group, link or address, your contact card, people nearby). A conversation's ⋮ holds game, members, invite, who gets your messages, contact and Delete chat |
 | **Map** | Where people, repeaters and sensors are; search; layers (on a PC also the list beside the map) |
-| **Contacts** | People, Repeaters, Sensors and Pages; add a contact |
-| **You** | Your name and QR code, search in the settings, Network (status, role and regions, troubleshooting), Radio, Account and devices, Notifications, Appearance and language, and under More: Tools, MeshCore, Internet and sharing |
+| **Explore** (phone) | Pages: favourites, address or search, page servers |
+| **Contacts** (web client) | People, Repeaters, Sensors and Pages; add a contact |
+| **You** | Your name and QR code, search in the settings, Network (status, role and regions, troubleshooting), Radio, Sensors, Repeaters (with Announces), Profile and account, Notifications, Appearance and language, and under More: Tools, MeshCore, Internet and sharing |
+
+On the phone, people are found through Chats › Search and New chat; Sensors and Repeaters are under You.
 
 In the car (Android Auto) the map is the first screen, with buttons for **Chats**, **Contacts**, **You** and war
 driving. The car has no keyboard while driving, so names, searching, joining channels, pairing, backup words, camera
@@ -412,7 +416,7 @@ A maarse-host at home can work as one shared inbox that the phone, the laptop an
 - **Load control** (experimental, off): `qos::ChannelLoad` measures airtime heard and sent over 60 s, and with `Router::load_control` a node at more than 25 % load originates or forwards at most 6 path requests per minute (`qos::PathQuota`; its own requests wait for the next minute), doubles its flood delay and path retry interval; `qos::announce_interval_ms` gives a longer announce interval. In `maarse-sim --load-control on` (200 nodes on 12 km, scaled timeouts) it helped under stress at SF11 (200 messages: 64 -> 75 % delivered, 36 -> 56 % acknowledged; 400 messages: 39 -> 51 %, 8 -> 22 %) but not at SF12 (43 -> 39 % and 25 -> 25 % delivered), and at normal load it cost deliveries (SF11 120 nodes 90 -> 85 %, SF12 70 -> 59 %; 200 nodes SF12 86 -> 74 %) for 10-20 % less airtime. A 40 % threshold with 10 requests per minute was no better. So the firmware does not use it.
 - Roles: `Client`, `Repeater`, `Relay` (forest mode, at most 4 hops) and `Anchor`. Relays carry messages they cannot deliver (4 copies, see *Carry*); repeaters and clients do not.
 
-**Linking a device and the Settings menu (Android and web client).** Account and devices is one place in Settings on both sides, with the same words. On the **new** device choose *Link this device to my account*; it waits ten minutes and shows its address, a QR code and check words (*Copy address* and *Copy link* in the web client). On the **master** choose *Link a device*: the Android app links as soon as it scans the code, and the web client links the pasted address or link with Enter. Both devices then show the same check words. In the Android Settings the connection choice has one home, *How this phone connects* (this phone is the node, through my radio only, my home computer, and server on this phone), and the role has one home, *Role and regions* under *This node*, which shows the current role in the list. Changing the role of a phone node asks first, because the node restarts. *Site* (antenna height, gain and position of a fixed node) only appears for a repeater or an anchor; a phone's own position is shared under *Name and position*.
+**Linking a device and the Settings menu (Android and web client).** Profile and account is one place in Settings on both sides, with the same words. On the **new** device choose *Link this device to my account*; it waits ten minutes and shows its address, a QR code and check words (*Copy address* and *Copy link* in the web client). On the **master** choose *Link a device*: the Android app links as soon as it scans the code, and the web client links the pasted address or link with Enter. Both devices then show the same check words. In the Android Settings the connection choice has one home, *How this phone connects* (this phone is the node, through my radio only, my home computer, and server on this phone), and the role has one home, *Role and regions* under *This node*, which shows the current role in the list. Changing the role of a phone node asks first, because the node restarts. *Site* (antenna height, gain and position of a fixed node) only appears for a repeater or an anchor; a phone's own position is shared under *Profile and account*.
 
 **Files between linked devices (from 0.9.23).** A picture or file that a contact sends to a person arrives on one of the person's devices; that device then passes a copy on to the person's other devices that it reaches over the internet, and each shows it in the conversation with the contact. Files the person sends from one device are not yet copied to the other devices. A file received from a contact can be opened again from the chat history after a reload: the host keeps it in its `files` folder and serves it to the clients at `GET /api/files/received` (conversation, file name and type; only pictures and sound are shown, everything else is a download). Both devices must run a version with this change. The message is `SIBLING_FILE` (op 13).
 
@@ -874,7 +878,7 @@ Recording where a radio hears the network, and sharing it as open data (CC0). Th
 
 ## Position and telemetry
 
-Position is **not** shared by default, and neither is it by the setup guide (Android and web client), where the place step starts on **Hidden**: sharing is always the person's own choice. Sharing is not limited to friends: the position goes in the announce, so every node that hears it, and the shared server's public map, can see it at the chosen precision. Under You > Name and position (web client; Android: You > Name and position) you can choose the precision (off / about 10 km / about 1 km / precise) and telemetry (battery, uptime, energy status); command `0x22`/`0x23`, reply `0xA2`. The node stores the position, but sends it rounded to the centre of a grid cell (0.1° or 0.01°); only "precise" sends the exact position (the client asks first). The fields are in the announce's app data after the FS field (`0x03` position, `0x04` telemetry, type | length | data, at most 67 of 99 bytes in total, counting the name and role fields), so older nodes ignore them. Received positions and telemetry are shown as a list (event `0xA3`), without maps from outside. Temperature is part of the format, but the nRF52840's TEMP peripheral is owned by Bluetooth (MPSL), so it is not sent yet.
+Position is **not** shared by default, and neither is it by the setup guide (Android and web client), where the place step starts on **Hidden**: sharing is always the person's own choice. Sharing is not limited to friends: the position goes in the announce, so every node that hears it, and the shared server's public map, can see it at the chosen precision. Under You > Profile and account (web client; Android: You > Profile and account) you can choose the precision (off / about 10 km / about 1 km / precise) and telemetry (battery, uptime, energy status); command `0x22`/`0x23`, reply `0xA2`. The node stores the position, but sends it rounded to the centre of a grid cell (0.1° or 0.01°); only "precise" sends the exact position (the client asks first). The fields are in the announce's app data after the FS field (`0x03` position, `0x04` telemetry, type | length | data, at most 67 of 99 bytes in total, counting the name and role fields), so older nodes ignore them. Received positions and telemetry are shown as a list (event `0xA3`), without maps from outside. Temperature is part of the format, but the nRF52840's TEMP peripheral is owned by Bluetooth (MPSL), so it is not sent yet.
 
 ## Alerts (signed public warnings)
 
@@ -950,7 +954,7 @@ Discovery (`homeassistant/sensor/maarse_s<short>/ch<N>/config`, `homeassistant/b
 
 ## Display name
 
-Under **You > Name and position > Your name** in the web client (Android: You > Name and position) you can choose a name of at most 24 bytes (command `0x24 SetName`, `0x25 GetName`, reply `0xa4 Name`). The name is sent in the announce's app data as field `0x05 | length | UTF-8` (`maarse-core/src/appdata.rs`), so older nodes skip it. maarse-host stores it in `<data>/name.txt`, the firmware in flash.
+Under **You > Profile and account > Your name** in the web client (Android: You > Profile and account) you can choose a name of at most 24 bytes (command `0x24 SetName`, `0x25 GetName`, reply `0xa4 Name`). The name is sent in the announce's app data as field `0x05 | length | UTF-8` (`maarse-core/src/appdata.rs`), so older nodes skip it. maarse-host stores it in `<data>/name.txt`, the firmware in flash.
 
 Other people's names come with `NodeInfo` (`0xa3`) and are shown in the web client with `~` in front, e.g. `~Kasper`. A nickname you have given the contact yourself wins. Control characters are removed, and the name is truncated without cutting a character in half.
 
@@ -1147,7 +1151,7 @@ as soon as the node is online and again every 10 seconds after a failure.
 
 **Areas of MeshCore channels.** Besides the default region in *Sending settings*, Public and every channel can have its own area (the backbone file `scopes.txt` in the person folder, lines `<conversation> <region>`, written by the operation `set-scope:<conversation>:<hex of the region, empty to clear>`). A channel with an area goes out as one copy with that region's transport code, so only repeaters that know the area pass it on; without an area the default region list applies. Received channel messages carry the area they were sent to (`scope` in the history: empty for none, `?` for a code that matches no known name; known names are dk, nordjylland, midtjylland, syddanmark, sjaelland, hovedstaden and the person's own areas). An area is for sorting and saving airtime, not access control. Adverts, direct messages and repeater requests keep the default region list.
 
-**Name.** Your Må:rse name (You → Name and position) is also the MeshCore node's name;
+**Name.** Your Må:rse name (You → Profile and account) is also the MeshCore node's name;
 it goes out with the next advert.
 
 **Repeaters, rooms and sensors.** Log in with the node's own password. It is not

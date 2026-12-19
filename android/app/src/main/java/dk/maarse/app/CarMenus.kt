@@ -352,7 +352,7 @@ private class CarSettingsScreen(carContext: CarContext) : CarListScreen(carConte
             Item(tr("Language"), if (I18n.choice == I18n.AUTO) tr("Automatic") else I18n.languages.firstOrNull { it.code == I18n.choice }?.name ?: "English") { go(CarLanguageScreen(carContext)) },
             Item(tr("MeshCore"), if (Node.meshcoreAccess.value.key != null) tr("Set up") else tr("Set up on the phone")),
             Item("ATAK", tr("Share with the ATAK app on the phone"), on = atak, set = { AtakBridge.setEnabled(it) }),
-            Item(tr("Account and devices"), tr("Backup and new devices are done on the phone")),
+            Item(tr("Profile and account"), tr("Backup and new devices are done on the phone")),
         )
     }
 }

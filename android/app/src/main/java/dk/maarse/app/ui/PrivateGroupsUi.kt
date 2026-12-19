@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.TextButton
@@ -99,7 +97,7 @@ internal fun InviteDialog(addr: String, onForgot: () -> Unit, onDone: () -> Unit
     val link = remember(addr) { Node.inviteLink(addr) } ?: return
     var forget by remember { mutableStateOf(false) }
     if (forget) {
-        AlertDialog(
+        AlertDialog(danger = true, 
             onDismissRequest = { forget = false },
             title = { Text("Forget the group?") },
             text = { Text("The key and the messages are removed from this phone. To get back in you need a new invitation.") },
@@ -112,7 +110,7 @@ internal fun InviteDialog(addr: String, onForgot: () -> Unit, onDone: () -> Unit
         onDismissRequest = onDone,
         title = { Text("Invitation") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier /* the dialog scrolls */, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Everyone with the invitation can read and write in the group.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 ShareInvitation(link)
                 TextButton(onClick = { forget = true }) { Text("Forget the group") }
@@ -169,7 +167,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
     val members = g.members.entries.filter { it.value != 3 }.sortedByDescending { it.value }
     val asking = g.members.entries.filter { it.value == 3 }
     remove?.let { a ->
-        AlertDialog(
+        AlertDialog(danger = true, 
             onDismissRequest = { remove = null },
             title = { Text("Remove from the group?") },
             text = { Text("They keep what they have already received.") },
@@ -179,7 +177,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
         return
     }
     if (leave) {
-        AlertDialog(
+        AlertDialog(danger = true, 
             onDismissRequest = { leave = false },
             title = { Text("Leave the group?") },
             text = { Text("The messages are removed from this phone.") },
@@ -194,7 +192,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
         onDismissRequest = onDone,
         title = { RawText(g.name) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier /* the dialog scrolls */, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (g.state != 1) Text(memberGroupState(g), color = MaterialTheme.colorScheme.error)
                 if (asking.isNotEmpty()) Text("Asks to join", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge)
                 asking.forEach { (a, _) ->

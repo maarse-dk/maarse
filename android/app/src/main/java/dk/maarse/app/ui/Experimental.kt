@@ -49,58 +49,6 @@ import dk.maarse.app.Node
 import dk.maarse.app.SweepStore
 import dk.maarse.app.tr
 
-/** The Tools page (You > Tools): things one does, not things one sets. */
-@Composable
-fun ExperimentalMenu(onGo: (MePage) -> Unit) {
-    val coverage by History.coverageOn.collectAsState()
-    var keep by remember { mutableStateOf(History.keep) }
-    GroupTitle("Safety")
-    Group {
-        val trip by dk.maarse.app.CheckIn.trip.collectAsState()
-        GroupRow("Are you OK?", if (trip == null) "A contact gets an alarm if you stop answering" else "It is on", last = true, leading = { RowIcon(Icons.Outlined.HealthAndSafety) }) { onGo(MePage.X_OK) }
-    }
-    GroupTitle("Find and aim")
-    Group {
-        GroupRow("Sight", "Point the camera around to see where radios are", leading = { RowIcon(Icons.Outlined.Explore) }) { onGo(MePage.X_SIGHT) }
-        GroupRow("Fox hunt", "Find a hidden or lost radio", leading = { RowIcon(Icons.Outlined.Search) }) { onGo(MePage.X_FOX) }
-        GroupRow("Antenna aiming", "Turn an antenna until the signal is best", last = true, leading = { RowIcon(Icons.Outlined.SettingsInputAntenna) }) { onGo(MePage.X_AIM) }
-    }
-    GroupTitle("Coverage and air")
-    Group {
-        GroupRow("Range walk", "Walk or drive and see where a repeater can be reached", leading = { RowIcon(Icons.Outlined.DirectionsWalk) }) { onGo(MePage.X_WALK) }
-        GroupRow("War driving", "Record where your radio hears the network", leading = { RowIcon(Icons.Outlined.PinDrop) }) { onGo(MePage.WARDRIVING) }
-        GroupRow("Spectrum and waterfall", "Who is on the air around you", leading = { RowIcon(Icons.Outlined.GraphicEq) }) { onGo(MePage.X_SPECTRUM) }
-        GroupRow("Recordings", SweepStore.items.collectAsState().value.size.let { if (it == 0) "Record a scan for minutes and play it back" else "$it saved scans" }, last = true, leading = { RowIcon(Icons.Outlined.Timeline) }) { onGo(MePage.X_RECORDINGS) }
-    }
-    GroupTitle("Repeaters you look after")
-    Group {
-        GroupRow("Change several repeaters", "One setting on up to 10 repeaters, one at a time", leading = { RowIcon(Icons.Outlined.Router) }) { onGo(MePage.BATCH) }
-        GroupRow("New radio by cable", "Put Må:rse on a board in the phone's USB socket", last = true, leading = { RowIcon(Icons.Outlined.Router) }) { onGo(MePage.FLASH) }
-    }
-    GroupTitle("Options")
-    Group {
-        SwitchRow("Show war driving on the map", "Adds an optional layer to the Map tab: where your radio has heard others, from the places you have been.", coverage) { History.showCoverage = it }
-        SwitchRow("Keep history", "Battery, temperature, noise and neighbour signals, for the last 7 days. Stays on the phone.", keep, last = true) { keep = it; History.keep = it }
-    }
-}
-
-/** Troubleshooting (You > Network): for when something does not work. */
-@Composable
-fun TroubleMenu(onGo: (MePage) -> Unit) {
-    GroupTitle("Start here")
-    Group {
-        GroupRow("A message's journey", "See which way a message takes", leading = { RowIcon(Icons.Outlined.Route) }) { onGo(MePage.X_JOURNEY) }
-        GroupRow("Ping test", "Loss, round trip and range along a route", last = true, leading = { RowIcon(Icons.Outlined.Timeline) }) { onGo(MePage.X_PING) }
-    }
-    GroupTitle("For the technical")
-    Group {
-        GroupRow("Signal per neighbour", "How each link changes over time", leading = { RowIcon(Icons.Outlined.ShowChart) }) { onGo(MePage.X_NEIGHBOURS) }
-        GroupRow("Traffic and debugging", "Which way packets go, and why", leading = { RowIcon(Icons.Outlined.Timeline) }) { onGo(MePage.TRAFFIC) }
-        GroupRow("Network crawl", "Who hears whom, asked of the repeaters one by one", leading = { RowIcon(Icons.Outlined.Timeline) }) { onGo(MePage.X_CRAWL) }
-        GroupRow("DHT check", "Does the backbone DHT work as intended", last = true, leading = { RowIcon(Icons.Outlined.Timeline) }) { onGo(MePage.X_DHT) }
-    }
-}
-
 // ---------- charts ----------
 
 private val LINE_LIGHT = listOf(Color(0xFF1F6F5C), Color(0xFF3F72AF), Color(0xFFB8730A), Color(0xFF9C4A6E), Color(0xFF7A5C2E))
@@ -174,6 +122,14 @@ fun PowerPage() {
     val now = System.currentTimeMillis()
     val span = if (range == 0) 24 * 3600_000L else 7 * 24 * 3600_000L
     val pct = stats[85]; val mv = stats[49]?.takeIf { it > 0 }; val ext = stats[82] == 1
+    // No radio: one picture and one way on, as in the mockup.
+    val conn by Node.conn.collectAsState()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val radio = conn.mode == dk.maarse.app.Mode.BLE || dk.maarse.app.ModemBridge.connected
+    if (!radio && pct == null && mv == null && hist.isEmpty()) {
+        EmptyScene(Scene.RADIO, tr("No radio connected"), tr("The battery and the temperature come from the radio."), button = tr("Connect"), onButton = { ConnectNav.open() })
+        return
+    }
     Card2(Modifier.padding(top = 4.dp)) {
         Text("Radio battery", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (pct == null && mv == null) Text("No battery value from the radio yet.", style = MaterialTheme.typography.bodyMedium)
@@ -280,11 +236,13 @@ fun NeighbourSignalPage() {
         if (byLink.isEmpty()) Text(if (History.keep) "No neighbours heard yet. A value is saved once a minute while the app runs." else "History is off. Turn it on under Experimental.", style = MaterialTheme.typography.bodyMedium)
         else TimeChart(byLink.mapIndexed { i, e -> Series(LINE_COLOURS[i % LINE_COLOURS.size], e.value.map { it.t to it.snr.toFloat() }) }, now - span, now, -20f, 10f, listOf(-20f, -10f, 0f, 10f), low = -10f, height = 170)
     }
+    if (byLink.isNotEmpty()) GroupTitle("Per neighbour")
     if (byLink.isNotEmpty()) Group {
         byLink.forEachIndexed { i, e ->
             val last = e.value.last()
             val addr = nodes.keys.firstOrNull { it.startsWith(e.key) }
-            val title = addr?.let { Node.label(it) } ?: e.key
+            // Names, not hex (an unnamed node is "Unnamed · 4391").
+            val title = friendlyName(addr?.let { Node.label(it) } ?: e.key.take(8))
             val first = e.value.take(3).map { it.snr }.average(); val end = e.value.takeLast(3).map { it.snr }.average()
             val trend = when { e.value.size < 6 -> "new"; end - first <= -3 -> "dropping"; end - first >= 3 -> "improving"; else -> "steady" }
             val colour = when { last.snr >= 0 -> MaterialTheme.colorScheme.primary; last.snr >= -10 -> Color(0xFFB8730A); else -> MaterialTheme.colorScheme.error }

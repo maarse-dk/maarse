@@ -3,6 +3,10 @@ package dk.maarse.app.ui
 import androidx.activity.compose.BackHandler
 import dk.maarse.app.Areas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,20 +33,18 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.TextButton
@@ -249,37 +251,31 @@ fun McSendingSettings(radio: Node.McRadio, onDone: () -> Unit) {
     var region by remember { mutableStateOf(radio.scope) }
     var error by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    AlertDialog(
-        onDismissRequest = onDone,
-        title = { Text("Sending settings") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Path hash size", style = MaterialTheme.typography.labelLarge, color = muted)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (n in 1..3) @OptIn(ExperimentalMaterial3Api::class) FilterChip(size == n, { size = n }, label = { Text(plural(n, "byte"), maxLines = 1) })
+    var hashSheet by remember { mutableStateOf(false) }
+    // Mockup: the sheet "Sending (MeshCore)": a Path hash row (its own sheet), the default area, a note and Save.
+    Sheet("Sending (MeshCore)", onDone) {
+        Group { NavRow("Path hash", value = plural(size, "byte"), last = true) { hashSheet = true } }
+        OutlinedTextField(region, { region = it.replace(" ", "").replace("#", "") }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), singleLine = true,
+            label = { Text("Default area for new channels and adverts", maxLines = 1) }, placeholder = { Text("e.g. dk,dk-nordjylland") })
+        PageNote("2 or 3 bytes need repeaters that support it.")
+        if (SettingsView.advanced) PageNote("A region scope makes only repeaters with that region pass your messages on. With several regions, each message is sent once per region.")
+        if (error.isNotEmpty()) GuideLive(if (error == "Saving…") "" else "bad", tr(error))
+        PrimaryButton("Save", {
+            if (region.isNotEmpty() && (region.split(",").size > 8 || !region.split(",").all { Regex("[A-Za-z0-9-]{1,24}").matches(it) })) {
+                error = "Up to 8 regions, separated by commas. A region uses letters, digits and -, up to 24 characters."
+            } else {
+                error = "Saving…"
+                scope.launch {
+                    val answer = Node.mcCall("set-radio:$size:${region.toByteArray().hex()}")
+                    if (answer?.radio?.hashSize == size && answer.radio.scope == region) { Node.mcAsk("overview"); onDone() }
+                    else error = "Not saved. The backbone server did not accept it: it probably needs updating to the newest version."
                 }
-                OutlinedTextField(region, { region = it.replace(" ", "").replace("#", "") }, Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text("Default area for new channels and adverts", maxLines = 1) })
-                Text("2 or 3 bytes need repeaters that support it. A region scope makes only repeaters with that region pass your messages on. With several regions, each message is sent once per region.", style = MaterialTheme.typography.bodySmall, color = muted)
-                if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                if (region.isNotEmpty() && (region.split(",").size > 8 || !region.split(",").all { Regex("[A-Za-z0-9-]{1,24}").matches(it) })) {
-                    error = "Up to 8 regions, separated by commas. A region uses letters, digits and -, up to 24 characters."
-                } else {
-                    error = "Saving…"
-                    scope.launch {
-                        val answer = Node.mcCall("set-radio:$size:${region.toByteArray().hex()}")
-                        if (answer?.radio?.hashSize == size && answer.radio.scope == region) { Node.mcAsk("overview"); onDone() }
-                        else error = "Not saved. The backbone server did not accept it: it probably needs updating to the newest version."
-                    }
-                }
-            }) { Text("Save") }
-        },
-        dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
-    )
+        }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+    }
+    if (hashSheet) Sheet("Path hash", { hashSheet = false }) {
+        ChoiceList((1..3).map { it.toString() to plural(it, "byte") }, size.toString()) { size = it.toInt(); hashSheet = false }
+    }
 }
 
 /** New MeshCore chat: a channel name or a node's public key. `onDone(true)` when a chat was started or a channel joined. */
@@ -292,7 +288,7 @@ fun NewMeshCoreChat(onDone: (opened: Boolean) -> Unit) {
         onDismissRequest = { onDone(false) },
         title = { Text("New MeshCore chat") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier /* the dialog scrolls */, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(channel, { channel = it.lowercase().removePrefix("#") }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text("Join a channel, e.g. hike", maxLines = 1) })
                 OutlinedTextField(key, { key = it.trim().lowercase() }, Modifier.fillMaxWidth(), singleLine = true,
@@ -373,49 +369,53 @@ fun McChatScreen(c: Node.McConversation, onBack: () -> Unit) {
     val state = rememberLazyListState()
     LaunchedEffect(items.size) { if (items.isNotEmpty()) state.scrollToItem(items.size) }
     val lastOwn = items.indexOfLast { it.mine }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Row(
-            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 4.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    val p = Palette.c
+    var menuOpen by remember { mutableStateOf(false) }
+    var filterOpen by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().background(p.bg)) {
+        ChatTopBar(
+            onBack = onBack,
+            avatar = {
+                if (c.kind == "direct") {
+                    if (node != null && node.type in 2..4) NodeIcon(node.type, 40) else Avatar(if (c.title.endsWith("…")) "?" else c.title, c.id, 40.dp)
+                } else ConvTile(Icons.Outlined.Tag, 40.dp)
+            },
+            title = c.title, meshcore = true,
+            sub = tr(when (c.kind) { "public" -> "Public channel"; "channel" -> "Channel"; else -> "Direct message" }) +
+                (node?.let { " · ${tr(hops(it.hops))} · ${snrText(it)}" } ?: "") + (if (hasArea) " · " + areaTitle(areaNow) else ""),
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            if (c.kind == "direct") {
-                if (node != null && node.type in 2..4) NodeIcon(node.type, 40) else Avatar(if (c.title.endsWith("…")) "?" else c.title, c.id, 40.dp)
-            } else ChannelDisc(40)
-            Column(Modifier.weight(1f)) {
-                RawText(c.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    when (c.kind) {
-                        "public" -> "MeshCore · public channel"
-                        "channel" -> "MeshCore · channel"
-                        else -> "MeshCore" + (node?.let { " · ${hops(it.hops)} · ${snrText(it)}" } ?: " · direct message")
-                    }, style = MaterialTheme.typography.labelSmall, color = Mc.color, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (hasArea) AreaChip(areaNow, meshcore = true, modifier = Modifier.padding(end = 4.dp)) { areaOpen = true }
-            if (node != null) IconButton(onClick = { Node.mcAsk("favorite:${node.key}:${if (node.favorite) 0 else 1}"); Node.mcAsk("nodes") }) {
+            if (node != null) IconButton(onClick = { Node.mcAsk("favorite:${node.key}:${if (node.favorite) 0 else 1}"); Node.mcAsk("nodes") }, Modifier.size(48.dp)) {
                 Icon(if (node.favorite) Icons.Default.Star else Icons.Default.StarBorder, tr(if (node.favorite) "Remove from favourites" else "Add to favourites"),
                     tint = if (node.favorite) Mc.color else muted)
             }
+            if (hasArea) BarIcon(Icons.Default.MoreVert, "More", { menuOpen = true })
+        }
+        if (menuOpen) Sheet(c.title, { menuOpen = false }, rawTitle = true) {
+            ListRow("Who gets your messages", sub = areaTitle(areaNow), leading = { Tile(Icons.Outlined.Public) }) { menuOpen = false; areaOpen = true }
+            if (areaOptions.isNotEmpty()) ListRow("Show messages from", sub = when (areaFilter) { null -> tr("All areas"); "" -> tr("No area"); else -> areaTitle(areaFilter) },
+                leading = { Tile(Icons.Outlined.FilterList) }) { menuOpen = false; filterOpen = true }
+        }
+        if (filterOpen) Sheet("Show messages from", { filterOpen = false }) {
+            @Composable fun option(v: String?, label: String) = ListRow(label, raw = true, trailing = Trailing.Radio(areaFilter == v)) {
+                filterRaw = when (v) { null -> null; "" -> "-"; else -> v }
+                Node.prefs.setAreaFilter(prefKey, filterRaw)
+                filterOpen = false
+            }
+            option(null, tr("All areas"))
+            for (o in areaOptions) option(o, if (o.isEmpty()) tr("No area") else areaTitle(o))
+            Text("Your own messages are always shown.", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = Type.rowSub, color = p.textSub)
         }
         if (areaOpen) AreaSheet(areaNow, meshcore = true, onDismiss = { areaOpen = false }, onPick = { area ->
             areaOpen = false
             areaScope.launch { Node.mcCall("set-scope:${scopeKey(c)}:${area.toByteArray().hex()}"); Node.mcAsk("overview") }
         })
-        if (areaOptions.isNotEmpty()) AreaFilterRow(areaOptions, areaFilter) { v ->
-            filterRaw = when (v) { null -> null; "" -> "-"; else -> v }
-            Node.prefs.setAreaFilter(prefKey, filterRaw)
-        }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = state, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
-            if (items.isEmpty()) item { Text("No messages yet. Say hello.", Modifier.padding(16.dp), color = muted) }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = state, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+            if (items.isEmpty()) item { EmptyScene(Scene.CHATS, "No messages yet", "Say hello. MeshCore messages are short: up to 90 characters in a channel.") }
             items(items.size) { i ->
                 val m = items[i]
                 val newDay = i == 0 || dayName(items[i - 1].ts) != dayName(m.ts)
                 Column(Modifier.fillMaxWidth()) {
-                    if (newDay && m.ts > 0) Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
-                        Text(dayName(m.ts), style = MaterialTheme.typography.labelSmall, color = muted,
-                            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 10.dp, vertical = 4.dp))
-                    }
+                    if (newDay && m.ts > 0) DayPill(tr(dayName(m.ts)))
                     McBubble(c, m, open = shown == i, lastOwn = i == lastOwn, onTap = { shown = if (shown == i) null else i },
                         onMention = { sender ->
                             val h = Mentions.handle(sender)
@@ -425,27 +425,14 @@ fun McChatScreen(c: Node.McConversation, onBack: () -> Unit) {
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 12.dp),
+            Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextField(
-                text, { if (it.toByteArray().size <= max) text = it }, Modifier.weight(1f),
-                placeholder = { Text("Write a message", maxLines = 1) },
-                suffix = { Text("${text.toByteArray().size}/$max", style = MaterialTheme.typography.labelSmall, color = muted) },
-                shape = RoundedCornerShape(24.dp), maxLines = 3,
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
-            )
-            // The send button carries the MeshCore marker colour, so it is clear which network the message goes to.
-            Box(
-                Modifier.size(48.dp).clip(CircleShape).background(if (text.isBlank()) MaterialTheme.colorScheme.outline else Mc.color).clickable(enabled = text.isNotBlank()) {
-                    Node.mcAsk(payload(c, "send", text.trim().toByteArray().hex())); Node.mcAsk(historyPayload(c)); Node.mcAsk("overview")
-                    text = ""
-                },
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.AutoMirrored.Filled.Send, "Send", tint = if (text.isBlank()) MaterialTheme.colorScheme.surface else Mc.onColor) }
+            ComposerField(text, { if (it.toByteArray().size <= max) text = it }, Modifier.weight(1f), placeholder = "Message", counter = "${text.toByteArray().size}/$max", maxLines = 3)
+            SendCircle(Icons.AutoMirrored.Filled.Send, "Send", text.isNotBlank()) {
+                Node.mcAsk(payload(c, "send", text.trim().toByteArray().hex())); Node.mcAsk(historyPayload(c)); Node.mcAsk("overview")
+                text = ""
+            }
         }
     }
 }
@@ -475,8 +462,9 @@ private fun McDetails(c: Node.McConversation, m: Node.McMessage) {
     if (m.mine && m.repeaters.isNotEmpty()) rows += "Repeated by" to m.repeaters.joinToString(", ") { name(it) }
     for ((k, v) in rows) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(k, style = MaterialTheme.typography.labelSmall, color = muted)
-        RawText(v, style = MaterialTheme.typography.labelSmall)
+        RawText(v, style = MaterialTheme.typography.labelSmall, color = Palette.c.text)
     }
+    if (rows.isEmpty()) Text("No route details for this message.", style = MaterialTheme.typography.labelSmall, color = muted)
 }
 
 /** One MeshCore message in the same bubble as a Må:rse message. The sender of a channel message sits above the text. */
@@ -490,19 +478,25 @@ private fun McBubble(c: Node.McConversation, m: Node.McMessage, open: Boolean, l
     val meta: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (!m.mine) AreaLabel(m.scope)
-            Text(clock(m.ts), maxLines = 1, style = MaterialTheme.typography.labelSmall, color = muted)
+            RawText(clock(m.ts), maxLines = 1, style = MaterialTheme.typography.labelSmall, color = bubbleMuted(m.mine))
             if (m.mine) Icon(if (delivered) Icons.Filled.DoneAll else Icons.Filled.Done, if (delivered) "Delivered" else "Sent", Modifier.size(15.dp),
-                tint = if (delivered) MaterialTheme.colorScheme.primary else muted)
+                tint = if (delivered) Palette.c.onAccent else bubbleMuted(true))
         }
     }
-    BubbleFrame(m.mine, onClick = onTap) {
-        if (sender != null) RawText(sender, style = MaterialTheme.typography.labelMedium, color = avatarColor(sender), fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onMention(sender) }.padding(vertical = 2.dp))
-        val color = if (m.mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-        if (compact) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) { MessageText(body, color); meta() }
-        else { MessageText(body, color); Box(Modifier.align(Alignment.End)) { meta() } }
-        if (m.mine && (open || lastOwn)) Text(deliveryState(c, m), style = MaterialTheme.typography.labelSmall, color = if (delivered) MaterialTheme.colorScheme.primary else muted)
-        if (open) McDetails(c, m)
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start) {
+        BubbleFrame(m.mine, onClick = onTap) {
+            if (sender != null) RawText(sender, style = MaterialTheme.typography.labelMedium, color = senderColor(sender), fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onMention(sender) }.padding(vertical = 2.dp))
+            val color = bubbleText(m.mine)
+            val link = if (m.mine) Palette.c.onAccent else Palette.c.accent
+            if (compact) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) { MessageText(body, color, linkColor = link); meta() }
+            else { MessageText(body, color, linkColor = link); Box(Modifier.align(Alignment.End)) { meta() } }
+        }
+        if (m.mine && (open || lastOwn)) Text(deliveryState(c, m), Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall,
+            color = if (delivered) Palette.c.ok else muted)
+        if (open) Column(Modifier.padding(horizontal = 4.dp, vertical = 2.dp).widthIn(max = 300.dp).clip(Radius.field).background(Palette.c.surface2).padding(horizontal = 10.dp, vertical = 6.dp)) {
+            McDetails(c, m)
+        }
     }
 }
 
@@ -704,7 +698,7 @@ private fun LoginSheet(n: Node.McNode, name: String, onDone: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NodeAvatar(n, 40)
                 Column(Modifier.weight(1f)) {
-                    RawText("Log in to $name", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    RawText(tr("Log in to {0}", name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("Sent to the repeater over the radio", style = MaterialTheme.typography.bodySmall, color = muted)
                 }
             }
@@ -712,7 +706,7 @@ private fun LoginSheet(n: Node.McNode, name: String, onDone: () -> Unit) {
                 password, { password = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Repeater password") },
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             )
-            Text("The password is not saved. You type it each time you log in, and it is only used for this session.", style = MaterialTheme.typography.bodySmall, color = muted)
+            Text("Nothing is sent before you log in. The password is not saved: you type it each time, and it is only used for this session.", style = MaterialTheme.typography.bodySmall, color = muted)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = onDone, Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Cancel") }
                 Button(
@@ -751,12 +745,12 @@ private fun LoggedIn(n: Node.McNode, name: String, mc: Node.MeshCoreAccess) {
     when (McNav.loginKind) {
         1, 2 -> RepeaterAdminScreen(n, name, mc, admin = McNav.loginKind == 1, onLogout = { McNav.loggedIn = null; McNav.loginKind = 0 })
         3 -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            RawText("Could not log in to $name", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            RawText(tr("Could not log in to {0}", name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(McNav.loginNote, color = muted)
             Button(onClick = { McNav.loggedIn = null; McNav.loginKind = 0 }, Modifier.heightIn(min = 48.dp)) { Text("Try again") }
         }
         else -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            RawText("Logging in to $name…", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            RawText(tr("Logging in to {0}…", name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text("The password is sent over the radio. This takes a few seconds.", color = muted)
             LinearProgressIndicator(Modifier.fillMaxWidth(), color = Mc.color, trackColor = Mc.container)
         }

@@ -111,63 +111,10 @@ object Flasher {
 
     /** Android asks the person once for each plugged in device. */
     private suspend fun allow(ctx: Context, d: UsbDevice): UsbDeviceConnection {
-        val usb = manager(ctx)
-        if (!usb.hasPermission(d)) {
-            step("Tap Allow so Må:rse can use the radio.")
-            val answer = CompletableDeferred<Boolean>()
-            val receiver = object : BroadcastReceiver() {
-                override fun onReceive(c: Context, i: Intent) {
-                    answer.complete(i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false))
-                }
-            }
-            val filter = IntentFilter(ACTION)
-            if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED) else ctx.registerReceiver(receiver, filter)
-            try {
-                val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-                usb.requestPermission(d, PendingIntent.getBroadcast(ctx, 1, Intent(ACTION).setPackage(ctx.packageName), flags))
-                if (withTimeoutOrNull(60_000) { answer.await() } != true) throw FlashError("USB access was not allowed.")
-            } finally {
-                ctx.unregisterReceiver(receiver)
-            }
-        }
-        return usb.openDevice(d) ?: throw FlashError("Could not open the USB radio")
+        return UsbRadio.openAllowed(ctx, d, ACTION) { step("Tap Allow so Må:rse can use the radio.") }
     }
 
     // ---------- ESP32-S3 ----------
-
-    private class Cdc(val c: UsbDeviceConnection, val port: UsbRadio.Port) : SerialIo {
-        private val buf = ByteArray(4096)
-        private val ctl = port.control?.id ?: 0
-
-        init {
-            port.control?.let { c.claimInterface(it, true) }
-            if (!c.claimInterface(port.data, true)) throw FlashError("Another app is using the USB radio")
-            baud(115200)
-        }
-
-        fun baud(rate: Int) {
-            val line = byteArrayOf(rate.toByte(), (rate shr 8).toByte(), (rate shr 16).toByte(), 0, 0, 0, 8)
-            c.controlTransfer(0x21, 0x20, 0, ctl, line, 7, 500)
-        }
-
-        override fun lines(dtr: Boolean, rts: Boolean) {
-            c.controlTransfer(0x21, 0x22, (if (dtr) 1 else 0) or (if (rts) 2 else 0), ctl, null, 0, 500)
-        }
-
-        override fun write(data: ByteArray) {
-            var i = 0
-            while (i < data.size) {
-                val w = c.bulkTransfer(port.write, data, i, minOf(data.size - i, maxOf(port.write.maxPacketSize, 64)), 2000)
-                if (w <= 0) throw FlashError("Could not write to the USB radio")
-                i += w
-            }
-        }
-
-        override fun read(timeoutMs: Int): ByteArray {
-            val n = c.bulkTransfer(port.read, buf, buf.size, maxOf(timeoutMs, 1))
-            return if (n > 0) buf.copyOf(n) else ByteArray(0)
-        }
-    }
 
     /** True when the board's own settings were kept (gateways only; a node's live in a partition never written). */
     private suspend fun flashEsp(ctx: Context, board: FlashBoard, file: ByteArray, erase: Boolean): Boolean {
@@ -296,5 +243,40 @@ object Flasher {
         }
         step("Waiting for the radio to start…")
         find(ctx, 90_000) { UsbRadio.portOf(it) != null && drive(it) == null }
+    }
+}
+
+/** A CDC-ACM serial port on an open USB connection: 115200 baud 8N1 to begin with. Shared by the flasher and the sensor claim. */
+internal class Cdc(val c: UsbDeviceConnection, val port: UsbRadio.Port) : SerialIo {
+    private val buf = ByteArray(4096)
+    private val ctl = port.control?.id ?: 0
+
+    init {
+        port.control?.let { c.claimInterface(it, true) }
+        if (!c.claimInterface(port.data, true)) throw FlashError("Another app is using the USB radio")
+        baud(115200)
+    }
+
+    fun baud(rate: Int) {
+        val line = byteArrayOf(rate.toByte(), (rate shr 8).toByte(), (rate shr 16).toByte(), 0, 0, 0, 8)
+        c.controlTransfer(0x21, 0x20, 0, ctl, line, 7, 500)
+    }
+
+    override fun lines(dtr: Boolean, rts: Boolean) {
+        c.controlTransfer(0x21, 0x22, (if (dtr) 1 else 0) or (if (rts) 2 else 0), ctl, null, 0, 500)
+    }
+
+    override fun write(data: ByteArray) {
+        var i = 0
+        while (i < data.size) {
+            val w = c.bulkTransfer(port.write, data, i, minOf(data.size - i, maxOf(port.write.maxPacketSize, 64)), 2000)
+            if (w <= 0) throw FlashError("Could not write to the USB radio")
+            i += w
+        }
+    }
+
+    override fun read(timeoutMs: Int): ByteArray {
+        val n = c.bulkTransfer(port.read, buf, buf.size, maxOf(timeoutMs, 1))
+        return if (n > 0) buf.copyOf(n) else ByteArray(0)
     }
 }

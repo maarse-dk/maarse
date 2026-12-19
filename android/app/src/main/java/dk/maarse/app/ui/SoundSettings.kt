@@ -1,5 +1,8 @@
 package dk.maarse.app.ui
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.height
 import android.app.Activity
 import android.content.Intent
 import android.media.RingtoneManager
@@ -14,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
@@ -46,13 +48,22 @@ internal fun SoundPickers() {
     Hint("Pick one of the tones that come with Må:rse, a sound from the phone, or your own audio file.")
 }
 
+/** Bumped when sounds change elsewhere (Reset all), so the rows read their value again. */
+internal object SoundRows {
+    var rev by androidx.compose.runtime.mutableIntStateOf(0)
+    fun bump() { rev++ }
+}
+
 @Composable
-internal fun SoundRow(kind: String, label: String, last: Boolean = false) {
+internal fun SoundRow(kind: String, label: String, last: Boolean = false, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, meshcore: Boolean = false) {
     val ctx = LocalContext.current
     var open by remember { mutableStateOf(false) }
-    // The value is read again when the dialog closes, so the row shows the new tone.
-    var spec by remember { mutableStateOf(Node.prefs.sound(kind)) }
-    ValueRow(label, Sounds.label(ctx, spec), last) { open = true }
+    // The value is read again when the sheet closes, so the row shows the new tone.
+    val rev = SoundRows.rev
+    var spec by remember(rev) { mutableStateOf(Node.prefs.sound(kind)) }
+    // With an icon (mockup R10): the tone's name under the label; without, the name stands at the right.
+    if (icon != null) NavRow(label, icon, sub = Sounds.label(ctx, spec), meshcore = meshcore, last = last) { open = true }
+    else ValueRow(label, Sounds.label(ctx, spec), last) { open = true }
     if (open) SoundDialog(kind, label) { open = false; spec = Node.prefs.sound(kind) }
 }
 
@@ -73,33 +84,39 @@ internal fun SoundDialog(kind: String, label: String, onDismiss: () -> Unit) {
         if (u != null) Sounds.saveFile(ctx, u)?.let { choose(it); Sounds.preview(ctx, it) }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(label) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                @Composable fun option(name: String, value: String) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { choose(value); Sounds.preview(ctx, value) }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(spec == value, { choose(value); Sounds.preview(ctx, value) })
-                        Text(name)
-                    }
-                }
-                option(tr("Default"), "")
-                option(tr("Silent"), "none")
-                HorizontalDivider()
-                for ((id, name) in Sounds.TONES) option(tr(name), "tone:$id")
-                HorizontalDivider()
-                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = {
-                    system.launch(Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                        if (spec.startsWith("uri:")) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(spec.removePrefix("uri:")))
-                    })
-                }) { Text("Sounds on this phone…") }
-                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { file.launch(arrayOf("audio/*")) }) { Text("Choose an audio file…") }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Done") } },
-    )
+    val mine by dk.maarse.app.PhoneTones.list.collectAsState()
+    LaunchedEffect(Unit) { dk.maarse.app.PhoneTones.load() }
+    Sheet(label, onDismiss) {
+        @Composable fun option(name: String, value: String, raw: Boolean = false, sub: String? = null) {
+            ListRow(name, sub = sub, raw = raw, trailing = Trailing.Radio(spec == value), onClick = { choose(value); Sounds.preview(ctx, value) })
+        }
+        GroupTitle("On the phone")
+        Group { option(tr("Phone sound"), "", raw = true, sub = tr("Follows Android's settings")); RowDivider(16.dp); option(tr("Silent"), "none", raw = true) }
+        if (mine.isNotEmpty()) {
+            GroupTitle("My tones")
+            Group { mine.forEachIndexed { i, t -> option(t.name, t.spec, raw = true, sub = tr("Own")); if (i < mine.lastIndex) RowDivider(16.dp) } }
+        }
+        GroupTitle("Built in")
+        Group { Sounds.TONES.forEachIndexed { i, (id, name) -> option(tr(name), "tone:$id", raw = true); if (i < Sounds.TONES.lastIndex) RowDivider(16.dp) } }
+        GroupTitle("More")
+        Group {
+            ListRow("Sounds on this phone", sub = if (spec.startsWith("uri:") && mine.none { it.spec == spec }) Sounds.label(ctx, spec) else null, onClick = {
+                system.launch(Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                    if (spec.startsWith("uri:")) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(spec.removePrefix("uri:")))
+                })
+            }); RowDivider(16.dp)
+            ListRow("Choose an audio file", onClick = { file.launch(arrayOf("audio/*")) })
+        }
+        // Mockup page "Sound for one kind of message": after the tone, what the phone itself does.
+        // later: "Who says the sound" (phone, radio or both) and "Vibrate" per kind need new settings behind them.
+        GroupTitle("On the phone")
+        Group {
+            ListRow("Volume", sub = tr("Follows the phone"), onClick = { runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_SOUND_SETTINGS)) } })
+        }
+        PageNote("Messages follow the phone's Do Not Disturb.")
+        androidx.compose.foundation.layout.Spacer(Modifier.height(12.dp))
+    }
 }

@@ -16,7 +16,8 @@ import android.provider.OpenableColumns
  * Notification sounds the person can choose, one per kind of notification.
  *
  * A sound is stored as a short text ("spec"): "" = the phone's default, "none" = silent,
- * "tone:<id>" = one of the tones that come with the app (res/raw, made by tools/make_tones.py),
+ * "tone:<id>" = one of the tones that come with the app (res/raw: the five in [BUILTIN], rendered by
+ * PhoneTones.wav and checked by SoundsTest; older ids stay playable so earlier choices still sound),
  * "uri:<content uri>" = a system sound or a file the person picked. The same kinds and tone names
  * exist in the web client (TONES in maarse-client/index.html).
  *
@@ -33,7 +34,23 @@ object Sounds {
     )
     /** The kinds that belong to Må:rse itself; MeshCore has its own tone so you can hear which network called. */
     val MARSE_KINDS = KINDS.filter { it.first != "meshcore" }
-    val TONES = listOf("ding" to "Ding", "chime" to "Chime", "pop" to "Pop", "drops" to "Drops", "bell" to "Bell", "low" to "Low")
+    /** A built-in tone: id, name, a short description and its notes (MIDI pitch, 0 = pause; milliseconds). */
+    data class Builtin(val id: String, val name: String, val about: String, val notes: List<ToneRules.Note>)
+
+    private fun n(vararg pm: Int) = pm.toList().chunked(2).map { ToneRules.Note(it[0], it[1]) }
+    private val ALARM_BURST = n(96, 200, 91, 200, 96, 200, 91, 200, 96, 200, 91, 200)
+
+    /** The five tones that come with Må:rse, the same as on the radio's tone page. */
+    val BUILTIN = listOf(
+        Builtin("hej", "Hello", "Short, up", n(91, 100, 96, 200)),
+        Builtin("prik", "Dot", "Two equal dots", n(93, 100, 0, 100, 93, 100)),
+        Builtin("ekko", "Echo", "Three notes down", n(96, 100, 91, 100, 88, 200)),
+        Builtin("sporg", "Ask", "Two low, then up", n(89, 100, 0, 100, 89, 100, 96, 300)),
+        Builtin("alarm", "Alarm", "High and low, twice", ALARM_BURST + n(0, 200) + ALARM_BURST),
+    )
+    val TONES = BUILTIN.map { it.id to it.name }
+    /** Tones of earlier versions: no longer offered, but a kind that still uses one keeps its name. */
+    private val OLD_TONES = mapOf("ding" to "Ding", "chime" to "Chime", "pop" to "Pop", "drops" to "Drops", "bell" to "Bell", "low" to "Low")
 
     private fun toneUri(ctx: Context, id: String): Uri? {
         val res = ctx.resources.getIdentifier("tone_$id", "raw", ctx.packageName)
@@ -49,9 +66,10 @@ object Sounds {
 
     /** A person-readable name of a spec. */
     fun label(ctx: Context, spec: String): String = when {
-        spec.isEmpty() -> tr("Default")
+        spec.isEmpty() -> tr("Phone sound")
         spec == "none" -> tr("Silent")
-        spec.startsWith("tone:") -> TONES.firstOrNull { it.first == spec.removePrefix("tone:") }?.second?.let { tr(it) } ?: spec
+        PhoneTones.nameOf(spec) != null -> PhoneTones.nameOf(spec)!!
+        spec.startsWith("tone:") -> spec.removePrefix("tone:").let { id -> TONES.firstOrNull { it.first == id }?.second ?: OLD_TONES[id] }?.let { tr(it) } ?: spec
         else -> uri(ctx, spec)?.let { u ->
             runCatching { RingtoneManager.getRingtone(ctx, u)?.getTitle(ctx) }.getOrNull()
                 ?: runCatching { ctx.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull()

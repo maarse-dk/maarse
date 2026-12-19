@@ -1,5 +1,10 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.CellTower
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Tab
@@ -48,35 +52,36 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
     val q = query.trim().lowercase()
     fun match(a: String, extra: String = "") = q.isEmpty() || Node.label(a).lowercase().contains(q) || a.startsWith(q) || extra.lowercase().contains(q)
     Column(Modifier.fillMaxSize()) {
-        OutlinedTextField(
-            query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), singleLine = true,
-            placeholder = { Text("Search nodes and repeaters by name or address") },
-            leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(24.dp),
-        )
         val now = System.currentTimeMillis()
         val last = remember(list) { list.groupBy { it.first }.mapValues { e -> e.value.maxOf { it.third } } }
         if (tab == 0) {
-            val favs = remember(v, q) { Pages.favUsers.filter { match(it) } }
-            // One line per node: the newest announce (the list is newest first).
+            // One line per node (the newest announce), grouped as in the mockup: repeaters, then people and other nodes.
             val live = list.filter { match(it.first) }.distinctBy { it.first }.take(100)
-            if (favs.isEmpty() && live.isEmpty()) Hint(if (q.isNotEmpty()) "Nobody matches." else "No announces yet. They come in while you are connected; nodes announce themselves every few hours (on the internet every ten minutes).")
+            val (reps, rest) = live.partition { nodes[it.first]?.let { n -> kindOf(n) == NodeKind.REPEATER } == true }
             LazyColumn {
-                if (favs.isNotEmpty()) {
-                    item { GroupTitle("Favourites") }
-                    items(favs, key = { "f$it" }) { a ->
-                        Line(a, last[a]?.let { "announced " + ago(now - it) } ?: "not heard this session", 'u') { onUser(a) }
+                item { PageIntro("Nodes and repeaters heard right now.") }
+                if (live.isEmpty()) item { EmptyScene(Scene.RADIO, tr("Nobody heard yet"), tr("Nodes announce themselves every few hours (on the internet every ten minutes). They show up here while you are connected.")) }
+                for ((title, part) in listOf("Repeaters" to reps, "People and other nodes" to rest)) {
+                    if (part.isEmpty()) continue
+                    item { GroupTitle(title) }
+                    item {
+                        Group {
+                            part.forEachIndexed { i, (addr, hops, at) ->
+                                val n = nodes[addr]
+                                val sub = listOfNotNull(n?.let { kindLabel(it) }, tr(if (hops == 0) "direct" else plural(hops, "hop")), if (addr in Pages.sharing) tr("has Pages") else null, tr("for {0}", tr(ago(now - at)))).joinToString(" · ")
+                                ListRow(friendlyName(Node.label(addr)), raw = true, sub = sub,
+                                    leading = { Tile(if (title == "Repeaters") Icons.Outlined.CellTower else Icons.Outlined.Person, if (title == "Repeaters") Category.NETWORK else Category.PEOPLE) },
+                                    trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { SignalBadge(snrOf(addr)); Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
+                                    onClick = { onUser(addr) })
+                                if (i < part.lastIndex) RowDivider(60.dp)
+                            }
+                        }
                     }
-                    item { GroupTitle("Latest announces") }
                 }
-                items(live) { (addr, hops, at) ->
-                    val n = nodes[addr]
-                    val tags = buildList {
-                        add(tr(if (hops == 0) "direct" else plural(hops, "hop")))
-                        if (n?.lat != null) add(tr("shares position"))
-                        if (addr in Pages.sharing) add(tr("has pages"))
-                        add(tr(ago(now - at)))
+                item {
+                    Group(Modifier.padding(top = 12.dp)) {
+                        NavRow("Pages being announced", Icons.Outlined.Public, sub = tr("In Explore"), last = true) { PagesNav.open() }
                     }
-                    Line(addr, tags.joinToString(" · "), 'u') { onUser(addr) }
                 }
             }
         } else {
@@ -88,7 +93,7 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
             LazyColumn {
                 items(sites, key = { it }) { addr ->
                     val t = Pages.siteTitle(addr)
-                    val when_ = last[addr]?.let { "announced " + ago(now - it) } ?: "visited earlier"
+                    val when_ = last[addr]?.let { tr("announced {0}", ago(now - it)) } ?: tr("visited earlier")
                     Line(addr, if (t.isEmpty()) when_ else Node.label(addr) + " · " + when_, 'p', title = t.ifEmpty { Pages.siteName(addr).let { if (it.isEmpty()) null else Node.nicknames.value[addr] ?: "~$it" } },
                         action = { Button(onClick = { Pages.open("maarse://$addr/"); PagesNav.open() }, Modifier.heightIn(min = 48.dp)) { Text("Open") } }) {
                         Pages.open("maarse://$addr/"); PagesNav.open()
@@ -116,10 +121,10 @@ private fun Line(addr: String, sub: String, kind: Char, title: String? = null, a
 private fun ago(ms: Long): String {
     val s = ms / 1000
     return when {
-        s < 60 -> "${s}s ago"
-        s < 3600 -> "${s / 60} min ago"
-        s < 86400 -> "${s / 3600} h ago"
-        else -> "${s / 86400} d ago"
+        s < 60 -> tr("{0} s ago", s)
+        s < 3600 -> tr("{0} min ago", s / 60)
+        s < 86400 -> tr("{0} h ago", s / 3600)
+        else -> tr("{0} d ago", s / 86400)
     }
 }
 

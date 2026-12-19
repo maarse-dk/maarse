@@ -77,11 +77,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text as RawText
 import androidx.compose.runtime.Composable
@@ -363,13 +360,14 @@ fun GamePicker(peer: String, only: String? = null, onDone: () -> Unit, onStarted
         error = Games.call("challenge", peer, game = kind.game, choice = choice)
         if (error == null) Games.games.value.firstOrNull { it.peer == peer && it.game == kind.game }?.let { onStarted(it.id) } ?: onDone()
     }
-    EditSheet(tr("Play with {0}", peerName(peer)), onDone) {
+    // Mockup "Choose a game": one row per game, the name only (the rules show when the game is opened).
+    EditSheet(tr("Choose a game"), onDone) {
         val kind = step
         if (kind == null) {
             val kinds = catalog.filter { only == null || it.game == only }
             Group {
                 kinds.forEachIndexed { i, k ->
-                    GroupRow(k.name, k.rules, last = i == kinds.lastIndex, leading = { GameIcon(k.game, 44.dp) }) {
+                    GroupRow(k.name, null, last = i == kinds.lastIndex, leading = { GameIcon(k.game, 44.dp) }) {
                         if (k.firstChoice || k.choices != null) step = k else start(k, "")
                     }
                 }
@@ -1458,6 +1456,10 @@ fun GameDialog(peer: String, id: String, onDone: () -> Unit, onAgain: (String) -
                     error?.let { Text(it, color = cs.error) }
                     if (g.status == "invited") Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         OutlinedButton(onClick = { act("decline", "") }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("No thanks") }
+                    }
+                    // The mockup's last row: "Give up the game" in red (the same confirmation as the menu item). "Undo" needs a take-back move: later.
+                    if (!g.finished && g.status != "invited" && g.status != "offered") Group(Modifier.padding(bottom = 8.dp)) {
+                        ListRow("Give up", titleColor = Palette.c.bad, trailing = Trailing.None, onClick = { sure = true })
                     }
                     if (g.finished) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(onClick = { onAgain(g.game) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Play again") }

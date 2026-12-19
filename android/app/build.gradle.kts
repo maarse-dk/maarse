@@ -16,6 +16,12 @@ val carNavigation = System.getenv("MAARSE_CAR_NAVIGATION") == "1"
 val withX86 = (project.findProperty("maarse.x86") as String?)?.toBoolean() ?: (System.getenv("MAARSE_X86") == "1")
 val abis = if (withX86) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a")
 
+// A side-by-side test build: -Pmaarse.idSuffix=.design adds the suffix to the package name, names the app
+// "Må:rse design" and moves the phone node's local ports, so it installs and runs next to the real app without
+// touching it. Empty (the default) leaves every build unchanged.
+val idSuffix = (project.findProperty("maarse.idSuffix") as String?).orEmpty()
+val sideBuild = idSuffix.isNotEmpty()
+
 // The release number: MAARSE_VERSION (set by a release build), else version.txt at the repository root.
 val releaseVersion: String = System.getenv("MAARSE_VERSION")?.removePrefix("v")?.takeIf { it.isNotBlank() }
     ?: File(rootProject.projectDir.parentFile, "version.txt").readText().trim()
@@ -29,7 +35,10 @@ android {
 
     defaultConfig {
         // The package name everywhere (APK and Google Play bundle). The code namespace stays dk.maarse.app.
-        applicationId = "com.nullkit.dk.maarse"
+        applicationId = "com.nullkit.dk.maarse$idSuffix"
+        manifestPlaceholders["appLabel"] = if (sideBuild) "Må:rse design" else "Må:rse"
+        // Port offset of the phone node (127.0.0.1 is shared by every app on the phone).
+        buildConfigField("int", "PORT_OFFSET", if (sideBuild) "100" else "0")
         minSdk = 26
         targetSdk = 36
         versionCode = releaseCode

@@ -21,7 +21,7 @@ object ToneRules {
     const val SLOTS = 8
     /** Tone id of the first own slot; 1.. are built in, 0 is silent. */
     const val OWN = 16
-    const val PAGE = 8
+    const val PAGE = 6
     /** PlayTone with this kind plays the notes sent with it. */
     const val PLAY_NOTES = 255
     const val MAX_NAME_BYTES = 16
@@ -209,12 +209,15 @@ object Tones {
     /** Where every play button sounds: the radio's beeper, or this phone. The screen keeps the choice. */
     var onRadio = false
 
+    /** In "Phone as node" the radio is the phone's modem and answers over that link; else it is the node. */
+    private fun toRadio(frame: ByteArray) { if (ModemBridge.connected) ModemBridge.send(frame) else Node.send(frame) }
+
     /** Asks the radio for its tones; one without a buzzer does not answer. */
     fun ask(force: Boolean = false) {
         val now = SystemClock.elapsedRealtime()
         if (!force && (state.value.kinds != null || now - asked < 20_000)) return
         asked = now
-        Node.send(Cmd.getTones())
+        toRadio(Cmd.getTones())
     }
 
     fun reset() {
@@ -233,37 +236,47 @@ object Tones {
         val list = if (next.isEmpty()) null else next.toMap()
         next.clear()
         state.update { State(list ?: it.tones, kinds) }
+        dk.maarse.app.ui.SoundPlace.radioConnected()
     }
 
     /** Lets the radio ring for something only this app knows of; the host and the node ring for the rest. */
     fun ring(kind: Int) {
-        if (state.value.kinds != null) Node.send(Cmd.playTone(kind, byteArrayOf()))
+        if (state.value.kinds != null) toRadio(Cmd.playTone(kind, byteArrayOf()))
     }
 
     fun choose(kind: Int, id: Int) {
         val kinds = state.value.kinds?.toMutableList() ?: return
         kinds[kind] = id
         state.update { it.copy(kinds = kinds) }
-        Node.send(Cmd.setToneKinds(kinds))
+        toRadio(Cmd.setToneKinds(kinds))
         state.value.tones[id]?.let { play(it.notes, "ev:$kind") }
+    }
+
+    /** Changes the tone of one kind without playing it (the sound choice on Notifications and sound). */
+    fun chooseQuietly(kind: Int, id: Int) {
+        val kinds = state.value.kinds?.toMutableList() ?: return
+        if (kind !in kinds.indices) return
+        kinds[kind] = id
+        state.update { it.copy(kinds = kinds) }
+        toRadio(Cmd.setToneKinds(kinds))
     }
 
     /** Stores a tone: in place of the own tone [id], else in a free slot. False when all are taken. */
     fun save(id: Int?, name: String, notes: List<ToneRules.Note>): Int? {
         val slot = if (id != null && id >= ToneRules.OWN) id - ToneRules.OWN
         else (0 until ToneRules.SLOTS).firstOrNull { ToneRules.OWN + it !in state.value.tones } ?: return null
-        Node.send(Cmd.setTone(slot, ToneRules.name(name), ToneRules.bytes(notes)))
+        toRadio(Cmd.setTone(slot, ToneRules.name(name), ToneRules.bytes(notes)))
         return ToneRules.OWN + slot
     }
 
     fun delete(id: Int) {
         state.update { it.copy(tones = it.tones - id) }
-        Node.send(Cmd.setTone(id - ToneRules.OWN, "", byteArrayOf()))
+        toRadio(Cmd.setTone(id - ToneRules.OWN, "", byteArrayOf()))
     }
 
     /** Stops what was started from the screen, also on the radio. */
     fun hush() {
-        if (onRadio && playing.value != null) Node.send(Cmd.playTone(ToneRules.PLAY_NOTES, byteArrayOf()))
+        if (onRadio && playing.value != null) toRadio(Cmd.playTone(ToneRules.PLAY_NOTES, byteArrayOf()))
         stop()
     }
 
@@ -279,7 +292,7 @@ object Tones {
         val rate = 22050
         val total = ToneRules.total(notes)
         if (total <= 0) return
-        if (onRadio) Node.send(Cmd.playTone(ToneRules.PLAY_NOTES, ToneRules.bytes(notes))) else sound(notes, total, rate)
+        if (onRadio) toRadio(Cmd.playTone(ToneRules.PLAY_NOTES, ToneRules.bytes(notes))) else sound(notes, total, rate)
         if (key != null) playing.value = Playing(key, SystemClock.elapsedRealtime(), total)
     }
 

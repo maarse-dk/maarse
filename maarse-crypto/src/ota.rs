@@ -49,6 +49,10 @@ pub mod board {
     pub const WISMESH_TAG: u16 = 2;
     pub const HELTEC_V4: u16 = 3;
     pub const XIAO_ESP32S3: u16 = 4;
+    /// Hybrid repeater images (MeshCore repeater + Maarse tunnel), OLED and TFT variants.
+    /// They are never installable as, or replaced by, a Maarse firmware image.
+    pub const HELTEC_V4_HYBRID: u16 = 5;
+    pub const HELTEC_V4_HYBRID_TFT: u16 = 6;
     pub const HELTEC_V3: u16 = 7;
     pub const HELTEC_T114: u16 = 8;
 
@@ -58,14 +62,16 @@ pub mod board {
             WISMESH_TAG => "wismesh-tag",
             HELTEC_V4 => "heltec-v4",
             XIAO_ESP32S3 => "xiao-esp32s3",
+            HELTEC_V4_HYBRID => "heltec-v4-hybrid",
+            HELTEC_V4_HYBRID_TFT => "heltec-v4-hybrid-tft",
             HELTEC_V3 => "heltec-v3",
             HELTEC_T114 => "heltec-t114",
-        _ => "unknown",
+            _ => "unknown",
         }
     }
 
     pub fn from_name(s: &str) -> Option<u16> {
-        [XIAO_NRF52840, WISMESH_TAG, HELTEC_V4, XIAO_ESP32S3, HELTEC_V3, HELTEC_T114]
+        [XIAO_NRF52840, WISMESH_TAG, HELTEC_V4, XIAO_ESP32S3, HELTEC_V4_HYBRID, HELTEC_V4_HYBRID_TFT, HELTEC_V3, HELTEC_T114]
             .into_iter()
             .find(|&b| name(b) == s)
     }
@@ -598,6 +604,20 @@ pub mod tests {
         assert_eq!(parse_version("0.1.0-dev"), Some(0x000100));
         assert_eq!(parse_version("1.256.0"), None);
         assert_eq!(parse_hex32(&"ab".repeat(32)), Some([0xAB; 32]));
+    }
+
+    #[test]
+    fn hybrid_board_ids_round_trip_and_stay_separate() {
+        assert_eq!(board::HELTEC_V4_HYBRID, 5);
+        assert_eq!(board::HELTEC_V4_HYBRID_TFT, 6);
+        for (n, id) in [("heltec-v4-hybrid", 5u16), ("heltec-v4-hybrid-tft", 6)] {
+            assert_eq!(board::from_name(n), Some(id));
+            assert_eq!(board::name(id), n);
+        }
+        let img = image(1000);
+        let m = Manifest::sign(&dev_signing_key(), board::HELTEC_V4_HYBRID, 0x000100, &img);
+        let pol = Policy { public_key: dev_public_key(), board: board::HELTEC_V4, current_version: 0, capacity: 4096 };
+        assert_eq!(m.check(&pol, false), Err(OtaError::WrongBoard));
     }
 
     #[test]

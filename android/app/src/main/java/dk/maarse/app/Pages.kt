@@ -75,7 +75,15 @@ object Pages {
     val sharing: LinkedHashSet<String> by lazy { LinkedHashSet(runCatching { Node.prefs.pageNodes }.getOrDefault(emptyList())) }
     fun noteCaps(addr: String, caps: Int) { if (caps and 0x20 != 0) noteSharing(addr) }
     private fun noteSharing(addr: String) {
-        if (sharing.add(addr)) { runCatching { Node.prefs.pageNodes = sharing.toList() }; bump() }
+        if (sharing.add(addr)) {
+            runCatching { Node.prefs.pageNodes = sharing.toList() }
+            // A favourite or a contact starts sharing Pages: tell, when the person asked for it.
+            runCatching {
+                if (Node.prefs.pagesNotify && addr !in Node.prefs.hiddenPages && (addr in favUsers || addr in favPages || Node.nodes.value[addr]?.person == true))
+                    Notify.pageNotice(Node.db.context, siteName(addr).ifEmpty { tr("A contact") })
+            }
+            bump()
+        }
     }
 
     /** Over LoRa pictures wait for a tap. A route not known yet counts as LoRa
@@ -109,6 +117,52 @@ object Pages {
         runCatching { if (kind == 'u') Node.prefs.favUsers = favUsers else Node.prefs.favPages = favPages }
         bump()
     }
+    /** Moves a favourite Page to the front of the favourites. */
+    fun moveFavFirst(addr: String) {
+        if (favPages.remove(addr)) { favPages.add(0, addr); runCatching { Node.prefs.favPages = favPages }; bump() }
+    }
+
+    // ---- Hidden: "Not interested" takes a node out of Announced now ----
+    fun isHidden(addr: String) = addr in Node.prefs.hiddenPages
+    fun hide(addr: String) { Node.prefs.hiddenPages = Node.prefs.hiddenPages + addr; bump() }
+    fun hiddenCount() = Node.prefs.hiddenPages.size
+    fun showHidden() { Node.prefs.hiddenPages = emptySet(); bump() }
+
+    // ---- Offline: Pages kept on the phone, opened with no connection ----
+    /** Whether the Page at [u] is kept for offline use. */
+    fun isOffline(u: Url) = u.key in Node.prefs.offlinePages
+    /** A node's front page is kept offline. */
+    fun isOfflineSite(addr: String) = isOffline(Url(addr, "index"))
+
+    /** Keeps a Page (or lets it go). A Page not here yet is fetched in the background and kept when it has come. */
+    fun setOffline(u: Url, on: Boolean): Boolean {
+        val s = Node.prefs.offlinePages.toMutableSet()
+        var now = true
+        if (on) {
+            s.add(u.key); Node.prefs.offlinePages = s
+            val m = cache[u.key]
+            // The database is written off the main thread.
+            if (m != null) Thread { runCatching { Node.db.offlineSave(u.key, m) } }.start()
+            else if (u.key !in waits) {
+                waits.add(u.key)
+                // No connection: the Page is kept when it is next opened with one.
+                if (!Node.send(Cmd.requestPage(Node.req(), u.addr, u.path))) { waits.remove(u.key); now = false }
+            }
+        } else {
+            s.remove(u.key); Node.prefs.offlinePages = s
+            Thread { runCatching { Node.db.offlineDelete(u.key) } }.start()
+        }
+        bump()
+        return now
+    }
+
+    /** A Page has come: refresh its offline copy, or keep a new version of a favourite's Page. */
+    private fun keepOffline(key: String, markup: String) {
+        val addr = key.substringBefore('/')
+        val keepAsFavourite = Node.prefs.pagesAutoOffline && addr in favPages && (key == "$addr/index" || Node.db.offlineLoad(key) != null)
+        if (key in Node.prefs.offlinePages || keepAsFavourite) runCatching { Node.db.offlineSave(key, markup) }
+    }
+
     fun picture(key: String): Pic? = pics[key]
     fun overLora(addr: String) = lora[addr] ?: Node.hasRadio()
 
@@ -122,9 +176,15 @@ object Pages {
             if (loading && url == u && u.key in waits) { loading = false; status = "No answer from the node (is it online, and does it have pages?)"; bump() }
         }, 60_000)
         if (!lora.containsKey(u.addr)) askRoute(u.addr)
-        status = if (cache.containsKey(u.key)) "From this session's copy – fetching a new one…" else "Fetching…"
+        // A Page kept offline opens at once, also with no connection.
+        val saved = if (cache.containsKey(u.key)) null else runCatching { Node.db.offlineLoad(u.key) }.getOrNull()
+        if (saved != null) cache[u.key] = saved
+        status = if (saved != null) "From your saved copy – fetching a new one…" else if (cache.containsKey(u.key)) "From this session's copy – fetching a new one…" else "Fetching…"
         waits.add(u.key)
-        if (!Node.send(Cmd.requestPage(Node.req(), u.addr, u.path))) status = "Not connected"
+        if (!Node.send(Cmd.requestPage(Node.req(), u.addr, u.path))) {
+            status = if (cache.containsKey(u.key)) "Not connected – showing the saved copy" else "Not connected"
+            if (cache.containsKey(u.key)) loading = false
+        }
         bump()
     }
 
@@ -217,6 +277,7 @@ object Pages {
             else -> runCatching { inflate(f.buf) }.onSuccess { m ->
                 partials.remove(f.key)
                 cache[f.key] = m
+                keepOffline(f.key, m)
                 while (cache.size > 30) cache.remove(cache.keys.first())
                 val from = f.key.substringBefore('/')
                 noteSharing(from)

@@ -15,7 +15,7 @@ import java.io.FileOutputStream
  */
 object OfflineMap {
     data class Installed(val level: String, val bytes: Long, val build: String, val maxZoom: Int)
-    data class Download(val level: String, val received: Long, val total: Long, val verifying: Boolean = false)
+    data class Download(val level: String, val received: Long, val total: Long, val verifying: Boolean = false, val waitingWifi: Boolean = false)
     data class State(
         val installed: Installed? = null,
         val files: List<MapTiles.MapFile> = emptyList(),
@@ -51,6 +51,40 @@ object OfflineMap {
     fun setOnline(on: Boolean) {
         prefs().edit().putBoolean("online", on).apply()
         state.update { it.copy(onlineOn = on) }
+    }
+
+    /** Download only over Wi-Fi (or another connection that is not metered); on by default. */
+    var wifiOnly: Boolean
+        get() = runCatching { prefs().getBoolean("wifiOnly", true) }.getOrDefault(true)
+        set(v) { prefs().edit().putBoolean("wifiOnly", v).apply() }
+
+    /** The phone is on a network that costs nothing per megabyte (Wi-Fi without a data limit, a cable). */
+    private fun onWifi(): Boolean = runCatching {
+        val m = app.getSystemService(ConnectivityManager::class.java)
+        val c = m.getNetworkCapabilities(m.activeNetwork)
+        c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }.getOrDefault(true)
+
+    /** Waits until such a network is there (Android tells us; nothing polls), or the download is cancelled. */
+    private fun waitForUnmetered() {
+        val m = app.getSystemService(ConnectivityManager::class.java)
+        val latch = java.util.concurrent.CountDownLatch(1)
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) { latch.countDown() }
+            override fun onCapabilitiesChanged(network: android.net.Network, c: NetworkCapabilities) {
+                if (c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) latch.countDown()
+            }
+        }
+        val request = android.net.NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED).build()
+        runCatching { m.registerNetworkCallback(request, callback) }.onFailure { Thread.sleep(5000); return }
+        try {
+            // Wakes at once when a Wi-Fi arrives; the short turns only let "cancel" be seen.
+            while (!cancelled && !latch.await(3, java.util.concurrent.TimeUnit.SECONDS)) { }
+        } finally {
+            runCatching { m.unregisterNetworkCallback(callback) }
+        }
     }
 
     private fun internet(): Boolean = runCatching {
@@ -94,25 +128,41 @@ object OfflineMap {
                 val want = fetchManifest().files.firstOrNull { it.level == level } ?: error("not offered")
                 val part = File(dir(), want.name + ".part")
                 if (part.length() > want.bytes) part.delete()
-                if (part.length() < want.bytes) http.newCall(get(MapTiles.fileUrl(MapTiles.MANIFEST_URL, want.name), part.length())).execute().use { r ->
-                    if (!r.isSuccessful) error("HTTP ${r.code}")
-                    val resume = r.code == 206
-                    var received = if (resume) part.length() else 0L
-                    var shown = 0L
-                    val input = r.body?.byteStream() ?: error("empty answer")
-                    FileOutputStream(part, resume).use { out ->
-                        val buffer = ByteArray(1 shl 16)
-                        while (!cancelled) {
-                            val n = input.read(buffer)
-                            if (n < 0) break
-                            out.write(buffer, 0, n)
-                            received += n
-                            if (System.currentTimeMillis() - shown > 300) {
-                                shown = System.currentTimeMillis()
-                                state.update { it.copy(download = Download(level, received, want.bytes)) }
+                // With "Wi-Fi only" on, the download waits for Wi-Fi and carries on from where it stopped.
+                var rounds = 0
+                while (!cancelled && part.length() < want.bytes && rounds < 2000) {
+                    if (wifiOnly && !onWifi()) {
+                        state.update { it.copy(download = Download(level, part.length(), want.bytes, waitingWifi = true)) }
+                        waitForUnmetered()
+                        // An unmetered network exists but is not the one in use yet: do not spin.
+                        if (!cancelled && !onWifi()) Thread.sleep(2000)
+                        continue
+                    }
+                    rounds++
+                    var lostWifi = false
+                    http.newCall(get(MapTiles.fileUrl(MapTiles.MANIFEST_URL, want.name), part.length())).execute().use { r ->
+                        if (!r.isSuccessful) error("HTTP ${r.code}")
+                        val resume = r.code == 206
+                        var received = if (resume) part.length() else 0L
+                        var shown = 0L
+                        val input = r.body?.byteStream() ?: error("empty answer")
+                        FileOutputStream(part, resume).use { out ->
+                            val buffer = ByteArray(1 shl 16)
+                            while (!cancelled) {
+                                val n = input.read(buffer)
+                                if (n < 0) break
+                                out.write(buffer, 0, n)
+                                received += n
+                                if (System.currentTimeMillis() - shown > 300) {
+                                    shown = System.currentTimeMillis()
+                                    state.update { it.copy(download = Download(level, received, want.bytes)) }
+                                    if (wifiOnly && !onWifi()) { lostWifi = true; break }
+                                }
                             }
                         }
                     }
+                    // Ended early for another reason than the lost Wi-Fi: leave it to the check below.
+                    if (!lostWifi) break
                 }
                 if (cancelled) return@runCatching
                 state.update { it.copy(download = Download(level, want.bytes, want.bytes, verifying = true)) }

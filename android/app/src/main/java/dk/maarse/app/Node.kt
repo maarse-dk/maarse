@@ -776,6 +776,7 @@ object Node : LinkListener {
         db.deleteConv(conv)
         if (hostHistory) send(Cmd.histDelete(conv.substringAfter(":"), 2, 0, ByteArray(0)))
         unread.update { it - conv }
+        ChatMarks.forget(conv)
         bump()
     }
 
@@ -810,6 +811,9 @@ object Node : LinkListener {
         groupCommand(GroupOp.ASK, ask.id, ask.by, ask.name)
         return "ch:${ask.id}"
     }
+
+    /** The address I give out: the account's when there is one, otherwise this device's own. */
+    fun shownAddress(): String? = person.value?.takeIf { it.state == PersonState.MEMBER }?.person ?: me.value?.addr
 
     fun groupLink(id: String): String? {
         val g = groups.value[id] ?: return null
@@ -1089,7 +1093,7 @@ object Node : LinkListener {
             val key = "${c.kind}:${c.id}:${c.time}:${c.last.hashCode()}"
             // The radio's buzzer rings for a MeshCore message that is new since the list was first read.
             val chat = "${c.kind}:${c.id}"
-            if (mcRungReady && c.unread > 0 && !c.mine && c.last.isNotEmpty() && mcRung[chat] != key) Tones.ring(ToneRules.KIND_MESHCORE)
+            if (mcRungReady && c.unread > 0 && !c.mine && c.last.isNotEmpty() && mcRung[chat] != key && !ChatMarks.isMuted("mc:$chat")) Tones.ring(ToneRules.KIND_MESHCORE)
             mcRung[chat] = key
             if (c.unread <= 0 || c.mine || c.last.isEmpty() || !mcMentionSeen.add(key)) continue
             if (dk.maarse.app.ui.McNav.open?.let { it.kind == c.kind && it.id == c.id } == true) continue
@@ -1115,7 +1119,7 @@ object Node : LinkListener {
     fun meshcoreAccountNote(): String? = when (person.value?.state) {
         null, PersonState.MEMBER -> null
         PersonState.AWAITING, PersonState.RELINK -> "MeshCore needs an account. This device is waiting to be linked: finish that on your master device first."
-        else -> "MeshCore needs an account. Create one, or link this device to the account on your other device, first (You → Account and devices)."
+        else -> "MeshCore needs an account. Create one, or link this device to the account on your other device, first (You → Profile and account)."
     }
 
     /** A MeshCore private key, or the MeshCore app's export file, becomes this account's identity on the backbone. */
@@ -1429,7 +1433,7 @@ object Node : LinkListener {
             val ch = conv.startsWith("ch:")
             // Being mentioned always notifies, also when channel notifications are off.
             if (Mentions.mentions(text, me.value?.name)) Notify.message(app, conv, "$notifyTitle · " + tr("mentioned you"), text, "mention")
-            else if (if (ch) prefs.notifyChannels else prefs.notifyMessages) Notify.message(app, conv, notifyTitle, text, if (ch) "channel" else "dm")
+            else if (ChatMarks.isUrgent(text) || ChatMarks.isEmergencyChannel(conv) || (if (ch) prefs.notifyChannels else prefs.notifyMessages)) Notify.message(app, conv, notifyTitle, text, if (ch) "channel" else "dm")
         }
     }
 
@@ -1472,7 +1476,7 @@ object Node : LinkListener {
                     0 -> db.markUnproven("ch:${ev.id}", ev.msg)
                     1 -> db.confirm("ch:${ev.id}", ev.msg)
                     // A message in our own name that we did not write.
-                    else -> Notify.message(app, "ch:${ev.id}", channelTitle(ev.id), tr("Someone in this group is writing in your name."))
+                    else -> Notify.message(app, "ch:${ev.id}", channelTitle(ev.id), tr("Someone in this group is writing in your name."), urgent = true)
                 }
                 bump()
             }

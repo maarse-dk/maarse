@@ -26,7 +26,7 @@ import java.security.SecureRandom
  * from `modem-tcp-key.txt` in its data folder.
  */
 object ModemBridge {
-    const val PORT = 47081
+    val PORT = 47081 + BuildConfig.PORT_OFFSET
     private var server: ServerSocket? = null
     @Volatile private var running = false
     /** Raised by every start and stop, so an older bridge thread cannot undo a newer one. */
@@ -91,6 +91,11 @@ object ModemBridge {
     var connected by mutableStateOf(false)
         private set
 
+    @Volatile private var modemLink: Link? = null
+
+    /** Sends a command to the radio itself (its Bluetooth code and name), past the host that uses it as a modem. */
+    fun send(frame: ByteArray) { modemLink?.send(frame) }
+
     /** Ends the bridge, also the connection to the radio, so another radio can take its place. */
     fun stop() {
         generation++
@@ -139,6 +144,7 @@ object ModemBridge {
             val listener = object : LinkListener {
                 override fun onOpen(link: Link) {
                     connected = true
+                    modemLink = link
                     Node.note("Radio connected as the phone node's LoRa modem")
                     if (UsbRadio.isUsb(radio)) return
                     ask = object : Runnable {
@@ -157,7 +163,12 @@ object ModemBridge {
                     }.also { it.run() }
                 }
                 override fun onFrame(link: Link, frame: ByteArray) {
-                    for (ev in frames.push(frame).map(::decodeEvent).filterIsInstance<Ev.BlePin>()) {
+                    for (ev in frames.push(frame).map(::decodeEvent)) {
+                        if (ev is Ev.BleName) Node.bleName.value = ev.name
+                        if (ev is Ev.Tone) Tones.onTone(ev.id, ev.name, ev.notes)
+                        if (ev is Ev.ToneKinds) Tones.onKinds(ev.kinds)
+                        if (ev !is Ev.BlePin) continue
+                        Node.blePin.value = ev.own
                         answered = true
                         if (!ev.own) {
                             // With the factory code the radio is no modem.
@@ -175,7 +186,10 @@ object ModemBridge {
                     runCatching { writer.execute { runCatching { out.write(frame); out.flush() }.onFailure { done.countDown() } } }
                 }
                 override fun onClosed(link: Link, why: String) {
-                    connected = false
+                    // An older link that closes late must not end the state of a newer one.
+                    if (modemLink === link) { modemLink = null; connected = false }
+                    // The code question has no answer when the link is gone.
+                    if (asked) { asked = false; Node.codeNeeded.value = null }
                     Node.note("Radio (modem): $why")
                     done.countDown()
                 }

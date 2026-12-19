@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -24,14 +23,10 @@ fun DhtPage() {
     val run by DhtCheck.run.collectAsState()
     val busy = run?.done == false
     Column(Modifier.fillMaxWidth()) {
-        Card2(Modifier.padding(top = 4.dp)) {
-            Text(
-                tr("Checks the backbone DHT from this host: do the contacts answer, can the other hosts find the records this host publishes, " +
-                    "do they agree where an address is, and does a lookup succeed. Needs a host (the PC program or a server); costs a few internet requests, no radio airtime."),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Button(onClick = { DhtCheck.start() }, enabled = !busy, modifier = Modifier.padding(top = 8.dp)) { Text(tr(if (busy) "Checking…" else "Check the DHT")) }
-        }
+        // Mockup: one line, the button, then the result.
+        PageIntro("Asks the host whether the backbone DHT works as it should.")
+        PrimaryButton(if (busy) "Checking…" else "Check now", { DhtCheck.start() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !busy)
+        if (SettingsView.advanced) PageNote("Do the contacts answer, can the other hosts find the records this host publishes, do they agree where an address is, and does a lookup succeed. Needs a host; costs a few internet requests, no radio airtime.")
         val r = run
         if (r != null) {
             GroupTitle("Result")

@@ -24,7 +24,7 @@ Server operators opt in under **Settings** with **Share the public map**,
 [Real network: setup and privacy](../denmark/README.md#real-network-setup-and-privacy)
 
 With the updated site and collector, **Packets** shows verified announces even
-from an Android **Phone node** connected only over TCP. In **Name and position**,
+from an Android **Phone node** connected only over TCP. In **Profile and account**,
 choose a sharing precision and grant location permission to place that node on
 the public map. The PC web client's **Sharing in announces** setting serves the
 same purpose. **Public channels** shows new messages from `public` and

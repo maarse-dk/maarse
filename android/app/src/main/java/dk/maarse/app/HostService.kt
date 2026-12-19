@@ -85,7 +85,7 @@ class HostService : Service() {
 /** The host's files in the app's private folder: data, access key and settings.txt. */
 object HostFiles {
     /** The phone host's web/WebSocket port, on 127.0.0.1 only. */
-    const val PORT = 47080
+    val PORT = 47080 + dk.maarse.app.BuildConfig.PORT_OFFSET
 
     fun dataDir(ctx: Context, server: Boolean) = File(ctx.filesDir, if (server) "maarse-server-data" else "maarse-data")
 

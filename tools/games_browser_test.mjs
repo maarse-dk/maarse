@@ -61,7 +61,9 @@ async function open(port) {
   // Presses the newest visible button with exactly this text, once it is there.
   const click = async (text) => until(`(() => { const b = [...document.querySelectorAll("button")].filter(b => b.textContent.trim() === ${JSON.stringify(text)} && b.getClientRects().length && !b.disabled).pop(); b?.click(); return !!b; })()`, `the button "${text}"`);
   const closeDialogs = () => ev(`document.querySelectorAll(".scrim:not([hidden])").forEach(s => { if (s.querySelector(".dlg")) s.remove(); })`);
-  return { ev, until, load, shot, click, closeDialogs, errors };
+  // "Play a game" is in the More menu of the conversation (the three dots), next to Contact and Safety number.
+  const playMenu = async () => { await ev(`[...document.querySelectorAll('button[aria-label="More"]')].find(b => !b.closest(".gm-bar") && b.getClientRects().length).click()`); await until(`[...document.querySelectorAll("#ctx .ci")].some(c => c.textContent.trim() === "Play a game")`, "the Play a game entry"); await ev(`[...document.querySelectorAll("#ctx .ci")].find(c => c.textContent.trim() === "Play a game").click()`); };
+  return { ev, until, load, shot, click, closeDialogs, playMenu, errors };
 }
 
 try {
@@ -85,6 +87,15 @@ try {
     await p.ev(`(() => { if (!state.contacts.has("${peer}")) state.contacts.set("${peer}", { heard: true }); state.active = "dm:${peer}"; state.unread.delete(state.active); markTab("chats"); setView("chat"); mobileSide(false); renderSide(); renderChat(); })()`);
   };
   await chat(a, B); await chat(b, A);
+  // The game shortcut in the message field (as on the phone): shown in a chat with a person while nothing is typed.
+  await a.until(`!document.getElementById("btn-game").hidden`, "the game button in the message field");
+  await a.ev(`(() => { const t = document.getElementById("text"); t.value = "hi"; t.dispatchEvent(new Event("input")); })()`);
+  if (await a.ev(`!document.getElementById("btn-game").hidden`)) throw new Error("the game button stays while a message is typed");
+  await a.ev(`(() => { const t = document.getElementById("text"); t.value = ""; t.dispatchEvent(new Event("input")); })()`);
+  await a.ev(`document.getElementById("btn-game").click()`);
+  await a.until(`document.querySelector(".gm-pick .gm-list > button")`, "the list of games from the shortcut");
+  await a.closeDialogs();
+  ok("the game button in the message field opens the list of games and hides while typing");
   const status = (p, game) => p.ev(`gm.games.find(g => g.game === "${game}")?.status`);
   const wait = (p, game, want) => p.until(`gm.games.find(g => g.game === "${game}")?.status === "${want}"`, `${game} ${want}`);
   // Give up is in the More menu of the game's top bar; the second click confirms.
@@ -123,7 +134,7 @@ try {
   const open1 = async (p, game) => { await p.until(`document.querySelector("#gm-strip .gm-line")`, "the game above the messages"); await p.until(`gm.games.some(g => ${game ? `g.game === "${game}"` : "true"})`, "the " + (game || "") + " game"); await p.ev(`gmOpen(gm.games.find(g => ${game ? `g.game === "${game}"` : "true"}))`); };
 
   const challenge = async (p, name, listOpen) => {
-    if (!listOpen) await p.ev(`document.querySelector(".gm-play").click()`);
+    if (!listOpen) await p.playMenu();
     await p.until(`document.querySelector(".gm-pick .gm-list > button")`, "the list of games");
     await p.ev(`[...document.querySelectorAll(".gm-pick .gm-list > button")].find(o => o.querySelector(".tx b").textContent === ${JSON.stringify(name)}).click()`);
     // Tilewords asks for the language in a second step; the first language is chosen.
@@ -131,7 +142,7 @@ try {
   };
 
   // Four in a row.
-  await a.ev(`document.querySelector(".gm-play").click()`);
+  await a.playMenu();
   await a.until(`document.querySelector(".gm-pick .gm-list > button")`, "the list of games");
   await a.shot("1-pick");
   await challenge(a, "Four in a row", true);
@@ -166,7 +177,7 @@ try {
 
   // Rock, paper, scissors.
   await chat(a, B); await chat(b, A);
-  await a.ev(`document.querySelector(".gm-play").click()`);
+  await a.playMenu();
   await a.until(`document.querySelector(".gm-pick .gm-list > button")`, "the list of games");
   await a.ev(`[...document.querySelectorAll(".gm-pick .gm-list > button")].find(o => o.querySelector(".tx b").textContent === "Rock, paper, scissors").click()`);
   await a.click("Rock");

@@ -1,5 +1,7 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material.icons.outlined.CellTower
+import androidx.compose.material.icons.Icons
 import android.content.pm.ActivityInfo
 import android.content.ContextWrapper
 import android.content.Context
@@ -23,11 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text as RawText
@@ -74,27 +73,21 @@ private fun dotColour(q: SignalRules.Dot) = when (q) {
 }
 
 @Composable
-private fun Lead(text: String) = Text(text, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
+private fun Lead(text: String) = PageIntro(text)
 
 @Composable
-private fun Muted(text: String, modifier: Modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)) =
-    Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Muted(text: String, modifier: Modifier = Modifier) = PageNote(tr(text), modifier)
 
 @Composable
-private fun Warn(text: String) = Text(text, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.error)
+private fun Warn(text: String) = GuideNote(text, bad = true)
 
 @Composable
-private fun BigButton(text: String, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) {
-    Button(
-        onClick, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).heightIn(min = 60.dp), enabled = enabled,
-        colors = if (danger) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error) else ButtonDefaults.buttonColors(),
-    ) { Text(text, style = MaterialTheme.typography.titleMedium) }
-}
+private fun BigButton(text: String, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) =
+    PrimaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), enabled = enabled, color = if (danger) Palette.c.bad else Color.Unspecified)
 
 @Composable
-private fun SecondButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp).heightIn(min = 48.dp), enabled = enabled) { Text(text) }
-}
+private fun SecondButton(text: String, enabled: Boolean = true, onClick: () -> Unit) =
+    SecondaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 2.dp), enabled = enabled)
 
 @Composable
 private fun Meter(pct: Int, height: Int = 34, modifier: Modifier = Modifier) {
@@ -105,15 +98,8 @@ private fun Meter(pct: Int, height: Int = 34, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun NameRow(addr: String, note: String, onClick: () -> Unit) {
-    Row(
-        Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick).padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RawText(Node.label(addr), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-        if (note.isNotEmpty()) Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+private fun NameRow(addr: String, note: String, onClick: () -> Unit) = Group(Modifier.padding(vertical = 3.dp)) {
+    ListRow(Node.label(addr), raw = true, leading = { Tile(Icons.Outlined.CellTower) }, trailing = if (note.isNotEmpty()) Trailing.Value(note) else Trailing.Chevron, onClick = onClick)
 }
 
 @Composable
@@ -144,12 +130,7 @@ private fun FoundRepeaters(foundAt: Long, onFind: () -> Unit, enabled: Boolean, 
 }
 
 @Composable
-private fun SoundSwitch(text: String, on: Boolean, set: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f))
-        Switch(on, set)
-    }
-}
+private fun SoundSwitch(text: String, on: Boolean, set: (Boolean) -> Unit) = Group(Modifier.padding(vertical = 4.dp)) { ListRow(text, trailing = Trailing.Toggle(on, set)) }
 
 private fun soundPrefs(context: android.content.Context) = context.getSharedPreferences("maarse-ui", android.content.Context.MODE_PRIVATE)
 
@@ -387,7 +368,7 @@ fun RangeWalkPage() {
             }
             if (running && !w.hasPosition) {
                 if (now - w.startedAt > 8000) Warn(
-                    if (!Node.prefs.usePhoneGps) "No position. \"Use the phone's GPS\" is switched off under Name and position, and the radio has no GPS fix."
+                    if (!Node.prefs.usePhoneGps) "No position. \"Use the phone's GPS\" is switched off under Profile and account, and the radio has no GPS fix."
                     else if (denied || !Node.hasLocation(context)) "No position. Allow location for Må:rse, or use a radio with GPS."
                     else "No position yet. Go outside, away from walls, and wait a moment.",
                 ) else Muted("Waiting for a position…")
@@ -402,7 +383,7 @@ fun RangeWalkPage() {
             }
         }
         deleting?.let { at ->
-            AlertDialog(
+            AlertDialog(danger = true, 
                 onDismissRequest = { deleting = null }, text = { Text("Delete this walk?") },
                 confirmButton = { TextButton({ SignalTools.delete(context, at); deleting = null }) { Text("Delete") } },
                 dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } },

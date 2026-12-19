@@ -1,5 +1,18 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material3.Text as RawText
+import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.ClearAll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.SettingsInputAntenna
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.Icons
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,13 +32,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
@@ -53,7 +62,8 @@ import dk.maarse.app.Tones
 import dk.maarse.app.tr
 import java.util.Locale
 
-private fun secs(ms: Int) = String.format(Locale.US, "%.1f", ms / 1000.0)
+/** Seconds with one decimal, with a decimal comma in Danish. */
+private fun secs(ms: Int) = String.format(Locale.US, "%.1f", ms / 1000.0).let { if (dk.maarse.app.I18n.active == "da") it.replace('.', ',') else it }
 
 /** How far the tune `key` has come in milliseconds, or -1. */
 @Composable
@@ -106,30 +116,53 @@ private fun RowProgress(key: String, total: Int) {
 /** One row of the list: a name, a line under it and one play button. */
 @Composable
 private fun ToneRow(label: String, sub: String, key: String, notes: List<ToneRules.Note>, last: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        TextButton(onClick = { Tones.play(notes, key) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = tr("Play") }) { Text("▶") }
-    }
+    ListRow(label, sub = sub, raw = true, trailing = Trailing.Custom { PlayButton { Tones.play(notes, key) } }, onClick = onClick)
     RowProgress(key, ToneRules.total(notes))
-    if (!last) HorizontalDivider(Modifier.padding(start = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    if (!last) RowDivider(16.dp)
 }
 
-/** Where every play button sounds. The choice is kept on this phone. */
+/** A row of the radio tones page (mockup): a name, a line under it and two play buttons, one for the phone and one for the radio. */
 @Composable
-private fun PlayOn() {
+private fun ToneRowBoth(label: String, sub: String, key: String, notes: List<ToneRules.Note>, last: Boolean, onClick: () -> Unit) {
+    ListRow(label, sub = sub, raw = true, trailing = Trailing.Custom {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PlayButton { Tones.onRadio = false; Tones.play(notes, key) }
+            PlayButton(radio = true) { Tones.onRadio = true; Tones.play(notes, key) }
+        }
+    }, onClick = onClick)
+    RowProgress(key, ToneRules.total(notes))
+    if (!last) RowDivider(16.dp)
+}
+
+/** The round play button of a tone: a phone with a small play mark. */
+@Composable
+internal fun PlayButton(radio: Boolean = false, onClick: () -> Unit) {
+    val p = Palette.c
+    Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onClick).semantics { contentDescription = tr(if (radio) "Play on the radio" else "Play") }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(p.surface3), contentAlignment = Alignment.Center) {
+            Icon(if (radio) Icons.Outlined.SettingsInputAntenna else Icons.Outlined.Call, null, Modifier.size(20.dp), tint = p.text)
+        }
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = 2.dp, bottom = 4.dp).size(18.dp).clip(CircleShape).background(p.accent), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.PlayArrow, null, Modifier.size(14.dp), tint = p.onAccent)
+        }
+    }
+}
+
+/** Where every play button sounds: "Play on Mobile | Radio". Radio is greyed out without a radio. Kept on this phone. */
+@Composable
+private fun PlayOn(hasRadio: Boolean = true) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("maarse-ui", android.content.Context.MODE_PRIVATE) }
-    var radio by remember { mutableStateOf(prefs.getBoolean("tn-on-radio", false).also { Tones.onRadio = it }) }
-    GroupTitle("Play on")
-    SegmentedTabs(listOf(tr("This phone"), tr("The radio")), if (radio) 1 else 0, {
-        Tones.hush()
-        radio = it == 1
-        Tones.onRadio = radio
-        prefs.edit().putBoolean("tn-on-radio", radio).apply()
-    })
+    var radio by remember { mutableStateOf(hasRadio && prefs.getBoolean("tn-on-radio", false)) }
+    LaunchedEffect(radio) { Tones.onRadio = radio }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Play on", style = Type.rowSub, color = Palette.c.textSub, modifier = Modifier.padding(end = 12.dp))
+        SegmentedControl(listOf(tr("Mobile"), tr("Radio")), if (radio) 1 else 0, {
+            Tones.hush()
+            radio = it == 1
+            prefs.edit().putBoolean("tn-on-radio", radio).apply()
+        }, Modifier.weight(1f), disabled = if (hasRadio) emptySet() else setOf(1), whyDisabled = { tr("Connect a radio first") })
+    }
 }
 
 /** Settings > My radio > Radio tones: which tone plays when, and the tunes themselves. */
@@ -153,12 +186,19 @@ internal fun TonesSection() {
         PlayOn()
         ToneEditor(open, onChange = { edit = it }, onDelete = { Tones.delete(it); close() })
     } else {
-        PlayOn()
+        PageIntro("The radio's beeper plays a tone for messages and alarms.")
+        Box(Modifier.padding(top = 8.dp)) {
+            WhyCard("Press Phone to hear the tone here, or Radio to hear it on the radio's beeper (such as RAK WisMesh Tag). Compare them before you choose.", title = "Why two play buttons?")
+        }
+        Group(Modifier.padding(top = 12.dp)) {
+            NavRow("Who says the sound?", Icons.Outlined.Notifications, sub = tr("Phone, radio or both · You › Notifications and sound"), shortcut = true, last = true) { PageNav.open(MePage.APP) }
+        }
+        // later: the volume of the phone and of the radio (two sliders) and "Play on phone and radio at once" need new firmware and logic.
         GroupTitle("Which tone plays when")
         Group {
             ToneRules.KINDS.forEachIndexed { kind, (label, _) ->
                 val tone = state.tones[kinds.getOrElse(kind) { 0 }]
-                ToneRow(label, tone?.let { shown(it) } ?: tr("Silent"), "ev:$kind", tone?.notes.orEmpty(), kind == ToneRules.KINDS.lastIndex) { choosing = kind }
+                ToneRowBoth(tr(label), tone?.let { shown(it) } ?: tr("Silent"), "ev:$kind", tone?.notes.orEmpty(), kind == ToneRules.KINDS.lastIndex) { choosing = kind }
             }
         }
         GroupTitle("Tones")
@@ -166,32 +206,27 @@ internal fun TonesSection() {
         Group {
             all.forEachIndexed { i, tone ->
                 val sub = tr(if (tone.id < ToneRules.OWN) "Built in" else "Own") + " · " + secs(ToneRules.total(tone.notes)) + " s"
-                ToneRow(shown(tone), sub, "t:${tone.id}", tone.notes, i == all.lastIndex) { edit = draft(tone.id, ToneRules.name(shown(tone)), tone.notes) }
+                ToneRowBoth(shown(tone), sub, "t:${tone.id}", tone.notes, i == all.lastIndex) { edit = draft(tone.id, ToneRules.name(shown(tone)), tone.notes) }
             }
         }
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { edit = draft(null, ToneRules.name(tr("My tone")), emptyList()) }, Modifier.heightIn(min = 48.dp)) { Text("+ New tone") }
-            OutlinedButton(onClick = { bring = true }, Modifier.heightIn(min = 48.dp)) { Text("Bring in a tune") }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SecondaryButton(tr("+ New tone"), { edit = draft(null, ToneRules.name(tr("My tone")), emptyList()) })
+            SecondaryButton(tr("Bring in a tune"), { bring = true })
         }
-        Hint(tr("{0} of {1} own places used. Tones are kept on the radio, so phone and computer show the same list. A double click on the radio's button mutes it; one press stops a tone.",
+        PageNote(tr("{0} of {1} own places used. Tones are kept on the radio, so phone and computer show the same list. A double click on the radio's button mutes it; one press stops a tone.",
             all.count { it.id >= ToneRules.OWN }, ToneRules.SLOTS))
+        // later: "Turn off the radio's beeper" needs a firmware setting.
     }
     choosing?.let { kind ->
-        AlertDialog(
-            onDismissRequest = { choosing = null },
-            title = { Text(ToneRules.KINDS[kind].first) },
-            confirmButton = { TextButton(onClick = { choosing = null }) { Text("Close") } },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    for ((id, name) in listOf(0 to tr("Silent")) + state.tones.values.map { it.id to shown(it) }) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { Tones.choose(kind, id) }, verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = kinds[kind] == id, onClick = { Tones.choose(kind, id) })
-                            Text(name)
-                        }
-                    }
+        Sheet(ToneRules.KINDS[kind].first, { choosing = null }) {
+            val choices = listOf(0 to tr("Silent")) + state.tones.values.map { it.id to shown(it) }
+            Group {
+                choices.forEachIndexed { i, (id, name) ->
+                    ListRow(name, raw = true, trailing = Trailing.Radio(kinds[kind] == id), onClick = { Tones.choose(kind, id); choosing = null })
+                    if (i < choices.lastIndex) RowDivider()
                 }
-            },
-        )
+            }
+        }
     }
     if (bring) BringTune(onDone = { bring = false }) { tune ->
         bring = false
@@ -202,7 +237,8 @@ internal fun TonesSection() {
 
 /** One tone, opened from the list: its name, the squares and one row of buttons. */
 @Composable
-private fun ToneEditor(d: Draft, onChange: (Draft) -> Unit, onDelete: (Int) -> Unit) {
+private fun ToneEditor(d: Draft, onChange: (Draft) -> Unit, onDelete: (Int) -> Unit, phone: Boolean = false) {
+    val ctx = LocalContext.current
     var page by remember(d.id) { mutableIntStateOf(0) }
     var clearArmed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
@@ -210,11 +246,17 @@ private fun ToneEditor(d: Draft, onChange: (Draft) -> Unit, onDelete: (Int) -> U
     val total = ToneRules.total(notes)
     val side = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)
     val tall = Modifier.heightIn(min = 48.dp)
-    val own = d.id != null && d.id >= ToneRules.OWN
+    val own = d.id != null && (phone || d.id >= ToneRules.OWN)
     val cells = d.cells
 
     fun save() {
         if (notes.isEmpty()) { message = "Tap at least one square first"; return }
+        if (phone) {
+            val id = dk.maarse.app.PhoneTones.save(ctx, d.id, ToneRules.name(d.name), notes)
+            if (id == null) message = if (dk.maarse.app.PhoneTones.list.value.size >= dk.maarse.app.PhoneTones.MAX) "All 5 places are full. Delete one first." else "Could not save the sound file."
+            else { message = "Tone saved on this phone"; onChange(d.copy(id = id)) }
+            return
+        }
         val id = Tones.save(d.id, d.name, notes)
         if (id == null) message = "All 8 places are full. Delete one first."
         else {
@@ -223,10 +265,12 @@ private fun ToneEditor(d: Draft, onChange: (Draft) -> Unit, onDelete: (Int) -> U
         }
     }
 
-    GroupTitle(if (own) "Change tone" else if (d.id != null) "Built in" else "New tone")
-    Group {
+    // The mockup's editor (R10.4): the name with its count, Tempo, the grid of six columns, where it is, then the buttons.
+    Text(if (own) "Change tone" else "New tone", Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = Type.topBarTitle.copy(fontSize = 22.sp), color = Palette.c.text)
+    Column {
         if (d.id != null && !own) Hint("A built-in tone cannot be changed. Save makes your own copy.")
-        OutlinedTextField(d.name, { onChange(d.copy(name = it.take(ToneRules.MAX_NAME_BYTES))) }, side, label = { Text("Name") }, singleLine = true)
+        OutlinedTextField(d.name, { onChange(d.copy(name = it.take(ToneRules.MAX_NAME_BYTES))) }, side, label = { Text("Name") }, singleLine = true,
+            supportingText = { RawText(tr("{0} of {1} characters", d.name.length, ToneRules.MAX_NAME_BYTES)) })
         if (cells == null) {
             Hint("This tune has notes the simple squares cannot show. You can listen to it and save it.")
             Progress("draft", total, "${secs(total)} s", side)
@@ -239,6 +283,7 @@ private fun ToneEditor(d: Draft, onChange: (Draft) -> Unit, onDelete: (Int) -> U
             LaunchedEffect(column / ToneRules.PAGE, column >= 0) { if (column >= 0) page = column / ToneRules.PAGE }
             page = page.coerceIn(0, pages - 1)
 
+            Text("Tempo", Modifier.padding(start = 16.dp, top = 6.dp), style = Type.rowSub, color = Palette.c.textSub)
             SegmentedTabs(ToneRules.SPEEDS.map { tr(it.first) }, ToneRules.SPEEDS.indexOfFirst { it.second == d.step }, { i ->
                 val step = ToneRules.SPEEDS[i].second
                 val used = cells.dropLastWhile { it == 0 }
@@ -264,8 +309,8 @@ private fun ToneEditor(d: Draft, onChange: (Draft) -> Unit, onDelete: (Int) -> U
             Row(side, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { page-- }, tall.semantics { contentDescription = tr("Earlier") }, enabled = page > 0) { Text("◀") }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(tr("Page {0} of {1}", page + 1, pages), style = MaterialTheme.typography.bodySmall)
-                    Progress("draft", total, tr("{0} of 5.0 s", secs(total)))
+                    Text(tr("Page {0} of {1}", page + 1, pages) + " · " + tr("{0} steps per page", ToneRules.PAGE), style = MaterialTheme.typography.bodySmall)
+                    Progress("draft", total, tr("{0} s of {1} s · {2} of {3} notes", secs(total), secs(ToneRules.MAX_MS), cells.count { it != 0 }, ToneRules.MAX_NOTES))
                 }
                 OutlinedButton(onClick = { page++ }, tall.semantics { contentDescription = tr("Later") }, enabled = page < pages - 1) { Text("▶") }
             }
@@ -275,15 +320,61 @@ private fun ToneEditor(d: Draft, onChange: (Draft) -> Unit, onDelete: (Int) -> U
             FilledTonalButton(onClick = { Tones.play(notes, "draft") }, tall.weight(1f)) { Text("▶ Play") }
             Button(onClick = { save() }, tall.weight(1f)) { Text("Save") }
         }
-        Row(side, horizontalArrangement = Arrangement.End) {
-            if (cells != null) TextButton(onClick = {
+        Group(Modifier.padding(top = 8.dp)) {
+            if (cells != null) ListRow(if (clearArmed) "Tap again to clear" else "Clear the grid", leading = { Tile(Icons.Outlined.ClearAll) }, trailing = Trailing.None, onClick = {
                 if (clearArmed) { onChange(d.copy(cells = emptyList())); page = 0 }
                 clearArmed = !clearArmed
-            }, tall) { Text(if (clearArmed) "Tap again to clear" else "Clear") }
-            if (own) TextButton(onClick = { onDelete(d.id!!) }, tall) { Text("Delete") }
+            })
+            if (own) { if (cells != null) RowDivider(60.dp); ListRow("Delete the tone", leading = { Tile(Icons.Outlined.DeleteOutline, danger = true) }, titleColor = Palette.c.bad, trailing = Trailing.None, onClick = { onDelete(d.id!!) }) }
         }
-        Hint("The radio sounds thinner than this phone, and some notes are louder than others. Play it on the radio before you save.")
+        Hint(if (phone) "The tone is kept on this phone and can be chosen for each kind of message." else "The radio sounds thinner than this phone, and some notes are louder than others. Play it on the radio before you save.")
     }
+}
+
+/** You › Notifications and sound › Tones: the phone's own tones (at most 5) and the built-in ones. */
+@Composable
+internal fun PhoneTonesPage() {
+    val ctx = LocalContext.current
+    val mine by dk.maarse.app.PhoneTones.list.collectAsState()
+    var edit by remember { mutableStateOf<Draft?>(null) }
+    var bring by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { dk.maarse.app.PhoneTones.load(); Tones.ask() }
+    val radio = Tones.state.collectAsState().value.kinds != null
+    val open = edit
+    if (open != null) {
+        val close = { Tones.hush(); edit = null }
+        BackHandler { close() }
+        PlayOn(radio)
+        ToneEditor(open, onChange = { edit = it }, onDelete = { dk.maarse.app.PhoneTones.delete(ctx, it); close() }, phone = true)
+        GroupTitle("More")
+        Group {
+            NavRow("Start from a built-in one", sub = tr("The grid is replaced. The name is kept.")) { bring = true }
+            NavRow("Bring in a tune", sub = tr("Ringtone text or a MIDI file"), last = true) { bring = true }
+        }
+        if (bring) BringTune(onDone = { bring = false }) { tune -> bring = false; edit = draft(open.id, open.name, tune.notes); Tones.play(tune.notes, "draft") }
+        return
+    }
+    PlayOn(radio)
+    GroupTitle(tr("My tones · {0} of {1}", mine.size, dk.maarse.app.PhoneTones.MAX))
+    Group {
+        mine.forEach { t ->
+            ToneRow(t.name, tr("Own") + " · " + secs(ToneRules.total(t.notes)) + " s", "p:${t.id}", t.notes, false) { edit = draft(t.id, t.name, t.notes) }
+        }
+        if (mine.size < dk.maarse.app.PhoneTones.MAX) NavRow("New tone", Icons.Outlined.Add, sub = tr("Draw it in a grid"), last = true) { edit = draft(null, ToneRules.name(tr("My tone")), emptyList()) }
+        else ListRow("All 5 places are used", sub = tr("Delete one to make a new one"), trailing = Trailing.None)
+    }
+    GroupTitle("Built in")
+    Group {
+        val all = dk.maarse.app.Sounds.BUILTIN
+        all.forEachIndexed { i, b ->
+            // A built-in tone opens as a new copy (when a place is free).
+            ToneRow(tr(b.name), secs(ToneRules.total(b.notes)) + " s · " + tr(b.about), "b:${b.id}", b.notes, i == all.lastIndex) {
+                if (mine.size < dk.maarse.app.PhoneTones.MAX) edit = draft(null, ToneRules.name(tr(b.name)), b.notes)
+            }
+        }
+    }
+    PageNote("Tap a tone to change it. A built-in tone opens as a new copy.")
+    if (bring) BringTune(onDone = { bring = false }) { tune -> bring = false; edit = draft(null, ToneRules.name(tr(tune.name)), tune.notes); Tones.play(tune.notes, "draft") }
 }
 
 /** Eight columns of the tune across the whole width; swipe for the others. */
@@ -343,7 +434,7 @@ private fun BringTune(onDone: () -> Unit, onTune: (ToneRules.Tune) -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDone) { Text("Close") } },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier /* the dialog scrolls */) {
                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("Paste ringtone text here") }, minLines = 3, maxLines = 6)
                 OutlinedButton(onClick = { pick.launch(arrayOf("*/*")) }, Modifier.heightIn(min = 48.dp)) { Text("Open a file") }
                 if (message.isNotEmpty()) Text(message, color = MaterialTheme.colorScheme.error)

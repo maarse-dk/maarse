@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.TextButton
@@ -52,7 +49,7 @@ private fun boardName(id: Int) = when (id) {
  * entered yet.
  */
 @Composable
-fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, onSetUp: () -> Unit) {
+fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, startSignal: Int = 0, onSetUp: () -> Unit) {
     val context = LocalContext.current
     val trip by Mapping.state.collectAsState()
     var warn by remember { mutableStateOf(false) }
@@ -72,6 +69,8 @@ fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, on
         }
     }
 
+    // The guide's "Start the trip" asks the button to start: the same warning and permissions follow.
+    LaunchedEffect(startSignal) { if (startSignal > 0 && !trip.active) press() }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Button(onClick = ::press, Modifier.fillMaxWidth().heightIn(min = 48.dp),
             colors = if (trip.active) ButtonDefaults.buttonColors(containerColor = Red, contentColor = Color.White) else ButtonDefaults.buttonColors()) {
@@ -114,8 +113,79 @@ fun WarDrivingPage(onFound: () -> Unit = {}) {
     val nodes by Node.nodes.collectAsState()
     val repeaters = nodes.values.count { !it.person && (it.role == 1 || it.role == 3) }
 
+    var equipment by remember { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf(false) }
+    var antennaSheet by remember { mutableStateOf(false) }
+    val trip by Mapping.state.collectAsState()
+    // The three common set-ups of the mockup's Antenna sheet; "Something else" opens the whole equipment sheet.
+    val antennaChoices = listOf(
+        Triple("Stick antenna", "The one that came with the radio", WarDrive.Antenna.STICK to WarDrive.Placement.ON_FOOT),
+        Triple("Magnetic antenna on the roof", "Best in a car", WarDrive.Antenna.MAGNETIC to WarDrive.Placement.ROOF),
+        Triple("By the window", "Indoors", WarDrive.Antenna.STICK to WarDrive.Placement.INSIDE),
+    )
+    val chosenAntenna = antennaChoices.firstOrNull { it.third.first == antenna && it.third.second == placement }
+    // Mockup order: one line, the start button, Your equipment (a row with a sheet), Trip (scan switch, Found, Sharing).
+    PageIntro("Record where your radio hears the network.")
+    var startSignal by remember { mutableStateOf(0) }
+    WarDriveStartStop(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), startSignal = startSignal, onSetUp = { equipment = true; message = "Fill in your equipment before the first trip." })
+    WarFirstTripRow(onStart = { startSignal++ }, onClosed = {
+        // The guide may have saved other equipment: show it, so a later save does not bring the old values back.
+        val e = Node.prefs.equipment
+        antenna = e?.antenna; placement = e?.placement; gain = e?.gainDbi?.toString() ?: ""; note = e?.note ?: ""
+    })
     GroupTitle("Your equipment")
-    Card2 {
+    Group {
+        NavRow("Antenna", value = chosenAntenna?.first?.let { tr(it) } ?: antenna?.label?.let { tr(it) } ?: tr("Choose"), last = true) { antennaSheet = true }
+    }
+    GroupTitle("Trip")
+    Group {
+        SwitchRow("Scan while war driving", "Asks who is in reach every 200 m", scanning || Node.prefs.mode == Mode.PHONE) {
+            scanning = it; Mapping.setScanning(context, it)
+        }
+        NavRow("Found on the trip", value = if (trip.found.isEmpty()) tr("None yet") else plural(trip.found.size, "repeater")) { onFound() }
+        NavRow("Sharing") { sharing = true }
+        ListRow("Save war driving report", trailing = Trailing.None, enabled = trip.saved > 0 || Mapping.store(context).all().isNotEmpty(), onClick = {
+            val name = Mapping.save(context)
+            message = if (name != null) tr("Saved in Downloads: {0}", name) else "Nothing to save yet"
+        })
+    }
+    if (message.isNotEmpty() && !equipment) Hint(message)
+    if (own.isNotEmpty()) {
+        Hint(tr("{0} repeaters of yours are left out.", own.size))
+        OutlinedButton(onClick = { Mapping.clearOwn(context); own = emptySet() }, Modifier.padding(horizontal = 16.dp).heightIn(min = 48.dp)) { Text("Count them all again") }
+    }
+    if (SettingsView.advanced) {
+        GroupTitle("What the radio reports")
+        Card2 {
+            val r = radio.takeIf { Node.prefs.mode == Mode.BLE }
+            if (Node.prefs.mode == Mode.PHONE) Text("With the phone as node, the radio's settings come with the first scan of a trip. Only answers to scans are counted.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else if (r == null) Text("Nothing yet. Connect the radio to the phone.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else {
+                Text(board?.let(::boardName) ?: tr("Board not reported"))
+                Text(tr("{0} MHz · SF{1} · {2} kHz · {3} dBm", "%.3f".format(r.freq / 1e6), r.sf, "%.1f".format(r.bw / 1e3), r.power))
+            }
+            Text(if (repeaters == 1) tr("1 repeater or anchor known. Only it is counted.") else tr("{0} repeaters and anchors known. Only they are counted.", repeaters), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Where nothing answers twice in a row, the places are saved as silent (older radios do not answer). A repeater of your own in the car answers every time: leave it out under You > Network > Neighbours and routes > Scan nearby.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    if (antennaSheet) Sheet("Antenna", { antennaSheet = false }) {
+        Group {
+            antennaChoices.forEachIndexed { i, (title, sub, pair) ->
+                ListRow(title, sub = sub, trailing = Trailing.Radio(chosenAntenna?.third == pair), onClick = {
+                    antenna = pair.first; placement = pair.second
+                    Node.prefs.equipment = WarDrive.Equipment(null, pair.first, gain.trim().replace(',', '.').toDoubleOrNull(), pair.second, note.trim())
+                    antennaSheet = false
+                })
+                if (i < antennaChoices.lastIndex) RowDivider()
+            }
+        }
+        Group(Modifier.padding(top = 12.dp)) { NavRow("Something else", last = true) { antennaSheet = false; equipment = true } }
+    }
+    if (sharing) Sheet("Sharing", { sharing = false }) { WarSharing() }
+    if (equipment) Sheet("Your equipment", { equipment = false }) { Card2 {
         Text("Antenna", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WarDrive.Antenna.entries.forEach { a -> FilterChip(antenna == a, { antenna = a }, { Text(a.label) }) }
@@ -142,44 +212,7 @@ fun WarDrivingPage(onFound: () -> Unit = {}) {
             }
         }, Modifier.heightIn(min = 48.dp)) { Text("Save") }
         if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-    }
-
-    GroupTitle("What the radio reports")
-    Card2 {
-        val r = radio.takeIf { Node.prefs.mode == Mode.BLE }
-        if (Node.prefs.mode == Mode.PHONE) Text("With the phone as node, the radio's settings come with the first scan of a trip. Only answers to scans are counted.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else if (r == null) Text("Nothing yet. Connect the radio to the phone.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else {
-            Text(board?.let(::boardName) ?: tr("Board not reported"))
-            Text(tr("{0} MHz · SF{1} · {2} kHz · {3} dBm", "%.3f".format(r.freq / 1e6), r.sf, "%.1f".format(r.bw / 1e3), r.power))
-        }
-        Text(if (repeaters == 1) tr("1 repeater or anchor known. Only it is counted.") else tr("{0} repeaters and anchors known. Only they are counted.", repeaters), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-
-    WarFoundCard(onFound)
-
-    GroupTitle("Trip")
-    Card2 {
-        SwitchRow("Scan while war driving", "Asks who is in reach every 200 m, at most every 10 seconds, under a passing name; uses a little airtime. Where nothing answers twice in a row, the places are saved as silent (older radios do not answer).", scanning || Node.prefs.mode == Mode.PHONE) {
-            scanning = it; Mapping.setScanning(context, it)
-        }
-        if (own.isNotEmpty()) {
-            Text(tr("{0} repeaters of yours are left out.", own.size), style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(onClick = { Mapping.clearOwn(context); own = emptySet() }, Modifier.heightIn(min = 48.dp)) { Text("Count them all again") }
-        } else Text("A repeater of your own in the car answers every time: leave it out under You > Network > Neighbours and routes > Scan nearby.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        WarDriveStartStop(onSetUp = { message = "Fill in your equipment before the first trip." })
-        val last by Mapping.state.collectAsState()
-        OutlinedButton(onClick = {
-            val name = Mapping.save(context)
-            message = if (name != null) tr("Saved in Downloads: {0}", name) else "Nothing to save yet"
-        }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = last.saved > 0 || Mapping.store(context).all().isNotEmpty()) {
-            Text("Save war driving report", maxLines = 1)
-        }
-    }
-    WarSharing()
+    } }
 }
 
 /** The upload, the nickname, the top list and deleting one's data. */
@@ -196,42 +229,42 @@ private fun WarSharing() {
 
     fun done(problem: WarUpload.Problem?, ok: String) { message = problem?.text ?: ok }
 
-    GroupTitle("Sharing")
-    Card2 {
-        Text("Others see your points one hour after they are uploaded.", style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(tr("{0} points waiting to be uploaded, {1} uploaded since the app started", upload.waiting, upload.sent))
-        if (upload.refused.isNotEmpty()) Text(tr("Refused by the server: {0}", upload.refused.entries.joinToString { "${it.key} ${it.value}" }),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        upload.problem?.let { Text(it.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-        OutlinedButton({ WarSync.due(context, now = true) }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = upload.waiting > 0 && !upload.busy) {
-            Text("Upload now", maxLines = 1)
-        }
-        OutlinedTextField(nickname, { nickname = it.take(20) }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Nickname for the top list (empty: anonymous)") })
-        OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth(), singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), label = { Text("War driving server") })
-        Button({
-            WarSync.setServer(context, server)
-            server = WarSync.server(context)
-            WarSync.rename(context, nickname.trim().ifEmpty { null }) { done(it, "Saved") }
-        }, Modifier.heightIn(min = 48.dp)) { Text("Save") }
-        WarSync.account(context).key?.let { key ->
-            OutlinedButton({ copyKey(context, key); message = "Copied" }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Copy my war driving key", maxLines = 1)
-            }
-            Text("Paste it into the Denmark simulator to see your own points at once. Whoever has the key sees them too.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("They can also delete your points.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        OutlinedButton({ WarSync.top(context) { list -> top = list; if (list == null) message = "The top list could not be read." } },
-            Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Show the top list", maxLines = 1) }
+    // Mockup order: one line, the upload, the nickname, the top list, the key and server (Advanced), then deleting.
+    PageIntro("Others see your points one hour after they are uploaded.")
+    if (upload.waiting == 0 && upload.sent == 0) StatusHero(tr("Nothing to upload yet. Drive a trip first."), Dot.WARN)
+    else {
+        PageNote(tr("{0} points waiting to be uploaded, {1} uploaded since the app started", upload.waiting, upload.sent))
+        SecondaryButton(tr("Upload now"), { WarSync.due(context, now = true) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = upload.waiting > 0 && !upload.busy)
+    }
+    if (upload.refused.isNotEmpty()) GuideNote(tr("Refused by the server: {0}", upload.refused.entries.joinToString { "${it.key} ${it.value}" }), bad = true, raw = true)
+    upload.problem?.let { GuideNote(it.text, bad = true, raw = true) }
+    OutlinedTextField(nickname, { nickname = it.take(20) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), singleLine = true,
+        label = { Text("Nickname for the top list (empty: anonymous)") })
+    Group {
+        ListRow("Show the top list", trailing = Trailing.None, onClick = { WarSync.top(context) { list -> top = list; if (list == null) message = "The top list could not be read." } })
         top?.let { list ->
-            if (list.isEmpty()) Text("Nobody is on the top list yet.")
-            list.take(20).forEachIndexed { i, (name, cells) -> RawText(tr("{0}. {1}: {2} cells", i + 1, name, cells)) }
+            RowDivider()
+            if (list.isEmpty()) ListRow("Nobody is on the top list yet.", trailing = Trailing.None)
+            list.take(20).forEachIndexed { i, (name, cells) -> ListRow(tr("{0}. {1}: {2} cells", i + 1, name), raw = true, trailing = Trailing.Value(cells.toString())) }
         }
-        OutlinedButton({ deleting = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Delete my data", maxLines = 1) }
-        if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        if (SettingsView.advanced) WarSync.account(context).key?.let { key ->
+            RowDivider()
+            ListRow("Copy my war driving key", sub = tr("Moves your data to a new phone"), trailing = Trailing.None, onClick = { copyKey(context, key); message = "Copied" })
+        }
+    }
+    if (SettingsView.advanced) {
+        PageNote("Paste the key into the Denmark simulator to see your own points at once. Whoever has the key sees them too, and can also delete your points.")
+        OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), label = { Text("War driving server") })
+    }
+    PrimaryButton("Save", {
+        WarSync.setServer(context, server)
+        server = WarSync.server(context)
+        WarSync.rename(context, nickname.trim().ifEmpty { null }) { done(it, "Saved") }
+    }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+    if (message.isNotEmpty()) PageNote(message)
+    Group(Modifier.padding(top = 12.dp)) {
+        ListRow("Delete my data", titleColor = Palette.c.bad, trailing = Trailing.None, onClick = { deleting = true })
     }
     if (deleting) {
         val latest = Mapping.store(context).all().lastOrNull()?.trip

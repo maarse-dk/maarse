@@ -2,6 +2,15 @@
 
 package dk.maarse.app.ui
 
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.NearMe
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.Text as RawText
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.Icons
@@ -25,9 +34,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import dk.maarse.app.KnownNodes
@@ -90,7 +97,7 @@ internal data class MapPoint(
     val radiusM: Double = 0.0,
 )
 
-internal val MAP_FILTERS = listOf("All", "People", "Repeaters", "Sensors")
+internal val MAP_FILTERS = listOf("All", "People", "Repeaters", "Sensors", "Pages")
 private val NICE_KM = doubleArrayOf(0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0)
 
 /**
@@ -140,7 +147,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
         // Fixed repeaters the shared server knows a position for, when our own list has none for them.
         for (k in known) {
             if (nodes[k.addr]?.lat != null) continue
-            add(MapPoint(k.addr, k.name.ifBlank { friendlyName(Node.label(k.addr)) }, PKind.REPEATER, k.lat, k.lon, null, k.lastSeenMs))
+            add(MapPoint(k.addr, k.name.ifBlank { friendlyName(Node.label(k.addr)) }.let(::prettyNodeName), PKind.REPEATER, k.lat, k.lon, null, k.lastSeenMs))
         }
         for (s in sensors ?: emptyList()) {
             val e = nodes[s.node] ?: continue
@@ -153,7 +160,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
     }
     val aprsPoints = if (aprsOn) aprsList.map { MapPoint("aprs:" + it.call, it.call, PKind.APRS, it.lat, it.lon, value = it.comment, state = if (it.via == "vhf") 1 else 0, heard = it.fetchedMs - it.ageS * 1000) } else emptyList()
     val all = base + aprsPoints
-    val shown = all.filter { it.kind == PKind.APRS || filter == 0 || (filter == 1 && it.kind == PKind.PERSON) || (filter == 2 && it.kind == PKind.REPEATER) || (filter == 3 && it.kind == PKind.SENSOR) }
+    val shown = all.filter { it.kind == PKind.APRS || filter == 0 || (filter == 1 && it.kind == PKind.PERSON) || (filter == 2 && it.kind == PKind.REPEATER) || (filter == 3 && it.kind == PKind.SENSOR) || (filter == 4 && it.id in dk.maarse.app.Pages.sharing) }
     val sel = all.firstOrNull { it.id == selected }
     val noPosition = nodes.values.count { it.lat == null && it.addr !in sensorNodes }
     val coverageOn by History.coverageOn.collectAsState()
@@ -168,7 +175,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
 
     // War driving has a view of its own: the map fills the screen, the figures sit in a panel over it.
     if (coverageOn) {
-        if (choosingMap) OfflineMapDialog { choosingMap = false }
+        if (choosingMap) LaunchedEffect(Unit) { choosingMap = false; PageNav.open(MePage.OFFLINE_MAP) }
         WarMap(all, shown, filter, { filter = it; selected = null }, sel, { selected = it }, spots, trip,
             showCells, { showCells = !showCells }, showRoute, { showRoute = !showRoute },
             aprs = if (aprsGateway || aprsChoice == true) aprsOn else null, onAprs = { AprsStations.setShown(aprsContext, !aprsOn); selected = null },
@@ -205,7 +212,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
             ChipRow(MAP_FILTERS, filter, { filter = it; selected = null })
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { layerChips() }
         }
-        if (choosingMap) OfflineMapDialog { choosingMap = false }
+        if (choosingMap) LaunchedEffect(Unit) { choosingMap = false; PageNav.open(MePage.OFFLINE_MAP) }
     }
     val info: @Composable () -> Unit = {
         if (coverageOn) Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
@@ -213,15 +220,13 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
             OutlinedButton(onClick = onWarDriving, Modifier.heightIn(min = 48.dp)) { Text("War driving settings", maxLines = 1) }
         }
         if (sel != null) PointCard(sel, onNode, onSensor, onMessage)
-        else if (base.isEmpty() && aprsPoints.isEmpty()) Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("No node shares a position yet", fontWeight = FontWeight.SemiBold)
-            Text("A node shows up here when it shares where it is (under Name and position). Nothing is guessed.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else if (shown.isEmpty()) Text("Nothing in this filter shares a position.", Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else Text("Tap a point to see who it is and how well you hear it.", Modifier.padding(horizontal = 24.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else if (base.isEmpty() && aprsPoints.isEmpty()) EmptyScene(Scene.MAP, tr("No node shares a position yet"), tr("A node shows up here when it shares where it is (under Profile and account). Nothing is guessed."), Modifier.padding(vertical = 0.dp))
+        else if (shown.isEmpty()) PageNote(tr("Nothing in this filter shares a position."))
+        else PageNote(tr("Tap a point to see who it is and how well you hear it."))
         // Friends only appear when they have chosen to share where they are, and each decides how exactly.
         if (sel == null && (filter == 1 || base.none { it.kind == PKind.PERSON && it.id != "me" })) Text(
-            "Friends show here when they share their position. Each friend chooses how exactly: precise, about 1 km (a circle) or about 10 km. Under Name and position you choose the same for yourself.",
-            Modifier.padding(horizontal = 24.dp, vertical = 2.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            "Friends show here when they share their position. Each friend chooses how exactly: precise, about 1 km (a circle) or about 10 km. Under Profile and account you choose the same for yourself.",
+            Modifier.padding(horizontal = 24.dp, vertical = 2.dp), style = Type.rowSub, color = Palette.c.textSub)
         if (coverageOn) TripStatus(trip, spots)
         if (coverageOn) CoverageNote(spots)
         Legend(coverageOn, aprsOn)
@@ -239,33 +244,145 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
             chips()
             info()
         }
-    } else Column(Modifier.fillMaxSize()) {
-        if (choosingMap) OfflineMapDialog { choosingMap = false }
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.OutlinedTextField(
-                find, { text ->
-                    find = text
-                    // One match is shown at once: its card opens under the map.
-                    val hits = shown.filter { text.length >= 2 && it.name.contains(text.trim(), ignoreCase = true) }
-                    selected = hits.singleOrNull()?.id
-                }, Modifier.weight(1f), singleLine = true,
-                placeholder = { Text("Search the map") }, leadingIcon = { androidx.compose.material3.Icon(Icons.Default.Search, null) },
-                supportingText = if (find.length >= 2 && shown.none { it.name.contains(find.trim(), ignoreCase = true) }) ({ Text("Nothing found.") }) else null,
-                shape = RoundedCornerShape(24.dp),
-            )
-            androidx.compose.material3.IconButton(onClick = { layersOpen = true }, modifier = Modifier.size(52.dp)) {
-                androidx.compose.material3.Icon(Icons.Outlined.Layers, "Map layers")
+    } else FullMap(all, shown, base, filter, { filter = it; selected = null }, sel, { selected = it }, find, { text ->
+        find = text
+        // One match is shown at once: its card opens in the sheet.
+        val hits = shown.filter { text.length >= 2 && it.name.contains(text.trim(), ignoreCase = true) }
+        selected = hits.singleOrNull()?.id
+    }, onLayers = { layersOpen = true }, onNode = onNode, onSensor = onSensor, onMessage = onMessage,
+        map = { m, control -> MapArea(all, shown, selected, { selected = it }, m, emptyList(), control = control) })
+    if (choosingMap) LaunchedEffect(Unit) { choosingMap = false; PageNav.open(MePage.OFFLINE_MAP) }
+    if (layersOpen) Sheet("Show on the map", { layersOpen = false }) {
+        val offline by OfflineMap.state.collectAsState()
+        // The layers are always listed; the ones that need the Advanced view or a gateway are greyed out.
+        val advanced = SettingsView.advanced || coverageOn
+        val aprsThere = aprsGateway || aprsChoice == true
+        Group {
+            ListRow("War driving", sub = tr(if (advanced) "Where your radio has heard others" else "In the Advanced view"), enabled = advanced, trailing = Trailing.Toggle(coverageOn) { History.showCoverage = it }); RowDivider(16.dp)
+            ListRow("Shared map", sub = tr("Everybody's published coverage"), enabled = advanced, trailing = Trailing.Toggle(SharedMap.on.collectAsState().value) { SharedMap.set(aprsContext, it) }); RowDivider(16.dp)
+            ListRow("APRS stations", sub = tr(if (aprsThere) "Amateur radio" else "Needs an APRS gateway on the host"), enabled = aprsThere, trailing = Trailing.Toggle(aprsOn) { AprsStations.setShown(aprsContext, it); selected = null }); RowDivider(16.dp)
+            ListRow("Cells", enabled = coverageOn, trailing = Trailing.Toggle(showCells) { showCells = it }); RowDivider(16.dp)
+            ListRow("Route", sub = tr("The latest trip"), enabled = coverageOn, trailing = Trailing.Toggle(showRoute) { showRoute = it })
+        }
+        if (coverageOn && showCells) LayerChip()
+        GroupTitle("The map")
+        Group {
+            ListRow(if (offline.installed != null) "Offline map" else "Use without internet", leading = { Tile(Icons.Outlined.Layers) }, onClick = { layersOpen = false; choosingMap = true })
+            RowDivider(60.dp); ListRow("War driving settings", leading = { Tile(Icons.Outlined.Layers) }, trailing = Trailing.Shortcut, onClick = { layersOpen = false; onWarDriving() })
+        }
+        Legend(coverageOn, aprsOn)
+        if (base.isNotEmpty() && noPosition > 0) PageNote(tr(if (noPosition == 1) "1 node has not shared a position and is not drawn." else "{0} nodes have not shared a position and are not drawn.", noPosition))
+        androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 16.dp))
+    }
+}
+
+/** "dk_oe_hjermits" → "Hjermits": a raw node id from the shared list, made readable. */
+internal fun prettyNodeName(name: String): String {
+    if (!Regex("[a-z0-9_\\-]+").matches(name) || !name.contains('_')) return name
+    val parts = name.split('_', '-').filter { it.isNotEmpty() }
+    val words = parts.dropWhile { it.length <= 4 && parts.indexOf(it) < parts.lastIndex }
+    return words.joinToString(" ").replaceFirstChar { it.uppercase() }
+}
+
+private fun distKm(a: MapPoint, b: MapPoint): Double {
+    val r = 6371.0
+    val dLat = Math.toRadians(b.lat - a.lat); val dLon = Math.toRadians(b.lon - a.lon)
+    val h = kotlin.math.sin(dLat / 2).let { it * it } + cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * kotlin.math.sin(dLon / 2).let { it * it }
+    return 2 * r * kotlin.math.asin(kotlin.math.sqrt(h))
+}
+
+private fun distText(km: Double) = if (km < 1) tr("{0} m", (km * 1000).toInt()) else tr("{0} km", String.format(java.util.Locale.US, "%.1f", km).let { if (dk.maarse.app.I18n.active == "da") it.replace('.', ',') else it })
+
+/** The colour of a point's pin: the category colours of the design. */
+internal fun pinColor(k: PKind): Color = Color(when (k) { PKind.PERSON -> Category.PEOPLE.color; PKind.REPEATER -> Category.NETWORK.color; PKind.SENSOR -> Category.SENSORS.color; PKind.APRS -> 0xFF7C3AED; PKind.NODE -> Category.APP.color })
+
+/**
+ * The map tab on a phone (mockup R7): the map fills the screen; a small bar, glass filter chips and round buttons lie on
+ * top of it, and the "Nearby" sheet sits at the bottom (tap or drag it up for the list).
+ */
+@Composable
+private fun FullMap(
+    all: List<MapPoint>, shown: List<MapPoint>, base: List<MapPoint>, filter: Int, onFilter: (Int) -> Unit,
+    sel: MapPoint?, onSelect: (String?) -> Unit, find: String, onFind: (String) -> Unit, onLayers: () -> Unit,
+    onNode: (String) -> Unit, onSensor: (String) -> Unit, onMessage: ((String) -> Unit)?,
+    map: @Composable (Modifier, MapControl) -> Unit,
+) {
+    val p = Palette.c
+    val glass = p.bg.copy(alpha = 0.86f)
+    val control = remember { MapControl() }
+    var searching by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf(false) }
+    val me = all.firstOrNull { it.id == "me" }
+    val others = shown.filter { it.id != "me" }
+    val near = if (me != null) others.sortedBy { distKm(me, it) } else others.sortedByDescending { it.heard }
+    if (open || searching) androidx.activity.compose.BackHandler { if (searching) { searching = false; onFind("") } else open = false }
+    Box(Modifier.fillMaxSize()) {
+        map(Modifier.fillMaxSize(), control)
+        Column(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().background(glass).heightIn(min = 52.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (searching) SearchField(find, onFind, tr("Search the map"), Modifier.weight(1f), focus = true, compact = true)
+                else Text("Map", Modifier.weight(1f), style = Type.topBarTitle.copy(fontSize = 17.sp), color = p.text)
+                BarIcon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, if (searching) "Close" else "Search", { if (searching) onFind("") ; searching = !searching })
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MAP_FILTERS.forEachIndexed { i, name ->
+                    val on = i == filter
+                    Box(Modifier.clip(Radius.pill).background(if (on) p.accent else glass).clickable { onFilter(i) }.heightIn(min = 36.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                        Text(name, style = Type.rowSub.copy(fontWeight = FontWeight.SemiBold), color = if (on) p.onAccent else p.text, maxLines = 1)
+                    }
+                }
+            }
+            if (searching && find.length >= 2 && shown.none { it.name.contains(find.trim(), ignoreCase = true) })
+                Text("Nothing found.", Modifier.padding(horizontal = 16.dp).clip(Radius.pill).background(glass).padding(horizontal = 12.dp, vertical = 6.dp), style = Type.rowSub, color = p.text)
+        }
+        // The sheet: "Nearby" with the nearest; open, the list or the chosen point.
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            if (!open) Column(Modifier.align(Alignment.End).padding(end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MapRound(Icons.Outlined.NearMe, "Find me") { control.follow() }
+                MapRound(Icons.Outlined.Layers, "Show on the map", onLayers)
+            }
+            Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(p.surface)
+                .pointerInput(Unit) { detectVerticalDragGestures { _, dy -> if (dy < -6f) open = true else if (dy > 6f) open = false } }) {
+                Column(Modifier.fillMaxWidth().clickable(onClickLabel = tr("Show more or less")) { open = !open }.padding(horizontal = 18.dp).padding(top = 8.dp, bottom = 12.dp)) {
+                    Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).clip(Radius.pill).background(p.line))
+                    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Nearby", style = Type.rowTitle.copy(fontWeight = FontWeight.Bold), color = p.text)
+                            val first = near.firstOrNull()
+                            RawText(listOfNotNull(tr("{0} on the map", others.size), if (first != null && me != null) tr("nearest {0}, {1}", first.name, distText(distKm(me, first))) else null).joinToString(" · "),
+                                style = Type.rowSub, color = p.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+                            near.take(3).forEach { Box(Modifier.size(28.dp).clip(CircleShape).background(pinColor(it.kind)), contentAlignment = Alignment.Center) {
+                                RawText(it.name.take(1).uppercase(), style = Type.tag, color = Color.White)
+                            } }
+                        }
+                    }
+                }
+                if (sel != null) PointCard(sel, onNode, onSensor, onMessage)
+                if (open) Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+                    if (base.isEmpty()) EmptyScene(Scene.MAP, tr("No node shares a position yet"), tr("A node shows up here when it shares where it is (under Profile and account). Nothing is guessed."))
+                    else if (near.isEmpty()) PageNote(tr("Nothing in this filter shares a position."))
+                    else Group {
+                        near.forEachIndexed { i, pt ->
+                            ListRow(pt.name, raw = true, sub = listOfNotNull(tr(when (pt.kind) { PKind.PERSON -> "Person"; PKind.REPEATER -> "Repeater"; PKind.SENSOR -> "Sensor"; PKind.NODE -> "Node"; PKind.APRS -> "APRS station" }),
+                                me?.let { distText(distKm(it, pt)) }, if (pt.heard > 0) tr("heard {0}", time(pt.heard)) else null).joinToString(" · "),
+                                leading = { Box(Modifier.size(36.dp).clip(Radius.field).background(pinColor(pt.kind)), contentAlignment = Alignment.Center) { RawText(pt.name.take(1).uppercase(), style = Type.rowTitle, color = Color.White) } },
+                                onClick = { onSelect(pt.id); open = false })
+                            if (i < near.lastIndex) RowDivider(64.dp)
+                        }
+                    }
+                }
             }
         }
-        if (layersOpen) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { layersOpen = false }, containerColor = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 32.dp)) {
-                Text("Show on the map", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                ChipRow(MAP_FILTERS, filter, { filter = it; selected = null })
-                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { layerChips() }
-            }
-        }
-        map(Modifier.weight(1f).heightIn(min = 160.dp).padding(top = 6.dp))
-        Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) { info() }
+    }
+}
+
+@Composable
+private fun MapRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    val p = Palette.c
+    Box(Modifier.size(48.dp).clip(CircleShape).background(p.surface).clickable(onClick = onClick).semantics { contentDescription = tr(label) }, contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(22.dp), tint = p.text)
     }
 }
 
@@ -448,8 +565,11 @@ private fun MapCanvas(
         .background(cs.surfaceContainerHigh)
         .pointerInput(shown, view) {
             detectTapGestures { tap ->
-                val near = shown.minByOrNull { hypot((view.x(it.lon) - tap.x).toDouble(), (view.y(it.lat) - tap.y).toDouble()) }
-                val d = near?.let { hypot((view.x(it.lon) - tap.x).toDouble(), (view.y(it.lat) - tap.y).toDouble()) } ?: Double.MAX_VALUE
+                // The pin's head stands about 28 dp above its place.
+                val up = 28.dp.toPx()
+                fun dist(it: MapPoint) = hypot((view.x(it.lon) - tap.x).toDouble(), (view.y(it.lat) - up / 2 - tap.y).toDouble())
+                val near = shown.minByOrNull { dist(it) }
+                val d = near?.let { dist(it) } ?: Double.MAX_VALUE
                 onSelect(if (near != null && d < 40.dp.toPx()) near.id else null)
             }
         }
@@ -564,36 +684,62 @@ private fun MapCanvas(
             val on = p in shown
             val c = Offset(place.x(p.lon), place.y(p.lat))
             val a = if (on) 1f else 0.18f
-            val r = 7.dp.toPx() + if (p.id == selected) 3.dp.toPx() else 0f
-            when (p.kind) {
-                PKind.PERSON -> drawCircle(colours.getValue(p.id).copy(alpha = a), r, c)
-                PKind.NODE -> drawCircle(cs.outline.copy(alpha = a), r, c)
-                PKind.APRS -> {
-                    val d = Path().apply { moveTo(c.x, c.y - r - 2.dp.toPx()); lineTo(c.x + r + 2.dp.toPx(), c.y); lineTo(c.x, c.y + r + 2.dp.toPx()); lineTo(c.x - r - 2.dp.toPx(), c.y); close() }
-                    drawPath(d, AprsViolet.copy(alpha = a)); drawPath(d, Color.White.copy(alpha = a), style = Stroke(1.5.dp.toPx()))
-                }
-                PKind.REPEATER -> drawRoundRect(primary.copy(alpha = a), Offset(c.x - r, c.y - r), Size(2 * r, 2 * r), CornerRadius(3.dp.toPx()))
-                PKind.SENSOR -> {
-                    val fill = if (p.state == 1) amber else teal
-                    drawRoundRect(fill.copy(alpha = a), Offset(c.x - r, c.y - r), Size(2 * r, 2 * r), CornerRadius(4.dp.toPx()))
-                    if (p.state == 2 && on) drawRoundRect(red, Offset(c.x - r - 5.dp.toPx(), c.y - r - 5.dp.toPx()), Size(2 * r + 10.dp.toPx(), 2 * r + 10.dp.toPx()), CornerRadius(8.dp.toPx()), style = Stroke(2.dp.toPx()))
-                }
+            val big = p.id == selected
+            // You: a blue dot with a white ring. APRS: a violet diamond. Everything else: a drop pin in its category colour.
+            if (p.id == "me") {
+                drawCircle(Color.White.copy(alpha = a), 9.dp.toPx(), c)
+                drawCircle(Color(0xFF3B82F6).copy(alpha = a), 6.5.dp.toPx(), c)
+                continue
             }
-            if (p.id == selected) drawCircle(primary, r + 8.dp.toPx(), c, style = Stroke(2.dp.toPx()))
-            // No name for a point outside the picture (APRS stations can be on the other side of the world):
-            // the room left for it would be millions of pixels, which text layout cannot take.
+            if (p.kind == PKind.APRS) {
+                val r = 7.dp.toPx()
+                val d = Path().apply { moveTo(c.x, c.y - r - 2.dp.toPx()); lineTo(c.x + r + 2.dp.toPx(), c.y); lineTo(c.x, c.y + r + 2.dp.toPx()); lineTo(c.x - r - 2.dp.toPx(), c.y); close() }
+                drawPath(d, AprsViolet.copy(alpha = a)); drawPath(d, Color.White.copy(alpha = a), style = Stroke(1.5.dp.toPx()))
+                continue
+            }
+            val r = (if (big) 15 else 13).dp.toPx()
+            val head = Offset(c.x, c.y - r * 2.1f)
+            val fill = (if (p.kind == PKind.SENSOR && p.state == 2) red else if (p.kind == PKind.SENSOR && p.state == 1) amber else pinColor(p.kind)).copy(alpha = a)
+            val drop = Path().apply {
+                // A circle with a point at the bottom, the tip on the place itself.
+                moveTo(c.x, c.y)
+                lineTo(c.x - r * 0.62f, head.y + r * 0.78f)
+                arcTo(androidx.compose.ui.geometry.Rect(head, r), 140f, 260f, false)
+                close()
+            }
+            drawPath(drop, fill)
+            drawPath(drop, Color.White.copy(alpha = 0.9f * a), style = Stroke(1.5.dp.toPx()))
+            // The glyph: a person, an antenna or a sensor, in white.
+            val g = Color.White.copy(alpha = a); val u = r / 13f
+            when (p.kind) {
+                PKind.PERSON -> {
+                    drawCircle(g, 3.2f * u, Offset(head.x, head.y - 3f * u), style = Stroke(1.6f * u))
+                    drawArc(g, 200f, 140f, false, Offset(head.x - 6f * u, head.y + 2f * u), Size(12f * u, 10f * u), style = Stroke(1.6f * u))
+                }
+                PKind.REPEATER -> {
+                    drawLine(g, Offset(head.x, head.y - 1f * u), Offset(head.x, head.y + 6f * u), 1.8f * u)
+                    drawCircle(g, 1.8f * u, Offset(head.x, head.y - 2f * u))
+                    drawArc(g, 200f, 140f, false, Offset(head.x - 5f * u, head.y - 7f * u), Size(10f * u, 10f * u), style = Stroke(1.5f * u))
+                }
+                PKind.SENSOR -> {
+                    drawCircle(g, 2.2f * u, head)
+                    drawCircle(g, 5.5f * u, head, style = Stroke(1.5f * u))
+                }
+                else -> drawCircle(g, 3f * u, head)
+            }
+            if (big) drawCircle(primary, 5.dp.toPx(), c, style = Stroke(2.dp.toPx()))
+            // The name under the pin, in bold with a dark edge so it reads on any map. No name for a point outside the
+            // picture (the room left for it would be millions of pixels, which text layout cannot take).
             if (on && c.x >= 0f && c.x <= size.width && c.y >= 0f && c.y <= size.height) {
-                val name = p.name.take(14)
-                val x = c.x + r + 5.dp.toPx()
-                val room = size.width - x - 4.dp.toPx()
-                val lay = measurer.measure(name, label, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room.coerceIn(40f, max(size.width, 40f)).toInt()))
-                val flip = room < lay.size.width
-                val at = Offset(if (flip) c.x - r - 5.dp.toPx() - lay.size.width else x, c.y - lay.size.height / 2f)
+                val name = p.name.take(18)
+                val lay = measurer.measure(name, label.copy(fontWeight = FontWeight.Bold, color = Color.White, shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 1f), 4f)), overflow = TextOverflow.Ellipsis, maxLines = 1,
+                    constraints = androidx.compose.ui.unit.Constraints(maxWidth = 140.dp.toPx().toInt()))
+                val at = Offset(c.x - lay.size.width / 2f, c.y + 3.dp.toPx())
                 val box = androidx.compose.ui.geometry.Rect(at, androidx.compose.ui.geometry.Size(lay.size.width.toFloat(), lay.size.height.toFloat())).inflate(2.dp.toPx())
-                if (p.id == selected || taken.none { it.overlaps(box) }) { taken += box; drawText(lay, topLeft = at) }
+                if (big || taken.none { it.overlaps(box) }) { taken += box; drawText(lay, topLeft = at) }
                 if (p.kind == PKind.SENSOR && p.value.isNotBlank()) {
                     val v = measurer.measure(p.value, small)
-                    drawText(v, topLeft = Offset(if (flip) c.x - r - 5.dp.toPx() - v.size.width else x, c.y + lay.size.height / 2f - 2.dp.toPx()))
+                    drawText(v, topLeft = Offset(c.x - v.size.width / 2f, at.y + lay.size.height))
                 }
             }
         }
@@ -604,7 +750,7 @@ private fun MapCanvas(
 internal fun PointCard(p: MapPoint, onNode: (String) -> Unit, onSensor: (String) -> Unit, onMessage: ((String) -> Unit)?) {
     if (p.kind == PKind.APRS) {
         // An amateur radio station the gateway heard: read only, there is no one in Må:rse to open or write to.
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(14.dp),
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(Radius.card).background(Palette.c.surface).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(p.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(tr("APRS station"), if (p.state == 1) tr("Heard over amateur radio") else tr("Heard on the APRS internet"), tr("heard {0}", time(p.heard))).joinToString(" · "),
@@ -613,7 +759,7 @@ internal fun PointCard(p: MapPoint, onNode: (String) -> Unit, onSensor: (String)
         }
         return
     }
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(14.dp),
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(Radius.card).background(Palette.c.surface).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Our own point has no one to write to or open: its card only says where the position comes from.
@@ -631,10 +777,11 @@ internal fun PointCard(p: MapPoint, onNode: (String) -> Unit, onSensor: (String)
         }
         if (p.id != "me") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val message = onMessage
-            if (message != null && p.kind == PKind.PERSON) Button(onClick = { message("dm:" + p.id) }, Modifier.heightIn(min = 48.dp)) { Text("Message", maxLines = 1) }
             val open = { if (p.kind == PKind.SENSOR) onSensor(p.id) else onNode(p.id) }
-            if (message != null && p.kind == PKind.PERSON) OutlinedButton(onClick = open, Modifier.heightIn(min = 48.dp)) { Text("Open", maxLines = 1) }
-            else Button(onClick = open, Modifier.heightIn(min = 48.dp)) { Text("Open", maxLines = 1) }
+            if (message != null && p.kind == PKind.PERSON) {
+                PrimaryButton("Write", { message("dm:" + p.id) }, Modifier.weight(1f))
+                SecondaryButton("Open", open, Modifier.weight(1f))
+            } else PrimaryButton("Open", open, Modifier.weight(1f))
         }
     }
 }
@@ -643,10 +790,10 @@ internal fun PointCard(p: MapPoint, onNode: (String) -> Unit, onSensor: (String)
 internal fun Legend(coverage: Boolean = false, aprs: Boolean = false) {
     FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (coverage) for ((fill, name) in layerKeys(MapLayer.current)) LegendItem(coverageColor(fill), false, name)
-        LegendItem(MaterialTheme.colorScheme.onSurfaceVariant, true, "Person")
-        LegendItem(MaterialTheme.colorScheme.primary, false, "Repeater")
-        LegendItem(MaterialTheme.colorScheme.outline, true, "Node")
-        LegendItem(SensorColors.teal, false, "Sensor")
+        LegendItem(pinColor(PKind.PERSON), true, "Person")
+        LegendItem(pinColor(PKind.REPEATER), true, "Repeater")
+        LegendItem(pinColor(PKind.NODE), true, "Node")
+        LegendItem(pinColor(PKind.SENSOR), true, "Sensor")
         if (aprs) LegendItem(AprsViolet, false, "APRS station")
     }
 }

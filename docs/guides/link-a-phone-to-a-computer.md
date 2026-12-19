@@ -6,7 +6,7 @@
 
 ## Link
 
-1. On the computer: **You › Account and devices › Phones and computers that follow this computer › Add a device**.
+1. On the computer: **You › Profile and account › Phones and computers that follow this computer › Add a device**.
    A six-digit code and a QR code appear. They last two minutes and work once.
 2. On the phone: **How this phone connects › My home computer**. The computer is found on the network
    ("Found on this network"). Choose it, type the code, press **Link to this computer**.

@@ -1,5 +1,9 @@
 package dk.maarse.app.ui
 
+import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
 import android.Manifest
 import android.content.Context
 import android.net.wifi.WifiManager
@@ -30,11 +34,9 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.WifiOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -62,6 +64,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.text.KeyboardOptions
 import dk.maarse.app.Cmd
 import dk.maarse.app.Conn
+import dk.maarse.app.Mode
 import dk.maarse.app.Node
 import dk.maarse.app.tr
 import kotlinx.coroutines.delay
@@ -114,7 +117,7 @@ import kotlin.math.min
 /** Set by the first start ("Yes, set it up now"): the Mesh screen opens the guide as soon as a radio is connected over Bluetooth. */
 object GuideRequest { var pending by mutableStateOf(false) }
 
-private enum class Step { ROLE, NAME, OWNER, PLACE, MAST, REGION, LINK, WIFI, SECURE, REVIEW, RUN, DONE, FAIL }
+private enum class Step { HAS, CONNECT, ROLE, MOBILE, NAME, OWNER, PLACE, MAST, REGION, LINK, WIFI, SECURE, REVIEW, RUN, DONE, FAIL }
 
 private val PHASES = listOf("Purpose", "Who it is", "Where it stands", "Connection", "Protect and finish")
 private val REGION_NAMES = listOf("dk", "nordjylland", "midtjylland", "syddanmark", "sjaelland", "hovedstaden")
@@ -127,7 +130,11 @@ internal fun guideLinkOffers(role: String, canWifi: Boolean): List<String> =
 private class Item(val text: String, state: String = "wait") { var state by mutableStateOf(state); var note by mutableStateOf("") }
 
 private class Guide {
-    var step by mutableStateOf(Step.ROLE)
+    var step by mutableStateOf(Step.HAS)
+    /** Whether the radio already has Må:rse; "no" leads to the cable guide. */
+    var has by mutableStateOf("yes")
+    /** Set when the guide opens: no radio over Bluetooth yet, so a step connects it. */
+    var needConnect by mutableStateOf(false)
     var role by mutableStateOf("repeater") // repeater, own, auto, relay
     var name by mutableStateOf("")
     var who by mutableStateOf("me")
@@ -169,8 +176,10 @@ private class Guide {
 
     val order: List<Step>
         get() = buildList {
-            add(Step.ROLE); add(Step.NAME); add(Step.OWNER); add(Step.PLACE)
-            if (!carried) add(Step.MAST)
+            add(Step.HAS); if (needConnect) add(Step.CONNECT)
+            add(Step.ROLE); add(Step.MOBILE); add(Step.NAME); add(Step.OWNER); add(Step.PLACE)
+            // A radio that moves has no mast: the antenna step is left out.
+            if (!carried && !moves) add(Step.MAST)
             add(Step.REGION); add(Step.LINK)
             if (link == "wifi") add(Step.WIFI)
             add(Step.SECURE); add(Step.REVIEW)
@@ -230,20 +239,21 @@ private fun adminText(g: Guide): String {
     return rows.filter { g.admins[it.addr] == true }.joinToString(", ") { if (it.title == tr("Another device") || it.title == tr("Another administrator")) it.title + " " + it.addr.take(8) + "…" else it.title }.ifEmpty { tr("None") }
 }
 
-private fun regionTitle(r: String) = when (r) { "sjaelland" -> "Sjælland"; "dk" -> "Denmark"; else -> r.replaceFirstChar { it.uppercase() } }
+internal fun regionTitle(r: String) = when (r) { "sjaelland" -> "Sjælland"; "dk" -> "Denmark"; else -> r.replaceFirstChar { it.uppercase() } }
 
 private fun placeText(p: String) = when (p) { "exact" -> "Exact spot"; "around" -> "Around here (about 1 km)"; else -> "Hidden" }
 
 @Composable
-fun SetupGuideDialog(onClose: () -> Unit) {
-    val g = remember { Guide() }
+fun SetupGuideDialog(onConnect: () -> Unit = {}, onFlash: () -> Unit = {}, onClose: () -> Unit) {
+    val ready = Node.conn.value.let { it.mode == Mode.BLE && it.state == Conn.State.ONLINE }
+    val g = remember { Guide().also { it.needConnect = !ready } }
     Dialog(onDismissRequest = { if (!g.running) onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { SetupGuide(g, onClose) }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { SetupGuide(g, onClose, onConnect, onFlash) }
     }
 }
 
 @Composable
-private fun SetupGuide(g: Guide, onClose: () -> Unit) {
+private fun SetupGuide(g: Guide, onClose: () -> Unit, onConnect: () -> Unit = {}, onFlash: () -> Unit = {}) {
     val ctx = LocalContext.current
     val sharing by Node.sharing.collectAsState()
     val wifi by Node.wifi.collectAsState()
@@ -274,36 +284,66 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit) {
     val canWifi = wifi != null
     val flow = g.step in g.order
     val at = g.order.indexOf(g.step)
-    val phase = if (g.step in listOf(Step.RUN, Step.DONE, Step.FAIL)) 4 else when (g.step) { Step.ROLE -> 0; Step.NAME, Step.OWNER -> 1; Step.PLACE, Step.MAST, Step.REGION -> 2; Step.LINK, Step.WIFI -> 3; else -> 4 }
-    Column(Modifier.fillMaxSize()) {
-        // Header
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (flow && g.step != Step.ROLE) IconButton({ g.step = g.order[at - 1] }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, tr("Back")) }
-            else Spacer(Modifier.size(12.dp))
-            Text(
-                when (g.step) { Step.RUN -> "Setting up…"; Step.DONE -> "Done"; Step.FAIL -> "Could not finish"; else -> "Set up a radio" },
-                Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-            )
-            if (flow) Text(tr("Step %1\$d of %2\$d", at + 1, g.order.size), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            IconButton({ onClose() }, enabled = !g.running) { Icon(Icons.Outlined.Close, tr("Close")) }
-        }
-        if (flow) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            g.order.forEachIndexed { i, _ -> Box(Modifier.weight(1f).height(4.dp).background(if (i <= at) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(2.dp))) }
-        }
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
-            if (flow) Text(tr(PHASES[phase]).uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+    val phase = if (g.step in listOf(Step.RUN, Step.DONE, Step.FAIL)) 4 else when (g.step) { Step.HAS, Step.CONNECT, Step.ROLE, Step.MOBILE -> 0; Step.NAME, Step.OWNER -> 1; Step.PLACE, Step.MAST, Step.REGION -> 2; Step.LINK, Step.WIFI -> 3; else -> 4 }
+    fun nextStep() { g.skipped.remove(g.step); g.step = g.order[at + 1] }
+    val primary: String? = when (g.step) {
+        Step.REVIEW -> "Set up the radio"; Step.RUN -> null
+        Step.DONE -> if (g.place == "hidden" || g.link != "wifi") "Done" else "Close"
+        Step.FAIL -> "Change and try again"; else -> "Continue"
+    }
+    GuideScaffold(
+        when (g.step) { Step.RUN -> "Setting up…"; Step.DONE -> "Done"; Step.FAIL -> "Could not finish"; else -> "Set up a radio" },
+        if (flow) at else g.order.size - 1, g.order.size,
+        onBack = { if (flow && at > 0) g.step = g.order[at - 1] else if (!g.running) onClose() },
+        primary = primary,
+        primaryEnabled = when (g.step) { Step.CONNECT -> conn.mode == Mode.BLE && conn.state == Conn.State.ONLINE; Step.REVIEW -> conn.state == Conn.State.ONLINE; Step.DONE, Step.FAIL -> true; else -> g.need(g.step, wifi, ble) },
+        onPrimary = {
             when (g.step) {
+                Step.HAS -> if (g.has == "no") { onClose(); onFlash() } else nextStep()
+                Step.REVIEW -> scope.launch { runSetup(g) }
+                Step.DONE -> onClose()
+                Step.FAIL -> { g.pw = ""; g.step = if (g.joinFail) Step.WIFI else Step.REVIEW }
+                else -> nextStep()
+            }
+        },
+        onSkip = if (g.step == Step.MAST || g.step == Step.REGION) ({ if (g.step !in g.skipped) g.skipped.add(g.step); if (g.step == Step.REGION) g.regions.clear(); g.step = g.order[at + 1] }) else null,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (flow) Text(tr(PHASES[phase]).uppercase(), style = Type.groupTitle, color = Palette.c.accent, modifier = Modifier.padding(start = 4.dp))
+            when (g.step) {
+                Step.HAS -> {
+                    SgHeading("Does the radio have Må:rse?", "Må:rse is the program on the radio. A new radio usually has something else, or nothing.")
+                    PictureChoices(listOf(Triple(Scene.RADIO, tr("Yes, it has Må:rse"), tr("Set it up over Bluetooth")), Triple(Scene.CABLE, tr("No, or not sure"), tr("Put Må:rse on it with a cable"))),
+                        if (g.has == "yes") 0 else 1, { g.has = if (it == 0) "yes" else "no" })
+                    WhyCard("Without Må:rse the radio cannot join the network. Putting it on takes a few minutes with a USB cable from the phone.", "How do I know?")
+                }
+                Step.CONNECT -> {
+                    val on = conn.mode == Mode.BLE && conn.state == Conn.State.ONLINE
+                    SgHeading("Connect the radio", "Turn it on and keep it near the phone. Pick it under Bluetooth.", Scene.PAIR)
+                    if (on) SgLive("ok", tr("Connected to {0}", Node.prefs.bleName ?: tr("Your radio")))
+                    else {
+                        SgLive("wait", tr("No radio over Bluetooth yet"))
+                        SecondaryButton("Connect", { onConnect() })
+                    }
+                }
                 Step.ROLE -> {
-                    SgHeading("What should this radio do?", "You can change this later.")
+                    SgHeading("What should this radio do?", "You can change this later.", Scene.MAST)
                     SgOption(Icons.Outlined.Sensors, "Repeater", "Stands in one place and passes messages on, so people around it can reach the network. Good for a roof, a mast or a hilltop.", g.role == "repeater", "Recommended") { g.role = "repeater" }
                     SgOption(Icons.Outlined.Person, "My own radio", "Travels with you and works together with your phone or computer.", g.role == "own") { g.role = "own" }
                     SgOption(Icons.Outlined.Share, "Automatic, for a radio you carry", "Like your own radio near repeaters, and passes messages on by itself where there are none. For a car, a backpack or a pocket.", g.role == "auto") { g.role = "auto" }
                     var more by remember { mutableStateOf(g.role == "relay") }
                     TextButton({ more = !more }) { Text("More roles") }
                     if (more) SgOption(Icons.Outlined.Share, "Relay", "Passes messages on where there are no repeaters: in a forest or at sea. Uses more battery.", g.role == "relay") { g.role = "relay" }
+                    WhyCard("A repeater is what makes the network reach further: every repeater on a roof or a mast lets people around it reach everyone else. Your own radio only serves you.", "Why a repeater?")
+                }
+                Step.MOBILE -> {
+                    SgHeading("Does it stand still, or does it move?", "This decides what we ask next.", if (g.moves) Scene.CAR else Scene.ROOF)
+                    SgOption(Icons.Outlined.Home, "It stands still", "A roof, a mast or a window", !g.moves) { g.moves = false }
+                    SgOption(Icons.Outlined.DirectionsCar, "It moves", "A car, a boat, a bike or a backpack", g.moves) { g.moves = true }
+                    SgNote(if (g.moves) "We ask about where it stands, but not about a mast: a radio that moves is always counted as on the way." else "We ask about where it stands and how high the antenna is, so others can see how far it reaches.")
                 }
                 Step.NAME -> {
-                    SgHeading("What is this radio called?", "Others see this name on the map and in the node list.")
+                    SgHeading("What is this radio called?", "Others see this name on the map and in the node list.", Scene.RADIO)
                     OutlinedTextField(g.name, { g.name = it.take(24) }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true, placeholder = { Text("E.g. Repeater Aalborg") })
                     val n = g.name.trim()
                     val taken = n.isNotEmpty() && nodes.values.any { it.addr != me?.addr && it.name?.trim()?.equals(n, ignoreCase = true) == true }
@@ -313,7 +353,7 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit) {
                 Step.OWNER -> OwnerStep(g)
                 Step.PLACE -> PlaceStep(g)
                 Step.MAST -> {
-                    SgHeading("How is the antenna mounted?", "Others use this to see how far your repeater reaches. You can skip it.")
+                    SgHeading("How is the antenna mounted?", "Others use this to see how far your repeater reaches. You can skip it.", Scene.MAST)
                     SgChips(listOf("On a house roof, 8 m" to ("8" to "3"), "On a mast, 15 m" to ("15" to "5"), "Indoors by a window, 2 m" to ("2" to "2")).map { it.first }, emptySet(), emptySet()) { i ->
                         val p = listOf("8" to "3", "15" to "5", "2" to "2")[i]; g.ht = p.first; g.gain = p.second
                     }
@@ -326,7 +366,7 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit) {
                 }
                 Step.REGION -> RegionStep(g)
                 Step.LINK -> {
-                    SgHeading("How should it reach the network?", "The network is how far-away places hear your radio.")
+                    SgHeading("How should it reach the network?", "The network is how far-away places hear your radio.", Scene.NET)
                     if (!canWifi) SgNote("This radio has no Wi-Fi. Only ESP32 boards (such as the Heltec V4) can join a Wi-Fi network.")
                     val offers = g.linkOffer()
                     for (k in offers) {
@@ -340,7 +380,7 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit) {
                 }
                 Step.WIFI -> WifiStep(g, wifi)
                 Step.SECURE -> {
-                    SgHeading("Protect the radio", "Choose a 6-digit code. A phone or computer must type it to use the radio over Bluetooth.")
+                    SgHeading("Protect the radio", "Choose a 6-digit code. A phone or computer must type it to use the radio over Bluetooth.", Scene.LOCK)
                     OutlinedTextField(g.b1, { g.b1 = it.filter(Char::isDigit).take(6) }, Modifier.fillMaxWidth(), label = { Text("New code") }, singleLine = true, enabled = !g.keep,
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword))
                     OutlinedTextField(g.b2, { g.b2 = it.filter(Char::isDigit).take(6) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("The same code again") }, singleLine = true, enabled = !g.keep,
@@ -350,10 +390,10 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit) {
                     TextButton({ g.keep = !g.keep }) { Text(if (g.keep) "Choose my own code instead" else if (ble == true) "Keep the code the radio has now" else "Keep the factory code 123456 (not recommended)") }
                 }
                 Step.REVIEW -> {
-                    SgHeading("Ready to set up", "Check that this is right. Tap Change to fix a row.")
+                    SgHeading("Ready to set up", "Check that this is right. Tap a row to change it.")
                     val rows = mutableListOf(Triple("Does", tr(when (g.role) { "repeater" -> "Repeater"; "relay" -> "Relay"; "auto" -> "Automatic"; else -> "My own radio" }), Step.ROLE),
                         Triple("Name", g.name, Step.NAME), Triple("Looked after by", g.ownerText(), Step.OWNER), Triple("Managed from", adminText(g), Step.OWNER), Triple("Place", tr(placeText(g.place)), Step.PLACE))
-                    if (!g.carried) rows += Triple("Antenna", if (g.has(Step.MAST)) "${g.ht} m · ${g.gain} dBi" else tr("Not set"), Step.MAST)
+                    if (!g.carried && !g.moves) rows += Triple("Antenna", if (g.has(Step.MAST)) "${g.ht} m · ${g.gain} dBi" else tr("Not set"), Step.MAST)
                     rows += Triple("Regions", if (g.regions.isNotEmpty() && g.has(Step.REGION)) g.regions.joinToString(" ") { "#$it" } else tr("None (passes everything on)"), Step.REGION)
                     rows += Triple("Connects by", when (g.link) { "wifi" -> tr("Wi-Fi “%1\$s”", g.ssid); "here" -> tr("Antenna for this phone"); else -> tr("Radio only") }, Step.LINK)
                     rows += Triple("Protected by", if (g.keep) (if (ble == true) tr("Own code (unchanged)") else tr("Factory code (not recommended)")) else tr("Own code (6 digits)"), Step.SECURE)
@@ -361,7 +401,7 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit) {
                     if (g.role == "repeater" && !g.has(Step.MAST) && g.ownerText().isNotBlank()) SgHint("Others see who looks after the radio only once the antenna height is set.")
                     SgNote(if (g.link == "wifi" || (g.link != "wifi" && wifi?.enabled == true)) "The radio restarts once. Keep it connected. This takes about a minute." else "This takes a few seconds.")
                 }
-                Step.RUN -> { SgHeading("Setting up your radio", "Please keep the radio connected."); SgChecks(g); if (g.msg.isNotBlank()) SgHint(g.msg) }
+                Step.RUN -> { SgHeading("Setting up your radio", "Please keep the radio connected. This takes about a minute.", Scene.RADIO); SgChecks(g); if (g.msg.isNotBlank()) SgHint(g.msg) }
                 Step.DONE -> {
                     val wf = g.link == "wifi"
                     SgBig("✓", false, if (wf) "Your radio is on the network" else "Your radio is set up",
@@ -377,28 +417,15 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit) {
                 }
             }
         }
-        // Footer
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            fun nextStep() { g.skipped.remove(g.step); g.step = g.order[at + 1] }
-            when (g.step) {
-                Step.ROLE, Step.NAME, Step.OWNER, Step.PLACE, Step.LINK, Step.WIFI, Step.SECURE -> SgPrimary("Continue", g.need(g.step, wifi, ble)) { nextStep() }
-                Step.MAST, Step.REGION -> {
-                    OutlinedButton({ if (g.step !in g.skipped) g.skipped.add(g.step); if (g.step == Step.REGION) g.regions.clear(); g.step = g.order[at + 1] }, Modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) { Text("Skip") }
-                    SgPrimary("Continue", g.need(g.step, wifi, ble)) { nextStep() }
-                }
-                Step.REVIEW -> SgPrimary("Set up the radio", conn.state == Conn.State.ONLINE) { scope.launch { runSetup(g) } }
-                Step.RUN -> {}
-                Step.DONE -> SgPrimary(if (g.place == "hidden" || g.link != "wifi") "Done" else "Close", true) { onClose() }
-                Step.FAIL -> SgPrimary("Change and try again", true) { g.pw = ""; g.step = if (g.joinFail) Step.WIFI else Step.REVIEW }
-            }
-        }
     }
 }
 
 @Composable
-private fun SgLive(kind: String, text: String) {
-    val c = when (kind) { "ok" -> MaterialTheme.colorScheme.primary; "bad" -> MaterialTheme.colorScheme.error; else -> MaterialTheme.colorScheme.onSurfaceVariant }
-    Text(text, color = c, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+private fun SgLive(kind: String, text: String) = Row(Modifier.padding(top = 2.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val p = Palette.c
+    val c = when (kind) { "ok" -> p.ok; "bad" -> p.bad; else -> p.textSub }
+    if (kind == "ok" || kind == "bad") Box(Modifier.size(8.dp).background(c, CircleShape))
+    Text(text, color = c, style = Type.rowSub)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -421,7 +448,7 @@ private fun SgChips(labels: List<String>, selected: Set<Int>, suggested: Set<Int
 
 @Composable
 private fun OwnerStep(g: Guide) {
-    SgHeading("Who looks after it?", "Shown on the radio's page, so people know who to ask.")
+    SgHeading("Who looks after it?", "Shown on the radio's page, so people know who to ask.", Scene.PEOPLE)
     SgOption(Icons.Outlined.Person, "Me", if (g.meName.isNotBlank()) g.meName + " · " + tr("your account") else tr("Your name"), g.who == "me", "Recommended") { g.who = "me" }
     SgOption(Icons.Outlined.Group, "Someone else or a group", "A person, a club or a company.", g.who == "other") { g.who = "other" }
     if (g.who == "me" && g.meName.isBlank()) OutlinedTextField(g.meName, { g.meName = it.take(24) }, Modifier.fillMaxWidth(), label = { Text("Your name") }, singleLine = true)
@@ -430,17 +457,17 @@ private fun OwnerStep(g: Guide) {
     TextButton({ contact = !contact }) { Text("Public contact (optional)") }
     if (contact) { OutlinedTextField(g.contact, { g.contact = it.take(40) }, Modifier.fillMaxWidth(), label = { Text("E-mail or phone") }, singleLine = true); SgHint("Everyone in the network can read this.") }
     if (g.ownerText().toByteArray().size > 40) SgLive("bad", "Too long: at most 40 letters in all.")
-    Text(tr("Who may manage it from a distance?"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp))
+    GroupTitle("Who may manage it from a distance?")
     SgHint("They can see its status and change settings over the network. At most 4.")
     val rows = adminRows(g)
-    rows.forEach { r ->
-        val on = g.admins[r.addr] == true
-        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { if (on || g.admins.values.count { it } < 4) g.admins[r.addr] = !on }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Checkbox(on, null)
-            Column { Text(r.title, fontWeight = FontWeight.SemiBold); Text(r.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    if (rows.isNotEmpty()) Group {
+        rows.forEachIndexed { i, r ->
+            val on = g.admins[r.addr] == true
+            ListRow(r.title, sub = r.sub, raw = true, trailing = Trailing.Toggle(on) { if (on || g.admins.values.count { it } < 4) g.admins[r.addr] = !on })
+            if (i < rows.lastIndex) RowDivider(16.dp)
         }
     }
-    if (rows.isEmpty()) SgHint("No other device of yours is known yet. Make an account under You › Account and devices; your devices then show here, and the radio's administrators stay as they are.")
+    if (rows.isEmpty()) SgHint("No other device of yours is known yet. Make an account under You › Profile and account; your devices then show here, and the radio's administrators stay as they are.")
 }
 
 @Composable
@@ -450,7 +477,7 @@ private fun RegionStep(g: Guide) {
     val sug = if (found != null) listOf("dk", found) else emptyList()
     // Pre-select the suggestion until the person has touched the chips.
     LaunchedEffect(found, g.regionsTouched) { if (!g.regionsTouched) { g.regions.clear(); g.regions.addAll(sug) } }
-    SgHeading("Which regions does it serve?", "Channel messages marked with a region only travel where radios have that region. You can skip it.")
+    SgHeading("Which regions does it serve?", "Channel messages marked with a region only travel where radios have that region. You can skip it.", Scene.MAP)
     val all = REGION_NAMES + g.regions.filter { it !in REGION_NAMES }
     SgChips(all, all.indices.filter { all[it] in g.regions }.toSet(), all.indices.filter { all[it] in sug }.toSet(), raw = true) { i ->
         g.regionsTouched = true; val r = all[i]; if (r in g.regions) g.regions.remove(r) else g.regions.add(r)
@@ -475,93 +502,45 @@ private fun RegionStep(g: Guide) {
 
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.SgPrimary(label: String, enabled: Boolean, onClick: () -> Unit) {
-    Button(onClick, Modifier.weight(1f).heightIn(min = 48.dp), enabled = enabled, shape = RoundedCornerShape(12.dp)) { Text(label) }
+private fun SgHeading(title: String, sub: String, scene: Scene? = null) = Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // As GuideQuestion, without its side margin (the steps have their own).
+    Text(title, style = Type.topBarTitle.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold), color = Palette.c.text)
+    scene?.let { SceneArt(it, Modifier.align(Alignment.CenterHorizontally)) }
+    Text(sub, style = Type.body, color = Palette.c.textSub)
 }
 
 @Composable
-private fun SgHeading(title: String, sub: String) {
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
-    Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
-}
-
-@Composable
-private fun SgHint(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+private fun SgHint(text: String) = Text(text, style = Type.rowSub, color = Palette.c.textSub, modifier = Modifier.padding(horizontal = 4.dp))
 
 @Composable
 private fun SgNote(text: String, bad: Boolean = false) {
-    val bg = if (bad) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
-    Box(Modifier.fillMaxWidth().padding(vertical = 12.dp).background(bg, RoundedCornerShape(12.dp)).padding(12.dp)) { Text(text, style = MaterialTheme.typography.bodyMedium) }
+    val p = Palette.c
+    Box(Modifier.fillMaxWidth().clip(Radius.field).background(if (bad) p.badContainer else p.surface).padding(horizontal = 14.dp, vertical = 12.dp)) { RawText(tr(text), style = Type.rowSub, color = p.text) }
 }
 
 @Composable
 private fun SgOption(icon: ImageVector, title: String, text: String, on: Boolean, tag: String? = null, onClick: () -> Unit) {
-    val primary = MaterialTheme.colorScheme.primary
-    Surface(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp).heightIn(min = 64.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp), color = if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, if (on) primary else MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).background(if (on) primary else MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = if (on) MaterialTheme.colorScheme.onPrimary else primary)
-            }
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-                    if (tag != null) Text(tag, color = primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                }
-                Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
-            androidx.compose.material3.RadioButton(on, null)
-        }
+    Box {
+        ChoiceCard(icon, title, text, on, inset = false, onClick = onClick)
+        if (tag != null) TagPill(tag, TagKind.NEW, Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 48.dp))
     }
 }
 
 @Composable
 private fun SgSummary(rows: List<Triple<String, String, Step>>, onChange: (Step) -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surface) {
-        Column {
-            rows.forEach { (k, v, s) ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(k, Modifier.width(90.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                    RawText(v, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    TextButton({ onChange(s) }) { Text("Change") }
-                }
-            }
+    Group {
+        rows.forEachIndexed { i, (k, v, st) ->
+            ListRow(k, sub = v, raw = true, trailing = Trailing.Chevron, onClick = { onChange(st) })
+            if (i < rows.lastIndex) RowDivider(16.dp)
         }
     }
 }
 
 @Composable
-private fun SgChecks(g: Guide) {
-    Column(Modifier.padding(vertical = 8.dp)) {
-        g.items.forEach { it ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val color = when (it.state) { "done" -> MaterialTheme.colorScheme.primary; "bad" -> MaterialTheme.colorScheme.error; else -> MaterialTheme.colorScheme.outlineVariant }
-                Box(Modifier.size(26.dp).background(if (it.state == "done" || it.state == "bad") color else MaterialTheme.colorScheme.surface, CircleShape).padding(2.dp), contentAlignment = Alignment.Center) {
-                    if (it.state == "run") androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                    else Text(when (it.state) { "done" -> "✓"; "bad" -> "!"; else -> "" }, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
-                }
-                Column {
-                    Text(it.text, color = if (it.state == "wait") MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                    if (it.note.isNotBlank()) Text(it.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
+private fun SgChecks(g: Guide) = GuideChecks(g.items.map { Triple(it.text, it.state, it.note) })
 
 @Composable
-private fun SgBig(mark: String, bad: Boolean, title: String, sub: String) {
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(72.dp).background(if (bad) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
-            Text(mark, style = MaterialTheme.typography.headlineMedium, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        }
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
-        Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
-    }
-}
+private fun SgBig(mark: String, bad: Boolean, title: String, sub: String) = GuideResult(!bad, title, sub)
 
 /** Wi-Fi networks this phone sees (2.4 GHz first); empty without the location permission. */
 @Composable
@@ -739,33 +718,22 @@ private fun PlaceMap(g: Guide) {
 @Composable
 private fun PlaceStep(g: Guide) {
     val ctx = LocalContext.current
-    SgHeading("Where does it stand?", "Tap the map, or use the place of this phone.")
+    SgHeading(if (g.moves) "Where is it kept?" else "Where does it stand?", "Tap the map, or use the place of this phone.")
     PlaceMap(g)
     val found = if (g.placeSet()) RegionLookup.regionOf(ctx, g.latV()!!, g.lonV()!!) else null
     if (g.placeSet()) SgLive(if (found != null) "ok" else "muted", if (found != null) tr("In %1\$s, Denmark", regionTitle(found)) else tr("Outside Denmark: the map shows Denmark only; the coordinates are used as they are."))
     TextButton({
-        if (!Node.hasLocation(ctx)) { g.msg = tr("Allow the phone's location first (You > Name and position)."); return@TextButton }
+        if (!Node.hasLocation(ctx)) { g.msg = tr("Allow the phone's location first (You > Profile and account)."); return@TextButton }
         val lm = ctx.getSystemService(android.location.LocationManager::class.java)
         lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let {
             g.lat = "%.5f".format(java.util.Locale.ROOT, it.latitude); g.lon = "%.5f".format(java.util.Locale.ROOT, it.longitude); g.msg = ""
         } ?: run { g.msg = tr("The phone has no position yet.") }
     }) { Text("Use my place") }
     if (g.msg.isNotBlank()) SgHint(g.msg)
-    Text(tr("Who can see the place?"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
-    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf("exact" to "Exact spot", "around" to "Around here", "hidden" to "Hidden").forEach { (k, label) ->
-            val on = g.place == k
-            Surface(Modifier.weight(1f).heightIn(min = 44.dp).clickable { g.place = k }, shape = RoundedCornerShape(9.dp), color = if (on) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant) {
-                Box(contentAlignment = Alignment.Center) { Text(label, fontWeight = FontWeight.SemiBold, color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) }
-            }
-        }
-    }
+    GroupTitle("Who can see the place?")
+    val places = listOf("around", "exact", "hidden")
+    SegmentedControl(listOf("Around here", "Exact spot", "Hidden"), places.indexOf(g.place).coerceAtLeast(0), { g.place = places[it] })
     SgHint(when (g.place) { "around" -> "Shown as an area of about 1 km. Good for a home."; "exact" -> "Everyone in the network can see the exact spot. Good for a mast or a hilltop."; else -> "Not shown on the map. The radio still works." })
-    Row(Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("This radio moves (car, bike, backpack)", Modifier.weight(1f))
-        Switch(g.moves, { g.moves = it })
-    }
-    SgHint("Always counted as on the way, with or without GPS. Leave off for a radio that stays put.")
     var more by remember { mutableStateOf(false) }
     TextButton({ more = !more }) { Text("Type coordinates") }
     if (more) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -778,7 +746,7 @@ private fun PlaceStep(g: Guide) {
 private class Plan(val role: Int, val name: String, val prec: Int, val lat: Int, val lon: Int, val heightDm: Int, val gainHdb: Int, val owner: String, val regions: String, val admins: List<String>?, val pin: Int?, val moves: Boolean)
 
 private fun planOf(g: Guide): Plan {
-    val mast = !g.carried && g.has(Step.MAST)
+    val mast = !g.carried && !g.moves && g.has(Step.MAST)
     val rows = adminRows(g)
     return Plan(
         g.roleCode, g.name.trim(), g.prec, ((g.latV() ?: 0.0) * 1e7).toInt(), ((g.lonV() ?: 0.0) * 1e7).toInt(),

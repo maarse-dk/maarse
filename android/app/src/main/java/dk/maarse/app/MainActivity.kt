@@ -72,8 +72,8 @@ class MainActivity : ComponentActivity() {
             null -> {}
             "alerts" -> { nav.home(Tab.YOU); nav.go(Screen.Page(MePage.NETHOME)); nav.go(Screen.Net(NetPage.ALERTS)) }
             else -> if (c.startsWith(SensorAlarms.PREFIX)) {
-                nav.home(Tab.CONTACTS)
-                dk.maarse.app.ui.NodesNav.seg = dk.maarse.app.ui.NodesNav.SENSORS
+                nav.home(Tab.YOU)
+                nav.go(Screen.Page(MePage.SENSORS))
                 nav.go(Screen.Sensor(c.removePrefix(SensorAlarms.PREFIX)))
             } else if (c.startsWith("mc:")) {
                 // A MeshCore mention: open that MeshCore conversation.

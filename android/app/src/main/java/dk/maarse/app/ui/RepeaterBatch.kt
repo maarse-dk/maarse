@@ -1,5 +1,6 @@
 package dk.maarse.app.ui
 
+import dk.maarse.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -42,7 +42,7 @@ fun RepeaterBatchPage() {
         .filter { query.isBlank() || (it.name ?: it.addr).contains(query, ignoreCase = true) }
         .sortedBy { (it.name ?: it.addr).lowercase() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Hint("Change the regions on several repeaters. Up to ${RemoteBatch.MAX}, one at a time. You must be an administrator of each one. A repeater that does not answer is marked and nothing is queued for it.")
+        Hint(tr("Change the regions on several repeaters. Up to {0}, one at a time. You must be an administrator of each one. A repeater that does not answer is marked and nothing is queued for it.", RemoteBatch.MAX))
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search repeaters") })
         GroupTitle("Repeaters (${picked.size} of ${RemoteBatch.MAX} chosen)")
         if (repeaters.isEmpty()) Hint("No repeater has been heard yet.")
