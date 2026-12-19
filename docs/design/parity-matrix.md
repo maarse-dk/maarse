@@ -75,6 +75,8 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 - Structure and menu names are level.
 - Gaps found and closed on 2026-12-19: the channel guide, Signal per neighbour and the battery and temperature history. The sensor sub pages were not a gap.
 - Still open: archive (probably not a feature on either side) and the live camera scan of an invitation on the web (the reader itself is tested).
+- Checked by hand on 2026-12-19 on the dev phone and the web client (host with a real radio): all five games with a second host (invitation, play, decline, give up, play again; Rock, paper, scissors from both of the person's devices), messages and games on the person address (a device chat moves into the person's chat on both sides), the whole Android sitemap in Danish (dark, light, font 1.5) and all 33 web views opening without errors. Touch targets and unnamed buttons on the four main Android screens were measured.
+- Not checked: the web client's sitemap by eye against the rules, TalkBack, Android Auto on a head unit, the sensor pages side by side with live data (the PC has not received a reading yet), the tray menu and the installer.
 - Every "check" row needs one run on both sides before it can be called level: same texts, same steps, same states, light and dark, large text.
 - Games, sensors and groups are the largest to check by hand.
 
