@@ -77,7 +77,8 @@ internal fun SoundDialog(kind: String, label: String, onDismiss: () -> Unit) {
         if (r.resultCode == Activity.RESULT_OK) {
             val u: Uri? = if (Build.VERSION.SDK_INT >= 33) r.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
             else @Suppress("DEPRECATION") r.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
-            if (u != null) { choose("uri:$u"); Sounds.preview(ctx, "uri:$u") } else choose("none")
+            // No tone back means the picker was left (some pickers answer OK then): keep what was chosen. Silent has its own row.
+            if (u != null) { choose("uri:$u"); Sounds.preview(ctx, "uri:$u") }
         }
     }
     val file = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->

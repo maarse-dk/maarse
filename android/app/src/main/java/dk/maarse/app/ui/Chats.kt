@@ -234,6 +234,7 @@ private fun previewOf(item: ChatItem): String {
 private fun fileLabelShown(text: String): String = when {
     text.startsWith("Voice message") -> tr("Voice message") + text.removePrefix("Voice message")
     text == "Photo" -> tr("Photo")
+    text.startsWith("[A message from this contact could not be decrypted") -> tr(text)
     else -> text
 }
 

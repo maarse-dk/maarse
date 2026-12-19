@@ -264,7 +264,7 @@ fun SensorsPanel(onOpen: (String) -> Unit, onNew: () -> Unit) {
         // Empty: only the scene (mockup); the intro shows once there is a list.
         if (all.isNotEmpty()) item { PageIntro("Things you own that measure and send over LoRa. An alarm arrives as a message in Chats.") }
         if (all.isNotEmpty()) item {
-            ChipRow(listOf("Mine", "Favourites", if (alarms + quiet > 0) "Alarms · ${alarms + quiet}" else "Alarms"),
+            ChipRow(listOf("Mine", "Favourites", if (alarms + quiet > 0) tr("Alarms") + " · ${alarms + quiet}" else "Alarms"),
                 filters.indexOf(SensorsNav.filter).coerceAtLeast(0), { SensorsNav.filter = filters[it] })
         }
         if (err.isNotBlank() && all.isEmpty()) item { PageNote(err) }
@@ -534,8 +534,8 @@ private fun AreaChartCard(node: String, lead: SensorChan?, range: Long, rangeIx:
 
 /** What a switch stays on for: the sensor's usual time, or a time chosen here. Times above the sensor's longest are left out. */
 private fun onTimes(o: SensorOutput): List<Pair<String, String>> {
-    fun label(sec: Int) = when { sec % 3600 == 0 -> "${sec / 3600} " + (if (sec == 3600) "hour" else "hours"); sec % 60 == 0 -> "${sec / 60} " + (if (sec == 60) "minute" else "minutes"); else -> "$sec seconds" }
-    val list = mutableListOf("" to "Usual time (" + (if (o.defaultS > 0) label(o.defaultS) else "until switched off") + ")")
+    fun label(sec: Int) = when { sec % 3600 == 0 -> "${sec / 3600} " + tr(if (sec == 3600) "hour" else "hours"); sec % 60 == 0 -> "${sec / 60} " + tr(if (sec == 60) "minute" else "minutes"); else -> "$sec " + tr("seconds") }
+    val list = mutableListOf("" to tr("Usual time ({0})", if (o.defaultS > 0) label(o.defaultS) else tr("until switched off")))
     for (sec in listOf(30, 60, 300, 900, 3600)) if (o.maxS == 0 || sec <= o.maxS) list.add(sec.toString() to label(sec))
     if (o.maxS == 0) list.add("0" to "Until I switch it off")
     return list
@@ -1004,7 +1004,7 @@ private fun SetupStep(setup: JSONObject, board: String, note: String, @Suppress(
     if (note.isNotBlank()) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     STitle("This sensor")
     SCard {
-        Chip(Sensors.boardName(board), 3) { open("board") }
+        Chip(if (setup.has("board")) Sensors.boardName(board) else tr("Choose the board"), 3) { open("board") }
         Sensors.boardNote(board).takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         Sensors.boardGrove(board).takeIf { it.isNotBlank() }?.let { g ->
             var more by remember { mutableStateOf(false) }

@@ -3664,7 +3664,7 @@ function renderChatInner() {
     }
     const invite = m.text && !m.url ? invitationIn(m.text) : null;
     if (invite) d.appendChild(invitationCard(invite, m.mine));
-    else if (m.text) { const t = document.createElement("div"); linkify(m.text, t); t.setAttribute("translate", "no"); d.appendChild(t); }
+    else if (m.text) { const t = document.createElement("div"); linkify(m.text.startsWith("[A message from this contact") ? gmShown(m.text) : m.text, t); t.setAttribute("translate", "no"); d.appendChild(t); }
     if (m.progress !== undefined && m.progress < 1) {
       const p = document.createElement("div"); p.className = "progress";
       const bar = document.createElement("div"); bar.style.width = Math.round(m.progress * 100) + "%";
@@ -16371,7 +16371,7 @@ $("messages").addEventListener("scroll", () => { if (state.view === "chat" && $(
 var gm = { games: [], catalog: [], ready: false, waiting: [], chain: Promise.resolve(), open: null, box: null, error: "", orders: {}, dropSeen: {}, info: false, menu: false, dragAt: 0, back: null, wordsHintSeen: (() => { try { return localStorage.getItem("maarse.gmWordsHintSeen") === "1"; } catch { return false; } })() };
 function isGameText(text) { return / \[mg1:[A-Za-z0-9_-]{8,}\]$/.test(text || ""); }
 // What people read: the line without the game's bytes.
-function gmShown(text) { return isGameText(text) ? text.replace(/ \[mg1:[A-Za-z0-9_-]+\]$/, "").replace(" (Needs Games in Må:rse.)", "") : text; }
+function gmShown(text) { if (text?.startsWith("[A message from this contact could not be decrypted")) return t(text); return isGameText(text) ? text.replace(/ \[mg1:[A-Za-z0-9_-]+\]$/, "").replace(" (Needs Games in Må:rse.)", "") : text; }
 
 // One request at a time, in the order the messages came.
 function gmCall(req) {
