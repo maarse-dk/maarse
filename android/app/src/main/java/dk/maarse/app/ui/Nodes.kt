@@ -159,25 +159,23 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
                 if (showMarse) marse.forEach { n ->
                     add(RepRow(friendlyName(Node.label(n.addr)),
                         listOfNotNull(hopsText(n.hops)?.let { if (n.hops == 0) tr("direct") else it }, if (n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null).joinToString(" · "),
-                        snrOf(n.addr), n.lastHeard, false, n.addr))
+                        snrOf(n.addr), n.lastHeard, false, n.addr, !isUnnamed(friendlyName(Node.label(n.addr))), Node.nicknames.value.containsKey(n.addr)))
                 }
                 if (mcVisible) mc.forEach { n ->
                     add(RepRow(n.name.ifEmpty { tr("Unnamed") + " · " + n.key.take(4) },
                         listOfNotNull(hopsText(n.hops), if (n.seen > 0) tr("heard {0}", agoText(n.seen * 1000)) else null).joinToString(" · "),
-                        if (n.seen > 0) Math.round(n.snr).toInt() else null, n.seen * 1000, true, n.key))
+                        if (n.seen > 0) Math.round(n.snr).toInt() else null, n.seen * 1000, true, n.key, n.name.isNotEmpty(), n.favorite))
                 }
-            }.sortedByDescending { it.seen }
+            }.sortedWith(compareByDescending<RepRow> { it.named }.thenByDescending { it.snr ?: -999 }.thenByDescending { it.seen })
             if (rows.isNotEmpty()) {
                 item { GroupTitle("Nearby") }
                 item {
-                    Group {
-                        rows.forEachIndexed { i, r ->
-                            ListRow(r.name, raw = true, sub = r.sub, tag = if (r.mc) "MeshCore" to TagKind.MESHCORE else null,
-                                leading = { Tile(Icons.Outlined.CellTower, if (r.mc) null else Category.NETWORK, meshcore = r.mc) },
-                                trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { if (r.snr != null || r.seen <= 0) SignalBadge(r.snr); Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
-                                onClick = { if (r.mc) onMcNode(r.key) else onContact(r.key) })
-                            if (i < rows.lastIndex) RowDivider(60.dp)
-                        }
+                    CappedGroup(rows, keep = { it.named || it.managed }, stateKey = "rep-nearby") { r, last ->
+                        ListRow(r.name, raw = true, sub = r.sub, tag = if (r.mc) "MeshCore" to TagKind.MESHCORE else null,
+                            leading = { Tile(Icons.Outlined.CellTower, if (r.mc) null else Category.NETWORK, meshcore = r.mc) },
+                            trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { if (r.snr != null || r.seen <= 0) SignalBadge(r.snr); Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
+                            onClick = { if (r.mc) onMcNode(r.key) else onContact(r.key) })
+                        if (!last) RowDivider(60.dp)
                     }
                 }
             }
@@ -203,7 +201,7 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
     }
 }
 
-private class RepRow(val name: String, val sub: String, val snr: Int?, val seen: Long, val mc: Boolean, val key: String)
+private class RepRow(val name: String, val sub: String, val snr: Int?, val seen: Long, val mc: Boolean, val key: String, val named: Boolean, val managed: Boolean)
 
 private val MC_KINDS = listOf("Node", "Chat", "Repeater", "Room", "Sensor")
 

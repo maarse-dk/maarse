@@ -15,6 +15,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -337,4 +338,27 @@ fun MessageText(text: String, color: Color, modifier: Modifier = Modifier, linkC
         append(text.substring(at))
     }
     RawText(annotated, modifier, color = color, style = body)
+}
+
+/** The simple view shows at most this many rows of a long list of radios; the rest sit behind "Show all N". */
+const val SIMPLE_ROW_CAP = 6
+
+/**
+ * A grouped list that is capped in the simple view: [rows] arrive in their final order (named first, then signal, then newest);
+ * rows that [keep] says are named or looked after always stay in the top part. The rest is behind "Show all N", which expands in
+ * place (the rows below the top part just grow, so the scroll position stays). The advanced view shows everything.
+ */
+@Composable
+fun <T> CappedGroup(rows: List<T>, keep: (T) -> Boolean, stateKey: String, modifier: Modifier = Modifier, row: @Composable (T, Boolean) -> Unit) {
+    val capped = !SettingsView.advanced && rows.size > SIMPLE_ROW_CAP
+    var all by androidx.compose.runtime.saveable.rememberSaveable(stateKey) { androidx.compose.runtime.mutableStateOf(false) }
+    val ordered = rows.filter(keep) + rows.filterNot(keep)
+    val top = maxOf(SIMPLE_ROW_CAP, rows.count(keep))
+    val shown = if (!capped || all) rows else ordered.take(top)
+    if (capped && !all) RawText(tr("{0} of {1} shown", shown.size, rows.size), Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        style = MaterialTheme.typography.bodySmall, color = Palette.c.textSub)
+    Group(modifier) { shown.forEachIndexed { i, r -> row(r, i == shown.lastIndex) } }
+    if (capped) androidx.compose.material3.TextButton({ all = !all }, Modifier.padding(horizontal = 12.dp).heightIn(min = 48.dp)) {
+        RawText(if (all) tr("Show fewer") else tr("Show all {0}", rows.size))
+    }
 }

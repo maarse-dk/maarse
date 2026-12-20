@@ -7046,9 +7046,21 @@ function renderDiag(box) {
   // Neighbours
   const nw = sec("Direct neighbours", "Nodes heard without intermediate hops (announces and forwarded packets). Updated every 10 seconds.");
   if (!state.neighbors.length) nw.append(el("p", { className: "cardnote", textContent: "None heard yet." }));
-  else nw.append(table(nbCols(), state.neighbors.map(n => nbCells([
-    nodeName(n.prefix) || idName(n.id), snrText(n.snr), n.rssi ? n.rssi + " dBm" : "–",
-    n.age < 60 ? `${n.age} s ago` : n.age < 3600 ? `${Math.floor(n.age / 60)} min ago` : `${Math.floor(n.age / 3600)} h ago`, n.count]))));
+  else {
+    // Simple view: at most 6 rows, named first, then the best signal and the newest; the rest behind "Show all N".
+    const nbName = n => nodeName(n.prefix) || idName(n.id), nbNamed = n => !/^(Unnamed|Uden navn) · /.test(nbName(n));
+    let list = [...state.neighbors].sort((x, y) => (nbNamed(y) - nbNamed(x)) || ((y.snr ?? -99) - (x.snr ?? -99)) || (x.age - y.age));
+    const cap = !advancedView() && list.length > SIMPLE_ROW_CAP, all = list.length;
+    if (cap && !state.diagNbAll) { list = list.slice(0, Math.max(SIMPLE_ROW_CAP, list.filter(nbNamed).length)); nw.append(el("p", { className: "cardnote", textContent: t("{0} of {1} shown", list.length, all) })); }
+    nw.append(table(nbCols(), list.map(n => nbCells([
+      nbName(n), snrText(n.snr), n.rssi ? n.rssi + " dBm" : "–",
+      n.age < 60 ? `${n.age} s ago` : n.age < 3600 ? `${Math.floor(n.age / 60)} min ago` : `${Math.floor(n.age / 3600)} h ago`, n.count]))));
+    if (cap) {
+      const b = el("button", { type: "button", className: "sm ghost", textContent: state.diagNbAll ? t("Show fewer") : t("Show all {0}", all) });
+      b.onclick = () => { const sc = scrollerOf(nw), y = sc ? sc.scrollTop : 0; state.diagNbAll = !state.diagNbAll; state.diagDetails = true; renderChat(); const sc2 = scrollerOf($("chat-title")); if (sc2) sc2.scrollTop = y; };
+      nw.append(b);
+    }
+  }
 
   // Known positions and telemetry
   const kw = sec("Other nodes' position and telemetry", "From received announces. No maps are fetched from outside.");
@@ -17950,12 +17962,30 @@ function renderAnnounces(box) {
     const seenAddr = new Set();
     const live = state.announces.filter(r => match(r.addr) && !seenAddr.has(r.addr) && seenAddr.add(r.addr)).slice(0, 100);
     if (!live.length) { list.append(el("p", { className: "muted", textContent: q ? "Nobody matches." : "No announces yet. They come in while you are connected." })); return; }
-    for (const r of live) {
+    // Simple view: at most 6 rows (named first, then the best signal, then the newest); the rest behind "Show all N".
+    const annNamed = r => !/^(Unnamed|Uden navn) · /.test(label(r.addr)) || !!nicknames[r.addr] || isFav("u", r.addr);
+    const snrOfAddr = a => state.neighbors.find(x => a.startsWith(x.prefix))?.snr ?? -99;
+    let shownLive = live;
+    const annCap = !advancedView() && live.length > SIMPLE_ROW_CAP;
+    if (annCap) {
+      const ranked = [...live].sort((x, y) => (annNamed(y) - annNamed(x)) || (snrOfAddr(y.addr) - snrOfAddr(x.addr)) || (y.at - x.at));
+      if (!state.annAll) {
+        const keepSet = new Set(ranked.slice(0, Math.max(SIMPLE_ROW_CAP, live.filter(annNamed).length)));
+        shownLive = ranked.filter(r => keepSet.has(r));
+        list.append(el("p", { className: "cardnote", textContent: t("{0} of {1} shown", shownLive.length, live.length) }));
+      } else shownLive = ranked;
+    }
+    for (const r of shownLive) {
       const k = state.nodeInfo.get(r.addr) || {};
       const tags = [hopPlain(r.hops)];
       if (k.position) tags.push(t("shares position"));
       if (sharing(r.addr)) tags.push(t("has pages"));
       list.append(row(r.addr, tags.join(" · ") + " · " + ago(new Date(r.at)), () => openNode(r.addr), "u"));
+    }
+    if (annCap) {
+      const b = el("button", { type: "button", className: "sm ghost", textContent: state.annAll ? t("Show fewer") : t("Show all {0}", live.length) });
+      b.onclick = () => { const sc = scrollerOf(list), y = sc ? sc.scrollTop : 0; state.annAll = !state.annAll; renderChat(); const sc2 = scrollerOf($("chat-title")); if (sc2) sc2.scrollTop = y; };
+      list.append(b);
     }
     return;
   }
@@ -18227,6 +18257,15 @@ function renderNodesTable() {
       el("p", { textContent: transport ? "Nodes appear here when your node hears their announce." : "Connect to your node to see who is around." })));
     return;
   }
+  // The simple view shows at most 6 rows: named ones, then the best signal and the newest; the rest is behind "Show all N".
+  const total = rows.length, capKeep = r => !/^(Unnamed|Uden navn) · /.test(r.name) || r.contact || r.fav;
+  const capped = !advancedView() && total > SIMPLE_ROW_CAP;
+  if (capped && !state.nodeShowAll) {
+    const rank = [...rows].sort((x, y) => (capKeep(y) - capKeep(x)) || ((y.snr ?? -99) - (x.snr ?? -99)) || (y.at - x.at));
+    const keep = new Set(rank.slice(0, Math.max(SIMPLE_ROW_CAP, rows.filter(capKeep).length)));
+    rows = rows.filter(r => keep.has(r));
+    wrap.append(el("p", { className: "cardnote", textContent: t("{0} of {1} shown", rows.length, total) }));
+  }
   const tbl = el("table", { className: "tbl" }), thead = el("thead"), hr = el("tr");
   const th = (key, text, sortable = true) => {
     const h = el("th", { className: sortable ? "sortable" : "", textContent: text });
@@ -18260,7 +18299,15 @@ function renderNodesTable() {
     body.append(tr);
   }
   tbl.append(body); wrap.append(tbl);
+  if (capped) {
+    const all = el("button", { type: "button", className: "sm ghost", textContent: state.nodeShowAll ? t("Show fewer") : t("Show all {0}", total) });
+    all.onclick = () => { const sc = scrollerOf(wrap), y = sc ? sc.scrollTop : 0; state.nodeShowAll = !state.nodeShowAll; renderNodesTable(); if (sc) sc.scrollTop = y; };
+    wrap.append(el("div", { className: "btnrow", style: "margin:8px 0" }, all));
+  }
 }
+const SIMPLE_ROW_CAP = 6;
+// The nearest ancestor that scrolls, so a list can grow in place without the page jumping.
+function scrollerOf(n) { for (let e = n; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) return e; return document.scrollingElement; }
 function selectNode(id) {
   state.nodeSel = id;
   if (narrowWide()) state.detail = true;

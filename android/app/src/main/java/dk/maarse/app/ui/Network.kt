@@ -381,18 +381,20 @@ private fun NeighboursPage() {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         ScanCard()
         if (nb.isEmpty()) Group { ListRow("No radios heard directly yet", trailing = Trailing.None) }
-        else Group {
+        else {
             // Names, not hex; the signal as a badge. later: a sparkline needs a signal history per neighbour.
-            val list = nb.sortedByDescending { it.snr }
-            list.forEachIndexed { i, n ->
-                val addr = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }
-                val title = friendlyName(addr?.let { Node.label(it) } ?: n.prefix.take(8))
+            class Row2(val n: dk.maarse.app.Neighbor, val addr: String?, val title: String)
+            val list = nb.map { n -> val addr = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }
+                Row2(n, addr, friendlyName(addr?.let { Node.label(it) } ?: n.prefix.take(8))) }
+                .sortedWith(compareByDescending<Row2> { !isUnnamed(it.title) }.thenByDescending { it.n.snr }.thenBy { if (it.n.ageS >= 0) it.n.ageS else Long.MAX_VALUE })
+            CappedGroup(list, keep = { !isUnnamed(it.title) }, stateKey = "neighbours") { r, last ->
+                val n = r.n; val addr = r.addr
                 val person = addr?.let { Node.nodes.value[it] }?.let { kindOf(it) == NodeKind.PERSON } == true
                 val sub = if (n.ageS >= 0) tr("heard {0}", time(System.currentTimeMillis() - n.ageS * 1000)) else tr("heard {0}×", n.count) + (if (n.rssi != 0 && SettingsView.advanced) " · ${n.rssi} dBm" else "")
-                ListRow(title, raw = true, sub = sub,
+                ListRow(r.title, raw = true, sub = sub,
                     leading = { if (person) Tile(Icons.Outlined.Person, category = Category.PEOPLE) else Tile(Icons.Outlined.CellTower, category = Category.NETWORK) },
                     trailing = Trailing.Custom { SignalBadge(n.snr, none = if (n.ageS >= 0) "no signal value" else "not heard") })
-                if (i < list.lastIndex) RowDivider(60.dp)
+                if (!last) RowDivider(60.dp)
             }
         }
         PageNote("Trace a route from a contact's page.")
