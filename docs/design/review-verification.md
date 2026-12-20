@@ -223,3 +223,52 @@ NEW: the list preview for "Uden navn · 5517" is the English word **"File"** (th
 | chat | no | no |
 
 Of the 9: 4 yes, 5 no. All 21 views: 16 yes, 5 no.
+
+## Round 4
+
+Judged from `<view>-1400-r4.png` and `<view>-1000-r4.png` (real data) against the round 3 remarks. Only the 5 "no" views were checked again.
+
+### Shared faults (round 4)
+
+- **S12 fixed at 1000 px:** the collapsed rail now shows one small "3" badge and a small dot; the chat icon is visible. **Remains at 1400 px:** two stacked badges ("3" green, "20" purple) on the Chats item.
+- **S3 changed, not fixed (1000 px):** the Dig card no longer wraps, but now reads "Profil og konto …" and the "20" badge is cut off completely, so the count is lost. Shorten the label or keep the badge and cut the text.
+- **Sensorer subtitle still flickers:** "Dine sensorer og deres alarmer" in radio-1400, "3 sensorer" everywhere else.
+- **Inner scroll area** remains on Radioer, Forbindelser and I nærheden.
+- Battery: 82 % · 3 naboer (1400) and 88 % · 4 naboer (1000); the neighbour count moves too, so this looks like live data, not a fault.
+
+### radio (Radioer): good enough: no
+FIXED: 1 partly (rows are now "Forbundet til internettet" and "Radio på COM7", raw text behind "Detaljer"), the second "Detaljer" fold is gone, the button is "Gem og genstart" (no "værten").
+REMAINS: the card title is still "Forbundne radioer" over an internet row (write "Forbindelser" or "Sådan er du forbundet"). Baudrate with "Standard 115200." is still shown in Enkel visning (move under "Mere"). The Regioner hint still says "Noden videresender kun kanalbeskeder …"; the whole Regioner card is expert and should be folded or under Avanceret. Back link "‹ Radio" vs title "Radioer".
+NEW: the two status rows are bold lines with no icon, dot or state word, so they read as headings, not as "this is working". Add a green dot / "forbundet".
+
+### activity (Aktivitet): good enough: no
+FIXED: the "Hørte 124 radioer" row now has an icon and a row background like the others.
+REMAINS: the first row is still **English**: "Node 095cc5f3 (protocol v2, max. 142 bytes per message) ×2" (translate and drop from the simple list). "2 forbindelse(r) oppe.", "Historik på værten: …" ("værten"), "Forbundet via maarse-host" (host name, and says the same as "Forbundet til Må:rse."). Times still monospace.
+NEW: "Hørte 124 radioer" has no time, unlike every other row, and no longer shows that it can be opened (the ▶ is gone).
+
+### node (I nærheden list; one node's page still not captured): good enough: yes (list)
+FIXED: 4 (the button row is now "Annoncér nu" + "Mere"), kinds are no longer in caps ("Person", "Chat", "Rum"), the flag letters "DK" before names are gone, at 1000 px the avatar colour (green Må:rse, purple MeshCore) shows the network when the NETVÆRK column is hidden.
+REMAINS (polish): SIGNAL "–" for every Må:rse row and dB numbers next to the bars. The "MeshCore" chip and the "Vis MeshCore" checkbox still overlap. The "Personer" tab still lists chat rooms ("Rum"), and the header says "175 radioer".
+NEW: "Mere" is a larger, different button from "Annoncér nu" next to it. The single node page is still not captured; capture it before calling the whole view done.
+
+### connections (Forbindelser): good enough: no
+FIXED: 1 (Send selv hver, Lyt på, Forbind til, Min offentlige adresse and DHT-seeds are gone from Enkel visning), 4 (placeholders are "vært:port").
+REMAINS: "hvilke pakker" in the anonymous-numbers text; "Offentlige backbone-servere" still has no help line; the card heading "Backbone (TCP)" is jargon (write "Internet").
+NEW: each card now has **two "Mere" folds** (one under the field, one at the card bottom); merge into one. The **MQTT / Home Assistant** card is fully open in Enkel visning (Broker, Emnepræfiks, Brugernavn, Adgangskode, "Gemt ukrypteret i datamappen"); fold it or move it under Avanceret, it is for Home Assistant users only.
+
+### chat (public channel): good enough: no
+FIXED: 6 ("0/190" is gone), S12 at 1000 px (see shared), the bubbles and list wrap cleanly at 1000 px.
+REMAINS: the voice message preview is still **English**, now "Voice message" (was "File"); write "Talebesked". "Er du okay? er slut." still has the lowercase "er". The mail icon still follows every sender name with no explanation. Hop chips ("1 hop", "2 hop") and area ("Danmark", "Nordjylland") still on most bubbles. MeshCore previews still show small flag letters "DK" before names ("DK 9270 Zepsus").
+NEW: none.
+
+### Summary (round 4)
+
+| View | Round 3 | Round 4 |
+|---|---|---|
+| radio | no | no |
+| activity | no | no |
+| node | no | yes (list) |
+| connections | no | no |
+| chat | no | no |
+
+Of the 5: 1 yes, 4 no. All 21 views: 17 yes, 4 no.

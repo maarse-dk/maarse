@@ -623,8 +623,12 @@ if (window.INGRESS) {
   .rail.slim .meshcore-unread { top: auto; bottom: 0; }
   /* Narrow rail: the MeshCore count is only a small dot beside the icon, the Må:rse count a small number in the corner. */
   .rail.slim .meshcore-unread { font-size: 0; padding: 0; min-width: 0; width: 8px; height: 8px; line-height: 0; right: 8px; bottom: 6px; }
-  .me-card button.me-t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .me-card button.me-t small .badge { margin-left: 4px; position: static; display: inline-block; }
+  .me-card button.me-t small { white-space: nowrap; display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .me-card button.me-t small .mt { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .me-card button.me-t small .badge { margin-left: 0; position: static; flex: none; min-width: 14px; text-align: center; }
+  .me-card button.me-t small .badge[hidden] { display: none; }
+  /* Wide rail: the two Chats counts sit side by side (Må:rse right, MeshCore to its left), not stacked. */
+  @media (min-width: 1101px) { .rail:not(.slim) .meshcore-unread { top: 3px; bottom: auto; right: 40px; } }
   @media (max-width: 1100px) {
     .rail .badge, .rail .meshcore-unread { font-size: 9px; padding: 0 4px; min-width: 14px; line-height: 14px; text-align: center; right: 1px; }
     .rail .badge { top: 0; }
@@ -2131,7 +2135,7 @@ ol.words3 li { height: 1.5em; }
       <div class="pane-head"><h2>You</h2><button id="btn-sview" class="ghost icon" style="margin-left:auto" aria-haspopup="menu" aria-expanded="false" title="More options" aria-label="More options"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div>
       <div class="me-card">
         <span class="av big" id="me-av">?</span>
-        <button class="me-t" id="btn-profile" data-view="profile" disabled title="Profile and account"><b id="me-name">Not connected</b><div class="me" id="me">–</div><small>Profile and account <span class="badge mc" id="account-meshcore-unread" aria-label="Unread MeshCore messages" hidden></span></small></button>
+        <button class="me-t" id="btn-profile" data-view="profile" disabled title="Profile and account"><b id="me-name">Not connected</b><div class="me" id="me">–</div><small><span class="mt">Profile and account</span> <span class="badge mc" id="account-meshcore-unread" aria-label="Unread MeshCore messages" hidden></span></small></button>
         <button id="btn-myqr" data-view="myqr" class="ghost icon" disabled title="My QR code" aria-label="My QR code"><svg class="i"><use href="#i-qr"/></svg></button>
         <button id="btn-copy" class="ghost icon" disabled title="Copy my address"><svg class="i"><use href="#i-copy"/></svg></button>
       </div>
@@ -3786,17 +3790,11 @@ function renderChatInner() {
     prevRun = { who: runWho, hops: m.hops, area };
     if (!m.mine && kind === "ch" && !again) {
       const f = document.createElement("div"); f.className = "from";
-      // Tap the name to mention them (@name); the envelope writes to them directly.
+      // Tap the name to mention them (@name); writing to them directly is under the message details.
       const who = el("a", { href: "#", textContent: label(m.from), title: "Mention " + label(m.from) });
       who.setAttribute("translate", "no");
       who.onclick = (e) => { e.preventDefault(); insertMention($("text"), announcedName(m.from) || label(m.from)); };
-      const dm = el("a", { href: "#", textContent: " ✉", title: "Write to " + label(m.from) + " directly" });
-      dm.onclick = (e) => {
-        e.preventDefault();
-        if (!state.contacts.has(m.from)) state.contacts.set(m.from, { heard: true });
-        state.active = "dm:" + m.from; state.unread.delete(state.active); markTab("chats"); setView("chat"); renderSide(); renderChat();
-      };
-      if (ownAccount(m.from)) f.append(el("span", { textContent: label(m.from), translate: false })); else f.append(who, dm);
+      if (ownAccount(m.from)) f.append(el("span", { textContent: label(m.from), translate: false })); else f.append(who);
       d.appendChild(f);
     }
     if (m.url && m.voice) {
@@ -3828,12 +3826,11 @@ function renderChatInner() {
     }
     const meta = document.createElement("div"); meta.className = "meta";
     meta.textContent = m.ts ? mcClock(m.ts) : m.time;
-    { const at = showArea && kind === "ch" ? areaText(areaKeys[i]) : ""; if (at) meta.append(el("span", { className: "area", textContent: " · " + at })); }
+    // Hop and area chips are shown under the message details, not on the bubble.
     // Traffic shown (Settings > Traffic and debugging): your own messages get a Route button that opens their journey.
     if (trShown() && m.mine && (m.msgId || m.req !== undefined)) meta.append(el("button", { className: "sm tr-route", textContent: "Route", title: "Show how this message travelled", onclick: ev => { ev.stopPropagation(); trOpenMessage(m); } }));
     if (m.unproven) meta.append(el("span", { className: "area", textContent: " · " + t("not confirmed"), title: t("The sender's signature has not arrived yet: another member could have written this in their name.") }));
     // A route chip under messages from others: how far they came.
-    if (!m.mine && m.hops !== undefined && showHops) { const rc = el("span", { className: "route", title: "Route: " + (m.hops === 0 ? "heard directly" : plural(m.hops, "hop")) }); rc.innerHTML = '<svg class="i"><use href="#i-radio"/></svg>'; rc.append(m.hops === 0 ? "direct" : plural(m.hops, "hop")); meta.append(rc); }
     // A mark on every message you sent; the words too on the last one and whenever something needs attention.
     const sw = m.mine ? statusWords(m.status, state.active.startsWith("ch:"), m.sentAt, state.active.startsWith("ch:") && isGroup(state.active.slice(3))) : null;
     let words = null;
@@ -3937,6 +3934,7 @@ function msgDetails(m, channel) {
     if (m.hops !== undefined && (!i || i.via === 0)) row(t("Hops"), hopWords(m.hops));
     if (i && i.via === 0) row(t("Signal"), "SNR " + i.snr + " dB");
     if (channel) { const at = areaText(msgAreaKey(m)); if (at) row(t("Area"), at); }
+    if (channel && m.from && !ownAccount(m.from)) box.append(el("button", { type: "button", className: "sm", textContent: t("Write to {0} directly", label(m.from)), onclick: ev => { ev.stopPropagation(); if (!state.contacts.has(m.from)) state.contacts.set(m.from, { heard: true }); state.active = "dm:" + m.from; state.unread.delete(state.active); markTab("chats"); setView("chat"); renderSide(); renderChat(); } }));
   } else {
     const sw = statusWords(m.status, channel, m.sentAt, channel && isGroup(state.active.slice(3)));
     if (sw) row(t("Status"), t(sw.text.replace(/^[✓✉◷⚠✕] /, "")));
@@ -4069,7 +4067,7 @@ function onEvent(ev) {
       // An alarm raised while nobody was connected is told now, as on the phone.
       if (snHasHost()) setTimeout(() => snLoad().then(() => { snTellAlarms(); snRenderSide(); }), 3000);
       if (transport) transport.send(Cmd.getName());
-      log(t("Node {0} (protocol v{1}, max. {2} bytes per message)", short(ev.addr), ev.version, ev.maxText));
+      log(t("Connected to radio {0}.", short(ev.addr)));
       break;
     case "joined":
       { const parts = chSplit(ev.name); state.channels.set(ev.channel, parts.base); if (parts.area) state.chAreas.set(ev.channel, parts.area); else state.chAreas.delete(ev.channel); }
@@ -6484,7 +6482,9 @@ function renderRegions(box) {
     transport?.send(Cmd.setRegions(cb.checked, names));
   });
   w.append(inp, lbl, el("div", { className: "btnrow" }, b));
-  box.appendChild(w);
+  // Regions are for experts: behind a fold in the simple view.
+  if (store.get("settingsAdvanced", false)) box.appendChild(w);
+  else { w.className = ""; w.querySelector("h4")?.remove(); box.appendChild(el("div", { className: "card" }, el("details", {}, el("summary", { textContent: "Regions" }), w))); }
 }
 
 // ---------- diagnostics: trace route, neighbours, noise floor, sharing ----------
@@ -12068,6 +12068,7 @@ function previewText(text) {
   // A voice message arrives as a file called voice.c2: say what it is, not its file name and type.
   const v = /^\S+\.c2 \((\d+) KB, audio\/x-codec2\)/.exec(s || "");
   if (v) return t("Voice message") + " (" + v[1] + " KB)";
+  if (/^Voice message, [\d.]+ s \(\d+ bytes\)$/.test(s || "")) return t("Voice message");
   // The texts of Are you OK? are sent in the sender's language: show the ones we know in ours.
   if (s === ciEndText(x => x)) return ciEndText(t);
   if (s === ciClearText(x => x)) return ciClearText(t);
@@ -14062,7 +14063,7 @@ function renderDevices(wrap) {
     const radio = d.kind !== "backbone";
     const extra = radio && d.snr != null ? ` · SNR ${d.snr} dB` : "";
     const plainName = d.kind === "backbone" ? t("Connected to the internet") : d.kind === "usb-modem" ? t("Radio on {0}", String(d.name).replace(/^serial\s+/, "")) : d.kind === "wifi-modem" ? t("Radio over Wi-Fi") : d.kind === "ble-modem" ? t("Radio over Bluetooth") : (DEVICE_KINDS[d.kind] || d.kind);
-    wrap.append(el("div", { className: "row" }, el("b", { textContent: plainName })));
+    wrap.append(el("div", { className: "row", style: "display:flex;align-items:center;gap:8px" }, el("span", { className: "dot on" }), el("b", { textContent: plainName }), el("span", { className: "hint", textContent: t("Connected") })));
     raw.append(el("div", { className: "row" },
       el("b", { textContent: DEVICE_KINDS[d.kind] || d.kind }), " ",
       el("span", { className: "hint", textContent: `${d.name} · up ${hsAgo(d.up_s)} · in ${d.rx} / out ${d.tx} · last heard ${hsAgo(d.last_rx_s)}${extra}` })));
@@ -15514,7 +15515,7 @@ function renderApprovedDevices(host) {
 const HS_PART = { "Routing role": "connections", "Backbone (TCP)": "connections",
   "MQTT / Home Assistant": "connections", "APRS (amateur radio)": "connections", "Satellite link": "connections", "LoRa radio (serial)": "radio", "Storage and mailbox": "computer", "Web client": "computer" };
 // Settings that sit behind "More" (technical), and the technical text of a group.
-const HS_EXPERT = new Set(["--send-every", "--listen", "--peer", "--public-addr", "--dht"]);   // behind "More" unless the advanced view is on
+const HS_EXPERT = new Set(["--baud", "--send-every", "--listen", "--peer", "--public-addr", "--dht"]);   // behind "More" unless the advanced view is on
 const HS_MORE = new Set(["--aprs-passcode", "--aprs-finest", "--aprs-filter", "--aprs-kiss"]);
 const HS_DETAILS = {
   "APRS (amateur radio)": "APRS-IS is the internet network of amateur radio position and message reports. Each Må:rse node that shares a position becomes an APRS object under your call sign (name M plus the first 8 characters of its address), at most once every 10 minutes. Messages to your call sign go into the channel above and are acknowledged on APRS. Text is limited to 67 ASCII characters per APRS message. With a KISS TNC the packets are AX.25 UI frames to APZMRS.",
@@ -15574,6 +15575,7 @@ function renderSettings(box, part = "connections") {
     if (status) sec.append(el("p", { className: flat ? "hint" : "cardnote", textContent: status }));
     const f = el("div", { className: "form" });
     const fm = el("div", { className: "form" });
+    const foldHints = [];   // longer explanations: shown inside the card's one "More" fold
     for (const [flag, kind, label, hint, choices] of fields) {
       const cur = vals.get(flag) || [];
       let inp;
@@ -15597,13 +15599,17 @@ function renderSettings(box, part = "connections") {
       const to = HS_MORE.has(flag) || (!store.get("settingsAdvanced", false) && HS_EXPERT.has(flag)) ? fm : f;
       to.append(lab, inp);
       if (hint) { const h = el("div", { className: "hint", textContent: hint }); h.style.cssText = "grid-column:2;margin:-6px 0 4px"; to.append(h); }
-      if (HS_FOLD_HINT[flag]) { const fd = el("details", {}, el("summary", { textContent: "More" }), el("p", { className: "hint", textContent: HS_FOLD_HINT[flag] })); fd.style.cssText = "grid-column:2;margin:-2px 0 6px"; to.append(fd); }
+      if (HS_FOLD_HINT[flag]) foldHints.push(el("p", { className: "hint", textContent: HS_FOLD_HINT[flag] }));
       inputs.push([flag, kind, inp]);
     }
-    sec.append(f);
-    if (fm.children.length || HS_DETAILS[title]) {
+    // MQTT / Home Assistant is for Home Assistant users only: the whole card sits behind one fold in the simple view.
+    const foldAll = title.startsWith("MQTT") && !store.get("settingsAdvanced", false);
+    if (!foldAll) sec.append(f);
+    if (foldAll || fm.children.length || foldHints.length || HS_DETAILS[title]) {
       const more = el("details", {}, el("summary", { textContent: "More" }));
+      if (foldAll) more.append(f);
       if (HS_DETAILS[title]) more.append(el("p", { className: flat ? "hint" : "cardnote", textContent: HS_DETAILS[title] }));
+      for (const h of foldHints) more.append(h);
       more.append(fm);
       sec.append(more);
     }
@@ -17764,7 +17770,7 @@ function lastLine(key) {
   const m = list && list[list.length - 1];
   if (!m) return "";
   if (key.startsWith("dm:") && isGameText(m.text)) return gmEventText(m, key.slice(3));
-  const what = m.voice ? "Voice message" : m.url ? (m.mime?.startsWith("image/") ? "Picture" : m.mime?.startsWith("audio/") ? "Voice message" : "File") : (previewText(m.text) || "");
+  const what = m.voice ? t("Voice message") : m.url ? (m.mime?.startsWith("image/") ? t("Picture") : m.mime?.startsWith("audio/") ? t("Voice message") : t("File")) : (previewText(m.text) || "");
   return (m.mine ? t("You") + ": " : key.startsWith("ch:") && m.from ? label(m.from) + ": " : "") + what;
 }
 function updateUnreadBadge() {
