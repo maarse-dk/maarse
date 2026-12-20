@@ -14076,7 +14076,8 @@ function mcPump() {
 function mcRequestDone() {
   const f = mc.done; mc.done = null;
   mcRefreshUi();
-  f?.();
+  // A poll has no callback, but requests may have queued up behind it: start the next one now.
+  if (f) f(); else setTimeout(mcPump, 0);
 }
 
 function mcClock(ts) { const d = new Date(ts * 1000); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
@@ -14928,7 +14929,7 @@ function mcPoll() {
   mc.next = Date.now() + 10000;
   connectMeshcoreAccess(address, 5, "", true);
 }
-setInterval(mcPoll, 3000);
+setInterval(mcPoll, 1000);   // cheap: it does nothing until the node and account are ready, then at most every 10 s
 
 // MeshCore proves access with the account, so a device without one cannot ask.
 function accountNeededNote() {
