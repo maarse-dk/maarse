@@ -1081,8 +1081,17 @@ On `maarse-server`, sign in to the dashboard and open **Connections**. The
 **MeshCore gateway** section shows whether the radio gateway is connected, whether
 the radio worker is connected, and since when. It also grants or revokes access
 by Må:rse person address. The grants are persisted in `meshcore-access.txt` in
-the server data directory. The old `/meshcore-access` address redirects to the
-dashboard. When using the dashboard
+the server data directory. The section also shows the gateway's **radio time**
+in the last hour: the share of the legal 10 % limit (869.4-869.65 MHz, per device
+and hour), the time on air, message, advert and acknowledgement packets sent, and
+the same per person (first eight characters of the address). The MeshCore modem
+has no counter for time on air, so the radio worker adds up the estimated time on
+air of every packet it sends (a failed send counts as failed, not as air time) and
+replaces `radio-stats.json` in `meshcore-nodes` every two seconds; the server reads
+it for `/api/meshcore` (`gateway.radio`). The numbers are zero after the worker
+restarts and cover less than an hour until it has run that long. They count the
+packets of this gateway's radio only. Nothing limits the radio yet; the numbers are
+for watching it. The old `/meshcore-access` address redirects to the dashboard. When using the dashboard
 remotely, use the same HTTPS reverse proxy or SSH tunnel as for other admin actions.
 On Android or web, open **Account → MeshCore**, enter the HTTPS address of the
 backbone and choose **Check access**. Once granted, choose **Create MeshCore

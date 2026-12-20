@@ -7,6 +7,8 @@
 #include "portable.h"
 #include <chrono>
 #include <algorithm>
+#include <chrono>
+#include <ctime>
 #include <filesystem>
 #include <map>
 #include <fstream>
@@ -86,6 +88,22 @@ static bool publishPublicKey(const std::filesystem::path& folder, const VirtualN
   return false;
 }
 
+// The radio-time statistics for the backbone: radio-stats.json in the data folder, replaced
+// atomically every couple of seconds. The server reads it for the dashboard.
+static void writeRadioStats(const std::filesystem::path& folder, KissHub& hub) {
+  const uint64_t now = (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
+                           std::chrono::steady_clock::now().time_since_epoch()).count();
+  const std::string json = hub.use.toJson(now, (uint64_t)std::time(nullptr), hub.rx_count);
+  const auto target = folder / "radio-stats.json";
+  const auto temporary = folder / ("radio-stats.new." + std::to_string(portable::processId()));
+  std::ofstream output(temporary, std::ios::binary);
+  output << json;
+  output.close();
+  std::error_code error;
+  if (output) std::filesystem::rename(temporary, target, error);
+  if (!output || error) std::filesystem::remove(temporary, error);
+}
+
 static void printProvisioned(const std::string& person, const VirtualNode& node) {
   printf("Provisioned %s ", person.c_str());
   for (size_t index = 0; index < PUB_KEY_SIZE; ++index) printf("%02x", node.publicKey()[index]);
@@ -163,6 +181,7 @@ int main(int argc, char** argv) {
     auto node = std::make_unique<VirtualNode>(*radio, rng, rtc);
     if (!node->begin((std::filesystem::path(data) / folder).string(), name.c_str(), service)) return false;
     hub.attach(radio.get());
+    hub.label(radio.get(), folder);
     radios.push_back(std::move(radio));
     nodes.push_back(std::move(node));
     return true;
@@ -207,6 +226,7 @@ int main(int argc, char** argv) {
   }).detach();
 
   auto nextProvisionCheck = std::chrono::steady_clock::now();
+  auto nextStatsWrite = std::chrono::steady_clock::now();
   for (;;) {
     if (service && std::chrono::steady_clock::now() >= nextProvisionCheck) {
       nextProvisionCheck += std::chrono::milliseconds(250);
@@ -313,6 +333,10 @@ int main(int argc, char** argv) {
     }
     hub.loop();
     for (auto& n : nodes) n->loop();
+    if (service && std::chrono::steady_clock::now() >= nextStatsWrite) {
+      nextStatsWrite += std::chrono::seconds(2);
+      writeRadioStats(data, hub);
+    }
 
     std::string cmd; bool have = false;
     {
@@ -355,6 +379,8 @@ int main(int argc, char** argv) {
         printf("Active node: %s\n", nodes[active]->name());
       } else if (cmd == "stats") {
         printf("modem: rx=%u tx=%u tx_fail=%u\n", hub.rx_count, hub.tx_count, hub.tx_fail);
+        fputs(hub.use.toJson((uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now().time_since_epoch()).count(), (uint64_t)std::time(nullptr), hub.rx_count).c_str(), stdout);
       } else {
         nodes[active]->handleCommand(cmd.c_str());
       }

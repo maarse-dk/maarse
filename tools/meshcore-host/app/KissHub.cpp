@@ -2,6 +2,7 @@
 #include "VirtualRadio.h"
 #include <Arduino.h>
 #include "portable.h"
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 
@@ -198,11 +199,18 @@ void KissHub::writeHw(uint8_t sub, const uint8_t* data, size_t len) {
   writeFrame(CMD_HW, buf.data(), buf.size());
 }
 
-uint32_t KissHub::airtimeMillis(int len) const {
+uint32_t KissHub::airtimeMillis(int len) const { return airtimeWithPreamble(len, _p.preamble); }
+
+uint32_t KissHub::sentAirtimeMillis(int len) const {
+  // RadioLibWrapper::preambleLengthForSF: 32 symbols at SF8 and below, 16 above
+  return airtimeWithPreamble(len, _p.sf <= 8 ? 32 : 16);
+}
+
+uint32_t KissHub::airtimeWithPreamble(int len, int preamble) const {
   // Semtech SX126x time-on-air formula (explicit header, CRC on)
   double tsym = std::pow(2.0, _p.sf) / (double)_p.bw_hz * 1000.0;
   int de = tsym > 16.0 ? 1 : 0;
-  double tpre = (_p.preamble + 4.25) * tsym;
+  double tpre = (preamble + 4.25) * tsym;
   double num = 8.0 * len - 4.0 * _p.sf + 28 + 16;
   double nsym = 8 + std::max(std::ceil(num / (4.0 * (_p.sf - 2 * de))) * _p.cr, 0.0);
   return (uint32_t)(tpre + nsym * tsym + 0.5);
@@ -229,6 +237,14 @@ void KissHub::finishTx(bool ok) {
   _txq.pop_front();
   _tx_in_flight = false;
   if (ok) tx_count++; else tx_fail++;
+  {
+    // radio-time statistics: a monotonic 64-bit clock, because millis() is 32 bits on Windows
+    const uint64_t now = (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now().time_since_epoch()).count();
+    const auto who = _labels.find(it.from);
+    use.sent(now, who == _labels.end() ? std::string() : who->second, sentAirtimeMillis((int)it.data.size()),
+             it.data.empty() ? 0 : it.data[0], ok);
+  }
   if (it.from) it.from->txFinished(it.seq);
   // local loopback: the other virtual nodes "hear" this transmission, just like
   // nodes sitting next to each other on real radios would

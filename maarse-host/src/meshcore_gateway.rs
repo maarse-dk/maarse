@@ -74,6 +74,13 @@ struct Pairing {
 
 static PAIRING: Mutex<Option<Pairing>> = Mutex::new(None);
 
+/// The folder the radio worker keeps its per-person folders and its radio statistics in.
+static NODES_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
+/// File the worker replaces every couple of seconds with its radio-time numbers.
+const RADIO_STATS_FILE: &str = "radio-stats.json";
+/// The numbers count as current for this many seconds after the worker wrote them.
+const RADIO_STATS_FRESH: u64 = 15;
+
 static WORKER_INSTALLED: AtomicBool = AtomicBool::new(false);
 static WORKER_STOPPING: AtomicBool = AtomicBool::new(false);
 static WORKER: Mutex<Option<std::process::Child>> = Mutex::new(None);
@@ -207,6 +214,7 @@ pub fn spawn(address: SocketAddr, worker_address: SocketAddr, data: &Path) -> io
             WORKER_INSTALLED.store(true, Ordering::Relaxed);
             let nodes = data.join("meshcore-nodes");
             fs::create_dir_all(&nodes)?;
+            *NODES_DIR.lock().unwrap_or_else(|error| error.into_inner()) = Some(nodes.clone());
             crate::settings::report(format!("  MeshCore radio worker: {}", binary.display()), false);
             watch_messages(nodes.clone());
             supervise_worker(binary, worker_address, nodes);
@@ -254,7 +262,35 @@ pub fn status() -> serde_json::Value {
         "gatewayConnected": gateway_up,
         "workerConnected": WORKER_UP.load(Ordering::Relaxed),
         "connectedSince": if gateway_up { CONNECTED_SINCE.load(Ordering::Relaxed) } else { 0 },
+        "radio": radio_status(),
     })
+}
+
+/// The radio worker's time-on-air numbers for the dashboard: the last hour in total and per
+/// person, as a share of the legal 10 % limit. `null` when the worker has not written any.
+fn radio_status() -> serde_json::Value {
+    let nodes = NODES_DIR.lock().unwrap_or_else(|error| error.into_inner()).clone();
+    match nodes {
+        Some(nodes) => read_radio_stats(&nodes.join(RADIO_STATS_FILE), unix_now()),
+        None => serde_json::Value::Null,
+    }
+}
+
+fn read_radio_stats(path: &Path, now: u64) -> serde_json::Value {
+    let Ok(text) = fs::read_to_string(path) else { return serde_json::Value::Null };
+    let Ok(mut stats) = serde_json::from_str::<serde_json::Value>(&text) else { return serde_json::Value::Null };
+    let age = now.saturating_sub(stats["updated"].as_u64().unwrap_or(0));
+    stats["ageSeconds"] = age.into();
+    stats["fresh"] = (age <= RADIO_STATS_FRESH).into();
+    // Like the live traffic view, name a person by the first eight characters of the address.
+    if let Some(people) = stats["people"].as_array_mut() {
+        for person in people {
+            if let Some(address) = person["person"].as_str() {
+                person["person"] = address.chars().take(8).collect::<String>().into();
+            }
+        }
+    }
+    stats
 }
 
 fn valid_token(token: &[u8]) -> bool {
@@ -742,6 +778,29 @@ mod tests {
         ClientConfig, ClientConnection, RootCertStore,
         pki_types::{CertificateDer, ServerName, pem::PemObject},
     };
+
+    #[test]
+    fn radio_stats_are_read_with_age_and_short_names() {
+        let dir = std::env::temp_dir().join(format!("maarse-radio-stats-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join(RADIO_STATS_FILE);
+        assert!(read_radio_stats(&file, 1000).is_null(), "no file: null");
+        fs::write(&file, "not json").unwrap();
+        assert!(read_radio_stats(&file, 1000).is_null(), "broken file: null");
+        fs::write(
+            &file,
+            r#"{"updated":990,"total":{"airMs":1800,"percent":0.05},"people":[{"person":"0123456789abcdef0123456789abcdef","airMs":1800}]}"#,
+        )
+        .unwrap();
+        let fresh = read_radio_stats(&file, 1000);
+        assert_eq!(fresh["ageSeconds"], 10);
+        assert_eq!(fresh["fresh"], true);
+        assert_eq!(fresh["people"][0]["person"], "01234567");
+        assert_eq!(fresh["total"]["airMs"], 1800);
+        let stale = read_radio_stats(&file, 1000 + RADIO_STATS_FRESH + 5);
+        assert_eq!(stale["fresh"], false);
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn valid_host_names() {

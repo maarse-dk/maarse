@@ -339,6 +339,10 @@
       <h2>MeshCore gateway</h2>
       <p class="help">The Heltec V4 radio gateway connects here over TLS, and the local radio worker drives the MeshCore radio. Only people on the list below can use MeshCore from the apps. Grants are kept in <span class="mono">meshcore-access.txt</span> in the data folder.</p>
       <div class="tiles" id="mc-tiles"></div>
+      <h3 style="margin-top:14px">Radio time, last hour</h3>
+      <p class="help">How long the gateway radio has been transmitting. The legal limit in the 869.4-869.65 MHz band is 10 % per device and hour. The radio worker adds this up from the packets it sends, because the modem has no counter of its own.</p>
+      <div class="tiles" id="mc-radio-tiles"></div>
+      <div class="tablewrap" id="mc-radio-people"></div>
       <p class="help" style="margin-top:12px"><b>Allowed people</b> by Må:rse person address (32 hex characters).</p>
       <div class="row"><input type="search" id="mc-person" placeholder="Person address" spellcheck="false"><button class="b on" id="mc-grant">Grant</button></div>
       <div class="tablewrap" id="mc-grants"></div>
@@ -1082,7 +1086,36 @@ function renderMeshcore() {
     [gw.connectedSince ? new Date(gw.connectedSince * 1000).toLocaleString() : "-", "gateway connected since"],
     [n(M.grants.length), "people allowed"],
   ]);
+  renderRadioTime(gw.radio);
   table("mc-grants", ["Person address", ""], M.grants.map(p => [{ h: `<span class="mono">${esc(p)}</span>` }, { h: `<button class="b" data-revoke="${esc(p)}">Revoke</button>` }]), { empty: "No one is allowed yet." });
+}
+// Radio time of the gateway radio: the worker's numbers for the last hour, as a share of the 10 % limit.
+function renderRadioTime(r) {
+  if (!r || !r.total) {
+    tiles("mc-radio-tiles", [["-", "no radio numbers yet (the radio worker has not written any)"]]);
+    table("mc-radio-people", ["Person", "Radio time", "Share of limit", "Packets", "Messages"], [], { empty: "No one has sent anything yet." });
+    return;
+  }
+  const t = r.total, limit = r.limitPercent || 10, used = limit ? t.percent / limit * 100 : 0;
+  const old = r.fresh ? "" : " (old: " + dur(r.ageSeconds) + " ago)";
+  tiles("mc-radio-tiles", [
+    [t.percent.toFixed(2) + " %", "of the " + limit + " % limit" + old, used >= 80 ? "More than 80 % of the limit is used." : "Share of the last hour the radio was transmitting."],
+    [(t.airMs / 1000).toFixed(1) + " s", "time on air"],
+    [n(t.messages), "message packets sent", "Direct and channel messages, including repeats."],
+    [n(t.adverts), "adverts"],
+    [n(t.acks), "acknowledgements"],
+    [n(t.other), "other packets"],
+    [n(r.lifetime.failed), "failed sends since start", "Sends the modem refused or did not confirm. They used no air time."],
+    [n(r.lifetime.heard), "packets heard since start"],
+    [dur(r.observedSeconds), "measured for", "Shorter than an hour right after the radio worker starts."],
+  ]);
+  table("mc-radio-people", ["Person", "Radio time", "Share of limit", "Packets", "Messages"],
+    (r.people || []).map(p => [
+      { h: `<span class="mono">${esc(p.person)}</span>`, s: p.person },
+      { h: (p.airMs / 1000).toFixed(1) + " s", s: p.airMs },
+      { h: (limit ? p.percent / limit * 100 : 0).toFixed(1) + " %", s: p.airMs },
+      p.packets, p.messages,
+    ]), { empty: "No one has sent anything in the last hour.", num: [1, 2, 3, 4], sort: { i: 1, d: true } });
 }
 async function meshcoreGrant(person, allowed) {
   const msg = $("mc-msg");

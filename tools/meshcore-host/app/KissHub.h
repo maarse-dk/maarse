@@ -7,8 +7,10 @@
 #include <Dispatcher.h>
 #include <cstdint>
 #include <deque>
+#include <map>
 #include <string>
 #include <vector>
+#include "RadioUse.h"
 
 struct LoRaParams {
   uint32_t freq_hz = 869618000;  // EU/DK narrow
@@ -28,6 +30,8 @@ public:
   bool isOpen() const;
   void close();
   void attach(VirtualRadio* r) { _radios.push_back(r); }
+  // Name a virtual radio (the person it belongs to) for the radio-time statistics.
+  void label(VirtualRadio* r, const std::string& who) { _labels[r] = who; }
 
   // called from VirtualRadio::startSendRaw
   void queueTx(VirtualRadio* from, uint32_t seq, const uint8_t* bytes, int len);
@@ -36,10 +40,13 @@ public:
   void loop();
 
   uint32_t airtimeMillis(int len) const;  // pure LoRa time-on-air
+  // Time on air as the modem really sends it: MeshCore uses a longer preamble at SF8 and below.
+  uint32_t sentAirtimeMillis(int len) const;
   const LoRaParams& params() const { return _p; }
 
   bool verbose = false;
   uint32_t rx_count = 0, tx_count = 0, tx_fail = 0;
+  RadioUse use;  // time on air in the last hour, in total and per person
 
 private:
   struct TxItem { VirtualRadio* from; uint32_t seq; std::vector<uint8_t> data; };
@@ -56,6 +63,8 @@ private:
   void configureModem();
   LoRaParams _p;
   std::vector<VirtualRadio*> _radios;
+  std::map<VirtualRadio*, std::string> _labels;
+  uint32_t airtimeWithPreamble(int len, int preamble) const;
   std::deque<TxItem> _txq;
   bool _tx_in_flight = false;
   VirtualRadio* _tx_owner = nullptr;
