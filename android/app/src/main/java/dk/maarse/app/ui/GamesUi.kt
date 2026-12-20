@@ -266,9 +266,6 @@ private fun Versus(g: Game, can: Boolean) {
 /** Running games where it is the person's turn come first, finished ones last. */
 private fun orderedGames(all: List<Game>, peer: String) = all.filter { it.peer == peer }.sortedWith(compareByDescending<Game> { it.mine && !it.finished }.thenBy { it.finished })
 
-/** What a game's name says in the one-line strip: "Four in a row · your turn". */
-private fun stripEntry(g: Game): String = tr(g.name) + if (g.mine && !g.finished) " · " + tr(if (g.status == "invited") "invited" else "your turn") else ""
-
 /**
  * The games with this contact: one compact line above the messages that opens the list of games.
  * [failed]: the last game message could not be sent; the line says so in red.
@@ -281,18 +278,16 @@ fun GameStrip(peer: String, failed: Boolean = false, onOpen: (String) -> Unit) {
     var list by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     val urgent = games.any { it.mine && !it.finished }
-    // Two entries when they are short, else one; the rest is counted so the line never cuts a name.
-    val entries = games.map { stripEntry(it) }
-    val two = entries.size > 1 && entries[0].length + entries[1].length <= 34
-    val take = if (two) 2 else 1
-    val shown = entries.take(take).joinToString(", ") + if (games.size > take) ", +" + (games.size - take) else ""
+    // A plain count; the games themselves are listed when the line is tapped.
+    val running = games.count { !it.finished }
+    val shown = if (running == 0) tr("{0} finished", games.size) else if (running == 1) tr("1 game running or invited") else tr("{0} games running or invited", running)
     Row(
         Modifier.padding(horizontal = 10.dp, vertical = 6.dp).fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
             .background(if (urgent) cs.primaryContainer else cs.surfaceContainer).clickable { list = true }.padding(start = 8.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         GameIcon(games.first().game, 32.dp)
-        RawText(tr("Games") + ": " + shown, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = if (urgent) FontWeight.SemiBold else FontWeight.Normal,
+        RawText(shown, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = if (urgent) FontWeight.SemiBold else FontWeight.Normal,
             color = if (urgent) cs.onPrimaryContainer else cs.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         if (failed) Icon(Icons.Default.Warning, tr("The last move could not be sent"), tint = cs.error, modifier = Modifier.size(20.dp))
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = if (urgent) cs.onPrimaryContainer else cs.outline)

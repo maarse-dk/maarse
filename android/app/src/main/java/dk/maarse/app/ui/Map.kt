@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -317,8 +319,10 @@ private fun FullMap(
     val near = if (me != null) others.sortedBy { distKm(me, it) } else others.sortedByDescending { it.heard }
     if (open || searching) androidx.activity.compose.BackHandler { if (searching) { searching = false; onFind("") } else open = false }
     Box(Modifier.fillMaxSize()) {
-        map(Modifier.fillMaxSize(), control)
-        Column(Modifier.fillMaxWidth()) {
+        // The map starts below the bar and the chips, so markers and their name labels never draw under them.
+        var topBar by remember { mutableIntStateOf(0) }
+        map(Modifier.fillMaxSize().padding(top = with(androidx.compose.ui.platform.LocalDensity.current) { topBar.toDp() }).clipToBounds(), control)
+        Column(Modifier.fillMaxWidth().zIndex(1f).background(p.bg).onSizeChanged { topBar = it.height }) {
             Row(Modifier.fillMaxWidth().background(glass).heightIn(min = 52.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (searching) SearchField(find, onFind, tr("Search the map"), Modifier.weight(1f), focus = true, compact = true)
                 else Text("Map", Modifier.weight(1f), style = Type.topBarTitle.copy(fontSize = 17.sp), color = p.text)

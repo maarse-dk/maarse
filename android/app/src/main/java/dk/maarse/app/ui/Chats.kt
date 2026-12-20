@@ -713,6 +713,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
         if (inviting) InviteDialog(conv.substringAfter(":"), onForgot = { inviting = false; onBack() }) { inviting = false }
         if (members) MembersDialog(conv.substringAfter(":"), onLeft = { members = false; onBack() }) { members = false }
         if (areaOpen) AreaSheet(Node.channelArea(conv), meshcore = false, onDismiss = { areaOpen = false }, onPick = { Node.setChannelArea(conv, it); areaOpen = false })
+        var foldOpen by remember(conv) { mutableStateOf(setOf<Long>()) }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
             if (msgs.isEmpty()) item(key = "empty") { EmptyScene(Scene.CHATS, "No messages yet", if (isChannel) "Say hello to the channel." else "Say hello. The message waits if they are not reachable.") }
             var lastDay = ""
@@ -726,10 +727,56 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                     next[ev.game] = ev.kind == "play"
                 }
             }
+            // Runs of game events collapse into one line "N game events". The newest event of a run and the
+            // invitations that are still open stay visible; the rest folds away until the line is tapped.
+            val groupOf = HashMap<Long, Long>()
+            val groupSize = HashMap<Long, Int>()
+            if (isDm) {
+                val peerId = conv.substringAfter(":")
+                val invited = dk.maarse.app.Games.games.value.filter { it.peer == peerId && it.status == "invited" }.map { it.name }.toMutableSet()
+                val keep = HashSet<Long>()
+                val dayOf = { ts: Long -> SimpleDateFormat("yyyyMMdd", Locale.US).format(Date(ts)) }
+                val run = ArrayList<Msg>()
+                fun flush() {
+                    if (run.isNotEmpty()) {
+                        keep.add(run.last().id)
+                        val folded = run.filter { it.id !in keep }
+                        if (folded.size >= 2) { groupSize[folded.first().id] = folded.size; folded.forEach { groupOf[it.id] = folded.first().id } }
+                    }
+                    run.clear()
+                }
+                for (m in msgs.asReversed()) {
+                    if (m.id in hiddenMoves || !dk.maarse.app.GameText.isGame(m.text)) continue
+                    val ev = dk.maarse.app.GameText.event(m.text)
+                    if (ev != null && ev.kind == "challenge" && !m.mine && invited.remove(ev.game)) keep.add(m.id)
+                }
+                var runDay = ""
+                for (m in msgs) {
+                    if (m.id in hiddenMoves) continue
+                    val isG = dk.maarse.app.GameText.isGame(m.text)
+                    if (!isG || (run.isNotEmpty() && dayOf(m.ts) != runDay)) flush()
+                    if (isG) { if (run.isEmpty()) runDay = dayOf(m.ts); run.add(m) }
+                }
+                flush()
+            }
             // The area shows once for each run of messages from one sender, not on every bubble.
             var prevRun: Pair<String, String>? = null
             msgs.forEach { m ->
                 if (m.id in hiddenMoves) return@forEach
+                val head = groupOf[m.id]
+                if (head != null) {
+                    if (head == m.id) {
+                        val open = head in foldOpen
+                        item(key = "gf$head") {
+                            val cs = MaterialTheme.colorScheme
+                            Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+                                RawText(tr(if (open) "Hide {0} game events" else "{0} game events", groupSize[head] ?: 0), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant,
+                                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(cs.surfaceContainer).clickable { foldOpen = if (open) foldOpen - head else foldOpen + head }.padding(horizontal = 10.dp, vertical = 6.dp))
+                            }
+                        }
+                    }
+                    if (head !in foldOpen) return@forEach
+                }
                 val day = SimpleDateFormat("EEEE d MMM", Locale.getDefault()).format(Date(m.ts))
                 if (day != lastDay) {
                     lastDay = day
