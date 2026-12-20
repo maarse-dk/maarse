@@ -245,3 +245,23 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 - Context menus (PC right-click) and generic sheets/dialogs in `Design.kt` (`Sheet`, `EditSheet`, `ConfirmDialog`) are components, not pages; they are checked where they appear.
 - `maarse-client/server.html` and `maarse-client/flash.html` are separate pages (server page; flash page with its erase dialog) and are not in this inventory.
 - Trigger paths marked "not traced" must be found on the running app before the row is marked seen.
+
+## Round 11-13 (2026-12-20, evening)
+
+Seen on the dev phone (simple view) and on the installed PC app after fixes. Opus passes 2 and 3 are in `review-android-2026-12-20.md`.
+
+| Page | Status | What changed |
+|---|---|---|
+| Android Network | set og rettet | No "Your radio" section without a radio; "Må:rse-server" instead of host name |
+| Android Profile | set og rettet | Name column wider, two lines, whole name visible |
+| Android Explore | set og rettet | "Må:rse-server" instead of raw host name |
+| Android Tools / Emergency | set og rettet | "Sends to the emergency channel" instead of a bare tag |
+| Android Are you OK? | set og rettet | Start visible without scrolling; "?" avatar for unnamed contacts |
+| Android and PC Connection test | set og rettet | Plain wording ("Who to test with", "How many test messages"); seen on the phone, PC panel sits under Details and was not opened |
+| Android Map | set og rettet | Max 2-4 pin labels, no overlaps, chips fit ("Sider" no longer cut off) |
+| PC Map | set og rettet | Chips no longer wrap, labels prioritised; seen after install |
+| Android Notifications, Appearance, Help | set og i orden | Plain Danish, no jargon |
+| Android A message's journey | set og i orden | One choice ("Hvem?") |
+| Lists of radios (both) | set og rettet | Simple view shows 6 rows with "Show all N" |
+
+Still open: unnamed contacts ("Uden navn · xxxx", needs a decision), ~80 Android screens not seen, Android Auto in a real car, PC single-node page.
