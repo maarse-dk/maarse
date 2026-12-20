@@ -6919,20 +6919,21 @@ function pingPanel(w, table) {
   const row = el("div", { className: "btnrow xp-form" });
   const sel = el("select"); sel.style.flex = "1";
   for (const a of state.contacts.keys()) sel.append(new Option(label(a), a));
-  const inp = el("input", { placeholder: "or address (32 hex characters)", value: f.dest }); inp.style.flex = "1";
-  const cnt = el("input", { type: "number", min: 1, max: 100, value: f.count, title: "Number of pings" }); cnt.style.width = "70px";
-  const iv = el("input", { type: "number", min: 5, max: 600, value: f.interval, title: "Seconds between pings (at least 5: every ping uses airtime)" }); iv.style.width = "70px";
+  const inp = el("input", { placeholder: advancedView() ? "or address (32 hex characters)" : "or paste an address", value: f.dest }); inp.style.flex = "1";
+  const cnt = el("input", { type: "number", min: 1, max: 100, value: f.count, title: advancedView() ? "Number of pings" : "How many test messages" }); cnt.style.width = "70px";
+  const iv = el("input", { type: "number", min: 5, max: 600, value: f.interval, title: advancedView() ? "Seconds between pings (at least 5: every ping uses airtime)" : "Seconds between tests (at least 5: every test uses the radio)" }); iv.style.width = "70px";
   if (!f.dest) f.dest = sel.value || ""; else if ([...state.contacts.keys()].includes(f.dest)) sel.value = f.dest;
   sel.onchange = () => { f.dest = sel.value; inp.value = ""; };
   inp.oninput = () => { f.dest = inp.value.trim().toLowerCase(); };
   cnt.oninput = () => { f.count = Math.max(1, Math.min(100, +cnt.value || 1)); };
   iv.oninput = () => { f.interval = Math.max(5, Math.min(600, +iv.value || 10)); };
-  const via = el("select", { title: "Which links the pings may use" });
+  const adv = advancedView();
+  const via = el("select", { title: adv ? "Which links the pings may use" : "Which way the tests may go" });
   [0, 1, 2, 3].forEach(i => via.append(new Option(pingViaName(i), i)));
   via.value = f.via; via.onchange = () => { f.via = +via.value; };
   const gps = el("input", { type: "checkbox" }); gps.checked = f.gps; gps.onchange = () => { f.gps = gps.checked; };
   const lbl = el("label", { className: "sg-check" });
-  lbl.append(gps, " ", el("span", { textContent: "Save my position with each ping" }));
+  lbl.append(gps, " ", el("span", { textContent: adv ? "Save my position with each ping" : "Save my position with each test" }));
   const go = el("button", { textContent: busy ? "Stop" : "Start", className: "primary" });
   go.onclick = () => {
     if (busy) return pingStop();
@@ -6942,11 +6943,13 @@ function pingPanel(w, table) {
   };
   const exp = el("button", { textContent: "Export CSV" });
   exp.disabled = !run || !run.results.length; exp.onclick = () => rtExport(pingCsv());
+  if (!adv) w.append(el("p", { className: "cardnote" }, "Who to test with"));
   row.append(sel, inp); w.append(row);
   const r2 = el("div", { className: "btnrow xp-form" });
-  r2.append(el("span", { textContent: "Pings" }), cnt, el("span", { textContent: "every" }), iv, el("span", { textContent: "seconds" }), via, go, exp); w.append(r2, lbl);
-  w.append(el("p", { className: "cardnote" }, "LoRa only and TCP only need a host with both a radio and internet links: the route is looked for again over that kind of link only. " +
+  r2.append(el("span", { textContent: adv ? "Pings" : "How many test messages" }), cnt, el("span", { textContent: "every" }), iv, el("span", { textContent: "seconds" }), via, go, exp); w.append(r2, lbl);
+  if (adv) w.append(el("p", { className: "cardnote" }, "LoRa only and TCP only need a host with both a radio and internet links: the route is looked for again over that kind of link only. " +
     "With LoRa and TCP in turn you see both side by side."));
+  else if (f.via) w.append(el("p", { className: "cardnote" }, "Radio only and Internet only need a host with both a radio and internet links: the route is looked for again over that kind of link only."));
   if (!run) return;
   const s = pingSummary(run);
   const sum = el("div", { className: "xp-sum" });
@@ -19530,7 +19533,7 @@ function renderToolsHome(box) {
   const kids = [
     hubGroup("Safety", [
       tool("alert", "Are you OK?", "A contact gets the alarm", toolGo("ok")),
-      tool("alert", "Emergency message", "Your position to #nød and your favourites", () => setView("emergency")),
+      tool("alert", "Emergency message", adv ? "Your position to #nød and your favourites" : "Sends to the emergency channel and your favourites", () => setView("emergency")),
     ]),
     hubGroup("Troubleshooting", [
       tool("pin", "A message's journey", "See the way to someone", toolGo("journey")),
@@ -19599,7 +19602,8 @@ function renderEmergency(box) {
   const preview = p0 ? t("EMERGENCY! My position: {0}", p0.lat.toFixed(5) + ", " + p0.lon.toFixed(5)) : t("EMERGENCY! My position is not known.");
   setPage(box, "Emergency message", "Send your position to people who can help",
     el("div", { className: "card" }, el("h4", { textContent: "Who gets the message?" }),
-      el("p", { className: "cardnote", textContent: tg.favs.length ? t("#nød and {0}", t(plural(tg.favs.length, "favourite"))) + ": " + tg.favs.map(a => label(a)).join(", ") : "#nød" }),
+      el("p", { className: "cardnote", textContent: advancedView() ? (tg.favs.length ? t("#nød and {0}", t(plural(tg.favs.length, "favourite"))) + ": " + tg.favs.map(a => label(a)).join(", ") : "#nød")
+        : (tg.favs.length ? t("The emergency channel and {0}", t(plural(tg.favs.length, "favourite"))) + ": " + tg.favs.map(a => label(a)).join(", ") : t("The emergency channel")) }),
       el("h4", { textContent: "What it says" }),
       el("p", { className: "cardnote", textContent: preview }),
       el("p", { className: "cardnote" }, el("b", { textContent: "This is not an emergency service. Call 112 if you can." })),

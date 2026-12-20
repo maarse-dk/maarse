@@ -74,7 +74,7 @@ fun ToolsPage(onGo: (MePage) -> Unit) {
     val groups = listOf(
         "Safety" to listOf(
             ToolCard(MePage.X_OK, Art.PULSE, if (trip != null) tr("It is on") else Node.prefs.favUsers.firstOrNull()?.let { tr("{0} gets the alarm", friendlyName(Node.label(it))) } ?: tr("A contact gets the alarm")),
-            ToolCard(MePage.X_EMERGENCY, Art.SOS, if (favs == 0) "#nød" else tr("#nød and {0}", tr(plural(favs, "favourite")))),
+            ToolCard(MePage.X_EMERGENCY, Art.SOS, if (adv) (if (favs == 0) "#nød" else tr("#nød and {0}", tr(plural(favs, "favourite")))) else if (favs == 0) tr("Sends to the emergency channel") else tr("Sends to the emergency channel and {0}", tr(plural(favs, "favourite")))),
         ),
         "Troubleshooting" to listOf(
             ToolCard(MePage.X_JOURNEY, Art.JOURNEY, tr("See the way to someone")),
@@ -211,7 +211,7 @@ fun EmergencyPage() {
     ChainCard(listOf(Icons.Outlined.Person to tr("You"), Icons.Outlined.Sos to "#nød", Icons.Outlined.Star to tr(plural(favs, "favourite"))), Modifier.padding(vertical = 8.dp))
     ComposerField(note, { note = it.take(120) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), placeholder = tr("Message (optional)"), maxLines = 3)
     Group {
-        ListRow("Goes to", trailing = Trailing.Value(if (favs == 0) "#nød" else tr("#nød and {0}", tr(plural(favs, "favourite")))))
+        ListRow("Goes to", trailing = Trailing.Value(if (SettingsView.advanced) (if (favs == 0) "#nød" else tr("#nød and {0}", tr(plural(favs, "favourite")))) else if (favs == 0) tr("The emergency channel") else tr("The emergency channel and {0}", tr(plural(favs, "favourite")))))
         RowDivider()
         val fromRadio = dk.maarse.app.PositionSource.radio(stats) != null
         ListRow("Position", sub = if (at == null) null else tr(if (fromRadio) "from the radio's GPS" else "from the phone"), trailing = Trailing.Value(if (at == null) tr("Not known") else tr("Exact")))

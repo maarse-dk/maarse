@@ -142,7 +142,7 @@ private fun People(chosen: String = "", contactsOnly: Boolean = false, onPick: (
     if (shown.isNotEmpty()) Group {
         shown.take(30).forEachIndexed { i, addr ->
             val name = friendlyName(Node.label(addr))
-            ListRow(name, raw = true, leading = { Avatar(name, addr, 36.dp) }, trailing = Trailing.Radio(addr == chosen), onClick = { onPick(addr) })
+            ListRow(name, raw = true, leading = { Avatar(avatarTitle(name), addr, 36.dp) }, trailing = Trailing.Radio(addr == chosen), onClick = { onPick(addr) })
             if (i < minOf(29, shown.lastIndex)) RowDivider(64.dp)
         }
     }
@@ -254,6 +254,8 @@ fun AreYouOkPage() {
             if (everySheet) Sheet("Ask me every", { everySheet = false }) {
                 ChoiceList(CheckInRules.CHOICES.map { it.toString() to CheckInRules.interval(it) }, every.toString(), raw = true) { every = it.toInt(); everySheet = false }
             }
+            // The Start button sits right under the settings, so the banners and notes below never push it off the screen.
+            TripButton("Start", enabled = problem.isEmpty() && contact.isNotEmpty()) { start() }
             PhoneChecks()
             if (refused && CheckIn.notificationsAllowed(context)) TripWarn("Notifications are off, so the phone cannot warn you.")
             TripMuted("They are told when it starts and when it ends.")
@@ -261,7 +263,6 @@ fun AreYouOkPage() {
                 TripMuted("The alarm can carry your position if you allow location or use a radio with GPS.")
             OkGuideRow()
             HonestNote()
-            TripButton("Start", enabled = problem.isEmpty() && contact.isNotEmpty()) { start() }
         } else {
             val name = friendlyName(Node.label(t.contact))
             when (t.phase) {

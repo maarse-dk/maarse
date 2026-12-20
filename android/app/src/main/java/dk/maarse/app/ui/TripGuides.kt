@@ -148,7 +148,7 @@ fun OkGuide(onClose: () -> Unit) {
                 else Group {
                     contacts.take(30).forEachIndexed { i, addr ->
                         val n = friendlyName(Node.label(addr))
-                        ListRow(n, raw = true, leading = { Avatar(n, addr, 36.dp) }, trailing = Trailing.Radio(addr == contact), onClick = { if (contact != addr) { tested = false; testQueued = false; testError = null }; contact = addr })
+                        ListRow(n, raw = true, leading = { Avatar(avatarTitle(n), addr, 36.dp) }, trailing = Trailing.Radio(addr == contact), onClick = { if (contact != addr) { tested = false; testQueued = false; testError = null }; contact = addr })
                         if (i < minOf(29, contacts.lastIndex)) RowDivider(64.dp)
                     }
                 }

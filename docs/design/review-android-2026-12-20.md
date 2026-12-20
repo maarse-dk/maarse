@@ -72,3 +72,32 @@ Open chat, Signal per neighbour, Warnings and Radio setup were not captured agai
 3. **Radio items without a radio:** the Network screen shows a "DIN RADIO" section while the phone is the node and has no radio (docs/concepts/who-is-the-node.md).
 4. **The network area still splits one topic** across Naboer og ruter, I nærheden and Repeatere, and two of these screens are mostly empty.
 5. **Map cut-offs are unchanged:** the "Sider" chip, the sheet line, the overlapping labels and the stacked pins.
+
+## Third pass
+
+New screenshots were taken on the same phone with real data at 18:31–18:34 (`shots/u-*.png`, `shots/t-*.png`).
+Some files show the same screen. `u-sensor-detail.png` and `u-sensor-add.png` both show step 1 of sensor setup, so the sensor detail screen was not reviewed. `u-explore2.png` and `t-explore.png` are the same Explore screen.
+Five screens were reviewed for the first time: Are you OK, Emergency message, A message's journey, Connection test and Sensor setup.
+
+**Result: 7 good enough, 3 not good enough** (10 screens). Profile went from no to yes.
+
+| Screen (file) | Fixed since earlier passes | Remaining faults | Good enough |
+|---|---|---|---|
+| Er du OK? (u-areyouok, new) | – | You pick who gets your safety alarm from rows that include "Uden navn · 0000" and "Uden navn · 4e41". Their "UN" avatars are made from the words "Uden navn", so they look like real initials. "Hver 1 t." should read "Hver time". The tall battery banner pushes the Start button below the screen edge. | no |
+| Nødbesked (u-emergency, new) | – | The bare tag "#nød" appears three times. "0 favoritter" does not say how to add one, so the message may only reach the channel. Otherwise it is clear, and it has a plain warning to call 112. | yes |
+| En beskeds rejse (u-journey, new) | The wrench chip on You is gone, and the tool now has a plain title and intro. | The screen has one "Hvem? Vælg" row and is otherwise empty. A short example of the result, or a few recent contacts, would help. | yes |
+| Forbindelsestest (u-connection-test, new) | The title is Danish and clear. | "Ping" and "Links pings må bruge" are English jargon. "Mål" means target here, but the row above ("Hvad måler den?") uses "måle" as in measure. Ping count, interval and links belong behind Avanceret. | no |
+| Opsæt en sensor 1/5 (u-sensor-add, u-sensor-detail) | – | The title shows twice: in the top bar and in the step pill, whose spinner looks like loading. "Nyt board?" is English, and its text is cut off with "…". The button "Brug denne sensor" does not fit the step "Tænd sensoren". | yes |
+| Radio setup 1/12 (u-radio-setup2) | Nothing since the first pass. | There are still 12 steps and a spinner in the title pill. "FORMÅL" does not match the question. "Ja" is selected beforehand for someone who answers "ved ikke". | yes |
+| Udforsk (u-explore2, t-explore) | "nj01 · Må:rse backbone" now reads "Må:rse-server". | "direkte" is still a lone word. The two top icons still have no label. The green dot still sits far from "ANNONCERET NU". | yes |
+| Kort (u-map2) | The sheet line now reads "6 på kortet · nærmeste ~Designtest, 0 m" and is no longer cut off. | The "Sider" chip is still cut off. "~Wiwe86 Mobil" still overlaps the town label ("A~Wiwe86"), and the pins at Hjermitslev are still stacked. The sheet bubbles still show only "~". | yes |
+| Profil og konto (t-profile) | "TestPhoneA71" now shows in full in the diagram. "node" now reads "enhed". The radio toggle is gone. | "Hvad er min adresse?" and "Din adresse" still repeat the same topic. "Del batteri og oppetid" sits under POSITION. The address is a bare hex string ("ac68ca66…"). | **yes** (was no) |
+| Netværk (t-network) | The "DIN RADIO" section with no radio is gone. "Repeatere" now has the subtitle "Dem du styrer, og dem du ser". | The diagram still shows "Uden navn · 43" with 2 characters. The card "Du er forbundet til internettet. / Opdatér nu" still repeats "Via internettet". Naboer og ruter, I nærheden and Repeatere still overlap. | no |
+
+### Worst remaining faults
+
+1. **"Uden navn · xxxx" has spread to Er du OK?**, where the person picks who gets the safety alarm. That makes it the most serious place it appears. The "UN" avatars make it worse.
+2. **Jargon in the Connection test:** "Ping", "Links pings må bruge", and "Mål" used in two senses.
+3. **The Network screen is unchanged apart from the radio section:** the 2-character label, the repeated internet card and three overlapping entries.
+4. **Small wording faults remain:** "board" is English (sensor setup), "direkte" is a lone word (Explore), and "#nød" shows as a bare tag on Nødbesked.
+5. **The map is unchanged** apart from the sheet line.

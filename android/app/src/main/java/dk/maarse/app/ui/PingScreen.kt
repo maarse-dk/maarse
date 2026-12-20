@@ -88,11 +88,11 @@ fun PingPage() {
         PageIntro(if (SettingsView.advanced) "Sends a trace route again and again and counts the answers." else "Sends a small test again and again and counts the answers.")
         WhyCard(tr(if (SettingsView.advanced) "It counts loss, round trip, hops and the worst SNR on the way. Use it on a walk or a drive to find how far you reach. A ping costs airtime, so keep the interval at 10 seconds or more." else "It counts how many tests get through, how long they take, how many stops they pass and how good the signal is. Use it on a walk or a drive to find how far you reach. Each test uses the radio, so keep the time between tests at 10 seconds or more."), "What does it measure?")
         Group(Modifier.padding(top = 8.dp)) {
-            NavRow("Target", Icons.Outlined.GpsFixed, value = if (dest.isEmpty()) tr("Choose") else Node.label(dest)) { if (!busy) sheet = "target" }
-            NavRow("Pings", Icons.Outlined.Repeat, value = count) { if (!busy) sheet = "count" }
+            NavRow(if (SettingsView.advanced) "Target" else "Who to test with", Icons.Outlined.GpsFixed, value = if (dest.isEmpty()) tr("Choose") else Node.label(dest)) { if (!busy) sheet = "target" }
+            NavRow(if (SettingsView.advanced) "Pings" else "How many test messages", Icons.Outlined.Repeat, value = count) { if (!busy) sheet = "count" }
             NavRow("Seconds between", Icons.Outlined.Timer, value = tr("{0} s", interval)) { if (!busy) sheet = "interval" }
-            NavRow("Links the pings may use", Icons.Outlined.Hub, value = tr(viaName(via))) { if (!busy) sheet = "via" }
-            ToggleRow("Save my position", "With each ping, for a walk or a drive", gps, last = true) { on ->
+            NavRow(if (SettingsView.advanced) "Links the pings may use" else "Which way the tests may go", Icons.Outlined.Hub, value = tr(viaName(via))) { if (!busy) sheet = "via" }
+            ToggleRow("Save my position", if (SettingsView.advanced) "With each ping, for a walk or a drive" else "With each test, for a walk or a drive", gps, last = true) { on ->
                 if (!on) gps = false
                 else if (Node.hasLocation(ctx)) gps = true
                 else permission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -106,7 +106,7 @@ fun PingPage() {
         }, Modifier.padding(16.dp), color = if (busy) Palette.c.bad else Color.Unspecified)
     }
     when (sheet) {
-        "target" -> Sheet("Target", { sheet = null }) {
+        "target" -> Sheet(if (SettingsView.advanced) "Target" else "Who to test with", { sheet = null }) {
             SearchField(find, { find = it }, tr("Name or address (32 hex characters)"))
             val f = find.trim().lowercase()
             if (Regex("[0-9a-f]{32}").matches(f)) Group { ListRow(f.take(8) + "…", raw = true, sub = tr("This address"), onClick = { dest = f; sheet = null }) }
@@ -119,9 +119,9 @@ fun PingPage() {
             }
             androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
         }
-        "count" -> Sheet("Pings", { sheet = null }) { ChoiceList(listOf("5", "10", "20", "50").map { it to it }, count, raw = true) { count = it; sheet = null } }
+        "count" -> Sheet(if (SettingsView.advanced) "Pings" else "How many test messages", { sheet = null }) { ChoiceList(listOf("5", "10", "20", "50").map { it to it }, count, raw = true) { count = it; sheet = null } }
         "interval" -> Sheet("Seconds between", { sheet = null }) { ChoiceList(listOf("10", "20", "30", "60").map { it to tr("{0} s", it) }, interval, raw = true) { interval = it; sheet = null } }
-        "via" -> Sheet("Links the pings may use", { sheet = null }) { ChoiceList(PingTest.VIA_NAMES.indices.map { i -> i.toString() to tr(viaName(i)) }, via.toString(), raw = true) { via = it.toInt(); sheet = null } }
+        "via" -> Sheet(if (SettingsView.advanced) "Links the pings may use" else "Which way the tests may go", { sheet = null }) { ChoiceList(PingTest.VIA_NAMES.indices.map { i -> i.toString() to tr(viaName(i)) }, via.toString(), raw = true) { via = it.toInt(); sheet = null } }
     }
     Column(Modifier.fillMaxWidth()) {
         val r = run
@@ -158,7 +158,7 @@ fun PingPage() {
                 }
             }
             Group(Modifier.padding(top = 8.dp)) { ListRow("Export CSV", leading = { Tile(Icons.Outlined.Download) }, trailing = Trailing.None, enabled = r.pings.isNotEmpty(), onClick = { export() }) }
-            GroupTitle("Pings")
+            GroupTitle(if (SettingsView.advanced) "Pings" else "Test messages")
             Card2 {
                 for (p in r.pings) {
                     val what = when (p.state) {
