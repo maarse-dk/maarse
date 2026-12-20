@@ -10,15 +10,18 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "LoRaParams.h"
 #include "RadioUse.h"
 
-struct LoRaParams {
-  uint32_t freq_hz = 869618000;  // EU/DK narrow
-  uint32_t bw_hz = 62500;
-  uint8_t sf = 8;
-  uint8_t cr = 8;
-  uint8_t preamble = 16;
-  int8_t tx_power = 22;
+// What the modem has told us about itself (answers to the questions pollModem asks).
+struct ModemInfo {
+  bool have_radio = false, have_power = false, have_noise = false, have_rssi = false, have_battery = false,
+       have_temp = false, have_stats = false, have_version = false;
+  uint32_t freq_hz = 0, bw_hz = 0;
+  uint8_t sf = 0, cr = 0;
+  int power_dbm = 0, noise_dbm = 0, rssi_dbm = 0, battery_mv = 0, temp_tenths = 0, version = 0;
+  uint32_t stat_rx = 0, stat_tx = 0, stat_errors = 0;
+  uint64_t updated_ms = 0;  // monotonic time of the last answer
 };
 
 class VirtualRadio;
@@ -29,6 +32,13 @@ public:
   bool openTcp(const std::string& host_port, const LoRaParams& p);  // WiFi gateway (host:port)
   bool isOpen() const;
   void close();
+
+  // Change the radio settings while running: remember them and send them to the modem.
+  void applyRadio(const LoRaParams& p);
+  // Restart the modem (the connection drops and comes back, with the settings sent again).
+  void rebootModem();
+  // What the modem has said about itself, as the "modem" part of radio-stats.json.
+  std::string modemJson(uint64_t now_ms) const;
   void attach(VirtualRadio* r) { _radios.push_back(r); }
   // Name a virtual radio (the person it belongs to) for the radio-time statistics.
   void label(VirtualRadio* r, const std::string& who) { _labels[r] = who; }
@@ -46,6 +56,7 @@ public:
 
   bool verbose = false;
   uint32_t rx_count = 0, tx_count = 0, tx_fail = 0;
+  ModemInfo modem;
   RadioUse use;  // time on air in the last hour, in total and per person
 
 private:
@@ -56,6 +67,8 @@ private:
   uintptr_t _sock = 0;  // SOCKET (tcp)
   std::string _tcp_host, _tcp_port;
   unsigned long _next_reconnect = 0;
+  uint64_t _next_poll_ms = 0;
+  void pollModem();
   bool tcpConnect();
   void tcpLost();
   void rawWrite(const uint8_t* d, size_t n);

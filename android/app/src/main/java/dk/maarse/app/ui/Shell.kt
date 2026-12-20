@@ -420,7 +420,7 @@ private fun ScreenContent(nav: Nav, s: Screen, mcChat: Boolean) {
         is Screen.Flow -> FlowContent(nav, s)
         is Screen.McNodes -> McNodesContent(nav, s)
         Screen.Me -> YouScreen(nav)
-        is Screen.Page -> SubPage(s.page.title, nav::back, actions = {
+        is Screen.Page -> SubPage(s.page.shownTitle(), nav::back, actions = {
             if (s.page == MePage.SHARE_PAGES) BarIcon(Icons.Outlined.Add, "New page", { SharePagesNav.newPage = true })
         }) {
             LaunchedEffect(s.page) { RecentPages.add(s.page) }

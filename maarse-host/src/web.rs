@@ -714,6 +714,32 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
                 Err(error) => send(&mut stream, "500 Internal Server Error", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
             }
         }
+        // Radio settings and a restart command for the gateway radio; the radio worker applies them.
+        ("POST", path @ ("/api/meshcore/gateway/radio" | "/api/meshcore/gateway/command")) => {
+            let host = header(&head, "host").unwrap_or("");
+            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
+            }
+            let body = match request_body(&mut stream, &mut req, head_end, 4 * 1024, HTTP_TIMEOUT) {
+                Ok(body) => body,
+                Err(error) => return send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+            };
+            let Ok(update) = serde_json::from_slice::<serde_json::Value>(body) else {
+                return send(&mut stream, "400 Bad Request", jsn, "", b"{\"error\":\"Send the request as JSON.\"}");
+            };
+            let result = if path.ends_with("/radio") {
+                crate::meshcore_gateway::save_radio_settings(data_dir, &update)
+            } else {
+                crate::meshcore_gateway::send_command(data_dir, update["command"].as_str().unwrap_or(""))
+            };
+            match result {
+                Ok(()) => {
+                    crate::debug::push("admin", serde_json::json!({"op": if path.ends_with("/radio") { "gateway radio settings saved" } else { "gateway radio restart" }, "ip": ip.to_string()}));
+                    send(&mut stream, "200 OK", jsn, "", b"{\"ok\":true}")
+                }
+                Err(error) => send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+            }
+        }
         ("POST", "/api/meshcore/gateway") => {
             let host = header(&head, "host").unwrap_or("");
             if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
@@ -918,6 +944,24 @@ fn api(mut stream: TcpStream, method: &str, path: &str, query: &str, head: &str,
             Ok(token) => reply(&mut stream, "200 OK", "application/json; charset=utf-8", &serde_json::json!({"token": token}).to_string()),
             Err(error) => reply(&mut stream, "500 Internal Server Error", "application/json; charset=utf-8", &serde_json::json!({"error": error}).to_string()),
         },
+        ("POST", path @ ("/api/meshcore/gateway/radio" | "/api/meshcore/gateway/command")) => {
+            let body = match request_body(&mut stream, &mut req, head_end, 4 * 1024, HTTP_TIMEOUT) {
+                Ok(body) => body,
+                Err(error) => return reply(&mut stream, "400 Bad Request", "application/json; charset=utf-8", &serde_json::json!({"error": error}).to_string()),
+            };
+            let Ok(update) = serde_json::from_slice::<serde_json::Value>(body) else {
+                return reply(&mut stream, "400 Bad Request", "application/json; charset=utf-8", "{\"error\":\"Send the request as JSON.\"}");
+            };
+            let result = if path.ends_with("/radio") {
+                crate::meshcore_gateway::save_radio_settings(data_dir, &update)
+            } else {
+                crate::meshcore_gateway::send_command(data_dir, update["command"].as_str().unwrap_or(""))
+            };
+            match result {
+                Ok(()) => reply(&mut stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}"),
+                Err(error) => reply(&mut stream, "400 Bad Request", "application/json; charset=utf-8", &serde_json::json!({"error": error}).to_string()),
+            }
+        }
         ("POST", "/api/meshcore/gateway") => {
             let body = match request_body(&mut stream, &mut req, head_end, 64 * 1024, HTTP_TIMEOUT) {
                 Ok(body) => body,

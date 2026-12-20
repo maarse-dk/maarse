@@ -479,7 +479,7 @@ internal fun ProfilePage(go: (MePage) -> Unit) {
                 NavRow("Share my position", Icons.Outlined.Place, sub = tr(positionName(sh.prec)), category = Category.ACCOUNT) { posSheet = true }
                 if (profileRadio) ToggleRow("The radio moves", "Car, boat, bike or backpack. Then nobody asks about mast height and a fixed place.", sh.moves, Icons.Outlined.DirectionsCar, Category.ACCOUNT) { set(moves = it) }
                 // "Carry messages for others" lives on Role and regions (Help others), as in the mockup.
-                ToggleRow("Share battery and uptime", "Helps others see whether a node is doing well", sh.telemetry, Icons.Outlined.BatteryStd, Category.ACCOUNT, last = true) { set(telemetry = it) }
+                ToggleRow("Share battery and uptime", "Helps others see whether your device is doing well", sh.telemetry, Icons.Outlined.BatteryStd, Category.ACCOUNT, last = true) { set(telemetry = it) }
             }
         }
     }
@@ -522,7 +522,7 @@ private fun ProfileHero(member: Boolean, backedUp: Boolean, onTap: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (member) {
                 val named = me?.name?.takeIf { it.isNotBlank() }
-                HeroNode(Icons.Outlined.Person, tr("You") + (named?.let { "\n$it" } ?: ""), dim = false, size = 44.dp, width = 84.dp)
+                HeroNode(Icons.Outlined.Person, tr("You") + (named?.let { "\n$it" } ?: ""), dim = false, size = 44.dp, width = 108.dp, maxLines = 2)
                 ProfileLink(line)
                 HeroNode(Icons.Outlined.Smartphone, tr("This phone") + "\n" + tr(if (main == me?.addr) "main device" else "device"), dim = false, filled = true, width = 84.dp)
                 if (others.isNotEmpty()) {
@@ -695,7 +695,7 @@ internal fun ChainCard(items: List<Pair<ImageVector, String>>, modifier: Modifie
 }
 
 @Composable
-internal fun HeroNode(icon: ImageVector, label: String, dim: Boolean, size: Dp = 48.dp, filled: Boolean = false, dashed: Boolean = false, width: Dp = 96.dp) {
+internal fun HeroNode(icon: ImageVector, label: String, dim: Boolean, size: Dp = 48.dp, filled: Boolean = false, dashed: Boolean = false, width: Dp = 96.dp, maxLines: Int = 1) {
     val p = Palette.c
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.width(width)) {
         // filled: a solid green tile (the phone); dashed: a dashed square (a radio still to add).
@@ -708,7 +708,7 @@ internal fun HeroNode(icon: ImageVector, label: String, dim: Boolean, size: Dp =
         }
         // Each line stays on one line and is cut with an ellipsis, so a name never breaks in the middle of a word.
         label.split("\n").forEach { part ->
-            RawText(part, Modifier.fillMaxWidth(), style = Type.rowSub.copy(fontSize = 12.sp, lineHeight = 15.sp), color = p.textSub, textAlign = TextAlign.Center, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            RawText(part, Modifier.fillMaxWidth(), style = Type.rowSub.copy(fontSize = 12.sp, lineHeight = 15.sp), color = p.textSub, textAlign = TextAlign.Center, maxLines = maxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }

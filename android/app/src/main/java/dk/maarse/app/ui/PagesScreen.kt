@@ -402,7 +402,7 @@ private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
     var searching by PagesSearchState.on
     var readGuide by rememberSaveable { mutableStateOf(false) }
     // Never hex as a title: the announced title, the node's name, or "Unnamed".
-    fun name(a: String) = Pages.siteTitle(a).ifEmpty { Pages.siteName(a).let { if (it.isEmpty()) tr("Unnamed") else "~$it" } }
+    fun name(a: String) = plainSiteText(Pages.siteTitle(a).ifEmpty { Pages.siteName(a).let { if (it.isEmpty()) tr("Unnamed") else "~$it" } })
     if (searching) { PagesSearch(::name) { searching = false }; return }
     val p = Palette.c
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -454,7 +454,7 @@ private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
 object PagesSearchState { val on = mutableStateOf(false) }
 
 /** The host of a Page by name; null when only its address is known. */
-private fun hostOf(a: String): String? = Node.label(a).takeUnless { Regex("[0-9a-f]{8,}").matches(it) }
+private fun hostOf(a: String): String? = Node.label(a).takeUnless { Regex("[0-9a-f]{8,}").matches(it) }?.let { plainSiteText(it) }
 
 /** The small picture of a Page: its first letter on a colour made from its address. */
 @Composable

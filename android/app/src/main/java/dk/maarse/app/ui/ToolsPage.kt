@@ -50,6 +50,13 @@ import dk.maarse.app.tr
 /** A tool on the Tools page: its page, the small picture on its card and the line under the name. */
 private data class ToolCard(val page: MePage, val art: Art, val sub: String, val advanced: Boolean = false, val needsRadio: Boolean = false)
 
+/** The name of a page in the simple view: plain words for the two tools whose names are jargon. */
+fun MePage.shownTitle(): String = if (SettingsView.advanced) title else when (this) {
+    MePage.X_SIGHT -> "Find with the camera"
+    MePage.WARDRIVING -> "Signal map"
+    else -> title
+}
+
 private enum class Art { PULSE, SOS, JOURNEY, PING, LIST, NODES, SIGHT, GAUGE, ANTENNA, WALK, BUBBLES, WAVE, BARS, RING }
 
 /** The Tools page (You › Tools): safety, troubleshooting, finding radios, coverage and air, as cards with a picture. */
@@ -129,7 +136,7 @@ private fun ToolTile(c: ToolCard, modifier: Modifier, needs: Boolean, onClick: (
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).heightIn(min = 52.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // Two to a row: with a large system font a long word (Netværks-crawl) would break in the middle, so the title steps down a little.
             val big = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
-            Text(c.page.title, style = Type.rowTitle.copy(fontWeight = FontWeight.Bold).let { if (big) it.copy(fontSize = it.fontSize * 0.8f) else it }, color = p.text, maxLines = 2)
+            Text(c.page.shownTitle(), style = Type.rowTitle.copy(fontWeight = FontWeight.Bold).let { if (big) it.copy(fontSize = it.fontSize * 0.8f) else it }, color = p.text, maxLines = 2)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (needs) StatusDot(Dot.WARN, 7.dp)
                 RawText(if (needs) tr("Needs a radio") else c.sub, style = Type.rowSub.copy(fontSize = 12.5.sp, lineHeight = 16.sp), color = p.textSub, maxLines = 2)

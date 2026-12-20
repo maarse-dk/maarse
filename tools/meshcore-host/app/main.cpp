@@ -21,6 +21,7 @@
 #include <vector>
 #include <memory>
 #include "KissHub.h"
+#include "RadioSettings.h"
 #include "VirtualRadio.h"
 #include "VirtualNode.h"
 
@@ -93,7 +94,7 @@ static bool publishPublicKey(const std::filesystem::path& folder, const VirtualN
 static void writeRadioStats(const std::filesystem::path& folder, KissHub& hub) {
   const uint64_t now = (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
                            std::chrono::steady_clock::now().time_since_epoch()).count();
-  const std::string json = hub.use.toJson(now, (uint64_t)std::time(nullptr), hub.rx_count);
+  const std::string json = hub.use.toJson(now, (uint64_t)std::time(nullptr), hub.rx_count, 10.0, hub.modemJson(now));
   const auto target = folder / "radio-stats.json";
   const auto temporary = folder / ("radio-stats.new." + std::to_string(portable::processId()));
   std::ofstream output(temporary, std::ios::binary);
@@ -102,6 +103,52 @@ static void writeRadioStats(const std::filesystem::path& folder, KissHub& hub) {
   std::error_code error;
   if (output) std::filesystem::rename(temporary, target, error);
   if (!output || error) std::filesystem::remove(temporary, error);
+}
+
+// Settings and commands the backbone's dashboard leaves in the data folder:
+//   gateway-radio.txt    radio settings, see RadioSettings.h; applied when it changes
+//   gateway-command.txt  "reboot" restarts the radio modem once; the file is removed
+static std::string readWhole(const std::filesystem::path& path) {
+  std::ifstream input(path, std::ios::binary);
+  return std::string((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+}
+
+static bool loadRadioFile(const std::filesystem::path& folder, LoRaParams& params) {
+  std::error_code error;
+  const auto file = folder / "gateway-radio.txt";
+  if (!std::filesystem::is_regular_file(file, error)) return false;
+  return radiosettings::parse(readWhole(file), params);
+}
+
+static void checkGatewayFiles(const std::filesystem::path& folder, KissHub& hub, std::string& lastRadioFile) {
+  std::error_code error;
+  const auto radio = folder / "gateway-radio.txt";
+  if (std::filesystem::is_regular_file(radio, error)) {
+    const std::string text = readWhole(radio);
+    if (text != lastRadioFile) {
+      lastRadioFile = text;
+      LoRaParams wanted = hub.params();
+      if (!radiosettings::parse(text, wanted)) {
+        fputs("gateway-radio.txt has settings the radio cannot use; they are ignored.\n", stderr);
+      } else if (!radiosettings::same(wanted, hub.params())) {
+        hub.applyRadio(wanted);
+        printf("[gateway] radio settings applied: %.3f MHz, BW %.2f kHz, SF%d, CR4/%d, %d dBm\n", wanted.freq_hz / 1e6,
+               wanted.bw_hz / 1e3, wanted.sf, wanted.cr, wanted.tx_power);
+      }
+    }
+  }
+  const auto command = folder / "gateway-command.txt";
+  if (std::filesystem::is_regular_file(command, error)) {
+    std::string text = readWhole(command);
+    std::filesystem::remove(command, error);
+    while (!text.empty() && (text.back() == '\n' || text.back() == '\r' || text.back() == ' ')) text.pop_back();
+    if (text == "reboot") {
+      puts("[gateway] restarting the radio modem");
+      hub.rebootModem();
+    } else {
+      fprintf(stderr, "gateway-command.txt: unknown command \"%s\"\n", text.c_str());
+    }
+  }
 }
 
 static void printProvisioned(const std::string& person, const VirtualNode& node) {
@@ -165,6 +212,7 @@ int main(int argc, char** argv) {
   }
   if (!service && names.empty()) names.push_back("PC-Node");
 
+  if (service && loadRadioFile(data, lp)) puts("Radio settings loaded from gateway-radio.txt.");
   KissHub hub;
   // MAARSE_WORKER_VERBOSE=1 in the service environment logs every frame to and from the modem.
   hub.verbose = verbose || std::getenv("MAARSE_WORKER_VERBOSE") != nullptr;
@@ -227,6 +275,8 @@ int main(int argc, char** argv) {
 
   auto nextProvisionCheck = std::chrono::steady_clock::now();
   auto nextStatsWrite = std::chrono::steady_clock::now();
+  auto nextFileCheck = std::chrono::steady_clock::now();
+  std::string lastRadioFile = service ? readWhole(std::filesystem::path(data) / "gateway-radio.txt") : std::string();
   for (;;) {
     if (service && std::chrono::steady_clock::now() >= nextProvisionCheck) {
       nextProvisionCheck += std::chrono::milliseconds(250);
@@ -333,6 +383,10 @@ int main(int argc, char** argv) {
     }
     hub.loop();
     for (auto& n : nodes) n->loop();
+    if (service && std::chrono::steady_clock::now() >= nextFileCheck) {
+      nextFileCheck += std::chrono::seconds(2);
+      checkGatewayFiles(data, hub, lastRadioFile);
+    }
     if (service && std::chrono::steady_clock::now() >= nextStatsWrite) {
       nextStatsWrite += std::chrono::seconds(2);
       writeRadioStats(data, hub);

@@ -272,7 +272,7 @@ fun SensorsPanel(onOpen: (String) -> Unit, onNew: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
         // Empty: only the scene (mockup); the intro shows once there is a list.
-        if (all.isNotEmpty()) item { PageIntro("Things you own that measure and send over LoRa. An alarm arrives as a message in Chats.") }
+        if (all.isNotEmpty()) item { PageIntro("Things you own that measure and send over radio. An alarm arrives as a message in Chats.") }
         if (all.isNotEmpty()) item {
             ChipRow(listOf("Mine", "Favourites", if (alarms + quiet > 0) tr("Alarms") + " · ${alarms + quiet}" else "Alarms"),
                 filters.indexOf(SensorsNav.filter).coerceAtLeast(0), { SensorsNav.filter = filters[it] })

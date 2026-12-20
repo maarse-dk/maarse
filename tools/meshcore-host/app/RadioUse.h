@@ -52,7 +52,9 @@ public:
 
   // The JSON the backbone reads (radio-stats.json). `unix_s` is wall-clock time, `rx` the
   // number of packets heard since the worker started.
-  std::string toJson(uint64_t now_ms, uint64_t unix_s, uint32_t rx, double limit_percent = 10.0) {
+  // `extra` is more JSON members (like "modem":{...}) added at the end of the object.
+  std::string toJson(uint64_t now_ms, uint64_t unix_s, uint32_t rx, double limit_percent = 10.0,
+                     const std::string& extra = std::string()) {
     prune(now_ms);
     struct Sum { uint64_t air_ms = 0; uint32_t packets = 0, messages = 0, adverts = 0, acks = 0, other = 0; };
     Sum total;
@@ -90,7 +92,9 @@ public:
       out += text;
       first = false;
     }
-    out += "]}\n";
+    out += "]";
+    if (!extra.empty()) out += "," + extra;
+    out += "}\n";
     return out;
   }
 

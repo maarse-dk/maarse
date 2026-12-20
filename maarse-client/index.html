@@ -5325,7 +5325,7 @@ function renderWarDriving(box) {
   const side = el("div", { className: "wdside scrolly" }, gear,
     el("div", { id: "wd-main" }, trip, foundCard),
     el("div", { id: "wd-settings" }, scanning, equipment, radio, sharing));
-  $("chat-title").textContent = "War driving"; $("chat-sub").textContent = "Where your radio hears the network, shared as open data";
+  $("chat-title").textContent = plainToolName("War driving"); $("chat-sub").textContent = "Where your radio hears the network, shared as open data";
   box.classList.add("flush");
   box.append(el("div", { id: "wd-page", className: "wdfull" }, side, el("div", { className: "wdstage" }, tripMap, chips)));
   wdSettingsShow(false);
@@ -7112,7 +7112,7 @@ function renderProfile(box) {
   if (statVal(46) != null) posRows.push(pfSwitch("range", "This radio moves", "Car, boat, bike or backpack. Then you are not asked about mast height and fixed site.", sh.moves, v => sendShare({ moves: v })));
   const carryRow = host ? pfSwitch("host", "Carry messages for others", "Keeps messages for people who cannot be reached, for up to 2 hours, and hands them on when it meets them. It cannot read them. Costs some battery and airtime.", sh.carry, v => sendShare({ carry: v })) : null;
   posRows.push(pfSwitch("pin", "Use this device's position", "For the map and for sharing: when the radio has no GPS, or no radio is connected. The browser asks for permission.", devGpsOn(), v => { store.set("device-gps", v); devGps.sent = 0; devGpsApply(); renderChat(); }));
-  posRows.push(pfSwitch("batt", "Share battery and uptime", "Helps others see whether a node is doing well", sh.telemetry, v => sendShare({ telemetry: v })));
+  posRows.push(pfSwitch("batt", "Share battery and uptime", "Helps others see whether your device is doing well", sh.telemetry, v => sendShare({ telemetry: v })));
   posRows.push(hubRow("pin", "Site of a fixed node", "For a radio or host on a roof or mast", () => profileSiteDialog(sh, lat, lon)));
   kids.push(hubGroup("Position", posRows));
   if (carryRow) kids.push(hubGroup("Help the network", [carryRow]));
@@ -10982,8 +10982,11 @@ const XP_PAGES = {
   battery: ["Battery and temperature", "What the radio says about its power", 1],
   neighbours: ["Signal per neighbour", "How well each neighbour is heard over time", 1],
 };
+// Two tool names are jargon: the simple view says what they do, Advanced keeps the names.
+function plainToolName(name) { return advancedView() ? name : ({ "Sight": "Find with the camera", "War driving": "Signal map" }[name] || name); }
 function renderExperimental(box) {
-  const [title, sub, wide] = XP_PAGES[xp.tab] || ["Tools", "", 0];
+  const [title0, sub, wide] = XP_PAGES[xp.tab] || ["Tools", "", 0];
+  const title = plainToolName(title0);
   const page = setPage(box, title, sub);
   if (wide) page.classList.add("wide");
   const outer = el("div", { className: "xp" }); page.append(outer);
@@ -13120,8 +13123,10 @@ function toast(text, undo) {
   setTimeout(() => bar.remove(), 6000);
 }
 
-const pageName = a => siteTitle(a) || (siteName(a).startsWith("Unnamed") ? t("Unnamed") : siteName(a));
-const pageHostName = a => { const l = label(a); return /^Unnamed · /.test(l) ? "" : l; };
+// The simple view says "server" for "backbone" and does not show a raw domain name; Advanced keeps what was announced.
+const plainSiteText = s => advancedView() ? s : /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s) ? t("Må:rse server") : s.replace(/\bbackbone\b/gi, t("server"));
+const pageName = a => plainSiteText(siteTitle(a) || (siteName(a).startsWith("Unnamed") ? t("Unnamed") : siteName(a)));
+const pageHostName = a => { const l = label(a); return /^Unnamed · /.test(l) ? "" : plainSiteText(l); };
 const hopText = a => { const h = state.nodeInfo.get(a)?.hops; return h == null ? "" : hopPlain(Math.max(0, h)); };
 function pageThumb(title, addr, size) {
   const hue = parseInt(addr.slice(0, 4), 16) % 360;
@@ -18022,8 +18027,9 @@ function backboneCard() {
   const c = el("div", { className: "card" });
   c.append(el("h4", { textContent: "Internet servers" }));
   const up = s => s < 120 ? s + " s" : s < 7200 ? Math.floor(s / 60) + " min" : s < 172800 ? Math.floor(s / 3600) + " h" : Math.floor(s / 86400) + " days";
-  for (const b of state.backbones) {
-    const name = b.name.replace(/^tcp (out|in) /, "").replace(/:\d+$/, "");
+  for (const [bi, b] of state.backbones.entries()) {
+    const raw = b.name.replace(/^tcp (out|in) /, "").replace(/:\d+$/, "");
+    const name = advancedView() ? raw : t("Må:rse server") + (state.backbones.length > 1 ? " " + (bi + 1) : "");
     const roles = [b.flags & 1 ? "server" : "host", b.flags & 2 ? "radio" : "", b.flags & 4 ? "post office" : "", b.flags & 8 ? "relay" : ""].filter(Boolean);
     const row = el("div", { style: "padding:10px 0;border-top:1px solid var(--line)" });
     row.append(el("div", {}, el("b", { textContent: name }), el("span", { className: "muted", textContent: `  v${b.version || "?"} · ${roles.join(" · ")} · up ${up(b.up)}` + (b.regions ? ` · ${plural(b.regions, "region")}` : "") })));
@@ -19246,7 +19252,7 @@ function renderNetwork(box) {
     hubRow("people", "Nearby", "People and repeaters this node has heard", () => { state.target = null; state.nodeKindSeg = "people"; setView("node"); }),
     hubRow("pages", "Pages that are announced", "Open Explore", () => setTab("explore")),
     hubRow("radio", "Repeaters", "Repeaters you can see and look after", () => { state.target = null; state.nodeKindSeg = "repeaters"; setView("node"); }),
-    legacyRow("radio", "Role and regions", "Role, regions, site and administrators", "btn-radio"),
+    radioState().ok ? legacyRow("radio", "Role and regions", "Role, regions, site and administrators", "btn-radio") : null,
     adv ? legacyRow("globe", "Internet and sharing", "Internet link and MQTT on maarse-host", "btn-settings", { adv: true }) : null,
     legacyRow("globe", "MeshCore", "The other network: identity, access and sending", "btn-meshcore"),
     adv ? legacyRow("status", "Change several repeaters", "One setting on up to 10 repeaters, one at a time", "btn-batch", { adv: true }) : null,
@@ -19534,13 +19540,13 @@ function renderToolsHome(box) {
       tool("nodes", "DHT check", "Does the backbone DHT work", () => { state.target = null; setView("diag"); }, { adv: true }),
     ]),
     hubGroup("Find radios", [
-      tool("range", "Sight", "Point with the camera", toolGo("sight")),
+      tool("range", plainToolName("Sight"), "Point with the camera", toolGo("sight")),
       tool("range", "Fox hunt", "Find a hidden radio", toolGo("fox"), { needs: true }),
       tool("range", "Antenna aiming", "Turn the antenna right", toolGo("aim"), { adv: true, needs: true }),
     ]),
     hubGroup("Coverage and air", [
       tool("range", "Range walk", "Where a repeater can be reached", toolGo("walk"), { needs: true }),
-      tool("pin", "War driving", "Where your radio hears the network", () => $("btn-wardriving").click(), { needs: true }),
+      tool("pin", plainToolName("War driving"), "Where your radio hears the network", () => $("btn-wardriving").click(), { needs: true }),
       tool("wave", "Spectrum and waterfall", "Who is on the air", toolGo("spectrum"), { adv: true, needs: true }),
       tool("wave", "Recordings", xp.recs.length ? plural(xp.recs.length, "saved scan") : "Saved scans", toolGo("recordings"), { adv: true }),
     ]),

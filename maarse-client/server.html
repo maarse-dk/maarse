@@ -343,6 +343,18 @@
       <p class="help">How long the gateway radio has been transmitting. The legal limit in the 869.4-869.65 MHz band is 10 % per device and hour. The radio worker adds this up from the packets it sends, because the modem has no counter of its own.</p>
       <div class="tiles" id="mc-radio-tiles"></div>
       <div class="tablewrap" id="mc-radio-people"></div>
+      <h3 style="margin-top:14px">Gateway radio</h3>
+      <p class="help">What the radio itself reports (asked every ten seconds), and the settings it should use. The settings must match the MeshCore network you want to reach; the EU narrow preset is 869.618 MHz, 62.5 kHz, spreading factor 8, coding rate 4/8. The radio worker applies a saved change within a few seconds and keeps it across restarts.</p>
+      <div class="tiles" id="mc-modem-tiles"></div>
+      <div class="row">
+        <label>Frequency (MHz) <input type="number" id="mc-r-freq" step="0.001" min="150" max="960" style="width:110px"></label>
+        <label>Bandwidth (kHz) <select id="mc-r-bw"><option>7.8</option><option>10.4</option><option>15.6</option><option>20.8</option><option>31.25</option><option>41.7</option><option>62.5</option><option>125</option><option>250</option><option>500</option></select></label>
+        <label>Spreading factor <select id="mc-r-sf"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+        <label>Coding rate <select id="mc-r-cr"><option value="5">4/5</option><option value="6">4/6</option><option value="7">4/7</option><option value="8">4/8</option></select></label>
+        <label>Power (dBm) <input type="number" id="mc-r-power" step="1" min="0" max="22" style="width:70px"></label>
+      </div>
+      <div class="row"><button class="b on" id="mc-r-save">Save radio settings</button><button class="b" id="mc-r-reboot">Restart the radio</button><span class="help" id="mc-r-note"></span></div>
+      <div class="msg" id="mc-r-msg"></div>
       <p class="help" style="margin-top:12px"><b>Allowed people</b> by Må:rse person address (32 hex characters).</p>
       <div class="row"><input type="search" id="mc-person" placeholder="Person address" spellcheck="false"><button class="b on" id="mc-grant">Grant</button></div>
       <div class="tablewrap" id="mc-grants"></div>
@@ -1090,7 +1102,24 @@ function renderMeshcore() {
   table("mc-grants", ["Person address", ""], M.grants.map(p => [{ h: `<span class="mono">${esc(p)}</span>` }, { h: `<button class="b" data-revoke="${esc(p)}">Revoke</button>` }]), { empty: "No one is allowed yet." });
 }
 // Radio time of the gateway radio: the worker's numbers for the last hour, as a share of the 10 % limit.
+function renderModem(m) {
+  if (!m) { tiles("mc-modem-tiles", [["-", "no answer from the radio yet"]]); return; }
+  const old = m.connected ? (m.ageSeconds > 30 ? " (old: " + dur(m.ageSeconds) + " ago)" : "") : " (not connected)";
+  const list = [];
+  if (m.freqMHz != null) list.push([m.freqMHz.toFixed(3) + " MHz", "frequency in the radio" + old]);
+  if (m.bwKHz != null) list.push([m.bwKHz + " kHz", "bandwidth in the radio"]);
+  if (m.sf != null) list.push(["SF" + m.sf + " · 4/" + m.cr, "spreading factor and coding rate in the radio"]);
+  if (m.powerDbm != null) list.push([m.powerDbm + " dBm", "power in the radio"]);
+  if (m.noiseFloorDbm != null) list.push([m.noiseFloorDbm + " dBm", "noise floor", "How loud the channel is with nobody sending. Lower is better."]);
+  if (m.rssiDbm != null) list.push([m.rssiDbm + " dBm", "signal strength now"]);
+  if (m.batteryMv != null) list.push([(m.batteryMv / 1000).toFixed(2) + " V", "radio supply voltage"]);
+  if (m.mcuTempC != null) list.push([m.mcuTempC.toFixed(1) + " °C", "chip temperature"]);
+  if (m.rx != null) list.push([n(m.rx) + " / " + n(m.tx) + " / " + n(m.rxErrors), "packets heard / sent / bad (radio counters)", "Since the radio started."]);
+  if (m.version != null) list.push(["v" + m.version, "modem firmware"]);
+  tiles("mc-modem-tiles", list.length ? list : [["-", "no answer from the radio yet"]]);
+}
 function renderRadioTime(r) {
+  renderModem(r && r.modem);
   if (!r || !r.total) {
     tiles("mc-radio-tiles", [["-", "no radio numbers yet (the radio worker has not written any)"]]);
     table("mc-radio-people", ["Person", "Radio time", "Share of limit", "Packets", "Messages"], [], { empty: "No one has sent anything yet." });
@@ -1117,6 +1146,38 @@ function renderRadioTime(r) {
       p.packets, p.messages,
     ]), { empty: "No one has sent anything in the last hour.", num: [1, 2, 3, 4], sort: { i: 1, d: true } });
 }
+// Radio settings: filled from the saved ones, not overwritten while someone is typing.
+let radioDirty = false;
+function fillRadioForm() {
+  const r = GW && GW.radioSettings;
+  if (!r || radioDirty) return;
+  $("mc-r-freq").value = r.freqMHz; $("mc-r-bw").value = String(r.bwKHz); $("mc-r-sf").value = String(r.sf);
+  $("mc-r-cr").value = String(r.cr); $("mc-r-power").value = r.powerDbm;
+  $("mc-r-note").textContent = r.saved ? "Saved." : "Nothing saved yet: the radio uses the EU narrow preset shown.";
+}
+for (const id of ["mc-r-freq", "mc-r-bw", "mc-r-sf", "mc-r-cr", "mc-r-power"]) $(id).addEventListener("input", () => { radioDirty = true; });
+async function gatewayPost(path, body, msg) {
+  try {
+    const r = await fetch(path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) { msg.className = "msg bad"; msg.textContent = out.error || "Could not save."; return false; }
+    return true;
+  } catch { msg.className = "msg bad"; msg.textContent = "Could not reach the server."; return false; }
+}
+$("mc-r-save").onclick = async () => {
+  const msg = $("mc-r-msg");
+  const body = { freqMHz: +$("mc-r-freq").value, bwKHz: +$("mc-r-bw").value, sf: +$("mc-r-sf").value, cr: +$("mc-r-cr").value, powerDbm: +$("mc-r-power").value };
+  if (await gatewayPost("/api/meshcore/gateway/radio", body, msg)) {
+    radioDirty = false; msg.className = "msg good";
+    msg.textContent = "Saved. The radio worker applies it within a few seconds; the numbers above show what the radio really has.";
+    await loadGateway(); loadMeshcore();
+  }
+};
+$("mc-r-reboot").onclick = async () => {
+  if (!confirm("Restart the gateway radio? It is off the air for about ten seconds.")) return;
+  const msg = $("mc-r-msg");
+  if (await gatewayPost("/api/meshcore/gateway/command", { command: "reboot" }, msg)) { msg.className = "msg good"; msg.textContent = "Restart sent."; }
+};
 async function meshcoreGrant(person, allowed) {
   const msg = $("mc-msg");
   try {
@@ -1153,6 +1214,7 @@ $("mc-imp-go").onclick = async () => {
 // Gateway setup: the port is kept in settings.txt; the name, token and certificates sit next to the data.
 let GW = null;
 function renderGateway() {
+  fillRadioForm();
   $("mc-token").value = GW.token || "(no token yet)";
   $("mc-cert-state").textContent = GW.certificateExpires
     ? "Valid until " + new Date(GW.certificateExpires * 1000).toLocaleDateString() + ". Renewed automatically 30 days before."

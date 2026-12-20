@@ -46,9 +46,17 @@
 static const uint8_t FEND = 0xC0, FESC = 0xDB, TFEND = 0xDC, TFESC = 0xDD;
 static const uint8_t CMD_DATA = 0x00, CMD_TXDELAY = 0x01, CMD_PERSIST = 0x02, CMD_SLOT = 0x03, CMD_HW = 0x06;
 static const uint8_t HW_SET_RADIO = 0x09, HW_SET_TX_POWER = 0x0A, HW_GET_VERSION = 0x11;
+static const uint8_t HW_GET_RADIO = 0x0B, HW_GET_TX_POWER = 0x0C, HW_GET_CURRENT_RSSI = 0x0D, HW_GET_NOISE_FLOOR = 0x10,
+                     HW_GET_STATS = 0x12, HW_GET_BATTERY = 0x13, HW_GET_MCU_TEMP = 0x14, HW_REBOOT = 0x18;
+static inline uint8_t hwResp(uint8_t cmd) { return cmd | 0x80; }  // HW_RESP(cmd) in the modem firmware
 static const uint8_t HW_RESP_VERSION = 0x91, HW_RESP_OK = 0xF0, HW_RESP_ERROR = 0xF1,
                      HW_RESP_TX_DONE = 0xF8, HW_RESP_RX_META = 0xF9;
 static const uint8_t HW_ERR_TX_BUSY = 0x07;
+
+// Monotonic time in milliseconds, 64 bits (millis() is 32 bits on Windows and wraps after 49 days).
+static uint64_t monoMs() {
+  return (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
 
 // extra time added on top of LoRa airtime to cover USB/WiFi latency + modem CSMA
 static const uint32_t TX_OVERHEAD_MS = 600;
@@ -166,6 +174,8 @@ void KissHub::configureModem() {
   writeHw(HW_SET_RADIO, rp, sizeof(rp));
   uint8_t pw = (uint8_t)_p.tx_power;
   writeHw(HW_SET_TX_POWER, &pw, 1);
+  modem = ModemInfo();   // the answers below are the new ones
+  _next_poll_ms = 0;     // ask for the rest at once
   uint8_t v;
   v = 1;   writeFrame(CMD_TXDELAY, &v, 1);   // 10 ms
   v = 255; writeFrame(CMD_PERSIST, &v, 1);   // transmit as soon as channel is clear
@@ -239,8 +249,7 @@ void KissHub::finishTx(bool ok) {
   if (ok) tx_count++; else tx_fail++;
   {
     // radio-time statistics: a monotonic 64-bit clock, because millis() is 32 bits on Windows
-    const uint64_t now = (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
-                             std::chrono::steady_clock::now().time_since_epoch()).count();
+    const uint64_t now = monoMs();
     const auto who = _labels.find(it.from);
     use.sent(now, who == _labels.end() ? std::string() : who->second, sentAirtimeMillis((int)it.data.size()),
              it.data.empty() ? 0 : it.data[0], ok);
@@ -278,8 +287,26 @@ void KissHub::onFrame(const uint8_t* f, size_t len) {
       }
       if (verbose) printf("[kiss] modem error 0x%02X\n", d[0]);
     } else if (sub == HW_RESP_VERSION && dl >= 1) {
-      printf("[kiss] modem firmware v%d connected (%.3f MHz, BW %.1f kHz, SF%d, CR4/%d)\n",
-             d[0], _p.freq_hz / 1e6, _p.bw_hz / 1e3, _p.sf, _p.cr);
+      if (!modem.have_version)
+        printf("[kiss] modem firmware v%d connected (%.3f MHz, BW %.1f kHz, SF%d, CR4/%d)\n",
+               d[0], _p.freq_hz / 1e6, _p.bw_hz / 1e3, _p.sf, _p.cr);
+      modem.version = d[0]; modem.have_version = true; modem.updated_ms = monoMs();
+    } else if (sub == hwResp(HW_GET_RADIO) && dl >= 10) {
+      memcpy(&modem.freq_hz, d, 4); memcpy(&modem.bw_hz, d + 4, 4);
+      modem.sf = d[8]; modem.cr = d[9]; modem.have_radio = true; modem.updated_ms = monoMs();
+    } else if (sub == hwResp(HW_GET_TX_POWER) && dl >= 1) {
+      modem.power_dbm = (int8_t)d[0]; modem.have_power = true; modem.updated_ms = monoMs();
+    } else if (sub == hwResp(HW_GET_NOISE_FLOOR) && dl >= 2) {
+      int16_t v; memcpy(&v, d, 2); modem.noise_dbm = v; modem.have_noise = true; modem.updated_ms = monoMs();
+    } else if (sub == hwResp(HW_GET_CURRENT_RSSI) && dl >= 1) {
+      modem.rssi_dbm = (int8_t)d[0]; modem.have_rssi = true; modem.updated_ms = monoMs();
+    } else if (sub == hwResp(HW_GET_BATTERY) && dl >= 2) {
+      uint16_t v; memcpy(&v, d, 2); modem.battery_mv = v; modem.have_battery = true; modem.updated_ms = monoMs();
+    } else if (sub == hwResp(HW_GET_MCU_TEMP) && dl >= 2) {
+      int16_t v; memcpy(&v, d, 2); modem.temp_tenths = v; modem.have_temp = true; modem.updated_ms = monoMs();
+    } else if (sub == hwResp(HW_GET_STATS) && dl >= 12) {
+      memcpy(&modem.stat_rx, d, 4); memcpy(&modem.stat_tx, d + 4, 4); memcpy(&modem.stat_errors, d + 8, 4);
+      modem.have_stats = true; modem.updated_ms = monoMs();
     } else if (sub == HW_RESP_OK) {
       // ack of a SetXXX
     }
@@ -311,11 +338,67 @@ void KissHub::loop() {
       }
     }
   }
+  pollModem();
   if (!_tx_in_flight && !_txq.empty()) startNextTx();
   if (_tx_in_flight && (long)(millis() - _tx_deadline) > 0) {
     if (verbose) printf("[kiss] TX timeout (no TxDone)\n");
     finishTx(false);
   }
+}
+
+// ------------------------------------------------------------------ modem information and settings
+
+// Ask the modem about itself every ten seconds. The answers arrive in onFrame.
+void KissHub::pollModem() {
+  if (!isOpen()) return;
+  const uint64_t now = monoMs();
+  if (now < _next_poll_ms) return;
+  _next_poll_ms = now + 10000;
+  for (uint8_t cmd : {HW_GET_VERSION, HW_GET_RADIO, HW_GET_TX_POWER, HW_GET_NOISE_FLOOR, HW_GET_CURRENT_RSSI,
+                      HW_GET_BATTERY, HW_GET_MCU_TEMP, HW_GET_STATS})
+    writeHw(cmd);
+}
+
+void KissHub::applyRadio(const LoRaParams& p) {
+  _p = p;
+  if (!isOpen()) return;  // configureModem sends them when the connection is back
+  uint8_t rp[10];
+  memcpy(&rp[0], &_p.freq_hz, 4); memcpy(&rp[4], &_p.bw_hz, 4); rp[8] = _p.sf; rp[9] = _p.cr;
+  writeHw(HW_SET_RADIO, rp, sizeof(rp));
+  uint8_t pw = (uint8_t)_p.tx_power;
+  writeHw(HW_SET_TX_POWER, &pw, 1);
+  _next_poll_ms = 0;  // read the settings back soon, so the dashboard shows what the modem really has
+}
+
+void KissHub::rebootModem() {
+  if (isOpen()) writeHw(HW_REBOOT);
+}
+
+std::string KissHub::modemJson(uint64_t now_ms) const {
+  std::string out = "\"modem\":{\"connected\":";
+  out += isOpen() ? "true" : "false";
+  char t[96];
+  if (modem.updated_ms) {
+    snprintf(t, sizeof(t), ",\"ageSeconds\":%llu", (unsigned long long)((now_ms - modem.updated_ms) / 1000));
+    out += t;
+  }
+  if (modem.have_version) { snprintf(t, sizeof(t), ",\"version\":%d", modem.version); out += t; }
+  if (modem.have_radio) {
+    snprintf(t, sizeof(t), ",\"freqMHz\":%.3f,\"bwKHz\":%.2f,\"sf\":%u,\"cr\":%u", modem.freq_hz / 1e6, modem.bw_hz / 1e3,
+             (unsigned)modem.sf, (unsigned)modem.cr);
+    out += t;
+  }
+  if (modem.have_power) { snprintf(t, sizeof(t), ",\"powerDbm\":%d", modem.power_dbm); out += t; }
+  if (modem.have_noise) { snprintf(t, sizeof(t), ",\"noiseFloorDbm\":%d", modem.noise_dbm); out += t; }
+  if (modem.have_rssi) { snprintf(t, sizeof(t), ",\"rssiDbm\":%d", modem.rssi_dbm); out += t; }
+  if (modem.have_battery) { snprintf(t, sizeof(t), ",\"batteryMv\":%d", modem.battery_mv); out += t; }
+  if (modem.have_temp) { snprintf(t, sizeof(t), ",\"mcuTempC\":%.1f", modem.temp_tenths / 10.0); out += t; }
+  if (modem.have_stats) {
+    snprintf(t, sizeof(t), ",\"rx\":%u,\"tx\":%u,\"rxErrors\":%u", modem.stat_rx, modem.stat_tx, modem.stat_errors);
+    out += t;
+  }
+  out += "}";
+  return out;
 }
 
 // ------------------------------------------------------------------ VirtualRadio

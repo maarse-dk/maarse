@@ -58,6 +58,11 @@ int main() {
   odd.sent(5, "a\"b\\c", 100, header(0x05), true);
   CHECK(odd.toJson(10, 1, 0).find("\"person\":\"abc\"") != std::string::npos);
 
+  // Extra members (the modem's own numbers) are added at the end, and the result stays one object.
+  RadioUse more;
+  json = more.toJson(0, 1, 0, 10.0, "\"modem\":{\"connected\":true}");
+  CHECK(json.find("\"people\":[],\"modem\":{\"connected\":true}}") != std::string::npos);
+
   // Empty before anything is sent.
   RadioUse none;
   json = none.toJson(0, 1, 0);

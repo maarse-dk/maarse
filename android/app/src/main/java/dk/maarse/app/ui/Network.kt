@@ -166,8 +166,10 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
             if (bbs.isNotEmpty()) NavRow("Internet servers", Icons.Outlined.Public, value = bbs.size.toString()) { onPage(NetPage.BACKBONES) }
             NavRow("Alerts", Icons.Outlined.WarningAmber, value = if (alerts.isEmpty()) null else tr("{0} active", alerts.size), dot = if (alerts.isEmpty()) null else Dot.BAD, last = true) { onPage(NetPage.ALERTS) }
         }
-        GroupTitle("Your radio")
-        Group {
+        // The radio group is only for a radio in use: with the phone as the node and no radio it has nothing to show.
+        val showRadio = hasRadio || conn.mode == Mode.REMOTE
+        if (showRadio) GroupTitle("Your radio")
+        if (showRadio) Group {
             NavRow("Role and regions", Icons.Outlined.Tune, value = listOfNotNull(tr(roleSummary().substringBefore(" · ")), Node.regions.collectAsState().value?.names?.split(",")?.firstOrNull { it.isNotBlank() }?.let { tr(regionTitle(it)) }).joinToString(" · ").takeIf { online }) { go(MePage.RADIO) }
             if (adv) NavRow("Administrators", Icons.Outlined.Key) { go(MePage.ADMINS) }
             if (adv && (conn.mode == Mode.PHONE || conn.mode == Mode.SERVER)) NavRow("Internet and sharing", Icons.Outlined.Public) { go(MePage.HOST) }
@@ -202,7 +204,7 @@ private fun NetHero(state: String, dot: Dot, via: String, nb: List<dk.maarse.app
         friendlyName(addr?.let { Node.label(it) } ?: n.prefix.take(8))
     }
     // A backbone by its short name ("nj01"), not its whole host name.
-    val back = bbs.take(2).map { backboneName(it).substringBefore('.') }
+    val back = bbs.take(2).mapIndexed { i, b -> if (SettingsView.advanced) backboneAddress(b).substringBefore('.') else backboneName(b, i, bbs.size) }
     val me = tr("You")
     Column(
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(Radius.card).background(p.surface)
@@ -500,8 +502,12 @@ private fun LogView() {
 /** The backbone opened from the Network screen (its link id). */
 private var selectedBackbone = 0
 
-private fun backboneName(b: dk.maarse.app.Ev.Backbone) =
+private fun backboneAddress(b: dk.maarse.app.Ev.Backbone) =
     b.name.removePrefix("tcp out ").removePrefix("tcp in ").substringBeforeLast(":")
+
+/** The name shown for an internet server: a friendly label in the simple view, the address in Advanced. */
+private fun backboneName(b: dk.maarse.app.Ev.Backbone, index: Int = 0, count: Int = 1): String =
+    if (SettingsView.advanced) backboneAddress(b) else tr("Må:rse server") + if (count > 1) " ${index + 1}" else ""
 
 private fun upFor(s: Long) = when {
     s < 120 -> "$s s"
@@ -511,10 +517,10 @@ private fun upFor(s: Long) = when {
 }
 
 private fun backboneSummary(b: dk.maarse.app.Ev.Backbone) = buildList {
-    add(tr(if (b.flags and 1 != 0) "server" else "host"))
+    if (SettingsView.advanced) add(tr(if (b.flags and 1 != 0) "server" else "host"))
     if (b.flags and 4 != 0) add(tr("post office"))
     if (b.flags and 8 != 0 && SettingsView.advanced) add(tr("relay"))
-    add(tr("up " + upFor(b.upSecs)))
+    add(tr("Connected for {0}", upFor(b.upSecs)))
 }.joinToString(" · ")
 
 /** One backbone: what it is, how well we reach it, and tests. */
@@ -525,7 +531,7 @@ private fun BackbonesPage() {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
         if (bbs.isEmpty()) Hint("No backbone links right now.")
         else Group {
-            bbs.forEachIndexed { i, b -> NavRow(backboneName(b), Icons.Outlined.Public, sub = backboneSummary(b), last = i == bbs.lastIndex) { selectedBackbone = b.link; NetNav.open(NetPage.BACKBONE) } }
+            bbs.forEachIndexed { i, b -> NavRow(backboneName(b, i, bbs.size), Icons.Outlined.Public, sub = backboneSummary(b), last = i == bbs.lastIndex) { selectedBackbone = b.link; NetNav.open(NetPage.BACKBONE) } }
         }
     }
 }
@@ -546,8 +552,8 @@ private fun BackbonePage() {
     val known = b.addr.isNotEmpty() && b.addr.trim('0').isNotEmpty()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         Card2 {
-            Text(backboneName(b), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(b.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(backboneName(b, bbs.indexOf(b), bbs.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (SettingsView.advanced) Text(b.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         GroupTitle("Info")
         Card2 {

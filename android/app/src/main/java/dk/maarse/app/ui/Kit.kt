@@ -247,6 +247,13 @@ fun StatusPill(text: String, dot: Color, onClick: (() -> Unit)? = null, modifier
     }
 }
 
+/** Simple view: a Page title or host that is jargon or a raw domain name becomes plain words; Advanced keeps it as announced. */
+fun plainSiteText(s: String): String {
+    if (SettingsView.advanced) return s
+    if (Regex("[a-z0-9-]+(\\.[a-z0-9-]+)+").matches(s)) return tr("Må:rse server")
+    return s.replace(Regex("(?i)\\bbackbone\\b"), tr("server")).let { if (it == "nj01 · Må:rse server") tr("Må:rse server") else it }
+}
+
 /** Shows a person without a name as "Unnamed · 4230" instead of the 8 hex characters. */
 fun friendlyName(title: String): String =
     if (Regex("[0-9a-f]{8}").matches(title)) tr("Unnamed") + " · " + title.take(4) else title

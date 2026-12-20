@@ -81,6 +81,13 @@ const RADIO_STATS_FILE: &str = "radio-stats.json";
 /// The numbers count as current for this many seconds after the worker wrote them.
 const RADIO_STATS_FRESH: u64 = 15;
 
+/// Radio settings the dashboard saves for the gateway radio; the worker applies them when the file changes.
+const RADIO_SETTINGS_FILE: &str = "gateway-radio.txt";
+/// A one-line command for the worker (only "reboot"); the worker removes the file when it has read it.
+const COMMAND_FILE: &str = "gateway-command.txt";
+/// Bandwidths (kHz) the LoRa radio supports.
+const BANDWIDTHS_KHZ: [f64; 10] = [7.8, 10.4, 15.6, 20.8, 31.25, 41.7, 62.5, 125.0, 250.0, 500.0];
+
 static WORKER_INSTALLED: AtomicBool = AtomicBool::new(false);
 static WORKER_STOPPING: AtomicBool = AtomicBool::new(false);
 static WORKER: Mutex<Option<std::process::Child>> = Mutex::new(None);
@@ -209,12 +216,12 @@ pub fn spawn(address: SocketAddr, worker_address: SocketAddr, data: &Path) -> io
     if let Err(error) = gateway_credentials(data) {
         crate::settings::report(format!("MeshCore gateway not ready: {error}"), false);
     }
+    *NODES_DIR.lock().unwrap_or_else(|error| error.into_inner()) = Some(nodes_folder(data));
     match worker_binary() {
         Some(binary) => {
             WORKER_INSTALLED.store(true, Ordering::Relaxed);
             let nodes = data.join("meshcore-nodes");
             fs::create_dir_all(&nodes)?;
-            *NODES_DIR.lock().unwrap_or_else(|error| error.into_inner()) = Some(nodes.clone());
             crate::settings::report(format!("  MeshCore radio worker: {}", binary.display()), false);
             watch_messages(nodes.clone());
             supervise_worker(binary, worker_address, nodes);
@@ -576,10 +583,134 @@ fn unix_now() -> u64 {
         .unwrap_or(0)
 }
 
+/// The gateway radio's LoRa settings. The limits are what the radio chip and the modem can do (the
+/// modem takes the power as an unsigned byte), not a legal check.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RadioSettings {
+    pub freq_mhz: f64,
+    pub bw_khz: f64,
+    pub sf: u8,
+    /// The 8 in 4/8.
+    pub cr: u8,
+    pub power_dbm: u8,
+}
+
+impl Default for RadioSettings {
+    /// The EU/DK narrow MeshCore preset, which is also what the worker uses without a file.
+    fn default() -> Self {
+        RadioSettings { freq_mhz: 869.618, bw_khz: 62.5, sf: 8, cr: 8, power_dbm: 22 }
+    }
+}
+
+impl RadioSettings {
+    fn from_json(update: &serde_json::Value) -> Result<RadioSettings, String> {
+        let number = |key: &str, name: &str| -> Result<f64, String> {
+            update[key].as_f64().filter(|value| value.is_finite()).ok_or_else(|| format!("Enter the {name} as a number."))
+        };
+        let freq_mhz = number("freqMHz", "frequency")?;
+        let bw_khz = number("bwKHz", "bandwidth")?;
+        let sf = number("sf", "spreading factor")?;
+        let cr = number("cr", "coding rate")?;
+        let power = number("powerDbm", "power")?;
+        if !(150.0..=960.0).contains(&freq_mhz) {
+            return Err("The frequency must be between 150 and 960 MHz.".into());
+        }
+        if !BANDWIDTHS_KHZ.iter().any(|allowed| (allowed - bw_khz).abs() < 0.001) {
+            return Err("The bandwidth must be 7.8, 10.4, 15.6, 20.8, 31.25, 41.7, 62.5, 125, 250 or 500 kHz.".into());
+        }
+        if sf.fract() != 0.0 || !(5.0..=12.0).contains(&sf) {
+            return Err("The spreading factor must be a whole number from 5 to 12.".into());
+        }
+        if cr.fract() != 0.0 || !(5.0..=8.0).contains(&cr) {
+            return Err("The coding rate must be 5, 6, 7 or 8 (for 4/5 to 4/8).".into());
+        }
+        if power.fract() != 0.0 || !(0.0..=22.0).contains(&power) {
+            return Err("The power must be a whole number from 0 to 22 dBm.".into());
+        }
+        Ok(RadioSettings {
+            freq_mhz: (freq_mhz * 1e6).round() / 1e6,
+            bw_khz,
+            sf: sf as u8,
+            cr: cr as u8,
+            power_dbm: power as u8,
+        })
+    }
+
+    /// The file text the worker reads (see tools/meshcore-host/app/RadioSettings.h).
+    fn to_file(&self) -> String {
+        format!(
+            "freq_mhz={}\nbw_khz={}\nsf={}\ncr={}\npower_dbm={}\n",
+            self.freq_mhz, self.bw_khz, self.sf, self.cr, self.power_dbm
+        )
+    }
+
+    fn from_file(text: &str) -> Option<RadioSettings> {
+        let mut settings = RadioSettings::default();
+        for line in text.lines().map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('#')) {
+            let (key, value) = line.split_once('=')?;
+            let number: f64 = value.trim().parse().ok()?;
+            match key.trim() {
+                "freq_mhz" => settings.freq_mhz = number,
+                "bw_khz" => settings.bw_khz = number,
+                "sf" => settings.sf = number as u8,
+                "cr" => settings.cr = number as u8,
+                "power_dbm" => settings.power_dbm = number as u8,
+                _ => return None,
+            }
+        }
+        Some(settings)
+    }
+
+    fn to_json(&self, saved: bool) -> serde_json::Value {
+        serde_json::json!({
+            "freqMHz": self.freq_mhz, "bwKHz": self.bw_khz, "sf": self.sf, "cr": self.cr, "powerDbm": self.power_dbm,
+            "saved": saved,
+        })
+    }
+}
+
+/// The folder the worker watches for settings and commands.
+fn nodes_folder(data: &Path) -> PathBuf {
+    data.join("meshcore-nodes")
+}
+
+/// The radio settings the dashboard shows: the saved ones, or the defaults the worker uses without a file.
+pub fn radio_settings(data: &Path) -> serde_json::Value {
+    match fs::read_to_string(nodes_folder(data).join(RADIO_SETTINGS_FILE)) {
+        Ok(text) => match RadioSettings::from_file(&text) {
+            Some(settings) => settings.to_json(true),
+            None => RadioSettings::default().to_json(false),
+        },
+        Err(_) => RadioSettings::default().to_json(false),
+    }
+}
+
+/// Saves new radio settings for the worker, which applies them within a few seconds.
+pub fn save_radio_settings(data: &Path, update: &serde_json::Value) -> Result<(), String> {
+    let settings = RadioSettings::from_json(update)?;
+    let folder = nodes_folder(data);
+    fs::create_dir_all(&folder).map_err(|error| format!("Could not save the radio settings: {error}"))?;
+    write_file(&folder.join(RADIO_SETTINGS_FILE), &settings.to_file(), false)
+}
+
+/// Gives the worker a command for the radio. Only "reboot" exists.
+pub fn send_command(data: &Path, command: &str) -> Result<(), String> {
+    if command != "reboot" {
+        return Err("Unknown command.".into());
+    }
+    if !WORKER_UP.load(Ordering::Relaxed) {
+        return Err("The gateway radio is not connected.".into());
+    }
+    let folder = nodes_folder(data);
+    fs::create_dir_all(&folder).map_err(|error| format!("Could not send the command: {error}"))?;
+    write_file(&folder.join(COMMAND_FILE), "reboot\n", false)
+}
+
 /// What the dashboard shows and edits: the listen address (kept in settings.txt),
 /// the gateway name, the token, and the authority certificate the gateway trusts.
 pub fn config_json(data: &Path) -> serde_json::Value {
     serde_json::json!({
+        "radioSettings": radio_settings(data),
         "listen": config_listen(data),
         "host": read_trimmed(&data.join(HOST_FILE)),
         "token": read_trimmed(&data.join(TOKEN_FILE)),
@@ -800,6 +931,42 @@ mod tests {
         let stale = read_radio_stats(&file, 1000 + RADIO_STATS_FRESH + 5);
         assert_eq!(stale["fresh"], false);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn radio_settings_are_validated_saved_and_read_back() {
+        let data = std::env::temp_dir().join(format!("maarse-radio-settings-test-{}", std::process::id()));
+        fs::create_dir_all(&data).unwrap();
+        // Nothing saved: the defaults, marked as not saved.
+        let shown = radio_settings(&data);
+        assert_eq!(shown["saved"], false);
+        assert_eq!(shown["sf"], 8);
+        assert_eq!(shown["bwKHz"], 62.5);
+        // A good change is written for the worker.
+        let good = serde_json::json!({"freqMHz": 869.525, "bwKHz": 125, "sf": 9, "cr": 5, "powerDbm": 14});
+        save_radio_settings(&data, &good).unwrap();
+        let file = fs::read_to_string(data.join("meshcore-nodes").join(RADIO_SETTINGS_FILE)).unwrap();
+        assert_eq!(file, "freq_mhz=869.525\nbw_khz=125\nsf=9\ncr=5\npower_dbm=14\n");
+        let shown = radio_settings(&data);
+        assert_eq!(shown["saved"], true);
+        assert_eq!(shown["freqMHz"], 869.525);
+        assert_eq!(shown["powerDbm"], 14);
+        // Bad values change nothing.
+        for (key, value) in [("sf", 13), ("sf", 4), ("cr", 9), ("powerDbm", 23), ("powerDbm", -1), ("bwKHz", 100), ("freqMHz", 1000)] {
+            let mut bad = good.clone();
+            bad[key] = serde_json::json!(value);
+            assert!(save_radio_settings(&data, &bad).is_err(), "{key}={value}");
+        }
+        let mut bad = good.clone();
+        bad["sf"] = serde_json::json!(8.5);
+        assert!(save_radio_settings(&data, &bad).is_err());
+        bad = good.clone();
+        bad["sf"] = serde_json::json!("nine");
+        assert!(save_radio_settings(&data, &bad).is_err());
+        assert_eq!(fs::read_to_string(data.join("meshcore-nodes").join(RADIO_SETTINGS_FILE)).unwrap(), file);
+        // Only the reboot command exists.
+        assert!(send_command(&data, "format").is_err());
+        let _ = fs::remove_dir_all(&data);
     }
 
     #[test]
