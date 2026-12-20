@@ -68,7 +68,8 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | ATAK bridge | found | none | **Android only (decision)** |
 | Server on this phone, Following this phone | found | none (the PC is the host itself) | Android only by nature |
 | Android Auto | found | none | Android only |
-| Android Auto: Pages (You > Pages: favourites and pages kept offline as text, offline links only; built 2026-12-20, unit-tested, not seen on a head unit) | found | none | Android only |
+| Android Auto: Pages | found on the phone | none | Android Auto: not offered (decided 2026-12-20: tried as text, unusable) |
+| Android Auto: overlay switches (Show on the map: shared map, war driving, route) | found (layer sheet; the car list flips the same shared-map and war driving settings) | none (Android Auto only) | built 2026-12-20, not seen on a head unit |
 | First-start screens (welcome, account, share, radio) | found (4 screens) | found (name dialog, connect page) | check |
 
 ## What this means

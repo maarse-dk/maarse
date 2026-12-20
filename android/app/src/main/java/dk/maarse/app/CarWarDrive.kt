@@ -15,6 +15,8 @@ class CarWarDriveWarningScreen(carContext: CarContext, private val map: CarMapCo
     override fun onGetTemplate(): Template {
         val start = Action.Builder().setTitle(tr("Start")).setOnClickListener {
             val started = Mapping.start(carContext) == Mapping.Start.OK
+            // A trip started here is seen here: the war driving layer goes on.
+            if (started) History.showCoverage = true
             toast(carContext, if (started) tr("War driving started") else tr("War driving could not start"))
             map.draw()
             screenManager.popToRoot()

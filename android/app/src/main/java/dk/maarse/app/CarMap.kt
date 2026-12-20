@@ -148,6 +148,13 @@ object CarMap {
      */
     fun warDriving(mode: Mode, modem: Boolean) = coverageTrusted(mode) || (mode == Mode.PHONE && modem)
 
+    /** The overlays the car's "Show on the map" list offers. */
+    enum class Overlay { SHARED, WAR_DRIVING, ROUTE }
+
+    /** Only the rows that can work: war driving where the car can drive it, the route only while that layer is on. */
+    fun overlays(canDrive: Boolean, coverageOn: Boolean): List<Overlay> =
+        buildList { add(Overlay.SHARED); if (canDrive) { add(Overlay.WAR_DRIVING); if (coverageOn) add(Overlay.ROUTE) } }
+
     /** The point closest to a tap, if one is within [reach] pixels. */
     fun hit(points: List<Point>, view: View, x: Float, y: Float, reach: Float): Point? =
         points.map { it to hypot(view.x(it.at.lon) - x, view.y(it.at.lat) - y) }

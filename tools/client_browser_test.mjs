@@ -86,6 +86,18 @@ try {
 
   if (await until("transport && transport.name === 'maarse-host'", 10)) ok("the client connects to maarse-host"); else fail("the client did not connect");
 
+  // The You menu: every enabled row with a page opens it, and a sub-page shows Back and lights its parent row.
+  const youRows = await ev(`(async () => { markTab("settings"); const bad = [], seen = [];
+    for (const b of document.querySelectorAll("#snav-main button[data-view]")) { if (b.disabled || b.offsetParent === null) continue;
+      b.click(); await new Promise(r => setTimeout(r, 150)); seen.push(b.dataset.view);
+      if (state.view !== b.dataset.view || !b.classList.contains("active")) bad.push(b.id + ":" + state.view); }
+    setView("firmware"); const back = !$("btn-back-view").hidden && getComputedStyle($("btn-back-view")).display !== "none";
+    const lit = $("nv-radio").classList.contains("active"); setView("chat");
+    return JSON.stringify({ bad, n: seen.length, back, lit }); })()`);
+  const yr = JSON.parse(youRows || "{}");
+  if (yr.n >= 5 && !yr.bad?.length && yr.back && yr.lit) ok("every You menu row opens its page (" + yr.n + "), Back shows on a sub-page and its parent row is lit");
+  else fail("the You menu: " + youRows);
+
   await ev(`openPage('maarse://${addr}/')`);
   const text = await until("document.querySelector('.page')?.innerText", 15);
   if (text?.includes("Test page æøå") && text.includes("world")) ok("the front page is fetched, unpacked and shown (UTF-8)");

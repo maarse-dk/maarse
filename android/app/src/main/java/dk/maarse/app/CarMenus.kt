@@ -244,7 +244,6 @@ class CarYouScreen(carContext: CarContext, private val map: CarMapController) : 
         Item(tr("Network"), networkStatus()) { go(CarNetworkScreen(carContext, map)) },
         Item(tr("Radio"), tr("Connection, battery, GPS")) { go(CarRadioScreen(carContext, map)) },
         Item(tr("Tools"), tr("Spectrum, recordings, war driving")) { go(CarToolsScreen(carContext, map)) },
-        Item(tr("Pages"), tr("Pages kept on the phone, read as text")) { go(CarPagesScreen(carContext)) },
         Item(tr("Are you OK?"), if (CheckIn.active) tr("It is on") else tr("A contact gets an alarm if you stop answering")) { go(CarCheckInScreen(carContext)) },
         Item(tr("Settings"), tr("Name, sounds, language, MeshCore")) { go(CarSettingsScreen(carContext)) },
     )
@@ -393,4 +392,18 @@ fun carTabs(context: CarContext, push: (Screen) -> Unit, map: CarMapController, 
         .addAction(button(R.drawable.ic_person) { CarYouScreen(context, map) })
         .apply { extra?.let { addAction(it) } }
         .build()
+}
+
+/** What is drawn on the car's ordinary map. Each row flips the setting the phone's layer sheet uses, and the map is redrawn at once. */
+class CarOverlaysScreen(carContext: CarContext, private val map: CarMapController) : CarListScreen(carContext, tr("Show on the map")) {
+    override fun rows(): List<Item> = map.overlays().map { o ->
+        when (o) {
+            CarMap.Overlay.SHARED -> Item(tr("Shared map"), tr("Everybody's published coverage"), on = SharedMap.on.value,
+                set = { SharedMap.set(carContext, it); map.draw() })
+            CarMap.Overlay.WAR_DRIVING -> Item(tr("War driving"), tr("Where your radio has heard others"), on = History.showCoverage,
+                set = { History.showCoverage = it; map.draw() })
+            CarMap.Overlay.ROUTE -> Item(tr("Route"), tr("The latest trip"), on = CarSettings.showRoute(carContext),
+                set = { CarSettings.setShowRoute(carContext, it); map.draw() })
+        }
+    }
 }

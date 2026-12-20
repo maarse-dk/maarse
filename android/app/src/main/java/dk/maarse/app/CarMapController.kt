@@ -87,7 +87,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
                         if (surface == null) askForSurface()
                     }
                     launch { Node.stats.collect { feed() } }
-                    combine(listOf(Node.nodes, KnownNodes.list, Node.neighbors, Node.stats, Node.conn, Node.unread, History.spots, OfflineMap.state, Mapping.state, SharedMap.on, SharedMap.answer)) { it.toList() }
+                    combine(listOf(Node.nodes, KnownNodes.list, Node.neighbors, Node.stats, Node.conn, Node.unread, History.spots, OfflineMap.state, Mapping.state, SharedMap.on, SharedMap.answer, History.coverageOn)) { it.toList() }
                         .conflate().collect {
                             draw()
                             delay(1000) // several changes at once make one redraw
@@ -180,10 +180,13 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
 
     private fun canDrive() = CarMap.warDriving(Node.prefs.mode, ModemBridge.enabled(carContext))
 
+    /** Which overlays can be switched in this mode: see [CarMap.overlays]. */
+    fun overlays() = CarMap.overlays(canDrive(), History.showCoverage)
+
     fun spots() = if (canDrive()) History.spots.value else emptyList()
 
     /** The coverage cells of the map: what has been heard, and the places of this trip where nothing answered. */
-    private fun cellSpots() = spots() + (if (canDrive()) Mapping.state.value.quiet else emptyList())
+    private fun cellSpots() = if (!History.showCoverage) emptyList() else spots() + (if (canDrive()) Mapping.state.value.quiet else emptyList())
 
     // ---------- drawing ----------
 
@@ -247,7 +250,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         val trip = Mapping.state.value
         val shared = shared()
         return CarMapRenderer.Scene(repeaters(), cellSpots(), car(), location?.takeIf { it.hasBearing() }?.bearing, selected, note, credit, status(),
-            if (canDrive()) trip.track else emptyList(), shared.fields, shared.radiusM)
+            if (canDrive() && History.showCoverage && CarSettings.showRoute(carContext)) trip.track else emptyList(), shared.fields, shared.radiusM)
     }
 
     /** Everybody's fields around the car, when the person has turned the shared map on in the app. */

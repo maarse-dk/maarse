@@ -50,6 +50,9 @@ object CarSettings {
     private fun prefs(context: Context) = context.getSharedPreferences("car", Context.MODE_PRIVATE)
     fun nextRepeater(context: Context) = prefs(context).getBoolean("next", true)
     fun setNextRepeater(context: Context, on: Boolean) = prefs(context).edit().putBoolean("next", on).apply()
+    /** The route driven this trip, on the car map (the phone's own switch lives only on its map screen). On by default. */
+    fun showRoute(context: Context) = prefs(context).getBoolean("route", true)
+    fun setShowRoute(context: Context, on: Boolean) = prefs(context).edit().putBoolean("route", on).apply()
     /** War driving used to be able to start by itself; the stored choice is removed. */
     fun forgetAutoStart(context: Context) = prefs(context).edit().remove("auto").apply()
 }
@@ -141,7 +144,11 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
         sensorButton = sensorLabel()
         val row = Row.Builder().setTitle(sensorButton ?: "Må:rse").addText(shown)
         if (sensorButton != null) row.setBrowsable(true).setOnClickListener { screenManager.push(CarSensorsScreen(carContext, map)) }
-        val panel = ListTemplate.Builder().setSingleList(ItemList.Builder().addItem(row.build()).build()).build()
+        val rows = ItemList.Builder().addItem(row.build())
+        // A second line only for the overlays: what is drawn on the map can be switched here.
+        if (map.overlays().isNotEmpty()) rows.addItem(Row.Builder().setTitle(tr("Show on the map")).setBrowsable(true)
+            .setOnClickListener { screenManager.push(CarOverlaysScreen(carContext, map)) }.build())
+        val panel = ListTemplate.Builder().setSingleList(rows.build()).build()
         return MapWithContentTemplate.Builder()
             .setContentTemplate(panel)
             .setActionStrip(actions)

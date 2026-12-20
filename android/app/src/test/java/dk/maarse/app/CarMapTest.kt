@@ -87,4 +87,11 @@ class CarMapTest {
         assertEquals("a", CarMap.hit(listOf(a, b), view, 410f, 305f, reach = 40f)?.id)
         assertNull(CarMap.hit(listOf(a, b), view, 700f, 300f, reach = 40f))
     }
+
+    @Test
+    fun overlayRowsAreOnlyThoseThatCanWork() {
+        assertEquals(listOf(CarMap.Overlay.SHARED), CarMap.overlays(canDrive = false, coverageOn = true))
+        assertEquals(listOf(CarMap.Overlay.SHARED, CarMap.Overlay.WAR_DRIVING), CarMap.overlays(canDrive = true, coverageOn = false))
+        assertEquals(listOf(CarMap.Overlay.SHARED, CarMap.Overlay.WAR_DRIVING, CarMap.Overlay.ROUTE), CarMap.overlays(canDrive = true, coverageOn = true))
+    }
 }
