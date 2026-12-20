@@ -285,7 +285,7 @@ fun YouScreen(nav: Nav) {
             p("Are you OK?", MePage.X_OK, tools, "check in alarm safety"),
             p("Emergency message", MePage.X_EMERGENCY, tools, "sos help emergency"),
             p("A message's journey", MePage.X_JOURNEY, tools, "route trace"),
-            p("Ping test", MePage.X_PING, tools, "loss round trip"),
+            p("Connection test", MePage.X_PING, tools, "ping test loss round trip"),
             p("Traffic and debugging", MePage.TRAFFIC, tools, "packets log", adv = true),
             p("Network crawl", MePage.X_CRAWL, tools, "who hears whom", adv = true),
             p("DHT check", MePage.X_DHT, tools, "dht backbone", adv = true),
@@ -759,6 +759,9 @@ internal fun NotificationsPage(go: (MePage) -> Unit) {
         ToggleRow("Direct messages", "When someone writes to you", msgs) { msgs = it; Node.prefs.notifyMessages = it }
         ToggleRow("Channel messages", "New messages in your channels", chans, last = true) { chans = it; Node.prefs.notifyChannels = it }
     }
+    // Phone (or server) is the node and no radio is used: the radio has no part in the sound, so the choice is hidden.
+    val phoneNodeNoRadio = tones.kinds == null && Node.prefs.mode != Mode.BLE
+    if (!phoneNodeNoRadio) {
     // No radio: the mobile makes the sound until one is connected.
     if (tones.kinds == null) Banner(BannerKind.WARN, Icons.Outlined.Radio, tr("The radio is not connected"), tr("Until it is, the mobile makes the sound."),
         Modifier.padding(top = 12.dp), action = tr("Connect radio"), onAction = { go(MePage.RADIOHOME) }) { go(MePage.RADIOHOME) }
@@ -766,7 +769,8 @@ internal fun NotificationsPage(go: (MePage) -> Unit) {
     val opts = listOf("phone" to "Mobile", "radio" to "Radio", "both" to "Both")
     SegmentedControl(opts.map { tr(it.second) }, if (tones.kinds == null) 0 else opts.indexOfFirst { it.first == SoundPlace.value }.coerceAtLeast(0), { SoundPlace.set(opts[it].first) },
         Modifier.padding(horizontal = 16.dp), disabled = if (tones.kinds == null) setOf(1, 2) else emptySet(), whyDisabled = { tr("Connect a radio with a beeper first") })
-    PageNote("Alarms always sound on the phone too.")
+        PageNote("Alarms always sound on the phone too.")
+    }
     GroupTitle("Sound for each kind")
     Group {
         SoundRow("dm", tr("People"), icon = Icons.Outlined.Person)

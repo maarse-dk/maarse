@@ -37,7 +37,15 @@ import dk.maarse.app.NodeEntry
 fun plural(n: Int, one: String, many: String = one + "s") = "$n " + if (n == 1) one else many
 
 /** "3 hops", "1 hop", "Nearby". */
-fun hopsText(h: Int?): String? = h?.let { tr(if (it == 0) "Nearby" else plural(it, "hop")) }
+fun hopsText(h: Int?): String? = h?.let { hopsPlain(it, SettingsView.advanced) }
+
+/** Plain words for the number of stops: "direct", "via 1 other", "via 3 others"; the Advanced view keeps "3 hops". */
+fun hopsPlain(h: Int, advanced: Boolean = SettingsView.advanced): String =
+    if (advanced) tr(if (h == 0) "Nearby" else plural(h, "hop"))
+    else if (h == 0) tr("direct") else if (h == 1) tr("via 1 other") else tr("via {0} others", h)
+
+/** The signal strength as a word (Good / Fair / Weak) from the signal-to-noise ratio in dB. */
+fun signalWord(snr: Int): String = when { snr >= 4 -> "Good"; snr > -8 -> "Fair"; else -> "Weak" }
 
 /** The sensor colour: teal. Red is alarm, amber is quiet, green is fine. */
 object SensorColors {

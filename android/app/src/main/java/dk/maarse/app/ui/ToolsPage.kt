@@ -71,7 +71,7 @@ fun ToolsPage(onGo: (MePage) -> Unit) {
         ),
         "Troubleshooting" to listOf(
             ToolCard(MePage.X_JOURNEY, Art.JOURNEY, tr("See the way to someone")),
-            ToolCard(MePage.X_PING, Art.PING, tr("Loss and round trip")),
+            ToolCard(MePage.X_PING, Art.PING, tr("How well messages get through")),
             ToolCard(MePage.TRAFFIC, Art.LIST, tr("Every packet, live"), advanced = true),
             ToolCard(MePage.X_CRAWL, Art.NODES, tr("Who hears whom"), advanced = true),
             ToolCard(MePage.X_DHT, Art.RING, tr("Does the backbone DHT work"), advanced = true),

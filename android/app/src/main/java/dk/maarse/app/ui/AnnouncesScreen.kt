@@ -61,14 +61,14 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
             LazyColumn {
                 item { PageIntro("Nodes and repeaters heard right now.") }
                 if (live.isEmpty()) item { EmptyScene(Scene.RADIO, tr("Nobody heard yet"), tr("Nodes announce themselves every few hours (on the internet every ten minutes). They show up here while you are connected.")) }
-                for ((title, part) in listOf("Repeaters" to reps, "People and other nodes" to rest)) {
+                for ((title, part) in listOf("Repeaters" to reps, (if (SettingsView.advanced) "People and other nodes" else "People and other radios") to rest)) {
                     if (part.isEmpty()) continue
                     item { GroupTitle(title) }
                     item {
                         Group {
                             part.forEachIndexed { i, (addr, hops, at) ->
                                 val n = nodes[addr]
-                                val sub = listOfNotNull(n?.let { kindLabel(it) }, tr(if (hops == 0) "direct" else plural(hops, "hop")), if (addr in Pages.sharing) tr("has Pages") else null, ago(now - at)).joinToString(" · ")
+                                val sub = listOfNotNull(n?.let { kindLabel(it) }, hopsPlain(hops), if (addr in Pages.sharing) tr("has Pages") else null, ago(now - at)).joinToString(" · ")
                                 ListRow(friendlyName(Node.label(addr)), raw = true, sub = sub,
                                     leading = { Tile(if (title == "Repeaters") Icons.Outlined.CellTower else Icons.Outlined.Person, if (title == "Repeaters") Category.NETWORK else Category.PEOPLE) },
                                     trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { snrOf(addr)?.let { SignalBadge(it) }; Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
@@ -89,7 +89,7 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
                 (Pages.favPages + Pages.sharing).distinct().filter { match(it, Pages.siteTitle(it)) }
                     .sortedWith(compareByDescending<String> { Pages.isFav('p', it) }.thenByDescending { last[it] ?: 0L })
             }
-            if (sites.isEmpty()) Hint(if (q.isNotEmpty()) "No page matches." else "No node sharing pages heard yet. A host with pages/index.mu says so in every announce.")
+            if (sites.isEmpty()) Hint(if (q.isNotEmpty()) "No page matches." else "No radio sharing pages heard yet. A host with pages/index.mu says so in every announce.")
             LazyColumn {
                 items(sites, key = { it }) { addr ->
                     val t = Pages.siteTitle(addr)

@@ -166,7 +166,7 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
             if (bbs.isNotEmpty()) NavRow("Internet servers", Icons.Outlined.Public, value = bbs.size.toString()) { onPage(NetPage.BACKBONES) }
             NavRow("Alerts", Icons.Outlined.WarningAmber, value = if (alerts.isEmpty()) null else tr("{0} active", alerts.size), dot = if (alerts.isEmpty()) null else Dot.BAD, last = true) { onPage(NetPage.ALERTS) }
         }
-        GroupTitle("Your node")
+        GroupTitle("Your radio")
         Group {
             NavRow("Role and regions", Icons.Outlined.Tune, value = listOfNotNull(tr(roleSummary().substringBefore(" · ")), Node.regions.collectAsState().value?.names?.split(",")?.firstOrNull { it.isNotBlank() }?.let { tr(regionTitle(it)) }).joinToString(" · ").takeIf { online }) { go(MePage.RADIO) }
             if (adv) NavRow("Administrators", Icons.Outlined.Key) { go(MePage.ADMINS) }
@@ -248,7 +248,7 @@ private fun NetHero(state: String, dot: Dot, via: String, nb: List<dk.maarse.app
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             HeroPill(nb.size.toString(), if (nb.size == 1) "neighbour" else "neighbours")
-            HeroPill(bbs.size.toString(), if (bbs.size == 1) "backbone" else "backbones")
+            HeroPill(bbs.size.toString(), if (bbs.size == 1) "internet server" else "internet servers")
             airtime?.let { HeroPill(formatStat(41, it), "airtime") }
         }
     }
@@ -388,7 +388,7 @@ private fun NeighboursPage() {
                 val addr = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }
                 val title = friendlyName(addr?.let { Node.label(it) } ?: n.prefix.take(8))
                 val person = addr?.let { Node.nodes.value[it] }?.let { kindOf(it) == NodeKind.PERSON } == true
-                val sub = if (n.ageS >= 0) tr("heard {0}", time(System.currentTimeMillis() - n.ageS * 1000)) else tr("heard {0}×", n.count) + (if (n.rssi != 0) " · ${n.rssi} dBm" else "")
+                val sub = if (n.ageS >= 0) tr("heard {0}", time(System.currentTimeMillis() - n.ageS * 1000)) else tr("heard {0}×", n.count) + (if (n.rssi != 0 && SettingsView.advanced) " · ${n.rssi} dBm" else "")
                 ListRow(title, raw = true, sub = sub,
                     leading = { if (person) Tile(Icons.Outlined.Person, category = Category.PEOPLE) else Tile(Icons.Outlined.CellTower, category = Category.NETWORK) },
                     trailing = Trailing.Custom { SignalBadge(n.snr, none = if (n.ageS >= 0) "no signal value" else "not heard") })
@@ -407,10 +407,10 @@ private fun ScanCard() {
     val context = LocalContext.current
     var own by remember { mutableStateOf(Mapping.own(context)) }
     var picked by remember { mutableStateOf<ScanNearby.Hit?>(null) }
-    SecondaryButton(if (scan.scanning) tr("Scanning…") else tr("Scan nearby"), { ScanNearby.start() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !scan.scanning)
+    SecondaryButton(if (scan.scanning) tr(if (SettingsView.advanced) "Scanning…" else "Looking…") else tr(if (SettingsView.advanced) "Scan nearby" else "Look for radios nearby"), { ScanNearby.start() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !scan.scanning)
     scan.note?.let { PageNote(it) }
     if (scan.hits.isNotEmpty()) {
-        GroupTitle("Answered the scan")
+        GroupTitle(if (SettingsView.advanced) "Answered the scan" else "Radios that answered")
         Group {
             scan.hits.forEachIndexed { i, hit ->
                 val title = friendlyName(if (hit.addr in nodes) Node.label(hit.addr) else hit.addr.take(8))
@@ -419,7 +419,7 @@ private fun ScanCard() {
                     sub = listOfNotNull(
                         tr(roleName(hit.role)),
                         if (hit.moving) tr("moving") else null,
-                        hit.upSnr?.let { tr("It hears us {0} dB", it) },
+                        hit.upSnr?.let { if (SettingsView.advanced) tr("It hears us {0} dB", it) else tr("It hears us: {0}", tr(signalWord(it))) },
                     ).joinToString(" · "),
                     leading = { if (repeater) Tile(Icons.Outlined.CellTower, category = Category.NETWORK) else Tile(Icons.Outlined.Person, category = Category.PEOPLE) },
                     trailing = Trailing.Custom { SignalBadge(hit.snr) }, onClick = { picked = hit })
@@ -432,7 +432,7 @@ private fun ScanCard() {
         Sheet(title, { picked = null }, rawTitle = true) {
             val ours = hit.addr in own
             Group {
-                ListRow(tr("We hear it {0} dB", hit.snr), trailing = Trailing.None); RowDivider()
+                ListRow(if (SettingsView.advanced) tr("We hear it {0} dB", hit.snr) else tr("We hear it: {0}", tr(signalWord(hit.snr))), trailing = Trailing.None); RowDivider()
                 ListRow("Mine: leave out of war driving",
                     trailing = Trailing.Toggle(ours) { Mapping.setOwn(context, hit.addr, it); own = Mapping.own(context) })
             }
@@ -441,7 +441,7 @@ private fun ScanCard() {
     GroupTitle("Heard directly")
 }
 
-private fun roleName(role: Int) = when (role) { 1 -> "Repeater"; 2 -> "Relay"; 3 -> "Anchor"; else -> "Node" }
+private fun roleName(role: Int) = when (role) { 1 -> "Repeater"; 2 -> if (SettingsView.advanced) "Relay" else "Helper"; 3 -> if (SettingsView.advanced) "Anchor" else "Main repeater"; else -> if (SettingsView.advanced) "Node" else "Radio" }
 
 /** All numbers (mockup): the LoRa radio, the data through the radio, then the raw counters as one block of text. */
 @Composable
@@ -511,7 +511,7 @@ private fun upFor(s: Long) = when {
 private fun backboneSummary(b: dk.maarse.app.Ev.Backbone) = buildList {
     add(tr(if (b.flags and 1 != 0) "server" else "host"))
     if (b.flags and 4 != 0) add(tr("post office"))
-    if (b.flags and 8 != 0) add(tr("relay"))
+    if (b.flags and 8 != 0 && SettingsView.advanced) add(tr("relay"))
     add(tr("up " + upFor(b.upSecs)))
 }.joinToString(" · ")
 
@@ -553,7 +553,7 @@ private fun BackbonePage() {
                 add(if (b.flags and 1 != 0) "Server (dedicated backbone)" else "Host")
                 if (b.flags and 2 != 0) add("has a radio")
                 if (b.flags and 4 != 0) add("post office (keeps mail for people away)")
-                if (b.flags and 8 != 0) add("relay (for hosts behind a router)")
+                if (b.flags and 8 != 0 && SettingsView.advanced) add("relay (for hosts behind a router)")
             }
             Text("Version ${b.version.ifEmpty { "unknown" }}")
             Text(roles.joinToString(", ") { tr(it) })
@@ -565,7 +565,7 @@ private fun BackbonePage() {
         GroupTitle("Route and response time")
         Card2 {
             val t = traces.firstOrNull { it.dest == b.addr }
-            Text(rtt[b.addr]?.let { "Round trip ${it} ms" + (t?.let { tr -> " · " + plural(tr.path.size, "hop") } ?: "") } ?: "Not measured yet")
+            Text(rtt[b.addr]?.let { (if (SettingsView.advanced) "Round trip ${it} ms" else tr("Response time {0} ms", it)) + (t?.let { tr -> " · " + hopsPlain(tr.path.size) } ?: "") } ?: "Not measured yet")
             TextButton(onClick = { Node.trace(b.addr) }) { Text("Measure") }
         }
         if (b.flags and 16 != 0) {

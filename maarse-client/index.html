@@ -3951,7 +3951,7 @@ function routeRow(box, stops) {
 function msgDetails(m, channel) {
   const box = el("div", { className: "msgdetails" }), i = m.info;
   const row = (k, v) => box.append(el("div", {}, el("span", { className: "muted", textContent: k }), el("span", { textContent: v, translate: false })));
-  const hopWords = n => n === 0 ? t("direct") : t(plural(n, "hop"));
+  const hopWords = n => hopPlain(n);
   const chain = (from, path, to) => [from, ...path.map(hopName), to].join(" › ");
   if (!m.mine) {
     if (i) row(t("Arrived"), t(["over radio", "over the internet", "from a post office", "carried by another radio"][i.via] || "over radio"));
@@ -4423,6 +4423,7 @@ function onEvent(ev) {
 // ---------- scan nearby: who answers now, and how well they hear us ----------
 const scanNearby = { scanning: false, hits: [], note: "", replied: false, timers: [] };
 const SCAN_ROLES = { 1: "Repeater", 2: "Relay", 3: "Anchor" };
+const scanRole = r => advancedView() ? (SCAN_ROLES[r] || "Node") : ({ 1: "Repeater", 2: "Helper", 3: "Main repeater" })[r] || "Radio";
 // One line per node, those that heard us first and best, then the others by how well we hear them.
 function scanMerge(list, hit) {
   const before = list.find(x => x.addr === hit.addr), now = { ...hit, up: hit.up ?? before?.up ?? null };
@@ -4451,14 +4452,14 @@ function scanOnAnswer(ev) {
 }
 function scanCard() {
   const card = el("div", { className: "card" });
-  const button = el("button", { type: "button", className: "primary", textContent: scanNearby.scanning ? "Scanning…" : "Scan nearby", onclick: scanStart });
+  const button = el("button", { type: "button", className: "primary", textContent: scanNearby.scanning ? (advancedView() ? "Scanning…" : "Looking…") : (advancedView() ? "Scan nearby" : "Look for radios nearby"), onclick: scanStart });
   button.disabled = scanNearby.scanning || !transport;
-  card.append(el("h4", {}, "Scan nearby"), el("p", { className: "cardnote", textContent: "Asks the repeaters and anchors in direct radio range to answer. Radios with older firmware do not answer." }), button);
+  card.append(el("h4", {}, advancedView() ? "Scan nearby" : "Look for radios nearby"), el("p", { className: "cardnote", textContent: "Asks the repeaters and anchors in direct radio range to answer. Radios with older firmware do not answer." }), button);
   if (scanNearby.note) card.append(el("p", { className: "cardnote", textContent: scanNearby.note }));
   for (const hit of scanNearby.hits) {
     const known = state.nodeInfo.has(hit.addr) || state.contacts.has(hit.addr);
-    const words = [t(SCAN_ROLES[hit.role] || "Node"), ...(hit.moving ? [t("moving")] : []), t("We hear it {0} dB").replace("{0}", hit.snr),
-      ...(hit.up == null ? [] : [t("It hears us {0} dB").replace("{0}", hit.up)])];
+    const words = [t(scanRole(hit.role)), ...(hit.moving ? [t("moving")] : []), advancedView() ? t("We hear it {0} dB").replace("{0}", hit.snr) : t("We hear it: {0}", t(snrWord(hit.snr))),
+      ...(hit.up == null ? [] : [advancedView() ? t("It hears us {0} dB").replace("{0}", hit.up) : t("It hears us: {0}", t(snrWord(hit.up)))])];
     const name = el("b", { textContent: known ? label(hit.addr) : "#" + hit.addr.slice(0, 8), translate: false, style: known ? "cursor:pointer" : "" });
     if (known) name.onclick = () => openNode(hit.addr);
     const ours = wdOwn().has(hit.addr);
@@ -6081,9 +6082,9 @@ function renderStatus(box) {
     };
     const nc = el("div", { className: "card" }, el("h4", { textContent: "Neighbours" }));
     if (!state.remoteNeighbors.length) nc.append(el("p", { className: "cardnote", textContent: "None heard yet." }));
-    else nc.append(table(["Neighbour", "SNR", "RSSI", "Last heard", "Packets"], state.remoteNeighbors.map(n => [
+    else nc.append(table(nbCols(), state.remoteNeighbors.map(n => nbCells([
       nodeName(n.prefix) || idName(n.id), snrText(n.snr), n.rssi ? n.rssi + " dBm" : "–",
-      n.age < 60 ? `${n.age} s ago` : n.age < 3600 ? `${Math.floor(n.age / 60)} min ago` : `${Math.floor(n.age / 3600)} h ago`, n.count])));
+      n.age < 60 ? `${n.age} s ago` : n.age < 3600 ? `${Math.floor(n.age / 60)} min ago` : `${Math.floor(n.age / 3600)} h ago`, n.count]))));
     box.append(nc);
   }
   const get = k => (items || []).find(([key]) => key === k)?.[1];
@@ -6524,7 +6525,14 @@ function idName(id) {
   for (const a of [...state.contacts.keys(), state.me || ""]) if (a.startsWith(p)) return label(a);
   return p + "…";
 }
-function snrText(v) { return v === undefined ? "–" : (v > 0 ? "+" : "") + v + " dB"; }
+// The signal as plain words (Good / Fair / Weak) in the Simple view; the dB number only in the Advanced view.
+const snrWord = v => v >= 4 ? "Good" : v > -8 ? "Fair" : "Weak";
+function snrText(v) { return v === undefined ? "–" : advancedView() ? (v > 0 ? "+" : "") + v + " dB" : t(snrWord(v)); }
+// Stops in plain words: "direct", "via 1 other", "via 3 others"; the Advanced view keeps "3 hops".
+const hopPlain = n => advancedView() ? (n === 0 ? t("direct") : t(plural(n, "hop"))) : n === 0 ? t("direct") : n === 1 ? t("via 1 other") : t("via {0} others", n);
+// The neighbour table: no RSSI column in the Simple view.
+const nbCols = () => advancedView() ? ["Neighbour", "SNR", "RSSI", "Last heard", "Packets"] : ["Neighbour", "Signal", "Last heard", "Packets"];
+const nbCells = r => advancedView() ? r : [r[0], r[1], r[3], r[4]];
 
 // ---------- DHT check: does the backbone DHT work as intended? ----------
 // Asks the host (PC or server) to check its DHT: do the contacts answer, can the other hosts find the
@@ -6749,6 +6757,7 @@ function crawlPanel(w, table) {
 // every hop both ways, and the time to the answer is the round trip. Nothing new goes over the air.
 const ping = { run: null, reqs: new Map(), form: { dest: "", count: 10, interval: 10, gps: false, via: 0 } };
 const PING_VIA = ["Automatic", "LoRa only", "TCP only"];
+const pingViaName = i => advancedView() ? [...PING_VIA, "LoRa and TCP in turn"][i] : ["Automatic", "Radio only", "Internet only", "Radio and internet in turn"][i];
 const PING_TIMEOUT_MS = 30000;
 const pingMin = a => (a && a.length ? Math.min(...a) : undefined);
 
@@ -6919,7 +6928,7 @@ function pingPanel(w, table) {
   cnt.oninput = () => { f.count = Math.max(1, Math.min(100, +cnt.value || 1)); };
   iv.oninput = () => { f.interval = Math.max(5, Math.min(600, +iv.value || 10)); };
   const via = el("select", { title: "Which links the pings may use" });
-  [...PING_VIA, "LoRa and TCP in turn"].forEach((n, i) => via.append(new Option(n, i)));
+  [0, 1, 2, 3].forEach(i => via.append(new Option(pingViaName(i), i)));
   via.value = f.via; via.onchange = () => { f.via = +via.value; };
   const gps = el("input", { type: "checkbox" }); gps.checked = f.gps; gps.onchange = () => { f.gps = gps.checked; };
   const lbl = el("label", { className: "sg-check" });
@@ -6945,12 +6954,12 @@ function pingPanel(w, table) {
   if (s.avg !== undefined) sum.append(el("div", { className: "cardnote" }, `Round trip ${s.min} / ${s.avg} / ${s.max} ms (fastest / average / slowest)`));
   if (s.farthest !== undefined) sum.append(el("div", { className: "cardnote" }, `Farthest answered ping: ${s.farthest} m from ${s.baseIsTarget ? "the node" : "the first position"}`));
   for (const v of s.byVia.length > 1 ? s.byVia : []) {
-    sum.append(el("div", { className: "cardnote" }, `${PING_VIA[v.via]}: ${v.answered} of ${v.sent} answered, ${v.loss} % lost` +
+    sum.append(el("div", { className: "cardnote" }, `${pingViaName(v.via)}: ${v.answered} of ${v.sent} answered, ${v.loss} % lost` +
       (v.avg !== undefined ? `, round trip ${v.avg} ms on average, ${v.hops} hops on average` : "")));
   }
   w.append(sum);
   w.append(table(["#", "Via", "Result", "Round trip", "Hops", "Worst SNR out", "Worst SNR back", "Position"], run.results.map(r => [
-    r.seq, PING_VIA[r.via ?? 0], r.state === "ok" ? "answered" : r.state === "waiting" ? "waiting…" : r.state === "error" ? "error: " + r.text : "no answer",
+    r.seq, pingViaName(r.via ?? 0), r.state === "ok" ? "answered" : r.state === "waiting" ? "waiting…" : r.state === "error" ? "error: " + r.text : "no answer",
     r.rtt !== undefined ? r.rtt + " ms" : "–", r.hops ?? "–", snrText(r.outMin), snrText(r.backMin),
     r.lat !== undefined ? `${r.lat.toFixed(5)}, ${r.lon.toFixed(5)} (±${r.acc} m)` : "–"])));
   const track = pingTrack(run); if (track) w.append(track);
@@ -7018,10 +7027,12 @@ function renderDiag(box) {
   }
 
   // Ping test
-  const pw = sec("Ping test", "Tests the connection again and again and counts the answers that come back. Good for range tests on a walk or a drive. Each test uses some airtime, so keep 10 seconds or more between them.");
+  const pw = sec(advancedView() ? "Ping test" : "Connection test", "Tests the connection again and again and counts the answers that come back. Good for range tests on a walk or a drive. Each test uses some airtime, so keep 10 seconds or more between them.");
   pingPanel(pw, table);
 
   // DHT check
+  // DHT check and Network crawl are for the Advanced view only.
+  if (advancedView()) {
   const dw = sec("DHT check", "Checks the backbone DHT from this host: do the contacts answer, can the other hosts find the records this host publishes, " +
     "do they agree where an address is, and does a lookup succeed. Needs a host (the PC program or a server); costs a few internet requests, no radio airtime.");
   dhtPanel(dw);
@@ -7030,13 +7041,14 @@ function renderDiag(box) {
   const cw = sec("Network crawl", "Maps who hears whom: asks a repeater you administer for its neighbours, then the neighbours you also administer, and so on, " +
     "one small question at a time. Shows every link with the signal as each side hears it, and flags links that are uneven or one-way.");
   crawlPanel(cw, table);
+  }
 
   // Neighbours
   const nw = sec("Direct neighbours", "Nodes heard without intermediate hops (announces and forwarded packets). Updated every 10 seconds.");
   if (!state.neighbors.length) nw.append(el("p", { className: "cardnote", textContent: "None heard yet." }));
-  else nw.append(table(["Neighbour", "SNR", "RSSI", "Last heard", "Packets"], state.neighbors.map(n => [
+  else nw.append(table(nbCols(), state.neighbors.map(n => nbCells([
     nodeName(n.prefix) || idName(n.id), snrText(n.snr), n.rssi ? n.rssi + " dBm" : "–",
-    n.age < 60 ? `${n.age} s ago` : n.age < 3600 ? `${Math.floor(n.age / 60)} min ago` : `${Math.floor(n.age / 3600)} h ago`, n.count])));
+    n.age < 60 ? `${n.age} s ago` : n.age < 3600 ? `${Math.floor(n.age / 60)} min ago` : `${Math.floor(n.age / 3600)} h ago`, n.count]))));
 
   // Known positions and telemetry
   const kw = sec("Other nodes' position and telemetry", "From received announces. No maps are fetched from outside.");
@@ -13098,7 +13110,7 @@ function toast(text, undo) {
 
 const pageName = a => siteTitle(a) || (siteName(a).startsWith("Unnamed") ? t("Unnamed") : siteName(a));
 const pageHostName = a => { const l = label(a); return /^Unnamed · /.test(l) ? "" : l; };
-const hopText = a => { const h = state.nodeInfo.get(a)?.hops; return h == null ? "" : h <= 0 ? t("direct") : t(plural(h, "hop")); };
+const hopText = a => { const h = state.nodeInfo.get(a)?.hops; return h == null ? "" : hopPlain(Math.max(0, h)); };
 function pageThumb(title, addr, size) {
   const hue = parseInt(addr.slice(0, 4), 16) % 360;
   const big = size > 80;
@@ -17940,7 +17952,7 @@ function renderAnnounces(box) {
     if (!live.length) { list.append(el("p", { className: "muted", textContent: q ? "Nobody matches." : "No announces yet. They come in while you are connected." })); return; }
     for (const r of live) {
       const k = state.nodeInfo.get(r.addr) || {};
-      const tags = [r.hops === 0 ? t("direct") : t(plural(r.hops, "hop"))];
+      const tags = [hopPlain(r.hops)];
       if (k.position) tags.push(t("shares position"));
       if (sharing(r.addr)) tags.push(t("has pages"));
       list.append(row(r.addr, tags.join(" · ") + " · " + ago(new Date(r.at)), () => openNode(r.addr), "u"));
@@ -17989,7 +18001,7 @@ function backboneCard() {
     if (!known) { row.append(el("div", { className: "muted", textContent: "Not heard yet; tests come when it has announced itself." })); c.append(row); continue; }
     const rtt = state.bbRtt?.[b.addr];
     const tr = state.traces.find(t => t.dest === b.addr);
-    const line = el("div", { className: "muted", textContent: (rtt != null ? `Round trip ${rtt} ms` + (tr ? ` · ${plural(tr.path.length, "hop")}` : "") : "Response time not measured") });
+    const line = el("div", { className: "muted", textContent: (rtt != null ? (advancedView() ? `Round trip ${rtt} ms` : t("Response time {0} ms", rtt)) + (tr ? ` · ${hopPlain(tr.path.length)}` : "") : "Response time not measured") });
     const btns = el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" });
     const btn = (t, f, dis) => { const x = el("button", { textContent: t }); x.disabled = !!dis; x.onclick = f; btns.append(x); };
     btn("Measure", () => {
@@ -18099,7 +18111,7 @@ const isMcKey = s => String(s).length === 64;
 const reachText = a => {
   const k = state.nodeInfo.get(a);
   if (!k || k.hops == null) return state.contacts.get(a)?.heard ? "Heard this session" : "Not heard yet";
-  return k.hops === 0 ? "Nearby · direct" : "Reachable · " + plural(k.hops, "hop");
+  return k.hops === 0 ? "Nearby · direct" : "Reachable · " + hopPlain(k.hops);
 };
 function sigBars(snr) {
   const n = snr == null ? 0 : snr >= 5 ? 4 : snr >= 0 ? 3 : snr >= -7 ? 2 : 1;
@@ -18302,7 +18314,7 @@ function routeChips(addr) {
   const k = state.nodeInfo.get(addr), tr = state.traces.find(t => t.dest === addr);
   const line = el("div", { className: "chipline" }, el("span", { textContent: "You" }));
   if (tr && tr.path.length) for (const id of tr.path) line.append("›", el("span", { className: "mono", textContent: id.toString(16).padStart(4, "0") }));
-  else if (k && k.hops > 0) line.append("›", el("span", { textContent: plural(k.hops, "hop") }));
+  else if (k && k.hops > 0) line.append("›", el("span", { textContent: hopPlain(k.hops) }));
   line.append("›", el("span", { textContent: label(addr), translate: false }));
   return line;
 }
@@ -18385,7 +18397,7 @@ function nodeDetailEl(a) {
   root.firstChild.append(acts);
   const nb = state.neighbors.find(x => a.startsWith(x.prefix));
   root.append(dsec("Details", dgroup([
-    ["Distance", k.hops == null ? "–" : k.hops === 0 ? "direct" : plural(k.hops, "hop")],
+    ["Distance", k.hops == null ? "–" : hopPlain(k.hops)],
     ["Last heard", k.at ? ago(k.at) : state.contacts.get(a)?.heard ? "this session" : "not yet"],
     nb ? ["Signal (direct)", snrText(nb.snr)] : null,
     ["Battery", k.telemetry ? (k.telemetry.mv ? (k.telemetry.mv / 1000).toFixed(2) + " V" : k.telemetry.usb ? "USB" : "unknown") : "–"],
@@ -19292,8 +19304,9 @@ function renderNotifsPage(box) {
     const b = el("button", { type: "button", textContent: tt, ariaPressed: String((radio ? who : "phone") === v), disabled: !radio && v !== "phone" });
     b.onclick = () => setSoundWho(v); seg.append(b);
   }
-  w.append(el("div", { className: "card" }, el("h4", { textContent: "Who says the sound?" }), seg,
-    el("p", { className: "hint", textContent: radio ? "Alarms always sound on the computer too." : "Without a radio only the computer can say the sound." })));
+  // This computer is the node: without a radio in use the radio has no part in the sound, so the choice is hidden.
+  if (radio) w.append(el("div", { className: "card" }, el("h4", { textContent: "Who says the sound?" }), seg,
+    el("p", { className: "hint", textContent: "Alarms always sound on the computer too." })));
   // One row for each kind of message; each opens a page of its own (tone, who says it).
   const own = SOUND_KINDS.filter(([k]) => soundWhoOwn(k)).length, whoName = { phone: "Computer", radio: "Radio", both: "Both" };
   if (own && radio) w.append(el("div", { className: "btnrow", style: "margin:0 0 10px" }, dbtn(t("Reset all to {0}", t(whoName[who])), () => resetSoundWho())));
@@ -19337,9 +19350,9 @@ function renderSoundKind(box) {
   }
   const kids = [
     el("div", { className: "card" }, el("h4", { textContent: "Tone on this computer" }), el("div", { className: "card hubs", style: "box-shadow:none;border:0;padding:0" }, ...tones, ...toneRows), el("div", { className: "btnrow" }, fileBtn)),
-    el("div", { className: "card" }, el("h4", { textContent: "Who says the sound?" }), seg,
-      el("p", { className: "hint", textContent: !radio ? "Without a radio only the computer can say the sound." : soundWhoOwn(kind) ? "Own choice. Choose the same as on the page before to follow it again." : "Same as on Notifications and sound." })),
   ];
+  if (radio) kids.push(el("div", { className: "card" }, el("h4", { textContent: "Who says the sound?" }), seg,
+    el("p", { className: "hint", textContent: soundWhoOwn(kind) ? "Own choice. Choose the same as on the page before to follow it again." : "Same as on Notifications and sound." })));
   if (radio && slot !== undefined && who !== "phone") {
     const sel = el("select", { "aria-label": "Tone on the radio", onchange: e => tnChoose(slot, +e.target.value) });
     sel.append(el("option", { value: 0, textContent: t("Silent"), selected: !TN.kinds[slot] }));
@@ -19468,7 +19481,7 @@ function renderToolsHome(box) {
     ]),
     hubGroup("Troubleshooting", [
       tool("pin", "A message's journey", "See the way to someone", toolGo("journey")),
-      tool("status", "Ping test", "Loss and round trip", () => { state.target = null; setView("diag"); }),
+      tool("status", "Connection test", "How well messages get through", () => { state.target = null; setView("diag"); }),
       tool("log", "Traffic and debugging", "Every packet, live", () => $("btn-traffic").click(), { adv: true }),
       tool("nodes", "Network crawl", "Who hears whom", () => { state.target = null; setView("diag"); }, { adv: true }),
       tool("nodes", "DHT check", "Does the backbone DHT work", () => { state.target = null; setView("diag"); }, { adv: true }),

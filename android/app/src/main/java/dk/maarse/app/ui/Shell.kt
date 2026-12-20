@@ -88,7 +88,7 @@ enum class Tab(val title: String) { CHATS("Chats"), MAP("Map"), EXPLORE("Explore
 enum class MePage(val title: String) {
     MESHCORE("MeshCore"), NODE("Profile and account"), RADIO("Role and regions"), APP("Notifications and sound"), ATAK("ATAK"),
     HOST("Internet and sharing"), FIRMWARE("Firmware"), FLASH("New radio by cable"), TONES("Radio tones"), WARDRIVING("War driving"), WAR_FOUND("Found on this trip"),
-    EXPERIMENTAL("Tools"), RADIOHOME("Radio"), NETHOME("Network"), TROUBLE("Troubleshooting"), X_SPECTRUM("Spectrum"), X_RECORDINGS("Recordings"), X_GPS("GPS"), X_NEIGHBOURS("Signal per neighbour"), X_POWER("Battery and temperature"), X_PING("Ping test"), X_CRAWL("Network crawl"), X_DHT("DHT check"), X_SIGHT("Sight"), X_AIM("Antenna aiming"), X_WALK("Range walk"), X_FOX("Fox hunt"), X_OK("Are you OK?"), X_JOURNEY("A message's journey"),
+    EXPERIMENTAL("Tools"), RADIOHOME("Radio"), NETHOME("Network"), TROUBLE("Troubleshooting"), X_SPECTRUM("Spectrum"), X_RECORDINGS("Recordings"), X_GPS("GPS"), X_NEIGHBOURS("Signal per neighbour"), X_POWER("Battery and temperature"), X_PING("Connection test"), X_CRAWL("Network crawl"), X_DHT("DHT check"), X_SIGHT("Sight"), X_AIM("Antenna aiming"), X_WALK("Range walk"), X_FOX("Fox hunt"), X_OK("Are you OK?"), X_JOURNEY("A message's journey"),
     TRAFFIC("Traffic and debugging"), APPEARANCE("Appearance and language"),
     BATCH("Change several repeaters"),
     SHARE_PAGES("Your Pages"),

@@ -128,7 +128,8 @@ fun SignalBadge(snr: Int?, modifier: Modifier = Modifier, none: String = "not he
             Row(Modifier.height(11.dp), horizontalArrangement = Arrangement.spacedBy(1.5.dp), verticalAlignment = Alignment.Bottom) {
                 listOf(4, 6, 8, 11).forEachIndexed { i, h -> Box(Modifier.width(3.dp).height(h.dp).clip(RoundedCornerShape(1.dp)).background(if (i < on) c else c.copy(alpha = 0.3f))) }
             }
-            RawText((if (snr > 0) "+" else "") + tr("{0} dB", snr), style = Type.tag, color = c)
+            // Simple view: plain words; the dB number is for the Advanced view.
+            RawText(if (SettingsView.advanced) (if (snr > 0) "+" else "") + tr("{0} dB", snr) else tr(signalWord(snr)), style = Type.tag, color = c)
         } else RawText(tr(none), style = Type.tag, color = c)
     }
 }
@@ -140,7 +141,7 @@ fun SegmentedTabs(items: List<String>, selected: Int, onSelect: (Int) -> Unit, m
 
 /**
  * Two to four equal segments (each at least 48 dp) on a surface2 track; the selected one is filled green. A segment in
- * [disabled] is dimmed and struck through; a tap on it shows why ([whyDisabled], English, translated when shown).
+ * [disabled] is dimmed (no strikethrough); a tap on it shows why ([whyDisabled], English, translated when shown).
  * Read by TalkBack as a radio group.
  */
 @Composable
@@ -165,7 +166,7 @@ fun SegmentedControl(
             ) {
                 Text(label, style = Type.button, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = when { off -> p.textMute; on -> p.onAccent; else -> p.text },
-                    textDecoration = if (off) TextDecoration.LineThrough else null)
+                    )
             }
         }
     }

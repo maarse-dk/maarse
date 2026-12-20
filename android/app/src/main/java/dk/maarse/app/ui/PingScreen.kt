@@ -51,7 +51,10 @@ import dk.maarse.app.Node
 import dk.maarse.app.PingTest
 import dk.maarse.app.tr
 
-private fun snr(v: Int?) = if (v == null) "–" else (if (v > 0) "+" else "") + v + " dB"
+private fun snr(v: Int?) = if (v == null) "–" else if (SettingsView.advanced) (if (v > 0) "+" else "") + v + " dB" else tr(signalWord(v))
+
+/** The link choices in plain words in the Simple view (the stored values stay the same). */
+private fun viaName(i: Int) = if (SettingsView.advanced) PingTest.VIA_NAMES[i] else listOf("Automatic", "Radio only", "Internet only", "Radio and internet in turn")[i]
 
 /** Experimental > Ping test: repeated trace routes with loss, round trip, hops and SNR, optionally with the phone's position. */
 @Composable
@@ -82,20 +85,20 @@ fun PingPage() {
 
     // The mockup's form: rows that open sheets, then one Start button across the width.
     Column(Modifier.fillMaxWidth()) {
-        PageIntro("Sends a trace route again and again and counts the answers.")
-        WhyCard(tr("It counts loss, round trip, hops and the worst SNR on the way. Use it on a walk or a drive to find how far you reach. A ping costs airtime, so keep the interval at 10 seconds or more."), "What does it measure?")
+        PageIntro(if (SettingsView.advanced) "Sends a trace route again and again and counts the answers." else "Sends a small test again and again and counts the answers.")
+        WhyCard(tr(if (SettingsView.advanced) "It counts loss, round trip, hops and the worst SNR on the way. Use it on a walk or a drive to find how far you reach. A ping costs airtime, so keep the interval at 10 seconds or more." else "It counts how many tests get through, how long they take, how many stops they pass and how good the signal is. Use it on a walk or a drive to find how far you reach. Each test uses the radio, so keep the time between tests at 10 seconds or more."), "What does it measure?")
         Group(Modifier.padding(top = 8.dp)) {
             NavRow("Target", Icons.Outlined.GpsFixed, value = if (dest.isEmpty()) tr("Choose") else Node.label(dest)) { if (!busy) sheet = "target" }
             NavRow("Pings", Icons.Outlined.Repeat, value = count) { if (!busy) sheet = "count" }
             NavRow("Seconds between", Icons.Outlined.Timer, value = tr("{0} s", interval)) { if (!busy) sheet = "interval" }
-            NavRow("Links the pings may use", Icons.Outlined.Hub, value = tr(PingTest.VIA_NAMES[via])) { if (!busy) sheet = "via" }
+            NavRow("Links the pings may use", Icons.Outlined.Hub, value = tr(viaName(via))) { if (!busy) sheet = "via" }
             ToggleRow("Save my position", "With each ping, for a walk or a drive", gps, last = true) { on ->
                 if (!on) gps = false
                 else if (Node.hasLocation(ctx)) gps = true
                 else permission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
             }
         }
-        if (via != 0) PageNote("LoRa only and TCP only need a host with both a radio and internet links: the route is looked for again over that kind of link only.")
+        if (via != 0) PageNote(if (SettingsView.advanced) "LoRa only and TCP only need a host with both a radio and internet links: the route is looked for again over that kind of link only." else "Radio only and Internet only need a host with both a radio and internet links: the route is looked for again over that kind of link only.")
         PrimaryButton(if (busy) "Stop" else "Start", {
             if (busy) PingTest.stop()
             else if (Regex("[0-9a-f]{32}").matches(dest)) PingTest.start(ctx, dest, count.toIntOrNull() ?: 10, interval.toIntOrNull() ?: 10, gps, via)
@@ -118,7 +121,7 @@ fun PingPage() {
         }
         "count" -> Sheet("Pings", { sheet = null }) { ChoiceList(listOf("5", "10", "20", "50").map { it to it }, count, raw = true) { count = it; sheet = null } }
         "interval" -> Sheet("Seconds between", { sheet = null }) { ChoiceList(listOf("10", "20", "30", "60").map { it to tr("{0} s", it) }, interval, raw = true) { interval = it; sheet = null } }
-        "via" -> Sheet("Links the pings may use", { sheet = null }) { ChoiceList(PingTest.VIA_NAMES.mapIndexed { i, n -> i.toString() to tr(n) }, via.toString(), raw = true) { via = it.toInt(); sheet = null } }
+        "via" -> Sheet("Links the pings may use", { sheet = null }) { ChoiceList(PingTest.VIA_NAMES.indices.map { i -> i.toString() to tr(viaName(i)) }, via.toString(), raw = true) { via = it.toInt(); sheet = null } }
     }
     Column(Modifier.fillMaxWidth()) {
         val r = run
@@ -148,8 +151,8 @@ fun PingPage() {
             if (s.byVia.size > 1) {
                 Card2 {
                     for (v in s.byVia) Text(
-                        tr(PingTest.VIA_NAMES[v.via]) + ": " + tr("{0} of {1} answered", v.answered, v.sent) + ", " + tr("{0} % lost", v.lossPct) +
-                            (if (v.avgMs != null) ", " + tr("round trip {0} ms on average, {1} hops on average", v.avgMs, v.avgHops) else ""),
+                        tr(viaName(v.via)) + ": " + tr("{0} of {1} answered", v.answered, v.sent) + ", " + tr("{0} % lost", v.lossPct) +
+                            (if (v.avgMs != null) ", " + (if (SettingsView.advanced) tr("round trip {0} ms on average, {1} hops on average", v.avgMs, v.avgHops) else tr("response time {0} ms on average", v.avgMs)) else ""),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -159,12 +162,12 @@ fun PingPage() {
             Card2 {
                 for (p in r.pings) {
                     val what = when (p.state) {
-                        PingTest.State.OK -> "${p.rttMs} ms · " + tr(plural(p.hops ?: 0, "hop")) + " · " + tr("out {0}", snr(p.outMin)) + " · " + tr("back {0}", snr(p.backMin))
+                        PingTest.State.OK -> "${p.rttMs} ms · " + hopsPlain(p.hops ?: 0) + " · " + tr("out {0}", snr(p.outMin)) + " · " + tr("back {0}", snr(p.backMin))
                         PingTest.State.WAITING -> tr("waiting…")
                         PingTest.State.ERROR -> tr("error: {0}", p.text)
                         PingTest.State.LOST -> tr("no answer")
                     }
-                    Text("#${p.seq}  ${if (r.via != 0) "[" + PingTest.VIA_NAMES[p.via].substringBefore(" only") + "] " else ""}$what", style = MaterialTheme.typography.bodyMedium)
+                    Text("#${p.seq}  ${if (r.via != 0) "[" + viaName(p.via).substringBefore(" only") + "] " else ""}$what", style = MaterialTheme.typography.bodyMedium)
                     if (p.lat != null && p.lon != null) {
                         Text("%.5f, %.5f (±%d m)".format(p.lat, p.lon, p.accM ?: 0), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

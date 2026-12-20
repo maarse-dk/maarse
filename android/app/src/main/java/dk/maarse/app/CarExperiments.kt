@@ -172,7 +172,7 @@ internal class PowerTool : CarTool(tr("Battery and temperature"), tr("The radio'
     }
 }
 
-internal class PingTool(private val dest: String) : CarTool(tr("Ping test"), tr("Loss and round trip to one node")) {
+internal class PingTool(private val dest: String) : CarTool(tr("Connection test"), tr("Loss and round trip to one node")) {
     override fun running() = PingTest.run.value?.let { !it.finished } == true
     override val every = 1000L
     override fun startOrStop(context: CarContext) { if (running()) PingTest.stop() else PingTest.start(context, dest, 10, 10, true) }

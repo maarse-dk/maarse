@@ -155,7 +155,7 @@ private class CarNodeScreen(carContext: CarContext, private val map: CarMapContr
             n.hops?.let { Item(tr("Distance in the network"), if (it == 0) tr("Direct") else if (it == 1) tr("1 hop") else tr("{0} hops", it)) },
             n.mv?.let { Item(tr("Battery"), "%.1f V".format(it / 1000.0)) },
             callRow(),
-            if (repeater) Item(tr("Ping test"), tr("Loss and round trip")) { go(CarToolScreen(carContext, map, PingTool(addr))) }
+            if (repeater) Item(tr("Connection test"), tr("Loss and round trip")) { go(CarToolScreen(carContext, map, PingTool(addr))) }
             else Item(tr("Send a quick message")) { go(CarQuickReplyScreen(carContext, "dm:$addr", name(addr))) },
         )
     }
@@ -299,7 +299,7 @@ private class CarNetworkScreen(carContext: CarContext, private val map: CarMapCo
             Item(tr("Status"), networkStatus() + " · " + if (links == 1) tr("1 internet connection") else tr("{0} internet connections", links)),
             Item(tr("Neighbours"), if (Node.neighbors.value.size == 1) tr("1 radio nearby") else tr("{0} radios nearby", Node.neighbors.value.size)) { go(CarNeighboursScreen(carContext)) },
             Item(tr("Alerts"), alerts.lastOrNull()?.text ?: tr("None received")),
-            Item(tr("Ping test"), tr("Loss and round trip")) { go(CarPickNodeScreen(carContext, tr("Ping test"), repeatersOnly = false) { CarToolScreen(carContext, map, PingTool(it)) }) },
+            Item(tr("Connection test"), tr("Loss and round trip")) { go(CarPickNodeScreen(carContext, tr("Connection test"), repeatersOnly = false) { CarToolScreen(carContext, map, PingTool(it)) }) },
             Item(tr("Network crawl"), tr("Who hears whom")) { go(CarPickNodeScreen(carContext, tr("Network crawl"), repeatersOnly = true) { CarToolScreen(carContext, map, CrawlTool(it)) }) },
         )
     }
