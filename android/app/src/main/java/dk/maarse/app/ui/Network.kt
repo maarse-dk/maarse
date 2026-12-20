@@ -75,7 +75,7 @@ import dk.maarse.app.StatusSource
 import dk.maarse.app.formatStat
 
 /** Pages behind the Mesh place's Details list and backbones. */
-enum class NetPage(val title: String) { BACKBONE("Backbone"), BACKBONES("Backbones"), ALERTS("Alerts"), NEIGHBOURS("Neighbours and routes"), NUMBERS("All numbers"), LOG("Log"), PAGES("Pages"), ANNOUNCES("Nearby") }
+enum class NetPage(val title: String) { BACKBONE("Backbone"), BACKBONES("Internet servers"), ALERTS("Alerts"), NEIGHBOURS("Neighbours and routes"), NUMBERS("All numbers"), LOG("Log"), PAGES("Pages"), ANNOUNCES("Nearby") }
 
 /**
  * Network: the net around you as a picture (you, the radios you hear, the backbones) with the state on top, then the
@@ -163,7 +163,7 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
             NavRow("Nearby", Icons.Outlined.SettingsInputAntenna) { onPage(NetPage.ANNOUNCES) }
             NavRow("Repeaters", Icons.Outlined.Router, sub = tr("The ones you manage, and the ones you see")) { go(MePage.REPEATERS) }
             if (adv) NavRow("Signal per neighbour", Icons.Outlined.ShowChart) { go(MePage.X_NEIGHBOURS) }
-            if (bbs.isNotEmpty()) NavRow("Backbones", Icons.Outlined.Public, value = bbs.size.toString()) { onPage(NetPage.BACKBONES) }
+            if (bbs.isNotEmpty()) NavRow("Internet servers", Icons.Outlined.Public, value = bbs.size.toString()) { onPage(NetPage.BACKBONES) }
             NavRow("Alerts", Icons.Outlined.WarningAmber, value = if (alerts.isEmpty()) null else tr("{0} active", alerts.size), dot = if (alerts.isEmpty()) null else Dot.BAD, last = true) { onPage(NetPage.ALERTS) }
         }
         GroupTitle("Your node")
@@ -388,7 +388,7 @@ private fun NeighboursPage() {
                 val addr = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }
                 val title = friendlyName(addr?.let { Node.label(it) } ?: n.prefix.take(8))
                 val person = addr?.let { Node.nodes.value[it] }?.let { kindOf(it) == NodeKind.PERSON } == true
-                val sub = if (n.ageS >= 0) tr("heard {0}", time(System.currentTimeMillis() - n.ageS * 1000)) else tr("heard {0}×", n.count) + " · ${n.rssi} dBm"
+                val sub = if (n.ageS >= 0) tr("heard {0}", time(System.currentTimeMillis() - n.ageS * 1000)) else tr("heard {0}×", n.count) + (if (n.rssi != 0) " · ${n.rssi} dBm" else "")
                 ListRow(title, raw = true, sub = sub,
                     leading = { if (person) Tile(Icons.Outlined.Person, category = Category.PEOPLE) else Tile(Icons.Outlined.CellTower, category = Category.NETWORK) },
                     trailing = Trailing.Custom { SignalBadge(n.snr, none = if (n.ageS >= 0) "no signal value" else "not heard") })

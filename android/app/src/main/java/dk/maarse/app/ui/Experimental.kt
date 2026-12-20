@@ -254,7 +254,7 @@ fun NeighbourSignalPage() {
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text("${if (last.snr > 0) "+" else ""}${last.snr} dB", fontWeight = FontWeight.Bold, color = colour)
-                    Text("${last.rssi} dBm · ${tr(trend)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text((if (last.rssi != 0) "${last.rssi} dBm · " else "") + tr(trend), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (i < byLink.lastIndex) RowDivider()

@@ -448,6 +448,9 @@ internal fun ProfilePage(go: (MePage) -> Unit) {
     val card = contactCard(Node.me.value?.addr, myKey) // later: the account address (needs the person key in the card format)
     if (showCard && card != null) ContactCardSheet(card) { showCard = false }
     val member = person?.state == PersonState.MEMBER
+    val profileConn by Node.conn.collectAsState()
+    // A phone that is the node without a radio has no mast height and no radio that moves (docs/concepts/who-is-the-node.md).
+    val profileRadio = profileConn.mode == Mode.BLE || ((profileConn.mode == Mode.PHONE || profileConn.mode == Mode.SERVER) && ModemBridge.enabled(ctx))
     val sh = sharing
     val addr = shownAddress()
     val shortA = shortAddr(addr ?: "") + "…"
@@ -474,7 +477,7 @@ internal fun ProfilePage(go: (MePage) -> Unit) {
                     Node.send(dk.maarse.app.Cmd.setSharing(prec, (sh.lat * 1e7).toInt(), (sh.lon * 1e7).toInt(), telemetry, moves, carry)); Node.send(dk.maarse.app.Cmd.getSharing())
                 }
                 NavRow("Share my position", Icons.Outlined.Place, sub = tr(positionName(sh.prec)), category = Category.ACCOUNT) { posSheet = true }
-                ToggleRow("The radio moves", "Car, boat, bike or backpack. Then nobody asks about mast height and a fixed place.", sh.moves, Icons.Outlined.DirectionsCar, Category.ACCOUNT) { set(moves = it) }
+                if (profileRadio) ToggleRow("The radio moves", "Car, boat, bike or backpack. Then nobody asks about mast height and a fixed place.", sh.moves, Icons.Outlined.DirectionsCar, Category.ACCOUNT) { set(moves = it) }
                 // "Carry messages for others" lives on Role and regions (Help others), as in the mockup.
                 ToggleRow("Share battery and uptime", "Helps others see whether a node is doing well", sh.telemetry, Icons.Outlined.BatteryStd, Category.ACCOUNT, last = true) { set(telemetry = it) }
             }
@@ -623,7 +626,7 @@ internal fun RadioPage(go: (MePage) -> Unit, onConnect: () -> Unit) {
     var details by remember { mutableStateOf(false) }
     StatusHero(tr(state), if (radioOn) Dot.OK else Dot.WARN, onTap = { details = !details }, picture = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            HeroNode(Icons.Outlined.Smartphone, tr("Phone") + "\n" + tr(if (ble) "= screen" else "= the node"), dim = false, filled = true)
+            HeroNode(Icons.Outlined.Smartphone, tr("Phone") + "\n" + tr(if (ble) "= screen" else "is your node"), dim = false, filled = true)
             Canvas(Modifier.width(90.dp).height(2.dp)) {
                 drawLine(if (radioOn) Color(0xFF5CC0A0) else Color(0xFFE7A94B), Offset(0f, 0f), Offset(size.width, 0f), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
             }
@@ -654,10 +657,10 @@ internal fun RadioPage(go: (MePage) -> Unit, onConnect: () -> Unit) {
     }
     GroupTitle("Setting up")
     Group {
-        NavRow("Set up a radio", Icons.Outlined.Tune) { guide = true }
+        NavRow("Set up a radio", Icons.Outlined.Tune, last = !hasRadio && !SettingsView.advanced) { guide = true }
         // A new board is reached from the guide ("No, or not sure"); the row stays for the Advanced view.
-        if (SettingsView.advanced) NavRow("New radio by cable", Icons.Outlined.Memory, sub = tr("Put Må:rse on a board in the phone's USB port")) { go(MePage.FLASH) }
-        NavRow("Firmware", Icons.Outlined.Memory, last = true) { go(MePage.FIRMWARE) }
+        if (SettingsView.advanced) NavRow("New radio by cable", Icons.Outlined.Memory, sub = tr("Put Må:rse on a board in the phone's USB port"), last = !hasRadio) { go(MePage.FLASH) }
+        if (hasRadio) NavRow("Firmware", Icons.Outlined.Memory, last = true) { go(MePage.FIRMWARE) }
     }
     if (hidden > 0) {
         Text(tr(if (hidden == 1) "1 technical item is hidden in the Simple view." else "{0} technical items are hidden in the Simple view.", hidden),

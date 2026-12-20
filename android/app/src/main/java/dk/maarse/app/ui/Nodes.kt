@@ -174,7 +174,7 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
                         rows.forEachIndexed { i, r ->
                             ListRow(r.name, raw = true, sub = r.sub, tag = if (r.mc) "MeshCore" to TagKind.MESHCORE else null,
                                 leading = { Tile(Icons.Outlined.CellTower, if (r.mc) null else Category.NETWORK, meshcore = r.mc) },
-                                trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { SignalBadge(r.snr); Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
+                                trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { if (r.snr != null || r.seen <= 0) SignalBadge(r.snr); Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
                                 onClick = { if (r.mc) onMcNode(r.key) else onContact(r.key) })
                             if (i < rows.lastIndex) RowDivider(60.dp)
                         }

@@ -234,7 +234,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         if (BuildConfig.CAR_NAVIGATION) lines += summary()
         CarMap.strongest(Node.neighbors.value)?.let { n ->
             val name = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }?.let { Node.label(it) } ?: n.prefix
-            lines += "${CarInbox.spokenName(name)} · SNR ${n.snr} dB · ${n.rssi} dBm"
+            lines += "${CarInbox.spokenName(name)} · SNR ${n.snr} dB" + (if (n.rssi != 0) " · ${n.rssi} dBm" else "")
         }
         val car = car()
         if (car != null && CarSettings.nextRepeater(carContext)) {

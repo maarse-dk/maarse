@@ -7084,7 +7084,8 @@ function renderProfile(box) {
   const lat = el("input", { placeholder: "Latitude, e.g. 56.1567", value: sh.lat ? sh.lat.toFixed(5) : "" });
   const lon = el("input", { placeholder: "Longitude, e.g. 10.2107", value: sh.lon ? sh.lon.toFixed(5) : "" });
   const posRows = [hubRow("pin", "Share my position", null, () => profilePositionDialog(sh, lat, lon), { value: t(PRECISION[sh.prec] || "Off") })];
-  posRows.push(pfSwitch("range", "This radio moves", "Car, boat, bike or backpack. Then you are not asked about mast height and fixed site.", sh.moves, v => sendShare({ moves: v })));
+  // No radio connected: this computer is the node and there is no radio that moves (docs/concepts/who-is-the-node.md).
+  if (statVal(46) != null) posRows.push(pfSwitch("range", "This radio moves", "Car, boat, bike or backpack. Then you are not asked about mast height and fixed site.", sh.moves, v => sendShare({ moves: v })));
   const carryRow = host ? pfSwitch("host", "Carry messages for others", "Keeps messages for people who cannot be reached, for up to 2 hours, and hands them on when it meets them. It cannot read them. Costs some battery and airtime.", sh.carry, v => sendShare({ carry: v })) : null;
   posRows.push(pfSwitch("pin", "Use this device's position", "For the map and for sharing: when the radio has no GPS, or no radio is connected. The browser asks for permission.", devGpsOn(), v => { store.set("device-gps", v); devGps.sent = 0; devGpsApply(); renderChat(); }));
   posRows.push(pfSwitch("batt", "Share battery and uptime", "Helps others see whether a node is doing well", sh.telemetry, v => sendShare({ telemetry: v })));
@@ -10936,7 +10937,7 @@ function hxNeighboursTab(wrap) {
     const trend = v.length < 6 ? "new" : end - first <= -3 ? "dropping" : end - first >= 3 ? "improving" : "steady";
     wrap.append(el("div", { className: "sn-mrow" },
       el("span", { style: `border-left:10px solid ${HX_COLOURS[i % 5]};padding-left:8px` }, el("b", { textContent: name || prefix.slice(0, 8) }), el("br"), el("small", { className: "muted", textContent: t("{0} readings · last {1} ago", v.length, ago(now - last[0])) })),
-      el("span", { style: "text-align:right" }, el("b", { textContent: (last[2] > 0 ? "+" : "") + last[2] + " dB" }), el("br"), el("small", { className: "muted", textContent: last[3] + " dBm · " + t(trend) }))));
+      el("span", { style: "text-align:right" }, el("b", { textContent: (last[2] > 0 ? "+" : "") + last[2] + " dB" }), el("br"), el("small", { className: "muted", textContent: (last[3] ? last[3] + " dBm · " : "") + t(trend) }))));
   });
   hxKeepRow(wrap);
 }
@@ -17977,7 +17978,7 @@ function sparkline(vals, w, h, vmax) {
 // Backbones this host is linked to: info, response time, call and speed test.
 function backboneCard() {
   const c = el("div", { className: "card" });
-  c.append(el("h4", { textContent: "Backbones" }));
+  c.append(el("h4", { textContent: "Internet servers" }));
   const up = s => s < 120 ? s + " s" : s < 7200 ? Math.floor(s / 60) + " min" : s < 172800 ? Math.floor(s / 3600) + " h" : Math.floor(s / 86400) + " days";
   for (const b of state.backbones) {
     const name = b.name.replace(/^tcp (out|in) /, "").replace(/:\d+$/, "");
@@ -19447,7 +19448,7 @@ function renderRadioHome(box) {
   kids.push(hubGroup("Setting up", [
     legacyRow("radio", "Set up a radio", "A guided setup of a radio: repeater, Wi-Fi, name and place", "btn-setup"),
     adv ? legacyRow("radio", "Radios", "Role, regions, battery and GPS of the radios", "btn-radio") : (hidden++, null),
-    legacyRow("chip", "Firmware", null, "btn-firmware"),
+    rs.ok ? legacyRow("chip", "Firmware", null, "btn-firmware") : null,
     adv ? legacyRow("radio", "MeshCore gateway", "A Wi-Fi radio that reaches MeshCore for this computer", "btn-mcgw") : (hidden++, null),
   ]));
   hubAdvNote(kids, hidden);

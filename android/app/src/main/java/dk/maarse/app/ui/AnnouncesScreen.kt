@@ -68,10 +68,10 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
                         Group {
                             part.forEachIndexed { i, (addr, hops, at) ->
                                 val n = nodes[addr]
-                                val sub = listOfNotNull(n?.let { kindLabel(it) }, tr(if (hops == 0) "direct" else plural(hops, "hop")), if (addr in Pages.sharing) tr("has Pages") else null, tr("for {0}", tr(ago(now - at)))).joinToString(" · ")
+                                val sub = listOfNotNull(n?.let { kindLabel(it) }, tr(if (hops == 0) "direct" else plural(hops, "hop")), if (addr in Pages.sharing) tr("has Pages") else null, ago(now - at)).joinToString(" · ")
                                 ListRow(friendlyName(Node.label(addr)), raw = true, sub = sub,
                                     leading = { Tile(if (title == "Repeaters") Icons.Outlined.CellTower else Icons.Outlined.Person, if (title == "Repeaters") Category.NETWORK else Category.PEOPLE) },
-                                    trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { SignalBadge(snrOf(addr)); Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
+                                    trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { snrOf(addr)?.let { SignalBadge(it) }; Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
                                     onClick = { onUser(addr) })
                                 if (i < part.lastIndex) RowDivider(60.dp)
                             }
