@@ -240,7 +240,7 @@ private fun fileLabelShown(text: String): String = when {
     // The end text of Are you OK? is sent in the sender's language: show the English one in ours.
     text == "Are you OK? has ended. I am fine. No more check-ins." -> tr(text)
     text == "Photo" -> tr("Photo")
-    text.startsWith("[A message from this contact could not be decrypted") -> tr(text)
+    text.startsWith("[A message from this contact could not be decrypted") -> tr("This message could not be read")
     else -> text
 }
 

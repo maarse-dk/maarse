@@ -272,3 +272,45 @@ NEW: none.
 | chat | no | no |
 
 Of the 5: 1 yes, 4 no. All 21 views: 17 yes, 4 no.
+
+## Round 5
+
+Judged from `<view>-1400-r5.png` and `<view>-1000-r5.png` (real data) against the round 4 remarks. Only the 4 "no" views were checked again.
+
+### Shared faults (round 5)
+
+- **S12 fixed at 1400 px:** the Chats item now shows the two badges side by side ("21" purple, "3" green) instead of stacked. 1000 px still shows one "3" badge and a dot.
+- **S3 fixed at 1000 px:** the Dig card reads "Profil og konto" with the full "21" badge visible (radio, activity and connections shots).
+- **Sensorer subtitle still flickers:** "Dine sensorer og deres alarmer" in radio-1400, "3 sensorer" everywhere else.
+- **Inner scroll area** remains on Forbindelser (second scroll bar inside the page).
+
+### radio (Radioer): good enough: yes
+FIXED: the status rows have a green dot and "Forbundet"; Baudrate is gone from Enkel visning (now under "Mere"); Regioner is a closed fold like Administratorer.
+REMAINS (polish): card title "Forbundne radioer" over the internet row; back link "‹ Radio" vs title "Radioer"; "Forbundet til internettet · Forbundet" says the same thing twice.
+NEW: none.
+
+### activity (Aktivitet): good enough: no
+FIXED: the English first row is now Danish ("Forbundet til radio 095cc5f3. ×2").
+REMAINS: "2 forbindelse(r) oppe.", "Historik på værten: …" ("værten"), "Forbundet via maarse-host" (host name, and repeats "Forbundet til Må:rse"). "Hørte 124 radioer" still has no time and no sign that it can be opened. Times still monospace. The hex radio id "095cc5f3" in the first row means nothing to an ordinary user (use the radio's name or "din radio").
+NEW: none. Close: four wording fixes and one missing time.
+
+### connections (Forbindelser): good enough: no
+FIXED: one "Mere" per card; MQTT / Home Assistant is now a closed fold.
+REMAINS: heading "Backbone (TCP)" (write "Internet"); "Offentlige backbone-servere" has no help line; "hvilke pakker" in the anonymous-numbers text.
+NEW (first visible now that MQTT is folded): the **APRS (radioamatører)** card is fully open in Enkel visning (Dit kaldesignal, APRS-server på internettet, Kanal til APRS-beskeder, "adresse:port … rotate.aprs2.net:14580"). It is for licensed radio amateurs only; fold it like MQTT or move it under Avanceret.
+
+### chat (public channel): good enough: no
+FIXED: hop chips and area chips are gone from the bubbles; the mail icon after sender names is gone; "Er du OK? Slut." is capitalised; S12 at 1400 px and S3 at 1000 px (see shared).
+REMAINS: the voice message preview is still not "Talebesked": it is now **"voice.c2 (1 KB, audio/x-codec2) – t…"** (file name and MIME type, worse than round 4's "Voice message"). MeshCore previews still show the small flag letters "DK" ("DK 9270 Zepsus", "@[DK 9270 Ze…").
+NEW (polish): own channel is "public" in lowercase while the MeshCore one is "Public"; the "~" before names (~Designtest, ~TestPhoneA71, ~Må:rse Turtle) is not explained.
+
+### Summary (round 5)
+
+| View | Round 4 | Round 5 |
+|---|---|---|
+| radio | no | yes |
+| activity | no | no |
+| connections | no | no |
+| chat | no | no |
+
+Of the 4: 1 yes, 3 no. All 21 views: 18 yes, 3 no.

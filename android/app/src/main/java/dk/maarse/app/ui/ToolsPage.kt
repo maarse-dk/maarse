@@ -50,7 +50,7 @@ import dk.maarse.app.tr
 /** A tool on the Tools page: its page, the small picture on its card and the line under the name. */
 private data class ToolCard(val page: MePage, val art: Art, val sub: String, val advanced: Boolean = false, val needsRadio: Boolean = false)
 
-private enum class Art { PULSE, SOS, JOURNEY, PING, LIST, NODES, SIGHT, GAUGE, ANTENNA, WALK, BUBBLES, WAVE, BARS }
+private enum class Art { PULSE, SOS, JOURNEY, PING, LIST, NODES, SIGHT, GAUGE, ANTENNA, WALK, BUBBLES, WAVE, BARS, RING }
 
 /** The Tools page (You › Tools): safety, troubleshooting, finding radios, coverage and air, as cards with a picture. */
 @Composable
@@ -74,7 +74,7 @@ fun ToolsPage(onGo: (MePage) -> Unit) {
             ToolCard(MePage.X_PING, Art.PING, tr("Loss and round trip")),
             ToolCard(MePage.TRAFFIC, Art.LIST, tr("Every packet, live"), advanced = true),
             ToolCard(MePage.X_CRAWL, Art.NODES, tr("Who hears whom"), advanced = true),
-            ToolCard(MePage.X_DHT, Art.NODES, tr("Does the backbone DHT work"), advanced = true),
+            ToolCard(MePage.X_DHT, Art.RING, tr("Does the backbone DHT work"), advanced = true),
         ),
         "Find radios" to listOf(
             ToolCard(MePage.X_SIGHT, Art.SIGHT, tr("Point with the camera")),
@@ -158,6 +158,11 @@ private fun ToolArtDrawing(art: Art, modifier: Modifier) {
                 val pts = listOf(.5f to .5f, .15f to .25f, .85f to .2f, .2f to .85f, .8f to .8f)
                 pts.drop(1).forEach { (x, y) -> line(.5f to .5f, x to y) }
                 pts.forEachIndexed { i, (x, y) -> drawCircle(a, (if (i == 0) 8 else 5).dp.toPx(), Offset(x * w, y * h)) }
+            }
+            Art.RING -> {
+                val pts = (0 until 6).map { i -> val t = i * 2 * Math.PI / 6; (.5f + .38f * kotlin.math.cos(t).toFloat()) to (.5f + .38f * kotlin.math.sin(t).toFloat()) }
+                pts.forEachIndexed { i, p -> line(p, pts[(i + 1) % pts.size]) }
+                pts.forEach { (x, y) -> drawCircle(a, 5.dp.toPx(), Offset(x * w, y * h)) }
             }
             Art.SIGHT -> { drawCircle(a, h * .45f, Offset(w / 2, h / 2), style = st); drawArc(a, -60f, 70f, true, Offset(w / 2 - h * .45f, h * .05f), androidx.compose.ui.geometry.Size(h * .9f, h * .9f)) }
             Art.GAUGE -> { drawArc(a, 180f, 180f, false, Offset(w / 2 - h * .5f, h * .15f), androidx.compose.ui.geometry.Size(h, h), style = st); line(.5f to .65f, .62f to .3f) }

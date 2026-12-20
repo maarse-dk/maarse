@@ -534,8 +534,8 @@ private fun ProfileHero(member: Boolean, backedUp: Boolean, onTap: () -> Unit) {
             }
         }
     })
-    val a = shownAddress()?.let { shortAddr(it) + "…" } ?: ""
-    RawText(tr("Address {0}", a) + " · " + (if (!member) tr("Only this phone") else if (live.size == 1) tr("1 device") else tr("{0} devices", live.size)),
+    // The address itself is shown once, in the "Your address" row below.
+    RawText(if (!member) tr("Only this phone") else if (live.size == 1) tr("1 device") else tr("{0} devices", live.size),
         Modifier.fillMaxWidth().padding(bottom = 8.dp), style = Type.rowSub, color = Palette.c.textSub, textAlign = TextAlign.Center)
 }
 
@@ -703,7 +703,10 @@ internal fun HeroNode(icon: ImageVector, label: String, dim: Boolean, size: Dp =
             } else Modifier), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(size * 0.5f), tint = if (filled) p.onAccent else if (dim) p.textSub else p.text)
         }
-        RawText(label, style = Type.rowSub.copy(fontSize = 12.sp, lineHeight = 15.sp), color = p.textSub, textAlign = TextAlign.Center, maxLines = 3)
+        // Each line stays on one line and is cut with an ellipsis, so a name never breaks in the middle of a word.
+        label.split("\n").forEach { part ->
+            RawText(part, Modifier.fillMaxWidth(), style = Type.rowSub.copy(fontSize = 12.sp, lineHeight = 15.sp), color = p.textSub, textAlign = TextAlign.Center, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
     }
 }
 
