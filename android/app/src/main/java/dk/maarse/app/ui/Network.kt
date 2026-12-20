@@ -144,6 +144,18 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
         }
         NetHero(state, dot, tr("Via {0}", via), nb, bbs, airtime = if (hasRadio) s[41] else null) { onPage(NetPage.NEIGHBOURS) }
         if (!online && onConnect != null) PrimaryButton("Connect", onConnect, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        // The plain top: a few lines in everyday words and one button. The technical rows are behind Details below.
+        if (online) {
+            val person = Node.person.collectAsState().value
+            Card2(Modifier.padding(top = 8.dp)) {
+                if (hasRadio && !radioLost) Text(if (nb.isEmpty()) "Your radio does not hear other radios nearby yet." else if (nb.size == 1) "Your radio hears 1 other radio nearby." else tr("Your radio hears {0} other radios nearby.", nb.size))
+                if (links > 0) Text("You are connected to the internet.")
+                TextButton(onClick = {
+                    Node.send(Cmd.announce())
+                    if (person?.state == dk.maarse.app.PersonState.MEMBER) Node.personSetup(dk.maarse.app.PersonOp.SYNC)
+                }, Modifier.heightIn(min = 48.dp)) { Text("Update now") }
+            }
+        }
         val adv = SettingsView.advanced
         GroupTitle("The network")
         Group {
@@ -164,8 +176,10 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
         }
         GroupTitle("Other radio networks")
         Group { NavRow("MeshCore", Icons.Outlined.Hub, sub = tr("A separate identity for writing with MeshCore users"), tag = "MeshCore" to TagKind.MESHCORE, last = true) { go(MePage.MESHCORE) } }
-        GroupTitle("For the technical")
-        Group {
+        // Everything technical sits behind Details, closed until asked for.
+        var detailsOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+        TextButton({ detailsOpen = !detailsOpen }, Modifier.padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 48.dp)) { Text(tr("Details") + if (detailsOpen) " ▴" else " ▾") }
+        if (detailsOpen) Group {
             if (adv) NavRow("All numbers", Icons.Outlined.FormatListBulleted) { onPage(NetPage.NUMBERS) }
             if (adv) NavRow("Log", Icons.Outlined.FormatListBulleted) { onPage(NetPage.LOG) }
             NavRow("Troubleshooting", Icons.Outlined.Build, sub = tr("Shortcut · You › Tools"), category = Category.APP, shortcut = true, last = true) { go(MePage.EXPERIMENTAL) }

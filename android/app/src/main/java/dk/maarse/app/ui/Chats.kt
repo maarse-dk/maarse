@@ -1193,9 +1193,31 @@ private fun detailRows(m: Msg, isDm: Boolean, area: String): List<Pair<String, S
 private fun MessageDetails(m: Msg, isDm: Boolean, area: String) {
     val rows = detailRows(m, isDm, area)
     if (rows == null) { Text("No route details for this message.", style = MaterialTheme.typography.labelSmall, color = Palette.c.textSub); return }
-    for ((k, v) in rows) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    for ((k, v) in rows) DetailLine(k, v)
+}
+
+/** One label and value line of a message's details; a route gets its own full-width lines (see [RouteLines]). */
+@Composable
+internal fun DetailLine(k: String, v: String) {
+    if (k == "Route" && v.contains(" › ")) { RouteLines(v.split(" › ")); return }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(k, style = MaterialTheme.typography.labelSmall, color = Palette.c.textSub)
-        RawText(tr(v), style = MaterialTheme.typography.labelSmall, color = Palette.c.text)
+        RawText(tr(v), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelSmall, color = Palette.c.text)
+    }
+}
+
+/**
+ * A route: the label on one line, the stops on their own left-aligned line. More than four stops show
+ * "N stops: first › … › last" with a Show all toggle, the same as the PC client.
+ */
+@Composable
+internal fun RouteLines(stops: List<String>, textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelSmall) {
+    var all by rememberSaveable(stops.size) { mutableStateOf(false) }
+    val long = stops.size > 4
+    Column(Modifier.fillMaxWidth()) {
+        Text("Route", style = MaterialTheme.typography.labelSmall, color = Palette.c.textSub)
+        RawText(if (!long || all) stops.joinToString(" › ") else tr("{0} stops", stops.size) + ": " + stops.first() + " › … › " + stops.last(), Modifier.fillMaxWidth(), style = textStyle, color = Palette.c.text)
+        if (long) Text(if (all) "Show less" else "Show all", Modifier.clickable { all = !all }.padding(vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -1208,7 +1230,8 @@ private fun MessageDetailsSheet(m: Msg, isDm: Boolean, area: String, onJourney: 
         if (rows == null) Hint("No route details for this message.")
         else Group {
             rows.forEachIndexed { i, (k, v) ->
-                ListRow(k, trailing = Trailing.Custom {
+                if (k == "Route" && v.contains(" › ")) Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { RouteLines(v.split(" › "), Type.body) }
+                else ListRow(k, trailing = Trailing.Custom {
                     RawText(tr(v), Modifier.widthIn(max = 220.dp), style = Type.body, color = p.textSub, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                 })
                 if (i < rows.lastIndex) RowDivider()

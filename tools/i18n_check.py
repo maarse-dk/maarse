@@ -42,6 +42,14 @@ def check_files():
         except ValueError as e:
             problems.append(f"{path.name}: not valid JSON ({e})")
             continue
+        stray = [k for k in data if k not in ("meta", "texts")]
+        if stray:
+            problems.append(f"{path.name}: {len(stray)} key(s) sit outside \"texts\" and are never used, for example {stray[0][:50]!r}")
+        pairs = []
+        load_pairs = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=lambda p: pairs.extend(k for k, _ in p) or dict(p))
+        dupes = sorted({k for k in pairs if pairs.count(k) > 1 and len(k) > 1})
+        if dupes:
+            problems.append(f"{path.name}: duplicate key(s) {dupes[:3]}")
         meta = data.get("meta", {})
         if meta.get("code") != path.stem:
             problems.append(f"{path.name}: meta.code must be '{path.stem}'")

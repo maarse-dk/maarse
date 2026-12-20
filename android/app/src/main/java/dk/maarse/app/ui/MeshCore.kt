@@ -126,9 +126,9 @@ private fun listTime(seconds: Long): String {
     val days = ChronoUnit.DAYS.between(moment.toLocalDate(), LocalDate.now(zone))
     return when {
         days <= 0 -> "%02d:%02d".format(moment.hour, moment.minute)
-        days == 1L -> "Yesterday"
-        days < 7 -> moment.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
-        else -> "${moment.dayOfMonth}/${moment.monthValue}"
+        days == 1L -> tr("Yesterday")
+        days < 7 -> moment.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+        else -> java.text.SimpleDateFormat("d MMM", Locale.getDefault()).format(java.util.Date(seconds * 1000))
     }
 }
 
@@ -142,9 +142,9 @@ private fun dayName(seconds: Long): String {
     val date = Instant.ofEpochSecond(seconds).atZone(zone).toLocalDate()
     val days = ChronoUnit.DAYS.between(date, LocalDate.now(zone))
     return when {
-        days <= 0 -> "Today"
+        days <= 0 -> tr("Today")
         days == 1L -> "Yesterday"
-        else -> "${date.dayOfMonth}/${date.monthValue}/${date.year}"
+        else -> java.text.SimpleDateFormat(if (days > 300) "d MMMM yyyy" else "d MMMM", Locale.getDefault()).format(java.util.Date(seconds * 1000))
     }
 }
 
@@ -460,10 +460,7 @@ private fun McDetails(c: Node.McConversation, m: Node.McMessage) {
         rows += "Signal" to "SNR ${Math.round(m.snr)} dB"
     }
     if (m.mine && m.repeaters.isNotEmpty()) rows += "Repeated by" to m.repeaters.joinToString(", ") { name(it) }
-    for ((k, v) in rows) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(k, style = MaterialTheme.typography.labelSmall, color = muted)
-        RawText(v, style = MaterialTheme.typography.labelSmall, color = Palette.c.text)
-    }
+    for ((k, v) in rows) DetailLine(k, v)
     if (rows.isEmpty()) Text("No route details for this message.", style = MaterialTheme.typography.labelSmall, color = muted)
 }
 
