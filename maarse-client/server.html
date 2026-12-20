@@ -1104,9 +1104,10 @@ function renderMeshcore() {
 // Radio time of the gateway radio: the worker's numbers for the last hour, as a share of the 10 % limit.
 function renderModem(m) {
   if (!m) { tiles("mc-modem-tiles", [["-", "no answer from the radio yet"]]); return; }
-  const old = m.connected ? (m.ageSeconds > 30 ? " (old: " + dur(m.ageSeconds) + " ago)" : "") : " (not connected)";
   const list = [];
-  if (m.freqMHz != null) list.push([m.freqMHz.toFixed(3) + " MHz", "frequency in the radio" + old]);
+  if (!m.connected) list.push(["no", "gateway radio connected to the worker"]);
+  else if (m.ageSeconds > 30) list.push([dur(m.ageSeconds), "since the radio last answered"]);
+  if (m.freqMHz != null) list.push([m.freqMHz.toFixed(3) + " MHz", "frequency in the radio"]);
   if (m.bwKHz != null) list.push([m.bwKHz + " kHz", "bandwidth in the radio"]);
   if (m.sf != null) list.push(["SF" + m.sf + " · 4/" + m.cr, "spreading factor and coding rate in the radio"]);
   if (m.powerDbm != null) list.push([m.powerDbm + " dBm", "power in the radio"]);
@@ -1126,9 +1127,9 @@ function renderRadioTime(r) {
     return;
   }
   const t = r.total, limit = r.limitPercent || 10, used = limit ? t.percent / limit * 100 : 0;
-  const old = r.fresh ? "" : " (old: " + dur(r.ageSeconds) + " ago)";
   tiles("mc-radio-tiles", [
-    [t.percent.toFixed(2) + " %", "of the " + limit + " % limit" + old, used >= 80 ? "More than 80 % of the limit is used." : "Share of the last hour the radio was transmitting."],
+    [t.percent.toFixed(2) + " %", "share of the 10 % limit", used >= 80 ? "More than 80 % of the limit is used." : "Share of the last hour the radio was transmitting."],
+    ...(r.fresh ? [] : [[dur(r.ageSeconds), "since the radio worker wrote these numbers"]]),
     [(t.airMs / 1000).toFixed(1) + " s", "time on air"],
     [n(t.messages), "message packets sent", "Direct and channel messages, including repeats."],
     [n(t.adverts), "adverts"],
