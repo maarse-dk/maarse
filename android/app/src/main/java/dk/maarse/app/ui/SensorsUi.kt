@@ -530,11 +530,8 @@ private fun AreaChartCard(node: String, lead: SensorChan?, range: Long, rangeIx:
     val pal = Palette.c
     SCard {
         if (pts.any { it.second != null }) {
-            LineChart(pts, area = true, lines = limits, lineLabels = limits.map { tr("alarm {0}", fmt(it) + if (lead?.unit.orEmpty().isNotBlank()) " " + lead!!.unit else "") })
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(listOf("−24 h", "−7 d", "−30 d")[rangeIx], style = Type.rowSub, color = pal.textSub)
-                Text("now", style = Type.rowSub, color = pal.textSub)
-            }
+            val now = System.currentTimeMillis() / 1000.0
+            SensorHistoryChart(pts, now - range, now, lead?.unit.orEmpty(), limits, limits.map { tr("alarm {0}", fmtU(it, lead?.unit.orEmpty()) + if (lead?.unit.orEmpty().isNotBlank()) " " + lead!!.unit else "") }) { fmtU(it, lead?.unit.orEmpty()) }
             // The same four numbers as the PC client's graph: what the graph spans, so the line can be read without an axis.
             val vals = pts.mapNotNull { it.second }
             val unit = lead?.unit.orEmpty()
@@ -659,7 +656,8 @@ private fun ChannelCard(node: String, c: SensorChan, range: Long, alarmed: Boole
             RawText(tr(c.name), Modifier.weight(1f), style = Type.rowSub, color = Palette.c.textSub)
             RawText(fmtU(c.value, c.unit) + " " + c.unit, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = if (alarmed) Palette.c.bad else Palette.c.text)
         }
-        LineChart(pts)
+        val now = System.currentTimeMillis() / 1000.0
+        SensorHistoryChart(pts, now - range, now, c.unit) { fmtU(it, c.unit) }
     }
 }
 
