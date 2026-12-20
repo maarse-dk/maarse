@@ -115,7 +115,7 @@ internal fun BlePicker(onDone: (String?, String?) -> Unit) {
                 val a = r.device.address
                 if (found.any { it.first == a }) return
                 // The advertised name first: the phone caches the name it saw at pairing, so a renamed radio would show its old one.
-                val n = r.scanRecord?.deviceName ?: r.device.name ?: "Unknown node"
+                val n = r.scanRecord?.deviceName ?: r.device.name ?: "Unknown device"
                 found.add(Triple(a, n, r.rssi))
             }
         }
@@ -177,7 +177,7 @@ internal fun NodeSection(radioPart: Boolean = true) {
     // The radio page changes values in a sheet: tap a row, change, save.
     var edit by remember { mutableStateOf<String?>(null) }
 
-    // Site is for a fixed node on a roof or mast: a repeater or an anchor. A client (a phone) has none.
+    // Site is for a fixed radio on a roof or mast: a repeater or an anchor. A client (a phone) has none.
     val fixedNode = when (conn.mode) {
         Mode.PHONE, Mode.SERVER -> hostRole(ctx, conn.mode == Mode.SERVER) in listOf("repeater", "anchor")
         Mode.BLE -> stats[7] == 1 || stats[7] == 3
@@ -185,12 +185,12 @@ internal fun NodeSection(radioPart: Boolean = true) {
     }
     if (radioPart) {
         // Mockup: the why card, Role and Regions with their value on the right, then Help others.
-        WhyCard("The role decides whether your node passes messages on for others. A phone you carry is a Client. A node on a roof or mast is a Repeater. Regions keep channel messages local: a message marked with a region only travels where nodes have it.",
+        WhyCard("The role decides whether your radio passes messages on for others. A phone you carry is a Client. A radio on a roof or mast is a Repeater. Regions keep channel messages local: a message marked with a region only travels where radios have it.",
             title = "What does a role do?", modifier = Modifier.padding(top = 8.dp))
         Group(Modifier.padding(top = 12.dp)) {
             NavRow("Role", value = tr(roleSummary().substringBefore(" · "))) { edit = "role" }
             NavRow("Regions", value = regions?.names?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(", ") { tr(regionTitle(it)) }?.ifEmpty { null } ?: tr("The whole network"), last = !fixedNode) { edit = "regions" }
-            if (fixedNode) NavRow("Site", sub = tr("Antenna height and gain, for a fixed node"), last = true) { edit = "site" }
+            if (fixedNode) NavRow("Site", sub = tr("Antenna height and gain, for a fixed radio"), last = true) { edit = "site" }
         }
         // A radio carries by its role; only a host that is the node has this choice.
         val sh = sharing
@@ -207,7 +207,7 @@ internal fun NodeSection(radioPart: Boolean = true) {
     if (radioPart) {
     // The role sheet (mockup): one line, then the five roles as radio rows with a line each.
     if (edit == "role") Sheet("Role", { edit = null }) {
-        Text("The role decides whether the node passes messages on for others.", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = Type.rowSub, color = Palette.c.textSub)
+        Text("The role decides whether the radio passes messages on for others.", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = Type.rowSub, color = Palette.c.textSub)
         val server = conn.mode == Mode.SERVER
         val current = when (conn.mode) { Mode.BLE -> stats[7]?.let { HOST_ROLES.getOrNull(it) }; Mode.PHONE, Mode.SERVER -> hostRole(ctx, server); Mode.REMOTE -> null }
         var asked by remember { mutableStateOf<String?>(null) }
@@ -227,14 +227,14 @@ internal fun NodeSection(radioPart: Boolean = true) {
         }
         if (conn.mode == Mode.REMOTE) PageNote("You follow a host on another computer. Its role is set on that computer.")
         asked?.let { role ->
-            ConfirmDialog(tr("Switch to {0}?", tr(Names.ROLES[HOST_ROLES.indexOf(role)])), tr("The node restarts to apply the new role. Messages may be delayed for a moment."), "Switch",
+            ConfirmDialog(tr("Switch to {0}?", tr(Names.ROLES[HOST_ROLES.indexOf(role)])), tr("The radio restarts to apply the new role. Messages may be delayed for a moment."), "Switch",
                 onConfirm = { setHostRole(ctx, server, role); asked = null }, onDismiss = { asked = null }, rawTitle = true, icon = Icons.Outlined.Tune)
         }
     }
     }
 
     if (radioPart && fixedNode) {
-    if (edit == "site") Sheet("Site, for a fixed node", { edit = null }) { SiteCard() }
+    if (edit == "site") Sheet("Site, for a fixed radio", { edit = null }) { SiteCard() }
     }
 
     if (radioPart) {
@@ -317,9 +317,9 @@ internal fun BleCodeCard(own: Boolean?, send: (Int) -> Unit) {
     var ask by remember { mutableStateOf<Int?>(null) }
     GroupTitle("Bluetooth code")
     Card2 {
-        Text("A phone or computer must type this code to use the node over Bluetooth. Write it down: the node never shows it. A forgotten code is replaced over USB, or over the network by an administrator.",
+        Text("A phone or computer must type this code to use the radio over Bluetooth. Write it down: the radio never shows it. A forgotten code is replaced over USB, or over the network by an administrator.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(when (own) { null -> "Whether the node has its own code is not known yet."; true -> "The node has its own code."; false -> "The node still has the factory code 123456." },
+        Text(when (own) { null -> "Whether the radio has its own code is not known yet."; true -> "The radio has its own code."; false -> "The radio still has the factory code 123456." },
             style = MaterialTheme.typography.bodySmall)
         CodeFields(input)
         TextButton(onClick = { ask = input.value() }) { Text("Save code") }
@@ -327,7 +327,7 @@ internal fun BleCodeCard(own: Boolean?, send: (Int) -> Unit) {
     ask?.let { pin ->
         AlertDialog(onDismissRequest = { ask = null },
             title = { Text("Save code") },
-            text = { Text("Save this Bluetooth code on the node? Other paired phones are forgotten and must type the new code.") },
+            text = { Text("Save this Bluetooth code on the radio? Other paired phones are forgotten and must type the new code.") },
             confirmButton = { TextButton(onClick = { ask = null; send(pin); input.one = ""; input.two = "" }) { Text("OK") } },
             dismissButton = { TextButton(onClick = { ask = null }) { Text("Cancel") } })
     }
@@ -344,7 +344,7 @@ internal fun OwnCodeDialog() {
         title = { Text("Choose your own Bluetooth code") },
         text = {
             androidx.compose.foundation.layout.Column {
-                Text("This node still has the factory code 123456, which everyone knows. Choose your own 6-digit code and write it down: the node never shows it.")
+                Text("This radio still has the factory code 123456, which everyone knows. Choose your own 6-digit code and write it down: the radio never shows it.")
                 CodeFields(input)
             }
         },
@@ -385,7 +385,7 @@ internal fun AdminSection() {
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
         PageNote("The address of the device you manage this node from, not its own.")
         if (refused) GuideLive("bad", tr("Not saved: at most 4 lines, each an address of 32 characters (0-9 and a-f)."))
-        if (sent == saved) GuideLive("ok", tr("Saved on the node."))
+        if (sent == saved) GuideLive("ok", tr("Saved on the radio."))
         PrimaryButton("Save administrators", {
             val list = parseAdminList(text)
             refused = list == null
@@ -463,7 +463,7 @@ private val HOST_FIELDS = listOf(
     Field("post", Kind.HEADING, "Post office"),
     Field("--no-post-office", Kind.BOOL_OFF, "Keep mail for others (post office)", "Copies of mail for offline people, as one of three replicas."),
     Field("--mail-quota-mb", Kind.TEXT, "Post office size (MB)", "0 = no limit."),
-    Field("--mailbox", Kind.TEXT, "My mailbox", "Address of a node that stores mail for me (32 hex characters)."),
+    Field("--mailbox", Kind.TEXT, "My mailbox", "Address of a device that stores mail for me (32 hex characters)."),
     Field("sharing", Kind.HEADING, "Sharing"),
     Field("--no-observe", Kind.BOOL_OFF, "Share anonymous numbers", "What a radio on this phone hears (which packets and how strong), never message text, contacts or your position. It goes to the shared network (nj01), so everyone can see where coverage is good. The address of a moving device is replaced by one that changes every day. Switch it off to share nothing."),
     Field("announce", Kind.HEADING, "Announcing and history"),
@@ -496,7 +496,7 @@ private val HOST_FIELDS = listOf(
     Field("", Kind.MORE, "More", SATELLITE_DETAILS),
 )
 
-private const val APRS_DETAILS = "APRS-IS is the internet network of amateur radio position and message reports. Each Må:rse node that shares a position becomes an APRS object under your call sign (name M plus the first 8 characters of its address), at most once every 10 minutes. Messages to your call sign go into the channel above and are acknowledged on APRS. Text is limited to 67 ASCII characters per APRS message. With a KISS TNC the packets are AX.25 UI frames to APZMRS."
+private const val APRS_DETAILS = "APRS-IS is the internet network of amateur radio position and message reports. Each Må:rse device that shares a position becomes an APRS object under your call sign (name M plus the first 8 characters of its address), at most once every 10 minutes. Messages to your call sign go into the channel above and are acknowledged on APRS. Text is limited to 67 ASCII characters per APRS message. With a KISS TNC the packets are AX.25 UI frames to APZMRS."
 private const val SATELLITE_DETAILS = "Driver and options, as driver:key=value,... . Available: sim (a test satellite between two hosts: one host has role=ground,listen=host:port, the other role=device,connect=host:port; other keys period, length, offset, latency, loss, seed, budget as messages/seconds, up, down). trillium is reserved for the Trillium modem and gives an error until its driver exists. The link is never a backbone link."
 
 private val SERVER_FIELDS = listOf(
@@ -617,7 +617,7 @@ internal fun HostSection(server: Boolean, only: String? = null) {
         // Mockup: "Share with the public map" (Sharing): none, only nodes on the map, or nodes, traffic and open channels.
         val has = { f: String -> lines.any { it.first == f } }
         val level = if (!has("--public-map")) 0 else if (has("--public-traffic") || has("--share-open-channels")) 2 else 1
-        val levels = listOf("Nothing", "Only nodes on the map", "Nodes, traffic and open channels")
+        val levels = listOf("Nothing", "Only devices on the map", "Devices, traffic and open channels")
         var pubSheet by remember { mutableStateOf(false) }
         Group(Modifier.padding(top = 16.dp)) { NavRow("Share with the public map", value = tr(levels[level]), last = true) { pubSheet = true } }
         if (pubSheet) Sheet("Share with the public map", { pubSheet = false }) {
@@ -819,7 +819,7 @@ fun ServerPanel() {
 }
 
 
-/** Site of a fixed node (repeater, anchor, host on a roof or mast): where it
+/** Site of a fixed radio (repeater, anchor, host on a roof or mast): where it
  *  stands, how high the antenna is, its gain and who owns it. Sent in the
  *  node's announces, so maps and coverage pictures can use the real numbers. */
 @SuppressLint("MissingPermission")
@@ -834,7 +834,7 @@ private fun SiteCard() {
     var owner by remember(s) { mutableStateOf(s?.owner ?: "") }
     var lat by remember(sharing) { mutableStateOf(sharing?.takeIf { it.prec > 0 && it.lat != 0.0 }?.let { "%.5f".format(java.util.Locale.ROOT, it.lat) } ?: "") }
     var lon by remember(sharing) { mutableStateOf(sharing?.takeIf { it.prec > 0 && it.lon != 0.0 }?.let { "%.5f".format(java.util.Locale.ROOT, it.lon) } ?: "") }
-    Text("For a radio on a roof or mast. The node sends this in its announces, so maps and coverage pictures use the real antenna height, gain and power. Everything here is public: anyone can read it.",
+    Text("For a radio on a roof or mast. The radio sends this in its announces, so maps and coverage pictures use the real antenna height, gain and power. Everything here is public: anyone can read it.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (s == null) { Text("Fetching…"); return }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -867,6 +867,6 @@ private fun SiteCard() {
             }
             Node.send(Cmd.getSite()); Node.send(Cmd.announce())
         }) { Text("Save") }
-        if (s.heightDm > 0) TextButton(onClick = { Node.send(Cmd.setSite(0, 0, "")); Node.send(Cmd.getSite()) }) { Text("Not a fixed node") }
+        if (s.heightDm > 0) TextButton(onClick = { Node.send(Cmd.setSite(0, 0, "")); Node.send(Cmd.getSite()) }) { Text("Not a fixed radio") }
     }
 }

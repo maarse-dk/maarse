@@ -222,7 +222,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
             OutlinedButton(onClick = onWarDriving, Modifier.heightIn(min = 48.dp)) { Text("War driving settings", maxLines = 1) }
         }
         if (sel != null) PointCard(sel, onNode, onSensor, onMessage)
-        else if (base.isEmpty() && aprsPoints.isEmpty()) EmptyScene(Scene.MAP, tr("No node shares a position yet"), tr("A node shows up here when it shares where it is (under Profile and account). Nothing is guessed."), Modifier.padding(vertical = 0.dp))
+        else if (base.isEmpty() && aprsPoints.isEmpty()) EmptyScene(Scene.MAP, tr("No device shares a position yet"), tr("A device shows up here when it shares where it is (under Profile and account). Nothing is guessed."), Modifier.padding(vertical = 0.dp))
         else if (shown.isEmpty()) PageNote(tr("Nothing in this filter shares a position."))
         else PageNote(tr("Tap a point to see who it is and how well you hear it."))
         // Friends only appear when they have chosen to share where they are, and each decides how exactly.
@@ -233,7 +233,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
         if (coverageOn) CoverageNote(spots)
         Legend(coverageOn, aprsOn)
         if (base.isNotEmpty() && noPosition > 0) Text(
-            if (noPosition == 1) "1 node has not shared a position and is not drawn." else "$noPosition nodes have not shared a position and are not drawn.",
+            if (noPosition == 1) "1 device has not shared a position and is not drawn." else "$noPosition devices have not shared a position and are not drawn.",
             Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     val map: @Composable (Modifier) -> Unit = { mapModifier ->
@@ -273,7 +273,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
             RowDivider(60.dp); ListRow("War driving settings", leading = { Tile(Icons.Outlined.Layers) }, trailing = Trailing.Shortcut, onClick = { layersOpen = false; onWarDriving() })
         }
         Legend(coverageOn, aprsOn)
-        if (base.isNotEmpty() && noPosition > 0) PageNote(tr(if (noPosition == 1) "1 node has not shared a position and is not drawn." else "{0} nodes have not shared a position and are not drawn.", noPosition))
+        if (base.isNotEmpty() && noPosition > 0) PageNote(tr(if (noPosition == 1) "1 device has not shared a position and is not drawn." else "{0} devices have not shared a position and are not drawn.", noPosition))
         androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 16.dp))
     }
 }
@@ -365,11 +365,11 @@ private fun FullMap(
                 }
                 if (sel != null) PointCard(sel, onNode, onSensor, onMessage)
                 if (open) Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-                    if (base.isEmpty()) EmptyScene(Scene.MAP, tr("No node shares a position yet"), tr("A node shows up here when it shares where it is (under Profile and account). Nothing is guessed."))
+                    if (base.isEmpty()) EmptyScene(Scene.MAP, tr("No device shares a position yet"), tr("A device shows up here when it shares where it is (under Profile and account). Nothing is guessed."))
                     else if (near.isEmpty()) PageNote(tr("Nothing in this filter shares a position."))
                     else Group {
                         near.forEachIndexed { i, pt ->
-                            ListRow(pt.name, raw = true, sub = listOfNotNull(tr(when (pt.kind) { PKind.PERSON -> "Person"; PKind.REPEATER -> "Repeater"; PKind.SENSOR -> "Sensor"; PKind.NODE -> "Node"; PKind.APRS -> "APRS station" }),
+                            ListRow(pt.name, raw = true, sub = listOfNotNull(tr(when (pt.kind) { PKind.PERSON -> "Person"; PKind.REPEATER -> "Repeater"; PKind.SENSOR -> "Sensor"; PKind.NODE -> "Device"; PKind.APRS -> "APRS station" }),
                                 me?.let { distText(distKm(it, pt)) }, if (pt.heard > 0) tr("heard {0}", time(pt.heard)) else null).joinToString(" · "),
                                 leading = { Box(Modifier.size(36.dp).clip(Radius.field).background(pinColor(pt.kind)), contentAlignment = Alignment.Center) { RawText(pt.name.trimStart('~').take(1).uppercase(), style = Type.rowTitle, color = Color.White) } },
                                 onClick = { onSelect(pt.id); open = false })
@@ -788,7 +788,7 @@ internal fun PointCard(p: MapPoint, onNode: (String) -> Unit, onSensor: (String)
             Avatar(if (own) tr("You") else p.name, p.id, 44.dp)
             Column(Modifier.weight(1f)) {
                 Text(p.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val kind = when (p.kind) { PKind.PERSON -> "Person"; PKind.REPEATER -> "Repeater"; PKind.SENSOR -> "Sensor"; PKind.NODE -> "Node"; PKind.APRS -> "APRS station" }
+                val kind = when (p.kind) { PKind.PERSON -> "Person"; PKind.REPEATER -> "Repeater"; PKind.SENSOR -> "Sensor"; PKind.NODE -> "Device"; PKind.APRS -> "APRS station" }
                 Text(if (own) p.value else listOfNotNull(kind, if (p.kind == PKind.SENSOR) p.value.ifBlank { null } else hopsText(p.hops), if (p.heard > 0) tr("heard {0}", time(p.heard)) else null).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // A friend chooses how exactly they share where they are.
@@ -813,7 +813,7 @@ internal fun Legend(coverage: Boolean = false, aprs: Boolean = false) {
         if (coverage) for ((fill, name) in layerKeys(MapLayer.current)) LegendItem(coverageColor(fill), false, name)
         LegendItem(pinColor(PKind.PERSON), true, "Person")
         LegendItem(pinColor(PKind.REPEATER), true, "Repeater")
-        LegendItem(pinColor(PKind.NODE), true, "Node")
+        LegendItem(pinColor(PKind.NODE), true, "Device")
         LegendItem(pinColor(PKind.SENSOR), true, "Sensor")
         if (aprs) LegendItem(AprsViolet, false, "APRS station")
     }

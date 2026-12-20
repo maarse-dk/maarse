@@ -60,7 +60,7 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
             val (reps, rest) = live.partition { nodes[it.first]?.let { n -> kindOf(n) == NodeKind.REPEATER } == true }
             LazyColumn {
                 item { PageIntro("Radios and repeaters heard right now.") }
-                if (live.isEmpty()) item { EmptyScene(Scene.RADIO, tr("Nobody heard yet"), tr("Nodes announce themselves every few hours (on the internet every ten minutes). They show up here while you are connected.")) }
+                if (live.isEmpty()) item { EmptyScene(Scene.RADIO, tr("Nobody heard yet"), tr("Devices announce themselves every few hours (on the internet every ten minutes). They show up here while you are connected.")) }
                 for ((title, part) in listOf("Repeaters" to reps, (if (SettingsView.advanced) "People and other nodes" else "People and other radios") to rest)) {
                     if (part.isEmpty()) continue
                     item { GroupTitle(title) }

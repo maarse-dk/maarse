@@ -554,7 +554,7 @@ fun Welcome(nav: Nav) {
                 Group {
                     ListRow("Send messages without the internet", leading = { Tile(Icons.Outlined.ChatBubbleOutline) }, trailing = Trailing.None); RowDivider(60.dp)
                     ListRow("Reach people far away through the net", leading = { Tile(Icons.Outlined.Hub) }, trailing = Trailing.None); RowDivider(60.dp)
-                    ListRow("See nodes and coverage on a map", leading = { Tile(Icons.Outlined.Map) }, trailing = Trailing.None)
+                    ListRow("See devices and coverage on a map", leading = { Tile(Icons.Outlined.Map) }, trailing = Trailing.None)
                 }
                 Group { ToggleRow("Keep radio firmware on this phone", "About 7 MB. Then a radio can be set up by cable without internet.", keepFirmware, last = true) { keepFirmware = it } }
             }

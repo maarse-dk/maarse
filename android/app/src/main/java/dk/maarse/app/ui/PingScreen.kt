@@ -143,7 +143,7 @@ fun PingPage() {
                 }
                 if (s.farthestM != null) {
                     Text(
-                        tr(if (s.baseIsTarget) "Farthest answered ping: {0} m from the node" else "Farthest answered ping: {0} m from the first position", s.farthestM),
+                        tr(if (s.baseIsTarget) "Farthest answered ping: {0} m from the device" else "Farthest answered ping: {0} m from the first position", s.farthestM),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

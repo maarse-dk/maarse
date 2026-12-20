@@ -369,8 +369,8 @@ internal fun DeleteChatDialog(conv: String, onDismiss: () -> Unit, onDeleted: ()
     val channel = conv.startsWith("ch:")
     ConfirmDialog(
         tr(if (channel) "Delete the chat in {0}?" else "Delete the chat with {0}?", friendlyName(Node.convTitle(conv))),
-        if (channel) tr("Removes the messages from this phone and your node's history. Others keep theirs. You stay in the channel.")
-        else tr("Removes it from this phone and your node's history. The other person keeps their copy.") + " " + tr("It comes back if they write again."),
+        if (channel) tr("Removes the messages from this phone and your device's history. Others keep theirs. You stay in the channel.")
+        else tr("Removes it from this phone and your device's history. The other person keeps their copy.") + " " + tr("It comes back if they write again."),
         "Delete", rawTitle = true, onDismiss = onDismiss,
         onConfirm = { Node.deleteConversation(conv); UndoBar.show("Chat deleted"); onDeleted() },
     )
@@ -836,7 +836,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
             // mailbox = true, via LoRa = true): over 8 KB the file would only
             // wait. Ask whether to compress it for LoRa.
             Node.queryFileLimit(conv.substringAfter(":")) { l ->
-                Node.note(if (l == null) "File route: no answer from the node" else "File route: up to ${l.max / 1024} KB, via LoRa ${l.viaLora}, post office ${l.mailbox}")
+                Node.note(if (l == null) "File route: no answer from the device" else "File route: up to ${l.max / 1024} KB, via LoRa ${l.viaLora}, post office ${l.mailbox}")
                 // Over LoRa a picture goes as colour, grey or dots: the user picks.
                 val lora = if (l != null) l.viaLora && !l.mailbox else Node.fileMax() <= LORA_FILE
                 if (l != null && l.mailbox && bytes.size > LORA_FILE) askLora = Triple(bytes, mime, name)

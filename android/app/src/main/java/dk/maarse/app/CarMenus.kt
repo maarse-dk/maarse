@@ -412,7 +412,7 @@ private class CarPositionScreen(carContext: CarContext) : CarListScreen(carConte
         }
         return listOf(
             Item(tr("Share my position"), tr("Roughly where you are"), on = s.prec > 0, set = { send(prec = if (it) 1 else 0) }),
-            Item(tr("Share battery and uptime"), tr("Helps others see if a node is healthy."), on = s.telemetry, set = { send(telemetry = it) }),
+            Item(tr("Share battery and uptime"), tr("Helps others see if a device is healthy."), on = s.telemetry, set = { send(telemetry = it) }),
         )
     }
 }

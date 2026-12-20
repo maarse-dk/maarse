@@ -415,7 +415,7 @@ fun ChannelGuide(onOpen: (String) -> Unit, onClose: () -> Unit) {
                         }
                     }
                     ChannelStep.DONE -> when {
-                        waitingForGroup -> GuideResult(true, "Making the group…", "Your node makes the group. The chat opens when it is ready.")
+                        waitingForGroup -> GuideResult(true, "Making the group…", "Your device makes the group. The chat opens when it is ready.")
                         kind == ChannelKind.CHANNEL -> GuideResult(true, tr("Joined {0}", "#" + name.trim().removePrefix("#")), "The channel is in your Chats. Say hello.")
                         else -> GuideResult(opened != null, if (opened != null) "Ready to write" else "That did not work", if (opened != null) "The chat is at the top of Chats." else "Try again with another invitation.")
                     }

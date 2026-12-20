@@ -102,7 +102,7 @@ fun SharePagesPage() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (status != "sharing" && pages.isEmpty()) {
             // Nothing shared yet: one picture and one way on.
-            EmptyScene(Scene.PAGE, tr("This phone does not share Pages yet"), tr(if (status == "needs_role") "Pages are shared by a node that passes messages on for others. Give it the role Repeater under Role and regions." else "Write a page or import one, and others can open it over the radio."),
+            EmptyScene(Scene.PAGE, tr("This phone does not share Pages yet"), tr(if (status == "needs_role") "Pages are shared by a device that passes messages on for others. Give it the role Repeater under Role and regions." else "Write a page or import one, and others can open it over the radio."),
                 button = tr("Share your own Pages"), onButton = { importing = true })
             if (err.isNotEmpty()) PageNote(err)
             if (note.isNotEmpty()) PageNote(note)

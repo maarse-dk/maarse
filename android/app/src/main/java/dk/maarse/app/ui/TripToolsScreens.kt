@@ -97,7 +97,7 @@ private fun TripSecond(text: String, onClick: () -> Unit) {
 
 /** The people we can write to: those we know as people, have named, chosen as favourite or have a chat with. */
 /**
- * The mockup's "Choose a node" sheet, one for every tool that needs a node: its name, what it is and how well it was heard.
+ * The mockup's "Choose a device" sheet, one for every tool that needs a node: its name, what it is and how well it was heard.
  * [repeatersOnly] leaves out people and unknown nodes.
  */
 @Composable
@@ -109,7 +109,7 @@ internal fun NodePickerSheet(chosen: String, onDismiss: () -> Unit, repeatersOnl
     val sensorNodes = (dk.maarse.app.Sensors.list.collectAsState().value ?: emptyList()).map { it.node }.toSet()
     val list = nodes.values.filter { it.addr != me?.addr && it.addr !in sensorNodes && (!repeatersOnly || kindOf(it) == NodeKind.REPEATER) }
         .sortedWith(compareByDescending<dk.maarse.app.NodeEntry> { kindOf(it) == NodeKind.REPEATER }.thenByDescending { it.lastHeard }).take(100)
-    Sheet("Choose a node", onDismiss) {
+    Sheet("Choose a device", onDismiss) {
         if (list.isEmpty()) PageNote(if (repeatersOnly) "No repeater heard yet." else "Nobody heard yet.")
         else Group {
             list.forEachIndexed { i, n ->

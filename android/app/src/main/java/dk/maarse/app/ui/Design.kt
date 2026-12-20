@@ -235,7 +235,7 @@ fun DeliveryIcon(status: String, channel: Boolean, onBubble: Boolean = false) {
     val (icon, tint, label) = when {
         status == "delivered" || status == "carried" -> Triple(Icons.Filled.DoneAll, if (onBubble) p.onAccent else p.accent, "Delivered")
         status == "mailbox" -> Triple(Icons.Filled.MailOutline, if (onBubble) p.onAccent else p.warn, "Waiting in a post office")
-        status == "filebox" -> Triple(Icons.Filled.MailOutline, if (onBubble) p.onAccent else p.warn, "Kept by your node until they are reachable")
+        status == "filebox" -> Triple(Icons.Filled.MailOutline, if (onBubble) p.onAccent else p.warn, "Kept by your device until they are reachable")
         status == "sent" -> Triple(Icons.Filled.Done, quiet, if (channel) "Sent" else "Sent, waiting for receipt")
         status == "held" -> Triple(Icons.Filled.Schedule, if (onBubble) p.onAccent else p.warn, "Not delivered yet · keep Må:rse running")
         status == "queued" -> Triple(Icons.Filled.Schedule, if (onBubble) p.onAccent else p.warn, "Waiting for a connection")

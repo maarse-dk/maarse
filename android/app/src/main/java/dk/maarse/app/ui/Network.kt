@@ -302,7 +302,7 @@ private fun NetworkNumbers() {
             // Only the tiles that apply.
             val tiles = buildList<@Composable (Modifier) -> Unit> {
                 add { m -> Tile(m, "Post office", "${s[61] ?: 0} kept", s[60]?.takeIf { it > 0 }?.let { "for ${plural(it, "person", "people")}" } ?: "mail for people away") }
-                if (links > 0) add { m -> Tile(m, "Backbone", plural(links, "link"), s[72]?.let { plural(it.toInt(), "known node") } ?: "internet links") }
+                if (links > 0) add { m -> Tile(m, "Backbone", plural(links, "link"), s[72]?.let { plural(it.toInt(), "known device") } ?: "internet links") }
                 if ((s[96] ?: 0) > 0 || role == "relay") add { m -> Tile(m, "Carrying", "${s[96] ?: 0}", "messages for others") }
                 if (hasRadio) add { m -> Tile(m, "Radio", if (near > 0) plural(near, "radio") else "none heard", "nearby over LoRa") }
             }

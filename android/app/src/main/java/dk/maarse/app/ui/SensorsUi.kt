@@ -700,7 +700,7 @@ fun SensorStartScreen(onPick: (String) -> Unit, onImported: () -> Unit, onUsb: (
             StepDots(2, 5)
         }
         Text("Pick a starting point", style = Type.topBarTitle.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold), color = Palette.c.text)
-        Text("Pick what it should do, test it here, then send it to the node. You can change it later, also over the radio.", style = Type.body, color = Palette.c.textSub)
+        Text("Pick what it should do, test it here, then send it to the device. You can change it later, also over the radio.", style = Type.body, color = Palette.c.textSub)
         Banner(BannerKind.INFO, Icons.Default.Usb, "First setup of a new board", "Done once over USB, from this phone or from a computer. Press here to start: the sensor takes you as its owner. After that, changes can be sent from here.") {
             if (onUsb != null) onUsb() else SensorsNav.usb = true
         }
@@ -1104,7 +1104,7 @@ private fun RulesStep(setup: JSONObject, ctx: android.content.Context, copied: B
     }
     SGroup {
         val q = setup.optJSONObject("quiet")
-        GroupRow("Node went quiet", tr("On your host · {0}", if (q?.optBoolean("on", true) == false) tr("off") else tr("no reading for {0} minutes", q?.optInt("min", 120) ?: 120)), last = false) { open("quiet") }
+        GroupRow("Device went quiet", tr("On your host · {0}", if (q?.optBoolean("on", true) == false) tr("off") else tr("no reading for {0} minutes", q?.optInt("min", 120) ?: 120)), last = false) { open("quiet") }
         GroupRow("Start from a template", "Replaces the inputs and rules", last = false) { open("template") }
         GroupRow(if (copied) "Link copied" else "Copy link", "A line of text with this setup, to send to someone", last = true) {
             (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Må:rse sensor", Sensors.shareText(setup)))
@@ -1115,13 +1115,13 @@ private fun RulesStep(setup: JSONObject, ctx: android.content.Context, copied: B
 }
 
 
-/** The host rule "node went quiet": on or off, and after how many minutes without a reading. */
+/** The host rule "device went quiet": on or off, and after how many minutes without a reading. */
 @Composable
 private fun QuietDialog(setup: JSONObject, onDismiss: () -> Unit) {
     val q = setup.optJSONObject("quiet") ?: JSONObject("""{"on":true,"min":120}""")
     var on by remember { mutableStateOf(q.optBoolean("on", true)) }
     var min by remember { mutableStateOf(q.optInt("min", 120).toString()) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Node went quiet") },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Device went quiet") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Your phone or PC host shows the sensor as quiet when it sends nothing for a while. It catches a dead battery, and needs the host to be running.", style = MaterialTheme.typography.bodySmall)

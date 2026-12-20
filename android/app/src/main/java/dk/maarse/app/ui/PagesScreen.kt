@@ -418,7 +418,7 @@ private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
         val feedChoice = Node.prefs.pagesFeed
         val feed = Pages.sharing.filter { it !in favs && !Pages.isHidden(it) }.filter { feedChoice == "all" || (feedChoice == "favs" && Node.nodes.value[it]?.person == true) }
         if (favs.isEmpty() && Pages.sharing.isEmpty()) {
-            EmptyScene(Scene.PAGE, "No Pages yet", "Pages show up here when a node nearby announces them. Over radio that happens every few hours, over the internet every ten minutes.",
+            EmptyScene(Scene.PAGE, "No Pages yet", "Pages show up here when a device nearby announces them. Over radio that happens every few hours, over the internet every ten minutes.",
                 button = tr("Get started with Pages"), onButton = { readGuide = true })
             if (readGuide) FullGuide { PagesReadGuide { readGuide = false } }
             return@Column
@@ -437,7 +437,7 @@ private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
         }
         if (readGuide) FullGuide { PagesReadGuide { readGuide = false } }
         if (feedChoice == "off") Text("Turned off under Pages settings.", Modifier.padding(horizontal = 32.dp), style = Type.rowSub, color = p.textSub)
-        else if (feed.isEmpty()) EmptyScene(Scene.SEARCH, "Nothing announced right now", "New Pages show here as soon as a node announces them.")
+        else if (feed.isEmpty()) EmptyScene(Scene.SEARCH, "Nothing announced right now", "New Pages show here as soon as a device announces them.")
         else Group {
             feed.forEachIndexed { i, a ->
                 PageRow(name(a), listOfNotNull(hostOf(a), nodes[a]?.hops?.let { h -> if (h <= 0) tr("direct") else tr(plural(h, "hop")) }).joinToString(" · "), a, last = i == feed.lastIndex) { Pages.open("maarse://$a/") }
@@ -957,7 +957,7 @@ internal fun Picture(caption: String, src: String, style: String, base: Pages.Ur
                 }
                 asking != null -> Column(barMod) {
                     androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp))
-                    Text(if (asking.first == "first copy") "Asking the node…" else "Asking for ${asking.first}…", Modifier.padding(horizontal = 10.dp, vertical = 4.dp), color = Color.White, style = small)
+                    Text(if (asking.first == "first copy") "Asking the device…" else "Asking for ${asking.first}…", Modifier.padding(horizontal = 10.dp, vertical = 4.dp), color = Color.White, style = small)
                 }
                 got == null -> Text(if (failed != null) "Tap to try again (${failed.why})" else "Tap to fetch the picture",
                     barMod.padding(6.dp), color = Color.White, style = small, textAlign = TextAlign.Center)

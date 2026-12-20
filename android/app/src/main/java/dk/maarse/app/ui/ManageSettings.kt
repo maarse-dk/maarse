@@ -82,7 +82,7 @@ internal fun NodeSettingsPart() {
         var v by remember(current) { mutableStateOf(current.names) }
         GroupTitle("Regions")
         Card2 {
-            Text(tr("Channel messages marked with a region only travel where nodes have that region. Leave empty to get everything."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Channel messages marked with a region only travel where radios have that region. Leave empty to get everything."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(v, { v = it }, Modifier.weight(1f), label = { Text("e.g. dk, nordjylland") }, singleLine = true)
                 TextButton(onClick = { RemoteAdmin.setRegions(current.strict, v) }, enabled = v.trim() != current.names) { Text("Save") }

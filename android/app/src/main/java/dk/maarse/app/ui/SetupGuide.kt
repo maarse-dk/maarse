@@ -343,7 +343,7 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit, onConnect: () -> Unit = {}
                     SgNote(if (g.moves) "We ask about where it stands, but not about a mast: a radio that moves is always counted as on the way." else "We ask about where it stands and how high the antenna is, so others can see how far it reaches.")
                 }
                 Step.NAME -> {
-                    SgHeading("What is this radio called?", "Others see this name on the map and in the node list.", Scene.RADIO)
+                    SgHeading("What is this radio called?", "Others see this name on the map and in the device list.", Scene.RADIO)
                     OutlinedTextField(g.name, { g.name = it.take(24) }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true, placeholder = { Text("E.g. Repeater Aalborg") })
                     val n = g.name.trim()
                     val taken = n.isNotEmpty() && nodes.values.any { it.addr != me?.addr && it.name?.trim()?.equals(n, ignoreCase = true) == true }

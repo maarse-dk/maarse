@@ -51,7 +51,7 @@ fun CrawlPage() {
         Group(Modifier.padding(top = 8.dp)) {
             NavRow("Start at", value = if (start.isEmpty()) tr("Choose") else friendlyName(Node.label(start)), last = true) { if (!busy) menu = true }
         }
-        if (menu) Sheet("Choose a node", { menu = false }) {
+        if (menu) Sheet("Choose a device", { menu = false }) {
             Group {
                 known.forEachIndexed { i, n ->
                     ListRow(friendlyName(Node.label(n.addr)), raw = true, trailing = Trailing.Radio(start == n.addr), onClick = { start = n.addr; menu = false })
@@ -61,7 +61,7 @@ fun CrawlPage() {
         }
         if (SettingsView.advanced) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             OutlinedTextField(
-                value = max, onValueChange = { max = it.filter(Char::isDigit).take(2) }, enabled = !busy, singleLine = true, label = { Text(tr("Most nodes")) },
+                value = max, onValueChange = { max = it.filter(Char::isDigit).take(2) }, enabled = !busy, singleLine = true, label = { Text(tr("Most devices")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
             )
             OutlinedTextField(
@@ -97,12 +97,12 @@ fun CrawlPage() {
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
             GroupTitle("Result")
             Card2 {
-                Text(tr(if (busy) "{0} nodes asked, {1} answered, {2} links found (still going)" else "{0} nodes asked, {1} answered, {2} links found", s.asked, s.answered, s.links), fontWeight = FontWeight.SemiBold)
-                if (s.silent > 0) Text(tr("{0} did not answer: you must be an administrator of a node, and it must be in reach.", s.silent), style = MaterialTheme.typography.bodySmall, color = muted)
+                Text(tr(if (busy) "{0} devices asked, {1} answered, {2} links found (still going)" else "{0} devices asked, {1} answered, {2} links found", s.asked, s.answered, s.links), fontWeight = FontWeight.SemiBold)
+                if (s.silent > 0) Text(tr("{0} did not answer: you must be an administrator of a radio, and it must be in reach.", s.silent), style = MaterialTheme.typography.bodySmall, color = muted)
                 if (s.odd > 0) Text(tr("{0} links look uneven or one-way: check the antennas or the settings at that end.", s.odd), style = MaterialTheme.typography.bodySmall, color = muted)
                 if (s.unknown > 0) Text(tr("{0} neighbours are not known here (no announce heard), so they were not asked.", s.unknown), style = MaterialTheme.typography.bodySmall, color = muted)
             }
-            GroupTitle("Nodes asked")
+            GroupTitle("Devices asked")
             Card2 {
                 for (n in r.nodes) {
                     val what = when (n.state) {

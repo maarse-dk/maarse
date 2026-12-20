@@ -88,7 +88,7 @@ fun statusText(s: String, channel: Boolean = false, sentAt: Long = 0, group: Boo
     s == "delivered" -> "✓ Delivered" to Green
     s == "carried" -> "✓ Delivered (carried by others)" to Green
     s == "mailbox" -> "✉ Waiting in a post office" to Amber
-    s == "filebox" -> "✉ Kept by your node until they are reachable" to Amber
+    s == "filebox" -> "✉ Kept by your device until they are reachable" to Amber
     s == "sent" -> "Sent, waiting for receipt" to null
     s == "held" && sentAt == 0L -> "◷ Not delivered yet · keep Må:rse running" to Amber
     // A written message is tried for four hours (RETRY_WINDOW_MS in the router).
