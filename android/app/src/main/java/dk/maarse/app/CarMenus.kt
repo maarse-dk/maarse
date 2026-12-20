@@ -296,7 +296,7 @@ private class CarNetworkScreen(carContext: CarContext, private val map: CarMapCo
         val links = Node.backbones.value.size
         val alerts = Node.alerts.value
         return listOf(
-            Item(tr("Status"), networkStatus() + " · " + if (links == 1) tr("1 internet link") else tr("{0} internet links", links)),
+            Item(tr("Status"), networkStatus() + " · " + if (links == 1) tr("1 internet connection") else tr("{0} internet connections", links)),
             Item(tr("Neighbours"), if (Node.neighbors.value.size == 1) tr("1 radio nearby") else tr("{0} radios nearby", Node.neighbors.value.size)) { go(CarNeighboursScreen(carContext)) },
             Item(tr("Alerts"), alerts.lastOrNull()?.text ?: tr("None received")),
             Item(tr("Ping test"), tr("Loss and round trip")) { go(CarPickNodeScreen(carContext, tr("Ping test"), repeatersOnly = false) { CarToolScreen(carContext, map, PingTool(it)) }) },

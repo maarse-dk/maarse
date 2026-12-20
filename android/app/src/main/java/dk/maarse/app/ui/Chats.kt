@@ -233,7 +233,12 @@ private fun previewOf(item: ChatItem): String {
 
 /** Attachment labels are stored in English when the message is made; they are shown in the person's language. */
 private fun fileLabelShown(text: String): String = when {
+    // A voice message from the web client arrives as a file name with a type: say what it is.
+    Regex("""^\S+\.c2 \(\d+ KB, audio/x-codec2\)""").containsMatchIn(text) -> tr("Voice message")
+    Regex("""^Voice message, [\d.]+ s \(\d+ bytes\)$""").matches(text) -> tr("Voice message")
     text.startsWith("Voice message") -> tr("Voice message") + text.removePrefix("Voice message")
+    // The end text of Are you OK? is sent in the sender's language: show the English one in ours.
+    text == "Are you OK? has ended. I am fine. No more check-ins." -> tr(text)
     text == "Photo" -> tr("Photo")
     text.startsWith("[A message from this contact could not be decrypted") -> tr(text)
     else -> text
@@ -721,11 +726,14 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                     next[ev.game] = ev.kind == "play"
                 }
             }
+            // The area shows once for each run of messages from one sender, not on every bubble.
+            var prevRun: Pair<String, String>? = null
             msgs.forEach { m ->
                 if (m.id in hiddenMoves) return@forEach
                 val day = SimpleDateFormat("EEEE d MMM", Locale.getDefault()).format(Date(m.ts))
                 if (day != lastDay) {
                     lastDay = day
+                    prevRun = null
                     item(key = "d$day${m.id}") {
                         DayPill(day)
                     }
@@ -742,8 +750,11 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                     }
                     return@forEach
                 }
+                val runKey = (if (m.mine) "\u0000me" else m.from) to scopes[m.id].orEmpty()
+                val bubbleArea = if (prevRun == runKey) "" else runKey.second
+                prevRun = runKey
                 item(key = m.id) {
-                    Bubble(m, isDm, shown == m.id, m.id == lastOwn, area = scopes[m.id].orEmpty(), onSender = onContact,
+                    Bubble(m, isDm, shown == m.id, m.id == lastOwn, area = bubbleArea, onSender = onContact,
                         onMention = { addr ->
                             // The name the other person announced (the one they are mentioned by), else what we call them.
                             val name = Node.nodes.value[addr]?.name?.takeIf { it.isNotBlank() } ?: Node.label(addr)
@@ -851,7 +862,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                 else Spacer(Modifier.width(6.dp))
                 ComposerField(text, { text = it; error = null }, Modifier.weight(1f),
                     placeholder = if (conn.state == Conn.State.ONLINE) "Message" else "Not connected — the message waits",
-                    counter = if (used > max * 3 / 4) "$used/$max" else null, over = used > max, enabled = me != null,
+                    counter = if (used * 10 > max * 7) "$used/$max" else null, over = used > max, enabled = me != null,
                     trailing = if (isDm && text.isEmpty()) ({ IconButton(onClick = { pickOnly = null; pickGame = true }) { Icon(Icons.Outlined.SportsEsports, tr("Play a game"), tint = p.textSub) } }) else null)
                 val canSend = me != null && text.isNotBlank() && used <= max
                 if (isDm && text.isBlank()) SendCircle(Icons.Outlined.Mic, "Record a voice message", me != null) {

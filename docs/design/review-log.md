@@ -5,6 +5,9 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 
 **Summary (2026-12-20):** PC web client, 100 rows: 16 seen and fixed, 0 seen and OK, 6 seen, still open, 19 seen, fixed in rounds 1-2, not re-checked, 59 cannot be seen (not captured: needs interaction or hardware). Android app, 118 rows: 2 seen, 116 not seen.
 
+**Update 2026-12-20 (late):** PC rounds 3-5 installed and pushed. After round 4 Opus judged 17 of 21 main views good enough; Radio, Activity, Connections and Chat were then fixed in round 5 and seen by the main session at 1400 px only (not yet re-judged by Opus, 1000 px not seen). Focus test on the installed app: 13 fields, none lost focus or text (fields inside closed folds are skipped). Android: parity for rounds 3-5 built and installed on the dev phone; seen on the phone: Chats list, Sensors, You, Network. Radio screen and Profile on Android are not yet matched (no equivalent rows found by the agent).
+
+
 ## PC web client (maarse-client/index.html)
 
 | # | Page | Open via | What it shows | On both | Status | Notes |

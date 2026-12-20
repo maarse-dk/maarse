@@ -221,7 +221,7 @@ fun connectionSummary(): String {
     return buildString {
         append(tr(modeName(c.mode)))
         append(" · " + tr(when { c.state == Conn.State.OFF -> "not connected"; c.state == Conn.State.CONNECTING -> "connecting"; off -> "no connection"; else -> "online" }))
-        if (c.state == Conn.State.ONLINE && c.mode == Mode.PHONE) stats[5]?.let { append(" · " + tr(plural(it, "internet link"))) }
+        if (c.state == Conn.State.ONLINE && c.mode == Mode.PHONE) stats[5]?.let { append(" · " + if (it == 1) tr("1 internet connection") else tr("{0} internet connections", it)) }
     }
 }
 

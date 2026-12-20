@@ -1497,7 +1497,7 @@ object Node : LinkListener {
                 myKey.value = ev.identity
                 Games.connected(ev.addr)
                 rejoinPrivate()
-                note("Node ${shortAddr(ev.addr)} (protocol v${ev.version}, ${ev.maxText} bytes per message)")
+                note("Connected to radio ${shortAddr(ev.addr)}.")
             }
             is Ev.Name -> me.update { it?.copy(name = ev.name) }
             is Ev.Tone -> Tones.onTone(ev.id, ev.name, ev.notes)

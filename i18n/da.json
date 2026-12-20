@@ -7430,6 +7430,11 @@
     "{0} internet connections": "{0} internetforbindelser",
     "Connect this computer": "Forbind denne computer",
     "Everything this computer and Må:rse do, newest first. Kept while this page is open.": "Alt, denne computer og Må:rse gør, nyeste først. Gemmes, mens siden er åben.",
-    "To get the app on a phone, scan this code with the phone's camera and download the Android app.": "For at få appen på en telefon: scan koden med telefonens kamera og hent Android-appen."
+    "To get the app on a phone, scan this code with the phone's camera and download the Android app.": "For at få appen på en telefon: scan koden med telefonens kamera og hent Android-appen.",
+    "What a radio on this phone hears (which packets and how strong), never message text, contacts or your position. It goes to the shared network (nj01), so everyone can see where coverage is good. The address of a moving device is replaced by one that changes every day. Switch it off to share nothing.": "Hvad en radio på denne telefon hører (hvilke pakker og hvor stærkt), aldrig beskedtekst, kontakter eller din position. Det deles med det fælles netværk (nj01), så alle kan se, hvor dækningen er god. Adressen på en enhed i bevægelse erstattes af en, der skifter hver dag. Slå det fra for ikke at dele noget.",
+    "How often this phone announces itself on the radio, 0.25 to 64. Empty uses the default for the role.": "Hvor ofte denne telefon melder sig på radioen, 0,25 til 64. Tomt bruger standard for rollen.",
+    "Saving restarts Må:rse.": "Gem genstarter Må:rse.",
+    "Saved. Restarting Må:rse…": "Gemt. Genstarter Må:rse…",
+    "Help the network": "Hjælp netværket"
   }
 }

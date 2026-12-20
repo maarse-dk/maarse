@@ -195,7 +195,7 @@ internal fun NodeSection(radioPart: Boolean = true) {
         // A radio carries by its role; only a host that is the node has this choice.
         val sh = sharing
         if (sh != null && conn.mode != Mode.BLE) {
-            GroupTitle("Help others")
+            GroupTitle("Help the network")
             Group {
                 ToggleRow("Carry messages for others", "Keeps messages for people out of reach for up to 2 hours and hands them on. It cannot read them.", sh.carry, last = true) {
                     Node.send(Cmd.setSharing(sh.prec, (sh.lat * 1e7).toInt(), (sh.lon * 1e7).toInt(), sh.telemetry, sh.moves, it)); Node.send(Cmd.getSharing())
@@ -453,6 +453,8 @@ private val HOST_FIELDS = listOf(
     // The groups of the mockup's "Internet and sharing": Backbone, Post office, Sharing, Announcing and history, Trust.
     Field("backbone", Kind.HEADING, "Backbone"),
     Field("--public", Kind.BOOL, "Join the open backbone", "Connects to the public servers (nj01 …)."),
+    // Expert fields: behind "More" until asked for.
+    Field("", Kind.MORE, "More", ""),
     Field("--peer", Kind.LIST, "Also connect to", "host:port, one per line, e.g. a friend's host or your home PC."),
     Field("--dht", Kind.LIST, "DHT seeds", "host:port, one per line."),
     Field("--listen", Kind.TEXT, "Accept connections on", "off, or e.g. 0.0.0.0:4242 (only useful on Wi-Fi; mobile networks cannot be reached)."),
@@ -463,12 +465,13 @@ private val HOST_FIELDS = listOf(
     Field("--mail-quota-mb", Kind.TEXT, "Post office size (MB)", "0 = no limit."),
     Field("--mailbox", Kind.TEXT, "My mailbox", "Address of a node that stores mail for me (32 hex characters)."),
     Field("sharing", Kind.HEADING, "Sharing"),
-    Field("--no-observe", Kind.BOOL_OFF, "Share anonymous statistics", "What a radio hears, if you use one (which packets, how strong, which repeaters; never message text, contacts, your own messages or your position) goes to the shared network, so everyone can see where coverage is good. The address that identifies a moving device is replaced by one that changes every day."),
+    Field("--no-observe", Kind.BOOL_OFF, "Share anonymous numbers", "What a radio on this phone hears (which packets and how strong), never message text, contacts or your position. It goes to the shared network (nj01), so everyone can see where coverage is good. The address of a moving device is replaced by one that changes every day. Switch it off to share nothing."),
     Field("announce", Kind.HEADING, "Announcing and history"),
-    Field("--send-every", Kind.TEXT, "Send by itself every (hours)", "How often this node announces itself on the radio, 0.25 to 64. Empty: 6 hours for a repeater or anchor, 12 for a client. It answers scans whatever this says."),
-    Field("--history-days", Kind.TEXT, "History (days)", "Default 90."),
+   Field("--history-days", Kind.TEXT, "History (days)", "Default 90."),
     Field("--radio-quiet", Kind.BOOL, "Silence the radio's beeper", "A radio with a buzzer (RAK WisMesh Tag) plays a tone when a message or an alarm arrives (Radio tones). Tick this to stop it."),
-    Field("trust", Kind.HEADING, "Trust"),
+    Field("", Kind.MORE, "More", ""),
+    Field("--send-every", Kind.TEXT, "Send by itself every (hours)", "How often this phone announces itself on the radio, 0.25 to 64. Empty uses the default for the role."),
+     Field("trust", Kind.HEADING, "Trust"),
     Field("--bulletin-key", Kind.LIST, "Trusted bulletin keys", "One per line (128 hex characters)."),
     Field("--alert-root", Kind.LIST, "Alert root keys", "Alerts signed under these roots are shown as verified."),
     // MQTT / Home Assistant: the same settings as on the PC (maarse-client, Connections).
@@ -550,7 +553,7 @@ internal fun HostSection(server: Boolean, only: String? = null) {
     else if (server) {
         val pw = HostFiles.adminPassword(ctx)
         Hint("Dashboard: http://<this phone's address>:8080 — log in with the admin password" + (pw?.let { ": $it" } ?: " (shown after the first start)."))
-    } else PageNote("Saved in the phone's settings.txt. The node restarts.")
+    } else PageNote("Saving restarts Må:rse.")
     var group = ""
     // Fields after a "More" row stay hidden until it is opened.
     val shown = run {
@@ -574,7 +577,7 @@ internal fun HostSection(server: Boolean, only: String? = null) {
             }
             Kind.MORE -> Column(Modifier.padding(horizontal = 16.dp)) {
                 TextButton(onClick = { moreOpen[group] = moreOpen[group] != true }) { Text(if (moreOpen[group] == true) "Less" else "More") }
-                if (moreOpen[group] == true) Text(f.help, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (moreOpen[group] == true && f.help.isNotEmpty()) Text(f.help, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Kind.SECRET -> OutlinedTextField(
                 lines.lastOrNull { it.first == f.flag }?.second ?: "", { v -> set(f.flag, if (v.isBlank()) emptyList() else listOf(v.trim())) },
@@ -638,7 +641,7 @@ internal fun HostSection(server: Boolean, only: String? = null) {
     saved?.let { GuideLive("ok", tr(it)) }
     PrimaryButton(if (only != null) "Save" else "Save and restart", {
         HostFiles.writeSettings(ctx, server, raw)
-        saved = "Saved. Restarting the node…"
+        saved = "Saved. Restarting Må:rse…"
         Node.restartHost()
     }, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
 }

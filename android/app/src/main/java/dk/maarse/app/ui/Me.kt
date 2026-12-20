@@ -629,7 +629,7 @@ fun WelcomeShare(nav: Nav) {
         nav.go(Screen.WelcomeRadio)
     }) {
         GuideQuestion(null, "Help the network grow", "A radio hears other radios. If you use one, share simple statistics about that with the shared network, so everyone can see where coverage is good and where it is missing.")
-        Group { ToggleRow("Share anonymous statistics", "Recommended. You can change it later under Network › Internet and sharing.", share, last = true) { share = it } }
+        Group { ToggleRow("Share anonymous numbers", "Recommended. You can change it later under Network › Internet and sharing.", share, last = true) { share = it } }
         GroupTitle("What is sent")
         Group { ListRow("Which packets were heard, and how strongly", trailing = Trailing.None) }
         GroupTitle("What is never sent")

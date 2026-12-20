@@ -33,7 +33,7 @@ const res = [];
 await cdp("Emulation.setDeviceMetricsOverride", { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
 for (const v of views) {
   await ev(`setView(${JSON.stringify(v)})`); await sleep(1200);
-  const n = await ev(`(() => { const f = [...document.querySelectorAll("input[type=text], input:not([type]), input[type=search], textarea")].filter(e => e.offsetParent !== null && !e.disabled && !e.readOnly && e.id !== "snav-search"); window.__f = f[0] || null; if (window.__f) { window.__f.focus(); window.__f.value = "focus-test"; window.__f.dispatchEvent(new Event("input", { bubbles: true })); window.__f.__tag = "ft"; } return f.length; })()`);
+  const n = await ev(`(() => { const f = [...document.querySelectorAll("input[type=text], input:not([type]), input[type=search], textarea")].filter(e => e.offsetParent !== null && !e.disabled && !e.readOnly && e.id !== "snav-search" && !(e.closest("details") && !e.closest("details").open)); window.__f = f[0] || null; if (window.__f) { window.__f.focus(); window.__f.value = "focus-test"; window.__f.dispatchEvent(new Event("input", { bubbles: true })); window.__f.__tag = "ft"; } return f.length; })()`);
   if (!n) { res.push({ view: v, fields: 0 }); continue; }
   await sleep(16000);
   const r = await ev(`(() => ({ same: document.activeElement === window.__f, attached: document.contains(window.__f), val: window.__f.value, now: document.activeElement.tagName + "#" + document.activeElement.id }))()`);
