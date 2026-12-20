@@ -3,110 +3,112 @@
 Purpose: every page and dialog a user can reach in the PC web client (`maarse-client/index.html`) and the Android app (`android/app/src/main/java/dk/maarse/app/ui`), with how to open it, for the design review. Parity source: [parity-matrix.md](parity-matrix.md).
 Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be seen (reason)`. "On both": **Yes** = parity-matrix.md shows both sides; **Check** = only one side found in the code, or no matrix row; **No (PC only)** / **No (Android only)** = by nature or decision.
 
+**Summary (2026-12-20):** PC web client, 100 rows: 16 seen and fixed, 0 seen and OK, 6 seen, still open, 19 seen, fixed in rounds 1-2, not re-checked, 59 cannot be seen (not captured: needs interaction or hardware). Android app, 118 rows: 2 seen, 116 not seen.
+
 ## PC web client (maarse-client/index.html)
 
 | # | Page | Open via | What it shows | On both | Status | Notes |
 |---|---|---|---|---|---|---|
-| 1 | `chat` Chats | Chats tab, click a conversation | Messages and composer for a person or channel | Yes | not seen | Header holds members, safety number, invite |
-| 2 | `meshcore` MeshCore chat | Chats list, MeshCore row; "Join a MeshCore channel" | MeshCore conversation | Yes | not seen | |
-| 3 | `mcnodes` MeshCore nodes | Nearby > Log in on a node (setView) | MeshCore nodes heard by the MeshCore radio | Yes | not seen | Matrix: MeshCore chats and nodes |
-| 4 | `meshcore-setup` MeshCore setup | You > Profile and account > MeshCore | Backbone address, access, identity | Yes | not seen | Shows "needs an account" card first |
-| 5 | `verify` Safety number | Chat header menu > Safety number; Nearby > Compare numbers | Safety number to compare with a contact | Check | not seen | No matrix row |
-| 6 | `invite` Invitation | Group page > Share invitation; chat menu > Invite | Invite link and QR for a private group or channel | Yes | not seen | Matrix: invite link and QR |
-| 7 | `group` Group members | Chat header > Members | Members, ask to join, let in, remove, leave | Yes | not seen | Matrix: private group page |
-| 8 | `newprivate` New private group | Not traced (setView at index.html ~13611) | Name field and Create button | Check | not seen | Android NewGroupDialog |
-| 9 | `joininvite` Join via invitation | Not traced (setView at index.html ~13622) | Paste box for a maarse:group or maarse:channel link | Check | not seen | Android JoinInvitationDialog |
-| 10 | `myqr` My QR code | You > profile card QR button; Profile > My contact card | Contact link and QR code | Yes | not seen | |
-| 11 | `profile` Profile and account | You > top card "Profile and account" | Name, position, account, devices, link a phone | Yes | not seen | Many rows; longest text risk |
-| 12 | `backup` Backup and recovery | You > Profile and account > Backup and recovery | Recovery phrase and encrypted backup | Yes | not seen | |
-| 13 | `overview` You | You tab (front page) | Groups: Your equipment, The network, Account and app, Share and help, View | Yes | not seen | Simple view front page |
-| 14 | `radiohome` Radio | You > Your equipment > Radio | Radio hub: connection, battery, GPS, Bluetooth, tones, firmware | Yes | not seen | |
-| 15 | `radio` Radios | Radio > "Advanced: set every option yourself"; More list | Role, regions, battery, GPS settings | Yes | not seen | Advanced only |
-| 16 | `connect` Connection | Connection pill > "How this computer connects"; Radio > Connection | USB, Bluetooth and Wi-Fi connection options | Check | not seen | Android ConnectionSheet; no matrix row |
-| 17 | `bluetooth` Bluetooth | Radio > Bluetooth | Code and name of the radio | Yes | not seen | |
-| 18 | `firmware` Firmware | Radio > Firmware (Advanced) | Firmware status, update, flash by cable | Yes | not seen | Matrix: firmware update; new radio by cable |
-| 19 | `tones` Radio tones | Radio > Radio tones; Notifications > Radio tones | Tones the radio's own beeper plays | Yes | not seen | Matrix: tones designer |
-| 20 | `soundkind` Sound per kind | Notifications and sounds > a sound row | Tone choice for one kind of alert | Check | not seen | Android SoundDialog |
-| 21 | `notifs` Notifications and sounds | You > Account and app > Notifications and sounds | Alert and sound settings | Yes | not seen | |
-| 22 | `appearance` Appearance and language | You > Account and app > Appearance and language | Theme, language, Simple or Advanced | Yes | not seen | |
-| 23 | `help` Help and about | You > Share and help > Help and about | Version, welcome, licences | Yes | not seen | |
-| 24 | `shareapp` Share Må:rse with a phone | You > Share and help > Share Må:rse with a phone | Pass the Android app to a nearby phone | Yes | not seen | Disabled until host connected |
-| 25 | `shortcuts` Keyboard shortcuts | You > This computer > Keyboard shortcuts (Advanced) | Key list | No (PC only) | not seen | |
-| 26 | `wardriving` War driving | Tools > War driving; More list (Advanced) | Record where the radio hears the network; share | Yes | not seen | Matrix: war driving on the map |
-| 27 | `batch` Change several repeaters | Tools; More list (Advanced) | One setting on up to 10 repeaters | Yes | not seen | |
-| 28 | `mcgateway` MeshCore gateway | Radio > MeshCore gateway (Advanced) | Wi-Fi radio that reaches MeshCore for this computer | No (PC only) | not seen | No row in Android MePage list |
-| 29 | `experimental` Tools | Tools hub > a tool; More list (Advanced) | Tabs for the tools in rows 30-40 | Yes | not seen | Matrix: Tools |
-| 30 | Tools tab `ok` Are you OK? | Tools > Are you OK? | Check-in tool | Yes | not seen | |
-| 31 | Tools tab `journey` A message's journey | Tools > A message's journey | Route of one message | Yes | not seen | |
-| 32 | Tools tab `sight` Sight | Tools > Sight | Sight tool | Yes | not seen | |
-| 33 | Tools tab `aim` Antenna aiming | Tools > Antenna aiming | Live meter to aim an antenna | Yes | not seen | |
-| 34 | Tools tab `walk` Range walk | Tools > Range walk | Range walk with GPS | Yes | not seen | |
-| 35 | Tools tab `fox` Fox hunt | Tools > Fox hunt | Signal meter for finding a radio | Yes | not seen | |
-| 36 | Tools tab `spectrum` Spectrum | Tools > Spectrum | Spectrum view | Yes | not seen | |
-| 37 | Tools tab `remote` Record on a radio | Tools > Record on a radio | Start a recording on a radio | Check | not seen | No matrix row |
-| 38 | Tools tab `recordings` Recordings | Tools > Recordings (n) | Saved recordings and player | Check | not seen | Android RecordingsPage; no matrix row |
-| 39 | Tools tab `battery` Battery | Tools > Battery; Radio > Battery and temperature | Battery and temperature, 24 h and 7 day history | Yes | not seen | Matrix: battery history |
-| 40 | Tools tab `neighbours` Signal per neighbour | Tools tab; Network details (Advanced) | One line per neighbour over time | Yes | not seen | Matrix: needs real radio |
-| 41 | `diag` Ping, crawl, DHT | Tools > Ping test / Network crawl / DHT check | Loss and round trip; who hears whom; DHT check | Yes | not seen | Three tools share one page |
-| 42 | `toolshome` Tools | You > The network > Tools | Are you OK?, emergency message, troubleshooting, war driving | Yes | not seen | |
-| 43 | `emergency` Emergency message | Tools > Emergency message | Send position to #nød and favourites | Yes | not seen | |
-| 44 | `traffic` Traffic and debugging | Tools > Traffic and debugging; Network (Advanced) | Every packet in and out, with the reason | Yes | not seen | Matrix: level |
-| 45 | `network` Network | You > The network > Network | Net around you: state, backbones, pages | Yes | not seen | |
-| 46 | `node` Nearby | Network > Nearby; People and Repeaters rows | People and repeaters this node has heard | Yes | not seen | |
-| 47 | `announces` Announces | Nearby > Announces | Who announces themselves, live | Yes | not seen | |
-| 48 | `alerts` Alerts | Network > Alerts; Chats banner | Alert list | Yes | not seen | |
-| 49 | `activity` Log | Network > Log / "Open the full log" | Live activity log | Yes | not seen | |
-| 50 | `status` Status | No menu button in code; URL route only (`#tab=settings&view=status`) | Node status and numbers | Check | not seen | Not reached from menus |
-| 51 | `sensors` Sensors | You > Your equipment > Sensors | Sensors, their alarms, add a sensor | Yes | not seen | Matrix: sensors (check) |
-| 52 | `map` Map | Map tab | Map of people, repeaters, sensors, coverage, war driving | Yes | not seen | Matrix: map layers (check) |
-| 53 | `pages` Explore | Explore tab | Pages search, favourites, announced now | Yes | not seen | |
-| 54 | `pagesettings` Pages settings | Explore > settings button | Pages settings | Yes | not seen | |
-| 55 | `sharepages` Your pages | You > This computer > Your pages (Advanced); Explore | Pages this computer shares | Yes | not seen | Only as repeater or anchor |
-| 56 | `connections` Internet and sharing | You > This computer > Internet and sharing (Advanced) | Internet link and MQTT on maarse-host | Yes | not seen | `settings` is an alias of this view |
-| 57 | `remote` Another maarse-host | Connection > Another maarse-host | Address and access key of another host | Check | not seen | |
-| 58 | `computer` Storage and web access | You > This computer > Storage and web access (Advanced) | Storage, file mailbox, web address of maarse-host | No (PC only) | not seen | Needs host connected |
-| 59 | `service` Service and log | You > This computer > Service and log (Advanced) | Host status, live log, restart, stop | No (PC only) | not seen | Needs host connected |
-| 60 | dlg `dlg-new` New chat | Chats > New | Person, channel, group or MeshCore choice | Yes | not seen | Android NewChatSheet |
-| 61 | dlg `palette` Search and commands | Ctrl+K, search | Search chats, people and commands | Yes | not seen | |
-| 62 | popover `pop-conn` Connection | Click the connection pill | Connection state and short actions | Check | not seen | Android ConnectionSheet |
-| 63 | popover `pop-bell` Notifications | Bell icon | Recent notifications | Check | not seen | |
-| 64 | dialog "Your name" | Profile > Name | Name field and Save | Check | not seen | editDialog |
-| 65 | dialog "Sharing in announces" | Profile > Sharing | Position precision shared in announces | Check | not seen | editDialog |
-| 66 | dialog "Site of a fixed node" | Profile > site of a fixed node | Site name field | Check | not seen | editDialog |
-| 67 | dialog "Link a device" | Profile > Devices > Link a device | Paste the address shown by the new device | Check | not seen | Android AddDeviceGuide |
-| 68 | dialog device name | Profile > Devices > a device | Rename or remove a device | Check | not seen | Android DeviceSheet |
-| 69 | dialog "Who gets your messages?" | Chat send (MeshCore mode) | Choose the audience before sending | Check | not seen | Android AreaSheet is the nearest match |
-| 70 | dialog "Channel or group" | New chat > Channel or group | Channel guide: kind, name or invite, result | Yes | not seen | Matrix: channel guide |
-| 71 | dialog "Give this contact a name" | Contact > give a name | Nickname field | Check | not seen | Android NicknameDialog |
-| 72 | dialog "Show QR code" | Pages > share > QR | QR of a page link | Check | not seen | Android PageQrDialog |
-| 73 | dialog "Send in a chat" | Pages > share > Send | Send a page link into a chat | Check | not seen | Android PageSendSheet |
-| 74 | dialog "Get started with Pages" | Explore, first use | Introduction to Pages | Check | not seen | Android PagesGuide.kt |
-| 75 | dialog "Offline map of Denmark" | Map > offline map | Offline map download and preview | Check | not seen | Matrix: offline map |
-| 76 | dialog "Picture over LoRa" | Chat > attach picture | Choose picture size for LoRa | Check | not seen | Android PictureChoice |
-| 77 | dialog image viewer | Tap a picture in chat | Full-size picture with zoom | Check | not seen | Android FullImage |
-| 78 | dialog QR scanner | Join via invitation > scan | Live camera for an invitation QR | Check | not seen | Matrix: live camera untried |
-| 79 | dialog "Pairing failed" | Radio > Bluetooth pairing fails | Pairing failed, Not now | Check | not seen | Android PairingFailedDialog |
-| 80 | dialog own Bluetooth code | Radio > Bluetooth > own code | The radio's own code | Check | not seen | Android OwnCodeDialog |
-| 81 | dialog "Update" (`update-box`) | Service update prompt | Start the host update | Check | not seen | Matrix: firmware update |
-| 82 | dialog file editor | Storage > edit a file (editDialog with path) | Text editor for one file | No (PC only) | not seen | Location not traced |
-| 83 | dialog "Games with {peer}" | Chat > games | Games with one contact | Yes | not seen | Android GamePicker and GameStrip |
-| 84 | dialog "Play with {peer}" | Chat > Play a game | Choose a game to start | Yes | not seen | Android GamePicker |
-| 85 | dialog game board | Game strip > open | Board of the game | Yes | not seen | Matrix: board not opened on phone |
-| 86 | dialog "How to play" | Game dialog > How to play | Rules text | Yes | not seen | |
-| 87 | dialog "Word lists" | From the games list (trigger not traced) | Credits for word lists | Check | not seen | |
-| 88 | dialog "Add a sensor or pin" | Sensors > Add | Sensor catalogue and pin choice | Check | not seen | Android SensorStartScreen |
-| 89 | dialog "Your own I2C sensor" | Add a sensor > custom I2C | Form for a custom I2C sensor | Check | not seen | |
-| 90 | sensor value pop (`sn-pop`) | Sensor > a value | Number, slider, step buttons | Check | not seen | |
-| 91 | dialog "Send to the sensor" | Sensor > Send | Send a value to the sensor | Check | not seen | Android SensorSendScreen |
-| 92 | sensor sheet (`sn-dialog`) | Sensors > a sensor sub-dialog | Sensor sub-dialog (title per sensor) | Check | not seen | Trigger not traced |
-| 93 | wizard "Your name" (`name-ov`) | First start, no name yet | Required name field | Check | not seen | Android WelcomeAccount |
-| 94 | wizard "Set up a radio" (`wz-ov`) | Radio > Set up a radio | Guided setup: place, role, Wi-Fi, name | Check | not seen | Android SetupGuideDialog; matrix: open |
-| 95 | wizard "Welcome to Må:rse" (`fs-ov`) | First start | Welcome steps | Check | not seen | Android Welcome screens |
-| 96 | guide overlay (`gd-ov`) | Opened by a guide (channel, backup and others) | Step guide | Check | not seen | Android Guide.kt |
-| 97 | overlay "Creating your account" (`acr-ov`) | Account creation | Progress overlay | Check | not seen | |
-| 98 | alert "Are you OK?" (`ci-overlay`) | Are you OK? warning | Card with "I am OK" | Check | not seen | Android AreYouOkPage |
-| 99 | inline confirm (`svc-confirm`) | Service > Restart or stop | Confirm restart or stop | No (PC only) | not seen | Inline card, not an overlay |
-| 100 | dialog war driving delete (`wdAskDelete`) | War driving > Delete | Confirm delete of trip data | Check | not seen | Android WarDrivingPage |
+| 1 | `chat` Chats | Chats tab, click a conversation | Messages and composer for a person or channel | Yes | seen, still open | Header holds members, safety number, invite. Still open: date format in bubbles, hop chips and area, 0/190 counter, mail icon after names |
+| 2 | `meshcore` MeshCore chat | Chats list, MeshCore row; "Join a MeshCore channel" | MeshCore conversation | Yes | seen and fixed | Good enough (round 2) |
+| 3 | `mcnodes` MeshCore nodes | Nearby > Log in on a node (setView) | MeshCore nodes heard by the MeshCore radio | Yes | seen, still open | Matrix: MeshCore chats and nodes. Still open: SIGNAL dashes, four similar buttons, chip and checkbox do the same job |
+| 4 | `meshcore-setup` MeshCore setup | You > Profile and account > MeshCore | Backbone address, access, identity | Yes | seen and fixed | Shows "needs an account" card first. Good enough (round 2) |
+| 5 | `verify` Safety number | Chat header menu > Safety number; Nearby > Compare numbers | Safety number to compare with a contact | Check | cannot be seen (not captured: needs interaction or hardware) | No matrix row. Dialog from the chat header; needs a click |
+| 6 | `invite` Invitation | Group page > Share invitation; chat menu > Invite | Invite link and QR for a private group or channel | Yes | cannot be seen (not captured: needs interaction or hardware) | Matrix: invite link and QR. Page from the group menu; needs a click |
+| 7 | `group` Group members | Chat header > Members | Members, ask to join, let in, remove, leave | Yes | cannot be seen (not captured: needs interaction or hardware) | Matrix: private group page. Page from the chat header; needs a click |
+| 8 | `newprivate` New private group | Not traced (setView at index.html ~13611) | Name field and Create button | Check | cannot be seen (not captured: needs interaction or hardware) | Android NewGroupDialog. Page; trigger not traced |
+| 9 | `joininvite` Join via invitation | Not traced (setView at index.html ~13622) | Paste box for a maarse:group or maarse:channel link | Check | cannot be seen (not captured: needs interaction or hardware) | Android JoinInvitationDialog. Page; trigger not traced |
+| 10 | `myqr` My QR code | You > profile card QR button; Profile > My contact card | Contact link and QR code | Yes | seen, fixed in rounds 1-2, not re-checked | From findings B |
+| 11 | `profile` Profile and account | You > top card "Profile and account" | Name, position, account, devices, link a phone | Yes | seen and fixed | Many rows; longest text risk. Good enough (round 3) |
+| 12 | `backup` Backup and recovery | You > Profile and account > Backup and recovery | Recovery phrase and encrypted backup | Yes | seen, fixed in rounds 1-2, not re-checked | From findings A |
+| 13 | `overview` You | You tab (front page) | Groups: Your equipment, The network, Account and app, Share and help, View | Yes | seen and fixed | Simple view front page. Good enough (round 3) |
+| 14 | `radiohome` Radio | You > Your equipment > Radio | Radio hub: connection, battery, GPS, Bluetooth, tones, firmware | Yes | seen, fixed in rounds 1-2, not re-checked | From findings A |
+| 15 | `radio` Radios | Radio > "Advanced: set every option yourself"; More list | Role, regions, battery, GPS settings | Yes | seen, still open | Advanced only. Still open: raw connection lines and title "Forbundne radioer", "værten" button text, Baudrate hint, "Noden" hint |
+| 16 | `connect` Connection | Connection pill > "How this computer connects"; Radio > Connection | USB, Bluetooth and Wi-Fi connection options | Check | seen, fixed in rounds 1-2, not re-checked | Android ConnectionSheet; no matrix row. From findings A |
+| 17 | `bluetooth` Bluetooth | Radio > Bluetooth | Code and name of the radio | Yes | seen and fixed | Good enough (round 3) |
+| 18 | `firmware` Firmware | Radio > Firmware (Advanced) | Firmware status, update, flash by cable | Yes | seen, fixed in rounds 1-2, not re-checked | Matrix: firmware update; new radio by cable. From findings A |
+| 19 | `tones` Radio tones | Radio > Radio tones; Notifications > Radio tones | Tones the radio's own beeper plays | Yes | seen, fixed in rounds 1-2, not re-checked | Matrix: tones designer. From findings B |
+| 20 | `soundkind` Sound per kind | Notifications and sounds > a sound row | Tone choice for one kind of alert | Check | cannot be seen (not captured: needs interaction or hardware) | Android SoundDialog. Sub-page opened from a sound row; needs a click |
+| 21 | `notifs` Notifications and sounds | You > Account and app > Notifications and sounds | Alert and sound settings | Yes | seen, fixed in rounds 1-2, not re-checked | From findings A |
+| 22 | `appearance` Appearance and language | You > Account and app > Appearance and language | Theme, language, Simple or Advanced | Yes | seen, fixed in rounds 1-2, not re-checked | From findings B |
+| 23 | `help` Help and about | You > Share and help > Help and about | Version, welcome, licences | Yes | seen, fixed in rounds 1-2, not re-checked | From findings A |
+| 24 | `shareapp` Share Må:rse with a phone | You > Share and help > Share Må:rse with a phone | Pass the Android app to a nearby phone | Yes | seen and fixed | Disabled until host connected. Good enough (round 3) |
+| 25 | `shortcuts` Keyboard shortcuts | You > This computer > Keyboard shortcuts (Advanced) | Key list | No (PC only) | seen, fixed in rounds 1-2, not re-checked | From findings B |
+| 26 | `wardriving` War driving | Tools > War driving; More list (Advanced) | Record where the radio hears the network; share | Yes | seen, fixed in rounds 1-2, not re-checked | Matrix: war driving on the map. From findings B |
+| 27 | `batch` Change several repeaters | Tools; More list (Advanced) | One setting on up to 10 repeaters | Yes | seen and fixed | Good enough (round 2) |
+| 28 | `mcgateway` MeshCore gateway | Radio > MeshCore gateway (Advanced) | Wi-Fi radio that reaches MeshCore for this computer | No (PC only) | seen, fixed in rounds 1-2, not re-checked | No row in Android MePage list. From findings B |
+| 29 | `experimental` Tools | Tools hub > a tool; More list (Advanced) | Tabs for the tools in rows 30-40 | Yes | seen, fixed in rounds 1-2, not re-checked | Matrix: Tools. From findings B |
+| 30 | Tools tab `ok` Are you OK? | Tools > Are you OK? | Check-in tool | Yes | cannot be seen (not captured: needs interaction or hardware) | Tools tab; needs a click |
+| 31 | Tools tab `journey` A message's journey | Tools > A message's journey | Route of one message | Yes | cannot be seen (not captured: needs interaction or hardware) | Tools tab; needs a click |
+| 32 | Tools tab `sight` Sight | Tools > Sight | Sight tool | Yes | cannot be seen (not captured: needs interaction or hardware) | Tools tab; needs a click |
+| 33 | Tools tab `aim` Antenna aiming | Tools > Antenna aiming | Live meter to aim an antenna | Yes | cannot be seen (not captured: needs interaction or hardware) | Tools tab; needs a click |
+| 34 | Tools tab `walk` Range walk | Tools > Range walk | Range walk with GPS | Yes | cannot be seen (not captured: needs interaction or hardware) | Tools tab; needs a click |
+| 35 | Tools tab `fox` Fox hunt | Tools > Fox hunt | Signal meter for finding a radio | Yes | cannot be seen (not captured: needs interaction or hardware) | Tools tab; needs a click |
+| 36 | Tools tab `spectrum` Spectrum | Tools > Spectrum | Spectrum view | Yes | cannot be seen (not captured: needs interaction or hardware) | Tools tab; needs a click |
+| 37 | Tools tab `remote` Record on a radio | Tools > Record on a radio | Start a recording on a radio | Check | cannot be seen (not captured: needs interaction or hardware) | No matrix row. Tools tab; needs a click |
+| 38 | Tools tab `recordings` Recordings | Tools > Recordings (n) | Saved recordings and player | Check | cannot be seen (not captured: needs interaction or hardware) | Android RecordingsPage; no matrix row. Tools tab; needs a click |
+| 39 | Tools tab `battery` Battery | Tools > Battery; Radio > Battery and temperature | Battery and temperature, 24 h and 7 day history | Yes | cannot be seen (not captured: needs interaction or hardware) | Matrix: battery history. Tools tab; needs a click |
+| 40 | Tools tab `neighbours` Signal per neighbour | Tools tab; Network details (Advanced) | One line per neighbour over time | Yes | cannot be seen (not captured: needs interaction or hardware) | Matrix: needs real radio. Tools tab; needs a click |
+| 41 | `diag` Ping, crawl, DHT | Tools > Ping test / Network crawl / DHT check | Loss and round trip; who hears whom; DHT check | Yes | seen and fixed | Three tools share one page. Good enough (round 2) |
+| 42 | `toolshome` Tools | You > The network > Tools | Are you OK?, emergency message, troubleshooting, war driving | Yes | seen, fixed in rounds 1-2, not re-checked | From findings B |
+| 43 | `emergency` Emergency message | Tools > Emergency message | Send position to #nød and favourites | Yes | seen and fixed | Good enough (round 2) |
+| 44 | `traffic` Traffic and debugging | Tools > Traffic and debugging; Network (Advanced) | Every packet in and out, with the reason | Yes | seen and fixed | Matrix: level. Good enough (round 2) |
+| 45 | `network` Network | You > The network > Network | Net around you: state, backbones, pages | Yes | seen and fixed | Good enough (round 2) |
+| 46 | `node` Nearby | Network > Nearby; People and Repeaters rows | People and repeaters this node has heard | Yes | seen, still open | Still open: as row 3 (SIGNAL dashes, buttons, chip and checkbox); one node page not captured |
+| 47 | `announces` Announces | Nearby > Announces | Who announces themselves, live | Yes | seen and fixed | Good enough (round 2) |
+| 48 | `alerts` Alerts | Network > Alerts; Chats banner | Alert list | Yes | seen and fixed | Good enough (round 2) |
+| 49 | `activity` Log | Network > Log / "Open the full log" | Live activity log | Yes | seen, still open | Still open: English first row, "Hørte 124 radioer" row unstyled, "værten" text, monospace times |
+| 50 | `status` Status | No menu button in code; URL route only (`#tab=settings&view=status`) | Node status and numbers | Check | seen and fixed | Not reached from menus. Good enough (round 2) |
+| 51 | `sensors` Sensors | You > Your equipment > Sensors | Sensors, their alarms, add a sensor | Yes | seen, fixed in rounds 1-2, not re-checked | Matrix: sensors (check). From findings A |
+| 52 | `map` Map | Map tab | Map of people, repeaters, sensors, coverage, war driving | Yes | seen, fixed in rounds 1-2, not re-checked | Matrix: map layers (check). From findings B |
+| 53 | `pages` Explore | Explore tab | Pages search, favourites, announced now | Yes | seen, fixed in rounds 1-2, not re-checked | From findings B |
+| 54 | `pagesettings` Pages settings | Explore > settings button | Pages settings | Yes | seen, fixed in rounds 1-2, not re-checked | From findings B |
+| 55 | `sharepages` Your pages | You > This computer > Your pages (Advanced); Explore | Pages this computer shares | Yes | seen and fixed | Only as repeater or anchor. Good enough (round 2) |
+| 56 | `connections` Internet and sharing | You > This computer > Internet and sharing (Advanced) | Internet link and MQTT on maarse-host | Yes | seen, still open | `settings` is an alias of this view. Still open: expert fields show in Enkel visning; English "host:port" placeholders |
+| 57 | `remote` Another maarse-host | Connection > Another maarse-host | Address and access key of another host | Check | cannot be seen (not captured: needs interaction or hardware) | Page via Connection; needs a click |
+| 58 | `computer` Storage and web access | You > This computer > Storage and web access (Advanced) | Storage, file mailbox, web address of maarse-host | No (PC only) | seen, fixed in rounds 1-2, not re-checked | Needs host connected. From findings B |
+| 59 | `service` Service and log | You > This computer > Service and log (Advanced) | Host status, live log, restart, stop | No (PC only) | seen and fixed | Needs host connected. Good enough (round 2) |
+| 60 | dlg `dlg-new` New chat | Chats > New | Person, channel, group or MeshCore choice | Yes | cannot be seen (not captured: needs interaction or hardware) | Android NewChatSheet. Dialog from Chats > New |
+| 61 | dlg `palette` Search and commands | Ctrl+K, search | Search chats, people and commands | Yes | cannot be seen (not captured: needs interaction or hardware) | Dialog; opened with Ctrl+K |
+| 62 | popover `pop-conn` Connection | Click the connection pill | Connection state and short actions | Check | cannot be seen (not captured: needs interaction or hardware) | Android ConnectionSheet. Popover; click the connection pill |
+| 63 | popover `pop-bell` Notifications | Bell icon | Recent notifications | Check | cannot be seen (not captured: needs interaction or hardware) | Popover; click the bell icon |
+| 64 | dialog "Your name" | Profile > Name | Name field and Save | Check | cannot be seen (not captured: needs interaction or hardware) | editDialog. Dialog from Profile |
+| 65 | dialog "Sharing in announces" | Profile > Sharing | Position precision shared in announces | Check | cannot be seen (not captured: needs interaction or hardware) | editDialog. Dialog from Profile |
+| 66 | dialog "Site of a fixed node" | Profile > site of a fixed node | Site name field | Check | cannot be seen (not captured: needs interaction or hardware) | editDialog. Dialog from Profile |
+| 67 | dialog "Link a device" | Profile > Devices > Link a device | Paste the address shown by the new device | Check | cannot be seen (not captured: needs interaction or hardware) | Android AddDeviceGuide. Dialog from Devices; needs a click |
+| 68 | dialog device name | Profile > Devices > a device | Rename or remove a device | Check | cannot be seen (not captured: needs interaction or hardware) | Android DeviceSheet. Dialog; needs a linked device |
+| 69 | dialog "Who gets your messages?" | Chat send (MeshCore mode) | Choose the audience before sending | Check | cannot be seen (not captured: needs interaction or hardware) | Android AreaSheet is the nearest match. Dialog in MeshCore mode; needs a chat |
+| 70 | dialog "Channel or group" | New chat > Channel or group | Channel guide: kind, name or invite, result | Yes | cannot be seen (not captured: needs interaction or hardware) | Matrix: channel guide. Dialog from New chat |
+| 71 | dialog "Give this contact a name" | Contact > give a name | Nickname field | Check | cannot be seen (not captured: needs interaction or hardware) | Android NicknameDialog. Dialog from a contact; needs a click |
+| 72 | dialog "Show QR code" | Pages > share > QR | QR of a page link | Check | cannot be seen (not captured: needs interaction or hardware) | Android PageQrDialog. Dialog from Pages; needs a page |
+| 73 | dialog "Send in a chat" | Pages > share > Send | Send a page link into a chat | Check | cannot be seen (not captured: needs interaction or hardware) | Android PageSendSheet. Dialog from Pages; needs a page |
+| 74 | dialog "Get started with Pages" | Explore, first use | Introduction to Pages | Check | cannot be seen (not captured: needs interaction or hardware) | Android PagesGuide.kt. Shown on first use of Pages |
+| 75 | dialog "Offline map of Denmark" | Map > offline map | Offline map download and preview | Check | cannot be seen (not captured: needs interaction or hardware) | Matrix: offline map. Dialog from Map |
+| 76 | dialog "Picture over LoRa" | Chat > attach picture | Choose picture size for LoRa | Check | cannot be seen (not captured: needs interaction or hardware) | Android PictureChoice. Dialog from chat attach; needs a picture |
+| 77 | dialog image viewer | Tap a picture in chat | Full-size picture with zoom | Check | cannot be seen (not captured: needs interaction or hardware) | Android FullImage. Dialog; needs a picture in a chat |
+| 78 | dialog QR scanner | Join via invitation > scan | Live camera for an invitation QR | Check | cannot be seen (not captured: needs interaction or hardware) | Matrix: live camera untried. Needs a camera |
+| 79 | dialog "Pairing failed" | Radio > Bluetooth pairing fails | Pairing failed, Not now | Check | cannot be seen (not captured: needs interaction or hardware) | Android PairingFailedDialog. Dialog; needs a failed pairing |
+| 80 | dialog own Bluetooth code | Radio > Bluetooth > own code | The radio's own code | Check | cannot be seen (not captured: needs interaction or hardware) | Android OwnCodeDialog. Dialog; needs a click |
+| 81 | dialog "Update" (`update-box`) | Service update prompt | Start the host update | Check | cannot be seen (not captured: needs interaction or hardware) | Matrix: firmware update. Dialog; needs a host update |
+| 82 | dialog file editor | Storage > edit a file (editDialog with path) | Text editor for one file | No (PC only) | cannot be seen (not captured: needs interaction or hardware) | Location not traced. Dialog from Storage; needs a click |
+| 83 | dialog "Games with {peer}" | Chat > games | Games with one contact | Yes | cannot be seen (not captured: needs interaction or hardware) | Android GamePicker and GameStrip. Dialog from a chat; needs a click |
+| 84 | dialog "Play with {peer}" | Chat > Play a game | Choose a game to start | Yes | cannot be seen (not captured: needs interaction or hardware) | Android GamePicker. Dialog from a chat; needs a click |
+| 85 | dialog game board | Game strip > open | Board of the game | Yes | cannot be seen (not captured: needs interaction or hardware) | Matrix: board not opened on phone. Dialog; needs a game in a chat |
+| 86 | dialog "How to play" | Game dialog > How to play | Rules text | Yes | cannot be seen (not captured: needs interaction or hardware) | Dialog from the game dialog |
+| 87 | dialog "Word lists" | From the games list (trigger not traced) | Credits for word lists | Check | cannot be seen (not captured: needs interaction or hardware) | Dialog; trigger not traced |
+| 88 | dialog "Add a sensor or pin" | Sensors > Add | Sensor catalogue and pin choice | Check | cannot be seen (not captured: needs interaction or hardware) | Android SensorStartScreen. Dialog from Sensors > Add |
+| 89 | dialog "Your own I2C sensor" | Add a sensor > custom I2C | Form for a custom I2C sensor | Check | cannot be seen (not captured: needs interaction or hardware) | Dialog from Add a sensor |
+| 90 | sensor value pop (`sn-pop`) | Sensor > a value | Number, slider, step buttons | Check | cannot be seen (not captured: needs interaction or hardware) | Popup; needs a sensor value |
+| 91 | dialog "Send to the sensor" | Sensor > Send | Send a value to the sensor | Check | cannot be seen (not captured: needs interaction or hardware) | Android SensorSendScreen. Dialog; needs a sensor |
+| 92 | sensor sheet (`sn-dialog`) | Sensors > a sensor sub-dialog | Sensor sub-dialog (title per sensor) | Check | cannot be seen (not captured: needs interaction or hardware) | Trigger not traced. Sub-dialog; trigger not traced |
+| 93 | wizard "Your name" (`name-ov`) | First start, no name yet | Required name field | Check | cannot be seen (not captured: needs interaction or hardware) | Android WelcomeAccount. First-start wizard |
+| 94 | wizard "Set up a radio" (`wz-ov`) | Radio > Set up a radio | Guided setup: place, role, Wi-Fi, name | Check | cannot be seen (not captured: needs interaction or hardware) | Android SetupGuideDialog; matrix: open. Wizard; needs a radio |
+| 95 | wizard "Welcome to Må:rse" (`fs-ov`) | First start | Welcome steps | Check | cannot be seen (not captured: needs interaction or hardware) | Android Welcome screens. First-start wizard |
+| 96 | guide overlay (`gd-ov`) | Opened by a guide (channel, backup and others) | Step guide | Check | cannot be seen (not captured: needs interaction or hardware) | Android Guide.kt. Overlay; opened by a guide |
+| 97 | overlay "Creating your account" (`acr-ov`) | Account creation | Progress overlay | Check | cannot be seen (not captured: needs interaction or hardware) | Overlay during account creation |
+| 98 | alert "Are you OK?" (`ci-overlay`) | Are you OK? warning | Card with "I am OK" | Check | cannot be seen (not captured: needs interaction or hardware) | Android AreYouOkPage. Alert card; needs a check-in |
+| 99 | inline confirm (`svc-confirm`) | Service > Restart or stop | Confirm restart or stop | No (PC only) | cannot be seen (not captured: needs interaction or hardware) | Inline card, not an overlay. Inline confirm; needs a click |
+| 100 | dialog war driving delete (`wdAskDelete`) | War driving > Delete | Confirm delete of trip data | Check | cannot be seen (not captured: needs interaction or hardware) | Android WarDrivingPage. Dialog; needs trip data |
 
 ## Android app (android/app/src/main/java/dk/maarse/app/ui)
 
@@ -115,7 +117,7 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 1 | Chats tab (`Home`, Shell.kt) | Chats tab | Chat list with filters, banner, New | Yes | not seen | |
 | 2 | Map tab (`MapScreen`, Map.kt:110) | Map tab | Map of people, repeaters, sensors, coverage | Yes | not seen | |
 | 3 | Explore tab (`PagesPage`, PagesScreen.kt:130) | Explore tab | Pages search, favourites, announced now | Yes | not seen | |
-| 4 | You tab (`YouScreen`, YouPages.kt:231) | You tab | You front page with groups | Yes | not seen | |
+| 4 | You tab (`YouScreen`, YouPages.kt:231) | You tab | You front page with groups | Yes | seen |  |
 | 5 | Chat search (`ChatSearchScreen`, Chats.kt:380) | Chats > search | Search chats and people; filters | Yes | not seen | |
 | 6 | Chat (`ChatScreen`, Chats.kt:604) | Tap a chat row | Messages and composer | Yes | not seen | |
 | 7 | Contact (`ContactPage`, Chats.kt:1339) | Tap a name in a chat or Nearby | Contact card and actions | Check | not seen | |
@@ -150,7 +152,7 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 36 | Outputs and relays (`SensorOutputsScreen`, SensorsUi.kt:490) | Sensor > Outputs and relays | Outputs and relays of one sensor | Yes | not seen | Matrix: outputs and relays |
 | 37 | Owners (`SensorOwnersScreen`, SensorsUi.kt:499) | Sensor > Owners | Owners of one sensor | Yes | not seen | Matrix: owners |
 | 38 | Alarm history (`SensorAlarmsScreen`, SensorsUi.kt:505) | Sensor > Alarm history | Alarm history of one sensor | Yes | not seen | Matrix: alarm history |
-| 39 | Network hub (`NetworkScreen`, Network.kt:86) | You > The network > Network | Net around you: state, pages | Yes | not seen | |
+| 39 | Network hub (`NetworkScreen`, Network.kt:86) | You > The network > Network | Net around you: state, pages | Yes | seen |  |
 | 40 | Backbone (`BackbonePage`, Network.kt) | Network > Backbone | Backbone state | Yes | not seen | |
 | 41 | Backbones (`BackbonesPage`, Network.kt) | Network > Backbones | Backbone list | Yes | not seen | |
 | 42 | Alerts (`AlertsPage`, Network.kt) | Network > Alerts | Alert list | Yes | not seen | |

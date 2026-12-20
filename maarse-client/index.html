@@ -621,10 +621,15 @@ if (window.INGRESS) {
   .rail.slim .badge, .rail.slim .meshcore-unread { font-size: 9px; padding: 0 4px; min-width: 14px; line-height: 14px; text-align: center; right: 1px; }
   .rail.slim .badge { top: 0; }
   .rail.slim .meshcore-unread { top: auto; bottom: 0; }
+  /* Narrow rail: the MeshCore count is only a small dot beside the icon, the Må:rse count a small number in the corner. */
+  .rail.slim .meshcore-unread { font-size: 0; padding: 0; min-width: 0; width: 8px; height: 8px; line-height: 0; right: 8px; bottom: 6px; }
+  .me-card button.me-t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .me-card button.me-t small .badge { margin-left: 4px; position: static; display: inline-block; }
   @media (max-width: 1100px) {
     .rail .badge, .rail .meshcore-unread { font-size: 9px; padding: 0 4px; min-width: 14px; line-height: 14px; text-align: center; right: 1px; }
     .rail .badge { top: 0; }
     .rail .meshcore-unread { top: auto; bottom: 0; }
+    .rail .meshcore-unread { font-size: 0; padding: 0; min-width: 0; width: 8px; height: 8px; line-height: 0; right: 8px; bottom: 6px; }
   }
   /* One style for every fold ("Details", "More"). */
   .setpage details > summary, .card details > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
@@ -731,8 +736,10 @@ if (window.INGRESS) {
   .msg .mh button.del:hover { color: var(--warn); }
   .msg.mc .from { color: var(--mc); }
   .msg.mc .from a { color: var(--mc); }
-  .ev-group { border-radius: 8px; background: var(--raised); margin: 2px 0; padding: 8px 12px; }
-  .ev-group > summary { display: list-item; }
+  .ev-group { border-top: 1px solid var(--line); padding: 0; font-size: 13.5px; }
+  .ev-group > summary { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; }
+  .ev-group > summary .ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+  .ev-group[open] > summary { border-bottom: 1px solid var(--line); }
   .day { flex: none; align-self: center; font-size: 12px; color: var(--muted); padding: 2px 10px; border-radius: 10px; background: var(--raised); margin: 8px auto 4px; }
   .composer { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); align-items: center; }
   .composer input#text { flex: 1; padding: 9px 14px; border-radius: 999px; background: var(--bg); }
@@ -907,7 +914,12 @@ if (window.INGRESS) {
   .cellname .av { width: 30px; height: 30px; font-size: 13px; background: var(--bg); border: 1px solid var(--line); }
   .cellname .av.mc { background: var(--mc-soft); color: var(--mc); border-color: transparent; }
   .cellname .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
-  .kindp { font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .kindp { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+  .nodemore { position: relative; }
+  .nodemore > summary { cursor: pointer; list-style: none; border: 1px solid var(--line); border-radius: 10px; padding: 5px 12px; background: var(--raised); }
+  .nodemore > summary::-webkit-details-marker { display: none; }
+  .nodemore-box { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: grid; gap: 4px; min-width: 150px; padding: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .nodemore-box button { text-align: left; }
   .kindp.mc { color: var(--mc); }
   .num { font-variant-numeric: tabular-nums; }
   .sigbars { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; vertical-align: middle; margin-right: 6px; }
@@ -3770,7 +3782,7 @@ function renderChatInner() {
     d.dataset.ctx = "msg:" + key + ":" + i;
     const runWho = m.mine ? "\u0000me" : (m.from || ""), area = kind === "ch" ? areaText(areaKeys[i]) : "";
     const again = !!prevRun && prevRun.who === runWho;
-    const showHops = !again || prevRun.hops !== m.hops, showArea = !again || prevRun.area !== area;
+    const showHops = !again, showArea = !again;   // route and area once for each run of messages from one sender
     prevRun = { who: runWho, hops: m.hops, area };
     if (!m.mine && kind === "ch" && !again) {
       const f = document.createElement("div"); f.className = "from";
@@ -3991,7 +4003,7 @@ function updateComposer() {
   $("btn-game").hidden = !(ok && state.active.startsWith("dm:") && !ownAccount(state.active.slice(3)) && !$("text").value);
   const n = enc.encode($("text").value).length;
   const max = state.active?.startsWith("ch:") ? 190 : state.maxText;
-  $("count").textContent = state.active ? `${n}/${max}` : "";
+  $("count").textContent = state.active && n > max * 0.7 ? `${n}/${max}` : "";
   $("count").classList.toggle("over", n > max);
 }
 
@@ -4057,7 +4069,7 @@ function onEvent(ev) {
       // An alarm raised while nobody was connected is told now, as on the phone.
       if (snHasHost()) setTimeout(() => snLoad().then(() => { snTellAlarms(); snRenderSide(); }), 3000);
       if (transport) transport.send(Cmd.getName());
-      log(`Node ${short(ev.addr)} (protocol v${ev.version}, max. ${ev.maxText} bytes per message)`);
+      log(t("Node {0} (protocol v{1}, max. {2} bytes per message)", short(ev.addr), ev.version, ev.maxText));
       break;
     case "joined":
       { const parts = chSplit(ev.name); state.channels.set(ev.channel, parts.base); if (parts.area) state.chAreas.set(ev.channel, parts.area); else state.chAreas.delete(ev.channel); }
@@ -6183,7 +6195,11 @@ function renderHostRadios(w) {
     if (n.matches("p.hint")) n.className = "cardnote";
     card.append(n);
   }
-  if (details) w.append(el("div", { className: "card" }, el("details", {}, el("summary", { textContent: "Details" }), details)));
+  if (details) {
+    // One Details fold for the radio page: the command line goes into the fold of the device list when there is one.
+    const fold = w.querySelector("details");
+    if (fold) fold.append(details); else w.append(el("div", { className: "card" }, el("details", {}, el("summary", { textContent: "Details" }), details)));
+  }
 }
 
 // LoRa radio settings and role.
@@ -14045,7 +14061,8 @@ function renderDevices(wrap) {
   for (const d of list) {
     const radio = d.kind !== "backbone";
     const extra = radio && d.snr != null ? ` · SNR ${d.snr} dB` : "";
-    wrap.append(el("div", { className: "row" }, el("b", { textContent: DEVICE_KINDS[d.kind] || d.kind }), " ", el("span", { className: "hint", textContent: d.name, translate: false })));
+    const plainName = d.kind === "backbone" ? t("Connected to the internet") : d.kind === "usb-modem" ? t("Radio on {0}", String(d.name).replace(/^serial\s+/, "")) : d.kind === "wifi-modem" ? t("Radio over Wi-Fi") : d.kind === "ble-modem" ? t("Radio over Bluetooth") : (DEVICE_KINDS[d.kind] || d.kind);
+    wrap.append(el("div", { className: "row" }, el("b", { textContent: plainName })));
     raw.append(el("div", { className: "row" },
       el("b", { textContent: DEVICE_KINDS[d.kind] || d.kind }), " ",
       el("span", { className: "hint", textContent: `${d.name} · up ${hsAgo(d.up_s)} · in ${d.rx} / out ${d.tx} · last heard ${hsAgo(d.last_rx_s)}${extra}` })));
@@ -15497,6 +15514,7 @@ function renderApprovedDevices(host) {
 const HS_PART = { "Routing role": "connections", "Backbone (TCP)": "connections",
   "MQTT / Home Assistant": "connections", "APRS (amateur radio)": "connections", "Satellite link": "connections", "LoRa radio (serial)": "radio", "Storage and mailbox": "computer", "Web client": "computer" };
 // Settings that sit behind "More" (technical), and the technical text of a group.
+const HS_EXPERT = new Set(["--send-every", "--listen", "--peer", "--public-addr", "--dht"]);   // behind "More" unless the advanced view is on
 const HS_MORE = new Set(["--aprs-passcode", "--aprs-finest", "--aprs-filter", "--aprs-kiss"]);
 const HS_DETAILS = {
   "APRS (amateur radio)": "APRS-IS is the internet network of amateur radio position and message reports. Each Må:rse node that shares a position becomes an APRS object under your call sign (name M plus the first 8 characters of its address), at most once every 10 minutes. Messages to your call sign go into the channel above and are acknowledged on APRS. Text is limited to 67 ASCII characters per APRS message. With a KISS TNC the packets are AX.25 UI frames to APZMRS.",
@@ -15575,8 +15593,8 @@ function renderSettings(box, part = "connections") {
       const lab = el("label", { textContent: label + (cliFlags.has(flag) ? " *" : ""), title: hint });
       const def = hint.match(/(?:Default|Standard) ([^ .,]+(?:\.[0-9]+)*(?::[0-9]+)?)/);
       if (def && "placeholder" in inp) inp.placeholder = def[1];
-      else if (HS_PLACEHOLDER[flag] && "placeholder" in inp) inp.placeholder = HS_PLACEHOLDER[flag];
-      const to = HS_MORE.has(flag) ? fm : f;
+      else if (HS_PLACEHOLDER[flag] && "placeholder" in inp) inp.placeholder = t(HS_PLACEHOLDER[flag]);
+      const to = HS_MORE.has(flag) || (!store.get("settingsAdvanced", false) && HS_EXPERT.has(flag)) ? fm : f;
       to.append(lab, inp);
       if (hint) { const h = el("div", { className: "hint", textContent: hint }); h.style.cssText = "grid-column:2;margin:-6px 0 4px"; to.append(h); }
       if (HS_FOLD_HINT[flag]) { const fd = el("details", {}, el("summary", { textContent: "More" }), el("p", { className: "hint", textContent: HS_FOLD_HINT[flag] })); fd.style.cssText = "grid-column:2;margin:-2px 0 6px"; to.append(fd); }
@@ -15596,7 +15614,7 @@ function renderSettings(box, part = "connections") {
   if (part === "computer") wrap.append(el("div", { className: "card" }, el("h4", { textContent: "Other options (advanced)" }),
     el("p", { className: "cardnote", textContent: "For options that have no field above. One per line." }), extra));
 
-  const save = flat ? el("button", { textContent: "Save and restart host" }) : dbtn("Save and restart host", null, "primary");
+  const save = flat ? el("button", { textContent: "Save and restart" }) : dbtn("Save and restart", null, "primary");
   const restart = flat ? el("button", { textContent: "Restart without changes" }) : dbtn("Restart without changes", null, "");
   const out = el("p", { className: flat ? "hint" : "cardnote" });
   save.onclick = async () => {
@@ -17746,7 +17764,7 @@ function lastLine(key) {
   const m = list && list[list.length - 1];
   if (!m) return "";
   if (key.startsWith("dm:") && isGameText(m.text)) return gmEventText(m, key.slice(3));
-  const what = m.voice ? "Voice message" : m.url ? (m.mime?.startsWith("image/") ? "Picture" : "File") : (previewText(m.text) || "");
+  const what = m.voice ? "Voice message" : m.url ? (m.mime?.startsWith("image/") ? "Picture" : m.mime?.startsWith("audio/") ? "Voice message" : "File") : (previewText(m.text) || "");
   return (m.mine ? t("You") + ": " : key.startsWith("ch:") && m.from ? label(m.from) + ": " : "") + what;
 }
 function updateUnreadBadge() {
@@ -18029,7 +18047,7 @@ function renderActivity(box) {
   }
   for (const it of items) {
     if (it.heard && it.n > 1) {
-      const d = el("details", { className: "ev-group" }, el("summary", { textContent: t("Heard {0} radios", it.n) }));
+      const d = el("details", { className: "ev-group" }, el("summary", {}, el("span", { className: "ic acc", innerHTML: '<svg class="i s"><use href="#i-wave"/></svg>' }), el("span", { className: "tx", textContent: t("Heard {0} radios", it.n) })));
       for (const x of it.rows) d.append(evRow(x, 1));
       feed.append(d);
     } else feed.append(evRow(it.x, it.n));
@@ -18116,14 +18134,18 @@ function renderNode(box) {
     bar.append(el("label", { style: "display:inline-flex;flex-direction:row;gap:6px;align-items:center;white-space:nowrap;margin:0" }, box, el("span", { textContent: "Show MeshCore" })));
   }
   const add = el("button", { className: "sm primary", textContent: "Add contact" }); add.onclick = () => openNewChat();
-  bar.append(el("span", { className: "grow" }), search, add, anns, ann);
+  // One main button; the rest sit behind "More".
+  const moreMenu = el("details", { className: "nodemore" }, el("summary", { className: "sm", textContent: t("More") }));
+  const moreBox = el("div", { className: "nodemore-box" }, anns);
+  moreMenu.append(moreBox);
+  bar.append(el("span", { className: "grow" }), search, add, ann, moreMenu);
   const mcHere = mc.ready && (showMcNodes() || state.nodeFilter === "meshcore");
   if (mcHere) {
     const sc = meshcoreAccess.scan || {};
     const scan = el("button", { className: "sm", textContent: sc.active ? "Scanning…" : "Scan now", disabled: !!(sc.waiting || sc.active), title: "Scan for MeshCore nodes now" });
     scan.onclick = () => { mc.scanAskedAt = Date.now(); mc.sig = ""; mcAsk("scan", () => mcAsk("nodes")); mcRefreshUi(); };
     const advert = el("button", { className: "sm", textContent: "Advert", title: "Send a MeshCore advert so others hear you" }); advert.onclick = () => mcAdvertSheet();
-    bar.append(advert, scan);
+    moreBox.append(advert, scan);
   }
   const wrap = el("div", { className: "tw", id: "nodes-tw" });
   box.classList.add("flush");
@@ -18167,7 +18189,7 @@ function renderNodesTable() {
   for (const r of rows) {
     const tr = el("tr", { className: state.nodeSel === r.id ? "sel" : "", title: r.id });
     tr.dataset.ctx = "node:" + r.id;
-    const name = el("div", { className: "cellname" }, el("span", { className: "av" + (r.net === "c" ? " mc" : ""), textContent: initialOf(r.name) }), el("span", { className: "nm", textContent: (r.fav ? "★ " : "") + r.name + (r.verified ? " ✓" : ""), translate: false }));
+    const name = el("div", { className: "cellname" }, el("span", { className: "av" + (r.net === "c" ? " mc" : ""), textContent: initialOf(r.name) }), el("span", { className: "nm", textContent: (r.fav ? "★ " : "") + r.name.replace(/[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu, "") + (r.verified ? " ✓" : ""), translate: false }));
     const net = el("td"); net.append(el("span", { className: r.net === "c" ? "tagmc" : "tagm", textContent: r.net === "c" ? "MeshCore" : "Må:rse" }));
     const sig = el("td"); if (r.snr != null) sig.append(sigBars(r.snr), el("span", { className: "muted num", textContent: (r.snr > 0 ? "+" : "") + Math.round(r.snr) + " dB" })); else sig.append(el("span", { className: "muted", textContent: "–" }));
     const acts = el("td"), hov = el("span", { className: "hovrow" });

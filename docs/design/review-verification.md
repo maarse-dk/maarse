@@ -148,3 +148,78 @@ NEW: "Dine kanaler står til venstre." sits last, under the fold. Put it under t
 | meshcore | yes |
 
 12 yes, 9 no. The views that were reworked (network, status, diag, service, alerts, announces, traffic, meshcore) went from no to yes. Overblik, Forbindelser, Radioer and Profil show no change, or almost none.
+
+## Round 3
+
+Judged from `<view>-1400-r3.png` and `<view>-1000-r3.png` (real data) against the round 2 remarks above. Only the 9 "no" views were checked again.
+
+### Shared faults (round 3)
+
+- **S3 remains (1000 px):** the badge "15" under "Profil og konto" still drops onto its own line in the Dig card.
+- **S12 remains:** the Chats item still carries two stacked badges ("3" green, "15" purple). On the collapsed rail at 1000 px they sit on top of the chat icon and hide most of it. Use one badge (the total, or unread chats only).
+- **Battery value still jumps:** the "Radio" row in the Dig menu shows 75 % (radio, activity, shareapp, node, profile, chat, bluetooth-1000) and 88 % (bluetooth-1400, connections-1400, overview-1400) in captures taken close together.
+- **Menu label changes with state:** at 1000 px the row says "Del Må:rse med telefon" when not selected and "Del Må:rse med en telefon" when selected (shareapp-1000). Use one text.
+- **Sensorer subtitle flickers:** "Dine sensorer og deres alarmer" in radio-1400, "3 sensorer" everywhere else (probably the text before data loads). Keep one or the other.
+- **Inner scroll area** remains on Radioer, Forbindelser, Profil og konto and I nærheden (second scrollbar inside the content pane).
+
+### radio (Radioer): good enough: no
+FIXED: 3 (the RAK/Radiotoner/double-click help is gone), 4 partly ("Genstart uden ændringer" is gone), 5 ("Administratorer" is folded), 6 (the lone "Opdatér" is gone), "Node med modemfirmware" is now "En radio med modemfirmware".
+REMAINS: 1: the title is still "Forbundne radioer", and the rows still show raw text after the name: "Backbone (TCP) tcp out nj01.dk.eu.maarse.dk:4242" and "LoRa-modem (USB) serial COM7". Write "Internet: forbundet til nj01" and "Radio på USB (COM7): forbundet", move the raw text to Detaljer. 2: "Standard 115200." under the Baudrate field; Baudrate should be under "Mere" in Enkel visning. 4: the button still says "Gem og genstart værten" (write "Gem"). The Regioner hint still says "Noden videresender kun kanalbeskeder …" ("node").
+NEW: two folds called "▶ Detaljer" on one page (one inside "Forbundne radioer", one as its own card under the USB card). Rename the second one or merge them. The page title is "Radioer" but the back link says "‹ Radio". At 1000 px nothing wraps badly.
+
+### activity (Aktivitet): good enough: no
+FIXED: 4 partly (the node line is shown once with "×2" instead of twice), 5 partly (times are "16.19" without seconds), "Routing" chip is now "Ruter", the subtitle no longer says "node".
+REMAINS: 4: "2 forbindelse(r) oppe." (write "2 forbindelser"), "Historik på værten: 55 beskeder (gemmes i 90 dage)" ("værten"). 5: times are still monospace. The "▶ Hørte 124 radioer" row is still unstyled: no icon, no row background, larger font, flush left, unlike the rows around it.
+NEW (regression): the first row is now **English**: "Node 095cc5f3 (protocol v2, max. 142 bytes per message) ×2". Translate it, and drop it from the simple list (protocol version and byte size are expert info). "Forbundet til Må:rse." and "Forbundet via maarse-host" are two rows saying the same thing; "maarse-host" is a host name.
+
+### shareapp (Del Må:rse med en telefon): good enough: yes
+FIXED: 1 (a QR code, the line "scan koden med telefonens kamera og hent Android-appen", the link and "Kopiér"), 4 partly (see the shared menu label note).
+REMAINS: none that block. The page has no back link, but it is a top-level menu entry, so that is acceptable.
+NEW: the link is shown as raw monospace "https://github.com/maarse-dk/maarse/releases/latest". Fine as a fallback; could be smaller/grey. The card stops at ~1295 px.
+
+### node (I nærheden list; one node's page still not captured): good enough: no
+`node-*-r3.png` again show the I nærheden list, not one node's page. Judged as the list.
+FIXED: "LAST HEARD" is now "SENEST HØRT".
+REMAINS: 3: SIGNAL shows "–" for every Må:rse row; "0 dB", "-2 dB", "+12 dB" with bars is jargon (bars alone are enough). 4: the four buttons "Annoncer", "Annoncér nu", "Annonce", "Scan nu" are still in one row, three of them nearly the same word. Keep one ("Vis mig for andre") in Enkel visning. 5: the "MeshCore" chip and the "Vis MeshCore" checkbox do the same job. Kinds still in caps ("CHAT", "PERSON", "RUM"). Flag emoji still render as small letters "DK" before names ("DK Aarhus Chat", "DK 9270 Zepsus").
+NEW: at 1000 px the NETVÆRK column (MESHCORE/MÅ:RSE) disappears, so the network of a row cannot be seen at all; keep a small colored dot or the avatar color. The "Personer" tab is selected but the list includes chat rooms ("RUM") and channels. The header says "175 radioer" over a list of people and rooms.
+
+### bluetooth (Bluetooth): good enough: yes
+FIXED: 1 and 2: the card now says why nothing is shown ("Denne radio bruges gennem Må:rse på denne computer, så dens Bluetooth-navn og -kode kan ikke læses herfra …") and offers "Åbn Radioer".
+REMAINS: still nothing to do on the page; hiding the menu row when the radio is on USB would be cleaner.
+NEW: word order: write "så dens Bluetooth-navn og -kode ikke kan læses herfra". The text is 2 lines at 1400 and 3 at 1000; shorter would help ("Navn og kode kan kun ses, når du forbinder direkte til radioen.").
+
+### connections (Forbindelser): good enough: no
+FIXED: 2 (the English role paragraph is gone, the role choice is "Klient (videresender ikke)" with "Standard passer til de fleste" and a "Mere" fold), 3 ("Del anonyme tal" with a 2-line plain text), 5 (subtitle "Alt, der ikke er radioen. Gem genstarter Må:rse."), "Routing-rolle" is now "Rolle i netværket".
+REMAINS: 1: with "Avanceret visning" off, the page still shows every expert field: "Send selv hver (timer)" with "0,25 til 64. Tomt bruger standard for rollen", "Lyt på" with "Standard 127.0.0.1:4242. Vælg en grænseflade …", "Forbind til", "Min offentlige adresse" with "gør værten til en DHT-node", "DHT-seeds". In Enkel visning show only Rolle, "Offentlige backbone-servere" and "Del anonyme tal". 4: placeholders say "host:port" (English) while the hints say "vært:port".
+NEW: "Offentlige backbone-servere" has no help line, unlike the rows around it. "hvilke pakker" in the anonymous-numbers text is jargon (write "hvilke radioer den hører"). The two checkboxes sit right next to each other with no gap between rows.
+
+### overview (Overblik): good enough: yes
+FIXED: 3 (the address is gone, only "3 enheder"), 4 (the Tip card is now one quiet line of shortcuts), 5 ("3 ulæste beskeder" card), "228 noder" is now "230 radioer hørt", the button is now "Forbind denne computer".
+REMAINS: 1: the MeshCore card still has a brighter (bluish) border than the Må:rse card next to it; the headings are now level. 2: "maarse-host · 2 internetforbindelser · postkontoret gemmer 100 beskeder" (host name and post office detail; move under Detaljer or drop).
+NEW: "Forbind denne computer" under "Online, radio i luften" reads as if the computer is not connected; write "Sådan er den forbundet" or drop it. The "3 ulæste beskeder" card has no chevron, so it is not clear it can be clicked. "3 enheder" is larger than the name line below it. Nothing about alarms (fine if there are none).
+
+### profile (Profil og konto): good enough: yes
+FIXED: 3 ("Hvad er min adresse?" now has a chevron), 6 mostly (the address shows in the content once, "Din adresse 0b9d…54 · tryk for at kopiere", plus the Dig card), "Bær beskeder for andre" is no longer under POSITION.
+REMAINS: 2: the first device node says "Dig / FullTurtlePC" on 2 lines, the others 1 line. 5: "Del min position" shows the text "Fra" while every row below it has a switch. 4 partly: at 1000 px the "Brug denne enheds position" hint is cut with "…".
+NEW: "3 enheder" under the "Sikkerhedskopieret" pill repeats what the diagram above already shows (Denne enhed + 2 andre enheder). "Del batteri og oppetid" sits under POSITION (cut at the bottom edge); it belongs elsewhere.
+
+### chat (public channel): good enough: no
+FIXED: 1 (bubbles show only the time, "18:00"), 3 (no status on the name line), 4 partly (several messages in a row from one sender are grouped, name shown once), 8 (the info panel shows "63369c1e…b4b826" with "Kopiér adresse"), S2 (list times are "16:15" today, "tirs."/"fre." this week, "24. nov." older, on both Må:rse and MeshCore rows), the preview "Are you OK? has ended…" is now Danish.
+REMAINS: 4: the mail icon still follows every sender name with no explanation. 5: "1 hop"/"2 hop" chips and the area ("Nordjylland", "Danmark") still show on most bubbles; hide them behind a tap or show them only in Avanceret visning. 6: "0/190" is always visible next to Send; show it only near the limit. 7: not judgeable (the capture is scrolled; the top shows a cut bubble "22:11").
+NEW: the list preview for "Uden navn · 5517" is the English word **"File"** (the voice message). Write "Talebesked" or "Fil (1 KB)". The preview "Er du okay? er slut." has a lowercase "er" after the question mark (write "«Er du okay?» er slut."). At 1000 px the list and bubbles wrap cleanly; the only rail problem is S12.
+
+### Summary (round 3)
+
+| View | Round 2 | Round 3 |
+|---|---|---|
+| radio | no | no |
+| activity | no | no |
+| shareapp | no | yes |
+| node | no | no |
+| bluetooth | no | yes |
+| connections | no | no |
+| overview | no | yes |
+| profile | no | yes |
+| chat | no | no |
+
+Of the 9: 4 yes, 5 no. All 21 views: 16 yes, 5 no.
