@@ -328,10 +328,10 @@ private fun FullMap(
                 else Text("Map", Modifier.weight(1f), style = Type.topBarTitle.copy(fontSize = 17.sp), color = p.text)
                 BarIcon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, if (searching) "Close" else "Search", { if (searching) onFind("") ; searching = !searching })
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MAP_FILTERS.forEachIndexed { i, name ->
                     val on = i == filter
-                    Box(Modifier.clip(Radius.pill).background(if (on) p.accent else glass).clickable { onFilter(i) }.heightIn(min = 36.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.clip(Radius.pill).background(if (on) p.accent else glass).clickable { onFilter(i) }.heightIn(min = 36.dp).padding(horizontal = 11.dp), contentAlignment = Alignment.Center) {
                         Text(name, style = Type.rowSub.copy(fontWeight = FontWeight.SemiBold), color = if (on) p.onAccent else p.text, maxLines = 1)
                     }
                 }
@@ -354,11 +354,11 @@ private fun FullMap(
                             Text("Nearby", style = Type.rowTitle.copy(fontWeight = FontWeight.Bold), color = p.text)
                             val first = near.firstOrNull()
                             RawText(listOfNotNull(tr("{0} on the map", others.size), if (first != null && me != null) tr("nearest {0}, {1}", first.name, distText(distKm(me, first))) else null).joinToString(" · "),
-                                style = Type.rowSub, color = p.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                style = Type.rowSub, color = p.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
                             near.take(3).forEach { Box(Modifier.size(28.dp).clip(CircleShape).background(pinColor(it.kind)), contentAlignment = Alignment.Center) {
-                                RawText(it.name.take(1).uppercase(), style = Type.tag, color = Color.White)
+                                RawText(it.name.trimStart('~').take(1).uppercase(), style = Type.tag, color = Color.White)
                             } }
                         }
                     }
@@ -371,7 +371,7 @@ private fun FullMap(
                         near.forEachIndexed { i, pt ->
                             ListRow(pt.name, raw = true, sub = listOfNotNull(tr(when (pt.kind) { PKind.PERSON -> "Person"; PKind.REPEATER -> "Repeater"; PKind.SENSOR -> "Sensor"; PKind.NODE -> "Node"; PKind.APRS -> "APRS station" }),
                                 me?.let { distText(distKm(it, pt)) }, if (pt.heard > 0) tr("heard {0}", time(pt.heard)) else null).joinToString(" · "),
-                                leading = { Box(Modifier.size(36.dp).clip(Radius.field).background(pinColor(pt.kind)), contentAlignment = Alignment.Center) { RawText(pt.name.take(1).uppercase(), style = Type.rowTitle, color = Color.White) } },
+                                leading = { Box(Modifier.size(36.dp).clip(Radius.field).background(pinColor(pt.kind)), contentAlignment = Alignment.Center) { RawText(pt.name.trimStart('~').take(1).uppercase(), style = Type.rowTitle, color = Color.White) } },
                                 onClick = { onSelect(pt.id); open = false })
                             if (i < near.lastIndex) RowDivider(64.dp)
                         }
@@ -691,6 +691,11 @@ private fun MapCanvas(
         val order = all.sortedBy { it.id == selected }
         // A name is only written where no other name already is, so a crowd of nodes stays readable.
         val taken = mutableListOf<androidx.compose.ui.geometry.Rect>()
+        // Few names when zoomed out, more when zoomed in; a name that is only a guess (starts with ~) waits for the zoom.
+        val labelMpp = if (tiles != null) tiles.metresPerPixel else view.kmPerPx * 1000
+        val zoomedIn = labelMpp < 40.0
+        val maxLabels = if (zoomedIn) 14 else 4
+        var labels = 0
         for (p in order) {
             val on = p in shown
             val c = Offset(place.x(p.lon), place.y(p.lat))
@@ -747,7 +752,12 @@ private fun MapCanvas(
                     constraints = androidx.compose.ui.unit.Constraints(maxWidth = 140.dp.toPx().toInt()))
                 val at = Offset(c.x - lay.size.width / 2f, c.y + 3.dp.toPx())
                 val box = androidx.compose.ui.geometry.Rect(at, androidx.compose.ui.geometry.Size(lay.size.width.toFloat(), lay.size.height.toFloat())).inflate(2.dp.toPx())
-                if (big || taken.none { it.overlaps(box) }) { taken += box; drawText(lay, topLeft = at) }
+                val guess = p.name.startsWith("~")
+                val pinBox = androidx.compose.ui.geometry.Rect(Offset(c.x - 14.dp.toPx(), head.y - r), androidx.compose.ui.geometry.Size(28.dp.toPx(), r * 2f + 6.dp.toPx())).inflate(2.dp.toPx())
+                val room = taken.none { it.overlaps(box) || it.overlaps(pinBox) }
+                if (big || (room && labels < maxLabels && (!guess || zoomedIn))) {
+                    taken += box; taken += pinBox; if (!big) labels++; drawText(lay, topLeft = at)
+                } else taken += pinBox
                 if (p.kind == PKind.SENSOR && p.value.isNotBlank()) {
                     val v = measurer.measure(p.value, small)
                     drawText(v, topLeft = Offset(c.x - v.size.width / 2f, at.y + lay.size.height))

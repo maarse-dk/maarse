@@ -986,8 +986,8 @@ if (window.INGRESS) {
   .mapwrap .maplibregl-ctrl.maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--muted); font: 11.5px/1.5 var(--font); border-radius: 8px 0 0 0; padding: 1px 8px; }
   .mapwrap .maplibregl-ctrl-attrib a, .mapwrap .maplibregl-ctrl-attrib a:hover { color: var(--muted); }
   .mapwrap .maplibregl-ctrl-bottom-right { right: 0; bottom: 0; }
-  .mchips { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 10px 8px; }
-  .mchips button { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; background: var(--bg); color: var(--muted); }
+  .mchips { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 10px 8px; min-width: 0; }
+  .mchips button { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; background: var(--bg); color: var(--muted); }
   .mchips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .mtool button.sm { background: var(--panel); }
   .mnomap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 24px)); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); display: grid; gap: 8px; z-index: 3; }
@@ -18889,7 +18889,7 @@ function mapFeatures() {
     let h = 0; for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const rad = p.prec === 1 ? 10000 : p.prec === 2 ? 1000 : 0;
     feats.push({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] }, properties: {
-      id: p.id, lab: p.kind === "Me" ? t(p.name) : p.name.replace(/^~/, "").slice(0, 16), cat, sel: state.mapSel === p.id ? 1 : 0,
+      id: p.id, lab: p.kind === "Me" ? t(p.name) : p.name.replace(/^~/, "").slice(0, 16), guess: p.name.startsWith("~") ? 1 : 0, cat, sel: state.mapSel === p.id ? 1 : 0,
       icon: cat === "sensor" ? "sq-sensor" : "sq-repeater", flag: sn ? (sn.alarm ? "ring-alarm" : snQuiet(sn) ? "ring-quiet" : "") : "",
       col: cat === "me" ? accent : cat === "unknown" ? muted : cat === "mc" ? mc : `hsl(${h % 360}, 45%, 48%)`,
       r0: rad ? rad / (78271.517 * Math.cos(p.lat * Math.PI / 180)) : 0 } });
@@ -18922,8 +18922,11 @@ function mapAddOverlay(map) {
   map.addLayer({ id: "n-sq", type: "symbol", source: "nodes", filter: ["!", isDot], layout: { "icon-image": ["get", "icon"], "icon-size": 1, "icon-allow-overlap": true, "icon-ignore-placement": true } });
   map.addLayer({ id: "n-flag", type: "symbol", source: "nodes", filter: ["!=", ["get", "flag"], ""], layout: { "icon-image": ["get", "flag"], "icon-size": 1.15, "icon-allow-overlap": true, "icon-ignore-placement": true } });
   map.addLayer({ id: "n-sel", type: "circle", source: "nodes", filter: ["==", ["get", "sel"], 1], paint: { "circle-radius": 14, "circle-color": accent, "circle-opacity": 0, "circle-stroke-color": accent, "circle-stroke-width": 2 } });
-  map.addLayer({ id: "n-lab", type: "symbol", source: "nodes", layout: { "text-field": ["get", "lab"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-anchor": "left", "text-offset": [1.1, 0], "text-optional": true },
-    paint: { "text-color": ink, "text-halo-color": bg, "text-halo-width": 1.6 } });
+  // Few names when zoomed out: a guessed name (starts with ~) waits for zoom 11; the chosen point always has its name.
+  const labLay = { "text-field": ["get", "lab"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-anchor": "left", "text-offset": [1.1, 0], "text-optional": true, "text-padding": 6, "text-max-width": 9, "symbol-sort-key": ["case", ["==", ["get", "sel"], 1], 0, ["==", ["get", "cat"], "me"], 1, ["==", ["get", "guess"], 1], 3, 2] };
+  const labPaint = { "text-color": ink, "text-halo-color": bg, "text-halo-width": 1.6 };
+  map.addLayer({ id: "n-lab", type: "symbol", source: "nodes", filter: ["any", ["==", ["get", "guess"], 0], ["==", ["get", "sel"], 1]], layout: labLay, paint: labPaint });
+  map.addLayer({ id: "n-lab-g", type: "symbol", source: "nodes", minzoom: 11, filter: ["all", ["==", ["get", "guess"], 1], ["!=", ["get", "sel"], 1]], layout: labLay, paint: labPaint });
   if (!map.hasImage("dm-aprs")) map.addImage("dm-aprs", mapDiamond(), { pixelRatio: 2 });
   map.addSource("aprs", { type: "geojson", data: aprsFeatures() });
   map.addLayer({ id: "aprs-d", type: "symbol", source: "aprs", layout: { "icon-image": "dm-aprs", "icon-size": ["case", ["==", ["get", "sel"], 1], 1.3, 1], "icon-allow-overlap": true, "icon-ignore-placement": true } });
