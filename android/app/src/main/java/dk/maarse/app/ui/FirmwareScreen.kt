@@ -116,15 +116,15 @@ fun FirmwareSection() {
         if (!radio) Banner(BannerKind.WARN, Icons.Outlined.Radio, tr("No radio connected"), tr("Connect your radio to update it."), Modifier.padding(top = 8.dp),
             action = tr("Connect"), onAction = { ConnectNav.open() }) { ConnectNav.open() }
         Home(d)
-        Advanced(d)
+        if (SettingsView.advanced) Advanced(d)
         FirmwareKept()
     } else FlowScreen(f, d)
 }
 
 @Composable
-private fun Choice(title: String, status: String, chosen: Boolean? = null, onClick: () -> Unit) {
+private fun Choice(title: String, status: String, chosen: Boolean? = null, open: Boolean = true, onClick: () -> Unit) {
     Group(Modifier.padding(vertical = 6.dp)) {
-        ListRow(title, sub = status, trailing = if (chosen != null) Trailing.Radio(chosen) else Trailing.Chevron, onClick = onClick)
+        ListRow(title, sub = status, trailing = if (chosen != null) Trailing.Radio(chosen) else if (open) Trailing.Chevron else Trailing.None, onClick = onClick)
     }
 }
 
@@ -144,7 +144,7 @@ private fun Home(d: JSONObject) {
         }
         Choice("Update my radio", status) { Firmware.begin(false) }
     }
-    Choice("Update a repeater", if (Firmware.senders(d).isNotEmpty()) "A repeater near you" else if (connecting) "Connecting to your radio…" else "Connect your own radio first") { Firmware.begin(true) }
+    Choice("Update a repeater", if (Firmware.senders(d).isNotEmpty()) "A repeater near you" else if (connecting) "Connecting to your radio…" else "Connect your own radio first", open = Firmware.senders(d).isNotEmpty()) { Firmware.begin(true) }
 }
 
 @Composable
@@ -300,7 +300,7 @@ private fun WhichRepeater(f: Firmware.Flow) {
     Title("Which repeater?")
     val known = nodes.values.filter { kindOf(it) == NodeKind.REPEATER }.map { it.addr }
     val repeaters = (known + hits.keys).distinct().filter { a -> nodes[a]?.let { kindOf(it) != NodeKind.PERSON } ?: true }
-        .sortedWith(compareByDescending<String> { snr(it) ?: -1000 }.thenBy { Node.label(it).lowercase() })
+        .sortedWith(compareBy<String> { isUnnamed(Node.label(it)) }.thenByDescending { snr(it) ?: -1000 }.thenBy { Node.label(it).lowercase() })
     if (repeaters.isEmpty()) Line("No repeater has been heard yet. Move closer to the repeater and wait a minute.")
     // The update needs a repeater close by: the others wait behind a link, so "Continue" stays near.
     var all by rememberSaveable { mutableStateOf(false) }

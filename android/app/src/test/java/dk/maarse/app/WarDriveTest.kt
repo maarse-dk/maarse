@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The rules of war driving and the point as it is saved and, later, uploaded. */
+/** The rules of wardriving and the point as it is saved and, later, uploaded. */
 class WarDriveTest {
     private fun neighbour(prefix: String) = Neighbor(1, prefix, snr = -3, rssi = -90, ageS = 2, count = 1)
     private fun node(prefix: String, role: Int?, person: Boolean = false) =

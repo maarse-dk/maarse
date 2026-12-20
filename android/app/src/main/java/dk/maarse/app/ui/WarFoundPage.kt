@@ -61,7 +61,7 @@ private fun FoundRow(f: WarFound.Found, isNew: Boolean) {
     }
 }
 
-/** On the War driving page: the first few repeaters found on the trip, and the way to the whole list. */
+/** On the Wardriving page: the first few repeaters found on the trip, and the way to the whole list. */
 @Composable
 fun WarFoundCard(onAll: () -> Unit) {
     val trip by Mapping.state.collectAsState()
@@ -83,14 +83,14 @@ private fun RowScope.Stat(value: String, label: String) {
     }
 }
 
-/** War driving > Found on this trip: the statistics and every repeater found, sorted as you choose. */
+/** Wardriving > Found on this trip: the statistics and every repeater found, sorted as you choose. */
 @Composable
-fun WarFoundPage() {
+fun WarFoundPage(onStart: () -> Unit) {
     val trip by Mapping.state.collectAsState()
     val context = LocalContext.current
     LaunchedEffect(Unit) { KnownNodes.refresh(context) }
     var order by remember { mutableStateOf(WarFound.Order.NEWEST) }
-    if (trip.found.isEmpty()) { EmptyScene(Scene.PLACE, tr("Nothing found yet"), tr("Start war driving and drive. The repeaters the radio hears are shown here.")); return }
+    if (trip.found.isEmpty()) { EmptyScene(Scene.PLACE, tr("Nothing found yet"), tr("Start wardriving and drive. The repeaters the radio hears are shown here."), button = tr("Open wardriving"), onButton = onStart); return }
     val sum = WarFound.summary(trip.found.values, trip.before)
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

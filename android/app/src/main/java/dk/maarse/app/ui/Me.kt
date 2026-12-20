@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -110,7 +111,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 private data class ModeChoice(val mode: Mode, val icon: ImageVector, val title: String, val text: String)
 
 private val CHOICES = listOf(
-    ModeChoice(Mode.PHONE, Icons.Outlined.Smartphone, "This phone is the node", "Recommended. Works over the internet; add your radio for LoRa. Your own address and account."),
+    ModeChoice(Mode.PHONE, Icons.Outlined.Smartphone, "This phone", "Recommended. Works over the internet; add your radio for LoRa. Your own address and account."),
     ModeChoice(Mode.BLE, Icons.Outlined.Router, "Through my radio only", "The radio over Bluetooth or USB is the node. No internet needed; fewer features."),
     ModeChoice(Mode.REMOTE, Icons.Outlined.Computer, "My home computer", "Follow the maarse-host on your PC (on Wi-Fi or over VPN) with its access key."),
 )
@@ -124,10 +125,10 @@ private val FIRST_CHOICES = listOf(
 
 /** The short lines of the connection sheet's compact rows (mockup). */
 private fun shortText(m: Mode) = when (m) {
-    Mode.PHONE -> "Recommended. Uses the internet, and the radio becomes the phone's antenna."
-    Mode.BLE -> "The radio is the node over Bluetooth or USB. No internet."
+    Mode.PHONE -> "Recommended. Uses the internet. A radio can be added."
+    Mode.BLE -> "Your radio does it all, over Bluetooth or USB. No internet."
     Mode.REMOTE -> "Follow Må:rse on your PC."
-    Mode.SERVER -> "An old phone on Wi-Fi and power as backbone and post office."
+    Mode.SERVER -> "An old phone on Wi-Fi and power that helps others and keeps their mail."
 }
 
 private val SERVER_CHOICE = ModeChoice(Mode.SERVER, Icons.Outlined.Dns, "Server on this phone",
@@ -178,17 +179,18 @@ fun ModeChooser(advanced: Boolean = false, first: Boolean = false, onConnected: 
                     if (i < ways.lastIndex) RowDivider(16.dp)
                 }
             }
-            Group {
-                // The radio as a LoRa modem belongs to a node on this phone: a switch after the choices.
+            // One row for the radio. Following a computer needs none here.
+            if (mode != Mode.REMOTE) Group {
                 val cable = UsbRadio.isUsb(Node.prefs.bleAddress)
-                if (mode == Mode.PHONE || mode == Mode.SERVER) {
-                    if (radio != null) ListRow("Use my radio as LoRa modem", sub = radio + " · " + tr(if (cable) "over USB" else "over Bluetooth"), trailing = Trailing.Toggle(modem) { modem = it })
-                    else ListRow("Use my radio as LoRa modem", sub = tr("Choose a radio first"), enabled = false, trailing = Trailing.Toggle(false) {})
-                    RowDivider(16.dp)
-                }
-                ListRow("Radio", trailing = Trailing.Value(radio ?: tr("Choose")), onClick = { picking = true })
-                RowDivider(16.dp)
-                ListRow("My home computer", trailing = Trailing.Value(if (remote.isNotBlank()) remote else tr("Find and pair")), onClick = { mode = Mode.REMOTE })
+                val name = radio
+                if (name != null && (mode == Mode.PHONE || mode == Mode.SERVER))
+                    ListRow("Use my radio", sub = name + " · " + tr(if (cable) "over USB" else "over Bluetooth"), trailing = Trailing.Custom {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { picking = true }) { Text("Change") }
+                            Switch(modem, { modem = it })
+                        }
+                    })
+                else ListRow("My radio", trailing = Trailing.Value(name ?: tr("Choose")), onClick = { picking = true })
             }
             if (radio != null && modem && !dk.maarse.app.ModemBridge.connected && (mode == Mode.PHONE || mode == Mode.SERVER)) PageNote("Radio not connected. LoRa is not used.")
         }
@@ -232,6 +234,8 @@ fun ModeChooser(advanced: Boolean = false, first: Boolean = false, onConnected: 
         picking = false
         if (addr == null) return@BlePicker
         Node.prefs.bleAddress = addr; Node.prefs.bleName = name; radio = name
+        // A radio chosen for a phone that does the work is meant to be used: "Connect" switches it on.
+        if (mode == Mode.PHONE || mode == Mode.SERVER) modem = true
         // The way that is in use takes the chosen radio at once. A way that is not in use yet waits for "Connect":
         // choosing a radio never switches how the phone connects.
         if (Node.prefs.onboarded && mode == conn.mode) {
@@ -323,7 +327,8 @@ fun ConnectionSheet(onDismiss: () -> Unit) {
     Sheet("How the phone connects", onDismiss) {
         // imePadding first, so the keyboard never covers the address and key fields of the home computer.
         Column(Modifier.imePadding().padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            ModeChooser(advanced = true, onConnected = onDismiss)
+            // Server mode belongs to the Advanced view (it stays visible while it is in use).
+            ModeChooser(advanced = SettingsView.advanced || Node.conn.collectAsState().value.mode == Mode.SERVER, onConnected = onDismiss)
         }
     }
 }
@@ -365,7 +370,7 @@ private fun SendingSheet(radio: Node.McRadio, onDismiss: () -> Unit) {
     var error by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
+    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Sending settings", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -391,7 +396,7 @@ private fun SendingSheet(radio: Node.McRadio, onDismiss: () -> Unit) {
                             val answer = Node.mcCall("set-radio:$size:${region.toByteArray().hex()}")
                             saving = false
                             if (answer?.radio?.hashSize == size && answer.radio.scope == region) { Node.mcAsk("overview"); onDismiss() }
-                            else error = "Not saved. The backbone server did not accept it: it probably needs updating to the newest version."
+                            else error = "Not saved. The internet server did not accept it: it probably needs updating to the newest version."
                         }
                     }
                 },
@@ -406,7 +411,7 @@ private fun SendingSheet(radio: Node.McRadio, onDismiss: () -> Unit) {
 @Composable
 private fun RepeaterSheet(onNode: () -> Unit, nodes: List<Node.McNode>, onDismiss: () -> Unit) {
     val list = nodes.filter { it.type in 2..4 }.sortedWith(compareBy({ it.hops }, { it.name }))
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
+    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Repeater admin", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -416,8 +421,8 @@ private fun RepeaterSheet(onNode: () -> Unit, nodes: List<Node.McNode>, onDismis
             if (list.isEmpty()) Hint("None heard yet. Repeaters your MeshCore radio hears show up here.")
             Group {
                 list.forEachIndexed { i, n ->
-                    GroupRow(n.name.ifBlank { n.key.take(8) },
-                        tr(when (n.type) { 3 -> "Room"; 4 -> "Sensor"; else -> "Repeater" }) + " · " + (if (n.hops == 0) tr("direct") else if (n.hops == 1) tr("1 hop") else tr("{0} hops", n.hops)),
+                    GroupRow(mcName(n.name, n.key, n.type),
+                        tr(when (n.type) { 3 -> "Room"; 4 -> "Sensor"; else -> "Repeater" }) + " · " + hopsPlain(n.hops),
                         last = i == list.lastIndex, leading = { RowIcon(Icons.Outlined.Router, meshcore = true) },
                     ) {
                         McNav.node = n.key; McNav.nodeMode = true
@@ -445,8 +450,8 @@ fun MePageContent(p: MePage, onNet: (NetPage) -> Unit = {}, onConnect: () -> Uni
             MePage.PHONE_TONES -> PhoneTonesPage()
             MePage.MESHCORE -> if (me == null) Hint("Connect first.") else {
                 // The way there: Må:rse reaches the other radio network through a backbone server.
-                ChainCard(listOf(Icons.Outlined.Smartphone to tr("Må:rse"), Icons.Outlined.Public to tr("Backbone"), Icons.Outlined.Router to tr("MeshCore")), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                PageNote("MeshCore is another radio network. Må:rse reaches it through a backbone server.")
+                ChainCard(listOf(Icons.Outlined.Smartphone to tr("Må:rse"), Icons.Outlined.Public to tr("Internet server"), Icons.Outlined.Router to tr("MeshCore")), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                PageNote("MeshCore is another radio network. Må:rse reaches it through an internet server.")
                 MeshCoreCard()
                 val account by Node.person.collectAsState()
                 if (account != null && account?.state != PersonState.MEMBER) {
@@ -477,17 +482,17 @@ fun MePageContent(p: MePage, onNet: (NetPage) -> Unit = {}, onConnect: () -> Uni
             MePage.TONES -> TonesSection()
             MePage.EXPERIMENTAL -> ToolsPage(go)
             MePage.RADIOHOME -> RadioPage(go, onConnect)
-            MePage.TROUBLE -> ToolsPage(go)
+            MePage.TROUBLE -> ToolsPage(go, troubleFirst = true)
             MePage.NETHOME -> {}
             MePage.WARDRIVING -> WarDrivingPage(onFound = { go(MePage.WAR_FOUND) })
-            MePage.WAR_FOUND -> WarFoundPage()
+            MePage.WAR_FOUND -> WarFoundPage(onStart = { go(MePage.WARDRIVING) })
             MePage.X_POWER -> PowerPage()
             MePage.X_NEIGHBOURS -> NeighbourSignalPage()
             MePage.X_GPS -> GpsPage()
             MePage.X_PING -> PingPage()
             MePage.X_CRAWL -> CrawlPage()
             MePage.X_DHT -> DhtPage()
-            MePage.X_SIGHT -> SightPage(go)
+            MePage.X_SIGHT -> SightPage(go, onBack)
             MePage.X_AIM -> AimPage()
             MePage.X_WALK -> RangeWalkPage()
             MePage.X_FOX -> FoxHuntPage()
@@ -526,26 +531,21 @@ private fun sendNameWhenReady(name: String) {
 fun Welcome(nav: Nav) {
     var step by remember { mutableIntStateOf(0) }
     var name by remember { mutableStateOf("") }
-    // On by default on the first run (mockup): then a radio can be set up by cable without internet.
-    var keepFirmware by remember { mutableStateOf(if (Node.prefs.onboarded) Node.prefs.keepFirmware else true) }
-    val ctxOfApp = LocalContext.current
     fun finish() {
         Node.prefs.onboarded = true
-        Node.prefs.keepFirmware = keepFirmware
-        if (keepFirmware) dk.maarse.app.FirmwareLibrary.update(ctxOfApp)
         nav.home()
     }
     var langSheet by remember { mutableStateOf(false) }
     val again = Node.prefs.onboarded
     GuideScaffold(
         "Welcome", step, WELCOME_STEPS,
-        onBack = { if (step > 0) step-- else if (again) nav.home() },
+        onBack = { if (step > 0) step-- else if (again) nav.welcome = null },
         primary = when (step) { 0 -> "Get started"; 1 -> "Continue"; else -> null },
         onPrimary = { step++ }, primaryEnabled = step != 1 || name.isNotBlank(),
     ) {
         when (step) {
             0 -> {
-                GuideQuestion(Scene.CHANNEL, "Welcome to Må:rse", "With or without the internet. Må:rse uses the internet when it is there and radio when it is not.")
+                GuideQuestion(Scene.CHATS, "Welcome to Må:rse", "With or without the internet. Må:rse uses the internet when it is there and radio when it is not.")
                 val ctx = LocalContext.current
                 val langs = listOf(dk.maarse.app.I18n.AUTO to tr("Follow the phone"), "en" to "English") + dk.maarse.app.I18n.languages.map { it.code to it.name }
                 Group { NavRow("Language", value = langs.firstOrNull { it.first == dk.maarse.app.I18n.choice }?.second ?: langs[0].second, last = true) { langSheet = true } }
@@ -556,7 +556,6 @@ fun Welcome(nav: Nav) {
                     ListRow("Reach people far away through the net", leading = { Tile(Icons.Outlined.Hub) }, trailing = Trailing.None); RowDivider(60.dp)
                     ListRow("See devices and coverage on a map", leading = { Tile(Icons.Outlined.Map) }, trailing = Trailing.None)
                 }
-                Group { ToggleRow("Keep radio firmware on this phone", "About 7 MB. Then a radio can be set up by cable without internet.", keepFirmware, last = true) { keepFirmware = it } }
             }
             1 -> {
                 GuideQuestion(Scene.PEOPLE, "What should we call you?")
@@ -631,7 +630,7 @@ fun WelcomeShare(nav: Nav) {
         GuideQuestion(null, "Help the network grow", "A radio hears other radios. If you use one, share simple statistics about that with the shared network, so everyone can see where coverage is good and where it is missing.")
         Group { ToggleRow("Share anonymous numbers", "Recommended. You can change it later under Network › Internet and sharing.", share, last = true) { share = it } }
         GroupTitle("What is sent")
-        Group { ListRow("Which packets were heard, and how strongly", trailing = Trailing.None) }
+        Group { ListRow("Which messages were heard, and how strongly", trailing = Trailing.None) }
         GroupTitle("What is never sent")
         Group { ListRow("Message text, contacts, your messages, your position", trailing = Trailing.None) }
         PageNote(if (share) "On. A moving device is shown by an address that changes every day." else "Off: nothing is sent. Må:rse works exactly the same.")
@@ -683,8 +682,11 @@ fun WelcomeRadio(nav: Nav) {
     var picking by remember { mutableStateOf(false) }
     var radio by remember { mutableStateOf(Node.prefs.bleName) }
     var protect by rememberSaveable { mutableStateOf(false) }
+    var keepFirmware by remember { mutableStateOf(!Node.prefs.firmwareAsked || Node.prefs.keepFirmware) }
     if (protect) { WelcomeProtect(nav); return }
     GuideScaffold("Welcome", 5, WELCOME_STEPS, onBack = {}, primary = if (yes) "Use this radio" else "Open Må:rse", primaryEnabled = !yes || radio != null, onPrimary = {
+        Node.prefs.keepFirmware = yes && keepFirmware
+        if (yes && keepFirmware) dk.maarse.app.FirmwareLibrary.update(ctx)
         if (yes) {
             // The phone stays the node, so the radio is only its LoRa modem and has no role to choose here.
             // (A stand-alone repeater is set up under Settings, with "Through my radio only".)
@@ -705,7 +707,10 @@ fun WelcomeRadio(nav: Nav) {
             ChoiceCard(Icons.Outlined.Router, "Yes, use it with this phone", "Recommended. The radio becomes this phone's antenna and the phone stays the node. Plug it in with a cable or choose it over Bluetooth.", yes, inset = false) { yes = true }
             ChoiceCard(Icons.Outlined.Smartphone, "Not now", "Start with chats. You can set up a radio later under You › Radio.", !yes, inset = false) { yes = false }
         }
-        if (yes) Group { NavRow("Radio", value = radio ?: tr("Choose radio"), last = true) { picking = true } }
+        if (yes) Group {
+            NavRow("Radio", value = radio ?: tr("Choose radio")) { picking = true }
+            ToggleRow("Keep radio software on this phone", "About 7 MB. Then a radio can be set up by cable without internet.", keepFirmware, last = true) { keepFirmware = it }
+        }
     }
     if (picking) BlePicker { addr, name ->
         picking = false

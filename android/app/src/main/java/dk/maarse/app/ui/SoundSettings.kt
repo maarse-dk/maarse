@@ -88,17 +88,23 @@ internal fun SoundDialog(kind: String, label: String, onDismiss: () -> Unit) {
     val mine by dk.maarse.app.PhoneTones.list.collectAsState()
     LaunchedEffect(Unit) { dk.maarse.app.PhoneTones.load() }
     Sheet(label, onDismiss) {
-        @Composable fun option(name: String, value: String, raw: Boolean = false, sub: String? = null) {
-            ListRow(name, sub = sub, raw = raw, trailing = Trailing.Radio(spec == value), onClick = { choose(value); Sounds.preview(ctx, value) })
+        fun length(notes: List<dk.maarse.app.ToneRules.Note>) = tr("{0} s", "%.1f".format(dk.maarse.app.ToneRules.total(notes) / 1000.0))
+        @Composable fun option(name: String, value: String, raw: Boolean = false, sub: String? = null, play: Boolean = false) {
+            ListRow(name, sub = sub, raw = raw, trailing = if (!play) Trailing.Radio(spec == value) else Trailing.Custom {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PlayButton { Sounds.preview(ctx, value) }
+                    RadioButton(spec == value, { choose(value); Sounds.preview(ctx, value) })
+                }
+            }, onClick = { choose(value); Sounds.preview(ctx, value) })
         }
         GroupTitle("On the phone")
         Group { option(tr("Phone sound"), "", raw = true, sub = tr("Follows Android's settings")); RowDivider(16.dp); option(tr("Silent"), "none", raw = true) }
         if (mine.isNotEmpty()) {
             GroupTitle("My tones")
-            Group { mine.forEachIndexed { i, t -> option(t.name, t.spec, raw = true, sub = tr("Own")); if (i < mine.lastIndex) RowDivider(16.dp) } }
+            Group { mine.forEachIndexed { i, t -> option(t.name, t.spec, raw = true, sub = tr("Own") + " · " + length(t.notes), play = true); if (i < mine.lastIndex) RowDivider(16.dp) } }
         }
         GroupTitle("Built in")
-        Group { Sounds.TONES.forEachIndexed { i, (id, name) -> option(tr(name), "tone:$id", raw = true); if (i < Sounds.TONES.lastIndex) RowDivider(16.dp) } }
+        Group { Sounds.BUILTIN.forEachIndexed { i, b -> option(tr(b.name), "tone:${b.id}", raw = true, sub = length(b.notes), play = true); if (i < Sounds.BUILTIN.lastIndex) RowDivider(16.dp) } }
         GroupTitle("More")
         Group {
             ListRow("Sounds on this phone", sub = if (spec.startsWith("uri:") && mine.none { it.spec == spec }) Sounds.label(ctx, spec) else null, onClick = {
@@ -113,7 +119,7 @@ internal fun SoundDialog(kind: String, label: String, onDismiss: () -> Unit) {
         }
         // Mockup page "Sound for one kind of message": after the tone, what the phone itself does.
         // later: "Who says the sound" (phone, radio or both) and "Vibrate" per kind need new settings behind them.
-        GroupTitle("On the phone")
+        GroupTitle("How loud")
         Group {
             ListRow("Volume", sub = tr("Follows the phone"), onClick = { runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_SOUND_SETTINGS)) } })
         }

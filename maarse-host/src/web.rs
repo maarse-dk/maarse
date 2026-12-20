@@ -134,7 +134,7 @@ fn handle(mut stream: TcpStream, token: &str, data_dir: &Path, tx: Sender<In>) {
     let mut request_line = head.lines().next().unwrap_or("").split_whitespace();
     let (Some(method), Some(target)) = (request_line.next(), request_line.next()) else { return };
     let path = target.split('?').next().unwrap_or("");
-    // War driving writes as well as reads, so it has its own preflight; only maarse-server has it.
+    // Wardriving writes as well as reads, so it has its own preflight; only maarse-server has it.
     if path.starts_with(crate::wardriving::api::PREFIX) && crate::server_mode() {
         let (method, target) = (method.to_string(), target.to_string());
         return wardriving_http(stream, request, end, &method, &target);
@@ -228,7 +228,7 @@ fn http(mut stream: TcpStream, req: Vec<u8>, head_end: usize, token: &str, data_
     send(&mut stream, status, ctype, "", body);
 }
 
-// ---------- maarse-server: war driving ----------
+// ---------- maarse-server: wardriving ----------
 
 const WARDRIVING_CORS: &str = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS\r\nAccess-Control-Allow-Headers: Authorization, Content-Type\r\n";
 /// A full batch over a poor mobile connection takes longer than other requests.
@@ -280,7 +280,7 @@ fn discard_rest(mut stream: TcpStream) {
 
 // ---------- maarse-server: login and dashboard ----------
 
-/// The war driving page of the dashboard and its settings fields, added to the dashboard's own page.
+/// The wardriving page of the dashboard and its settings fields, added to the dashboard's own page.
 const WARDRIVING_JS: &str = include_str!("wardriving/dashboard.js");
 
 fn server_page() -> String {
@@ -320,6 +320,30 @@ fn send(stream: &mut TcpStream, status: &str, ctype: &str, extra: &str, body: &[
 }
 
 const BODY_TOO_LARGE: &str = "Request body is too large";
+
+/// Answers an upload that is over `max` bytes with a clear 413. The rest of the body is read and thrown away first: a
+/// server that answers and closes with unread data makes the connection reset, and a reverse proxy in front then shows
+/// "502 Bad Gateway" instead of this message.
+fn refuse_large_body(stream: &mut TcpStream, request: &[u8], head_end: usize, max: usize) {
+    const DRAIN_AT_MOST: usize = 64 * 1024 * 1024;
+    let len = std::str::from_utf8(&request[..head_end]).ok()
+        .and_then(|h| h.lines().skip(1).find_map(|l| {
+            let (n, v) = l.split_once(':')?;
+            n.trim().eq_ignore_ascii_case("content-length").then(|| v.trim().parse::<usize>().ok()).flatten()
+        }))
+        .unwrap_or(0);
+    let mut left = len.saturating_sub(request.len().saturating_sub(head_end)).min(DRAIN_AT_MOST);
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let mut buffer = [0; 16384];
+    while left > 0 && set_deadline(stream, deadline).is_ok() {
+        match stream.read(&mut buffer[..left.min(16384)]) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => left -= n,
+        }
+    }
+    let text = format!("The file is too large. The most this server accepts is {} MB.", max / (1024 * 1024));
+    send(stream, "413 Payload Too Large", "text/plain; charset=utf-8", "", text.as_bytes());
+}
 
 /// The gateway a pairing or token request is for: `{"id":"g2"}` in the body, the first gateway when there is none.
 fn optional_gateway_id(stream: &mut TcpStream, request: &mut Vec<u8>, head_end: usize) -> String {
@@ -433,7 +457,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             send(&mut stream, "303 See Other", html, "Location: /login\r\nSet-Cookie: maarse_session=; Max-Age=0; Path=/\r\n", b"")
         }
         ("GET", "/") | ("GET", "/index.html") => send(&mut stream, "200 OK", html, "", server_page().as_bytes()),
-        // The war driving contributors (the dashboard's War driving tab).
+        // The wardriving contributors (the dashboard's Wardriving tab).
         ("GET", "/api/wardriving/contributors") => {
             let (status, content, body) = crate::wardriving::api::admin("GET", path, b"");
             send(&mut stream, status, content, "", &body)
@@ -450,7 +474,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             let (status, content, answer) = crate::wardriving::api::admin("POST", path, body);
             if status.starts_with("200") {
                 let request: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
-                let op = format!("war driving: {} {}", request["action"].as_str().unwrap_or("?"), request["id"].as_str().unwrap_or("?"));
+                let op = format!("wardriving: {} {}", request["action"].as_str().unwrap_or("?"), request["id"].as_str().unwrap_or("?"));
                 crate::debug::push("admin", serde_json::json!({"op": op, "ip": ip.to_string()}));
             }
             send(&mut stream, status, content, "", &answer)
@@ -580,6 +604,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
                 "PUT" => {
                     let body = match request_body(&mut stream, &mut req, head_end, crate::pagefiles::MAX_FILE, Duration::from_secs(30)) {
                         Ok(body) => body,
+                        Err(error) if error == BODY_TOO_LARGE => return refuse_large_body(&mut stream, &req, head_end, crate::pagefiles::MAX_FILE),
                         Err(error) => return reply(&mut stream, "400 Bad Request", "text/plain; charset=utf-8", error),
                     };
                     crate::pagefiles::write(data_dir, &rel, body)
@@ -1022,6 +1047,7 @@ fn api(mut stream: TcpStream, method: &str, path: &str, query: &str, head: &str,
                 "PUT" => {
                     let body = match request_body(&mut stream, &mut req, head_end, crate::pagefiles::MAX_FILE, Duration::from_secs(30)) {
                         Ok(body) => body,
+                        Err(error) if error == BODY_TOO_LARGE => return refuse_large_body(&mut stream, &req, head_end, crate::pagefiles::MAX_FILE),
                         Err(error) => return reply(&mut stream, "400 Bad Request", "text/plain; charset=utf-8", error),
                     };
                     crate::pagefiles::write(data_dir, &rel, body)
@@ -1490,7 +1516,7 @@ mod tests {
     fn the_dashboard_has_the_war_driving_page() {
         let page = server_page();
         assert_eq!(page.matches("</body>").count(), 1);
-        let script = page.find(WARDRIVING_JS).expect("the war driving script is in the page");
+        let script = page.find(WARDRIVING_JS).expect("the wardriving script is in the page");
         assert!(script < page.find("</body>").unwrap());
         // The script adds to these; if the page renames one, the script must follow.
         for name in ["const PAGES = ", "const FIELDS = [", "function show(p)", "function table(", "id=\"nav\"", "<main>", "--public-history-hours"] {
@@ -1524,5 +1550,28 @@ mod tests {
         let (mut request, head_end) = read_head(&mut stream, Instant::now() + HTTP_TIMEOUT).unwrap();
         assert_eq!(request_body(&mut stream, &mut request, head_end, 64, HTTP_TIMEOUT), Err("Incomplete request body"));
         client.join().unwrap();
+    }
+
+    #[test]
+    fn a_too_large_upload_gets_413_after_the_body_is_read() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let client = thread::spawn(move || {
+            let mut stream = TcpStream::connect(address).unwrap();
+            let body = vec![7u8; 300_000];
+            stream.write_all(format!("PUT /api/pages/file?path=a.png HTTP/1.1\r\nContent-Length: {}\r\n\r\n", body.len()).as_bytes()).unwrap();
+            stream.write_all(&body).unwrap();
+            let mut answer = String::new();
+            std::io::Read::read_to_string(&mut stream, &mut answer).unwrap();
+            answer
+        });
+        let (mut stream, _) = listener.accept().unwrap();
+        let (mut request, head_end) = read_head(&mut stream, Instant::now() + HTTP_TIMEOUT).unwrap();
+        assert_eq!(request_body(&mut stream, &mut request, head_end, 1024, HTTP_TIMEOUT), Err(BODY_TOO_LARGE));
+        refuse_large_body(&mut stream, &request, head_end, 2 * 1024 * 1024);
+        drop(stream);
+        let answer = client.join().unwrap();
+        assert!(answer.starts_with("HTTP/1.1 413 Payload Too Large"), "{answer}");
+        assert!(answer.contains("most this server accepts is 2 MB"));
     }
 }

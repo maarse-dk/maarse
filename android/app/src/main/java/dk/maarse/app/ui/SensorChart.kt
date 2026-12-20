@@ -68,8 +68,8 @@ internal fun SensorHistoryChart(
             val p = pts[idx]
             val step = if (idx > 0) p.second - pts[idx - 1].second else null
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RawText(fmt(p.second) + (if (unit.isNotBlank()) " $unit" else ""), style = Type.rowTitle.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = pal.text)
-                RawText("· " + whenText(p.first, hi0 - lo0) + (if (step != null) " · " + (if (step > 0) "+" else if (step == 0.0) "±" else "") + fmt(step) + (if (unit.isNotBlank()) " $unit" else "") + " " + tr("since the one before") else ""),
+                if (at >= 0) RawText(fmt(p.second) + (if (unit.isNotBlank()) " $unit" else ""), style = Type.rowTitle.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = pal.text)
+                RawText((if (at >= 0) "· " else "") + whenText(p.first, hi0 - lo0) + (if (step != null && at >= 0) " · " + (if (step > 0) "+" else if (step == 0.0) "±" else "") + fmt(step) + (if (unit.isNotBlank()) " $unit" else "") + " " + tr("since the one before") else ""),
                     style = Type.rowSub, color = pal.textSub)
             }
         }

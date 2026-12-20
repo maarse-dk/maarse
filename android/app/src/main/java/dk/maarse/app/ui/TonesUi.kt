@@ -6,7 +6,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ClearAll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.SettingsInputAntenna
 import androidx.compose.material.icons.filled.PlayArrow
@@ -140,7 +140,7 @@ internal fun PlayButton(radio: Boolean = false, onClick: () -> Unit) {
     val p = Palette.c
     Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onClick).semantics { contentDescription = tr(if (radio) "Play on the radio" else "Play") }, contentAlignment = Alignment.Center) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(p.surface3), contentAlignment = Alignment.Center) {
-            Icon(if (radio) Icons.Outlined.SettingsInputAntenna else Icons.Outlined.Call, null, Modifier.size(20.dp), tint = p.text)
+            Icon(if (radio) Icons.Outlined.SettingsInputAntenna else Icons.Outlined.Smartphone, null, Modifier.size(20.dp), tint = p.text)
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(end = 2.dp, bottom = 4.dp).size(18.dp).clip(CircleShape).background(p.accent), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.PlayArrow, null, Modifier.size(14.dp), tint = p.onAccent)
@@ -157,7 +157,7 @@ private fun PlayOn(hasRadio: Boolean = true) {
     LaunchedEffect(radio) { Tones.onRadio = radio }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Play on", style = Type.rowSub, color = Palette.c.textSub, modifier = Modifier.padding(end = 12.dp))
-        SegmentedControl(listOf(tr("Mobile"), tr("Radio")), if (radio) 1 else 0, {
+        SegmentedControl(listOf(tr("Phone"), tr("Radio")), if (radio) 1 else 0, {
             Tones.hush()
             radio = it == 1
             prefs.edit().putBoolean("tn-on-radio", radio).apply()

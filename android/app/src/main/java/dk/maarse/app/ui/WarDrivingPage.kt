@@ -31,7 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import dk.maarse.app.Conn
 import dk.maarse.app.Mapping
+import dk.maarse.app.ModemBridge
 import dk.maarse.app.Mode
 import dk.maarse.app.Node
 import dk.maarse.app.WarDrive
@@ -41,7 +43,7 @@ import dk.maarse.app.tr
 
 /** Board numbers as the radio reports them (`maarse_crypto::ota::board`). */
 private fun boardName(id: Int) = when (id) {
-    1 -> "XIAO nRF52840"; 2 -> "WisMesh Tag"; 3 -> "Heltec V4"; 4 -> "XIAO ESP32-S3"; else -> tr("Unknown board")
+    1 -> "XIAO nRF52840"; 2 -> "WisMesh Tag"; 3 -> "Heltec V4"; 4 -> "XIAO ESP32-S3"; 7 -> "Heltec V3"; 8 -> "Heltec T114"; else -> tr("Unknown board")
 }
 
 /**
@@ -49,13 +51,15 @@ private fun boardName(id: Int) = when (id) {
  * entered yet.
  */
 @Composable
-fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, startSignal: Int = 0, onSetUp: () -> Unit) {
+fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, startSignal: Int = 0, radioLine: Boolean = false, startLabel: String = "Start wardriving", stopLabel: String = "Stop wardriving", onSetUp: () -> Unit) {
     val context = LocalContext.current
     val trip by Mapping.state.collectAsState()
     var warn by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf("") }
+    val conn by Node.conn.collectAsState()
+    val noRadio = radioLine && !trip.active && !(conn.state == Conn.State.ONLINE && (conn.mode == Mode.BLE || ModemBridge.connected))
     val location = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted.values.any { it }) warn = true else problem = "War driving needs a position: allow location, or use a radio with GPS."
+        if (granted.values.any { it }) warn = true else problem = "Wardriving needs a position: allow location, or use a radio with GPS."
     }
 
     fun press() {
@@ -63,7 +67,7 @@ fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, st
         if (trip.active) Mapping.stop()
         else when (Mapping.ready(context)) {
             Mapping.Start.OK -> warn = true
-            Mapping.Start.NO_RADIO -> problem = "War driving needs a radio: connect one, as the node or as the phone node's modem"
+            Mapping.Start.NO_RADIO -> problem = "Wardriving needs a radio: connect one first."
             Mapping.Start.NO_SETUP -> onSetUp()
             Mapping.Start.NO_LOCATION -> location.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
         }
@@ -72,31 +76,34 @@ fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, st
     // The guide's "Start the trip" asks the button to start: the same warning and permissions follow.
     LaunchedEffect(startSignal) { if (startSignal > 0 && !trip.active) press() }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Button(onClick = ::press, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        if (noRadio) PrerequisiteLine(tr("The radio is not connected"), tr("Connect radio"), { PageNav.open(MePage.RADIOHOME) })
+        // On the page the radio line brings its own side padding, so the rest is inset here.
+        val inset = if (radioLine) Modifier.padding(horizontal = 16.dp) else Modifier
+        Button(onClick = ::press, inset.fillMaxWidth().heightIn(min = 48.dp), enabled = !noRadio,
             colors = if (trip.active) ButtonDefaults.buttonColors(containerColor = Red, contentColor = Color.White) else ButtonDefaults.buttonColors()) {
-            Text(if (trip.active) "Stop war driving" else "Start war driving", maxLines = 1)
+            Text(if (trip.active) stopLabel else startLabel, maxLines = 1)
         }
-        if (details && trip.active) Text(tr("{0} points on the map, {1} saved", trip.spots, trip.saved), style = MaterialTheme.typography.bodySmall,
+        if (details && trip.active) Text(tr("{0} points on the map, {1} saved", trip.spots, trip.saved), inset, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (trip.active && trip.noRadio) Text("The latest scan did not go out: is the radio connected?",
+        if (trip.active && trip.noRadio) Text("The latest question did not go out: is the radio connected?", inset,
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        if (problem.isNotEmpty()) Text(problem, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        if (problem.isNotEmpty()) Text(problem, inset, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
     if (warn) AlertDialog(
         onDismissRequest = { warn = false },
-        title = { Text("War driving") },
+        title = { Text("Wardriving") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(WarDrive.WARNING); Text("Others see it one hour after it is uploaded.") } },
         confirmButton = {
             TextButton(onClick = {
                 warn = false
-                if (Mapping.start(context) != Mapping.Start.OK) problem = "War driving could not start"
+                if (Mapping.start(context) != Mapping.Start.OK) problem = "Wardriving could not start"
             }) { Text("Start") }
         },
         dismissButton = { TextButton(onClick = { warn = false }) { Text("Cancel") } },
     )
 }
 
-/** Settings > War driving: the equipment, what the radio reports, ping, and start and stop. */
+/** Settings > Wardriving: the equipment, what the radio reports, ping, and start and stop. */
 @Composable
 fun WarDrivingPage(onFound: () -> Unit = {}) {
     val context = LocalContext.current
@@ -127,7 +134,7 @@ fun WarDrivingPage(onFound: () -> Unit = {}) {
     // Mockup order: one line, the start button, Your equipment (a row with a sheet), Trip (scan switch, Found, Sharing).
     PageIntro("Record where your radio hears the network.")
     var startSignal by remember { mutableStateOf(0) }
-    WarDriveStartStop(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), startSignal = startSignal, onSetUp = { equipment = true; message = "Fill in your equipment before the first trip." })
+    WarDriveStartStop(Modifier.padding(vertical = 8.dp), startSignal = startSignal, radioLine = true, onSetUp = { equipment = true; message = "Fill in your equipment before the first trip." })
     WarFirstTripRow(onStart = { startSignal++ }, onClosed = {
         // The guide may have saved other equipment: show it, so a later save does not bring the old values back.
         val e = Node.prefs.equipment
@@ -139,12 +146,12 @@ fun WarDrivingPage(onFound: () -> Unit = {}) {
     }
     GroupTitle("Trip")
     Group {
-        SwitchRow("Scan while war driving", "Asks who is in reach every 200 m", scanning || Node.prefs.mode == Mode.PHONE) {
+        SwitchRow("Ask who is in reach on the way", "Asks who is in reach every 200 m", scanning || Node.prefs.mode == Mode.PHONE) {
             scanning = it; Mapping.setScanning(context, it)
         }
         NavRow("Found on the trip", value = if (trip.found.isEmpty()) tr("None yet") else plural(trip.found.size, "repeater")) { onFound() }
         NavRow("Sharing") { sharing = true }
-        ListRow("Save war driving report", trailing = Trailing.None, enabled = trip.saved > 0 || Mapping.store(context).all().isNotEmpty(), onClick = {
+        ListRow("Save wardriving report", trailing = Trailing.None, enabled = trip.saved > 0 || Mapping.store(context).all().isNotEmpty(), onClick = {
             val name = Mapping.save(context)
             message = if (name != null) tr("Saved in Downloads: {0}", name) else "Nothing to save yet"
         })
@@ -167,7 +174,7 @@ fun WarDrivingPage(onFound: () -> Unit = {}) {
             }
             Text(if (repeaters == 1) tr("1 repeater or anchor known. Only it is counted.") else tr("{0} repeaters and anchors known. Only they are counted.", repeaters), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Where nothing answers twice in a row, the places are saved as silent (older radios do not answer). A repeater of your own in the car answers every time: leave it out under You > Network > Neighbours and routes > Scan nearby.",
+            Text("Where nothing answers twice in a row, the places are saved as silent (older radios do not answer). A repeater of your own in the car answers every time: leave it out under You > Network > Neighbours and routes > Find radios and names.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -249,13 +256,13 @@ private fun WarSharing() {
         }
         if (SettingsView.advanced) WarSync.account(context).key?.let { key ->
             RowDivider()
-            ListRow("Copy my war driving key", sub = tr("Moves your data to a new phone"), trailing = Trailing.None, onClick = { copyKey(context, key); message = "Copied" })
+            ListRow("Copy my wardriving key", sub = tr("Moves your data to a new phone"), trailing = Trailing.None, onClick = { copyKey(context, key); message = "Copied" })
         }
     }
     if (SettingsView.advanced) {
         PageNote("Paste the key into the Denmark simulator to see your own points at once. Whoever has the key sees them too, and can also delete your points.")
         OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), label = { Text("War driving server") })
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), label = { Text("Wardriving server") })
     }
     PrimaryButton("Save", {
         WarSync.setServer(context, server)
@@ -286,7 +293,7 @@ private fun WarSharing() {
 
 /** The key on the clipboard, marked as a secret so that Android does not show it. */
 private fun copyKey(context: android.content.Context, key: String) {
-    val clip = android.content.ClipData.newPlainText("War driving key", key)
+    val clip = android.content.ClipData.newPlainText("Wardriving key", key)
     if (android.os.Build.VERSION.SDK_INT >= 33) clip.description.extras = android.os.PersistableBundle().apply {
         putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
     }

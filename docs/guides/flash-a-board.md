@@ -2,9 +2,9 @@
 
 > **Type:** how-to · **Goal:** put Må:rse firmware on a LoRa board · **Assumes:** you know which board you have. If you are new, start with the [tutorial](../tutorials/first-node.md).
 >
-> **Status:** `released`. The commands are taken from [GUIDE.md](../GUIDE.md). The web flasher is live at <https://flash.maarse.dk/>. `bench-tested`: Heltec V4 and XIAO nRF52840 by cable. WisMesh Tag and XIAO ESP32-S3 build, but are not flashed.
+> **Status:** `released`. The commands are taken from [GUIDE.md](../GUIDE.md). The web flasher is live at <https://flash.maarse.dk/>. `bench-tested`: Heltec V4 and XIAO nRF52840 by cable. WisMesh Tag, XIAO ESP32-S3, Heltec V3 and Heltec T114 build, but are not yet tested on hardware (Heltec V3 and T114 are new: not yet tested on hardware).
 
-Supported boards: `wismesh-tag`, `xiao-nrf52840`, `heltec-v4`, `xiao-esp32s3`.
+Supported boards: `wismesh-tag`, `xiao-nrf52840`, `heltec-t114`, `heltec-v3`, `heltec-v4`, `xiao-esp32s3`.
 
 ## Option A: the web flasher (no tools to install)
 
@@ -12,8 +12,8 @@ Supported boards: `wismesh-tag`, `xiao-nrf52840`, `heltec-v4`, `xiao-esp32s3`.
 2. Open `flash.html` (from the host at `/flash.html`, or from the project's Pages site).
 3. Choose your board and follow the page.
 
-- **ESP32-S3 (Heltec V4, XIAO ESP32-S3):** connect by USB. If it will not connect, hold BOOT and press RST. Your identity, contacts and mailbox are kept unless you tick *erase everything on the radio*.
-- **nRF52840 (XIAO nRF52840, WisMesh Tag):** press *Start bootloader*, then *Write to USB drive* and pick the drive. If no drive appears, double-press the reset button and copy the `.uf2` file onto it. *Flash over USB* also works on a board that already has two firmware slots.
+- **ESP32-S3 (Heltec V3, Heltec V4, XIAO ESP32-S3):** connect by USB. If it will not connect, hold BOOT and press RST. Your identity, contacts and mailbox are kept unless you tick *erase everything on the radio*.
+- **nRF52840 (XIAO nRF52840, WisMesh Tag, Heltec T114):** press *Start bootloader*, then *Write to USB drive* and pick the drive. If no drive appears, double-press the reset button and copy the `.uf2` file onto it. *Flash over USB* also works on a board that already has two firmware slots.
 
 **To start over** (bad settings, or giving the radio away), tick *Erase everything on the radio* before you flash, and answer yes to the second question. Every board type can be erased; the radio gets a new identity and the Bluetooth code 123456, and nothing can be brought back. The Android app has the same switch under **You > Radio > New radio by cable**. On the nRF52840 the firmware file must be new enough to erase (not a release up to 0.9.42); the page says so otherwise. 
 

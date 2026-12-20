@@ -26,18 +26,18 @@ Idea kept, parked only: draw a page as an image on the map surface, like the exp
 
 ## (c) Map settings
 
-**Built 2026-12-20 (not seen on a head unit).** The map's panel is one row (plus the sensors handle); the "Show on the map" row and the strip's record button are gone. The top-left strip has only Messages and Menu. Menu (Contacts, Map, Emergency message, Are you OK?, Radio and settings) > Map opens one list: switches Shared map (`SharedMap.on`), War driving (`History.showCoverage`, the phone's own switch) and Route (the car's own switch, on by default; shown only while war driving is on), then Start/Stop war driving (hidden when no war driving equipment is set up) and War driving options (report, scanning, next repeater). Radio and settings holds Network, Radio, Tools (Scan, Spectrum, Signal, DHT) and Settings. War driving and Route appear only where the car can drive (`CarMap.overlays`). APRS is not offered: the car map does not draw APRS stations. Every switch redraws the map at once. Like the phone, the cells and the route are drawn only while the War driving layer is on (off by default); starting a trip in the car switches it on. The text below is the original proposal.
+**Built 2026-12-20 (not seen on a head unit).** The map's panel is one row (plus the sensors handle); the "Show on the map" row and the strip's record button are gone. The top-left strip has only Messages and Menu. Menu (Contacts, Map, Emergency message, Are you OK?, Radio and settings) > Map opens one list: switches Shared map (`SharedMap.on`), Wardriving (`History.showCoverage`, the phone's own switch) and Route (the car's own switch, on by default; shown only while wardriving is on), then Start/Stop wardriving (hidden when no wardriving equipment is set up) and Wardriving options (report, scanning, next repeater). Radio and settings holds Network, Radio, Tools (Scan, Spectrum, Signal, DHT) and Settings. Wardriving and Route appear only where the car can drive (`CarMap.overlays`). APRS is not offered: the car map does not draw APRS stations. Every switch redraws the map at once. Like the phone, the cells and the route are drawn only while the Wardriving layer is on (off by default); starting a trip in the car switches it on. The text below is the original proposal.
 
 **Original recommendation: include read-only status; no layer menu.**
 
-What the car map already offers (`CarMap*.kt`, `CarMapController.kt`): pan, zoom in/out, recentre; nodes and friends; war driving cells and the live trip line (Start/Stop war driving in Menu > Map, hidden when the phone has no war driving setup); the shared map layer when it is on (`SharedMap.on`, `shared()` in the controller); offline map state; "next repeater" and "scan while war driving" toggles under Map > War driving options. The phone's layer sheet (`ui/Map.kt`: War driving, Shared map, APRS stations, Cells, Route, Offline map) is a settings screen that belongs to the parked phone.
+What the car map already offers (`CarMap*.kt`, `CarMapController.kt`): pan, zoom in/out, recentre; nodes and friends; wardriving cells and the live trip line (Start/Stop wardriving in Menu > Map, hidden when the phone has no wardriving setup); the shared map layer when it is on (`SharedMap.on`, `shared()` in the controller); offline map state; "next repeater" and "scan while wardriving" toggles under Map > Wardriving options. The phone's layer sheet (`ui/Map.kt`: Wardriving, Shared map, APRS stations, Cells, Route, Offline map) is a settings screen that belongs to the parked phone.
 
 Proposed rows (one list, now Menu > Map):
 - Shared map: toggle (already supported by the controller, only the switch is missing).
-- War driving cells: toggle (`History.showCoverage`); shown only when war driving works in this mode (`CarMap.warDriving`).
+- Wardriving cells: toggle (`History.showCoverage`); shown only when wardriving works in this mode (`CarMap.warDriving`).
 - Route: toggle, same condition.
 - APRS stations: toggle only when a gateway exists; otherwise not shown.
-Not in the car: offline map download or choice, war driving settings and equipment, legend sheets.
+Not in the car: offline map download or choice, wardriving settings and equipment, legend sheets.
 
 Effort: S (one list screen of up to four toggles, like `CarNotificationsScreen`).
 Risks: more layers draw more on a small map, so default stays as the phone has it; the controller redraws on `SharedMap.on` already, but toggles for cells/route must trigger `map.draw()`; the template limit applies to the row count (four rows fit).
@@ -48,4 +48,4 @@ Risks: more layers draw more on a small map, so default stays as the phone has i
 |---|---|---|
 | Groups | Include (read, read aloud, reply); verify only | S |
 | Pages | **Not in the car** (tried as text, unusable; image idea parked) | – |
-| Map settings | **Built**: up to three toggles (shared map, war driving, route) | S |
+| Map settings | **Built**: up to three toggles (shared map, wardriving, route) | S |

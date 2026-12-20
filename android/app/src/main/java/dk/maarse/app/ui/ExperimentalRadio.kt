@@ -47,6 +47,7 @@ import dk.maarse.app.GpsInfo
 import dk.maarse.app.GpsSat
 import dk.maarse.app.GPS_STATES
 import dk.maarse.app.Node
+import dk.maarse.app.tr
 import dk.maarse.app.SweepRecording
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -263,6 +264,10 @@ fun SpectrumPage(go: (MePage) -> Unit) {
     var rate by remember { mutableStateOf(8.0) }
     var lastArrival by remember { mutableStateOf(0L) }
     val b = BANDS[band]
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Node.conn.collectAsState().value
+    val noRadio = dk.maarse.app.SignalTools.noRadio(ctx)
+    if (noRadio) PrerequisiteLine(tr("The radio is not connected"), tr("Connect radio"), { PageNav.open(MePage.RADIOHOME) })
     // The sweep belongs to this page: stop it when leaving.
     DisposableEffect(Unit) { onDispose { SweepRecording.cancel(); Node.send(Cmd.sweep(0, 0, 0, 0)) } }
     LaunchedEffect(live, band) {
@@ -309,7 +314,7 @@ fun SpectrumPage(go: (MePage) -> Unit) {
     // One quiet row on top: the band and the Live switch.
     Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("${b.label} MHz", Modifier.weight(1f).padding(start = 24.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Button({ live = !live }, Modifier.height(40.dp), enabled = SweepRecording.active.collectAsState().value == null, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp)) { Text(if (live) "Stop" else "Live") }
+        Button({ live = !live }, Modifier.height(40.dp), enabled = !noRadio && SweepRecording.active.collectAsState().value == null, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp)) { Text(if (live) "Stop" else "Live") }
     }
     val shown = rows.filter { it.startKhz == b.startKhz }
     val top = (cursor.toLong() - dropped).toInt().coerceIn(0, (rows.size - 1).coerceAtLeast(0))
@@ -341,7 +346,7 @@ fun SpectrumPage(go: (MePage) -> Unit) {
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
                 )
             } else {
-                Text("Press Live to start", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                if (!noRadio) Text("Press Live to start", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             }
             if (busy) Text("%.0f/s".format(rate), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -349,7 +354,7 @@ fun SpectrumPage(go: (MePage) -> Unit) {
         if (current != null) SpectrumLine(shown.filter { !isOverload(it) }, current, b, pr?.bin) { probe = it?.let { bin -> Probe(bin, null) } ?: probe }
         Waterfall(rows, dropped, cursor, b, pr) { probe = it ?: probe }
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            (0..4).forEach { Text("%.1f".format((b.startKhz + b.stepKhz * b.count * it / 4) / 1000.0), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            (0..4).forEach { Text("%.1f".format((b.startKhz + b.stepKhz * b.count * it / 4) / 1000.0) + if (it == 4) " MHz" else "", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         // Playback in one thin row: pause, wind back, speed.
         if (rows.size > 2) Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -381,7 +386,7 @@ fun SpectrumPage(go: (MePage) -> Unit) {
             ListRow("Bandwidth", trailing = Trailing.Value("%.0f kHz".format(r.bw / 1e3)))
         }
     }
-    RecordBar(go)
+    RecordBar(go, enabled = !noRadio)
     Text(
         "The radio hears no messages while it sweeps. Live stops after 2 minutes, or when you leave. Drag over the picture to read a frequency.",
         Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

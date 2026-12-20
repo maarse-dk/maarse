@@ -1,9 +1,9 @@
-// War driving: the dashboard's page for the contributors, and its settings fields.
+// Wardriving: the dashboard's page for the contributors, and its settings fields.
 // maarse-server puts this script at the end of the dashboard page (server.html), so it adds to what that page
 // defines: PAGES, FIELDS, show, render and table.
 (() => {
   "use strict";
-  PAGES.wardriving = "War driving";
+  PAGES.wardriving = "Wardriving";
   const tab = document.createElement("button");
   tab.dataset.p = "wardriving";
   tab.textContent = PAGES.wardriving;
@@ -13,7 +13,7 @@
   view.dataset.page = "wardriving";
   view.innerHTML = `<section>
     <h2>Contributors</h2>
-    <p class="help">Everyone who shares war driving measurements with this server. Deleting removes a contributor and all its points. A blocked contributor can send nothing new, but can still delete its own data.</p>
+    <p class="help">Everyone who shares wardriving measurements with this server. Deleting removes a contributor and all its points. A blocked contributor can send nothing new, but can still delete its own data.</p>
     <div class="row"><button class="b" id="wd-reload">Reload</button></div>
     <div class="tablewrap" id="wd-table"></div>
     <div class="msg" id="wd-msg"></div>
@@ -21,10 +21,10 @@
   document.querySelector("main").appendChild(view);
 
   FIELDS.splice(FIELDS.findIndex(x => x.f === "--public-history-hours") + 1, 0,
-    { f: "--wardriving-uploads", label: "Accept war driving uploads", help: "Receive war driving measurements and publish them to everyone as open data (CC0). When off, contributors can still delete their data", kind: "flag" },
-    { f: "--wardriving-limit-mb", label: "War driving storage limit (MB)", help: "most room for war driving data (default 500); when it is full, uploads are refused and nothing is thrown away", kind: "number" },
-    { f: "--wardriving-delay-min", label: "War driving publication delay (minutes)", help: "How long after an upload others see a point (default 60). The one who sent it sees it at once. 0 publishes at once", kind: "number" },
-    { f: "--wardriving-proxy", label: "War driving trusted proxy", help: "IP address of the reverse proxy in front of this server. Only from this address is the forwarded client address believed, for the war driving limits. Without it, everyone behind a proxy shares one limit", kind: "text" });
+    { f: "--wardriving-uploads", label: "Accept wardriving uploads", help: "Receive wardriving measurements and publish them to everyone as open data (CC0). When off, contributors can still delete their data", kind: "flag" },
+    { f: "--wardriving-limit-mb", label: "Wardriving storage limit (MB)", help: "most room for wardriving data (default 500); when it is full, uploads are refused and nothing is thrown away", kind: "number" },
+    { f: "--wardriving-delay-min", label: "Wardriving publication delay (minutes)", help: "How long after an upload others see a point (default 60). The one who sent it sees it at once. 0 publishes at once", kind: "number" },
+    { f: "--wardriving-proxy", label: "Wardriving trusted proxy", help: "IP address of the reverse proxy in front of this server. Only from this address is the forwarded client address believed, for the wardriving limits. Without it, everyone behind a proxy shares one limit", kind: "text" });
 
   let contributors = null;
   const say = (text, good) => { const m = $("wd-msg"); m.className = "msg" + (text ? good ? " good" : " bad" : ""); m.textContent = text; };

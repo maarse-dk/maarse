@@ -74,7 +74,7 @@ traffic analysis by someone who can observe many places at once.
   (observer, time, type, hops, SNR) and, for packets that carry one, the path of
   repeaters as short IDs ([decision 0015](../decisions/0015-public-packet-paths.md));
   message contents stay encrypted.
-- **War driving** (since 0.9.15): a contributor
+- **Wardriving** (since 0.9.15): a contributor
   publishes positions with date, signal, radio settings and equipment. The server's
   published data has no time of day, contributor, point or trip, and positions are
   rounded to about 10 m; others see a point an hour after the upload, the sender at
@@ -93,8 +93,8 @@ message, not the fact that two nodes are communicating.
 - **Scan** (since 0.9.15): anyone in radio range can ask, without identifying itself, and learns which repeaters,
   anchors and relays are in reach, their addresses, how well it hears them and how well they hear it. The nodes
   already sent most of this unasked; the last item is new. Answers are not authenticated, like hellos: a forged
-  answer can claim a node is in reach. War driving publishes both signals for repeaters and anchors that are not
-  persons. A scan goes by radio only. War driving asks under a random name kept for one trip, so a listener cannot
+  answer can claim a node is in reach. Wardriving publishes both signals for repeaters and anchors that are not
+  persons. A scan goes by radio only. Wardriving asks under a random name kept for one trip, so a listener cannot
   follow the radio's address from scan to scan; the radio's announces, hellos and key requests still show it, and
   the trip's scans can be linked to each other by the shared name.
 
@@ -115,12 +115,12 @@ message, not the fact that two nodes are communicating.
 8. Dependency review of 2026-11-20 found no advisories classified as vulnerabilities,
    one unmaintained-package warning (`paste`, transitive) and nine informational
    soundness warnings (`heapless`).
-9. War driving uploads are open to anyone: invented points cannot be
+9. Wardriving uploads are open to anyone: invented points cannot be
    prevented, only checked, limited and removed by contributor.
-10. War driving uploads have no point limit (a deliberate choice for now), so one
+10. Wardriving uploads have no point limit (a deliberate choice for now), so one
     sender can fill the storage and block everyone. The storage setting stops the
     disk from filling; there is no bulk removal yet.
-11. The war driving key shows all of its owner's points, with times, to whoever has
+11. The wardriving key shows all of its owner's points, with times, to whoever has
     it, for example when it is pasted into a web page.
 12. Behind a reverse proxy, the limits per client address work only with the trusted
     proxy set and a proxy that appends `X-Forwarded-For`.

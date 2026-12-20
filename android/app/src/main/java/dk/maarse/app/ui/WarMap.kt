@@ -67,7 +67,7 @@ import dk.maarse.app.WarFound
 import dk.maarse.app.tr
 
 /**
- * War driving as a map app: the map fills the screen, a few figures and Start/Stop sit in a panel at the bottom,
+ * Wardriving as a map app: the map fills the screen, a few figures and Start/Stop sit in a panel at the bottom,
  * and the panel pulls up for what was heard, the layers and the legend.
  */
 @Composable
@@ -113,8 +113,8 @@ internal fun WarMap(
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 4.dp) {
                 Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-                    Text("War driving", Modifier.weight(1f), fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "War driving settings") }
+                    Text("Wardriving", Modifier.weight(1f), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Wardriving settings") }
                 }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -155,7 +155,7 @@ internal fun WarMap(
                 OutlinedButton(onClick = {
                     val name = Mapping.save(context)
                     saved = if (name != null) tr("Saved in Downloads: {0}", name) else tr("Nothing to save yet")
-                }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Save war driving report", maxLines = 1) }
+                }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Save wardriving report", maxLines = 1) }
                 if (saved.isNotEmpty()) androidx.compose.material3.Text(saved, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
         if (wide) Surface(Modifier.align(Alignment.CenterEnd).width(side).fillMaxHeight(),

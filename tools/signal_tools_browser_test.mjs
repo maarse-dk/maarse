@@ -63,7 +63,7 @@ window.MockT = class { constructor() { this.name = "Mock USB"; }
       const req = d[0] | d[1] << 8, n = M.traces++;
       if (!M.silent) setTimeout(() => onEvent({ type: "trace", req, dest: PETER, path: [], out: [-3 + 3 * n], back: [-6 + 3 * n] }), 200);
     }
-    if (k === 0x09) { M.lat += 0.0009; onEvent({ type: "stats", items: M.fix ? [[1, 1], [116, Math.round(M.lat * 1e7)], [117, 102000000]] : [[1, 1]] }); }
+    if (k === 0x09) { M.lat += 0.0009; onEvent({ type: "stats", items: M.fix ? [[1, 1], [46, 9], [116, Math.round(M.lat * 1e7)], [117, 102000000]] : [[1, 1], [46, 9]] }); }
   } };
 state.me = "aa".repeat(16);
 state.nodeInfo.set(HILL, { addr: HILL, name: "Hill repeater", role: 1, position: { lat: 56.1495, lon: 10.2000 } });
@@ -72,6 +72,8 @@ state.nodeInfo.set(PETER, { addr: PETER, name: "Peter's radio", role: 0 });
 store.set("first-start-done", true); store.set("map-online", false); store.set("rangeWalks", []);
 Object.assign(SIG, { EVERY_MS: 1500, WAIT_MS: 900, RETRY_MS: 500, WALK_EVERY_MS: 1500 });
 transport = new MockT(); setConnected(true, "Mock USB"); state.nameKnown = true; state.myName = "Test"; state.codeAsked = true;
+// The radio says its spreading factor: without it the tools take it that there is no radio.
+onEvent({ type: "stats", items: [[1, 1], [46, 9]] });
 "ok"`;
 
 try {

@@ -75,7 +75,7 @@ import dk.maarse.app.StatusSource
 import dk.maarse.app.formatStat
 
 /** Pages behind the Mesh place's Details list and backbones. */
-enum class NetPage(val title: String) { BACKBONE("Backbone"), BACKBONES("Internet servers"), ALERTS("Alerts"), NEIGHBOURS("Neighbours and routes"), NUMBERS("All numbers"), LOG("Log"), PAGES("Pages"), ANNOUNCES("Nearby") }
+enum class NetPage(val title: String) { BACKBONE("Internet server"), BACKBONES("Internet servers"), ALERTS("Alerts"), NEIGHBOURS("Neighbours and routes"), NUMBERS("All numbers"), LOG("Log"), PAGES("Pages"), ANNOUNCES("Nearby") }
 
 /**
  * Network: the net around you as a picture (you, the radios you hear, the backbones) with the state on top, then the
@@ -142,7 +142,7 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
             Mode.REMOTE -> tr("your computer")
             else -> if (hasRadio && !radioLost) Node.prefs.bleName ?: tr("your radio") else tr("the internet")
         }
-        NetHero(state, dot, tr("Via {0}", via), nb, bbs, airtime = if (hasRadio) s[41] else null) { onPage(NetPage.NEIGHBOURS) }
+        NetHero(state, dot, tr("Via {0}", via), if (hasRadio && !radioLost) nb else emptyList(), bbs, airtime = if (hasRadio) s[41] else null) { onPage(NetPage.NEIGHBOURS) }
         if (!online && onConnect != null) PrimaryButton("Connect", onConnect, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         // The plain top: a few lines in everyday words and one button. The technical rows are behind Details below.
         if (online) {
@@ -184,7 +184,7 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
         if (detailsOpen) Group {
             if (adv) NavRow("All numbers", Icons.Outlined.FormatListBulleted) { onPage(NetPage.NUMBERS) }
             if (adv) NavRow("Log", Icons.Outlined.FormatListBulleted) { onPage(NetPage.LOG) }
-            NavRow("Troubleshooting", Icons.Outlined.Build, sub = tr("Shortcut · You › Tools"), category = Category.APP, shortcut = true, last = true) { go(MePage.EXPERIMENTAL) }
+            NavRow("Troubleshooting", Icons.Outlined.Build, sub = tr("Shortcut · You › Tools"), category = Category.APP, shortcut = true, last = true) { go(MePage.TROUBLE) }
         }
     }
 }
@@ -229,8 +229,12 @@ private fun NetHero(state: String, dot: Dot, via: String, nb: List<dk.maarse.app
                 drawCircle(p.surface, 14.dp.toPx(), at); drawCircle(color, 14.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
                 val t = measurer.measure(initial, label.copy(color = p.text, fontWeight = FontWeight.Bold))
                 drawText(t, topLeft = at - androidx.compose.ui.geometry.Offset(t.size.width / 2f, t.size.height / 2f))
-                val l = measurer.measure(text.take(14), label)
-                drawText(l, topLeft = androidx.compose.ui.geometry.Offset((at.x - l.size.width / 2f).coerceIn(0f, size.width - l.size.width), at.y + 16.dp.toPx()))
+                val l = measurer.measure(if (isUnnamed(text)) "· " + text.substringAfterLast(" · ") else text.take(14), label)
+                val lp = androidx.compose.ui.geometry.Offset((at.x - l.size.width / 2f).coerceIn(0f, size.width - l.size.width), at.y + 16.dp.toPx())
+                // Paint the card colour behind the label so a link line never crosses the text.
+                drawRect(p.surface, lp - androidx.compose.ui.geometry.Offset(3.dp.toPx(), 1.dp.toPx()),
+                    androidx.compose.ui.geometry.Size(l.size.width + 6.dp.toPx(), l.size.height + 2.dp.toPx()))
+                drawText(l, topLeft = lp)
             }
             back.forEachIndexed { i, b ->
                 val at = androidx.compose.ui.geometry.Offset(size.width * (if (i == 0) 0.22f else 0.82f), size.height * 0.16f)
@@ -339,7 +343,7 @@ internal fun MeshCoreCard() {
         }
         if (ready) {
             val repeaters = mc.nodes.count { it.type == 2 }
-            Text(tr("Hears {0}, {1} of them.", tr(plural(mc.nodes.size, "node")), tr(plural(repeaters, "repeater"))) + " " + tr("Messages go out as floods until a path is learned."),
+            Text(tr("Hears {0}, {1} of them.", plural(mc.nodes.size, "node"), plural(repeaters, "repeater")) + " " + tr("Messages go out as floods until a path is learned."),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             MeshCoreActions(Modifier.padding(top = 4.dp))
         } else if (link.note.isNotBlank()) Text(link.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -393,7 +397,8 @@ private fun NeighboursPage() {
                 val n = r.n; val addr = r.addr
                 val person = addr?.let { Node.nodes.value[it] }?.let { kindOf(it) == NodeKind.PERSON } == true
                 val sub = if (n.ageS >= 0) tr("heard {0}", time(System.currentTimeMillis() - n.ageS * 1000)) else tr("heard {0}×", n.count) + (if (n.rssi != 0 && SettingsView.advanced) " · ${n.rssi} dBm" else "")
-                ListRow(r.title, raw = true, sub = sub,
+                val (title, code) = listName(r.title)
+                ListRow(title, raw = true, sub = listOfNotNull(sub, code).joinToString(" · "),
                     leading = { if (person) Tile(Icons.Outlined.Person, category = Category.PEOPLE) else Tile(Icons.Outlined.CellTower, category = Category.NETWORK) },
                     trailing = Trailing.Custom { SignalBadge(n.snr, none = if (n.ageS >= 0) "no signal value" else "not heard") })
                 if (!last) RowDivider(60.dp)
@@ -405,29 +410,35 @@ private fun NeighboursPage() {
 
 /** "Scan nearby": who answers right now, and how well they hear us. */
 @Composable
-private fun ScanCard() {
+internal fun ScanCard(neighbours: Boolean = true) {
     val scan by ScanNearby.state.collectAsState()
     val nodes by Node.nodes.collectAsState()
     val context = LocalContext.current
     var own by remember { mutableStateOf(Mapping.own(context)) }
     var picked by remember { mutableStateOf<ScanNearby.Hit?>(null) }
-    SecondaryButton(if (scan.scanning) tr(if (SettingsView.advanced) "Scanning…" else "Looking…") else tr(if (SettingsView.advanced) "Scan nearby" else "Look for radios nearby"), { ScanNearby.start() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !scan.scanning)
+    SecondaryButton(if (scan.scanning) tr(if (SettingsView.advanced) "Scanning…" else "Looking…") else tr("Find radios and names"), { ScanNearby.start() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !scan.scanning)
     scan.note?.let { PageNote(it) }
     if (scan.hits.isNotEmpty()) {
         GroupTitle(if (SettingsView.advanced) "Answered the scan" else "Radios that answered")
         Group {
-            scan.hits.forEachIndexed { i, hit ->
-                val title = friendlyName(if (hit.addr in nodes) Node.label(hit.addr) else hit.addr.take(8))
+            // Unnamed ones last.
+            val hits = scan.hits.sortedBy { isUnnamed(if (it.addr in nodes) Node.label(it.addr) else it.addr.take(8)) }
+            hits.forEachIndexed { i, hit ->
+                // What the answer says it is names an unnamed one.
                 val repeater = hit.role in 1..3
+                val label = if (hit.addr in nodes) Node.label(hit.addr) else hit.addr.take(8)
+                val unnamed = isUnnamed(label)
+                val title = if (unnamed) unnamedKind(if (repeater) NodeKind.REPEATER else Node.kindOfPrefix(hit.addr)) else label
                 ListRow(title, raw = true,
                     sub = listOfNotNull(
                         tr(roleName(hit.role)),
                         if (hit.moving) tr("moving") else null,
                         hit.upSnr?.let { if (SettingsView.advanced) tr("It hears us {0} dB", it) else tr("It hears us: {0}", tr(signalWord(it))) },
+                        if (unnamed) hit.addr.take(4) else null,
                     ).joinToString(" · "),
                     leading = { if (repeater) Tile(Icons.Outlined.CellTower, category = Category.NETWORK) else Tile(Icons.Outlined.Person, category = Category.PEOPLE) },
                     trailing = Trailing.Custom { SignalBadge(hit.snr) }, onClick = { picked = hit })
-                if (i < scan.hits.lastIndex) RowDivider(60.dp)
+                if (i < hits.lastIndex) RowDivider(60.dp)
             }
         }
     }
@@ -437,12 +448,12 @@ private fun ScanCard() {
             val ours = hit.addr in own
             Group {
                 ListRow(if (SettingsView.advanced) tr("We hear it {0} dB", hit.snr) else tr("We hear it: {0}", tr(signalWord(hit.snr))), trailing = Trailing.None); RowDivider()
-                ListRow("Mine: leave out of war driving",
+                ListRow("Mine: leave out of wardriving",
                     trailing = Trailing.Toggle(ours) { Mapping.setOwn(context, hit.addr, it); own = Mapping.own(context) })
             }
         }
     }
-    GroupTitle("Heard directly")
+    if (neighbours) GroupTitle("Heard directly")
 }
 
 private fun roleName(role: Int) = when (role) { 1 -> "Repeater"; 2 -> if (SettingsView.advanced) "Relay" else "Helper"; 3 -> if (SettingsView.advanced) "Anchor" else "Main repeater"; else -> if (SettingsView.advanced) "Node" else "Radio" }
@@ -453,6 +464,9 @@ private fun AllStats() {
     val s by Node.stats.collectAsState()
     Column(Modifier.padding(bottom = 16.dp)) {
         StatusOverview(s)
+        val conn by Node.conn.collectAsState()
+        val ownNode = conn.mode == Mode.PHONE && !Node.hasRadio()
+        if (ownNode && s.isNotEmpty()) Hint("These numbers come from the phone itself. No radio is connected.")
         if (s.isEmpty()) Hint("No numbers yet.")
         else {
             GroupTitle("Counters")
@@ -495,7 +509,12 @@ private fun AlertsPage() {
 private fun LogView() {
     val l by Node.log.collectAsState()
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
-        l.reversed().forEach { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 1.dp)) }
+        // Lines are written in English (logcat keeps them so); the page translates them when it shows them.
+        l.reversed().forEach { line ->
+            val at = line.indexOf("  ")
+            val shown = if (at in 1..9) line.substring(0, at + 2) + tr(line.substring(at + 2)) else line
+            RawText(shown, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 1.dp))
+        }
     }
 }
 
@@ -555,51 +574,56 @@ private fun BackbonePage() {
             Text(backboneName(b, bbs.indexOf(b), bbs.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (SettingsView.advanced) Text(b.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        GroupTitle("Info")
-        Card2 {
-            val roles = buildList {
-                add(if (b.flags and 1 != 0) "Server (dedicated backbone)" else "Host")
-                if (b.flags and 2 != 0) add("has a radio")
-                if (b.flags and 4 != 0) add("post office (keeps mail for people away)")
-                if (b.flags and 8 != 0 && SettingsView.advanced) add("relay (for hosts behind a router)")
-            }
-            Text("Version ${b.version.ifEmpty { "unknown" }}")
-            Text(roles.joinToString(", ") { tr(it) })
-            Text(tr("Connected for {0}", upFor(b.upSecs)))
-            Text(if (b.regions == 0) tr("Regions: none set") else tr("Regions: {0}", b.regions))
-            if (known) Text("Address ${b.addr.take(8)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Group {
+            ListRow(if (b.flags and 1 != 0) "Server" else "Computer", sub = tr("Connected for {0}", upFor(b.upSecs)), trailing = Trailing.None)
+            if (b.flags and 4 != 0) { RowDivider(); ListRow("Post office", sub = tr("Keeps mail for people who are away"), trailing = Trailing.None) }
         }
-        if (!known) { Text("Its address is not heard yet; tests come when it has announced itself.", Modifier.padding(16.dp)); return@Column }
-        GroupTitle("Route and response time")
-        Card2 {
-            val t = traces.firstOrNull { it.dest == b.addr }
-            Text(rtt[b.addr]?.let { (if (SettingsView.advanced) "Round trip ${it} ms" else tr("Response time {0} ms", it)) + (t?.let { tr -> " · " + hopsPlain(tr.path.size) } ?: "") } ?: "Not measured yet")
-            TextButton(onClick = { Node.trace(b.addr) }) { Text("Measure") }
-        }
-        if (b.flags and 16 != 0) {
-            GroupTitle("Call test")
+        if (!known) Text("Its address is not heard yet; tests come when it has announced itself.", Modifier.padding(16.dp))
+        else {
+            GroupTitle("Response time")
             Card2 {
-                Text("Hear how calls sound through this backbone. The call screen shows lost packets.", style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { dk.maarse.app.Calls.startTest(b.addr, 1) }, Modifier.weight(1f)) { Text("Music") }
-                    FilledTonalButton(onClick = { dk.maarse.app.Calls.startTest(b.addr, 2) }, Modifier.weight(1f)) { Text("Echo") }
+                val t = traces.firstOrNull { it.dest == b.addr }
+                Text(rtt[b.addr]?.let { (if (SettingsView.advanced) "Round trip ${it} ms" else tr("Response time {0} ms", it)) + (t?.let { tr -> " · " + hopsPlain(tr.path.size) } ?: "") } ?: "Not measured yet")
+                TextButton(onClick = { Node.trace(b.addr) }) { Text("Measure") }
+            }
+        }
+        val technical = @Composable {
+            Card2 {
+                val roles = buildList {
+                    if (b.flags and 2 != 0) add("has a radio")
+                    if (b.flags and 8 != 0) add("relay (for hosts behind a router)")
                 }
-                Text("Echo: say something; it comes back after one second.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Version ${b.version.ifEmpty { "unknown" }}")
+                if (roles.isNotEmpty()) Text(roles.joinToString(", ") { tr(it) })
+                Text(if (b.regions == 0) tr("Regions: none set") else tr("Regions: {0}", b.regions))
+                if (known) Text("Address ${b.addr.take(8)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            GroupTitle("Speed test")
-            Card2 {
-                val kbs = if (speed.ms > 0) speed.bytes * 1000.0 / speed.ms / 1024 else 0.0
-                val loss = if (speed.got + speed.lost > 0) 100.0 * speed.lost / (speed.got + speed.lost) else 0.0
-                Text(when {
-                    speed.running && speed.got == 0 -> speed.note
-                    speed.got > 0 -> "%.1f KB/s · %d packets · %.1f %% lost%s".format(kbs, speed.got, loss, if (speed.running) " (measuring…)" else "")
-                    speed.note.isNotEmpty() -> speed.note
-                    else -> "Five seconds of data from the backbone, as fast as calls may send."
-                })
-                if (!speed.running && speed.got > 0) Text(verdict(loss), fontWeight = FontWeight.SemiBold)
-                TextButton(onClick = { dk.maarse.app.Calls.startTest(b.addr, 3) }, enabled = !speed.running) { Text("Start") }
+            if (known && b.flags and 16 != 0) {
+                GroupTitle("Call test")
+                Card2 {
+                    Text("Hear how calls sound through this server. The call screen shows lost packets.", style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = { dk.maarse.app.Calls.startTest(b.addr, 1) }, Modifier.weight(1f)) { Text("Music") }
+                        FilledTonalButton(onClick = { dk.maarse.app.Calls.startTest(b.addr, 2) }, Modifier.weight(1f)) { Text("Echo") }
+                    }
+                    Text("Echo: say something; it comes back after one second.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                GroupTitle("Speed test")
+                Card2 {
+                    val kbs = if (speed.ms > 0) speed.bytes * 1000.0 / speed.ms / 1024 else 0.0
+                    val loss = if (speed.got + speed.lost > 0) 100.0 * speed.lost / (speed.got + speed.lost) else 0.0
+                    Text(when {
+                        speed.running && speed.got == 0 -> speed.note
+                        speed.got > 0 -> "%.1f KB/s · %d packets · %.1f %% lost%s".format(kbs, speed.got, loss, if (speed.running) " (measuring…)" else "")
+                        speed.note.isNotEmpty() -> speed.note
+                        else -> "Five seconds of data from the server, as fast as calls may send."
+                    })
+                    if (!speed.running && speed.got > 0) Text(verdict(loss), fontWeight = FontWeight.SemiBold)
+                    TextButton(onClick = { dk.maarse.app.Calls.startTest(b.addr, 3) }, enabled = !speed.running) { Text("Start") }
+                }
             }
         }
+        if (SettingsView.advanced) technical() else Fold2("Details") { technical() }
     }
 }
 

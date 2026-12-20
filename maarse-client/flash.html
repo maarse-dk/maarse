@@ -148,11 +148,13 @@
 // connects to a Må:rse backbone server over Wi-Fi.
 const BOARDS = [
   { id: "heltec-v4", name: "Heltec WiFi LoRa 32 V4", chip: "ESP32-S3", kind: "esp", file: "maarse-heltec-v4.bin" },
+  { id: "heltec-v3", name: "Heltec WiFi LoRa 32 V3", chip: "ESP32-S3", kind: "esp", file: "maarse-heltec-v3.bin" },
   { id: "xiao-esp32s3", name: "Seeed XIAO ESP32-S3 + Wio-SX1262", chip: "ESP32-S3", kind: "esp", file: "maarse-xiao-esp32s3.bin" },
   { id: "heltec-v4-gateway", name: "Heltec V4 MeshCore gateway (OLED)", chip: "ESP32-S3", kind: "esp", gateway: true, file: "maarse-heltec-v4-gateway.bin", note: "MeshCore radio for a Må:rse backbone server, over Wi-Fi" },
   { id: "heltec-v4-tft-gateway", name: "Heltec V4 MeshCore gateway (TFT)", chip: "ESP32-S3", kind: "esp", gateway: true, file: "maarse-heltec-v4-tft-gateway.bin", note: "MeshCore radio for a Må:rse backbone server, over Wi-Fi" },
   { id: "xiao-nrf52840", name: "Seeed XIAO nRF52840 + Wio-SX1262", chip: "nRF52840", kind: "nrf", file: "maarse-xiao-nrf52840.uf2" },
   { id: "wismesh-tag", name: "RAK WisMesh Tag", chip: "nRF52840", kind: "nrf", file: "maarse-wismesh-tag.uf2" },
+  { id: "heltec-t114", name: "Heltec Mesh Node T114", chip: "nRF52840", kind: "nrf", file: "maarse-heltec-t114.uf2" },
 ];
 const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.4.5/bundle.js";
 const UF2_MAGIC0 = 0x0A324655, UF2_MAGIC1 = 0x9E5D5157, UF2_FAMILY_FLAG = 0x2000, NRF52840_FAMILY = 0xADA52840;

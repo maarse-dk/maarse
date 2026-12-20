@@ -73,8 +73,8 @@ fun FlashSection(onClose: () -> Unit) {
     var variants by remember { mutableStateOf(board.gateway) }
     val p = Palette.c
     val failed = state.error.isNotEmpty() || readError
-    // The mockup's order; the technical variants (gateways) come last. later: "Heltec V3" has no firmware build yet.
-    val order = listOf("heltec-v4", "wismesh-tag", "xiao-nrf52840", "xiao-esp32s3")
+    // The mockup's order; the technical variants (gateways) come last.
+    val order = listOf("heltec-v4", "heltec-v3", "wismesh-tag", "heltec-t114", "xiao-nrf52840", "xiao-esp32s3")
     val shown = FlashBoard.ALL.filter { variants || !it.gateway }.sortedBy { order.indexOf(it.id).let { i -> if (i < 0) order.size else i } }
 
     FullGuide {
@@ -160,6 +160,8 @@ fun FlashSection(onClose: () -> Unit) {
 /** The short name people know a board by; the technical variants say what they are in a second line. */
 private fun boardName(b: FlashBoard): String = when (b.id) {
     "heltec-v4" -> "Heltec V4"
+    "heltec-v3" -> "Heltec V3"
+    "heltec-t114" -> "Heltec T114"
     "xiao-esp32s3" -> "Seeed XIAO ESP32-S3"
     "xiao-nrf52840" -> "Seeed XIAO nRF52840"
     "heltec-v4-gateway" -> "Heltec V4 (OLED)"
@@ -197,5 +199,5 @@ internal fun FirmwareKept() {
         },
     )
     if (status.error.isNotEmpty()) Text(tr(status.error), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-    TextButton(onClick = { FirmwareLibrary.update(ctx) }, enabled = !status.busy, modifier = Modifier.padding(horizontal = 8.dp)) { Text(tr("Look for a new version now")) }
+    SecondaryButton("Look for a new version now", { FirmwareLibrary.update(ctx) }, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), enabled = !status.busy)
 }

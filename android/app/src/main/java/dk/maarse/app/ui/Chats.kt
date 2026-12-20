@@ -227,7 +227,9 @@ private fun previewOf(item: ChatItem): String {
     val m = item.msg ?: return tr("No messages yet")
     val c = item.key
     val channel = c.startsWith("ch:")
-    return if (!channel && dk.maarse.app.GameText.isGame(m.text)) gameEventLine(m.text, m.mine, friendlyName(Node.label(c.substringAfter(":"))))
+    // In the chat of the own account every message was written by you, on another device.
+    val own = c == "dm:" + Node.person.value?.person
+    return if (!channel && dk.maarse.app.GameText.isGame(m.text)) gameEventLine(m.text, m.mine || own, item.title)
     else (if (m.mine) "" else if (channel) Node.label(m.from) + ": " else "") + dk.maarse.app.PrivateGroups.display(dk.maarse.app.GameText.display(fileLabelShown(m.text)))
 }
 
@@ -240,7 +242,7 @@ private fun fileLabelShown(text: String): String = when {
     // The end text of Are you OK? is sent in the sender's language: show the English one in ours.
     text == "Are you OK? has ended. I am fine. No more check-ins." -> tr(text)
     text == "Photo" -> tr("Photo")
-    text.startsWith("[A message from this contact could not be decrypted") -> tr("This message could not be read")
+    dk.maarse.app.GameText.isUnreadable(text) -> tr("This message could not be read")
     else -> text
 }
 
@@ -369,8 +371,8 @@ internal fun DeleteChatDialog(conv: String, onDismiss: () -> Unit, onDeleted: ()
     val channel = conv.startsWith("ch:")
     ConfirmDialog(
         tr(if (channel) "Delete the chat in {0}?" else "Delete the chat with {0}?", friendlyName(Node.convTitle(conv))),
-        if (channel) tr("Removes the messages from this phone and your device's history. Others keep theirs. You stay in the channel.")
-        else tr("Removes it from this phone and your device's history. The other person keeps their copy.") + " " + tr("It comes back if they write again."),
+        if (channel) tr("Removes the messages from this phone and from your own saved history. Others keep theirs. You stay in the channel.")
+        else tr("Removes it from this phone and from your own saved history. The other person keeps their copy.") + " " + tr("It comes back if they write again."),
         "Delete", rawTitle = true, onDismiss = onDismiss,
         onConfirm = { Node.deleteConversation(conv); UndoBar.show("Chat deleted"); onDeleted() },
     )
@@ -421,14 +423,15 @@ fun ChatSearchScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onMcNode: (St
                         items(people.take(20), key = { it.addr }) { n ->
                             val title = friendlyName(Node.label(n.addr))
                             Column(
-                                Modifier.width(76.dp).clip(Radius.field).clickable { onOpen("dm:${n.addr}") }.padding(vertical = 6.dp),
+                                Modifier.width(92.dp).clip(Radius.field).clickable { onOpen("dm:${n.addr}") }.padding(vertical = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Box {
                                     Avatar(avatarTitle(title), n.addr, 56.dp)
                                     if (n.hops == 0) Box(Modifier.align(Alignment.BottomEnd).size(14.dp).clip(CircleShape).background(p.bg).padding(2.dp).clip(CircleShape).background(p.ok))
                                 }
-                                RawText(title, style = Type.rowSub.copy(fontSize = 12.5.sp), color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
+                                RawText(title, style = Type.rowSub.copy(fontSize = 12.5.sp), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(horizontal = 2.dp))
                             }
                         }
                     }
@@ -437,18 +440,18 @@ fun ChatSearchScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onMcNode: (St
             if (q.isNotEmpty() && (people.isNotEmpty() || mcPeople.isNotEmpty())) {
                 item(key = "h-people") { GroupTitle("People") }
                 items(people.take(8), key = { "p" + it.addr }) { n ->
-                    val title = friendlyName(Node.label(n.addr))
+                    val (title, code) = listName(Node.label(n.addr))
                     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onOpen("dm:${n.addr}") }.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Avatar(avatarTitle(title), n.addr, 44.dp)
                         Column(Modifier.weight(1f)) {
                             RawText(highlight(title, q), style = Type.rowTitle, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(peopleReach(n), style = Type.rowSub, color = p.textSub, maxLines = 1)
+                            Text(listOfNotNull(peopleReach(n), code).joinToString(" · "), style = Type.rowSub, color = p.textSub, maxLines = 1)
                         }
                     }
                 }
                 items(mcPeople.take(8), key = { "m" + it.key }) { n ->
-                    val name = n.name.ifEmpty { n.key.take(8) + "…" }
+                    val name = mcName(n.name, n.key, n.type)
                     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onMcNode(n.key) }.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Avatar(if (n.name.isEmpty()) "?" else name, n.key, 44.dp)
@@ -515,7 +518,7 @@ fun NewChatSheet(onDismiss: () -> Unit, onOpen: (String) -> Unit, onGuide: () ->
         val a = addressIn(text)
         if (a != null) onOpen("dm:$a") else UndoBar.show("That code does not hold a Må:rse address.")
     }
-    val people = remember(nodes, me) { peopleList().filter { !it.name.isNullOrBlank() || Node.nicknames.value.containsKey(it.addr) }.take(12) }
+    val people = remember(nodes, me) { peopleList().filter { !it.name.isNullOrBlank() || Node.nicknames.value.containsKey(it.addr) }.sortedBy { it.hops ?: Int.MAX_VALUE }.take(12) }
     val card = contactCard(Node.me.value?.addr, myKey) // later: the account address, once the host exposes the person key and the card format carries it
     Sheet("New chat", onDismiss) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
@@ -528,12 +531,12 @@ fun NewChatSheet(onDismiss: () -> Unit, onOpen: (String) -> Unit, onGuide: () ->
         }
         GroupTitle("People")
         if (people.isEmpty()) Text("People show up here when they announce themselves or write to you.", Modifier.padding(horizontal = 32.dp, vertical = 4.dp), style = Type.rowSub, color = p.textSub)
-        else Group {
-            people.forEachIndexed { i, n ->
-                val title = friendlyName(Node.label(n.addr))
-                ListRow(title, sub = peopleReach(n), raw = true, leading = { Avatar(avatarTitle(title), n.addr, 40.dp) }) { onOpen("dm:${n.addr}") }
-                if (i < people.lastIndex) RowDivider(70.dp)
-            }
+        else CappedGroup(people, keep = { !isUnnamed(Node.label(it.addr)) }, stateKey = "newchat-people") { n, last ->
+            val (title, code) = listName(Node.label(n.addr))
+            // An unnamed one also says when it was last heard, so that two can be told apart.
+            val heard = if (code != null && n.hops != null && n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null
+            ListRow(title, sub = listOfNotNull(peopleReach(n), heard, code).joinToString(" · "), raw = true, leading = { Avatar(avatarTitle(friendlyName(Node.label(n.addr))), n.addr, 40.dp) }) { onOpen("dm:${n.addr}") }
+            if (!last) RowDivider(70.dp)
         }
         if (mcReady) {
             GroupTitle("Other radio network")
@@ -554,8 +557,7 @@ private fun sharedHowText(prec: Int) = when (prec) { 3 -> tr("Their exact positi
 
 private fun peopleReach(n: NodeEntry): String = when (n.hops) {
     null -> if (n.lastHeard > 0) tr("Heard {0}", time(n.lastHeard)) else tr("Not heard yet")
-    0 -> tr("Nearby · direct")
-    else -> tr("Reachable") + " · " + tr(plural(n.hops, "hop"))
+    else -> hopsPlain(n.hops)
 }
 
 /** A pasted link or a typed 32 character address; both are searched for the address. */
@@ -570,7 +572,7 @@ private fun AddAddressDialog(onDone: (String?) -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text("Their link or address (32 characters)") },
+                    label = { Text("Link or address") },
                     supportingText = { if (text.isNotBlank() && addr == null) Text("No address found yet.") })
                 OutlinedButton(onClick = {
                     val clip = ctx.getSystemService(android.content.ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
@@ -599,8 +601,7 @@ private fun reachText(conv: String): String {
     val n = Node.nodes.value[conv.substringAfter(":")] ?: return "Not heard yet"
     return when (n.hops) {
         null -> "Heard " + time(n.lastHeard)
-        0 -> "Nearby · direct"
-        else -> "Reachable · " + plural(n.hops, "hop")
+        else -> hopsPlain(n.hops)
     }
 }
 
@@ -663,7 +664,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
         ChatTopBar(
             onBack = onBack,
             avatar = { if (isChannel) ConvTile(if (Node.isGroup(conv.substringAfter(":"))) Icons.Outlined.Groups else Icons.Outlined.Tag, 40.dp) else Avatar(avatarTitle(title), conv.substringAfter(":"), 40.dp) },
-            title = title, sub = reachText(conv), signal = if (isDm) snrOf(conv.substringAfter(":")) else null,
+            title = title, sub = if (ownAccount) "Your own account" else reachText(conv), signal = if (isDm) snrOf(conv.substringAfter(":")) else null,
             onTitle = if (isDm && !ownAccount) ({ onContact(conv.substringAfter(":")) }) else null,
         ) {
             if (isDm && !ownAccount && dk.maarse.app.Calls.possible()) {
@@ -682,7 +683,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
         if (menuOpen) Sheet("Conversation", { menuOpen = false }) {
           Group {
             if (isDm && !ownAccount) ListRow("Play a game", sub = "Chess, four in a row and more, over the mesh", leading = { Tile(Icons.Outlined.SportsEsports) }) { menuOpen = false; pickOnly = null; pickGame = true }
-            if (memberGroup != null) ListRow("Members", sub = if (asking > 0) tr("{0} ask to join", asking) else tr(memberGroupState(memberGroup)), leading = { Tile(Icons.Outlined.Groups) }, dot = if (asking > 0) Dot.WARN else null) { menuOpen = false; members = true }
+            if (memberGroup != null) ListRow("Members", sub = if (asking > 0) tr("{0} ask to join", asking) else if (memberGroup.state != 1) tr(memberGroupState(memberGroup)) else memberGroup.members.values.count { it != 3 }.let { n -> if (n == 1) tr("1 member") else tr("{0} members", n) }, leading = { Tile(Icons.Outlined.Groups) }, dot = if (asking > 0) Dot.WARN else null) { menuOpen = false; members = true }
             if (isChannel && Node.inviteLink(conv.substringAfter(":")) != null) ListRow("Invite", sub = "Share the invitation as a QR code or a link", leading = { Tile(Icons.Outlined.PersonAdd) }) { menuOpen = false; inviting = true }
             if (isChannel && memberGroup == null) ListRow("Area", sub = areaTitle(Node.channelArea(conv)), leading = { Tile(Icons.Outlined.Public) }) { menuOpen = false; areaOpen = true }
             if (areaOptions.isNotEmpty()) ListRow("Show messages from", sub = when (areaFilter) { null -> tr("All areas"); "" -> tr("No area"); else -> areaTitle(areaFilter) }, leading = { Tile(Icons.Outlined.FilterList) }) { menuOpen = false; filterOpen = true }
@@ -690,7 +691,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
             ListRow("A message's journey", sub = tr("Shortcut · You › Tools"), leading = { Tile(Icons.Outlined.Route) }, trailing = Trailing.Shortcut) { menuOpen = false; onJourney() }
           }
           Spacer(Modifier.height(8.dp))
-          Group { ListRow("Delete the chat", leading = { Tile(Icons.Outlined.DeleteOutline, danger = true) }, trailing = Trailing.None, titleColor = p.bad) { menuOpen = false; deleting = true } }
+          DestructiveButton("Delete the chat", { menuOpen = false; deleting = true })
         }
         if (deleting) DeleteChatDialog(conv, onDismiss = { deleting = false }) { onBack() }
         if (filterOpen) Sheet("Show messages from", { filterOpen = false }) {
@@ -784,6 +785,16 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                     item(key = "d$day${m.id}") {
                         DayPill(day)
                     }
+                }
+                if (isDm && !m.mine && dk.maarse.app.GameText.isUnreadable(m.text)) {
+                    // A notice from the app, not something the contact wrote: a plain line in the middle.
+                    item(key = m.id) {
+                        RawText(tr("A message from {0} could not be read. Ask them to send it again.", Node.label(m.from)),
+                            Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 6.dp), style = Type.rowSub, color = Palette.c.textSub,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                    prevRun = null
+                    return@forEach
                 }
                 if (isDm && dk.maarse.app.GameText.isGame(m.text)) {
                     // A game move is one small line in the conversation, not a bubble; the games themselves sit in the strip above.
@@ -888,10 +899,9 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
             if (r.start()) { recording = r; recSecs = 0 } else error = "The microphone could not be opened"
         }
         val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) startRec() else error = "Voice messages need the microphone" }
-        if (ownAccount) Text(
-            "This is your own account: it shows messages written on your other devices. To answer, use the device you want to write on.",
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding(),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (ownAccount) Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
+            WhyCard("This is your own account: it shows messages written on your other devices. To answer, use the device you want to write on.", title = "Why can I not write here?")
+        }
         else Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 10.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (recording != null) {
                 IconButton(onClick = { recording?.cancel(); recording = null }, Modifier.size(48.dp)) { Icon(Icons.Outlined.Close, "Cancel recording", tint = p.text) }
@@ -1007,7 +1017,7 @@ private fun MessageMenu(m: Msg, isDm: Boolean, area: String, onRoute: () -> Unit
     else Sheet("Message", onDone) {
         Group {
             if (m.file == null) {
-                ListRow("Copy", trailing = Trailing.None) {
+                ListRow("Copy text", trailing = Trailing.None) {
                     ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Message", dk.maarse.app.GameText.display(m.text)))
                     UndoBar.show("Copied"); onDone()
                 }
@@ -1015,7 +1025,7 @@ private fun MessageMenu(m: Msg, isDm: Boolean, area: String, onRoute: () -> Unit
             }
             ListRow("Details", trailing = Trailing.Custom { ValueChevron(tr("How it travelled")) }) { details = true }
             // Traffic shown (Settings > Traffic and debugging): the journey of your own message.
-            if (traffic && m.mine) { RowDivider(); ListRow("Show the route", trailing = Trailing.None) { dk.maarse.app.Traffic.open(m); onDone(); onRoute() } }
+            if (traffic && SettingsView.advanced && m.mine) { RowDivider(); ListRow("Show the route", trailing = Trailing.None) { dk.maarse.app.Traffic.open(m); onDone(); onRoute() } }
             if (Node.cancellable(m)) { RowDivider(); ListRow(if (m.mine) "Stop sending" else "Stop receiving", trailing = Trailing.None) { Node.cancel(m); onDone() } }
         }
         Spacer(Modifier.height(8.dp))
@@ -1213,7 +1223,7 @@ private fun Bubble(m: Msg, isDm: Boolean, open: Boolean, lastOwn: Boolean, area:
         if (open) Column(Modifier.padding(horizontal = 4.dp, vertical = 2.dp).widthIn(max = 300.dp).clip(Radius.field).background(p.surface2).padding(horizontal = 10.dp, vertical = 6.dp)) {
             MessageDetails(m, isDm, area)
         }
-        if (!mine && m.hops > 0 && !open) MiniChip(plural(m.hops, "hop"), Modifier.padding(start = 6.dp, top = 2.dp, bottom = 2.dp))
+        if (!mine && m.hops > 0 && !open) MiniChip(hopsPlain(m.hops), Modifier.padding(start = 6.dp, top = 2.dp, bottom = 2.dp))
     }
 }
 
@@ -1283,10 +1293,13 @@ internal fun RouteLines(stops: List<String>, textStyle: androidx.compose.ui.text
 @Composable
 private fun MessageDetailsSheet(m: Msg, isDm: Boolean, area: String, onJourney: () -> Unit, onDismiss: () -> Unit) {
     val p = Palette.c
-    val rows = detailRows(m, isDm, area)
+    val basic = buildList {
+        add((if (m.mine) "Sent" else "Received") to time(m.ts))
+        if (m.mine) add("Status" to statusText(m.status, !isDm, m.ts, !isDm && Node.isGroup(m.conv.substringAfter(":"))).first.trimStart('✓', '✉', '◷', '⚠', '✕', ' '))
+    }
+    val rows = basic + detailRows(m, isDm, area).orEmpty()
     Sheet("How it travelled", onDismiss) {
-        if (rows == null) Hint("No route details for this message.")
-        else Group {
+        Group {
             rows.forEachIndexed { i, (k, v) ->
                 if (k == "Route" && v.contains(" › ")) Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { RouteLines(v.split(" › "), Type.body) }
                 else ListRow(k, trailing = Trailing.Custom {
@@ -1295,8 +1308,10 @@ private fun MessageDetailsSheet(m: Msg, isDm: Boolean, area: String, onJourney: 
                 if (i < rows.lastIndex) RowDivider()
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Group { ListRow("See the whole journey", sub = tr("Shortcut · You › Tools"), leading = { Tile(Icons.Outlined.Route) }, trailing = Trailing.Shortcut) { onDismiss(); onJourney() } }
+        if (m.info != null) {
+            Spacer(Modifier.height(8.dp))
+            Group { ListRow("See the whole journey", sub = tr("Shortcut · You › Tools"), leading = { Tile(Icons.Outlined.Route) }, trailing = Trailing.Shortcut) { onDismiss(); onJourney() } }
+        }
     }
 }
 
@@ -1306,7 +1321,7 @@ fun NicknameDialog(addr: String, onDone: () -> Unit) {
     var nick by remember { mutableStateOf(Node.nicknames.value[addr] ?: "") }
     AlertDialog(
         onDismissRequest = onDone,
-        title = { Text(tr("Your name for {0}", shortAddr(addr))) },
+        title = { Text(tr("Nickname for {0}", friendlyName(Node.label(addr)))) },
         text = { OutlinedTextField(nick, { nick = it }, singleLine = true, label = { Text("Only on this phone") }) },
         confirmButton = { TextButton(onClick = { Node.setNickname(addr, nick); onDone() }) { Text("Save") } },
         dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
@@ -1448,7 +1463,8 @@ private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Un
         ContactHeader(
             avatar = { if (repeater) Tile(Icons.Outlined.CellTower, category = Category.NETWORK, size = 88.dp) else Avatar(avatarTitle(title), addr, 88.dp) },
             title = title, snr = snr,
-            sub = if (repeater) kindLabel(n!!) + " · " + (hopsText(n.hops) ?: peopleReach(n)) else n?.let { peopleReach(it) } ?: tr("Not heard yet"),
+            // An unnamed repeater already says what it is in the title.
+            sub = if (repeater) listOfNotNull(if (isUnnamed(title)) null else kindLabel(n!!), hopsText(n!!.hops) ?: peopleReach(n)).joinToString(" · ") else n?.let { peopleReach(it) } ?: tr("Not heard yet"),
         ) {
             ActionTile(Icons.AutoMirrored.Filled.Chat, "Write", Modifier.width(88.dp)) { onChat("dm:$addr") }
             if (repeater) ActionTile(Icons.Outlined.Route, "Trace", Modifier.width(88.dp)) { Node.trace(addr) }
@@ -1465,21 +1481,20 @@ private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Un
                 n?.takeIf { it.lastHeard > 0 }?.let { ListRow("Last heard", trailing = Trailing.Value(time(it.lastHeard))); RowDivider() }
                 n?.mv?.takeIf { it > 0 }?.let { ListRow("Battery", trailing = Trailing.Value("%.1f V".format(it / 1000.0))); RowDivider() }
                 n?.takeIf { it.prec > 0 }?.let { ListRow("Shares", trailing = Trailing.Value(tr(when (it.prec) { 3 -> "Exact position"; 2 -> "About 1 km"; else -> "About 10 km" }))); RowDivider() }
-                trace?.let { ListRow("Route", sub = tr(plural(it.path.size, "hop")) + "\n" + tr("Signal out: {0}", it.out.joinToString(" · ") { d -> "$d dB" }) + "\n" + tr("Signal back: {0}", it.back.joinToString(" · ") { d -> "$d dB" }), trailing = Trailing.None); RowDivider() }
+                trace?.let { ListRow("Route", sub = plural(it.path.size, "hop") + "\n" + tr("Signal out: {0}", it.out.joinToString(" · ") { d -> "$d dB" }) + "\n" + tr("Signal back: {0}", it.back.joinToString(" · ") { d -> "$d dB" }), trailing = Trailing.None); RowDivider() }
                 // Administering a node is for its administrators; a node that is not ours answers with an error.
                 // later: "You manage it" / "You do not manage this repeater" and "Add admin access" need the list of repeaters you administer.
-                ListRow("Manage this node", sub = "Status, neighbours and radio settings, over LoRa or the internet (you must be its administrator)", onClick = { onManage(addr) })
+                ListRow("Manage this repeater", sub = "For its administrators", onClick = { onManage(addr) })
             }
             GroupTitle("Address")
-            Group { ListRow("Copy full address", trailing = Trailing.Custom { ValueChevron(shortAddr(addr) + "…") }, onClick = copyAddress) }
+            Group { ListRow("Copy full address", trailing = if (SettingsView.advanced) Trailing.Custom { ValueChevron(shortAddr(addr) + "…") } else Trailing.None, onClick = copyAddress) }
         } else {
             GroupTitle("About")
             Group {
                 val own = n?.name?.takeIf { it.isNotBlank() }
-                if (own != null) { ListRow("Name", trailing = Trailing.Value(tr("{0} (their own)", own))); RowDivider() }
                 ListRow("Give a nickname", trailing = Trailing.Custom { ValueChevron(nicks[addr]?.takeIf { it.isNotBlank() } ?: tr("Only you see it")) }, onClick = { naming = true })
                 if (n != null) { RowDivider(); ListRow("Type", trailing = Trailing.Value(kindLabel(n))) }
-                if (own != null) { RowDivider(); ListRow("Announces as", trailing = Trailing.Value("~$own")) }
+                if (own != null) { RowDivider(); ListRow("Announces as", sub = tr("~ means they chose the name themselves"), trailing = Trailing.Value("~$own")) }
             }
             GroupTitle("Trust")
             val verified = Node.isVerified(addr)
@@ -1492,8 +1507,8 @@ private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Un
             GroupTitle("Route")
             Group {
                 val reach = n?.let { peopleReach(it) } ?: tr("Not heard yet")
-                ListRow("Trace the route",
-                    sub = if (trace != null) tr(plural(trace.path.size, "hop")) + "\n" + tr("Signal out: {0}", trace.out.joinToString(" · ") { d -> "$d dB" }) + "\n" + tr("Signal back: {0}", trace.back.joinToString(" · ") { d -> "$d dB" }) else reach,
+                ListRow("Trace the route", leading = { Tile(Icons.Outlined.Timeline) },
+                    sub = if (trace != null) plural(trace.path.size, "hop") + "\n" + tr("Signal out: {0}", trace.out.joinToString(" · ") { d -> "$d dB" }) + "\n" + tr("Signal back: {0}", trace.back.joinToString(" · ") { d -> "$d dB" }) else reach,
                     onClick = { Node.trace(addr) })
                 RowDivider()
                 ListRow("A message's journey", sub = tr("Shortcut · You › Tools"), leading = { Tile(Icons.Outlined.Route) }, trailing = Trailing.Shortcut, onClick = onJourney)
@@ -1504,7 +1519,7 @@ private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Un
                 Group { ListRow(tr("Shared by {0}", title), raw = true, sub = if (it.prec > 0) sharedHowText(it.prec) else "%.4f, %.4f".format(it.lat, it.lon), trailing = Trailing.None) }
             }
             GroupTitle("Address")
-            Group { ListRow("Copy full address", trailing = Trailing.Custom { ValueChevron(shortAddr(addr) + "…") }, onClick = copyAddress) }
+            Group { ListRow("Copy full address", trailing = if (SettingsView.advanced) Trailing.Custom { ValueChevron(shortAddr(addr) + "…") } else Trailing.None, onClick = copyAddress) }
         }
     }
     if (naming) NicknameDialog(addr) { naming = false }

@@ -305,7 +305,7 @@ as they are uploaded. A click on a cell or an own point draws lines to the
 repeaters heard there, with signal, distance and direction. The code is `wardriving.js`; its
 rules are checked by `node tools/war_driving_map_test.mjs`. What the layer does
 and where the key goes is described in the
-[guide](../GUIDE.md#war-driving-web-client-and-map-since-0915).
+[guide](../GUIDE.md#wardriving-web-client-and-map-since-0915).
 Checked in headless Edge with a fake server and against a local war driving
 server with made-up points, not with points from a real drive.
 

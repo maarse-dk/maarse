@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CellTower
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -107,17 +108,23 @@ internal fun NodePickerSheet(chosen: String, onDismiss: () -> Unit, repeatersOnl
     Node.nicknames.collectAsState().value
     val me by Node.me.collectAsState()
     val sensorNodes = (dk.maarse.app.Sensors.list.collectAsState().value ?: emptyList()).map { it.node }.toSet()
-    val list = nodes.values.filter { it.addr != me?.addr && it.addr !in sensorNodes && (!repeatersOnly || kindOf(it) == NodeKind.REPEATER) }
-        .sortedWith(compareByDescending<dk.maarse.app.NodeEntry> { kindOf(it) == NodeKind.REPEATER }.thenByDescending { it.lastHeard }).take(100)
+    var search by rememberSaveable { mutableStateOf("") }
+    val rank = { k: NodeKind -> when (k) { NodeKind.PERSON -> 0; NodeKind.REPEATER -> 1; else -> 2 } }
+    val list = nodes.values.filter { it.addr != me?.addr && usableAddr(it.addr) && it.addr !in sensorNodes && (!repeatersOnly || kindOf(it) == NodeKind.REPEATER) }
+        .sortedWith(compareBy<dk.maarse.app.NodeEntry> { isUnnamed(Node.label(it.addr)) }.thenBy { rank(kindOf(it)) }.thenByDescending { it.lastHeard })
+    val want = search.trim().lowercase()
+    val found = list.filter { want.isEmpty() || Node.label(it.addr).lowercase().contains(want) || it.addr.startsWith(want) }.take(100)
     Sheet("Choose a device", onDismiss) {
+        if (list.size > 8) SearchField(search, { search = it }, tr("Search by name"), Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         if (list.isEmpty()) PageNote(if (repeatersOnly) "No repeater heard yet." else "Nobody heard yet.")
-        else Group {
-            list.forEachIndexed { i, n ->
-                val heard = snrOf(n.addr)?.let { tr(if (it >= 0) "heard well" else "heard weakly") }
-                ListRow(friendlyName(Node.label(n.addr)), raw = true, sub = listOfNotNull(kindLabel(n), heard).joinToString(" · "),
-                    trailing = Trailing.Radio(n.addr == chosen), onClick = { onPick(n.addr) })
-                if (i < list.lastIndex) RowDivider()
-            }
+        else NamedFirstGroup(found, unnamed = { isUnnamed(Node.label(it.addr)) }, keep = { it.addr == chosen }, stateKey = "node-picker", open = want.isNotEmpty()) { n, last ->
+            val heard = snrOf(n.addr)?.let { tr(if (it >= 0) "heard well" else "heard weakly") }
+            val (name, code) = listName(Node.label(n.addr))
+            val at = if (code != null && n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null
+            ListRow(name, raw = true, sub = listOfNotNull(kindLabel(n), heard, at, code).joinToString(" · "),
+                leading = { if (kindOf(n) == NodeKind.REPEATER) Tile(Icons.Outlined.CellTower) else Avatar(if (code != null) "?" else name, n.addr, 36.dp) },
+                trailing = Trailing.Radio(n.addr == chosen), onClick = { onPick(n.addr) })
+            if (!last) RowDivider(64.dp)
         }
     }
 }
@@ -134,17 +141,15 @@ private fun People(chosen: String = "", contactsOnly: Boolean = false, onPick: (
     val own = buildSet { me?.addr?.let { add(it) }; person?.let { p -> add(p.person); p.devices.forEach { add(it.first) } } }
     // "Are you OK?" offers only contacts: favourites, named people and people we chat with.
     val all = (favourites + chats + nicknames.keys + if (contactsOnly) emptyList() else nodes.values.filter { isPerson(it) }.map { it.addr })
-        .distinct().filter { it !in own && nodes[it]?.let { n -> kindOf(n) != NodeKind.REPEATER } != false }
-        .sortedWith(compareBy({ it !in favourites }, { it !in chats }, { Node.label(it).lowercase() }))
+        .distinct().filter { usableAddr(it) && it !in own && nodes[it]?.let { n -> kindOf(n) != NodeKind.REPEATER } != false }
+        .sortedWith(compareBy({ isUnnamed(Node.label(it)) }, { it !in favourites }, { it !in chats }, { Node.label(it).lowercase() }))
     if (all.size > 8) SearchField(search, { search = it }, tr("Search by name"), Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
     val want = search.trim().lowercase()
     val shown = all.filter { want.isEmpty() || Node.label(it).lowercase().contains(want) || it.startsWith(want) }
-    if (shown.isNotEmpty()) Group {
-        shown.take(30).forEachIndexed { i, addr ->
-            val name = friendlyName(Node.label(addr))
-            ListRow(name, raw = true, leading = { Avatar(avatarTitle(name), addr, 36.dp) }, trailing = Trailing.Radio(addr == chosen), onClick = { onPick(addr) })
-            if (i < minOf(29, shown.lastIndex)) RowDivider(64.dp)
-        }
+    NamedFirstGroup(shown, unnamed = { isUnnamed(Node.label(it)) }, keep = { it == chosen }, stateKey = "people-picker", open = want.isNotEmpty()) { addr, last ->
+        val name = friendlyName(Node.label(addr))
+        ListRow(name, raw = true, leading = { Avatar(avatarTitle(name), addr, 36.dp) }, trailing = Trailing.Radio(addr == chosen), onClick = { onPick(addr) })
+        if (!last) RowDivider(64.dp)
     }
     if (shown.isEmpty()) TripMuted("No contacts yet. Write to somebody first, or add them under Contacts.")
 }
@@ -244,21 +249,22 @@ fun AreYouOkPage() {
     Column(Modifier.fillMaxWidth()) {
         if (t == null) {
             TripLead("Going somewhere alone? Pick a person who gets an alarm if you stop answering.")
-            ChainCard(listOf(Icons.Outlined.Person to tr("You"), Icons.Outlined.Schedule to tr("Every {0}", CheckInRules.interval(every)),
-                Icons.Outlined.NotificationsActive to (if (contact.isEmpty()) tr("gets an alarm") else tr("{0} gets an alarm", friendlyName(Node.label(contact))))))
+            ChainCard(listOf(Icons.Outlined.Person to tr("You"), Icons.Outlined.Schedule to CheckInRules.every(every),
+                Icons.Outlined.NotificationsActive to (if (contact.isEmpty()) tr("Gets the alarm") else tr("{0} gets an alarm", friendlyName(Node.label(contact))))))
             val problem = CheckIn.blocked()
             if (problem.isNotEmpty()) TripWarn(problem)
             GroupTitle("Who should get the alarm?")
             People(contact, contactsOnly = true) { contact = it }
-            Group(Modifier.padding(top = 16.dp)) { NavRow("Ask me every", Icons.Outlined.Schedule, value = CheckInRules.interval(every), last = true) { everySheet = true } }
-            if (everySheet) Sheet("Ask me every", { everySheet = false }) {
-                ChoiceList(CheckInRules.CHOICES.map { it.toString() to CheckInRules.interval(it) }, every.toString(), raw = true) { every = it.toInt(); everySheet = false }
+            Group(Modifier.padding(top = 16.dp)) { NavRow("Ask me", Icons.Outlined.Schedule, value = CheckInRules.every(every), last = true) { everySheet = true } }
+            if (everySheet) Sheet("Ask me", { everySheet = false }) {
+                ChoiceList(CheckInRules.CHOICES.map { it.toString() to CheckInRules.every(it) }, every.toString(), raw = true) { every = it.toInt(); everySheet = false }
             }
             // The Start button sits right under the settings, so the banners and notes below never push it off the screen.
             TripButton("Start", enabled = problem.isEmpty() && contact.isNotEmpty()) { start() }
+            if (contact.isEmpty()) TripMuted("Choose a person first.")
+            TripMuted("They are told when it starts and when it ends.")
             PhoneChecks()
             if (refused && CheckIn.notificationsAllowed(context)) TripWarn("Notifications are off, so the phone cannot warn you.")
-            TripMuted("They are told when it starts and when it ends.")
             if (PositionSource.radio(Node.stats.value) == null && !(Node.prefs.usePhoneGps && Node.hasLocation(context)))
                 TripMuted("The alarm can carry your position if you allow location or use a radio with GPS.")
             OkGuideRow()
@@ -305,7 +311,7 @@ fun AreYouOkPage() {
 }
 
 @Composable
-private fun Fold2(title: String, content: @Composable () -> Unit) {
+internal fun Fold2(title: String, content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     TextButton({ open = !open }, Modifier.padding(horizontal = 12.dp)) { Text(tr(title) + if (open) " ▴" else " ▾") }
     if (open) content()

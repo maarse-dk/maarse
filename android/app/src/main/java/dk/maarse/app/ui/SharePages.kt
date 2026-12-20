@@ -39,7 +39,11 @@ import org.json.JSONObject
 import java.net.URLEncoder
 
 /** The + in Your Pages' top bar. */
-object SharePagesNav { var newPage by mutableStateOf(false) }
+object SharePagesNav {
+    var newPage by mutableStateOf(false)
+    /** The empty page has its own button, so the + is left out. */
+    var empty by mutableStateOf(false)
+}
 
 /**
  * Your pages: the page files of this phone's own host. Only a node that passes traffic on for others
@@ -100,10 +104,12 @@ fun SharePagesPage() {
     val me by Node.me.collectAsState()
     val pages = files.filter { it.first.endsWith(".mu", true) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (status != "sharing" && pages.isEmpty()) {
+        val nothing = status != "sharing" && pages.isEmpty()
+        LaunchedEffect(nothing, status) { SharePagesNav.empty = nothing && status != "needs_role" }
+        if (nothing) {
             // Nothing shared yet: one picture and one way on.
-            EmptyScene(Scene.PAGE, tr("This phone does not share Pages yet"), tr(if (status == "needs_role") "Pages are shared by a device that passes messages on for others. Give it the role Repeater under Role and regions." else "Write a page or import one, and others can open it over the radio."),
-                button = tr("Share your own Pages"), onButton = { importing = true })
+            EmptyScene(Scene.PAGE, tr("This phone does not share Pages yet"), tr(if (status == "needs_role") "Pages are shared by a device that passes messages on for others. To share from this phone, change its role to Repeater." else "Write a page or import one, and others can open it over the radio."),
+                button = tr(if (status == "needs_role") "Open Role and regions" else "Share your own Pages"), onButton = { if (status == "needs_role") PageNav.open(MePage.RADIO) else importing = true })
             if (err.isNotEmpty()) PageNote(err)
             if (note.isNotEmpty()) PageNote(note)
             return@Column

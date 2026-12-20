@@ -38,24 +38,24 @@ fun RepeaterBatchPage() {
     var strict by remember { mutableStateOf(false) }
     var names by remember { mutableStateOf("") }
     val picked = remember { mutableStateListOf<String>() }
-    val repeaters = nodes.values.filter { kindOf(it) == NodeKind.REPEATER }
-        .filter { query.isBlank() || (it.name ?: it.addr).contains(query, ignoreCase = true) }
-        .sortedBy { (it.name ?: it.addr).lowercase() }
+    // This changes repeaters, so only the ones you run are listed. The app has no record of administrator rights,
+    // so the repeaters you have given a name stand for them: an unnamed repeater heard in passing is not yours.
+    val repeaters = nodes.values.filter { kindOf(it) == NodeKind.REPEATER && !isUnnamed(Node.label(it.addr)) }
+        .filter { query.isBlank() || Node.label(it.addr).contains(query, ignoreCase = true) || it.addr.startsWith(query.lowercase()) }
+        .sortedWith(compareBy({ isUnnamed(Node.label(it.addr)) }, { Node.label(it.addr).lowercase() }))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Hint(tr("Change the regions on several repeaters. Up to {0}, one at a time. You must be an administrator of each one. A repeater that does not answer is marked and nothing is queued for it.", RemoteBatch.MAX))
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search repeaters") })
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true, label = { Text("Search repeaters") })
         GroupTitle("Repeaters (${picked.size} of ${RemoteBatch.MAX} chosen)")
-        if (repeaters.isEmpty()) Hint("No repeater has been heard yet.")
-        Group {
-            for (n in repeaters) {
+        if (repeaters.isEmpty()) Hint("No repeater of yours is named yet. Name a repeater under Repeaters, and it appears here.")
+        CappedGroup(repeaters, keep = { it.addr in picked || !isUnnamed(Node.label(it.addr)) }, stateKey = "batch-repeaters") { n, _ ->
                 val on = n.addr in picked
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = !running) {
                     if (on) picked.remove(n.addr) else if (picked.size < RemoteBatch.MAX) picked.add(n.addr)
                 }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(on, null)
-                    androidx.compose.material3.Text(n.name ?: n.addr, Modifier.padding(start = 8.dp))
+                    androidx.compose.material3.Text(Node.label(n.addr), Modifier.padding(start = 8.dp))
                 }
-            }
         }
         GroupTitle("New regions")
         Card2 {
@@ -65,7 +65,7 @@ fun RepeaterBatchPage() {
             }
         }
         Button(
-            onClick = { RemoteBatch.setRegions(picked.map { a -> a to (nodes[a]?.name ?: a) }, strict, names) },
+            onClick = { RemoteBatch.setRegions(picked.map { a -> a to Node.label(a) }, strict, names) },
             enabled = !running && picked.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) { Text(if (running) "Sending, one at a time…" else "Change ${picked.size} repeater" + if (picked.size == 1) "" else "s") }
         if (rows.isNotEmpty()) {

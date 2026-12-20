@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -78,29 +79,33 @@ fun AreaSheet(current: String, meshcore: Boolean, onPick: (String) -> Unit, onDi
     val typedOk = typed.isEmpty() || Areas.valid(typed.trim().lowercase())
     EditSheet(tr("Who gets your messages?"), onDismiss) {
         @Composable
-        fun option(scope: String, label: String) {
+        fun option(scope: String, label: String, note: String? = null) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { onPick(scope) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(current == scope, onClick = { onPick(scope) }, colors = if (meshcore) androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = Mc.color) else androidx.compose.material3.RadioButtonDefaults.colors())
-                RawText(label, style = MaterialTheme.typography.bodyLarge)
+                Column {
+                    RawText(label, style = MaterialTheme.typography.bodyLarge)
+                    if (note != null) RawText(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
-        option("", tr("Everywhere"))
+        option("", tr("Everywhere"), tr("All repeaters pass it on"))
         if (yours != null) option(yours, tr("Your area: {0}", areaTitle(yours)))
-        if (yours != "dk") option("dk", areaTitle("dk"))
-        SectionLabel("More areas", meshcore = meshcore)
-        for (name in Areas.DANISH.filter { it != "dk" && it != yours }) option(name, areaTitle(name))
-        // An area typed earlier stays visible and selected.
-        if (current.isNotEmpty() && current != yours && current !in Areas.DANISH) option(current, areaTitle(current))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                typed, { typed = it.take(24) }, Modifier.weight(1f), singleLine = true, isError = !typedOk,
-                label = { RawText(tr("Other area name"), maxLines = 1) },
-                supportingText = if (typedOk) null else ({ RawText(tr("Use up to 24 letters, digits or -.")) }),
-            )
-            TextButton(onClick = { onPick(typed.trim().lowercase()) }, enabled = typed.isNotBlank() && typedOk) { RawText(tr("Save")) }
+        if (yours != "dk") option("dk", areaTitle("dk"), tr("Only repeaters marked Denmark pass it on"))
+        // A chosen area that is not among those above stays visible and selected.
+        if (current.isNotEmpty() && current != yours && current != "dk") option(current, areaTitle(current))
+        Fold2("More areas") {
+            for (name in Areas.DANISH.filter { it != "dk" && it != yours && it != current }) option(name, areaTitle(name))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    typed, { typed = it.take(24) }, Modifier.weight(1f), singleLine = true, isError = !typedOk,
+                    label = { RawText(tr("Other area name"), maxLines = 1) },
+                    supportingText = if (typedOk) null else ({ RawText(tr("Use up to 24 letters, digits or -.")) }),
+                )
+                TextButton(onClick = { onPick(typed.trim().lowercase()) }, enabled = typed.isNotBlank() && typedOk) { RawText(tr("Save")) }
+            }
         }
         RawText(
             tr("Only repeaters in this area pass your messages on. You still receive messages from everywhere your radio hears."),

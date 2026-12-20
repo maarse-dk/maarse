@@ -74,6 +74,15 @@ class FlashProtocolTest {
         assertNotNull(uf2Refusal(xiao, uf2(1, 0x27000), info))
     }
 
+    @Test fun theNewHeltecBoardsAreListedWithTheRightChipAndFlash() {
+        val v3 = FlashBoard.ALL.first { it.id == "heltec-v3" }
+        val t114 = FlashBoard.ALL.first { it.id == "heltec-t114" }
+        assertEquals("maarse-heltec-v3.bin", v3.file)
+        assertEquals(8, v3.flashMb)
+        assertEquals("maarse-heltec-t114.uf2", t114.file)
+        assertEquals(false, t114.esp)
+    }
+
     @Test fun everyBlockIsWrittenPastTheDrivesOwnFiles() {
         val disk = Disk("x")
         var last = 0f

@@ -215,7 +215,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
     /** Unread messages and how far mapping is, in one short line. */
     fun summary(): String {
         val m = Mapping.state.value
-        val mapping = if (m.active) tr("War driving · {0} points", m.spots) else tr("{0} points saved", spots().size)
+        val mapping = if (m.active) tr("Wardriving · {0} points", m.spots) else tr("{0} points saved", spots().size)
         val unread = Node.unread.value.values.sum()
         return if (unread > 0) tr("{0} unread", unread) + " · " + mapping else mapping
     }
@@ -233,7 +233,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         // Without a panel the summary has its place on the map.
         if (BuildConfig.CAR_NAVIGATION) lines += summary()
         CarMap.strongest(Node.neighbors.value)?.let { n ->
-            val name = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }?.let { Node.label(it) } ?: n.prefix
+            val name = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }?.let { Node.label(it) } ?: dk.maarse.app.ui.friendlyName(n.prefix.take(8))
             lines += "${CarInbox.spokenName(name)} · SNR ${n.snr} dB" + (if (n.rssi != 0) " · ${n.rssi} dBm" else "")
         }
         val car = car()
@@ -245,8 +245,8 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
 
     private fun scene(credit: String): CarMapRenderer.Scene {
         val spots = spots()
-        val note = if (!canDrive()) tr("War driving needs radio")
-        else if (spots.isEmpty()) tr("No war driving points yet") else ""
+        val note = if (!canDrive()) tr("Wardriving needs radio")
+        else if (spots.isEmpty()) tr("No wardriving points yet") else ""
         val trip = Mapping.state.value
         val shared = shared()
         return CarMapRenderer.Scene(repeaters(), cellSpots(), car(), location?.takeIf { it.hasBearing() }?.bearing, selected, note, credit, status(),

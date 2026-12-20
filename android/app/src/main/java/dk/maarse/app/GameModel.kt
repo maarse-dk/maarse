@@ -14,7 +14,10 @@ object GameText {
         if (isGame(text)) text.replace(BYTES, "").replace(" (Needs Games in Må:rse.)", "") else text
 
     /** A message as a screen, a notification or the car gives it: a game's line is translated, people's words are not. */
-    fun display(text: String): String = if (isGame(text)) tr(shown(text)) else text
+    fun display(text: String): String = if (isGame(text)) tr(shown(text)) else if (isUnreadable(text)) tr("This message could not be read") else text
+
+    /** The host and the radio put this notice (English) where a direct message could not be decrypted. */
+    fun isUnreadable(text: String) = text.startsWith("[A message from this contact could not be decrypted")
 }
 
 /** What a game message says as an event, for the one small line the chat shows instead of a bubble. */

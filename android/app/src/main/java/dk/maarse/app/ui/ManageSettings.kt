@@ -56,13 +56,13 @@ internal fun NodeSettingsPart() {
     val bleName by RemoteAdmin.bleName.collectAsState()
     val any = name != null || regions != null || sharing != null || site != null || bleName != null
 
-    GroupTitle("Node settings")
+    GroupTitle("Settings")
     Card2 {
-        Text(tr("Name, regions, position sharing, site and Bluetooth name of this node. Each change is a short message over the network and costs a little airtime."),
+        Text(tr("Name, regions, position sharing, site and Bluetooth name."),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (!any) AskState(asked = asked, idle = "The node's settings have not been asked for yet.", waiting = "Settings requested. Waiting for the node to answer…")
+        if (!any) AskState(asked = asked, idle = "The settings have not been asked for yet.", waiting = "Settings requested. Waiting for an answer…")
         (if (any) OutlinedButton(onClick = { RemoteAdmin.readSettings() }, Modifier.heightIn(min = 48.dp), enabled = asked == null) { Text(if (asked == null) "Ask again" else "Asked, waiting…") }
-        else Button(onClick = { RemoteAdmin.readSettings() }, Modifier.heightIn(min = 48.dp), enabled = asked == null) { Text(if (asked == null) "Ask for the node's settings" else "Asked, waiting…") })
+        else OutlinedButton(onClick = { RemoteAdmin.readSettings() }, Modifier.heightIn(min = 48.dp), enabled = asked == null) { Text(if (asked == null) "Ask for the settings" else "Asked, waiting…") })
     }
     if (!any) return
 

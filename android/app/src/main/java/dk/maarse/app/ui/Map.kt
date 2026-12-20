@@ -3,6 +3,7 @@
 package dk.maarse.app.ui
 
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.foundation.clickable
@@ -167,7 +168,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
     val noPosition = nodes.values.count { it.lat == null && it.addr !in sensorNodes }
     val coverageOn by History.coverageOn.collectAsState()
     val trip by Mapping.state.collectAsState()
-    // What the war driving layer shows: what has been heard, plus this trip's silent places; and the route driven.
+    // What the wardriving layer shows: what has been heard, plus this trip's silent places; and the route driven.
     val mapContext = androidx.compose.ui.platform.LocalContext.current
     val kept = remember(trip.saved, trip.quiet.size) {
         (Mapping.store(mapContext).all() + Mapping.missed(mapContext).all()).map { History.Spot(it.t, (it.lat * 1e6).toInt(), (it.lon * 1e6).toInt(), it.snr ?: CarMap.SILENT) }
@@ -175,7 +176,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
     val spots = History.spots.collectAsState().value + trip.quiet + kept
     val trail = trip.track
 
-    // War driving has a view of its own: the map fills the screen, the figures sit in a panel over it.
+    // Wardriving has a view of its own: the map fills the screen, the figures sit in a panel over it.
     if (coverageOn) {
         if (choosingMap) LaunchedEffect(Unit) { choosingMap = false; PageNav.open(MePage.OFFLINE_MAP) }
         WarMap(all, shown, filter, { filter = it; selected = null }, sel, { selected = it }, spots, trip,
@@ -191,7 +192,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
     val layerChips: @Composable () -> Unit = {
         // The coverage layer is a choice (Experimental): where the radio heard others, from the places you have been.
         // Not offered in the Simple view; once switched on it can always be switched off.
-        if (SettingsView.advanced || coverageOn) androidx.compose.material3.FilterChip(coverageOn, { History.showCoverage = !coverageOn }, { Text("War driving") })
+        if (SettingsView.advanced || coverageOn) androidx.compose.material3.FilterChip(coverageOn, { History.showCoverage = !coverageOn }, { Text("Wardriving") })
         // Amateur radio stations the APRS gateway has heard. Only shown here; nothing is sent because of it.
         if (aprsGateway || aprsChoice == true) androidx.compose.material3.FilterChip(aprsOn, { AprsStations.setShown(aprsContext, !aprsOn); selected = null }, { Text("APRS stations") })
         // The layers over the map can be switched off one by one.
@@ -201,7 +202,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
             androidx.compose.material3.FilterChip(showRoute, { showRoute = !showRoute }, { Text("Route") })
         }
         val offline by OfflineMap.state.collectAsState()
-        androidx.compose.material3.FilterChip(false, { choosingMap = true }, { Text(if (offline.installed != null) "Offline map" else "Use without internet") })
+        androidx.compose.material3.FilterChip(false, { choosingMap = true }, { Text("Offline map") })
     }
     val chips: @Composable () -> Unit = {
         // The narrow side panel wraps the chips onto more lines; on a phone standing up each row scrolls sideways.
@@ -217,9 +218,10 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
         if (choosingMap) LaunchedEffect(Unit) { choosingMap = false; PageNav.open(MePage.OFFLINE_MAP) }
     }
     val info: @Composable () -> Unit = {
+        if (!coverageOn) MapRecord(onWarDriving)
         if (coverageOn) Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
             WarDriveStartStop(Modifier.weight(1f), onSetUp = onWarDriving)
-            OutlinedButton(onClick = onWarDriving, Modifier.heightIn(min = 48.dp)) { Text("War driving settings", maxLines = 1) }
+            OutlinedButton(onClick = onWarDriving, Modifier.heightIn(min = 48.dp)) { Text("Wardriving settings", maxLines = 1) }
         }
         if (sel != null) PointCard(sel, onNode, onSensor, onMessage)
         else if (base.isEmpty() && aprsPoints.isEmpty()) EmptyScene(Scene.MAP, tr("No device shares a position yet"), tr("A device shows up here when it shares where it is (under Profile and account). Nothing is guessed."), Modifier.padding(vertical = 0.dp))
@@ -251,26 +253,33 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
         // One match is shown at once: its card opens in the sheet.
         val hits = shown.filter { text.length >= 2 && it.name.contains(text.trim(), ignoreCase = true) }
         selected = hits.singleOrNull()?.id
-    }, onLayers = { layersOpen = true }, onNode = onNode, onSensor = onSensor, onMessage = onMessage,
+    }, onLayers = { layersOpen = true }, onNode = onNode, onSensor = onSensor, onMessage = onMessage, onWarDriving = onWarDriving,
         map = { m, control -> MapArea(all, shown, selected, { selected = it }, m, emptyList(), control = control) })
     if (choosingMap) LaunchedEffect(Unit) { choosingMap = false; PageNav.open(MePage.OFFLINE_MAP) }
     if (layersOpen) Sheet("Show on the map", { layersOpen = false }) {
         val offline by OfflineMap.state.collectAsState()
-        // The layers are always listed; the ones that need the Advanced view or a gateway are greyed out.
+        // The Simple view lists only what can be used; the wardriving layers belong to the Advanced view.
         val advanced = SettingsView.advanced || coverageOn
         val aprsThere = aprsGateway || aprsChoice == true
-        Group {
-            ListRow("War driving", sub = tr(if (advanced) "Where your radio has heard others" else "In the Advanced view"), enabled = advanced, trailing = Trailing.Toggle(coverageOn) { History.showCoverage = it }); RowDivider(16.dp)
-            ListRow("Shared map", sub = tr("Everybody's published coverage"), enabled = advanced, trailing = Trailing.Toggle(SharedMap.on.collectAsState().value) { SharedMap.set(aprsContext, it) }); RowDivider(16.dp)
-            ListRow("APRS stations", sub = tr(if (aprsThere) "Amateur radio" else "Needs an APRS gateway on the host"), enabled = aprsThere, trailing = Trailing.Toggle(aprsOn) { AprsStations.setShown(aprsContext, it); selected = null }); RowDivider(16.dp)
-            ListRow("Cells", enabled = coverageOn, trailing = Trailing.Toggle(showCells) { showCells = it }); RowDivider(16.dp)
-            ListRow("Route", sub = tr("The latest trip"), enabled = coverageOn, trailing = Trailing.Toggle(showRoute) { showRoute = it })
+        val shared by SharedMap.on.collectAsState()
+        if (advanced || aprsThere) Group {
+            if (advanced) {
+                ListRow("Wardriving", sub = tr("Where your radio has heard others"), trailing = Trailing.Toggle(coverageOn) { History.showCoverage = it }); RowDivider(16.dp)
+                ListRow("Shared map", sub = tr("Everybody's published coverage"), trailing = Trailing.Toggle(shared) { SharedMap.set(aprsContext, it) })
+            }
+            if (advanced) RowDivider(16.dp)
+            ListRow("APRS stations", sub = tr(if (aprsThere) "Amateur radio" else "Needs an APRS gateway on the host"), enabled = aprsThere, trailing = Trailing.Toggle(aprsOn) { AprsStations.setShown(aprsContext, it); selected = null })
+            if (coverageOn) {
+                RowDivider(16.dp)
+                ListRow("Cells", sub = tr("Where you were heard, as coloured fields"), trailing = Trailing.Toggle(showCells) { showCells = it }); RowDivider(16.dp)
+                ListRow("Route", sub = tr("The latest trip"), trailing = Trailing.Toggle(showRoute) { showRoute = it })
+            }
         }
         if (coverageOn && showCells) LayerChip()
         GroupTitle("The map")
         Group {
-            ListRow(if (offline.installed != null) "Offline map" else "Use without internet", leading = { Tile(Icons.Outlined.Layers) }, onClick = { layersOpen = false; choosingMap = true })
-            RowDivider(60.dp); ListRow("War driving settings", leading = { Tile(Icons.Outlined.Layers) }, trailing = Trailing.Shortcut, onClick = { layersOpen = false; onWarDriving() })
+            ListRow("Offline map", leading = { Tile(Icons.Outlined.Layers) }, onClick = { layersOpen = false; choosingMap = true })
+            if (advanced) { RowDivider(60.dp); ListRow("Wardriving settings", leading = { Tile(Icons.Outlined.Tune) }, trailing = Trailing.Shortcut, onClick = { layersOpen = false; onWarDriving() }) }
         }
         Legend(coverageOn, aprsOn)
         if (base.isNotEmpty() && noPosition > 0) PageNote(tr(if (noPosition == 1) "1 device has not shared a position and is not drawn." else "{0} devices have not shared a position and are not drawn.", noPosition))
@@ -307,6 +316,7 @@ private fun FullMap(
     all: List<MapPoint>, shown: List<MapPoint>, base: List<MapPoint>, filter: Int, onFilter: (Int) -> Unit,
     sel: MapPoint?, onSelect: (String?) -> Unit, find: String, onFind: (String) -> Unit, onLayers: () -> Unit,
     onNode: (String) -> Unit, onSensor: (String) -> Unit, onMessage: ((String) -> Unit)?,
+    onWarDriving: () -> Unit = {},
     map: @Composable (Modifier, MapControl) -> Unit,
 ) {
     val p = Palette.c
@@ -336,6 +346,7 @@ private fun FullMap(
                     }
                 }
             }
+            if (!searching) MapRecord(onWarDriving)
             if (searching && find.length >= 2 && shown.none { it.name.contains(find.trim(), ignoreCase = true) })
                 Text("Nothing found.", Modifier.padding(horizontal = 16.dp).clip(Radius.pill).background(glass).padding(horizontal = 12.dp, vertical = 6.dp), style = Type.rowSub, color = p.text)
         }
@@ -380,6 +391,15 @@ private fun FullMap(
             }
         }
     }
+}
+
+/**
+ * The easy start of a wardriving trip, always in view on the Map tab: "Record" starts it the same way as the Wardriving
+ * page does (warning, permissions, equipment), and the same button stops it. Without a radio an amber line takes its place.
+ */
+@Composable
+private fun MapRecord(onSetUp: () -> Unit) {
+    WarDriveStartStop(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), radioLine = true, startLabel = "Record", stopLabel = "Stop recording", onSetUp = onSetUp)
 }
 
 @Composable
@@ -450,10 +470,11 @@ internal fun MapArea(all: List<MapPoint>, shown: List<MapPoint>, selected: Strin
     }
     val reach = with(LocalDensity.current) { 40.dp.toPx() }
     val shownNow by rememberUpdatedState(shown)
+    val allNow by rememberUpdatedState(all)
+    val density = LocalDensity.current
     val select by rememberUpdatedState(onSelect)
     val tiles = rememberPhoneTiles { view, x, y ->
-        val points = shownNow.map { CarMap.Point(it.id, it.name, CarMap.Geo(it.lat, it.lon)) }
-        select(CarMap.hit(points, view, x, y, reach)?.id)
+        with(density) { select(pinAt(allNow, shownNow, placement(view), Offset(x, y), 28.dp.toPx(), 28.dp.toPx(), reach)) }
     }
     var box by remember { mutableStateOf(IntSize.Zero) }
     // Until the person moves the map, it holds all the points (the whole of Denmark without any).
@@ -498,6 +519,24 @@ internal fun MapArea(all: List<MapPoint>, shown: List<MapPoint>, selected: Strin
     }
 }
 
+/** Where each pin is drawn: pins that would cover each other are moved sideways, one [gap] at a time. */
+private fun fanOut(points: List<MapPoint>, place: Placement, gap: Float): Map<String, Offset> {
+    val at = LinkedHashMap<String, Offset>()
+    for (p in points.sortedBy { it.id }) {
+        var o = Offset(place.x(p.lon), place.y(p.lat))
+        if (p.id != "me" && p.kind != PKind.APRS) while (at.values.any { kotlin.math.abs(it.x - o.x) < gap * 0.95f && kotlin.math.abs(it.y - o.y) < gap * 0.95f }) o = Offset(o.x + gap, o.y)
+        at[p.id] = o
+    }
+    return at
+}
+
+/** The shown pin at a tap, or null. A pin's head stands [up] pixels above its place. */
+private fun pinAt(all: List<MapPoint>, shown: List<MapPoint>, place: Placement, tap: Offset, gap: Float, up: Float, reach: Float): String? {
+    val spots = fanOut(all, place, gap)
+    fun dist(p: MapPoint) = (spots[p.id] ?: Offset(place.x(p.lon), place.y(p.lat))).let { hypot(it.x - tap.x, it.y - up / 2 - tap.y) }
+    return shown.minByOrNull { dist(it) }?.takeIf { dist(it) < reach }?.id
+}
+
 private fun makeView(points: List<MapPoint>, w: Float, h: Float): View {
     // APRS stations come from all over the world: they never decide where the map looks.
     val points = points.filter { it.kind != PKind.APRS && !(it.lat == 0.0 && it.lon == 0.0) }.let { ps ->
@@ -535,7 +574,7 @@ private fun MapCanvas(
     inBox: Boolean = false,
     /** The route driven this trip. */
     trail: List<CarMap.Geo> = emptyList(),
-    /** The war driving layers can be switched off one by one, so the map underneath can be read. */
+    /** The wardriving layers can be switched off one by one, so the map underneath can be read. */
     cells: Boolean = true,
     showRoute: Boolean = true,
     /** The range walk's dots. */
@@ -577,11 +616,7 @@ private fun MapCanvas(
         .pointerInput(shown, view) {
             detectTapGestures { tap ->
                 // The pin's head stands about 28 dp above its place.
-                val up = 28.dp.toPx()
-                fun dist(it: MapPoint) = hypot((view.x(it.lon) - tap.x).toDouble(), (view.y(it.lat) - up / 2 - tap.y).toDouble())
-                val near = shown.minByOrNull { dist(it) }
-                val d = near?.let { dist(it) } ?: Double.MAX_VALUE
-                onSelect(if (near != null && d < 40.dp.toPx()) near.id else null)
+                onSelect(pinAt(all, shown, view, tap, 28.dp.toPx(), 28.dp.toPx(), 40.dp.toPx()))
             }
         }
     val place: Placement = if (tiles != null) placement(tiles) else view
@@ -679,13 +714,15 @@ private fun MapCanvas(
             drawCircle(colour, 6.5.dp.toPx(), c)
         }
         // A friend who shares roughly is somewhere inside a circle, not at its centre.
+        val rough = mutableListOf<Pair<Offset, Float>>()
         for (p in all) {
             if (p.radiusM <= 0.0 || p !in shown) continue
             val mpp = if (tiles != null) tiles.metresPerPixel else view.kmPerPx * 1000
             val c = Offset(place.x(p.lon), place.y(p.lat)); val rr = (p.radiusM / mpp).toFloat()
             if (rr < 9.dp.toPx()) continue
-            drawCircle(colours[p.id]?.copy(alpha = 0.12f) ?: primary.copy(alpha = 0.12f), rr, c)
-            drawCircle(colours[p.id]?.copy(alpha = 0.55f) ?: primary.copy(alpha = 0.55f), rr, c, style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
+            drawCircle(primary.copy(alpha = 0.10f), rr, c)
+            drawCircle(primary.copy(alpha = 0.55f), rr, c, style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
+            rough += c to rr
         }
         // Dim the points the filter hides, draw the rest on top.
         val order = all.sortedBy { it.id == selected }
@@ -696,9 +733,10 @@ private fun MapCanvas(
         val zoomedIn = labelMpp < 40.0
         val maxLabels = if (zoomedIn) 14 else 4
         var labels = 0
+        val spots = fanOut(all, place, 28.dp.toPx())
         for (p in order) {
             val on = p in shown
-            val c = Offset(place.x(p.lon), place.y(p.lat))
+            val c = spots[p.id] ?: Offset(place.x(p.lon), place.y(p.lat))
             val a = if (on) 1f else 0.18f
             val big = p.id == selected
             // You: a blue dot with a white ring. APRS: a violet diamond. Everything else: a drop pin in its category colour.
@@ -756,12 +794,28 @@ private fun MapCanvas(
                 val pinBox = androidx.compose.ui.geometry.Rect(Offset(c.x - 14.dp.toPx(), head.y - r), androidx.compose.ui.geometry.Size(28.dp.toPx(), r * 2f + 6.dp.toPx())).inflate(2.dp.toPx())
                 val room = taken.none { it.overlaps(box) || it.overlaps(pinBox) }
                 if (big || (room && labels < maxLabels && (!guess || zoomedIn))) {
-                    taken += box; taken += pinBox; if (!big) labels++; drawText(lay, topLeft = at)
+                    taken += box; taken += pinBox; if (!big) labels++
+                    // A dark ground, so a name never runs into a town name of the map below.
+                    drawRoundRect(Color(0xB0000000), box.topLeft, box.size, androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()))
+                    drawText(lay, topLeft = at)
                 } else taken += pinBox
                 if (p.kind == PKind.SENSOR && p.value.isNotBlank()) {
                     val v = measurer.measure(p.value, small)
                     drawText(v, topLeft = Offset(c.x - v.size.width / 2f, at.y + lay.size.height))
                 }
+            }
+        }
+        // The notes of the rough positions last, on top or under the circle, wherever no name or pin is.
+        for ((c, rr) in rough) {
+            val note = measurer.measure(tr("Rough position"), small.copy(color = Color.White))
+            for (edge in listOf(c.y - rr, c.y + rr)) {
+                val at = Offset(c.x - note.size.width / 2f, edge - note.size.height / 2f)
+                val box = androidx.compose.ui.geometry.Rect(at - Offset(4.dp.toPx(), 1.dp.toPx()), Size(note.size.width + 8.dp.toPx(), note.size.height + 2.dp.toPx()))
+                if (box.left < 0f || box.top < 0f || box.right > size.width || box.bottom > size.height || taken.any { it.overlaps(box) }) continue
+                taken += box
+                drawRoundRect(Color(0xB0000000), box.topLeft, box.size, androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()))
+                drawText(note, topLeft = at)
+                break
             }
         }
     }
@@ -800,9 +854,9 @@ internal fun PointCard(p: MapPoint, onNode: (String) -> Unit, onSensor: (String)
             val message = onMessage
             val open = { if (p.kind == PKind.SENSOR) onSensor(p.id) else onNode(p.id) }
             if (message != null && p.kind == PKind.PERSON) {
-                PrimaryButton("Write", { message("dm:" + p.id) }, Modifier.weight(1f))
-                SecondaryButton("Open", open, Modifier.weight(1f))
-            } else PrimaryButton("Open", open, Modifier.weight(1f))
+                PrimaryButton("Write message", { message("dm:" + p.id) }, Modifier.weight(1f))
+                SecondaryButton("Open contact", open, Modifier.weight(1f))
+            } else PrimaryButton(when (p.kind) { PKind.SENSOR -> "Open sensor"; PKind.REPEATER -> "Open repeater"; PKind.PERSON -> "Open contact"; else -> "Open radio" }, open, Modifier.weight(1f))
         }
     }
 }
@@ -871,7 +925,7 @@ private fun hull(spots: List<History.Spot>): List<History.Spot> {
 @Composable
 private fun CoverageNote(spots: List<History.Spot>) {
     val text = if (spots.isEmpty())
-        "No war driving points yet. A point is saved when the radio hears someone and the position is known right then. It stays on the phone."
+        "No wardriving points yet. A point is saved when the radio hears someone and the position is known right then. It stays on the phone."
     else {
         val h = hull(spots)
         var far = 0.0

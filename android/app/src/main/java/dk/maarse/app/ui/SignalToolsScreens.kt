@@ -98,13 +98,33 @@ private fun Meter(pct: Int, height: Int = 34, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun NameRow(addr: String, note: String, onClick: () -> Unit) = Group(Modifier.padding(vertical = 3.dp)) {
-    ListRow(Node.label(addr), raw = true, leading = { Tile(Icons.Outlined.CellTower) }, trailing = if (note.isNotEmpty()) Trailing.Value(note) else Trailing.Chevron, onClick = onClick)
+private fun NameRow(addr: String, note: String, last: Boolean, onClick: () -> Unit) {
+    val (title, code) = listName(Node.label(addr))
+    ListRow(title, sub = code, raw = true, leading = { Tile(Icons.Outlined.CellTower) }, trailing = if (note.isNotEmpty()) Trailing.Value(tr(note)) else Trailing.Chevron, onClick = onClick)
+    if (!last) RowDivider(60.dp)
+}
+
+/** Radios to choose between, in one group: named first, unnamed last; the simple view folds a long list. */
+@Composable
+private fun RadioList(addrs: List<String>, stateKey: String, note: (String) -> String, onPick: (String) -> Unit) {
+    val ordered = addrs.sortedWith(compareBy<String> { isUnnamed(Node.label(it)) }.thenBy { Node.label(it).lowercase() })
+    CappedGroup(ordered, keep = { !isUnnamed(Node.label(it)) }, stateKey = stateKey) { addr, last -> NameRow(addr, note(addr), last) { onPick(addr) } }
+}
+
+/** Why the tool cannot start: without a radio an amber line with the button that connects one. */
+@Composable
+private fun Blocked(problem: String) {
+    val line = when {
+        problem == "Connect to your radio first." -> "The radio is not connected"
+        problem.startsWith("This needs a radio that goes with you") -> "Needs a radio connected to this phone"
+        else -> null
+    }
+    if (line == null) Warn(problem) else PrerequisiteLine(tr(line), tr("Connect radio"), { PageNav.open(MePage.RADIOHOME) })
 }
 
 @Composable
 private fun TargetName(addr: String) =
-    RawText(Node.label(addr), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+    RawText(friendlyName(Node.label(addr)), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
 
 @Composable
 private fun Fold(title: String, content: @Composable () -> Unit) {
@@ -122,9 +142,11 @@ private fun FoundRepeaters(foundAt: Long, onFind: () -> Unit, enabled: Boolean, 
     BigButton(if (scan.scanning) "Looking…" else "Find repeaters", enabled = enabled && !scan.scanning && now - foundAt >= SignalRules.EVERY_MS) { onFind() }
     if (foundAt == 0L) return
     val hits = scan.hits.filter { it.role in 1..3 }
-    hits.forEach { hit ->
-        val up = hit.upSnr
-        NameRow(hit.addr, SignalRules.word(SignalRules.percent(if (up == null) hit.snr else minOf(hit.snr, up), SignalRules.SF))) { onPick(hit) }
+    if (hits.isNotEmpty()) Group {
+        hits.forEachIndexed { i, hit ->
+            val up = hit.upSnr
+            NameRow(hit.addr, SignalRules.word(SignalRules.percent(if (up == null) hit.snr else minOf(hit.snr, up), SignalRules.SF)), i == hits.lastIndex) { onPick(hit) }
+        }
     }
     if (!scan.scanning && hits.isEmpty()) Muted(scan.note ?: "No repeater answered here.")
 }
@@ -247,7 +269,7 @@ fun AimPage() {
         Lead("Pick the repeater your antenna should point at, then turn the antenna slowly.")
         val v = meter?.takeIf { it.kind == SignalRules.Kind.AIM }
         val problem = note.ifEmpty { if (v == null) SignalTools.blocked(context, false) else "" }
-        if (problem.isNotEmpty()) Warn(problem)
+        if (problem.isNotEmpty()) Blocked(problem)
         if (v != null) {
             MeterBody(v)
             MeterFoot(v, sound, setSound, onAgain = { SignalTools.startMeter(context, SignalRules.Kind.AIM, target, sound) }, onChoose = {})
@@ -275,22 +297,22 @@ fun FoxHuntPage() {
         Lead("Choose the radio you are looking for, press Start and walk: the meter shows if you get warmer or colder.")
         val v = meter?.takeIf { it.kind == SignalRules.Kind.FOX }
         val problem = note.ifEmpty { if (v == null) SignalTools.blocked(context, true) else "" }
-        if (problem.isNotEmpty()) Warn(problem)
+        if (problem.isNotEmpty()) Blocked(problem)
         val start = { SignalTools.startMeter(context, SignalRules.Kind.FOX, target, sound) }
         if (v != null) {
             MeterBody(v)
             MeterFoot(v, sound, setSound, onAgain = start, onChoose = { target = "" })
         } else if (target.isNotEmpty()) {
             TargetName(target)
-            BigButton("Start hunting") { start() }
+            BigButton("Start hunting", enabled = SignalTools.blocked(context, true).isEmpty()) { start() }
             SecondButton("Choose another") { target = "" }
         } else {
             OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), label = { Text("Search by name") }, singleLine = true)
             val want = search.trim().lowercase()
             val match = nodes.keys.filter { it != me?.addr }
                 .filter { want.isEmpty() || Node.label(it).lowercase().contains(want) || it.startsWith(want) }
-                .sortedBy { Node.label(it).lowercase() }
-            match.take(30).forEach { addr -> NameRow(addr, if (SignalTools.isFixed(addr)) "Repeater" else "Radio") { target = addr } }
+            // The tag says the same as the title of an unnamed one.
+            RadioList(match, "fox-radios", { when (Node.kindOfPrefix(it)) { NodeKind.PERSON -> "Person"; NodeKind.REPEATER -> "Repeater"; else -> if (SignalTools.isFixed(it)) "Repeater" else "Radio" } }) { target = it }
             if (match.isEmpty()) Muted("No radio with that name. It must have been heard before.")
         }
     }
@@ -340,20 +362,20 @@ fun RangeWalkPage() {
         val w = walk
         val running = w?.running == true
         val problem = note.ifEmpty { if (running) "" else SignalTools.blocked(context, true) }
-        if (problem.isNotEmpty()) Warn(problem)
+        if (problem.isNotEmpty()) Blocked(problem)
         if (target.isNotEmpty()) {
             TargetName(target)
             if (running) BigButton("Stop walk", danger = true) { SignalTools.stop() }
             else {
-                BigButton("Start walk") { press() }
+                BigButton("Start walk", enabled = SignalTools.blocked(context, true).isEmpty()) { press() }
                 SecondButton("Choose another") { SignalTools.resetWalk(); target = "" }
             }
         } else {
             FoundRepeaters(foundAt, { foundAt = System.currentTimeMillis(); ScanNearby.start() }, SignalTools.blocked(context, true).isEmpty()) { target = it.addr }
             val scan by ScanNearby.state.collectAsState()
             val shown = if (foundAt == 0L) emptySet() else scan.hits.map { it.addr }.toSet()
-            val known = nodes.keys.filter { SignalTools.isFixed(it) && it !in shown }.sortedBy { Node.label(it).lowercase() }
-            if (known.isNotEmpty()) Fold("Other repeaters you know") { known.take(40).forEach { addr -> NameRow(addr, "") { target = addr } } }
+            val known = nodes.keys.filter { SignalTools.isFixed(it) && it !in shown }
+            if (known.isNotEmpty()) Fold("Other repeaters you know") { RadioList(known, "walk-radios", { "" }) { target = it } }
         }
         if (w != null) {
             val at = repeaterAt(w.target)

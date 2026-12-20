@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Packet format, announces, routing rules, cryptography, mailboxes, DHT, companion protocol, versioning | [protocol-spec.md](../protocol-spec.md) | the code (each constant names its file) |
 | Every host and server option (`settings.txt`) | [settings.md](settings.md) (generated) | `maarse-host --help` |
-| War driving: a server's upload, map, open data and admin requests, checks and limits | [war-driving-api.md](war-driving-api.md) | `maarse-host/src/wardriving/` |
+| Wardriving: a server's upload, map, open data and admin requests, checks and limits | [war-driving-api.md](war-driving-api.md) | `maarse-host/src/wardriving/` |
 | Traffic log: debug events, snapshot and journal of every host | [traffic-log.md](traffic-log.md) | `maarse-host/src/debug.rs`, `maarse-host/src/node/traffic.rs` |
 | Companion commands, events, error codes and stats keys | [spec section 9](../protocol-spec.md#9-companion-protocol) | `maarse-core/src/companion.rs` |
 | Sensor catalog and kinds | [sensors.md](../sensors.md) and `sensors/catalog.json` | `sensors/` |

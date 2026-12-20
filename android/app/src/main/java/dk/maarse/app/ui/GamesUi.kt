@@ -113,9 +113,17 @@ import org.json.JSONObject
 private fun peerName(peer: String) = friendlyName(Node.label(peer))
 
 /** The one line a game message is shown as, in the chat and in the chat list: "You played in Tilewords". */
-fun gameEventLine(text: String, mine: Boolean, who: String): String {
+fun gameEventLine(text: String, mine: Boolean, who: String?): String {
     val ev = GameText.event(text) ?: return GameText.display(text)
     val game = tr(ev.game)
+    // In the chat list the row's title already is the other player, so [who] is left out.
+    if (who == null) return when (ev.kind) {
+        "challenge" -> if (mine) tr("You asked to play {0}", game) else tr("Asks you to play {0}", game)
+        "play" -> if (mine) tr("You played in {0}", game) else tr("Played in {0}", game)
+        "decline" -> if (mine) tr("You said no to {0}", game) else tr("Said no to {0}", game)
+        "withdraw" -> if (mine) tr("You took back your offer of {0}", game) else tr("Took back the offer of {0}", game)
+        else -> if (mine) tr("You gave up in {0}", game) else tr("Gave up in {0}", game)
+    }
     return when (ev.kind) {
         "challenge" -> if (mine) tr("You asked {0} to play {1}", who, game) else tr("{0} asks you to play {1}", who, game)
         "play" -> if (mine) tr("You played in {0}", game) else tr("{0} played in {1}", who, game)

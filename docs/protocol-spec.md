@@ -190,7 +190,7 @@ arrives that way is dropped. Otherwise radios far from the asker would answer.
 
 A **passing name** (kind 3) is a random address in `dest`, with role client and no
 flags, bridge or time: whoever hears it answers, and remembers nothing about the
-sender. War driving uses one name per trip, so the radio's address is not repeated
+sender. Wardriving uses one name per trip, so the radio's address is not repeated
 along the route; the radio's own scans keep it for 2 minutes after the last such
 scan, and answers to it count as answers to the radio. Its announces and hellos,
 and a key request for an unknown responder, still carry its own address or path ID.
@@ -1226,7 +1226,7 @@ Source: `maarse-crypto/src/ota.rs`. Manifest (`MANIFEST_LEN` = 112):
 0   "MOTA" (4)
 4   format (1) = 1
 5   flags (1) = 0 (reserved)
-6   board ID (u16 LE)   1 XIAO nRF52840, 2 WisMesh Tag, 3 Heltec V4, 4 XIAO ESP32-S3
+6   board ID (u16 LE)   1 XIAO nRF52840, 2 WisMesh Tag, 3 Heltec V4, 4 XIAO ESP32-S3, 5 and 6 hybrid repeater images (never installable as Må:rse firmware), 7 Heltec V3, 8 Heltec T114
 8   version (u32 LE) = major << 16 | minor << 8 | patch
 12  image size (u32 LE)
 16  SHA-256 of the image (32)

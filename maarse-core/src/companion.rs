@@ -187,7 +187,7 @@ pub enum Command {
     GetBleName,
     /// 0x48: ask the nodes in direct radio reach to answer. The node replies `ScanStarted`; each answer is a
     /// `ScanAnswer`. A node scans at most once in ten seconds, and answers arrive within a few seconds. A node from
-    /// before scans does not reply. With `alias`, the question goes out under that passing name (war driving), and
+    /// before scans does not reply. With `alias`, the question goes out under that passing name (wardriving), and
     /// the node's own scans keep it for two minutes.
     Scan { alias: Option<Address> },
     /// 0x45: check the backbone DHT from this host's point of view (contacts, records, a lookup). Answered with

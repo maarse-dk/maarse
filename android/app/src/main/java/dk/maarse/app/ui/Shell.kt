@@ -87,7 +87,7 @@ enum class Tab(val title: String) { CHATS("Chats"), MAP("Map"), EXPLORE("Explore
 /** Pages behind the You place. */
 enum class MePage(val title: String) {
     MESHCORE("MeshCore"), NODE("Profile and account"), RADIO("Role and regions"), APP("Notifications and sound"), ATAK("ATAK"),
-    HOST("Internet and sharing"), FIRMWARE("Firmware"), FLASH("New radio by cable"), TONES("Radio tones"), WARDRIVING("War driving"), WAR_FOUND("Found on this trip"),
+    HOST("Internet and sharing"), FIRMWARE("Firmware"), FLASH("New radio by cable"), TONES("Radio tones"), WARDRIVING("Wardriving"), WAR_FOUND("Found on this trip"),
     EXPERIMENTAL("Tools"), RADIOHOME("Radio"), NETHOME("Network"), TROUBLE("Troubleshooting"), X_SPECTRUM("Spectrum"), X_RECORDINGS("Recordings"), X_GPS("GPS"), X_NEIGHBOURS("Signal per neighbour"), X_POWER("Battery and temperature"), X_PING("Connection test"), X_CRAWL("Network crawl"), X_DHT("DHT check"), X_SIGHT("Sight"), X_AIM("Antenna aiming"), X_WALK("Range walk"), X_FOX("Fox hunt"), X_OK("Are you OK?"), X_JOURNEY("A message's journey"),
     TRAFFIC("Traffic and debugging"), APPEARANCE("Appearance and language"),
     BATCH("Change several repeaters"),
@@ -421,7 +421,7 @@ private fun ScreenContent(nav: Nav, s: Screen, mcChat: Boolean) {
         is Screen.McNodes -> McNodesContent(nav, s)
         Screen.Me -> YouScreen(nav)
         is Screen.Page -> SubPage(s.page.shownTitle(), nav::back, actions = {
-            if (s.page == MePage.SHARE_PAGES) BarIcon(Icons.Outlined.Add, "New page", { SharePagesNav.newPage = true })
+            if (s.page == MePage.SHARE_PAGES && !SharePagesNav.empty) BarIcon(Icons.Outlined.Add, "New page", { SharePagesNav.newPage = true })
         }) {
             LaunchedEffect(s.page) { RecentPages.add(s.page) }
             when (s.page) {
@@ -443,10 +443,10 @@ private fun ScreenContent(nav: Nav, s: Screen, mcChat: Boolean) {
         Screen.SensorStart -> SubPage("Set up a sensor", nav::back) {
             SensorStartScreen(onPick = { Sensors.openDesign(null, it); nav.go(Screen.SensorDesign) }, onImported = { nav.go(Screen.SensorDesign) })
         }
-        Screen.SensorDesign -> SubPage("Sensor setup", nav::back) {
+        Screen.SensorDesign -> SubPage("Set up a sensor", nav::back) {
             SensorDesignScreen(onRule = { nav.go(Screen.SensorRule(it)) }, onSend = { nav.go(Screen.SensorSend) })
         }
-        is Screen.SensorRule -> SubPage("Edit a rule", nav::back) { SensorRuleScreen(s.index, onBack = nav::back) }
+        is Screen.SensorRule -> SubPage("Edit a rule", nav::back, actions = { androidx.compose.material3.TextButton(onClick = nav::back) { Text("Done") } }) { SensorRuleScreen(s.index, onBack = nav::back) }
         Screen.SensorSend -> SubPage("Test and send", nav::back) { SensorSendScreen() }
         is Screen.SensorOutputs -> SubPage("Outputs and relays", nav::back) { SensorOutputsScreen(s.node) }
         is Screen.SensorOwners -> SubPage("Owners", nav::back) { SensorOwnersScreen(s.node) }
@@ -604,15 +604,15 @@ private fun Home(nav: Nav) {
         return
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        // The map (on a phone) and war driving have their own bar over the map; an open Page has its own bar.
+        // The map (on a phone) and wardriving have their own bar over the map; an open Page has its own bar.
         val coverage by History.coverageOn.collectAsState()
         dk.maarse.app.Pages.version.collectAsState().value
         val reading = nav.tab == Tab.EXPLORE && dk.maarse.app.Pages.url != null
         if (!(nav.tab == Tab.MAP && (coverage || !isWide())) && !(isWide() && isShort() && nav.tab != Tab.YOU) && !reading && !(nav.tab == Tab.EXPLORE && PagesSearchState.on.value)) {
             RootTopBar(nav.tab.title, collapsed = nav.tab == Tab.YOU && youScroll.value > 24) {
                 if (nav.tab == Tab.EXPLORE) {
-                    BarIcon(Icons.Outlined.Description, "Your Pages", { nav.go(Screen.Page(MePage.SHARE_PAGES)) })
-                    BarIcon(Icons.Outlined.Tune, "Pages settings", { nav.go(Screen.Page(MePage.PAGES_SETTINGS)) })
+                    BarLabelled(Icons.Outlined.Description, "Your Pages", { nav.go(Screen.Page(MePage.SHARE_PAGES)) })
+                    BarLabelled(Icons.Outlined.Tune, "Settings", { nav.go(Screen.Page(MePage.PAGES_SETTINGS)) })
                 }
             }
         }

@@ -80,7 +80,7 @@ fun peopleList(): List<NodeEntry> {
     val me = Node.me.value?.addr
     val sensorNodes = (Sensors.list.value ?: emptyList()).map { it.node }.toSet()
     return Node.nodes.value.values.filter { it.addr != me && it.addr !in sensorNodes && kindOf(it) != NodeKind.REPEATER }
-        .sortedWith(compareByDescending<NodeEntry> { Node.nicknames.value.containsKey(it.addr) }.thenByDescending { it.lastHeard })
+        .sortedWith(compareByDescending<NodeEntry> { Node.nicknames.value.containsKey(it.addr) }.thenByDescending { !isUnnamed(Node.label(it.addr)) }.thenByDescending { it.lastHeard })
 }
 
 private val FILTERS = listOf("All", "MeshCore")
@@ -115,17 +115,19 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
     val marse = nodes.values.filter { it.addr !in sensorNodes }
         .filter { q.isBlank() || Node.label(it.addr).contains(q, true) || it.addr.startsWith(q.lowercase()) }
         .filter { (kindOf(it) == NodeKind.REPEATER) == repeaters }
-        .sortedWith(compareByDescending<NodeEntry> { Node.nicknames.value.containsKey(it.addr) }.thenByDescending { it.lastHeard })
+        .sortedWith(compareByDescending<NodeEntry> { Node.nicknames.value.containsKey(it.addr) }.thenByDescending { !isUnnamed(Node.label(it.addr)) }.thenByDescending { it.lastHeard })
     val mc = mcState.nodes
         .filter { q.isBlank() || it.name.contains(q, true) || it.key.startsWith(q.lowercase()) }
         .filter { (it.type == 2) == repeaters }
-        .sortedWith(compareByDescending<Node.McNode> { it.favorite }.thenByDescending { it.seen })
+        .sortedWith(compareByDescending<Node.McNode> { it.favorite }.thenByDescending { it.name.isNotBlank() }.thenByDescending { it.seen })
     val saved = marse.filter { Node.nicknames.value.containsKey(it.addr) }
     val showMarse = filter != 1
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
         // Repeaters (mockup R9): no search here (search is on You), no announces row (that is Nearby).
-        if (repeaters) item { PageIntro("Fixed radios that pass messages on. The ones you look after are at the top.") }
+        if (repeaters) item { PageIntro("Fixed radios that pass messages on.") }
         else item { SearchField(query, { query = it }, "Search by name or address") }
+        // Asks who is in reach, and for the names of those that answer without one.
+        if (showMarse) item { ScanCard(neighbours = false) }
         if (showMc && !repeaters) item { ChipRow(FILTERS, filter, { filter = it }, violet = 1) }
         if (showMc && filter != 1 && !repeaters) item {
             Row(
@@ -157,13 +159,15 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
             // later: "You look after" needs the list of repeaters this account administers; until then all are under "Nearby".
             val rows = buildList {
                 if (showMarse) marse.forEach { n ->
-                    add(RepRow(friendlyName(Node.label(n.addr)),
-                        listOfNotNull(hopsText(n.hops)?.let { if (n.hops == 0) tr("direct") else it }, if (n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null).joinToString(" · "),
-                        snrOf(n.addr), n.lastHeard, false, n.addr, !isUnnamed(friendlyName(Node.label(n.addr))), Node.nicknames.value.containsKey(n.addr)))
+                    val (title, code) = listName(Node.label(n.addr))
+                    add(RepRow(title,
+                        listOfNotNull(hopsText(n.hops)?.let { if (n.hops == 0) tr("direct") else it }, if (n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null, code).joinToString(" · "),
+                        snrOf(n.addr), n.lastHeard, false, n.addr, code == null, Node.nicknames.value.containsKey(n.addr)))
                 }
                 if (mcVisible) mc.forEach { n ->
-                    add(RepRow(n.name.ifEmpty { tr("Unnamed") + " · " + n.key.take(4) },
-                        listOfNotNull(hopsText(n.hops), if (n.seen > 0) tr("heard {0}", agoText(n.seen * 1000)) else null).joinToString(" · "),
+                    val (title, code) = listName(mcName(n.name, n.key, n.type))
+                    add(RepRow(title,
+                        listOfNotNull(hopsText(n.hops), if (n.seen > 0) tr("heard {0}", agoText(n.seen * 1000)) else null, code).joinToString(" · "),
                         if (n.seen > 0) Math.round(n.snr).toInt() else null, n.seen * 1000, true, n.key, n.name.isNotEmpty(), n.favorite))
                 }
             }.sortedWith(compareByDescending<RepRow> { it.named }.thenByDescending { it.snr ?: -999 }.thenByDescending { it.seen })
@@ -189,7 +193,10 @@ private fun NodesList(repeaters: Boolean, onContact: (String) -> Unit, onAnnounc
         if (!repeaters && showMarse && saved.isNotEmpty()) item { SectionLabel("Saved (${saved.size})") }
         if (!repeaters && showMarse) items(saved, key = { "s" + it.addr }) { n -> ContactRow(n, onContact) }
         if (!repeaters && showMarse && marse.size > saved.size) item { SectionLabel("Heard recently") }
-        if (!repeaters && showMarse) items(marse - saved.toSet(), key = { it.addr }) { n -> ContactRow(n, onContact) }
+        // Unnamed ones are last; in the simple view a long list folds them behind "Show all N".
+        if (!repeaters && showMarse) item {
+            CappedGroup(marse - saved.toSet(), keep = { !isUnnamed(Node.label(it.addr)) }, stateKey = "people-recent") { n, _ -> ContactRow(n, onContact) }
+        }
         if (!repeaters && mcVisible && (mc.isNotEmpty() || filter == 1)) {
             item { SectionLabel("MeshCore", meshcore = true) }
             if (mc.isEmpty()) item {
@@ -207,7 +214,7 @@ private val MC_KINDS = listOf("Node", "Chat", "Repeater", "Room", "Sensor")
 
 @Composable
 private fun McRow(n: Node.McNode, onClick: () -> Unit) {
-    val name = n.name.ifEmpty { tr("Unnamed") + " · " + n.key.take(4) }
+    val (name, code) = listName(mcName(n.name, n.key, n.type))
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -218,7 +225,7 @@ private fun McRow(n: Node.McNode, onClick: () -> Unit) {
                 Text(name, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 NetworkTag()
             }
-            Text(listOfNotNull(MC_KINDS.getOrElse(n.type) { "Node" }, hopsText(n.hops), if (n.seen > 0) tr("heard {0}", agoText(n.seen * 1000)) else null).joinToString(" · "),
+            Text(listOfNotNull(MC_KINDS.getOrElse(n.type) { "Node" }, hopsText(n.hops), if (n.seen > 0) tr("heard {0}", agoText(n.seen * 1000)) else null, code).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (n.seen > 0) SignalBars(Math.round(n.snr).toInt())
@@ -227,7 +234,7 @@ private fun McRow(n: Node.McNode, onClick: () -> Unit) {
 
 @Composable
 private fun ContactRow(n: NodeEntry, onContact: (String) -> Unit) {
-    val title = friendlyName(Node.label(n.addr))
+    val (title, code) = listName(Node.label(n.addr))
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onContact(n.addr) }.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -235,7 +242,7 @@ private fun ContactRow(n: NodeEntry, onContact: (String) -> Unit) {
         Avatar(title, n.addr, 44.dp)
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(listOfNotNull(kindLabel(n), hopsText(n.hops), if (n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null).joinToString(" · "),
+            Text(listOfNotNull(kindLabel(n), hopsText(n.hops), if (n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null, code).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         snrOf(n.addr)?.let { SignalBars(it) }

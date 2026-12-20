@@ -32,7 +32,7 @@ depends on. For how the parts fit together at run time, see the
 | --- | --- | --- |
 | `firmware/common` | Shared firmware logic (`maarse-fw-common`): node, bus, storage, OTA. | core, crypto |
 | `firmware/nrf` | nRF52840 + SX1262: WisMesh Tag, XIAO nRF52840. Bluetooth, USB serial, UF2 bootloader. | common |
-| `firmware/esp` | ESP32-S3 + SX1262: Heltec V4, XIAO ESP32-S3. Bluetooth, Wi-Fi, display, USB. | common |
+| `firmware/esp` | ESP32-S3 + SX1262: Heltec V3, Heltec V4, XIAO ESP32-S3. Bluetooth, Wi-Fi, display, USB. | common |
 | `firmware/meshcore-gateway` | MeshCore gateway firmware (PlatformIO, separate from the Rust firmware). | none |
 | `firmware/vendor/lora-phy` | Vendored radio driver. | none |
 | `firmware/vendor/trouble-host` | Vendored Bluetooth host library (nRF52840 only): version 0.8.0 with patches marked "Må:rse patch", all to save flash: the 4 KB packet pool starts as zeros, the central-role pairing is left out of builds without the `central` feature, and the pairing random generator is ChaCha20 (the one the node already uses) instead of ChaCha12. | none |

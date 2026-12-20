@@ -309,7 +309,7 @@ class Prefs(ctx: Context) {
     var pagesFeed: String get() = p.getString("pagesFeed", "all") ?: "all"; set(v) = p.edit().putString("pagesFeed", v).apply()
     /** May the phone's GPS be used when the radio has no position (it has no GPS, or no radio is connected)? */
     var usePhoneGps: Boolean get() = p.getBoolean("phoneGps", true); set(v) = p.edit().putBoolean("phoneGps", v).apply()
-    /** The war driving equipment (without the board, which the radio reports); null until it has been set up. */
+    /** The wardriving equipment (without the board, which the radio reports); null until it has been set up. */
     var equipment: WarDrive.Equipment?
         get() = p.getString("wardrivingEquipment", null)?.let { s -> runCatching { WarDrive.parseEquipment(org.json.JSONObject(s)) }.getOrNull() }
         set(v) = p.edit().putString("wardrivingEquipment", v?.let { WarDrive.equipmentJson(it).toString() }).apply()
@@ -405,7 +405,7 @@ class Prefs(ctx: Context) {
     var pagesAutoOffline: Boolean get() = p.getBoolean("pagesAutoOffline", true); set(v) = p.edit().putBoolean("pagesAutoOffline", v).apply()
     /** Tell when a favourite or a contact starts sharing Pages (off by default). */
     var pagesNotify: Boolean get() = p.getBoolean("pagesNotify", false); set(v) = p.edit().putBoolean("pagesNotify", v).apply()
-    /** The "Your first trip" guide of war driving has been through. */
+    /** The "Your first trip" guide of wardriving has been through. */
     var warGuideDone: Boolean get() = p.getBoolean("warGuideDone", false); set(v) = p.edit().putBoolean("warGuideDone", v).apply()
 
     var dismissedAlerts: Set<String>

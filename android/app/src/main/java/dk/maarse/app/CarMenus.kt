@@ -242,23 +242,23 @@ private fun networkStatus(): String {
 class CarMenuScreen(carContext: CarContext, private val map: CarMapController, private val warDrive: () -> Unit) : CarListScreen(carContext, tr("Menu")) {
     override fun rows(): List<Item> = listOf(
         Item(tr("Contacts"), tr("Friends and repeaters nearby")) { go(CarContactsScreen(carContext, map)) },
-        Item(tr("Map"), tr("What the map shows, war driving")) { go(CarMapMenuScreen(carContext, map, warDrive)) },
+        Item(tr("Map"), tr("What the map shows, wardriving")) { go(CarMapMenuScreen(carContext, map, warDrive)) },
         Item(tr("Emergency message"), tr("Sends your position to #nød and your favourites")) { go(CarEmergencyScreen(carContext, map)) },
         Item(tr("Are you OK?"), if (CheckIn.active) tr("It is on") else tr("A contact gets an alarm if you stop answering")) { go(CarCheckInScreen(carContext)) },
         Item(tr("Radio and settings"), tr("Network, radio, tools, name, sounds")) { go(CarYouScreen(carContext, map)) },
     )
 }
 
-/** What the map shows and war driving, in one place: the switches, then the trip. */
+/** What the map shows and wardriving, in one place: the switches, then the trip. */
 class CarMapMenuScreen(carContext: CarContext, private val map: CarMapController, private val warDrive: () -> Unit) : CarListScreen(carContext, tr("Map")) {
     override fun rows(): List<Item> {
         val rows = overlayItems(carContext, map).toMutableList()
         val active = Mapping.state.value.active
-        // Without the equipment entered on the phone there is no war driving to offer.
+        // Without the equipment entered on the phone there is no wardriving to offer.
         if (active || Mapping.ready(carContext) != Mapping.Start.NO_SETUP) {
-            rows += Item(if (active) tr("Stop war driving") else tr("Start war driving"),
+            rows += Item(if (active) tr("Stop wardriving") else tr("Start wardriving"),
                 if (active) tr("A trip is running") else tr("Measures coverage while you drive")) { warDrive(); invalidate() }
-            rows += Item(tr("War driving options"), tr("Report, scanning, next repeater")) { go(CarWarDriveOptionsScreen(carContext)) }
+            rows += Item(tr("Wardriving options"), tr("Report, scanning, next repeater")) { go(CarWarDriveOptionsScreen(carContext)) }
         }
         return rows
     }
@@ -269,7 +269,7 @@ internal fun overlayItems(context: CarContext, map: CarMapController): List<CarL
     when (o) {
         CarMap.Overlay.SHARED -> CarListScreen.Item(tr("Shared map"), tr("Everybody's published coverage"), on = SharedMap.on.value,
             set = { SharedMap.set(context, it); map.draw() })
-        CarMap.Overlay.WAR_DRIVING -> CarListScreen.Item(tr("War driving cells"), tr("Where your radio has heard others"), on = History.showCoverage,
+        CarMap.Overlay.WAR_DRIVING -> CarListScreen.Item(tr("Wardriving cells"), tr("Where your radio has heard others"), on = History.showCoverage,
             set = { History.showCoverage = it; map.draw() })
         CarMap.Overlay.ROUTE -> CarListScreen.Item(tr("Route"), tr("The latest trip"), on = CarSettings.showRoute(context),
             set = { CarSettings.setShowRoute(context, it); map.draw() })
@@ -344,13 +344,13 @@ private class CarToolsScreen(carContext: CarContext, private val map: CarMapCont
     )
 }
 
-private class CarWarDriveOptionsScreen(carContext: CarContext) : CarListScreen(carContext, tr("War driving")) {
+private class CarWarDriveOptionsScreen(carContext: CarContext) : CarListScreen(carContext, tr("Wardriving")) {
     override fun rows(): List<Item> = listOf(
-        Item(tr("Save war driving report"), tr("A table in the phone's Downloads folder")) {
+        Item(tr("Save wardriving report"), tr("A table in the phone's Downloads folder")) {
             val file = Mapping.save(carContext)
             toast(carContext, if (file != null) tr("Saved in Downloads: {0}", file) else tr("Nothing to save yet"))
         },
-        Item(tr("Scan while war driving"), tr("Asks who is in reach; uses a little airtime"), on = Mapping.scanning(carContext), set = { Mapping.setScanning(carContext, it) }),
+        Item(tr("Scan while wardriving"), tr("Asks who is in reach; uses a little airtime"), on = Mapping.scanning(carContext), set = { Mapping.setScanning(carContext, it) }),
         Item(tr("Next repeater"), tr("Shows the next repeater ahead while driving"), on = CarSettings.nextRepeater(carContext), set = { CarSettings.setNextRepeater(carContext, it) }),
     )
 }

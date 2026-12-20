@@ -26,7 +26,7 @@ fun DhtPage() {
         // Mockup: one line, the button, then the result.
         PageIntro("Asks the host whether the backbone DHT works as it should.")
         PrimaryButton(if (busy) "Checking…" else "Check now", { DhtCheck.start() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !busy)
-        if (SettingsView.advanced) PageNote("Do the contacts answer, can the other hosts find the records this host publishes, do they agree where an address is, and does a lookup succeed. Needs a host; costs a few internet requests, no radio airtime.")
+        if (SettingsView.advanced) WhyCard("Do the contacts answer, can the other hosts find the records this host publishes, do they agree where an address is, and does a lookup succeed. Needs a host; costs a few internet requests, no radio airtime.", "Why?")
         val r = run
         if (r != null) {
             GroupTitle("Result")

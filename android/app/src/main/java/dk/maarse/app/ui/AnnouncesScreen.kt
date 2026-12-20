@@ -69,8 +69,9 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
                             .thenByDescending { snrOf(it.first) ?: -999 }.thenByDescending { it.third })
                         CappedGroup(ranked, keep = { !isUnnamed(friendlyName(Node.label(it.first))) || Node.nicknames.value.containsKey(it.first) }, stateKey = "announces-$title") { (addr, hops, at), last ->
                             val n = nodes[addr]
-                            val sub = listOfNotNull(n?.let { kindLabel(it) }, hopsPlain(hops), if (addr in Pages.sharing) tr("has Pages") else null, ago(now - at)).joinToString(" · ")
-                            ListRow(friendlyName(Node.label(addr)), raw = true, sub = sub,
+                            val (name, code) = listName(Node.label(addr))
+                            val sub = listOfNotNull(n?.let { kindLabel(it) }, hopsPlain(hops), if (addr in Pages.sharing) tr("has Pages") else null, ago(now - at), code).joinToString(" · ")
+                            ListRow(name, raw = true, sub = sub,
                                 leading = { Tile(if (title == "Repeaters") Icons.Outlined.CellTower else Icons.Outlined.Person, if (title == "Repeaters") Category.NETWORK else Category.PEOPLE) },
                                 trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) { snrOf(addr)?.let { SignalBadge(it) }; Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Palette.c.textSub) } },
                                 onClick = { onUser(addr) })

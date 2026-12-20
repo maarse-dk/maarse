@@ -232,7 +232,7 @@ fun NeighbourSignalPage() {
     val byLink = data.groupBy { it.prefix }.entries.sortedByDescending { it.value.size }.take(5)
     Card2(Modifier.padding(top = 8.dp)) {
         Text("Signal over time", fontWeight = FontWeight.SemiBold)
-        Text("SNR in dB, one line per neighbour. Higher is better; under -10 dB gets shaky.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Signal strength, one line per neighbour. Higher is better; below -10 gets shaky.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (byLink.isEmpty()) Text(if (History.keep) "No neighbours heard yet. A value is saved once a minute while the app runs." else "History is off. Turn it on under Experimental.", style = MaterialTheme.typography.bodyMedium)
         else TimeChart(byLink.mapIndexed { i, e -> Series(LINE_COLOURS[i % LINE_COLOURS.size], e.value.map { it.t to it.snr.toFloat() }) }, now - span, now, -20f, 10f, listOf(-20f, -10f, 0f, 10f), low = -10f, height = 170)
     }

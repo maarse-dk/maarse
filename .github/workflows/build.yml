@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        board: [wismesh-tag, xiao-nrf52840]
+        board: [wismesh-tag, xiao-nrf52840, heltec-t114]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -80,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        board: [heltec-v4, xiao-esp32s3]
+        board: [heltec-v3, heltec-v4, xiao-esp32s3]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

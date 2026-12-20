@@ -21,7 +21,7 @@ object Drive {
     /** Closer than this a repeater is not "next" any more: we are there. */
     private const val ARRIVED_KM = 0.3
 
-    /** War driving puts a signal where we are now: an older measurement was made somewhere else. */
+    /** Wardriving puts a signal where we are now: an older measurement was made somewhere else. */
     const val FRESH_S = 15L
 
     /** The same for a phone position: older than this and it is not where the signal was heard. */

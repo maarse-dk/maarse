@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -407,7 +408,7 @@ fun SensorDetailScreen(node: String, onBack: () -> Unit, onEdit: (String) -> Uni
         Column(Modifier.fillMaxWidth().clip(Radius.card).background(pal.surface).then(if (alarm) Modifier.border(1.5.dp, pal.bad, Radius.card) else Modifier).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Tile(Icons.Default.SensorsIcon, Category.SENSORS)
+                Tile(Icons.Default.SensorsIcon)
                 Column(Modifier.weight(1f)) {
                     RawText(s.title, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = pal.text)
                     if (lead != null) RawText(tr(lead.name), style = Type.rowSub, color = pal.textSub)
@@ -507,11 +508,16 @@ fun SensorAlarmsScreen(node: String) {
     var alarms by remember(node) { mutableStateOf<List<Triple<Long, Boolean, String>>>(emptyList()) }
     LaunchedEffect(node) { Sensors.alarms(node) { alarms = it } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Group {
-            if (alarms.isEmpty()) ListRow("None so far", trailing = Trailing.None)
-            alarms.take(30).forEachIndexed { i, (t, raised, text) ->
-                ListRow((if (raised) "" else tr("Cleared: ")) + text, sub = java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(t * 1000)), raw = true, titleColor = if (raised) pal.bad else Color.Unspecified, trailing = Trailing.None)
-                if (i < minOf(29, alarms.lastIndex)) RowDivider(16.dp)
+        if (alarms.isEmpty()) Group { ListRow("None so far", trailing = Trailing.None) }
+        val day = java.text.SimpleDateFormat("EEEE d MMM", java.util.Locale.getDefault())
+        val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+        for ((date, list) in alarms.take(30).groupBy { day.format(java.util.Date(it.first * 1000)) }) {
+            GroupTitle(date)
+            Group {
+                list.forEachIndexed { i, (t, raised, text) ->
+                    ListRow((if (raised) "" else tr("Cleared: ")) + text, sub = clock.format(java.util.Date(t * 1000)), raw = true, titleColor = if (raised) pal.bad else Color.Unspecified, trailing = Trailing.None)
+                    if (i < list.lastIndex) RowDivider(16.dp)
+                }
             }
         }
     }
@@ -597,18 +603,21 @@ private fun ColumnScope.OwnersPage(node: String) {
     var remove by remember(node) { mutableStateOf<Sensors.Owner?>(null) }
     LaunchedEffect(node) { Sensors.askOwners(node) }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageIntro("Owners are equal: each gets the readings and alarms you choose and can switch relays, change the setup and remove the others.")
+        val relays = Sensors.list.collectAsState().value?.firstOrNull { it.node == node }?.outputs?.isNotEmpty() == true
+        PageIntro(if (relays) "Owners are equal: each gets the readings and alarms you choose and can switch relays, change the setup and remove the others."
+            else "Owners are equal: each gets the readings and alarms you choose and can change the setup and remove the others.")
         Column {
             GroupTitle(tr("Owners ({0} of 4)", owners?.size ?: 0))
             Group {
                 if (owners == null) ListRow("Asking the sensor …", trailing = Trailing.None)
                 owners.orEmpty().forEachIndexed { i, o ->
                     val self = o.person == me
-                    val title = if (self) tr("You") else tr("Owner {0}", o.slot + 1)
+                    val known = dk.maarse.app.Node.label(o.person)
+                    val title = if (self) tr("You") else friendlyName(if (isUnnamed(known)) unnamedName(NodeKind.PERSON, o.person.take(4)) else known)
                     val subText = if (self) tr("Owner {0} · that is you", o.slot + 1)
-                        else o.person.take(8) + " · " + (if (o.devices == 1) tr("1 device") else tr("{0} devices", o.devices))
+                        else tr("Owner {0}", o.slot + 1) + " · " + (if (o.devices == 1) tr("1 device") else tr("{0} devices", o.devices))
                     ListRow(title, sub = subText, raw = true, leading = { Avatar(title, o.person, size = 36.dp) },
-                        trailing = if (owners!!.size > 1) Trailing.Custom { TextButton(onClick = { remove = o }) { Text(if (self) "Remove me" else "Remove") } } else Trailing.None)
+                        trailing = if (owners!!.size > 1) Trailing.Custom { TextButton(onClick = { remove = o }) { Text(if (self) "Remove me" else "Remove", color = Palette.c.bad) } } else Trailing.None)
                     if (i < owners.orEmpty().lastIndex) RowDivider(16.dp)
                 }
             }
@@ -617,7 +626,7 @@ private fun ColumnScope.OwnersPage(node: String) {
             Column {
                 GroupTitle("Add an owner")
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth(), label = { Text("Owner code (maarse-owner:…)") }, singleLine = true)
+                    OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth(), label = { Text("Owner code") }, singleLine = true)
                     PrimaryButton("Add owner", {
                         val err = Sensors.addOwner(node, code)
                         if (err != null) msg = err else { code = ""; msg = "Asked the sensor to add the owner (it takes it when it wakes up)." }
@@ -686,6 +695,7 @@ fun SensorStartScreen(onPick: (String) -> Unit, onImported: () -> Unit, onUsb: (
     val mine by Sensors.list.collectAsState()
     var msg by remember { mutableStateOf("") }
     var copyDialog by remember { mutableStateOf(false) }
+    var allStarts by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { Sensors.loadCatalog() }
     androidx.activity.compose.BackHandler(SensorsNav.usb) { SensorsNav.usb = false }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SensorsNav.usb = false } }
@@ -696,16 +706,12 @@ fun SensorStartScreen(onPick: (String) -> Unit, onImported: () -> Unit, onUsb: (
     val templates = Sensors.templates()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FlowIsland(tr("Set up a sensor"), 2, 5)
             StepDots(2, 5)
         }
         Text("Pick a starting point", style = Type.topBarTitle.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold), color = Palette.c.text)
         Text("Pick what it should do, test it here, then send it to the device. You can change it later, also over the radio.", style = Type.body, color = Palette.c.textSub)
-        Banner(BannerKind.INFO, Icons.Default.Usb, "First setup of a new board", "Done once over USB, from this phone or from a computer. Press here to start: the sensor takes you as its owner. After that, changes can be sent from here.") {
-            if (onUsb != null) onUsb() else SensorsNav.usb = true
-        }
         if (templates.isEmpty()) Text("Loading the starting points from your host … If this stays, the host is too old: update maarse-host.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else templates.chunked(2).forEach { row ->
+        else (if (allStarts) templates else templates.take(6)).chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (t in row) Column(Modifier.weight(1f).heightIn(min = 128.dp).clip(Radius.card).background(Palette.c.surface)
                     .clickable { onPick(t.key) }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -716,8 +722,10 @@ fun SensorStartScreen(onPick: (String) -> Unit, onImported: () -> Unit, onUsb: (
                 if (row.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             }
         }
+        if (!allStarts && templates.size > 6) SGroup { GroupRow("More starting points", last = true) { allStarts = true } }
         STitle("Or start from something you have")
         SGroup {
+            GroupRow("First setup over a USB cable", "Once for a new sensor: it takes you as its owner", last = false) { if (onUsb != null) onUsb() else SensorsNav.usb = true }
             GroupRow("Paste a shared link", "Copy the link first, then press here", last = false) {
                 val text = (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString() ?: ""
                 runCatching { Sensors.fromShare(text) }
@@ -755,7 +763,6 @@ private fun SensorPowerStep(onUsb: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FlowIsland(tr("Set up a sensor"), 1, 5)
                 StepDots(1, 5)
             }
             Text("Turn the sensor on", style = Type.topBarTitle.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold), color = Palette.c.text)
@@ -763,10 +770,11 @@ private fun SensorPowerStep(onUsb: () -> Unit) {
             ChoiceCard(Icons.Default.BatteryFull, "Battery", "Sleeps between readings and lasts for months", !mains, inset = false) { mains = false }
             ChoiceCard(Icons.Default.Power, "Power from a plug", "Always awake and answers at once", mains, inset = false) { mains = true }
             WhyCard("The rules run on the sensor itself, so alarms work even when the phone is off.", "How does a sensor work?")
-            Banner(BannerKind.INFO, Icons.Default.Usb, "New board?", "Get it ready over USB from this phone, or from a computer. This is done once. Press here to start.") { onUsb() }
+            Group { NavRow("First time with this sensor?", Icons.Default.Usb, last = true) { onUsb() } }
+            PageNote("Get it ready over USB from this phone, or from a computer. This is done once.")
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            PrimaryButton("Use this sensor", { SensorsNav.mains = mains; SensorsNav.powerDone = true })
+            PrimaryButton("Next", { SensorsNav.mains = mains; SensorsNav.powerDone = true })
         }
     }
 }
@@ -856,13 +864,16 @@ private fun unitOf(setup: JSONObject, chan: Int): String {
 }
 private val OPS = listOf("<" to "is below", ">" to "is above", "<=" to "is at most", ">=" to "is at least", "==" to "is exactly", "!=" to "is not")
 
+/** A name inside a sentence: "temperature", but "CO₂" stays. */
+private fun midName(s: String) = if (s.length > 1 && s[1].isLowerCase()) s.replaceFirstChar { it.lowercase() } else s
+
 private fun ruleSummary(setup: JSONObject, r: JSONObject): String {
     val w = r.getJSONObject("when")
     val head = when (w.getString("type")) {
         "every" -> tr("Every {0} minutes", w.getInt("secs") / 60)
-        "compare" -> tr("When") + " ${tr(srcName(setup, w.getInt("chan")))} " + tr(OPS.firstOrNull { it.first == w.getString("op") }?.second ?: "") + " ${fmt(w.getDouble("value"))} ${unitOf(setup, w.getInt("chan"))}"
-        "change" -> tr("When {0} changes by more than {1}", tr(srcName(setup, w.getInt("chan"))), fmt(w.getDouble("delta")))
-        else -> tr(when (w.optString("to")) { "high" -> "When {0} reads 1"; "low" -> "When {0} reads 0"; else -> "When {0} changes" }, tr(srcName(setup, w.getInt("chan"))))
+        "compare" -> tr("When") + " ${midName(tr(srcName(setup, w.getInt("chan"))))} " + tr(OPS.firstOrNull { it.first == w.getString("op") }?.second ?: "") + " ${fmt(w.getDouble("value"))} ${unitOf(setup, w.getInt("chan"))}"
+        "change" -> tr("When {0} changes by more than {1}", midName(tr(srcName(setup, w.getInt("chan")))), fmt(w.getDouble("delta")))
+        else -> tr(when (w.optString("to")) { "high" -> "When {0} reads 1"; "low" -> "When {0} reads 0"; else -> "When {0} changes" }, midName(tr(srcName(setup, w.getInt("chan")))))
     }
     val acts = r.getJSONArray("then").objs().joinToString(", ") {
         when (it.getString("type")) {
@@ -918,6 +929,7 @@ private fun FitBar(d: SensorDesign, @Suppress("UNUSED_PARAMETER") rev: Int) {
         Column(Modifier.weight(1f)) {
             Text(if (ok) "Fits on the sensor" else if (bad) "Does not fit yet" else "Checking …", fontWeight = FontWeight.SemiBold, color = if (bad) cs.onErrorContainer else cs.onPrimaryContainer)
             val line = when {
+                ok && !SettingsView.advanced -> ""
                 ok -> "Rules ${k!!.getInt("rules")} of ${k.getInt("rule_limit")} · Inputs ${k.getInt("sources")} of ${k.getInt("source_limit")} · ${k.getInt("size")} of ${k.getInt("limit")} bytes · ≈ ${"%.0f".format(k.getDouble("airtime_s_per_day"))} s radio per day"
                 bad -> k!!.optString("error")
                 else -> ""
@@ -933,7 +945,6 @@ private fun Stepper(step: Int, onStep: (Int) -> Unit) {
     // One step per screen (mockup): the guide's island and dots; the starting point is step 1 of 4.
     @Suppress("UNUSED_PARAMETER") onStep
     Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        FlowIsland(tr("Set up a sensor"), step + 2, 5)
         StepDots(step + 2, 5)
         Text(listOf("Setup", "Rules", "Test and send")[step - 1], Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             style = Type.topBarTitle.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold), color = Palette.c.text)
@@ -957,7 +968,6 @@ fun SensorDesignScreen(onRule: (Int) -> Unit, onSend: () -> Unit) {
     val setup = d.setup
     var dialog by remember { mutableStateOf<String?>(null) }
     var tplKey by remember { mutableStateOf<String?>(null) }
-    var copied by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -970,14 +980,15 @@ fun SensorDesignScreen(onRule: (Int) -> Unit, onSend: () -> Unit) {
         val stepScroll = remember(step) { androidx.compose.foundation.ScrollState(0) }
         Column(Modifier.weight(1f).verticalScroll(stepScroll).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (step == 1) SetupStep(setup, board, d.note, rev, { dialog = it })
-            else if (step == 2) RulesStep(setup, ctx, copied, rev, { copied = true }, { dialog = it }, onRule)
+            else if (step == 2) RulesStep(setup, rev, { dialog = it }, onRule)
             else TestAndSendBody(d, result, rev)
             androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
         }
         // Fixed at the bottom: whether it fits, and the way on.
         Column(Modifier.fillMaxWidth().background(Palette.c.bg).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (step == 3) SendStatusLine(result)
-            FitBar(d, rev)
+            // Step 3 has its own "Fits on the sensor" card.
+            if (step < 3 || d.compiled?.optBoolean("ok") != true) FitBar(d, rev)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (step > 1) SecondaryButton("Back", { SensorsNav.step = step - 1 }, Modifier.weight(1f))
                 if (step < 3) PrimaryButton("Continue", { SensorsNav.step = step + 1 }, Modifier.weight(1f))
@@ -1025,9 +1036,10 @@ private fun SetupStep(setup: JSONObject, board: String, note: String, @Suppress(
     if (note.isNotBlank()) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     STitle("This sensor")
     SCard {
+        Text("Device type", style = MaterialTheme.typography.bodySmall)
         Chip(if (setup.has("board")) Sensors.boardName(board) else tr("Choose the board"), 3) { open("board") }
-        Sensors.boardNote(board).takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        Sensors.boardGrove(board).takeIf { it.isNotBlank() }?.let { g ->
+        Sensors.boardNote(board).takeIf { it.isNotBlank() && SettingsView.advanced }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Sensors.boardGrove(board).takeIf { it.isNotBlank() && SettingsView.advanced }?.let { g ->
             var more by remember { mutableStateOf(false) }
             TextButton(onClick = { more = !more }, Modifier.heightIn(min = 48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) { Text((if (more) "▾ " else "▸ ") + tr("Plugging in Grove sensors"), style = MaterialTheme.typography.bodyMedium) }
             if (more) Text(g, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1039,7 +1051,7 @@ private fun SetupStep(setup: JSONObject, board: String, note: String, @Suppress(
             Switch(setup.optBoolean("sleep", true), { setup.put("sleep", it); Sensors.changed() })
         }
     }
-    STitle("Inputs")
+    STitle("What it measures")
     SCard {
         val chips = mutableMapOf<String, Int>()
         for (s in setup.getJSONArray("sources").objs()) {
@@ -1078,16 +1090,15 @@ private fun SetupStep(setup: JSONObject, board: String, note: String, @Suppress(
 
 /** Step 2: the rules as sentences, the host's "went quiet" rule, templates and the share link. */
 @Composable
-private fun RulesStep(setup: JSONObject, ctx: android.content.Context, copied: Boolean, @Suppress("UNUSED_PARAMETER") rev: Int, onCopied: () -> Unit, open: (String) -> Unit, onRule: (Int) -> Unit) {
+private fun RulesStep(setup: JSONObject, @Suppress("UNUSED_PARAMETER") rev: Int, open: (String) -> Unit, onRule: (Int) -> Unit) {
     val rules = setup.getJSONArray("rules").objs()
-    STitle("Rules")
     SGroup {
         if (rules.isEmpty()) Text("No rules yet. Add one to get an alarm or a regular report.", Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         rules.forEachIndexed { i, r ->
             Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onRule(i) }.padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(r.optString("name").ifBlank { "Rule ${i + 1}" }, fontWeight = FontWeight.SemiBold)
+                    Text(r.optString("name").ifBlank { tr("Rule {0}", i + 1) }, fontWeight = FontWeight.SemiBold)
                     Text(ruleSummary(setup, r), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(r.optBoolean("on", true), { r.put("on", it); Sensors.changed() })
@@ -1097,19 +1108,17 @@ private fun RulesStep(setup: JSONObject, ctx: android.content.Context, copied: B
         TextButton(onClick = {
             val id = (rules.maxOfOrNull { it.optInt("id") } ?: 0) + 1
             val src = readable(setup).firstOrNull()
-            val rule = JSONObject("""{"id":$id,"name":"Rule $id","then":[{"type":"alarm","text":"Alarm"}]}""")
+            val rule = JSONObject("""{"id":$id,"then":[{"type":"alarm","text":"Alarm"}]}""").put("name", tr("Rule {0}", id))
             rule.put("when", if (src != null) JSONObject("""{"type":"compare","chan":${src.getInt("chan")},"op":"<","value":10,"clear":10,"count":1}""") else JSONObject("""{"type":"every","secs":900}"""))
             setup.getJSONArray("rules").put(rule); Sensors.changed(); onRule(rules.size)
         }, Modifier.heightIn(min = 48.dp).padding(horizontal = 6.dp)) { Text("+ Add a rule") }
     }
     SGroup {
         val q = setup.optJSONObject("quiet")
-        GroupRow("Device went quiet", tr("On your host · {0}", if (q?.optBoolean("on", true) == false) tr("off") else tr("no reading for {0} minutes", q?.optInt("min", 120) ?: 120)), last = false) { open("quiet") }
-        GroupRow("Start from a template", "Replaces the inputs and rules", last = false) { open("template") }
-        GroupRow(if (copied) "Link copied" else "Copy link", "A line of text with this setup, to send to someone", last = true) {
-            (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Må:rse sensor", Sensors.shareText(setup)))
-            onCopied()
-        }
+        val min = q?.optInt("min", 120) ?: 120
+        GroupRow("Device went quiet", if (q?.optBoolean("on", true) == false) tr("off")
+            else tr("Your phone or computer tells you after {0} without a reading", if (min % 60 == 0) plural(min / 60, "hour") else plural(min, "minute")), last = false) { open("quiet") }
+        GroupRow("Start from a template", "Replaces the inputs and rules", last = true) { open("template") }
     }
     Text("Rules run on the sensor itself, so alarms work even when your phone is off.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
@@ -1247,7 +1256,7 @@ private fun AddSensorPage(setup: JSONObject, board: String, onCustom: () -> Unit
             // What this board can take, so a choice that does not fit is not a surprise.
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(SensorColors.tealContainer).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(Sensors.boardName(board), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                Text((if (hasI2c) tr("I²C on {0}", Sensors.i2cText(board)) else tr("No sensor port")) + " · " + tr(plural(freePins(setup, board).size, "free pin")) +
+                Text((if (hasI2c) tr("I²C on {0}", Sensors.i2cText(board)) else tr("No sensor port")) + " · " + plural(freePins(setup, board).size, "free pin") +
                     (if (Sensors.adcPins(board).isEmpty() && hasI2c) ". " + tr("Analog sensors need an ADS1115.") else "."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -1527,7 +1536,7 @@ private fun ThresholdSheet(title: String, value: Double, unit: String, clear: Do
     val gap = kotlin.math.abs(clear - value).takeIf { it > 0 } ?: 2.0
     var auto by remember { mutableStateOf(clear != value) }
     fun snap(x: Double) = Math.round(x / step) * step
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1567,7 +1576,6 @@ fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text((setup.optString("name").ifBlank { "Sensor" }) + " · rule ${index + 1} of ${rules.length()} · " + (if (d.compiled?.optBoolean("ok") == true) "fits on the sensor" else "being checked"),
                 Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = onBack) { Text("Done", fontWeight = FontWeight.Bold) }
         }
         OutlinedTextField(r.optString("name"), { r.put("name", it.take(30)); Sensors.changed() }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), label = { Text("Rule name") }, singleLine = true)
         // Mockup: rows and choice rows (channel, comparison, threshold sheet, back to normal, what happens), not chips.
@@ -1575,7 +1583,7 @@ fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
         GroupTitle("When")
         Group {
             val type = w.getString("type")
-            ListRow("When", trailing = Trailing.Value(tr(when (type) { "every" -> "every …"; "compare" -> "a value …"; "change" -> "a value changes by …"; else -> "a pin …" })), onClick = { dialog = "trigger" })
+            ListRow("Trigger", trailing = Trailing.Value(tr(when (type) { "every" -> "A set time"; "compare" -> "A value"; "change" -> "A change"; else -> "A pin" })), onClick = { dialog = "trigger" })
             RowDivider()
             when (type) {
                 "every" -> ListRow("Every", trailing = Trailing.Value("${w.getInt("secs") / 60} " + tr("minutes")), onClick = { dialog = "secs" })
@@ -1614,10 +1622,9 @@ fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
                     "set_out" -> Triple(srcName(setup, a.getInt("chan")), if (a.getBoolean("on")) tr("on") else tr("off"), "out")
                     else -> Triple("Wake every", "${a.optInt("secs")} s", "interval")
                 }
-                ListRow(title, raw = false, trailing = Trailing.Custom { Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (value.isNotBlank()) Text(value, style = Type.body, color = Palette.c.textSub, maxLines = 1, modifier = Modifier.widthIn(max = 140.dp))
-                    TextButton(onClick = { set { val n = JSONArray(); for (j in 0 until acts.length()) if (j != i) n.put(acts.get(j)); r.put("then", n) } }) { Text("Remove") }
-                } }, onClick = dlg?.let { d2 -> { actionIdx = i; dialog = d2 } })
+                ListRow(title, sub = value, raw = false, trailing = Trailing.Custom {
+                    TextButton(onClick = { set { val n = JSONArray(); for (j in 0 until acts.length()) if (j != i) n.put(acts.get(j)); r.put("then", n) } }) { Text("Remove", color = Palette.c.bad) }
+                }, onClick = dlg?.let { d2 -> { actionIdx = i; dialog = d2 } })
                 RowDivider()
             }
             ListRow("+ Add a step", trailing = Trailing.None, titleColor = Palette.c.accent, onClick = { dialog = "addaction" })
@@ -1630,7 +1637,7 @@ fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
         androidx.compose.foundation.layout.Spacer(Modifier.height(24.dp))
     }
     when (dialog) {
-        "trigger" -> PickDialog("When", listOf("every" to "every …", "compare" to "a value …", "edge" to "a pin …"), w.getString("type"), { v ->
+        "trigger" -> PickDialog("When", listOf("every" to "A set time", "compare" to "A value", "edge" to "A pin"), w.getString("type"), { v ->
             val src = (if (v == "edge") readable(setup).firstOrNull { it.optString("kind") == "digital" } else readable(setup).firstOrNull())?.getInt("chan")
             set { r.put("when", when {
                 v == "every" -> JSONObject("""{"type":"every","secs":900}""")
@@ -1666,7 +1673,7 @@ fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
 @Composable
 private fun Meter(label: String, text: String, frac: Float) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row { Text(label, Modifier.weight(1f)); Text(text, fontFamily = FontFamily.Monospace) }
+        Row { Text(label, Modifier.weight(1f)); Text(text) }
         LinearProgressIndicator(progress = { frac.coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(99.dp)),
             color = if (frac > .9f) Amber else MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     }
@@ -1699,7 +1706,11 @@ private fun TestAndSendBody(d: SensorDesign, result: String, @Suppress("UNUSED_P
             val bands = mutableListOf<Pair<Double, Double>>(); var on: Double? = null
             for (e in events) if (e.getString("type") == "output") { if (e.getBoolean("on")) on = e.getDouble("t") else if (on != null) { bands.add(on to e.getDouble("t")); on = null } }
             if (on != null) bands.add(on to 86400.0)
-            LineChart(pts, from = 0.0, to = 86400.0, lines = lines, marks = marks, bands = bands)
+            LineChart(pts, from = 0.0, to = 86400.0, lines = lines, lineLabels = lines.map { tr("Limit {0}", fmt(it)) }, marks = marks, bands = bands)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                for (h in listOf("00:00", "12:00", "24:00")) RawText(h, style = Type.rowSub, color = Palette.c.textSub)
+            }
+            Text(if (marks.isEmpty()) "Green line: the reading. Dashed line: your limit." else "Green line: the reading. Dashed line: your limit. Upright lines: an alarm starts or ends.", style = MaterialTheme.typography.bodySmall)
             val s = sim.getJSONObject("summary")
             Text(tr("{0} · {1}. This is what the sensor will do.", plural(s.getInt("alarms"), "alarm"), plural(s.getInt("reports"), "report")), style = MaterialTheme.typography.bodySmall)
         } else Text(if (k != null && !k.optBoolean("ok")) "" else "Working …", style = MaterialTheme.typography.bodySmall)
@@ -1709,8 +1720,10 @@ private fun TestAndSendBody(d: SensorDesign, result: String, @Suppress("UNUSED_P
             Text("Fits on the sensor", fontWeight = FontWeight.SemiBold)
             Meter("Rules", "${k.getInt("rules")} of ${k.getInt("rule_limit")}", k.getInt("rules").toFloat() / maxOf(1, k.getInt("rule_limit")))
             Meter("Inputs", "${k.getInt("sources")} of ${k.getInt("source_limit")}", k.getInt("sources").toFloat() / maxOf(1, k.getInt("source_limit")))
-            Meter("Setup size", "${k.getInt("size")} of ${k.getInt("limit")} bytes", k.getInt("size").toFloat() / maxOf(1, k.getInt("limit")))
-            Row { Text("Radio time", Modifier.weight(1f)); Text(tr("≈ {0} s per day", k.getDouble("airtime_s_per_day")), fontFamily = FontFamily.Monospace) }
+            if (SettingsView.advanced) {
+                Meter("Setup size", "${k.getInt("size")} of ${k.getInt("limit")} bytes", k.getInt("size").toFloat() / maxOf(1, k.getInt("limit")))
+                Row { Text("Radio time", Modifier.weight(1f)); Text(tr("≈ {0} s per day", k.getDouble("airtime_s_per_day"))) }
+            }
             val w = k.optJSONArray("warnings")
             if (w != null) for (i in 0 until w.length()) Text("! " + w.getString(i), color = Amber, style = MaterialTheme.typography.bodySmall)
         } else Text(k?.optString("error") ?: "Checking …", color = MaterialTheme.colorScheme.error)

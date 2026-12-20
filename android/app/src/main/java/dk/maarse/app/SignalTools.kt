@@ -71,11 +71,14 @@ object SignalTools {
     /** Why a tool cannot be used now, or "". Aiming also works for a radio elsewhere (somebody holds the phone on the roof). */
     fun blocked(context: Context, walking: Boolean): String = when {
         Node.prefs.mode == Mode.SERVER -> "These tools are not available while this phone runs as a server."
-        Node.conn.value.state != Conn.State.ONLINE -> "Connect to your radio first."
-        Mapping.state.value.active -> "Stop war driving first: it uses the radio the same way."
+        Node.conn.value.state != Conn.State.ONLINE || noRadio(context) -> "Connect to your radio first."
+        Mapping.state.value.active -> "Stop wardriving first: it uses the radio the same way."
         walking && !radioIsHere(context) -> "This needs a radio that goes with you: connect it to this phone over Bluetooth or USB."
         else -> ""
     }
+
+    /** The phone is the node and has no radio as its modem now: radio tools have nothing to work with. */
+    fun noRadio(context: Context) = Node.prefs.mode == Mode.PHONE && !(ModemBridge.enabled(context) && ModemBridge.connected)
 
     /** Is the radio that is asked the one in our hand or pocket? */
     fun radioIsHere(context: Context) = CarMap.warDriving(Node.prefs.mode, ModemBridge.enabled(context)) &&

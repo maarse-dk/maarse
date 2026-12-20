@@ -10,7 +10,7 @@ The keys live in ~/.maarse/release/ (never in git) and are made the first time:
 Back up the folder. If you lose release.key, nodes in the field can no longer
 be updated over the air with new releases.
 
-The release contains firmware for all four boards (with the release key
+The release contains firmware for all six boards (with the release key
 built in and signed OTA packages), maarse-host.exe,
 maarse.apk and SHA256SUMS + SHA256SUMS.sig.
 """
@@ -18,7 +18,7 @@ import os, secrets, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEYS = os.path.expanduser("~/.maarse/release")
-BOARDS = ["xiao-nrf52840", "wismesh-tag", "heltec-v4", "xiao-esp32s3"]
+BOARDS = ["xiao-nrf52840", "wismesh-tag", "heltec-t114", "heltec-v3", "heltec-v4", "xiao-esp32s3"]
 SIGN = [os.path.join(ROOT, "target", "release", "maarse-sign.exe")]
 
 
@@ -74,7 +74,7 @@ def main():
     env = dict(os.environ, MAARSE_RELEASE_PUBKEY=pub, MAARSE_SIGN_KEY=key, MAARSE_FW_VERSION=version)
     for b in BOARDS:
         print(f"Firmware: {b}")
-        pre = ". ~/export-esp.ps1; " if b in ("heltec-v4", "xiao-esp32s3") else ""
+        pre = ". ~/export-esp.ps1; " if b in ("heltec-v3", "heltec-v4", "xiao-esp32s3") else ""
         run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
              f"{pre}& .\\scripts\\build-firmware.ps1 {b}"], env=env)
         for name in [f"maarse-{b}.uf2", f"maarse-{b}.bin", f"maarse-{b}-ota.bin", f"maarse-{b}-ota.manifest"]:

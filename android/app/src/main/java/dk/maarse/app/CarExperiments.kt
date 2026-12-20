@@ -98,8 +98,8 @@ internal class SignalTool : CarTool(tr("Signal per neighbour"), tr("How well eac
     }
 }
 
-/** "Scan nearby": who answers now, and how well they hear us. */
-internal class ScanTool : CarTool(tr("Scan nearby"), tr("Who can be reached from here")) {
+/** "Find radios and names": who answers now, and how well they hear us. */
+internal class ScanTool : CarTool(tr("Find radios and names"), tr("Who can be reached from here")) {
     private var asked = false
     override val every = 1000L
     override fun poll() {
@@ -109,7 +109,7 @@ internal class ScanTool : CarTool(tr("Scan nearby"), tr("Who can be reached from
     override fun board(): CarBoard {
         val scan = ScanNearby.state.value
         val rows = scan.hits.map { hit ->
-            val name = Node.nodes.value[hit.addr]?.let { Node.label(hit.addr) } ?: hit.addr.take(8)
+            val name = Node.label(hit.addr)
             val up = hit.upSnr?.let { " · " + tr("It hears us {0} dB", it) } ?: ""
             CarBoard.Row(CarInbox.spokenName(name), tr("We hear it {0} dB", hit.snr) + up, level(hit.upSnr ?: hit.snr))
         }

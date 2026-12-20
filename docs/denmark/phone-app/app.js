@@ -779,7 +779,7 @@ function mapScreen() {
   const noPos = Object.values(N.nodes).filter((n) => n.lat == null).length;
   let below = "";
   if (sel) below += pointCard(sel);
-  else if (!all.length) below += `<div class="col" style="padding:8px 24px;gap:4px"><div class="sb">No node shares a position yet</div><div class="bm mute">A node shows up here when it shares where it is (under Name and position). Nothing is guessed.</div></div>`;
+  else if (!all.length) below += `<div class="col" style="padding:8px 24px;gap:4px"><div class="sb">No device shares a position yet</div><div class="bm mute">A node shows up here when it shares where it is (under Name and position). Nothing is guessed.</div></div>`;
   else if (!shown.length) below += `<div class="bm mute" style="padding:8px 24px">Nothing in this filter shares a position.</div>`;
   else below += `<div class="bm mute" style="padding:6px 24px">Tap a point to see who it is and how well you hear it.</div>`;
   if (!sel && (UI.mapF === "People" || !all.some((p) => p.kind === "Person" && p.id !== "me"))) below += `<div class="bs mute" style="padding:2px 24px">Friends show here when they share their position. Each friend chooses how exactly: precise, about 1 km (a circle) or about 10 km. Under Name and position you choose the same for yourself.</div>`;

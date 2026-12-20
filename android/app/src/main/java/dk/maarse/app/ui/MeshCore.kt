@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -188,7 +189,7 @@ private fun NodeIcon(type: Int, size: Int = 46) {
 
 @Composable
 private fun NodeAvatar(n: Node.McNode, size: Int = 46) {
-    val name = n.name.ifEmpty { n.key.take(8) + "…" }
+    val name = mcName(n.name, n.key, n.type)
     if (n.type in 2..4) NodeIcon(n.type, size) else Avatar(if (n.name.isEmpty()) "?" else name, n.key, size.dp)
 }
 
@@ -268,7 +269,7 @@ fun McSendingSettings(radio: Node.McRadio, onDone: () -> Unit) {
                 scope.launch {
                     val answer = Node.mcCall("set-radio:$size:${region.toByteArray().hex()}")
                     if (answer?.radio?.hashSize == size && answer.radio.scope == region) { Node.mcAsk("overview"); onDone() }
-                    else error = "Not saved. The backbone server did not accept it: it probably needs updating to the newest version."
+                    else error = "Not saved. The internet server did not accept it: it probably needs updating to the newest version."
                 }
             }
         }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -446,7 +447,7 @@ private fun McDetails(c: Node.McConversation, m: Node.McMessage) {
     fun name(hash: String): String {
         val found = access.nodes.filter { it.key.startsWith(hash) && it.type >= 2 }
         if (found.isEmpty()) return tr("unknown") + " ($hash)"
-        val n = found[0].name.ifEmpty { found[0].key.take(8) + "…" }
+        val n = mcName(found[0].name, found[0].key, found[0].type)
         return if (found.size == 1) n else tr("maybe") + " " + n
     }
     val rows = mutableListOf<Pair<String, String>>()
@@ -603,7 +604,7 @@ private fun ScanStatus(mc: Node.MeshCoreAccess) {
         Text(text, style = MaterialTheme.typography.bodySmall, color = if (running) Mc.color else MaterialTheme.colorScheme.primary)
         if (running) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Mc.color, trackColor = Mc.container)
         if (answered.isNotEmpty()) Text(
-            answered.take(4).joinToString(" · ") { it.name.ifEmpty { it.key.take(8) + "…" } } + if (answered.size > 4) " · +${answered.size - 4} more" else "",
+            answered.take(4).joinToString(" · ") { mcName(it.name, it.key, it.type) } + if (answered.size > 4) " · +${answered.size - 4} more" else "",
             style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -611,7 +612,7 @@ private fun ScanStatus(mc: Node.MeshCoreAccess) {
 
 @Composable
 private fun McNodeRow(n: Node.McNode) {
-    val name = n.name.ifEmpty { n.key.take(8) + "…" }
+    val name = mcName(n.name, n.key, n.type)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { McNav.node = n.key }.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -633,7 +634,7 @@ private fun McNodeRow(n: Node.McNode) {
 
 @Composable
 private fun McNodeScreen(n: Node.McNode, mc: Node.MeshCoreAccess, onChat: () -> Unit) {
-    val name = n.name.ifEmpty { n.key.take(8) + "…" }
+    val name = mcName(n.name, n.key, n.type)
     val loggedIn = McNav.loggedIn == n.key
     BackHandler { if (loggedIn) McNav.loggedIn = null else McNav.node = null }
     if (loggedIn) { LoggedIn(n, name, mc); return }
@@ -690,7 +691,7 @@ private fun McNodeScreen(n: Node.McNode, mc: Node.MeshCoreAccess, onChat: () -> 
 @Composable
 private fun LoginSheet(n: Node.McNode, name: String, onDone: () -> Unit) {
     var password by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDone) {
+    ModalBottomSheet(onDismissRequest = onDone, modifier = Modifier.statusBarsPadding()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NodeAvatar(n, 40)

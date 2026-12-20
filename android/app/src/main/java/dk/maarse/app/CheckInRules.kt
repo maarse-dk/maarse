@@ -86,6 +86,9 @@ object CheckInRules {
 
     fun interval(everyMin: Int) = if (everyMin < 60) tr("{0} min", everyMin) else tr("{0} h", everyMin / 60)
 
+    /** "Every hour", "Every 30 min": how often, as a choice. */
+    fun every(everyMin: Int) = if (everyMin == 60) tr("Every hour") else tr("Every {0}", interval(everyMin))
+
     /** Time of day; with the date when it is not recent. */
     fun clock(at: Long, now: Long): String =
         SimpleDateFormat(if (now - at < 12 * 3600_000L) "HH:mm" else "d/M HH:mm", Locale.ROOT).format(Date(at))

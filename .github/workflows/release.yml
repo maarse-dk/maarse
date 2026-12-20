@@ -47,6 +47,8 @@ jobs:
         include:
           - { board: wismesh-tag, kind: nrf }
           - { board: xiao-nrf52840, kind: nrf }
+          - { board: heltec-t114, kind: nrf }
+          - { board: heltec-v3, kind: esp }
           - { board: heltec-v4, kind: esp }
           - { board: xiao-esp32s3, kind: esp }
           # MeshCore gateway for the Må:rse backbone (firmware/meshcore-gateway).

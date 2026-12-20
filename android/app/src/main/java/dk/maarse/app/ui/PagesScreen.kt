@@ -1,6 +1,7 @@
 package dk.maarse.app.ui
 
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.ui.layout.layout
 import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material.icons.outlined.Share
@@ -282,7 +283,7 @@ private fun PageTopBar(cur: Pages.Url?, onExit: () -> Unit, version: Int) {
     if (cur == null || editing) { BrowserBar(cur, onExit, version, startEditing = editing, onDone = { editing = false }); return }
     val p = Palette.c
     val title = Pages.markup(cur)?.let { Pages.title(it) }?.ifEmpty { null } ?: (if (cur.path == "index") Node.label(cur.addr) else cur.path)
-    val sub = listOfNotNull(Node.label(cur.addr), tr(if (Pages.overLora(cur.addr)) "over LoRa" else "direct"),
+    val sub = listOfNotNull(hostOf(cur.addr), tr(if (Pages.overLora(cur.addr)) "over LoRa" else "direct"),
         if (Pages.pageBytes > 0 && !Pages.loading) tr("fetched {0}", java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(Pages.pageAt))) else if (Pages.loading) tr("fetching…") else null).joinToString(" · ")
     Row(Modifier.fillMaxWidth().background(p.bg).heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.IconButton(onClick = { if (Pages.history.isNotEmpty()) Pages.back() else Pages.home() }) {
@@ -324,7 +325,8 @@ internal fun PageQrDialog(title: String, link: String, onClose: () -> Unit) {
         title = { RawText(title) }, text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 androidx.compose.foundation.Image(bmp.asImageBitmap(), tr("QR code"), Modifier.size(240.dp))
-                RawText(link, style = Type.rowSub, color = p.textSub, fontFamily = FontFamily.Monospace)
+                val address = @Composable { RawText(link, style = Type.rowSub, color = p.textSub, fontFamily = FontFamily.Monospace) }
+                if (SettingsView.advanced) address() else Fold2("Details") { address() }
             }
         })
 }
@@ -339,7 +341,14 @@ internal fun pageMessage(title: String, link: String, maxBytes: Int): String {
 /** "Send in a chat": the conversations, newest first; a tap sends the Page's title and address there. */
 @Composable
 internal fun PageSendSheet(title: String, link: String, onClose: () -> Unit) {
-    val chats = chatItems().filter { it.mc == null }
+    // Conversations you can send to: not your own devices and not an empty address.
+    val person = Node.person.collectAsState().value
+    val me = Node.me.collectAsState().value
+    val own = buildSet { me?.addr?.let { add(it) }; person?.let { p -> add(p.person); p.devices.forEach { add(it.first) } } }
+    val chats = chatItems().filter { it.mc == null && (it.key.startsWith("ch:") || it.key.substringAfter(":").let { a -> a !in own && usableAddr(a) }) }
+    var search by rememberSaveable { mutableStateOf("") }
+    val want = search.trim().lowercase()
+    val found = chats.filter { want.isEmpty() || it.title.lowercase().contains(want) }.sortedBy { isUnnamed(it.title) }
     var ask by remember { mutableStateOf<ChatItem?>(null) }
     fun sendTo(c: ChatItem) {
         val err = Node.sendText(c.key, pageMessage(title, link, Node.maxText(c.key)))
@@ -351,12 +360,15 @@ internal fun PageSendSheet(title: String, link: String, onClose: () -> Unit) {
         rawTitle = true, icon = Icons.Outlined.Share) }
     Sheet("Send in a chat", onClose) {
         if (chats.isEmpty()) Text("No conversations yet", Modifier.padding(16.dp), style = Type.rowSub, color = Palette.c.textSub)
-        else Group {
-            chats.forEachIndexed { i, c ->
-                ListRow(c.title, raw = true, leading = { ConvAvatar(c, 40.dp) }, trailing = Trailing.None, onClick = {
+        else {
+            if (chats.size > 8) SearchField(search, { search = it }, tr("Search by name"), Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            NamedFirstGroup(found, unnamed = { isUnnamed(it.title) }, keep = { false }, stateKey = "page-send", open = want.isNotEmpty()) { c, last ->
+                val (name, code) = listName(c.title)
+                val kind = if (!c.key.startsWith("ch:")) tr("Person") else if (Node.isGroup(c.key.substringAfter(":"))) tr("Private group") else tr("Channel")
+                ListRow(name, raw = true, sub = listOfNotNull(kind, code).joinToString(" · "), leading = { ConvAvatar(c, 40.dp) }, trailing = Trailing.None, onClick = {
                     if (c.key.startsWith("ch:")) ask = c else sendTo(c)
                 })
-                if (i < chats.lastIndex) RowDivider(66.dp)
+                if (!last) RowDivider(66.dp)
             }
         }
         androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
@@ -432,7 +444,8 @@ private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
             favs.forEach { a -> FavCard(name(a), Node.label(a), a) { Pages.open("maarse://$a/") } }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GroupTitle("Announced now")
+            // The dot sits right after the words.
+            GroupTitle("Announced now", Modifier.layout { m, c -> val t = m.measure(c.copy(minWidth = 0)); layout((t.width - 24.dp.roundToPx()).coerceAtLeast(0), t.height) { t.place(0, 0) } })
             if (feed.isNotEmpty()) Box(Modifier.padding(top = 14.dp).size(7.dp).clip(CircleShape).background(p.ok))
         }
         if (readGuide) FullGuide { PagesReadGuide { readGuide = false } }
@@ -440,12 +453,12 @@ private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
         else if (feed.isEmpty()) EmptyScene(Scene.SEARCH, "Nothing announced right now", "New Pages show here as soon as a device announces them.")
         else Group {
             feed.forEachIndexed { i, a ->
-                PageRow(name(a), listOfNotNull(hostOf(a), nodes[a]?.hops?.let { h -> if (h <= 0) tr("direct") else tr(plural(h, "hop")) }).joinToString(" · "), a, last = i == feed.lastIndex) { Pages.open("maarse://$a/") }
+                PageRow(name(a), listOfNotNull(hostOf(a), nodes[a]?.hops?.let { h -> hopsPlain(h.coerceAtLeast(0)) }).joinToString(" · "), a, last = i == feed.lastIndex) { Pages.open("maarse://$a/") }
             }
         }
         // New to Pages (no favourites yet): the guide is one tap away.
         if (favs.isEmpty()) Group(Modifier.padding(top = 16.dp)) {
-            ListRow("Get started with Pages", sub = tr("What Pages are, and how to open one"), leading = { Tile(androidx.compose.material.icons.Icons.Outlined.Language, Category.PAGES) }, onClick = { readGuide = true })
+            ListRow("Get started with Pages", sub = tr("What Pages are, and how to open one"), leading = { Tile(androidx.compose.material.icons.Icons.Outlined.Language) }, onClick = { readGuide = true })
         }
     }
 }
@@ -454,7 +467,11 @@ private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
 object PagesSearchState { val on = mutableStateOf(false) }
 
 /** The host of a Page by name; null when only its address is known. */
-private fun hostOf(a: String): String? = Node.label(a).takeUnless { Regex("[0-9a-f]{8,}").matches(it) }?.let { plainSiteText(it) }
+private fun hostOf(a: String): String? = Node.label(a).takeUnless { Regex("[0-9a-f]{8,}").matches(it) }?.let {
+    // An unnamed host is "Server 4391": the Page has its own title, so it must not read as a second thing.
+    val (title, code) = listName(it)
+    if (code != null) tr("Server {0}", code) else plainSiteText(title)
+}
 
 /** The small picture of a Page: its first letter on a colour made from its address. */
 @Composable
@@ -562,7 +579,7 @@ private fun PagesSearch(name: (String) -> String, onBack: () -> Unit) {
                         GroupTitle("Recently visited")
                         Group {
                             Pages.recent.forEachIndexed { i, (u, title) ->
-                                PageRow(title.ifEmpty { name(u.addr) }, listOfNotNull(hostOf(u.addr), Node.nodes.value[u.addr]?.hops?.let { h -> if (h <= 0) tr("direct") else tr(plural(h, "hop")) }).joinToString(" · ").ifEmpty { tr("Visited earlier") }, u.addr, last = i == Pages.recent.lastIndex) { Pages.open(u.toString()) }
+                                PageRow(title.ifEmpty { name(u.addr) }, listOfNotNull(hostOf(u.addr), Node.nodes.value[u.addr]?.hops?.let { h -> hopsPlain(h.coerceAtLeast(0)) }).joinToString(" · ").ifEmpty { tr("Visited earlier") }, u.addr, last = i == Pages.recent.lastIndex) { Pages.open(u.toString()) }
                             }
                         }
                         Text("Search titles and hosts.", Modifier.padding(horizontal = 32.dp, vertical = 8.dp), style = Type.rowSub, color = p.textSub)
@@ -576,7 +593,7 @@ private fun PagesSearch(name: (String) -> String, onBack: () -> Unit) {
                     val all = (Pages.favPages + Pages.sharing).distinct().filter { a -> listOf(name(a), Node.label(a), a).any { it.contains(t, ignoreCase = true) } }
                     if (all.isEmpty()) EmptyScene(Scene.SEARCH, "Nothing found", tr("No Page is called \"{0}\".", t))
                     else {
-                        GroupTitle(tr(plural(all.size, "result")))
+                        GroupTitle(plural(all.size, "result"))
                         Group { all.forEachIndexed { i, a -> PageRow(name(a), hostOf(a) ?: "", a, last = i == all.lastIndex) { Pages.open("maarse://$a/") } } }
                     }
                 }
@@ -599,18 +616,12 @@ fun PagesSettingsPage() {
                 if (i < opts.lastIndex) RowDivider(16.dp)
             }
         }
-        val p = Palette.c
-        OutlinedButton(onClick = { clear = true }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp), enabled = Pages.recent.isNotEmpty(),
-            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = p.bad), border = androidx.compose.foundation.BorderStroke(1.dp, if (Pages.recent.isNotEmpty()) p.bad else p.line)) {
-            Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp)); Text("Clear Recently visited")
-        }
-        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
         var auto by remember { mutableStateOf(Node.prefs.pagesAutoOffline) }
         var notify by remember { mutableStateOf(Node.prefs.pagesNotify) }
         Group {
             ListRow("Keep new versions of favourites offline", sub = tr("Kept when you open them, so they work without a connection"), trailing = Trailing.Toggle(auto) { auto = it; Node.prefs.pagesAutoOffline = it })
             RowDivider(16.dp)
-            ListRow("Tell me about new Pages from favourites", sub = tr("When a favourite or a contact starts sharing Pages"), trailing = Trailing.Toggle(notify) { notify = it; Node.prefs.pagesNotify = it })
+            ListRow("Notify me about new Pages", sub = tr("When a favourite or a contact starts sharing Pages"), trailing = Trailing.Toggle(notify) { notify = it; Node.prefs.pagesNotify = it })
         }
         androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
         Pages.version.collectAsState().value
@@ -619,8 +630,9 @@ fun PagesSettingsPage() {
             if (hidden > 0) ListRow("Show hidden Pages again", sub = tr("Hidden: {0}", hidden), trailing = Trailing.None, onClick = { Pages.showHidden(); UndoBar.show("Hidden Pages are shown again") })
             else ListRow("Hidden Pages", trailing = Trailing.Value(tr("None")))
         }
+        if (Pages.recent.isNotEmpty()) DestructiveButton("Clear recent Pages", { clear = true }, Modifier.padding(top = 16.dp))
     }
-    if (clear) ConfirmDialog("Clear Recently visited?", "The list of Pages you have opened is emptied. The Pages themselves are not touched.", "Clear",
+    if (clear) ConfirmDialog("Clear recent Pages?", "The list of Pages you have opened is emptied. The Pages themselves are not touched.", "Clear",
         onConfirm = { Pages.recent.clear(); Pages.version.value++; clear = false }, onDismiss = { clear = false })
 }
 

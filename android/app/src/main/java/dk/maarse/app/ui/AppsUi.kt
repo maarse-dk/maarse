@@ -49,7 +49,7 @@ internal fun AppsPage(go: (MePage) -> Unit) {
         NavRow("ATAK", Icons.Outlined.Map, value = tr(if (atak) "On" else "Off")) { go(MePage.ATAK) }
         NavRow("APRS (amateur radio)", Icons.Outlined.Radio, value = tr(if (on["aprs"] == true) "On" else "Off")) { go(MePage.APRS) }
         NavRow("MQTT / Home Assistant", Icons.Outlined.Hub, value = tr(if (on["mqtt"] == true) "On" else "Off")) { go(MePage.MQTT) }
-        NavRow("Satellite link", Icons.Outlined.SatelliteAlt, value = tr(if (on["satellite"] == true) "On" else "None"), last = true) { go(MePage.SATELLITE) }
+        NavRow("Satellite link", Icons.Outlined.SatelliteAlt, value = tr(if (on["satellite"] == true) "On" else "Off"), last = true) { go(MePage.SATELLITE) }
     }
     if (atak || on.values.any { it }) Group(Modifier.padding(top = 16.dp)) { NavRow("Connect an app", Icons.Outlined.Apps, last = true) { guide = true } }
     if (!host) PageNote("APRS, MQTT and the satellite link run in the node on this phone. They work when the phone is the node.")
@@ -63,7 +63,7 @@ internal fun GatewayPage(key: String) {
         when (key) {
             "aprs" -> "APRS is for licensed radio amateurs. Without a call sign nothing is sent."
             "mqtt" -> "Sends sensor values and messages to a broker, for example Home Assistant."
-            else -> "Slow and costs money per message, so only the most important things are sent. Leave the field empty if you have none."
+            else -> "Slow and costs money per message, so only the most important things are sent."
         },
     )
     if (key == "mqtt") Banner(BannerKind.WARN, Icons.Outlined.Hub, tr("The password is stored unencrypted"), tr("Use one that only works for MQTT."), Modifier.padding(vertical = 8.dp)) {}

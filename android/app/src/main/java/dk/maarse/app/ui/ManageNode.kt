@@ -75,11 +75,12 @@ fun ManageNodeScreen(addr: String, onBack: () -> Unit) {
     val neighborsAsked by RemoteAdmin.neighborsAsked.collectAsState()
     var details by remember(addr) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Text("Manage " + Node.label(addr), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        }
-        Hint("You must be an administrator of this node. Over LoRa every byte costs airtime, so the short status asks for a few numbers in one reply.")
+        val target = Node.nodes.collectAsState().value[addr]
+        val repeater = target != null && kindOf(target) == NodeKind.REPEATER
+        SubTopBar(if (repeater) "Manage repeater" else "Manage radio", onBack)
+        PageNote(friendlyName(Node.label(addr)))
+        Hint("You must be an administrator of it.")
+        if (SettingsView.advanced) Hint("Over LoRa every byte costs airtime, so the short status asks for a few numbers in one reply.")
         if (message.isNotEmpty()) Hint(message)
 
         GroupTitle("Status")
@@ -88,13 +89,13 @@ fun ManageNodeScreen(addr: String, onBack: () -> Unit) {
             InShortCard(stats)
         }
         Card2 {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (if (!full) Button(onClick = { RemoteAdmin.setFull(false) }) { Text("Short status") }
+            if (SettingsView.advanced) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (if (!full) FilledTonalButton(onClick = { RemoteAdmin.setFull(false) }) { Text("Short status") }
                 else OutlinedButton(onClick = { RemoteAdmin.setFull(false) }) { Text("Short status") })
-                (if (full) Button(onClick = { RemoteAdmin.setFull(true) }) { Text("Full status") }
+                (if (full) FilledTonalButton(onClick = { RemoteAdmin.setFull(true) }) { Text("Full status") }
                 else OutlinedButton(onClick = { RemoteAdmin.setFull(true) }) { Text("Full status") })
             }
-            if (stats.isEmpty()) AskState(asked = statsAsked, idle = "Nothing asked yet. Press Ask for status.", waiting = "Status requested. Waiting for the node to answer; over LoRa this can take a while…")
+            if (stats.isEmpty()) AskState(asked = statsAsked, idle = "Nothing asked yet. Press Ask for status.", waiting = "Status requested. Waiting for an answer; this can take a while…")
             else {
                 // Everything technical is folded away.
                 TextButton(onClick = { details = !details }) { Text(if (details) "Hide details" else "Details") }
@@ -111,22 +112,26 @@ fun ManageNodeScreen(addr: String, onBack: () -> Unit) {
 
         GroupTitle("Neighbours")
         Card2 {
-            Text("Who this node hears, with signal strength (one reply, the 8 heard most recently).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Who it hears, with signal strength (the 8 heard most recently).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             neighbors?.let { list ->
                 if (list.isEmpty()) Text("None heard yet.")
                 list.forEach { n -> Text(neighbourLine(n)) }
             }
-            if (neighbors == null) AskState(asked = neighborsAsked, idle = "Nothing asked yet.", waiting = "Neighbours requested. Waiting for the node to answer…")
+            if (neighbors == null) AskState(asked = neighborsAsked, idle = "Nothing asked yet.", waiting = "Neighbours requested. Waiting for an answer…")
             OutlinedButton(onClick = { RemoteAdmin.askNeighbors() }, Modifier.heightIn(min = 48.dp), enabled = neighborsAsked == null) { Text("Ask for the neighbours") }
         }
 
         NodeSettingsPart()
 
-        GroupTitle("Radio")
-        RadioPart(addr)
-
         val blePin by RemoteAdmin.blePin.collectAsState()
-        BleCodeCard(blePin) { RemoteAdmin.setBlePin(it) }
+        val technical = @Composable {
+            GroupTitle("Radio")
+            RadioPart(addr)
+            BleCodeCard(blePin) { RemoteAdmin.setBlePin(it) }
+        }
+        // Radio settings and the Bluetooth code are technical: folded in the simple view. A trial stays in sight.
+        val trial by RemoteAdmin.trial.collectAsState()
+        if (SettingsView.advanced || trial?.target == addr) technical() else Fold2("Details") { technical() }
     }
 }
 

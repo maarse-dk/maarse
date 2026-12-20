@@ -142,7 +142,7 @@ object CarMap {
     fun coverageTrusted(mode: Mode) = mode == Mode.BLE
 
     /**
-     * War driving needs a radio that goes where we go: the radio as the node, or the phone node with its radio as
+     * Wardriving needs a radio that goes where we go: the radio as the node, or the phone node with its radio as
      * modem. In the second case only answers to scans count, as scans travel by radio only, while the neighbour list
      * mixes in what is heard over the internet.
      */
@@ -151,7 +151,7 @@ object CarMap {
     /** The overlays the car's "Show on the map" list offers. */
     enum class Overlay { SHARED, WAR_DRIVING, ROUTE }
 
-    /** Only the rows that can work: war driving where the car can drive it, the route only while that layer is on. */
+    /** Only the rows that can work: wardriving where the car can drive it, the route only while that layer is on. */
     fun overlays(canDrive: Boolean, coverageOn: Boolean): List<Overlay> =
         buildList { add(Overlay.SHARED); if (canDrive) { add(Overlay.WAR_DRIVING); if (coverageOn) add(Overlay.ROUTE) } }
 

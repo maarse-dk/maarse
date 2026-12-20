@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
 import java.io.File
 
 /**
- * War driving: where the radio hears a repeater or anchor, saved every few seconds. While the car moves the radio
+ * Wardriving: where the radio hears a repeater or anchor, saved every few seconds. While the car moves the radio
  * also scans (a short question that repeaters and anchors answer, saying how well they heard us), and a place where
  * nothing answers is grey on our own map, and published as silent after two in a row. With the phone as node only the scans count (see
  * [CarMap.warDriving]). Our own repeaters and ones that move are left out. A person starts every trip.
@@ -105,7 +105,7 @@ object Mapping {
 
     private fun prefs(context: Context) = context.getSharedPreferences("car", Context.MODE_PRIVATE)
 
-    /** Scan while war driving (uses a little airtime). On unless switched off. */
+    /** Scan while wardriving (uses a little airtime). On unless switched off. */
     fun scanning(context: Context) = prefs(context).getBoolean("scan", true)
     fun setScanning(context: Context, on: Boolean) = prefs(context).edit().putBoolean("scan", on).apply()
 

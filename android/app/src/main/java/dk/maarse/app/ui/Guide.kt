@@ -114,16 +114,9 @@ fun ProgressRing(step: Int, steps: Int, size: androidx.compose.ui.unit.Dp = 40.d
 @Composable
 fun FlowIsland(title: String, step: Int, steps: Int, modifier: Modifier = Modifier) {
     val p = Palette.c
-    val f by animateFloatAsState(step.toFloat() / steps.coerceAtLeast(1), Motion.spec(Motion.T3), label = "island")
     Row(modifier.clip(Radius.pill).background(p.surface).padding(horizontal = 12.dp, vertical = 6.dp)
         .semantics(mergeDescendants = true) { contentDescription = tr(title) + ", " + tr("Step {0} of {1}", step, steps) },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Canvas(Modifier.size(18.dp)) {
-            val w = 2.5.dp.toPx()
-            val sz = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
-            drawArc(p.surface3, 0f, 360f, false, topLeft = Offset(w / 2, w / 2), size = sz, style = Stroke(w))
-            drawArc(p.accent, -90f, 360f * f, false, topLeft = Offset(w / 2, w / 2), size = sz, style = Stroke(w, cap = StrokeCap.Round))
-        }
         Text(title, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = p.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         RawText("$step/$steps", style = Type.rowSub.copy(fontWeight = FontWeight.SemiBold), color = p.accent)
     }
@@ -364,7 +357,8 @@ fun ChannelGuide(onOpen: (String) -> Unit, onClose: () -> Unit) {
         step = ChannelStep.DONE
     }
     GuideScaffold(
-        "Channel or group", at, of, onBack = { if (step == ChannelStep.DONE) onClose() else back() },
+        // GuideScaffold counts from 0, position() from 1.
+        "Channel or group", at - 1, of, onBack = { if (step == ChannelStep.DONE) onClose() else back() },
         primary = when (step) {
             ChannelStep.KIND -> "Next"
             ChannelStep.DETAILS -> when (kind) { ChannelKind.CHANNEL -> "Join channel"; ChannelKind.GROUP -> "Create group"; ChannelKind.INVITATION -> "Join group" }
@@ -389,6 +383,7 @@ fun ChannelGuide(onOpen: (String) -> Unit, onClose: () -> Unit) {
                         ChoiceCard(Icons.Outlined.Tag, "A channel", "Anyone who knows the name can read and write", kind == ChannelKind.CHANNEL) { kind = ChannelKind.CHANNEL }
                         ChoiceCard(Icons.Outlined.Lock, "A private group", "Only those you invite can read it", kind == ChannelKind.GROUP) { kind = ChannelKind.GROUP }
                         ChoiceCard(Icons.Outlined.GroupAdd, "Join with an invitation", "Scan or paste the invitation you got", kind == ChannelKind.INVITATION) { kind = ChannelKind.INVITATION }
+                        WhyCard("A channel is open to everyone who knows its name. A private group is only for the people you invite.")
                     }
                     ChannelStep.DETAILS -> when (kind) {
                         ChannelKind.CHANNEL -> {
@@ -402,7 +397,7 @@ fun ChannelGuide(onOpen: (String) -> Unit, onClose: () -> Unit) {
                             WhyCard(if (Node.hasMemberGroups()) "You own the group: you let people in and can remove them again." else "Only those you give the invitation to can read and write in the group.")
                         }
                         ChannelKind.INVITATION -> {
-                            GuideQuestion(null, "Paste or scan the invitation")
+                            GuideQuestion(Scene.PAIR, "Paste or scan the invitation")
                             GuideField(invitation, { invitation = it }, "Invitation")
                             if (invitation.isNotBlank() && invite == null && ask == null) Text("This is not a valid invitation.", Modifier.padding(horizontal = 20.dp), style = Type.rowSub, color = p.bad)
                             else if (ask != null && !Node.hasMemberGroups()) Text("Groups with members need the phone or maarse-host as the node.", Modifier.padding(horizontal = 20.dp), style = Type.rowSub, color = p.warn)
@@ -412,6 +407,7 @@ fun ChannelGuide(onOpen: (String) -> Unit, onClose: () -> Unit) {
                                     scan.launch(com.journeyapps.barcodescanner.ScanOptions().setPrompt(tr("Scan the invitation")).setBeepEnabled(false).setOrientationLocked(false))
                                 })
                             }
+                            WhyCard("An invitation is the key to a private group: only those who have it can read what is written there.")
                         }
                     }
                     ChannelStep.DONE -> when {

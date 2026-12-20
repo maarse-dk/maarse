@@ -40,7 +40,7 @@ import dk.maarse.app.WarSync
 import dk.maarse.app.tr
 
 // ---------------------------------------------------------------------------------------------------
-// Two guides for trips: "Set up Are you OK?" (mockup flow-ok) and "Your first war driving trip" (flow-war).
+// Two guides for trips: "Set up Are you OK?" (mockup flow-ok) and "Your first wardriving trip" (flow-war).
 // Each has a row ([OkGuideRow], [WarFirstTripRow]) that a page puts in its list, and a full-screen guide.
 // ---------------------------------------------------------------------------------------------------
 
@@ -84,8 +84,8 @@ private fun alarmContacts(): List<String> {
     val favourites = Node.prefs.favUsers
     val own = buildSet { me?.addr?.let { add(it) }; person?.let { p -> add(p.person); p.devices.forEach { add(it.first) } } }
     return (favourites + chats + nicknames.keys).distinct()
-        .filter { it !in own && nodes[it]?.let { n -> kindOf(n) != NodeKind.REPEATER } != false }
-        .sortedWith(compareBy({ it !in favourites }, { it !in chats }, { Node.label(it).lowercase() }))
+        .filter { usableAddr(it) && it !in own && nodes[it]?.let { n -> kindOf(n) != NodeKind.REPEATER } != false }
+        .sortedWith(compareBy({ isUnnamed(Node.label(it)) }, { it !in favourites }, { it !in chats }, { Node.label(it).lowercase() }))
 }
 
 /** Who gets the alarm, how often, background running, a test message, and a start. */
@@ -145,18 +145,17 @@ fun OkGuide(onClose: () -> Unit) {
             OkStep.WHO -> {
                 GuideQuestion(Scene.PEOPLE, "Who should get the alarm?", "They get an alarm if you stop answering. It is not an emergency service. In danger, call 112.")
                 if (contacts.isEmpty()) GuideNote("No contacts yet. Write to somebody first, or add them under Contacts.")
-                else Group {
-                    contacts.take(30).forEachIndexed { i, addr ->
-                        val n = friendlyName(Node.label(addr))
-                        ListRow(n, raw = true, leading = { Avatar(avatarTitle(n), addr, 36.dp) }, trailing = Trailing.Radio(addr == contact), onClick = { if (contact != addr) { tested = false; testQueued = false; testError = null }; contact = addr })
-                        if (i < minOf(29, contacts.lastIndex)) RowDivider(64.dp)
-                    }
+                else NamedFirstGroup(contacts, unnamed = { isUnnamed(Node.label(it)) }, keep = { it == contact }, stateKey = "ok-contacts") { addr, last ->
+                    val n = friendlyName(Node.label(addr))
+                    ListRow(n, raw = true, leading = { Avatar(avatarTitle(n), addr, 36.dp) }, trailing = Trailing.Radio(addr == contact), onClick = { if (contact != addr) { tested = false; testQueued = false; testError = null }; contact = addr })
+                    if (!last) RowDivider(64.dp)
                 }
+                WhyCard("If you stop answering, this person gets a message with your last position, so they know to look for you.")
             }
             OkStep.WHEN -> {
                 GuideQuestion(null, "How often should we ask?")
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (m in listOf(15, 30, 60)) ChoiceCard(Icons.Outlined.Schedule, tr("Every {0}", CheckInRules.interval(m)),
+                    for (m in listOf(15, 30, 60)) ChoiceCard(Icons.Outlined.Schedule, CheckInRules.every(m),
                         when (m) { 15 -> tr("Climbing, kayak"); 30 -> tr("A hike"); else -> tr("A long trip in good weather") }, every == m) { every = m }
                 }
             }
@@ -180,7 +179,8 @@ fun OkGuide(onClose: () -> Unit) {
                 testError?.let { GuideNote(tr(it), bad = true) }
             }
             OkStep.READY -> {
-                GuideResult(true, tr("Ready for the trip"), tr("{0} gets an alarm if you do not answer. We ask every {1}.", name, CheckInRules.interval(every)))
+                GuideResult(true, tr("Ready for the trip"), if (every == 60) tr("{0} gets an alarm if you do not answer. We ask every hour.", name)
+                    else tr("{0} gets an alarm if you do not answer. We ask every {1}.", name, CheckInRules.interval(every)))
                 if (problem.isNotEmpty()) GuideNote(problem, bad = true)
                 if (refused) GuideNote("Notifications are off, so the phone cannot warn you.", bad = true)
             }
@@ -189,13 +189,13 @@ fun OkGuide(onClose: () -> Unit) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Your first war driving trip
+// Your first wardriving trip
 // ---------------------------------------------------------------------------------------------------
 
 private enum class WarStep { WHAT, EQUIPMENT, SHARING, READY }
 
 /**
- * The empty state of War driving: a card that opens "Your first war driving trip". With an equipment entered or a
+ * The empty state of Wardriving: a card that opens "Your first wardriving trip". With an equipment entered or a
  * trip driven already, it is the row "Run the guide again". [onStart] starts the trip (the page's own start button).
  */
 @Composable
@@ -203,7 +203,7 @@ fun WarFirstTripRow(onStart: () -> Unit, onClosed: () -> Unit = {}) {
     var open by remember { mutableStateOf(false) }
     val first = Node.prefs.equipment == null && !Node.prefs.warGuideDone
     Group(Modifier.padding(top = 8.dp)) {
-        ListRow(if (first) "Your first war driving trip" else "Run the guide again", sub = tr(if (first) "The guide gets the radio and sharing ready for your first trip." else "Your first war driving trip") + " · " + tr("{0} steps", WarStep.entries.size),
+        ListRow(if (first) "Your first wardriving trip" else "Run the guide again", sub = tr(if (first) "The guide gets the radio and sharing ready for your first trip." else "Your first wardriving trip") + " · " + tr("{0} steps", WarStep.entries.size),
             leading = { Tile(Icons.Outlined.PlayArrow) }, trailing = Trailing.None, onClick = { open = true })
     }
     if (open) FullGuide { WarFirstTripGuide(onClose = { open = false; onClosed() }, onStart = { open = false; onClosed(); onStart() }) }
@@ -226,7 +226,9 @@ fun WarFirstTripGuide(onClose: () -> Unit, onStart: () -> Unit) {
     var nickname by rememberSaveable { mutableStateOf(WarSync.account(context).nickname ?: "") }
     var gain by rememberSaveable { mutableStateOf(saved?.gainDbi?.toString() ?: "") }
     val order = WarStep.entries
-    val radioOk = remember(step) { Mapping.ready(context) != Mapping.Start.NO_RADIO }
+    // Read again when the connection changes, so Next opens as soon as the radio is there.
+    val link by Node.conn.collectAsState()
+    val radioOk = remember(step, link) { Mapping.ready(context) != Mapping.Start.NO_RADIO }
     val choices = listOf(
         Triple("Stick antenna", "The one that came with the radio", WarDrive.Antenna.STICK to WarDrive.Placement.ON_FOOT),
         Triple("Magnetic antenna on the roof", "Best in a car", WarDrive.Antenna.MAGNETIC to WarDrive.Placement.ROOF),
@@ -239,7 +241,7 @@ fun WarFirstTripGuide(onClose: () -> Unit, onStart: () -> Unit) {
     }
     fun finish() { Node.prefs.warGuideDone = true }
     GuideScaffold(
-        "Your first war driving trip", order.indexOf(step), order.size,
+        "First wardriving trip", order.indexOf(step), order.size,
         onBack = { if (step == WarStep.WHAT) onClose() else step = order[order.indexOf(step) - 1] },
         onClose = onClose,
         primary = if (step == WarStep.READY) "Start the trip" else "Next",
@@ -256,9 +258,9 @@ fun WarFirstTripGuide(onClose: () -> Unit, onStart: () -> Unit) {
     ) {
         when (step) {
             WarStep.WHAT -> {
-                GuideQuestion(Scene.MAP, "Map the net while you drive", "Your radio asks who is in reach every 200 m. Each answer becomes a dot on the map. Only answers from repeaters and anchors are counted.")
+                GuideQuestion(Scene.MAP, "Map the net while you drive", "Your radio asks who is in reach every 200 m. Each answer becomes a dot on the map. Only answers from repeaters are counted.")
                 if (radioOk) Group { ListRow("The radio is ready", leading = { Tile(Icons.Outlined.Router) }, trailing = Trailing.None) }
-                else GuideNote("War driving needs a radio: connect one, as the node or as the phone node's modem.", bad = true)
+                else PrerequisiteLine(tr("Wardriving needs a radio"), tr("Connect radio"), { onClose(); ConnectNav.open() })
                 WhyCard("A repeater of your own in the car is left out, so it does not count as coverage.", "What is counted?")
             }
             WarStep.EQUIPMENT -> {

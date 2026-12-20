@@ -47,7 +47,7 @@ object Firmware {
     private val main = Handler(Looper.getMainLooper())
     private val http by lazy { OkHttpClient() }
     private const val LATEST = "https://github.com/maarse-dk/maarse/releases/latest/download/"
-    private val BOARDS = listOf("xiao-nrf52840", "wismesh-tag", "heltec-v4", "xiao-esp32s3")
+    private val BOARDS = listOf("xiao-nrf52840", "wismesh-tag", "heltec-v4", "xiao-esp32s3", "heltec-v3", "heltec-t114")
     private val octet = "application/octet-stream".toMediaType()
     private val json = "application/json".toMediaType()
 
@@ -217,8 +217,8 @@ object Firmware {
     fun onScan(e: Ev.ScanAnswer) {
         if (flow.value?.repeater == true && e.role in 1..3) hits.value = hits.value + (e.addr to e.snr)
     }
-    val PRODUCTS = mapOf("heltec-v4" to "Heltec V4", "xiao-nrf52840" to "XIAO nRF52840", "xiao-esp32s3" to "XIAO ESP32-S3", "wismesh-tag" to "WisMesh Tag")
-    private val BOARD_NAMES = mapOf(1 to "xiao-nrf52840", 2 to "wismesh-tag", 3 to "heltec-v4", 4 to "xiao-esp32s3")
+    val PRODUCTS = mapOf("heltec-v4" to "Heltec V4", "xiao-nrf52840" to "XIAO nRF52840", "xiao-esp32s3" to "XIAO ESP32-S3", "wismesh-tag" to "WisMesh Tag", "heltec-v3" to "Heltec V3", "heltec-t114" to "Heltec T114")
+    private val BOARD_NAMES = mapOf(1 to "xiao-nrf52840", 2 to "wismesh-tag", 3 to "heltec-v4", 4 to "xiao-esp32s3", 7 to "heltec-v3", 8 to "heltec-t114")
 
     fun onReply(from: String, inner: Ev?): Boolean {
         val q = question ?: return false

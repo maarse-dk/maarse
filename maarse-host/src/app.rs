@@ -232,13 +232,13 @@ pub struct Config {
     pub public_traffic: bool,
     /// Hours of public traffic history kept for the website (0 = none).
     pub public_history_hours: u64,
-    /// maarse-server: accept war driving uploads and publish them (`--wardriving-uploads`).
+    /// maarse-server: accept wardriving uploads and publish them (`--wardriving-uploads`).
     pub wardriving_uploads: bool,
-    /// Most room for war driving data, MB (`--wardriving-limit-mb`).
+    /// Most room for wardriving data, MB (`--wardriving-limit-mb`).
     pub wardriving_limit_mb: u64,
     /// The reverse proxy whose `X-Forwarded-For` is believed (`--wardriving-proxy`).
     pub wardriving_proxy: Option<std::net::IpAddr>,
-    /// Minutes before others see an uploaded war driving point (`--wardriving-delay-min`).
+    /// Minutes before others see an uploaded wardriving point (`--wardriving-delay-min`).
     pub wardriving_delay_min: u64,
     pub share_open_channels: bool,
     pub observe_to: Option<observe::Target>,
@@ -599,11 +599,11 @@ Usage: maarse-host [options]
   --public-history-hours <n>
                         with --public-traffic, keep this many hours of public
                         traffic history so the website can step back (default 24, 0 = none)
-  --wardriving-uploads  maarse-server: accept war driving uploads and publish
+  --wardriving-uploads  maarse-server: accept wardriving uploads and publish
                         them as open data at /api/public/wardriving/ (default
                         off; deleting one's own data always works)
   --wardriving-limit-mb <n>
-                        maarse-server: most room for war driving data in MB
+                        maarse-server: most room for wardriving data in MB
                         (default 500); when it is full, uploads are refused
   --wardriving-delay-min <n>
                         maarse-server: minutes before others see an uploaded war
@@ -611,7 +611,7 @@ Usage: maarse-host [options]
   --wardriving-proxy <ip>
                         maarse-server: address of the reverse proxy in front of
                         the server; only from it is X-Forwarded-For believed,
-                        for the war driving limits per client address
+                        for the wardriving limits per client address
   --observe-to <peer@key>
                         report packet observations over an existing TCP peer
                         link (host:port@128-hex collector identity)
@@ -1402,10 +1402,10 @@ pub fn run(cli: Vec<String>) {
     if server_mode() {
         match wardriving::api::init(&cfg.data_dir, cfg.wardriving_uploads, cfg.wardriving_limit_mb, cfg.wardriving_proxy, cfg.wardriving_delay_min) {
             Ok(()) if cfg.wardriving_uploads => {
-                settings::report(format!("  War driving: accepting uploads, at most {} MB", cfg.wardriving_limit_mb), false);
+                settings::report(format!("  Wardriving: accepting uploads, at most {} MB", cfg.wardriving_limit_mb), false);
             }
             Ok(()) => {}
-            Err(e) => settings::report(format!("  War driving: could not read the data: {e}"), true),
+            Err(e) => settings::report(format!("  Wardriving: could not read the data: {e}"), true),
         }
     }
     if let Some(addr) = cfg.http {

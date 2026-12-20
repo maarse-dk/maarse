@@ -10,7 +10,7 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Sending war driving points to the server (docs/reference/war-driving-api.md): plain code, tested without a phone.
+ * Sending wardriving points to the server (docs/reference/war-driving-api.md): plain code, tested without a phone.
  * A point leaves the queue only when the server has said that it is stored or why it is not.
  */
 object WarUpload {
@@ -29,14 +29,14 @@ object WarUpload {
     }
 
     enum class Problem(val text: String) {
-        NO_NETWORK("No connection to the war driving server. The points are sent later."),
+        NO_NETWORK("No connection to the wardriving server. The points are sent later."),
         NICKNAME_TAKEN("That nickname is taken. Choose another, or leave it empty."),
         BAD_NICKNAME("A nickname is 3 to 20 letters, digits, spaces, - _ or ."),
         UNKNOWN_KEY("The server no longer knows your key. \"Delete my data\" starts afresh."),
         BLOCKED("The server has blocked this contributor."),
-        NOT_ACCEPTING("This server does not receive war driving."),
+        NOT_ACCEPTING("This server does not receive wardriving."),
         TOO_MANY("The server asks to wait a little. The points are sent later."),
-        FULL("The server's war driving storage is full."),
+        FULL("The server's wardriving storage is full."),
         SERVER("The server did not answer as expected. The points are sent later."),
     }
 

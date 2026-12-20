@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package dk.maarse.app.ui
 
 import android.Manifest
@@ -46,6 +48,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -195,7 +199,7 @@ private fun CompassStrip(heading: Double, fov: Double, width: Float, modifier: M
     Box(modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(14.dp)).background(PANEL)) {
         for (deg in 0 until 360 step 15) {
             val x = SightRules.screenX(deg.toDouble(), heading, fov, width) ?: continue
-            val name = if (deg % 45 == 0) SightRules.windShort(deg.toDouble()) else if (deg % 30 == 0) "$deg°" else "·"
+            val name = if (deg % 45 == 0) tr(SightRules.windShort(deg.toDouble())) else if (deg % 30 == 0) "$deg°" else "·"
             RawText(name, Modifier.offset { IntOffset(x.roundToInt() - 20.dp.roundToPx(), 6.dp.roundToPx()) }.width(40.dp),
                 color = PANEL_TEXT, textAlign = TextAlign.Center, fontWeight = if (deg % 45 == 0) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp)
         }
@@ -243,6 +247,11 @@ private fun FullScene(
                 systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 hide(WindowInsetsCompat.Type.systemBars())
             }
+            // Use the camera-hole strip too, and keep the page behind (with its own back arrow) out of sight.
+            if (android.os.Build.VERSION.SDK_INT >= 28) w.attributes = w.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+            w.setDimAmount(1f)
         }
         val context = LocalContext.current
         BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
@@ -286,10 +295,10 @@ private fun FullScene(
                         if (s == null) continue
                         val turn = SightRules.turn(s.bearing, facing.heading)
                         val isLeft = edge == Alignment.BottomStart
-                        Column(Modifier.align(edge).padding(8.dp).width(150.dp).clip(RoundedCornerShape(14.dp)).background(PANEL)
+                        Column(Modifier.align(edge).padding(8.dp).widthIn(min = 150.dp, max = 260.dp).clip(RoundedCornerShape(14.dp)).background(PANEL)
                             .clickable { onPick(s.spot.addr) }.padding(horizontal = 10.dp, vertical = 8.dp),
                             horizontalAlignment = if (isLeft) Alignment.Start else Alignment.End) {
-                            RawText(if (isLeft) "← " + s.spot.name else s.spot.name + " →", color = PANEL_TEXT, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            RawText(if (isLeft) "← " + s.spot.name else s.spot.name + " →", color = PANEL_TEXT, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             RawText(turnWords(turn) + " · " + distanceWords(s), color = PANEL_MUTED, fontSize = 12.sp, maxLines = 1)
                         }
                     }
@@ -360,7 +369,7 @@ private fun positionWords(spot: SightRules.Spot, publicMap: Boolean) = when {
 }
 
 @Composable
-fun SightPage(go: (MePage) -> Unit) {
+fun SightPage(go: (MePage) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val view = LocalView.current
     val activity = context.activity()
@@ -465,7 +474,7 @@ fun SightPage(go: (MePage) -> Unit) {
     if (hasCompass && step == "around") {
         val f = facing
         val inView = if (f == null) 0 else seen.count { !it.vague && abs(SightRules.diff(it.bearing, f.heading)) <= 28 }
-        FullScene(camera, f, seen, { target = it; step = "one" }, { go(MePage.EXPERIMENTAL) }, top = {
+        FullScene(camera, f, seen, { target = it; step = "one" }, onBack, top = {
             warnings()
             if (details) Column(Modifier.padding(top = 6.dp).width(280.dp).clip(RoundedCornerShape(12.dp)).background(PANEL).padding(10.dp)) {
                 f?.let {
@@ -477,17 +486,15 @@ fun SightPage(go: (MePage) -> Unit) {
             }
         }) {
             Text(tr("{0} in view · {1} around you", inView, seen.size), color = PANEL_TEXT, fontWeight = FontWeight.Bold)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Toggle("Repeaters", repeaters) { repeaters = !repeaters }
                 Toggle("People", people) { people = !people }
                 Toggle("Within 20 km", limit == 0) { limit = 1 - limit }
                 Toggle("Details", details) { details = !details }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Small("Choose one to find", Modifier.weight(1f), enabled = seen.isNotEmpty(), main = true) { step = "list" }
-                Small("Find one without a position", Modifier.weight(1f)) { step = "pick" }
-                if (saved.isNotEmpty()) Small("Saved bearings", Modifier.weight(1f)) { step = "where"; target = saved.last().target }
-            }
+            Small("Choose one to find", Modifier.fillMaxWidth(), enabled = seen.isNotEmpty(), main = true) { step = "list" }
+            Small("Find one without a position", Modifier.fillMaxWidth()) { step = "pick" }
+            if (saved.isNotEmpty()) Small("Saved bearings", Modifier.fillMaxWidth()) { step = "where"; target = saved.last().target }
         }
         return
     }
@@ -505,7 +512,7 @@ fun SightPage(go: (MePage) -> Unit) {
                 }
             }
         }) {
-            RawText(chosen.name, color = PANEL_TEXT, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            RawText(chosen.name, color = PANEL_TEXT, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             RawText(distanceWords(s), color = PANEL_TEXT, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
             if (s.vague) Text("You are inside the area this position stands for, so there is no direction to show.", color = ROUGH, fontSize = 13.sp)
             else Line("Direction", tr("{0}, {1}°", tr(SightRules.windWord(s.bearing)), s.bearing.roundToInt()))
@@ -514,10 +521,8 @@ fun SightPage(go: (MePage) -> Unit) {
             Line("Last heard", timeWords(chosen.lastHeard))
             val snr = snrOf(chosen.addr)
             Line("Signal here", if (snr == null) tr("Not heard directly") else SignalRules.word(SignalRules.percent(snr, Node.radio.value?.sf ?: SignalRules.SF)))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Small("Measure signal this way", Modifier.weight(1f), main = true) { go(if (SignalTools.isFixed(chosen.addr)) MePage.X_AIM else MePage.X_FOX) }
-                Small("Show all around me", Modifier.weight(1f)) { step = "around" }
-            }
+            Small("Measure signal this way", Modifier.fillMaxWidth(), main = true) { go(if (SignalTools.isFixed(chosen.addr)) MePage.X_AIM else MePage.X_FOX) }
+            Small("Show all around me", Modifier.fillMaxWidth()) { step = "around" }
         }
         return
     }
@@ -535,7 +540,7 @@ fun SightPage(go: (MePage) -> Unit) {
                     FilterChip(limit == 0, { limit = 1 - limit }, { Text("Within 20 km") })
                 }
                 seen.take(30).forEach { s ->
-                    Pick(s.spot.name, distanceWords(s) + " · " + SightRules.windShort(s.bearing)) { target = s.spot.addr; step = "one" }
+                    Pick(s.spot.name, distanceWords(s) + " · " + tr(SightRules.windShort(s.bearing))) { target = s.spot.addr; step = "one" }
                 }
                 Second("Find one without a position") { step = "pick" }
                 if (saved.isNotEmpty()) Second("Saved bearings") { step = "where"; target = saved.last().target }

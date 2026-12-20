@@ -3,7 +3,7 @@ package dk.maarse.app
 import org.json.JSONObject
 import java.io.File
 
-/** The saved war driving points, one line of JSON each. They stay until they are deleted. */
+/** The saved wardriving points, one line of JSON each. They stay until they are deleted. */
 class TripStore(private val file: File) {
     private val points: MutableList<WarDrive.Point> =
         if (!file.exists()) mutableListOf()

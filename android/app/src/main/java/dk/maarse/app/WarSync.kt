@@ -8,7 +8,7 @@ import org.json.JSONObject
 import java.util.concurrent.Executors
 
 /**
- * The phone's side of sharing war driving: when to upload, who we are to the server, and what the page shows.
+ * The phone's side of sharing wardriving: when to upload, who we are to the server, and what the page shows.
  * Everything that talks to the server runs on one thread, one thing at a time.
  */
 object WarSync {

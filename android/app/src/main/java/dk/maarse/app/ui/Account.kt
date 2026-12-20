@@ -431,7 +431,7 @@ internal fun BackupHubPage() {
     Group {
         NavRow("MeshCore identity", sub = tr("Shortcut · You › MeshCore"), shortcut = true) { PageNav.open(MePage.MESHCORE) }
         NavRow("Your Pages", sub = tr("Shortcut · Explore › Your Pages"), shortcut = true) { PageNav.open(MePage.SHARE_PAGES) }
-        NavRow("War driving key", sub = tr("Shortcut · Tools › War driving"), shortcut = true) { PageNav.open(MePage.WARDRIVING) }
+        NavRow("Wardriving key", sub = tr("Shortcut · Tools › Wardriving"), shortcut = true) { PageNav.open(MePage.WARDRIVING) }
         NavRow("Sensor setup", sub = tr("Shortcut · You › Sensors"), shortcut = true, last = true) { PageNav.open(MePage.SENSORS) }
     }
 }
@@ -450,7 +450,7 @@ private fun AddDeviceGuide(onClose: () -> Unit) {
     }
     LaunchedEffect(linked, err) { if (step == 1 && (linked != null || err != null)) step = 2 }
     GuideScaffold("Add a device", step, 3, onBack = { if (step == 0) onClose() else step = 0 }, onClose = onClose,
-        primary = when (step) { 0 -> "Link"; 1 -> null; else -> if (linked != null) "Done" else "Try again" }, primaryEnabled = step != 0 || ok,
+        primary = when (step) { 0 -> "Link device"; 1 -> null; else -> if (linked != null) "Done" else "Try again" }, primaryEnabled = step != 0 || ok,
         onPrimary = { when (step) { 0 -> link(addr); 2 -> if (linked != null) { Node.linked.value = null; onClose() } else step = 0 } }) {
         when (step) {
             0 -> {
@@ -458,7 +458,7 @@ private fun AddDeviceGuide(onClose: () -> Unit) {
                 androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp)) {
                     PrimaryButton("Scan the code", { scan.launch(com.journeyapps.barcodescanner.ScanOptions().setPrompt(tr("Scan the new device's QR code")).setBeepEnabled(false).setOrientationLocked(false)) })
                 }
-                GuideField(addr, { addr = linkAddr(it) }, tr("Or type the new device's address (32 characters)"))
+                GuideField(addr, { addr = linkAddr(it) }, tr("Or type the new device's address"))
             }
             1 -> { GuideQuestion(null, "Linking"); GuideChecks(listOf(Triple(tr("Linking the device"), "run", ""))) }
             else -> linked?.let { l -> GuideResult(true, tr("Device {0} belongs to the account now", l.index), tr("Check words: {0}. The new device shows the same words.", l.words)) }
@@ -557,7 +557,9 @@ private fun Dialogs() {
         var kept by remember { mutableStateOf(false) }
         fun finish() { Node.person.value?.let { Node.prefs.setBackupDone(it.person) }; Node.backupCode.value = null; saved = null }
         FullGuide {
-            GuideScaffold("Backup", step, 2, onBack = { if (step > 0) step = 0 }, primary = if (step == 0) "Continue" else "Done", primaryEnabled = step == 1 || kept,
+            GuideScaffold("Backup", step, 2, onBack = { if (step > 0) step = 0 else { Node.backupCode.value = null; saved = null } },
+                // Closing does not mark the backup as done.
+                onClose = { Node.backupCode.value = null; saved = null }, primary = if (step == 0) "Continue" else "Done", primaryEnabled = step == 1 || kept,
                 onPrimary = { if (step == 0) step = 1 else finish() }) {
                 if (step == 0) {
                     GuideQuestion(Scene.KEY, "Your code", "Write the code down. It is shown only now.")
@@ -632,7 +634,7 @@ fun MeshCoreAccessSection(setup: Boolean = false) {
     if (setup) { McSetup(); return }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (setup || access.key == null) {
-            OutlinedTextField(address, { address = it }, label = { Text("Backbone HTTPS address") }, singleLine = true)
+            OutlinedTextField(address, { address = it }, label = { Text("Server address (HTTPS)") }, singleLine = true)
             OutlinedButton(onClick = { Node.checkMeshcoreAccess(address.trim(), 0) }, enabled = !access.busy) { Text("Check access") }
         }
         if (access.text.isNotEmpty()) Text(access.text)
@@ -760,10 +762,10 @@ private fun McSetup() {
     val access by Node.meshcoreAccess.collectAsState()
     var address by remember { mutableStateOf(Node.prefs.meshcoreBackbone) }
     var copied by remember { mutableStateOf(false) }
-    McGroupTitle("Backbone", "where MeshCore is reached")
+    McGroupTitle("Access")
     Card2 {
-        Text("MeshCore is a separate radio network. Må:rse reaches it through a backbone server.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(), label = { Text("Backbone HTTPS address") }, singleLine = true)
+        val field = @Composable { OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(), label = { Text("Server address (HTTPS)") }, singleLine = true) }
+        if (SettingsView.advanced) field() else Fold2("Details") { field() }
         OutlinedButton(onClick = { Node.checkMeshcoreAccess(address.trim(), 0) }, enabled = !access.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Check access") }
         if (access.text.isNotEmpty()) Text(access.text, style = MaterialTheme.typography.bodySmall)
     }

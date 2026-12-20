@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -125,7 +126,7 @@ fun Avatar(title: String, key: String, size: Dp = 48.dp) {
         Modifier.size(size).clip(CircleShape).background(avatarColor(key)),
         contentAlignment = Alignment.Center,
     ) {
-        RawText(initials(title), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = (size.value * 0.38f).sp, maxLines = 1)
+        RawText(initials(avatarTitle(title)), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = (size.value * 0.38f).sp, maxLines = 1)
     }
 }
 
@@ -636,6 +637,8 @@ fun Sheet(title: String, onDismiss: () -> Unit, rawTitle: Boolean = false, scrol
     val p = Palette.c
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        // A tall sheet stops under the status bar.
+        modifier = Modifier.statusBarsPadding(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = Radius.sheet,
         containerColor = if (p.dark) p.surface else p.bg,
@@ -708,6 +711,16 @@ fun SubTopBar(title: String, onBack: () -> Unit, raw: Boolean = false, actions: 
 @Composable
 fun BarIcon(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = Color.Unspecified) {
     IconButton(onClick = onClick, Modifier.size(48.dp)) { Icon(icon, label, tint = if (tint == Color.Unspecified) Palette.c.text else tint) }
+}
+
+/** A top bar action with its name under the icon, where the icon alone does not say what it does. */
+@Composable
+fun BarLabelled(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Column(Modifier.clip(Radius.field).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(icon, null, tint = Palette.c.text)
+        Text(label, style = Type.tag, color = Palette.c.textSub, maxLines = 1)
+    }
 }
 
 /** The bell used in alarm banners. */

@@ -33,63 +33,7 @@ import androidx.compose.ui.unit.dp
 import dk.maarse.app.GroupOp
 import dk.maarse.app.Node
 import dk.maarse.app.PrivateGroups
-
-/** Names a new private group. `onDone` gets the conversation, or null. */
-@Composable
-internal fun NewGroupDialog(onDone: (String?) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    val owned = Node.hasMemberGroups()
-    AlertDialog(
-        onDismissRequest = { onDone(null) },
-        title = { Text("New private group") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it.take(24) }, Modifier.fillMaxWidth(), label = { Text("Group name") }, singleLine = true)
-                Text(if (owned) "You own the group: you let people in and can remove them again." else "Only those you give the invitation to can read and write in the group.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                // The node makes a group with members; it opens when it has arrived (Node.madeGroup).
-                if (owned) { Node.createMemberGroup(name.trim()); onDone(null) } else onDone("ch:" + Node.createPrivate(name.trim()))
-            }, enabled = name.isNotBlank()) { Text("Create") }
-        },
-        dismissButton = { TextButton(onClick = { onDone(null) }) { Text("Cancel") } },
-    )
-}
-
-/** Joins from a pasted or scanned invitation. */
-@Composable
-internal fun JoinInvitationDialog(onDone: (String?) -> Unit) {
-    var text by remember { mutableStateOf("") }
-    val invite = PrivateGroups.parse(text)
-    val ask = PrivateGroups.parseAsk(text)
-    val possible = invite != null || (ask != null && Node.hasMemberGroups())
-    val scan = rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { r -> r.contents?.let { text = it } }
-    AlertDialog(
-        onDismissRequest = { onDone(null) },
-        title = { Text("Join with an invitation") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("Invitation") }, singleLine = true,
-                    supportingText = {
-                        if (text.isNotBlank() && invite == null && ask == null) Text("This is not a valid invitation.")
-                        else if (ask != null && !Node.hasMemberGroups()) Text("Groups with members need the phone or maarse-host as the node.")
-                    })
-                OutlinedButton(onClick = {
-                    scan.launch(com.journeyapps.barcodescanner.ScanOptions().setPrompt("Scan the invitation").setBeepEnabled(false).setOrientationLocked(false))
-                }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Scan a QR code") }
-                (invite?.name ?: ask?.name)?.let { RawText(it, fontWeight = FontWeight.SemiBold) }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                if (ask != null) onDone(Node.askToJoin(ask)) else invite?.let { onDone("ch:" + Node.joinPrivate(it.name, it.key)) }
-            }, enabled = possible) { Text("Join") }
-        },
-        dismissButton = { TextButton(onClick = { onDone(null) }) { Text("Cancel") } },
-    )
-}
+import dk.maarse.app.tr
 
 /** The invitation of the group `addr`: as a QR code, a link or a direct message; and forgetting the group. */
 @Composable
@@ -132,7 +76,7 @@ private fun ShareInvitation(link: String) {
         nodes.values.filter { it.addr != me?.addr && (!it.name.isNullOrBlank() || nicknames.containsKey(it.addr)) }.sortedByDescending { it.lastHeard }.take(12)
     }
     val bmp = remember(link) { qrBitmap(link) }
-    Image(bmp.asImageBitmap(), "QR code of the invitation", Modifier.size(200.dp))
+    Image(bmp.asImageBitmap(), tr("QR code of the invitation"), Modifier.size(200.dp))
     OutlinedButton(onClick = { ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Invitation", link)) },
         Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Copy link") }
     if (people.isNotEmpty()) Text("Send as a message to", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge)
@@ -179,20 +123,17 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
     if (leave) {
         AlertDialog(danger = true, 
             onDismissRequest = { leave = false },
-            title = { Text("Leave the group?") },
+            title = { Text(if (g.state == 1 && g.role == 2) "Delete the group?" else "Leave the group?") },
             text = { Text("The messages are removed from this phone.") },
-            confirmButton = { TextButton(onClick = { Node.groupCommand(GroupOp.LEAVE, id); onLeft() }) { Text("Leave") } },
+            confirmButton = { TextButton(onClick = { Node.groupCommand(GroupOp.LEAVE, id); onLeft() }) { Text(if (g.state == 1 && g.role == 2) "Delete" else "Leave") } },
             dismissButton = { TextButton(onClick = { leave = false }) { Text("Cancel") } },
         )
         return
     }
     @Composable
     fun name(a: String) = if (a == me?.addr) Text("You") else RawText(friendlyName(Node.label(a)))
-    AlertDialog(
-        onDismissRequest = onDone,
-        title = { RawText(g.name) },
-        text = {
-            Column(Modifier /* the dialog scrolls */, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Sheet(g.name, onDone, rawTitle = true) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (g.state != 1) Text(memberGroupState(g), color = MaterialTheme.colorScheme.error)
                 if (asking.isNotEmpty()) Text("Asks to join", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge)
                 asking.forEach { (a, _) ->
@@ -203,7 +144,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
                     }
                 }
                 if (manages) {
-                    Text("Members", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge)
+                    GroupTitle("Members")
                     members.forEach { (a, role) ->
                         Column(Modifier.fillMaxWidth()) {
                             name(a)
@@ -212,7 +153,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
                         }
                     }
                     Node.groupLink(id)?.let { link ->
-                        Text("The invitation holds no key. You let each person in yourself.", style = MaterialTheme.typography.bodySmall)
+                        Text("You approve each person before they can read.", style = MaterialTheme.typography.bodySmall)
                         ShareInvitation(link)
                     }
                 }
@@ -221,9 +162,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
                     if (g.state != 1) { Node.groupCommand(GroupOp.LEAVE, id); onLeft() } else leave = true
                 }) { Text(if (g.state != 1) "Remove from my chats" else if (g.role == 2) "Delete the group" else "Leave the group", color = MaterialTheme.colorScheme.error) }
             }
-        },
-        confirmButton = { TextButton(onClick = onDone) { Text("Close") } },
-    )
+    }
 }
 
 /** As [InvitationBubble], for a group with members. */

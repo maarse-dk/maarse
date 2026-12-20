@@ -175,7 +175,18 @@ object Node : LinkListener {
             ?: runCatching { app.getSharedPreferences("person-names", Context.MODE_PRIVATE).getString(addr, null) }.getOrNull()?.takeIf { it.isNotEmpty() }
 
     fun label(addr: String): String =
-        if (addr == person.value?.person) tr("My other device") else nicknames.value[addr] ?: (nodes.value[addr]?.name ?: nameViaDevice(addr))?.let { "~$it" } ?: shortAddr(addr)
+        if (prefs.mode == Mode.PHONE && addr.isNotEmpty() && addr == me.value?.addr) tr("This phone")
+        else if (addr == person.value?.person) tr("My other device") else nicknames.value[addr] ?: (nodes.value[addr]?.name ?: nameViaDevice(addr))?.let { "~$it" } ?: dk.maarse.app.ui.unnamedName(kindOfPrefix(addr), addr.take(4))
+
+    /** What is known about the node whose address starts with [prefix]: decides what an unnamed one is called. */
+    fun kindOfPrefix(prefix: String): dk.maarse.app.ui.NodeKind {
+        val n = nodes.value[prefix] ?: nodes.value.values.firstOrNull { it.addr.startsWith(prefix) }
+        val kind = n?.let { dk.maarse.app.ui.kindOf(it) } ?: dk.maarse.app.ui.NodeKind.UNKNOWN
+        // A person's own address is not a node; a device that claims to belong to it says it is a person.
+        return if (kind == dk.maarse.app.ui.NodeKind.UNKNOWN && personOfDevice.values.any { it.startsWith(prefix) }) dk.maarse.app.ui.NodeKind.PERSON else kind
+    }
+
+    init { dk.maarse.app.ui.nodeKindLookup = ::kindOfPrefix }
 
     fun convTitle(conv: String): String {
         val (k, a) = conv.split(":", limit = 2)
@@ -194,7 +205,8 @@ object Node : LinkListener {
 
     fun note(s: String) {
         val t = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date())
-        log.update { (it + "$t  $s").takeLast(300) }
+        // The same line twice in a row (the node answers twice) is kept once.
+        log.update { if (it.lastOrNull()?.substringAfter("  ") == s) it else (it + "$t  $s").takeLast(300) }
         android.util.Log.i("maarse-app", s)
     }
 
@@ -384,7 +396,7 @@ object Node : LinkListener {
         if (prefs.mode != Mode.BLE) link.send(Cmd.getPerson())
         // The radio bridge may have stopped (e.g. app process restarted): bring it back.
         val radio = prefs.bleAddress
-        if (prefs.mode == Mode.PHONE) note("Radio as modem: ${if (ModemBridge.enabled(app)) "on" else "off"}, radio ${radio ?: "none"}, bridge ${if (ModemBridge.isRunning) "running" else "stopped"}")
+        if (prefs.mode == Mode.PHONE) note(if (ModemBridge.enabled(app)) "Radio as modem: on, radio ${radio ?: "none"}, bridge ${if (ModemBridge.isRunning) "running" else "stopped"}" else "Radio as modem: off")
         if (prefs.mode == Mode.PHONE && ModemBridge.enabled(app) && !ModemBridge.isRunning) {
             if (radio == null) note("Radio as modem is on, but no radio is chosen") else ModemBridge.start(app, radio)
         }
@@ -404,10 +416,10 @@ object Node : LinkListener {
         admins.value = null
         blePin.value = null; bleName.value = null
         if (prefs.mode == Mode.BLE) codeNeeded.value = null
-        note("Connection closed: $why")
         val again = prefs.running && !unpairedRadio()
         // The phone's own host is not up yet: say that, not the socket error.
         val shown = if (again && prefs.mode == Mode.PHONE && why.contains("127.0.0.1")) "Starting the node…" else why
+        note(if (shown == why) "Connection closed: $why" else shown)
         conn.value = Conn(prefs.mode, if (again) Conn.State.CONNECTING else Conn.State.OFF, shown)
         // The phone's host exits on a settings restart: start it again.
         if (prefs.running && prefs.mode == Mode.PHONE) HostService.start(app, false)
@@ -1497,7 +1509,7 @@ object Node : LinkListener {
                 myKey.value = ev.identity
                 Games.connected(ev.addr)
                 rejoinPrivate()
-                note("Connected to radio ${shortAddr(ev.addr)}.")
+                note(when (prefs.mode) { Mode.PHONE -> "Connected to this phone's node ${shortAddr(ev.addr)}."; Mode.BLE -> "Connected to radio ${shortAddr(ev.addr)}."; else -> "Connected to the node ${shortAddr(ev.addr)}." })
             }
             is Ev.Name -> me.update { it?.copy(name = ev.name) }
             is Ev.Tone -> Tones.onTone(ev.id, ev.name, ev.notes)

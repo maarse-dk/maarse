@@ -477,12 +477,12 @@ private val HOST_FIELDS = listOf(
     // MQTT / Home Assistant: the same settings as on the PC (maarse-client, Connections).
     Field("mqtt", Kind.HEADING, "MQTT / Home Assistant"),
     Field("--mqtt", Kind.TEXT, "Broker", "host:port, empty = disabled."),
-    Field("--mqtt-prefix", Kind.TEXT, "Topic prefix", "Default maarse."),
+    Field("--mqtt-prefix", Kind.TEXT, "Topic prefix", "Default: maarse"),
     Field("--mqtt-user", Kind.TEXT, "User name", ""),
-    Field("--mqtt-pass", Kind.SECRET, "Password", "Stored unencrypted in the data folder."),
+    Field("--mqtt-pass", Kind.SECRET, "Password", ""),
     // APRS (amateur radio) and the satellite link: the same settings as on the PC (maarse-client, Connections).
     Field("aprs", Kind.HEADING, "APRS (amateur radio)"),
-    Field("--aprs-call", Kind.TEXT, "Your call sign", "Your amateur radio call sign, for example OZ1ABC-7. APRS is for licensed radio amateurs."),
+    Field("--aprs-call", Kind.TEXT, "Your call sign", "Your amateur radio call sign, for example OZ1ABC-7."),
     Field("--aprs-is", Kind.TEXT, "APRS internet server", "host:port, for example rotate.aprs2.net:14580. Empty = APRS is off."),
     Field("--aprs-channel", Kind.TEXT, "Channel for APRS messages", "Messages sent to your call sign appear in this channel. Text you write in it that starts with @CALL goes out to that station."),
     Field("", Kind.MORE, "More", APRS_DETAILS),
@@ -492,7 +492,7 @@ private val HOST_FIELDS = listOf(
     Field("--aprs-filter", Kind.TEXT, "What to listen for", "A server filter, for example m/50 for stations within 50 km. Empty = only messages to your call sign."),
     Field("--aprs-kiss", Kind.BOOL, "Also use my radio TNC (KISS)", "Uses a KISS TNC that is already set up (--kiss or --kiss-tcp) as an APRS radio port as well."),
     Field("satellite", Kind.HEADING, "Satellite link"),
-    Field("--satellite", Kind.TEXT, "Satellite modem", "Leave empty if you have none. A satellite link is slow and costs money per message, so only urgent things cross it: alerts, direct messages and their acknowledgements. Files and channel chat never do."),
+    Field("--satellite", Kind.TEXT, "Satellite modem", "Leave empty if you have none. Only alerts, direct messages and their acknowledgements cross it. Files and channel chat never do."),
     Field("", Kind.MORE, "More", SATELLITE_DETAILS),
 )
 
@@ -734,7 +734,7 @@ internal fun AtakSection() {
             last = true,
         ) {}
     }
-    Hint("Shows your Må:rse contacts on ATAK's map and lets you read and write direct messages from ATAK. Everything stays on this phone. Group channels are not shown in ATAK.")
+    Hint("Lets you read and write direct messages from ATAK. Everything stays on this phone. Group channels are not shown in ATAK.")
     if (on) Hint("In ATAK, open Settings > Network Preferences > Network Connection Preferences > Manage Outputs, add an output named Må:rse with address 127.0.0.1, tick Advanced Options, choose TCP and set the server port to %d. Keep the input on UDP %d (ATAK has it already). Details: docs/guides/atak.md.".format(Node.prefs.atakListenPort, Node.prefs.atakInPort))
     if (on && Node.prefs.settingsAdvanced) {
         var inPort by remember { mutableStateOf(Node.prefs.atakInPort.toString()) }
@@ -749,7 +749,6 @@ internal fun AtakSection() {
             }) { Text("Save") }
         }
     }
-    PageNote("The standard ports fit ATAK on the same phone.")
 }
 
 /** Keep the connection alive with the screen off: Android's battery optimisation exemption, shown as a switch. */

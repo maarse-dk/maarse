@@ -15,11 +15,13 @@ class FlashBoard(val id: String, val name: String, val esp: Boolean, val gateway
     companion object {
         val ALL = listOf(
             FlashBoard("heltec-v4", "Heltec WiFi LoRa 32 V4", true),
+            FlashBoard("heltec-v3", "Heltec WiFi LoRa 32 V3", true, flashMb = 8),
             FlashBoard("xiao-esp32s3", "Seeed XIAO ESP32-S3 + Wio-SX1262", true, flashMb = 8),
             FlashBoard("heltec-v4-gateway", "Heltec V4 MeshCore gateway (OLED)", true, gateway = true),
             FlashBoard("heltec-v4-tft-gateway", "Heltec V4 MeshCore gateway (TFT)", true, gateway = true),
             FlashBoard("xiao-nrf52840", "Seeed XIAO nRF52840 + Wio-SX1262", false),
             FlashBoard("wismesh-tag", "RAK WisMesh Tag", false),
+            FlashBoard("heltec-t114", "Heltec Mesh Node T114", false),
         )
     }
 }

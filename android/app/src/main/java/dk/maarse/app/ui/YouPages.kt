@@ -1,6 +1,10 @@
 package dk.maarse.app.ui
 
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.material.icons.outlined.Sos
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -246,14 +250,14 @@ fun YouScreen(nav: Nav) {
     val (radioSub, radioDot) = radioLine()
     val alarms = sensors?.count { it.alarm != null } ?: 0
     val sensorsSub = sensors?.takeIf { it.isNotEmpty() }?.let { l ->
-        tr(plural(l.size, "sensor")) + (if (alarms > 0) " · " + tr(plural(alarms, "alarm")) else "")
+        plural(l.size, "sensor") + (if (alarms > 0) " · " + plural(alarms, "alarm") else "")
     } ?: tr("Your sensors and their alarms")
     val netSub = when {
         conn.state != Conn.State.ONLINE -> tr("Not connected")
         off -> tr("No connection")
-        else -> tr("All good") + " · " + tr(plural(nb.size, "neighbour"))
+        else -> tr("All good") + " · " + plural(nb.size, "neighbour")
     }
-    val lookSub = (if (I18n.active == "en") "English" else I18n.languages.firstOrNull { it.code == I18n.active }?.name ?: I18n.active) + " · " + tr(if (Palette.c.dark) "Dark theme" else "Light theme")
+    val lookSub = lookLine()
     val version = LocalContext.current.let { it.packageManager.getPackageInfo(it.packageName, 0).versionName ?: "" }
 
     val index = remember(advanced) {
@@ -289,11 +293,11 @@ fun YouScreen(nav: Nav) {
             p("Traffic and debugging", MePage.TRAFFIC, tools, "packets log", adv = true),
             p("Network crawl", MePage.X_CRAWL, tools, "who hears whom", adv = true),
             p("DHT check", MePage.X_DHT, tools, "dht backbone", adv = true),
-            p("Sight", MePage.X_SIGHT, tools, "camera point"),
+            p(MePage.X_SIGHT.shownTitle(), MePage.X_SIGHT, tools, "sight camera point"),
             p("Fox hunt", MePage.X_FOX, tools, "find hidden radio"),
             p("Antenna aiming", MePage.X_AIM, tools, "antenna direction", adv = true),
             p("Range walk", MePage.X_WALK, tools, "coverage walk drive"),
-            p("War driving", MePage.WARDRIVING, tools, "coverage map trip"),
+            p(MePage.WARDRIVING.shownTitle(), MePage.WARDRIVING, tools, "wardriving signal coverage map trip"),
             p("Spectrum and waterfall", MePage.X_SPECTRUM, tools, "spectrum noise", adv = true),
             p("Recordings", MePage.X_RECORDINGS, tools, "scan recording", adv = true),
             p("Change several repeaters", MePage.BATCH, net + " › " + tr("Repeaters"), "batch", adv = true),
@@ -309,7 +313,7 @@ fun YouScreen(nav: Nav) {
             val hits = index.filter { (!it.advanced || advanced) && "${tr(it.title)} ${it.title} ${it.words} ${it.crumb}".contains(q, ignoreCase = true) }
             if (hits.isEmpty()) EmptyScene(Scene.SEARCH, "Nothing found", tr("Nothing is called \"{0}\". Try for example \"backup\", \"role\", \"Pages\" or \"ping\".", q))
             else {
-                GroupTitle(tr(plural(hits.size, "result")))
+                GroupTitle(plural(hits.size, "result"))
                 Group {
                     hits.forEachIndexed { i, e ->
                         NavRow(e.title, e.icon, sub = e.crumb, category = e.category, tag = if (e.advanced) "Advanced" to TagKind.ADVANCED else null, last = i == hits.lastIndex, onClick = e.open)
@@ -370,7 +374,7 @@ private fun RecentChips(pages: List<MePage>, onOpen: (MePage) -> Unit) {
             ) {
                 Row(Modifier.clip(Radius.pill).background(p.surface).padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Tile(pg.icon(), pg.category(), size = 22.dp)
-                    Text(pg.title, style = Type.rowSub.copy(fontWeight = FontWeight.SemiBold), color = p.text, maxLines = 1)
+                    Text(pg.shownTitle(), style = Type.rowSub.copy(fontWeight = FontWeight.SemiBold), color = p.text, maxLines = 1)
                 }
             }
         }
@@ -403,6 +407,8 @@ private fun ProfileCard(onOpen: () -> Unit, onCard: (() -> Unit)?) {
 internal fun ContactCardSheet(link: String, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     Sheet("My contact card", onDismiss) {
+        val name = Node.me.value?.name.orEmpty()
+        if (name.isNotBlank()) RawText(name, Modifier.fillMaxWidth().padding(horizontal = 16.dp), style = Type.rowTitle.copy(fontWeight = FontWeight.Bold), color = Palette.c.text, textAlign = TextAlign.Center)
         val bmp = remember(link) { qrBitmap(link).asImageBitmapCompat() }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.size(232.dp).clip(Radius.card).background(Color.White).padding(16.dp)) {
@@ -626,11 +632,11 @@ internal fun RadioPage(go: (MePage) -> Unit, onConnect: () -> Unit) {
     var details by remember { mutableStateOf(false) }
     StatusHero(tr(state), if (radioOn) Dot.OK else Dot.WARN, onTap = { details = !details }, picture = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            HeroNode(Icons.Outlined.Smartphone, tr("Phone") + "\n" + tr(if (ble) "= screen" else "is your node"), dim = false, filled = true)
+            HeroNode(Icons.Outlined.Smartphone, if (ble) tr("Phone") + "\n" + tr("= screen") else tr("Your phone"), dim = false, filled = true)
             Canvas(Modifier.width(90.dp).height(2.dp)) {
                 drawLine(if (radioOn) Color(0xFF5CC0A0) else Color(0xFFE7A94B), Offset(0f, 0f), Offset(size.width, 0f), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
             }
-            if (hasRadio) HeroNode(Icons.Outlined.Radio, radioName + "\n" + tr(if (ble) "= the node" else "= antenna"), dim = !radioOn)
+            if (hasRadio) HeroNode(Icons.Outlined.Radio, if (ble) radioName else radioName + "\n" + tr("= antenna"), dim = !radioOn)
             else HeroNode(Icons.Outlined.Add, tr("Add a radio"), dim = true, dashed = true)
         }
     })
@@ -638,7 +644,7 @@ internal fun RadioPage(go: (MePage) -> Unit, onConnect: () -> Unit) {
         NavRow("Connect", Icons.Outlined.Bluetooth, sub = tr("Bluetooth or USB"), last = true) { onConnect() }
     }
     val facts = when {
-        radioOn -> listOfNotNull(stats[85]?.let { "$it %" }, tr(plural(nb.size, "neighbour"))).joinToString(" · ")
+        radioOn -> listOfNotNull(stats[85]?.let { "$it %" }, plural(nb.size, "neighbour")).joinToString(" · ")
         !online -> tr("Neither internet nor radio")
         !hasRadio -> tr("The phone uses the internet")
         else -> tr("Looking for the radio")
@@ -665,7 +671,7 @@ internal fun RadioPage(go: (MePage) -> Unit, onConnect: () -> Unit) {
     if (hidden > 0) {
         Text(tr(if (hidden == 1) "1 technical item is hidden in the Simple view." else "{0} technical items are hidden in the Simple view.", hidden),
             Modifier.fillMaxWidth().padding(top = 12.dp), style = Type.rowSub, color = Palette.c.textSub, textAlign = TextAlign.Center)
-        SecondaryButton("Show all", { SettingsView.set(true) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        SecondaryButton("Turn on Advanced view", { SettingsView.set(true) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     }
 }
 
@@ -763,10 +769,10 @@ internal fun NotificationsPage(go: (MePage) -> Unit) {
     val phoneNodeNoRadio = tones.kinds == null && Node.prefs.mode != Mode.BLE
     if (!phoneNodeNoRadio) {
     // No radio: the mobile makes the sound until one is connected.
-    if (tones.kinds == null) Banner(BannerKind.WARN, Icons.Outlined.Radio, tr("The radio is not connected"), tr("Until it is, the mobile makes the sound."),
+    if (tones.kinds == null) Banner(BannerKind.WARN, Icons.Outlined.Radio, tr("The radio is not connected"), tr("Until it is, the phone makes the sound."),
         Modifier.padding(top = 12.dp), action = tr("Connect radio"), onAction = { go(MePage.RADIOHOME) }) { go(MePage.RADIOHOME) }
     GroupTitle("Who makes the sound?")
-    val opts = listOf("phone" to "Mobile", "radio" to "Radio", "both" to "Both")
+    val opts = listOf("phone" to "Phone", "radio" to "Radio", "both" to "Both")
     SegmentedControl(opts.map { tr(it.second) }, if (tones.kinds == null) 0 else opts.indexOfFirst { it.first == SoundPlace.value }.coerceAtLeast(0), { SoundPlace.set(opts[it].first) },
         Modifier.padding(horizontal = 16.dp), disabled = if (tones.kinds == null) setOf(1, 2) else emptySet(), whyDisabled = { tr("Connect a radio with a beeper first") })
         PageNote("Alarms always sound on the phone too.")
@@ -810,6 +816,15 @@ internal fun NotificationsPage(go: (MePage) -> Unit) {
 
 // ---------- Appearance and language ----------
 
+/** What the app looks like right now, and whether that comes from the phone: the same line on You and on Appearance. */
+@Composable
+internal fun lookLine(): String {
+    val language = if (I18n.active == "en") "English" else I18n.languages.firstOrNull { it.code == I18n.active }?.name ?: I18n.active
+    val theme = tr(if (Palette.c.dark) "dark" else "light")
+    val follows = I18n.choice == I18n.AUTO && ThemeChoice.value == ""
+    return if (follows) tr("Follows the phone") + " · " + language.replaceFirstChar { it.lowercase() } + ", " + theme else "$language, $theme"
+}
+
 @Composable
 internal fun AppearancePage() {
     val ctx = LocalContext.current
@@ -819,6 +834,8 @@ internal fun AppearancePage() {
         NavRow("Language", value = langs.firstOrNull { it.first == I18n.choice }?.second ?: langs[0].second) { sheet = "lang" }
         NavRow("Theme", value = tr(themeName(ThemeChoice.value)), last = true) { sheet = "theme" }
     }
+    val now = lookLine()
+    PageNote(now)
     when (sheet) {
         "lang" -> Sheet("Language", { sheet = null }) { ChoiceList(langs, I18n.choice, raw = true) { I18n.setChoice(ctx, it); sheet = null } }
         "theme" -> Sheet("Theme", { sheet = null }) {
@@ -850,9 +867,11 @@ internal fun HelpPage(onWelcome: () -> Unit, onLicences: () -> Unit) {
 internal fun CarPage() {
     PageIntro("On the car's screen Må:rse has the map, messages, sensors, Are you OK?, position and the emergency message.")
     Group(Modifier.padding(top = 8.dp)) {
-        listOf("Map and war driving", "Messages (read aloud and answer)", "Sensors", "Are you OK?", "Emergency message").forEachIndexed { i, t ->
-            ListRow(t, leading = { Tile(Icons.Outlined.DirectionsCar) }, trailing = Trailing.None)
-            if (i < 4) RowDivider(60.dp)
+        val rows = listOf("Map and wardriving" to Icons.Outlined.Map, "Messages (read aloud and answer)" to Icons.Outlined.ChatBubbleOutline,
+            "Sensors" to Icons.Outlined.Sensors, "Are you OK?" to Icons.Outlined.Favorite, "Position" to Icons.Outlined.LocationOn, "Emergency message" to Icons.Outlined.Sos)
+        rows.forEachIndexed { i, (t, icon) ->
+            ListRow(t, leading = { Tile(icon) }, trailing = Trailing.None)
+            if (i < rows.lastIndex) RowDivider(60.dp)
         }
     }
 }
@@ -870,7 +889,7 @@ internal fun LicencesPage() {
             "Rust crates of the Må:rse node" to "MIT / Apache License 2.0",
         )
         parts.forEachIndexed { i, (t, l) ->
-            ListRow(t, sub = l, raw = true, trailing = Trailing.None)
+            ListRow(tr(t), sub = l, raw = true, trailing = Trailing.None)
             if (i < parts.lastIndex) RowDivider()
         }
     }

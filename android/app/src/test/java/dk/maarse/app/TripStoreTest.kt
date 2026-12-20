@@ -5,7 +5,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-/** The saved war driving points: they must outlive the app and a half-written line. */
+/** The saved wardriving points: they must outlive the app and a half-written line. */
 class TripStoreTest {
     @get:Rule val folder = TemporaryFolder()
 

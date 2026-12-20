@@ -1,7 +1,7 @@
 package dk.maarse.app
 
 /**
- * What a war driving trip found, per repeater: how many points, the best signal, how far away it is and when it
+ * What a wardriving trip found, per repeater: how many points, the best signal, how far away it is and when it
  * was first heard. The list and the statistics of the trip are made from this.
  */
 object WarFound {

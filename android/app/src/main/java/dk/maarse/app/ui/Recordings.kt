@@ -69,20 +69,20 @@ private val DURATIONS = listOf(1, 2, 5, 10)
 
 /** Record 1, 2, 5 or 10 minutes of sweeps into a small file. While it runs the radio hears no messages. */
 @Composable
-fun RecordBar(go: (MePage) -> Unit) {
+fun RecordBar(go: (MePage) -> Unit, enabled: Boolean = true) {
     val active by SweepRecording.active.collectAsState()
     val elapsed by SweepRecording.elapsedMs.collectAsState()
     val message by SweepRecording.message.collectAsState()
     val saved by SweepRecording.saved.collectAsState()
     var minutes by remember { mutableIntStateOf(5) }
     // Mockup: the group Record (minutes, one button), then a shortcut to the saved scans.
-    GroupTitle("Record")
+    GroupTitle("Record a scan")
     val a = active
     if (a == null) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             DURATIONS.forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text("$m min") }) }
         }
-        PrimaryButton("Record", { SweepRecording.start(minutes * 60) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        PrimaryButton("Record", { SweepRecording.start(minutes * 60) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = enabled)
         PageNote("The result is a file of about 1 KB with a summary of what stands out. The radio hears no messages while it records.")
     } else {
         Text(tr("Recording {0} of {1}", clock(elapsed / 1000.0), clock(a.durationS.toDouble())), Modifier.padding(horizontal = 20.dp), style = Type.rowTitle, color = Palette.c.text)
@@ -98,7 +98,7 @@ fun RecordBar(go: (MePage) -> Unit) {
         if (saved != null) TextButton({ go(MePage.X_RECORDINGS) }) { Text("Open Recordings") }
     }
     Group(Modifier.padding(top = 16.dp)) {
-        NavRow("Saved scans", Icons.Outlined.GraphicEq, shortcut = true, last = true) { go(MePage.X_RECORDINGS) }
+        NavRow("Recordings", Icons.Outlined.GraphicEq, shortcut = true, last = true) { go(MePage.X_RECORDINGS) }
     }
 }
 
@@ -119,11 +119,15 @@ fun RadioRecordCard() {
     val running = st?.state in 1..3
     val names = listOf("Recording", "", "Done, about to send", "Sending the file over LoRa", "Failed")
     // Mockup: a group "Record on a radio" with two rows: this phone's radio, or a repeater over LoRa (a node sheet).
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Node.conn.collectAsState().value
+    val noRadio = dk.maarse.app.SignalTools.noRadio(ctx)
     GroupTitle("Record on a radio")
+    if (noRadio) PrerequisiteLine(tr("The radio is not connected"), tr("Connect radio"), { PageNav.open(MePage.RADIOHOME) })
     Group {
-        ListRow("This phone's radio", sub = if (target.isEmpty() && running) tr("Recording") else null, enabled = !running, trailing = Trailing.None, onClick = { RadioRec.target.value = ""; RadioRec.start(minutes * 60) })
+        ListRow("Record on this phone's radio", sub = if (target.isEmpty() && running) tr("Recording") else null, enabled = !running && !noRadio, onClick = { RadioRec.target.value = ""; RadioRec.start(minutes * 60) })
         RowDivider()
-        ListRow("A repeater over LoRa", sub = if (target.isNotEmpty() && running) Node.label(target) else tr("It sends the file back"), enabled = !running, onClick = { picking = true })
+        ListRow("A repeater over LoRa", sub = if (target.isNotEmpty() && running) Node.label(target) else tr("It sends the file back"), enabled = !running && !noRadio, onClick = { picking = true })
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         DURATIONS.forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, enabled = !running, label = { Text("$m min") }) }
@@ -164,7 +168,7 @@ fun RecordingsPage() {
     }
     RadioRecordCard()
     // Mockup: "Saved scans" with an empty state; opening a file is a row.
-    GroupTitle("Saved scans")
+    GroupTitle("Recordings")
     if (items.isEmpty()) EmptyScene(Scene.RADIO, tr("No recordings"), tr("Record a scan under Spectrum, and play it here."))
     Group(Modifier.padding(top = 8.dp)) {
         ListRow("Open a file…", sub = tr("Each scan is a small file you can keep or send to someone else."), trailing = Trailing.None, onClick = { pick.launch(arrayOf("*/*")) })

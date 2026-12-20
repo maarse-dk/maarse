@@ -111,7 +111,7 @@ try {
     check((await sent()).length === 0, "nothing is sent by opening the page");
     await shot(name + "-1-ok-pick");
     await click("Peter"); await sleep(300);
-    t = await text(); check(/Ask me every/.test(t) && /Start/.test(t) && /Keep this page open/.test(t), "interval, Start and the limit of the browser");
+    t = await text(); check(/Ask me/.test(t) && /Start/.test(t) && /Keep this page open/.test(t), "interval, Start and the limit of the browser");
     await shot(name + "-2-ok-start");
     await click("30 min"); await sleep(200);
     await click("Start"); await sleep(400);

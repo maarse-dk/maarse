@@ -255,7 +255,7 @@ The top of a status page, for example Radio, Network or a sensor. It shows the s
 
 A full screen, one step at a time:
 
-- **Top bar:** back, the guide title and a progress ring with "2/5".
+- **Top bar:** back and the guide title with "2/5". No ring there: it looked like a loading spinner.
 - **Under it:** step dots.
 - **Step:** an illustration, the question, choice cards (illustration, title, one line and a radio mark) or fields, and a "Why?" card.
 - **Bottom:** the primary button, plus Skip where a step can be skipped.
@@ -338,7 +338,7 @@ A 48 dp circle with a phone or radio icon and a small play badge. The row subtit
 | Tab | What it holds |
 | --- | --- |
 | **Chats** | Conversations only. The top bar has Search (chats and people, with filters All, Unread, Direct and Channels) and + (New chat). At most one banner. |
-| **Map** | The offline map with layers: people, repeaters, sensors, coverage, war driving and offline maps. |
+| **Map** | The offline map with layers: people, repeaters, sensors, coverage, wardriving and offline maps. |
 | **Explore** | Pages: search, Favourites, Announced now. Your Pages and Pages settings are in the top bar. |
 | **You** | Your profile, equipment (Radio, Sensors), the network (Network, Tools), account and app settings, sharing and help, and the Advanced switch. |
 
@@ -385,10 +385,10 @@ Chats
    └─ ⋮ Play a game · Members · Invite · Who gets your messages (area) · Delete chat
 
 Map
-├─ Layers (sheet): people, repeaters, sensors, coverage, war driving
+├─ Layers (sheet): people, repeaters, sensors, coverage, wardriving
 ├─ Point card (sheet)
 ├─ Offline map → guide: Get maps for offline use
-└─ War driving map (started from You › Tools › War driving)
+└─ Wardriving map (started from You › Tools › Wardriving)
 
 Explore (Pages)
 ├─ Search Pages (Favourites, Announced, Saved; recent before you type; maarse:// address)
@@ -423,7 +423,7 @@ You
 │     ├─ Safety: Are you OK? (guide) · Emergency message
 │     ├─ Troubleshooting: A message's journey · Ping test · Traffic (A) · Network crawl (A) · DHT check (A)
 │     ├─ Find radios: Sight · Fox hunt · Antenna aiming (A)
-│     └─ Coverage and air: Range walk · War driving (guide, Found on this trip, Sharing) · Spectrum (A) · Recordings (A)
+│     └─ Coverage and air: Range walk · Wardriving (guide, Found on this trip, Sharing) · Spectrum (A) · Recordings (A)
 ├─ Account and app
 │  ├─ Account and devices → guides: Get started with an account, Add a device · Backup and restore (backup, 24 words, restore) · Followers (A)
 │  ├─ Notifications and sounds → a kind of message → tone picker → tone designer
@@ -476,6 +476,7 @@ Choices that change the route through the guide are made at the start: "My radio
 - Buttons are verbs with an object: "Connect radio", "Save and publish", "Remove from the network". Never use "OK", "Submit" or "Rename".
 - Write the product name **Må:rse**. The feature is **Pages**, never "Sider" or "BBS". In Danish it stays "Pages".
 - Write numbers with units: "3 min ago", "2 hops", "1.3 KB", "87 %".
+- A node without a name is "Unnamed repeater", "Unnamed person" or "Unnamed radio", with its four-character code in the subtitle, or after the name where there is one line ("Unnamed repeater · 4e41"). Unnamed entries come last and fold behind "Show all N"; their avatar is "?".
 - Say what is true now: "Waiting for a route", "Sent to the radio…", "Played on the radio".
 - Keep explanations in "Why?" cards, not on the page.
 

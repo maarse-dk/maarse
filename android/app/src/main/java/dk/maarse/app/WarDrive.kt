@@ -4,11 +4,11 @@ import org.json.JSONObject
 import java.security.SecureRandom
 
 /**
- * The rules of war driving and its points: plain code, so it can be tested without a car or a radio. The JSON of a
+ * The rules of wardriving and its points: plain code, so it can be tested without a car or a radio. The JSON of a
  * point is also what the server receives (docs/reference/war-driving-api.md).
  */
 object WarDrive {
-    /** While war driving the radio scans again after this distance, but at most this often (many drivers share the
+    /** While wardriving the radio scans again after this distance, but at most this often (many drivers share the
      * same airtime): about every 210 m at 50 km/h and every 310 m at 110 km/h. The node itself refuses scans closer than 10 s. */
     const val SCAN_MOVE_M = 200.0
     const val SCAN_EVERY_MS = 10_400L

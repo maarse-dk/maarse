@@ -53,7 +53,7 @@ fun OfflineMapPage() {
             else tr("Downloading {0}: {1} of {2} ({3} %)", levelName(d.level), megabytes(d.received), megabytes(d.total), d.received * 100 / d.total))
     }
     Group(Modifier.padding(top = 12.dp)) {
-        SwitchRow("Use online map", "Without a map file the map then shows only a grid", s.onlineOn, last = true) { OfflineMap.setOnline(it) }
+        SwitchRow("Use online map", if (s.onlineOn) "Without a map file the map comes from the internet" else "Without a map file the map shows only a grid", s.onlineOn, last = true) { OfflineMap.setOnline(it) }
     }
     Hint("© OpenStreetMap contributors (ODbL) · Protomaps · OpenFreeMap · OpenMapTiles")
     if (asking) ConfirmDialog("Delete the map file?", "The map then comes from the internet again (or shows the plain grid if the online map is turned off).",

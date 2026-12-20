@@ -70,4 +70,4 @@ not by one.
   because the answer carries no signal strength, only signal quality.
 - When you are connected to a computer somewhere else, antenna aiming measures
   **that** computer's radio, and range walk is not available.
-- War driving uses the radio the same way, so stop it first.
+- Wardriving uses the radio the same way, so stop it first.

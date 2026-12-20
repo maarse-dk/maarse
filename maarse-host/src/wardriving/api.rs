@@ -1,4 +1,4 @@
-//! The war driving requests: `/api/public/wardriving/` for contributors and readers, and what the dashboard asks
+//! The wardriving requests: `/api/public/wardriving/` for contributors and readers, and what the dashboard asks
 //! for. `web.rs` reads the request and sends the answer; the rules are here and in [`super::store`].
 
 use super::store::{ANTENNAS, PLACEMENTS, Point, RADII, Refusal, Store, parse_id};
@@ -8,7 +8,7 @@ use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 use std::path::Path;
 use std::sync::Mutex;
 
-/// The start of every public war driving request.
+/// The start of every public wardriving request.
 pub const PREFIX: &str = "/api/public/wardriving/";
 /// The largest request body.
 pub const MAX_BODY: usize = 128 * 1024;
@@ -50,8 +50,8 @@ fn refused(refusal: Refusal) -> Reply {
         Refusal::NicknameTaken => ("409 Conflict", "nickname taken"),
         Refusal::BadNickname => (BAD_REQUEST, "a nickname is 3 to 20 letters, digits, spaces, - _ or . with no space first or last"),
         Refusal::TooMany => (TOO_LARGE, "at most 500 points in a batch"),
-        Refusal::StorageFull => ("507 Insufficient Storage", "the server's war driving storage is full"),
-        Refusal::Disk => (SERVER_ERROR, "the server could not read or write its war driving data"),
+        Refusal::StorageFull => ("507 Insufficient Storage", "the server's wardriving storage is full"),
+        Refusal::Disk => (SERVER_ERROR, "the server could not read or write its wardriving data"),
     };
     error(status, text)
 }
@@ -117,7 +117,7 @@ fn nickname(body: &[u8]) -> Option<Option<String>> {
 
 const NICKNAME_BODY: &str = "send JSON with a nickname (a text or null)";
 
-/// The state of a server's war driving.
+/// The state of a server's wardriving.
 pub struct Service {
     store: Store,
     accept_uploads: bool,
@@ -152,7 +152,7 @@ impl Service {
             return self.delete(key, query);
         }
         if !self.accept_uploads {
-            return error(NOT_FOUND, "war driving is not enabled on this server");
+            return error(NOT_FOUND, "wardriving is not enabled on this server");
         }
         match (method, what) {
             ("POST", "contributor") => self.register(body, client, now_ms),
@@ -177,7 +177,7 @@ impl Service {
                     _ => self.mine(key, query),
                 }
             }
-            _ => error(NOT_FOUND, "no such war driving request"),
+            _ => error(NOT_FOUND, "no such wardriving request"),
         }
     }
 
@@ -296,7 +296,7 @@ impl Service {
         match self.store.csv(year, month) {
             Ok(csv) => (OK, CSV, csv.into_bytes()),
             Err(e) => {
-                eprintln!("War driving: could not read the data: {e}");
+                eprintln!("Wardriving: could not read the data: {e}");
                 refused(Refusal::Disk)
             }
         }
@@ -327,7 +327,7 @@ impl Service {
                     Err(refusal) => refused(refusal),
                 }
             }
-            _ => error(NOT_FOUND, "no such war driving request"),
+            _ => error(NOT_FOUND, "no such wardriving request"),
         }
     }
 }
@@ -345,7 +345,7 @@ pub fn client_address(peer: IpAddr, forwarded_for: Option<&str>, trusted: Option
         .unwrap_or(peer)
 }
 
-/// The running server's war driving. `None` until [`init`], or when the data could not be read.
+/// The running server's wardriving. `None` until [`init`], or when the data could not be read.
 static SERVICE: Mutex<Option<Service>> = Mutex::new(None);
 static TRUSTED_PROXY: Mutex<Option<IpAddr>> = Mutex::new(None);
 
@@ -365,7 +365,7 @@ pub fn trusted_proxy() -> Option<IpAddr> {
 fn with_service(answer: impl FnOnce(&mut Service) -> Reply) -> Reply {
     match SERVICE.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
         Some(service) => answer(service),
-        None => error(SERVER_ERROR, "the war driving data could not be opened; see the server log"),
+        None => error(SERVER_ERROR, "the wardriving data could not be opened; see the server log"),
     }
 }
 

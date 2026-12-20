@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radio boards · Må:rse handbook</title>
-<meta name="description" content="The four boards Må:rse runs on, and what each can do.">
+<meta name="description" content="The six boards Må:rse runs on, and what each can do.">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -13,17 +13,17 @@
   <header>
     <p class="kicker">Roles · Reference</p>
     <h1>Radio boards</h1>
-    <p class="lede">The four boards Må:rse runs on, and what each can do.</p>
+    <p class="lede">The six boards Må:rse runs on, and what each can do.</p>
   </header>
   <div class="tldr">
     <span class="label">TL;DR</span>
-    <p><strong>What:</strong> Må:rse runs on four LoRa boards with an SX1262 radio: <strong>Heltec V4</strong> (ESP32-S3 with a display), <strong>Seeed XIAO nRF52840</strong> with a Wio-SX1262, <strong>Seeed XIAO ESP32-S3</strong> and the <strong>RAK WisMesh Tag</strong>. They cost roughly €20–40 and connect to a phone over Bluetooth or USB.</p>
+    <p><strong>What:</strong> Må:rse runs on six LoRa boards with an SX1262 radio: <strong>Heltec V4</strong> and <strong>Heltec V3</strong> (ESP32-S3 with a display), <strong>Heltec T114</strong> (nRF52840 with a colour display), <strong>Seeed XIAO nRF52840</strong> with a Wio-SX1262, <strong>Seeed XIAO ESP32-S3</strong> and the <strong>RAK WisMesh Tag</strong>. They cost roughly €20–40 and connect to a phone over Bluetooth or USB.</p>
     <p><strong>Why:</strong> Choosing the board is choosing a connection. Heltec V4 gives a display and Wi-Fi. The nRF52840 boards are the low-power choice with Bluetooth and USB.</p>
     <div class="prosCons">
       <div class="pros"><h4>Strengths</h4><ul><li>Same firmware logic on all boards, written once in Rust</li><li>Signed firmware updates over USB, Bluetooth and Wi-Fi</li><li>Battery measurement and energy-aware forwarding on the boards that have a divider</li><li>A web flasher: no tools to install</li></ul></div>
       <div class="cons"><h4>Good to know</h4><ul><li>ESP32 boards have almost no stack to spare when a host is attached</li><li>Bluetooth on ESP32 boards is built in.</li></ul></div>
     </div>
-    <p class="meta"><span class="badge b-released">released</span> Firmware for all four is on the releases page. </p>
+    <p class="meta"><span class="badge b-released">released</span> Firmware for all six is built by the release workflow. The Heltec V3 and T114 are new and not yet tested on hardware. </p>
   </div>
   <div class="table-wrap"><table>
     <tr><th>Board</th><th>Chip</th><th>Connects by</th><th>Special</th><th>Status</th></tr>
@@ -31,6 +31,8 @@
     <tr><td><strong>XIAO nRF52840</strong> + Wio-SX1262</td><td>nRF52840 + SX1262</td><td>USB and Bluetooth</td><td>Low power; UF2 bootloader; battery measurement</td><td><span class="badge b-bench">bench-tested</span></td></tr>
     <tr><td><strong>XIAO ESP32-S3</strong> + Wio</td><td>ESP32-S3 + SX1262</td><td>USB, Bluetooth or Wi-Fi</td><td>No battery divider: battery shows unknown</td><td><span class="badge b-released">released</span></td></tr>
     <tr><td><strong>RAK WisMesh Tag</strong></td><td>nRF52840 (RAK4630)</td><td>USB and Bluetooth</td><td>Tag form factor</td><td><span class="badge b-released">released</span></td></tr>
+    <tr><td><strong>Heltec V3</strong></td><td>ESP32-S3 + SX1262</td><td>USB (through a CP2102 on UART0), Bluetooth or Wi-Fi</td><td>OLED display and button; no power amplifier module; battery measurement</td><td>built, not yet tested on hardware</td></tr>
+    <tr><td><strong>Heltec Mesh Node T114</strong></td><td>nRF52840 + SX1262</td><td>USB and Bluetooth</td><td>240 x 135 colour screen with five pages; UF2 bootloader; battery measurement</td><td>built, not yet tested on hardware</td></tr>
   </table></div>
 
   <h2 id="flash">Putting Må:rse on a board</h2>

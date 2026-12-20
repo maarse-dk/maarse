@@ -11,7 +11,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 /**
- * The shared map: everybody's published measurements, fetched from the war driving server as fields. An optional
+ * The shared map: everybody's published measurements, fetched from the wardriving server as fields. An optional
  * layer under one's own fields, off until switched on. The PC web client has the same rules (covSharedCells in
  * maarse-client/index.html).
  */

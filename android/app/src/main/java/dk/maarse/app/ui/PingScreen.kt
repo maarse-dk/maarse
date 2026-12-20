@@ -110,12 +110,13 @@ fun PingPage() {
             SearchField(find, { find = it }, tr("Name or address (32 hex characters)"))
             val f = find.trim().lowercase()
             if (Regex("[0-9a-f]{32}").matches(f)) Group { ListRow(f.take(8) + "…", raw = true, sub = tr("This address"), onClick = { dest = f; sheet = null }) }
-            val known = nodes.values.filter { f.isEmpty() || Node.label(it.addr).lowercase().contains(f) || it.addr.startsWith(f) }.sortedBy { Node.label(it.addr).lowercase() }
-            Group {
-                known.forEachIndexed { i, n ->
-                    ListRow(friendlyName(Node.label(n.addr)), raw = true, sub = listOfNotNull(kindLabel(n), hopsText(n.hops)).joinToString(" · "), trailing = Trailing.Radio(n.addr == dest), onClick = { dest = n.addr; sheet = null })
-                    if (i < known.lastIndex) RowDivider(16.dp)
-                }
+            val known = nodes.values.filter { f.isEmpty() || Node.label(it.addr).lowercase().contains(f) || it.addr.startsWith(f) }
+                .sortedWith(compareBy({ isUnnamed(Node.label(it.addr)) }, { Node.label(it.addr).lowercase() }))
+            CappedGroup(known, keep = { it.addr == dest || !isUnnamed(Node.label(it.addr)) }, stateKey = "ping-target") { n, last ->
+                val (name, code) = listName(Node.label(n.addr))
+                val at = if (code != null && n.lastHeard > 0) tr("heard {0}", time(n.lastHeard)) else null
+                ListRow(name, raw = true, sub = listOfNotNull(kindLabel(n), hopsText(n.hops), at, code).joinToString(" · "), trailing = Trailing.Radio(n.addr == dest), onClick = { dest = n.addr; sheet = null })
+                if (!last) RowDivider(16.dp)
             }
             androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
         }

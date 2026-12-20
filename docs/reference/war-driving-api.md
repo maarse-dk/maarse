@@ -1,8 +1,8 @@
-# War driving requests
+# Wardriving requests
 
 > **Type:** reference · **Status:** released in 0.9.15.
 
-War driving is recording where a radio hears the Må:rse network. A Må:rse server (`maarse-server`) can receive the
+Wardriving is recording where a radio hears the Må:rse network. A Må:rse server (`maarse-server`) can receive the
 measurements, publish them as open data (CC0) and keep a top list. A `maarse-host` does not answer these requests.
 
 Facts from `maarse-host/src/wardriving/` (`api.rs` requests and limits, `store.rs` checks and storage, `hex.rs` the
@@ -16,10 +16,10 @@ Under **Settings** in the server dashboard, saved in `settings.txt`. The options
 
 | In the dashboard | In `settings.txt` | Default | Meaning |
 | --- | --- | --- | --- |
-| Accept war driving uploads | `--wardriving-uploads` | off | Receive and publish. When off, every request below answers 404, except deleting one's own data. |
-| War driving storage limit (MB) | `--wardriving-limit-mb <n>` | 500 | Most room for the data files (1 MB = 1,048,576 bytes). 0 leaves no room. |
-| War driving publication delay (minutes) | `--wardriving-delay-min <n>` | 60 | How long after an upload others see a point. The sender sees it at once. 0 publishes at once. |
-| War driving trusted proxy | `--wardriving-proxy <ip>` | none | One IP address of a reverse proxy. Only from it is `X-Forwarded-For` believed. |
+| Accept wardriving uploads | `--wardriving-uploads` | off | Receive and publish. When off, every request below answers 404, except deleting one's own data. |
+| Wardriving storage limit (MB) | `--wardriving-limit-mb <n>` | 500 | Most room for the data files (1 MB = 1,048,576 bytes). 0 leaves no room. |
+| Wardriving publication delay (minutes) | `--wardriving-delay-min <n>` | 60 | How long after an upload others see a point. The sender sees it at once. 0 publishes at once. |
+| Wardriving trusted proxy | `--wardriving-proxy <ip>` | none | One IP address of a reverse proxy. Only from it is `X-Forwarded-For` believed. |
 
 **Behind a reverse proxy the trusted proxy must be set**, or everyone shares one client address and therefore one
 limit (10 new contributors a day for all together). The proxy must add the client's address as the last entry of
@@ -210,7 +210,7 @@ Everything measured is public, including the starting point of a trip, and free 
 
 ## Admin
 
-In the dashboard's **War driving** tab, behind the admin login:
+In the dashboard's **Wardriving** tab, behind the admin login:
 
 | Request | Does |
 | --- | --- |
@@ -231,5 +231,5 @@ In `<data>/wardriving/`:
 
 These files hold the exact times and positions and the link to the contributor: they are not for publication. At
 start they are read again, and an unfinished last line (the server stopped while writing) is cut off. If
-`contributors.json` is damaged, war driving answers 500 and the server log says why; nothing is changed. The
+`contributors.json` is damaged, wardriving answers 500 and the server log says why; nothing is changed. The
 position index and map totals are kept in memory and grow with the number of points.

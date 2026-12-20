@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 
-/** Må:rse on the car screen (Android Auto): a map of the mesh, messages and war driving. */
+/** Må:rse on the car screen (Android Auto): a map of the mesh, messages and wardriving. */
 class MaarseCarService : CarAppService() {
     // Only Google's own car hosts (Android Auto, also with the Desktop Head Unit) may connect.
     override fun createHostValidator(): HostValidator =
@@ -53,7 +53,7 @@ object CarSettings {
     /** The route driven this trip, on the car map (the phone's own switch lives only on its map screen). On by default. */
     fun showRoute(context: Context) = prefs(context).getBoolean("route", true)
     fun setShowRoute(context: Context, on: Boolean) = prefs(context).edit().putBoolean("route", on).apply()
-    /** War driving used to be able to start by itself; the stored choice is removed. */
+    /** Wardriving used to be able to start by itself; the stored choice is removed. */
     fun forgetAutoStart(context: Context) = prefs(context).edit().remove("auto").apply()
 }
 
@@ -107,10 +107,10 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
     private fun startOrStop() {
         if (Mapping.state.value.active) {
             Mapping.stop()
-            toast(tr("War driving stopped"))
+            toast(tr("Wardriving stopped"))
         } else when (Mapping.ready(carContext)) {
             Mapping.Start.OK -> screenManager.push(CarWarDriveWarningScreen(carContext, map))
-            Mapping.Start.NO_RADIO -> toast(tr("War driving needs a radio"))
+            Mapping.Start.NO_RADIO -> toast(tr("Wardriving needs a radio"))
             Mapping.Start.NO_SETUP -> {}
             Mapping.Start.NO_LOCATION -> askForLocation()
         }
@@ -127,7 +127,7 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
     override fun onGetTemplate(): Template {
         shown = map.summary()
         shownUnread = unread()
-        // Two buttons only, to leave the map free: Messages, and the menu that holds the rest (war driving included).
+        // Two buttons only, to leave the map free: Messages, and the menu that holds the rest (wardriving included).
         val actions = carTabs(carContext, { screenManager.push(it) }, map) { startOrStop() }
         // The private navigation build: nothing but the map and the buttons.
         if (BuildConfig.CAR_NAVIGATION) return NavigationTemplate.Builder()

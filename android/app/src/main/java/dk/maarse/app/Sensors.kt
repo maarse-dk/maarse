@@ -194,11 +194,24 @@ object Sensors {
     fun newSetup(tpl: String): JSONObject {
         val t = templates().firstOrNull { it.key == tpl }
             ?: SensorTemplate("blank", "", "", """{"name":"","sources":[{"chan":1,"kind":"voltage","name":"Battery","input":{"type":"battery"}}],"rules":[]}""")
-        val s = JSONObject("""{"v":1,"board":"${usbBoard?.takeIf { boardAvailable(it) } ?: "heltec_v4"}","interval_s":900,"sleep":true,
+        val s = JSONObject("""{"v":1${usbBoard?.takeIf { boardAvailable(it) }?.let { "," + "\"board\":\"$it\"" } ?: ""},"interval_s":900,"sleep":true,
             "report_to":{"owners":[0],"channel":false},"alarm_to":{"owners":[0],"channel":false},"channel":""}""")
         val body = JSONObject(t.json)
+        translateTemplate(body)
         for (k in body.keys()) s.put(k, body.get(k))
         return s
+    }
+
+    /**
+     * The words of a starting point (setup, rule and source names, alarm texts) in the language of the person who
+     * makes the sensor: they are stored on the sensor and sent with every alarm.
+     */
+    private fun translateTemplate(setup: JSONObject) {
+        fun put(o: JSONObject, key: String) { val v = o.optString(key); if (v.isNotBlank()) o.put(key, tr(v)) }
+        fun each(a: JSONArray?, f: (JSONObject) -> Unit) { if (a != null) for (i in 0 until a.length()) f(a.getJSONObject(i)) }
+        put(setup, "name")
+        each(setup.optJSONArray("sources")) { put(it, "name") }
+        each(setup.optJSONArray("rules")) { r -> put(r, "name"); each(r.optJSONArray("then")) { put(it, "text") } }
     }
 
     // ----- the host's HTTP API -----
@@ -359,7 +372,7 @@ object Sensors {
     /** Sends the compiled setup to a sensor we own, over the radio (it applies it after its next wake-up). */
     fun sendRadio(): String {
         val d = design ?: return "Nothing to send"
-        val node = d.node ?: claimedNode?.also { d.node = it } ?: return "Take the new board over USB first: Sensors, Set up a sensor, New board. After that you can send the setup from here."
+        val node = d.node ?: claimedNode?.also { d.node = it } ?: return "Connect the new sensor over USB first: Sensors, Set up a sensor, First time with this sensor. After that you can send the setup from here."
         val hex = d.compiled?.takeIf { it.optBoolean("ok") }?.optString("hex") ?: return "Fix the setup first"
         val bytes = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
         val total = (bytes.size + 99) / 100
@@ -518,7 +531,7 @@ object Sensors {
     /** Adds the person behind [code] as an owner. Returns an error text, or null when the request was sent. */
     fun addOwner(node: String, code: String): String? {
         val text = code.trim().replace(Regex("\\s+"), "")
-        if (!text.startsWith(OWNER_PREFIX)) return "That is not an owner code (it starts with $OWNER_PREFIX)"
+        if (!text.startsWith(OWNER_PREFIX)) return "That is not an owner code"
         val info = try { android.util.Base64.decode(text.removePrefix(OWNER_PREFIX), android.util.Base64.URL_SAFE) } catch (e: IllegalArgumentException) { return "The owner code is damaged" }
         if (info.size < 64) return "The owner code is too short"
         val used = owners.value[node].orEmpty().map { it.slot }.toSet()

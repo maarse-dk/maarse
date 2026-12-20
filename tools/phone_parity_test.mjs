@@ -109,7 +109,7 @@ const WORDS = [
   "Connected, nobody in reach yet", "Announce now", "Airtime, last hour", "Neighbours and routes", "All numbers",
   "Account and devices", "Appearance and language",
   "Internet and sharing", "APRS (amateur radio)", "Satellite link", "Traffic and debugging",
-  "No node shares a position yet", "Tap a point to see who it is and how well you hear it.", "Nodes and repeaters announcing themselves, live",
+  "No device shares a position yet", "Tap a point to see who it is and how well you hear it.", "Nodes and repeaters announcing themselves, live",
   "Heard recently", "No conversations yet", "Came directly", "Role and regions",
 ];
 for (const w of WORDS) {

@@ -811,7 +811,7 @@
   "--wardriving-delay-min": {
    "android": null,
    "argument": "<n>",
-   "description": "maarse-server: minutes before others see an uploaded war driving point (default 60); the sender sees it at once",
+   "description": "maarse-server: minutes before others see an uploaded wardriving point (default 60); the sender sees it at once",
    "server_page": null,
    "settings_txt_only": true,
    "web": null
@@ -819,7 +819,7 @@
   "--wardriving-limit-mb": {
    "android": null,
    "argument": "<n>",
-   "description": "maarse-server: most room for war driving data in MB (default 500); when it is full, uploads are refused",
+   "description": "maarse-server: most room for wardriving data in MB (default 500); when it is full, uploads are refused",
    "server_page": null,
    "settings_txt_only": true,
    "web": null
@@ -827,7 +827,7 @@
   "--wardriving-proxy": {
    "android": null,
    "argument": "<ip>",
-   "description": "maarse-server: address of the reverse proxy in front of the server; only from it is X-Forwarded-For believed, for the war driving limits per client address",
+   "description": "maarse-server: address of the reverse proxy in front of the server; only from it is X-Forwarded-For believed, for the wardriving limits per client address",
    "server_page": null,
    "settings_txt_only": true,
    "web": null
@@ -835,7 +835,7 @@
   "--wardriving-uploads": {
    "android": null,
    "argument": "",
-   "description": "maarse-server: accept war driving uploads and publish them as open data at /api/public/wardriving/ (default off; deleting one's own data always works)",
+   "description": "maarse-server: accept wardriving uploads and publish them as open data at /api/public/wardriving/ (default off; deleting one's own data always works)",
    "server_page": null,
    "settings_txt_only": true,
    "web": null

@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import dk.maarse.app.Coverage
 import dk.maarse.app.tr
 
-/** The chosen layer of the coverage map, the same on the war driving map and the ordinary one. */
+/** The chosen layer of the coverage map, the same on the wardriving map and the ordinary one. */
 internal object MapLayer {
     var current by mutableStateOf(Coverage.Layer.BEST)
 }
@@ -58,8 +58,9 @@ internal fun LayerChip() {
 
 /** What the colours of the chosen layer mean. */
 internal fun layerKeys(layer: Coverage.Layer): List<Pair<Coverage.Fill, String>> = when (layer) {
-    Coverage.Layer.BEST, Coverage.Layer.UP -> listOf(Coverage.Fill.STRONG to "Strong · 0 dB or more", Coverage.Fill.MEDIUM to "Medium · 0 to -10 dB",
+    Coverage.Layer.BEST, Coverage.Layer.UP -> if (SettingsView.advanced) listOf(Coverage.Fill.STRONG to "Strong · 0 dB or more", Coverage.Fill.MEDIUM to "Medium · 0 to -10 dB",
         Coverage.Fill.WEAK to "Weak · below -10 dB", Coverage.Fill.NONE to "No coverage")
+    else listOf(Coverage.Fill.STRONG to "Strong", Coverage.Fill.MEDIUM to "Medium", Coverage.Fill.WEAK to "Weak", Coverage.Fill.NONE to "No coverage")
     Coverage.Layer.REPEATER -> listOf(Coverage.Fill.NONE to "No coverage")
     Coverage.Layer.DEAD -> listOf(Coverage.Fill.NONE to "No coverage")
     Coverage.Layer.AGE -> listOf(Coverage.Fill.TODAY to "Today", Coverage.Fill.WEEK to "This week", Coverage.Fill.MONTH to "This month", Coverage.Fill.OLD to "Older")

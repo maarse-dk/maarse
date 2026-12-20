@@ -113,7 +113,7 @@ object History {
         val add = list.map { Link(now, it.prefix, it.snr, it.rssi) }
         links.value = links.value + add
         runCatching { file("history-links.txt").appendText(add.joinToString("") { "${it.t},${it.prefix},${it.snr},${it.rssi}\n" }) }
-        // The war driving layer: where we are, and the best signal the radio heard just now from a repeater or
+        // The wardriving layer: where we are, and the best signal the radio heard just now from a repeater or
         // anchor. The rest of the list was heard earlier, perhaps far from here, over the internet, or is a person.
         if (!CarMap.coverageTrusted(Node.prefs.mode)) return
         location()?.let { (lat, lon) ->

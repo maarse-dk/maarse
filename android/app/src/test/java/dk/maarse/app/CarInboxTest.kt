@@ -35,8 +35,8 @@ class CarInboxTest {
 
     @Test fun anUnnamedNodeIsNotReadAsItsAddress() {
         val c = CarInbox.conversation("dm:$anna", "42629ea0", listOf(msg(1, "dm:$anna", "hi")), 0) { "42629ea0" }!!
-        assertEquals("Unnamed · 4262", c.title)
-        assertEquals("Unnamed · 4262", c.lines.single().senderName)
+        assertEquals("Unnamed radio · 4262", c.title)
+        assertEquals("Unnamed radio · 4262", c.lines.single().senderName)
     }
 
     @Test fun onlyTheFiveNewestMessagesAreGiven() {

@@ -1,4 +1,4 @@
-//! The war driving data: contributors and their points.
+//! The wardriving data: contributors and their points.
 //!
 //! Files in the folder given to [`Store::open`]:
 //!
@@ -319,7 +319,7 @@ fn append_lines(path: &Path, lines: &[u8]) -> io::Result<u64> {
 }
 
 fn disk(error: io::Error) -> Refusal {
-    eprintln!("War driving: could not read or write the data: {error}");
+    eprintln!("Wardriving: could not read or write the data: {error}");
     Refusal::Disk
 }
 
@@ -648,7 +648,7 @@ pub struct Mine {
     pub more: bool,
 }
 
-/// All war driving data of a server.
+/// All wardriving data of a server.
 pub struct Store {
     dir: PathBuf,
     limit: u64,
@@ -804,7 +804,7 @@ impl Store {
             // The last line was never finished, so it was never confirmed: cut it off.
             bytes.truncate(bytes.iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1));
             std::fs::OpenOptions::new().write(true).open(path)?.set_len(bytes.len() as u64)?;
-            eprintln!("War driving: removed an unfinished last line from {}", path.display());
+            eprintln!("Wardriving: removed an unfinished last line from {}", path.display());
         }
         self.used += bytes.len() as u64;
         let mut unreadable = 0;
@@ -824,7 +824,7 @@ impl Store {
             member.insert(id, m);
         }
         if unreadable > 0 {
-            eprintln!("War driving: skipped {unreadable} unreadable line(s) in {}", path.display());
+            eprintln!("Wardriving: skipped {unreadable} unreadable line(s) in {}", path.display());
         }
         Ok(())
     }

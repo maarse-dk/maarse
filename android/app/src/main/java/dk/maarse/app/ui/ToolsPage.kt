@@ -53,7 +53,7 @@ private data class ToolCard(val page: MePage, val art: Art, val sub: String, val
 /** The name of a page in the simple view: plain words for the two tools whose names are jargon. */
 fun MePage.shownTitle(): String = if (SettingsView.advanced) title else when (this) {
     MePage.X_SIGHT -> "Find with the camera"
-    MePage.WARDRIVING -> "Signal map"
+    MePage.WARDRIVING -> "Wardriving"
     else -> title
 }
 
@@ -61,7 +61,7 @@ private enum class Art { PULSE, SOS, JOURNEY, PING, LIST, NODES, SIGHT, GAUGE, A
 
 /** The Tools page (You › Tools): safety, troubleshooting, finding radios, coverage and air, as cards with a picture. */
 @Composable
-fun ToolsPage(onGo: (MePage) -> Unit) {
+fun ToolsPage(onGo: (MePage) -> Unit, troubleFirst: Boolean = false) {
     val coverage by History.coverageOn.collectAsState()
     var keep by remember { mutableStateOf(History.keep) }
     val trip by dk.maarse.app.CheckIn.trip.collectAsState()
@@ -74,7 +74,7 @@ fun ToolsPage(onGo: (MePage) -> Unit) {
     val groups = listOf(
         "Safety" to listOf(
             ToolCard(MePage.X_OK, Art.PULSE, if (trip != null) tr("It is on") else Node.prefs.favUsers.firstOrNull()?.let { tr("{0} gets the alarm", friendlyName(Node.label(it))) } ?: tr("A contact gets the alarm")),
-            ToolCard(MePage.X_EMERGENCY, Art.SOS, if (adv) (if (favs == 0) "#nød" else tr("#nød and {0}", tr(plural(favs, "favourite")))) else if (favs == 0) tr("Sends to the emergency channel") else tr("Sends to the emergency channel and {0}", tr(plural(favs, "favourite")))),
+            ToolCard(MePage.X_EMERGENCY, Art.SOS, if (adv) (if (favs == 0) "#nød" else tr("#nød and {0}", plural(favs, "favourite"))) else if (favs == 0) tr("Sends to the emergency channel") else tr("Sends to the emergency channel and {0}", plural(favs, "favourite"))),
         ),
         "Troubleshooting" to listOf(
             ToolCard(MePage.X_JOURNEY, Art.JOURNEY, tr("See the way to someone")),
@@ -84,7 +84,7 @@ fun ToolsPage(onGo: (MePage) -> Unit) {
             ToolCard(MePage.X_DHT, Art.RING, tr("Does the backbone DHT work"), advanced = true),
         ),
         "Find radios" to listOf(
-            ToolCard(MePage.X_SIGHT, Art.SIGHT, tr("Point with the camera")),
+            ToolCard(MePage.X_SIGHT, Art.SIGHT, tr(if (adv) "Point with the camera" else "See which way it is")),
             ToolCard(MePage.X_FOX, Art.GAUGE, tr("Find a hidden radio"), needsRadio = true),
             ToolCard(MePage.X_AIM, Art.ANTENNA, tr("Turn the antenna right"), advanced = true, needsRadio = true),
         ),
@@ -92,11 +92,12 @@ fun ToolsPage(onGo: (MePage) -> Unit) {
             ToolCard(MePage.X_WALK, Art.WALK, tr("Where a repeater can be reached"), needsRadio = true),
             ToolCard(MePage.WARDRIVING, Art.BUBBLES, tr("Where your radio hears the network"), needsRadio = true),
             ToolCard(MePage.X_SPECTRUM, Art.WAVE, tr("Who is on the air"), advanced = true, needsRadio = true),
-            ToolCard(MePage.X_RECORDINGS, Art.BARS, if (saved == 0) tr("Saved scans") else tr(plural(saved, "saved scan")), advanced = true),
+            ToolCard(MePage.X_RECORDINGS, Art.BARS, if (saved == 0) tr("Recordings") else plural(saved, "saved scan"), advanced = true),
         ),
     )
     var hidden = 0
-    groups.forEach { (title, all) ->
+    // The "Troubleshooting" shortcut shows that group at the top.
+    (if (troubleFirst) groups.sortedBy { it.first != "Troubleshooting" } else groups).forEach { (title, all) ->
         val cards = all.filter { adv || !it.advanced }
         hidden += all.size - cards.size
         GroupTitle(title)
@@ -115,14 +116,14 @@ fun ToolsPage(onGo: (MePage) -> Unit) {
     GroupTitle("Options")
     Group {
         ToggleRow("Keep history", "Battery, noise and neighbours for 7 days. Stays on the phone.", keep, last = !adv) { keep = it; History.keep = it }
-        // The war driving layer is also under Map › Layers; here only in the Advanced view.
-        if (adv) ToggleRow("Show war driving on the map", "An extra layer on the map: where your radio has heard others.", coverage, last = true) { History.showCoverage = it }
+        // The wardriving layer is also under Map › Layers; here only in the Advanced view.
+        if (adv) ToggleRow("Show wardriving on the map", "An extra layer on the map: where your radio has heard others.", coverage, last = true) { History.showCoverage = it }
     }
     // The count of hidden items comes last, as in the mockup.
     if (hidden > 0) {
         Text(tr(if (hidden == 1) "1 technical item is hidden in the Simple view." else "{0} technical items are hidden in the Simple view.", hidden),
             Modifier.fillMaxWidth().padding(top = 12.dp), style = Type.rowSub, color = Palette.c.textSub, textAlign = TextAlign.Center)
-        SecondaryButton("Show all", { SettingsView.set(true) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        SecondaryButton("Turn on Advanced view", { SettingsView.set(true) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     }
 }
 
@@ -192,6 +193,12 @@ private fun sosText(d: DrawScope, w: Float, h: Float, c: Color) = with(d) {
 
 // ---------- Emergency message ----------
 
+/** Where the emergency message goes, in plain words in the simple view. */
+private fun emergencyTarget(favs: Int): String {
+    val channel = if (SettingsView.advanced) "#nød" else tr("the emergency channel")
+    return if (favs == 0) channel else tr("{0} and {1}", channel, plural(favs, "favourite"))
+}
+
 /**
  * The emergency message on the phone: your position and a short text to the channel #nød and your favourites, the
  * same as from the car. It asks before it sends.
@@ -206,20 +213,21 @@ fun EmergencyPage() {
     val favs = Node.prefs.favUsers.size
     val at = dk.maarse.app.PositionSource.choose(dk.maarse.app.PositionSource.radio(stats), phone?.let { dk.maarse.app.CarMap.Geo(it.latitude, it.longitude) }, Node.prefs.usePhoneGps)
     var note by remember { mutableStateOf("") }
-    PageIntro("Sends your position and a short message to the channel #nød and to your favourites.")
+    PageIntro(if (SettingsView.advanced) "Sends your position and a short message to the channel #nød and to your favourites." else "Sends your position and a short message to the emergency channel and to your favourites.")
     // The shared chain diagram with dashed lines, as on the other tool pages.
-    ChainCard(listOf(Icons.Outlined.Person to tr("You"), Icons.Outlined.Sos to "#nød", Icons.Outlined.Star to tr(plural(favs, "favourite"))), Modifier.padding(vertical = 8.dp))
+    ChainCard(listOf(Icons.Outlined.Person to tr("You"), Icons.Outlined.Sos to (if (SettingsView.advanced) "#nød" else tr("The emergency channel")), Icons.Outlined.Star to plural(favs, "favourite")), Modifier.padding(vertical = 8.dp))
     ComposerField(note, { note = it.take(120) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), placeholder = tr("Message (optional)"), maxLines = 3)
     Group {
-        ListRow("Goes to", trailing = Trailing.Value(if (SettingsView.advanced) (if (favs == 0) "#nød" else tr("#nød and {0}", tr(plural(favs, "favourite")))) else if (favs == 0) tr("The emergency channel") else tr("The emergency channel and {0}", tr(plural(favs, "favourite")))))
+        ListRow("Goes to", trailing = Trailing.Value(emergencyTarget(favs).replaceFirstChar { it.uppercase() }))
         RowDivider()
         val fromRadio = dk.maarse.app.PositionSource.radio(stats) != null
         ListRow("Position", sub = if (at == null) null else tr(if (fromRadio) "from the radio's GPS" else "from the phone"), trailing = Trailing.Value(if (at == null) tr("Not known") else tr("Exact")))
     }
+    if (favs == 0) PageNote("To add a favourite, open a chat with the person, tap the name and then the star.")
     PageNote("The emergency message always sends your exact position, also when you otherwise do not share it. It is not an emergency service: in danger, call 112.")
-    if (sent) Text("Sent to #nød" + (if (favs > 0) " " + tr("and {0}", tr(plural(favs, "favourite"))) else "") + ".", Modifier.padding(16.dp), style = Type.body, color = Palette.c.ok)
+    if (sent) Text(tr("Sent to {0}", emergencyTarget(favs)) + ".", Modifier.padding(16.dp), style = Type.body, color = Palette.c.ok)
     Spacer(Modifier.height(12.dp))
     PrimaryButton("Send emergency message", { ask = true }, Modifier.padding(horizontal = 16.dp), color = Palette.c.bad)
-    if (ask) ConfirmDialog("Send the emergency message?", tr("Your position goes to #nød") + (if (favs > 0) " " + tr("and {0}", tr(plural(favs, "favourite"))) else "") + ".", "Send",
+    if (ask) ConfirmDialog("Send the emergency message?", tr("Your position goes to {0}", emergencyTarget(favs)) + ".", "Send",
         onConfirm = { ask = false; dk.maarse.app.Emergency.send(at?.at, note); sent = true }, onDismiss = { ask = false }, icon = Icons.Outlined.Sos)
 }

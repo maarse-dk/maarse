@@ -150,7 +150,7 @@ The station is available on the local mesh.
 
 <p>From firmware 0.9.12: a radio restarts by itself if its program stops responding, usually within about two minutes. On the nRF52840 boards it now also restarts after a program error, where it used to stay stopped until someone pressed reset. A radio that keeps restarting needs attention: connect it by USB and check it.</p>
 
-<p>Choose the firmware image for the board you actually have. The two ESP32-S3 targets support Wi-Fi backbone operation. The nRF52840 targets use USB or Bluetooth for companion access. The host can run without radio hardware and exchange packets with other hosts over the backbone.</p>
+<p>Choose the firmware image for the board you actually have. The ESP32-S3 targets support Wi-Fi backbone operation. The nRF52840 targets use USB or Bluetooth for companion access. The host can run without radio hardware and exchange packets with other hosts over the backbone.</p>
 <table>
 <caption>Firmware targets in the project</caption>
 <thead><tr><th scope="col">Board</th><th scope="col">Build target</th><th scope="col">Board-specific notes</th></tr></thead>
@@ -158,6 +158,8 @@ The station is available on the local mesh.
 <tr><th scope="row">Heltec V4</th><td><code>heltec-v4</code></td><td>ESP32-S3, USB, Bluetooth or Wi-Fi, battery voltage measurement and an onboard display. The firmware's default radio setting is 10 dBm before the board's external amplifier. Verify the PA revision before relying on a power figure.</td></tr>
 <tr><th scope="row">Seeed XIAO ESP32-S3 with LoRa expansion</th><td><code>xiao-esp32s3</code></td><td>ESP32-S3 with USB, Bluetooth or Wi-Fi. The project describes battery voltage as unavailable without a divider. Verify the exact LoRa board and antenna band.</td></tr>
 <tr><th scope="row">Seeed XIAO nRF52840 with Wio-SX1262</th><td><code>xiao-nrf52840</code></td><td>USB and Bluetooth, voltage measurement, USB power detection. The application starts at <code>0x3000</code> behind a small boot guard, with two firmware slots and rollback (from 0.9.21; a board on an older release needs one flash by cable).</td></tr>
+<tr><th scope="row">Heltec WiFi LoRa 32 V3</th><td><code>heltec-v3</code></td><td>ESP32-S3, OLED display, USB through a CP2102 on UART0, Bluetooth or Wi-Fi, no power amplifier module. 8 MB flash. Built, not yet tested on hardware.</td></tr>
+<tr><th scope="row">Heltec Mesh Node T114</th><td><code>heltec-t114</code></td><td>nRF52840 with a 240 x 135 colour screen, USB and Bluetooth, voltage measurement. Same flash layout and UF2 flashing as the XIAO nRF52840. Built, not yet tested on hardware.</td></tr>
 <tr><th scope="row">RAK WisMesh Tag</th><td><code>wismesh-tag</code></td><td>RAK4630/nRF52840, USB and Bluetooth, voltage measurement. Same flash layout as the XIAO nRF52840: application at <code>0x3000</code>, two firmware slots with rollback (from 0.9.21; a board on an older release needs one flash by cable).</td></tr>
 </tbody></table>
 <p>The repository records specific hardware exercises, including Heltec V4.3 Wi-Fi association, reconnect and Bluetooth switching.</p>

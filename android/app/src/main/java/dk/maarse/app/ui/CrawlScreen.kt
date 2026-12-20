@@ -43,20 +43,21 @@ fun CrawlPage() {
     var interval by remember { mutableStateOf("15") }
     var menu by remember { mutableStateOf(false) }
     val busy = run?.finished == false
+    Node.conn.collectAsState().value
 
     Column(Modifier.fillMaxWidth()) {
         // Mockup: one line, "Start at" as a row with a sheet, the start button; the numbers in the Advanced view.
         PageIntro("Asks the repeaters you administer who they hear, one at a time.")
-        val known = nodes.values.sortedBy { Node.label(it.addr).lowercase() }
+        val noRadio = dk.maarse.app.SignalTools.noRadio(ctx) && !busy
+        if (noRadio) PrerequisiteLine(tr("The radio is not connected"), tr("Connect radio"), { PageNav.open(MePage.RADIOHOME) })
+        val known = nodes.values.sortedWith(compareBy({ isUnnamed(Node.label(it.addr)) }, { Node.label(it.addr).lowercase() }))
         Group(Modifier.padding(top = 8.dp)) {
             NavRow("Start at", value = if (start.isEmpty()) tr("Choose") else friendlyName(Node.label(start)), last = true) { if (!busy) menu = true }
         }
         if (menu) Sheet("Choose a device", { menu = false }) {
-            Group {
-                known.forEachIndexed { i, n ->
-                    ListRow(friendlyName(Node.label(n.addr)), raw = true, trailing = Trailing.Radio(start == n.addr), onClick = { start = n.addr; menu = false })
-                    if (i < known.lastIndex) RowDivider(16.dp)
-                }
+            CappedGroup(known, keep = { it.addr == start || !isUnnamed(Node.label(it.addr)) }, stateKey = "crawl-start") { n, last ->
+                ListRow(friendlyName(Node.label(n.addr)), raw = true, trailing = Trailing.Radio(start == n.addr), onClick = { start = n.addr; menu = false })
+                if (!last) RowDivider(16.dp)
             }
         }
         if (SettingsView.advanced) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -77,7 +78,7 @@ fun CrawlPage() {
             if (busy) Crawl.stop()
             else if (start.isNotEmpty()) Crawl.start(start, max.toIntOrNull() ?: 8, depth.toIntOrNull() ?: 3, interval.toIntOrNull() ?: 15)
             else menu = true
-        }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !noRadio)
         if (run?.edges?.isNotEmpty() == true) Group { NavRow("Export CSV", last = true) {
             val r = run ?: return@NavRow
             val i = Intent(Intent.ACTION_SEND).apply {

@@ -37,7 +37,7 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | --- | --- | --- | --- |
 | Map with layers and filters | found | found | check look |
 | Offline map (download, installed file) | found (`OfflineMap*.kt`) | found (download panel, PMTiles) | check |
-| War driving on the map and found-on-trip | found | found | check |
+| Wardriving on the map and found-on-trip | found | found | check |
 | Explore: Pages search, Favourites, Announced now | found | found (seen in Chrome) | level |
 | Your Pages, Pages settings, publish | found | found | check |
 
@@ -69,7 +69,7 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | Server on this phone, Following this phone | found | none (the PC is the host itself) | Android only by nature |
 | Android Auto | found | none | Android only |
 | Android Auto: Pages | found on the phone | none | Android Auto: not offered (decided 2026-12-20: tried as text, unusable) |
-| Android Auto: Menu > Map (switches: shared map, war driving cells, route; Start/Stop war driving; War driving options). The strip has only Messages and Menu; the record button and the "Show on the map" row are gone | found (layer sheet; the car list flips the same shared-map and war driving settings) | none (Android Auto only) | built 2026-12-20, not seen on a head unit |
+| Android Auto: Menu > Map (switches: shared map, wardriving cells, route; Start/Stop wardriving; Wardriving options). The strip has only Messages and Menu; the record button and the "Show on the map" row are gone | found (layer sheet; the car list flips the same shared-map and wardriving settings) | none (Android Auto only) | built 2026-12-20, not seen on a head unit |
 | First-start screens (welcome, account, share, radio) | found (4 screens) | found (name dialog, connect page) | check |
 
 ## What this means

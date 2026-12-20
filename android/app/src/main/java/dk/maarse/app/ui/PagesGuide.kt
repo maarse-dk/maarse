@@ -72,24 +72,25 @@ internal fun PagesReadGuide(onClose: () -> Unit) {
         when (step) {
             ReadStep.WHAT -> {
                 GuideQuestion(Scene.PAGE, "Pages are small web pages over radio")
-                GuideNote("A Page is a .mu file. You open it with a maarse:// address, also without internet.")
+                GuideNote("A Page is a few screens of text and pictures that somebody nearby shares. It also works without internet.")
+                WhyCard("Pages travel over the radio from device to device, so you can read them where there is no mobile network or internet.")
             }
             ReadStep.WHICH -> {
                 GuideQuestion(null, "Pages servers nearby")
                 Group {
-                    ListRow(tr(plural(servers.size, "Pages server")) + " " + tr("heard right now"), raw = true, sub = tr("Announced now in Explore"), trailing = Trailing.None)
+                    ListRow(plural(servers.size, "Pages server") + " " + tr("heard right now"), raw = true, sub = tr("Announced now in Explore"), trailing = Trailing.None)
                 }
                 if (servers.isEmpty()) GuideNote("None heard yet. Over radio a server announces itself every few hours, over the internet every ten minutes.")
                 else Group {
                     servers.forEachIndexed { i, a ->
                         val nodes = Node.nodes.value
-                        val hops = nodes[a]?.hops?.let { h -> if (h <= 0) tr("direct") else tr(plural(h, "hop")) }
+                        val hops = nodes[a]?.hops?.let { h -> hopsPlain(h.coerceAtLeast(0)) }
                         ListRow(name(a), raw = true, sub = hops, trailing = Trailing.Radio(chosen == a), onClick = { chosen = a })
                         if (i < servers.lastIndex) RowDivider(16.dp)
                     }
                 }
                 Group(Modifier.padding(top = 4.dp)) {
-                    ListRow("Type an address instead", sub = "maarse://…", leading = { Tile(Icons.Outlined.Language) }, onClick = { onClose() })
+                    ListRow("Type an address instead", sub = tr("If somebody sent you one"), leading = { Tile(Icons.Outlined.Language) }, onClick = { onClose() })
                 }
             }
             ReadStep.FETCH -> {

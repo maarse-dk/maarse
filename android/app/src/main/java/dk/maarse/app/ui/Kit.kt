@@ -254,15 +254,58 @@ fun plainSiteText(s: String): String {
     return s.replace(Regex("(?i)\\bbackbone\\b"), tr("server")).let { if (it == "nj01 · Må:rse server") tr("Må:rse server") else it }
 }
 
-/** Shows a person without a name as "Unnamed · 4230" instead of the 8 hex characters. */
+// Nodes without a name. In a list with a subtitle the title says what it is ("Unnamed repeater") and the subtitle
+// carries the four characters of its address; where there is only one line it is "Unnamed repeater · 4e41".
+// A nickname or an announced name wins before any of this is reached (Node.label).
+private val HEX8 = Regex("[0-9a-f]{8}")
+
+/** What an unnamed node is called, from what is known about it: a repeater, a person, otherwise a radio. */
+fun unnamedKind(kind: NodeKind): String = tr(when (kind) { NodeKind.REPEATER -> "Unnamed repeater"; NodeKind.PERSON -> "Unnamed person"; NodeKind.UNKNOWN -> "Unnamed radio" })
+
+/** The one-line name of an unnamed node; [code] is the four characters that tell two apart. */
+fun unnamedName(kind: NodeKind, code: String): String = unnamedKind(kind) + " · " + code
+
+/** A MeshCore node's name: its own, or what it is and the start of its key (types: 1 chat, 2 repeater). */
+fun mcName(name: String, key: String, type: Int): String =
+    name.ifBlank { unnamedName(when (type) { 1 -> NodeKind.PERSON; 2 -> NodeKind.REPEATER; else -> NodeKind.UNKNOWN }, key.take(4)) }
+
+/** What is known about a node by the start of its address; the node sets it when it starts (tests have no node). */
+var nodeKindLookup: (String) -> NodeKind = { NodeKind.UNKNOWN }
+
+/** Shows a node without a name as "Unnamed repeater · 4230" instead of the 8 hex characters. */
 fun friendlyName(title: String): String =
-    if (Regex("[0-9a-f]{8}").matches(title)) tr("Unnamed") + " · " + title.take(4) else title
+    if (HEX8.matches(title)) unnamedName(nodeKindLookup(title), title.take(4)) else title
 
-/** True for a person shown by their 8 hex characters only (no name, no nickname). */
-fun isUnnamed(title: String): Boolean = friendlyName(title) != title || title.startsWith(tr("Unnamed") + " · ")
+/** True for a node shown without a name (no name, no nickname). */
+fun isUnnamed(title: String): Boolean = HEX8.matches(title) || NodeKind.entries.any { title.startsWith(unnamedKind(it) + " · ") }
 
-/** The text an avatar draws its letters from: unnamed people get "?", not the digits of their address. */
+/** A name for a list row that has a subtitle: the title, and the code to put in the subtitle (null when it has a name). */
+fun listName(label: String): Pair<String, String?> {
+    val full = friendlyName(label)
+    return if (isUnnamed(full)) full.substringBeforeLast(" · ") to full.substringAfterLast(" · ") else full to null
+}
+
+/** The text an avatar draws its letters from: unnamed nodes get "?", not the digits of their address. */
 fun avatarTitle(title: String): String = if (isUnnamed(title)) "?" else title
+
+/** An address that can be a person: 32 hex characters, not all zeros. */
+fun usableAddr(a: String): Boolean = a.length == 32 && a.any { it != '0' }
+
+/**
+ * A picker list with the named entries first. The unnamed ones are folded away behind a button (unless there is
+ * nothing else to show, or [open] is set because the person is searching).
+ */
+@Composable
+fun <T> NamedFirstGroup(rows: List<T>, unnamed: (T) -> Boolean, keep: (T) -> Boolean, stateKey: String, open: Boolean = false, row: @Composable (T, Boolean) -> Unit) {
+    var all by androidx.compose.runtime.saveable.rememberSaveable(stateKey) { androidx.compose.runtime.mutableStateOf(false) }
+    val main = rows.filter { !unnamed(it) || keep(it) }
+    val rest = rows.size - main.size
+    val shown = if (open || all || main.isEmpty()) rows else main
+    if (shown.isNotEmpty()) Group { shown.forEachIndexed { i, r -> row(r, i == shown.lastIndex) } }
+    if (!open && main.isNotEmpty() && rest > 0) androidx.compose.material3.TextButton({ all = !all }, Modifier.padding(horizontal = 12.dp).heightIn(min = 48.dp)) {
+        RawText(if (all) tr("Show fewer") else tr("Show unnamed ({0})", rest))
+    }
+}
 
 /** A row of filter pills that scrolls sideways when it does not fit. */
 @Composable
@@ -362,10 +405,10 @@ fun <T> CappedGroup(rows: List<T>, keep: (T) -> Boolean, stateKey: String, modif
     val ordered = rows.filter(keep) + rows.filterNot(keep)
     val top = maxOf(SIMPLE_ROW_CAP, rows.count(keep))
     val shown = if (!capped || all) rows else ordered.take(top)
-    if (capped && !all) RawText(tr("{0} of {1} shown", shown.size, rows.size), Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+    if (capped && !all && shown.size < rows.size) RawText(tr("{0} of {1} shown", shown.size, rows.size), Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
         style = MaterialTheme.typography.bodySmall, color = Palette.c.textSub)
     Group(modifier) { shown.forEachIndexed { i, r -> row(r, i == shown.lastIndex) } }
-    if (capped) androidx.compose.material3.TextButton({ all = !all }, Modifier.padding(horizontal = 12.dp).heightIn(min = 48.dp)) {
+    if (capped && top < rows.size) androidx.compose.material3.TextButton({ all = !all }, Modifier.padding(horizontal = 12.dp).heightIn(min = 48.dp)) {
         RawText(if (all) tr("Show fewer") else tr("Show all {0}", rows.size))
     }
 }

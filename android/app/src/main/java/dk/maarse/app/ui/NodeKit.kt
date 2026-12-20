@@ -33,15 +33,15 @@ import dk.maarse.app.NodeEntry
 
 /** Small helpers shared by Nodes, Mesh, Map and Sensors (Kit.kt belongs to the shell work). */
 
-/** "1 link", "2 links". */
-fun plural(n: Int, one: String, many: String = one + "s") = "$n " + if (n == 1) one else many
+/** "1 link", "2 links", in the person's language (the language files hold "{0} link" and "{0} links"). */
+fun plural(n: Int, one: String, many: String = one + "s") = tr("{0} " + if (n == 1) one else many, n)
 
 /** "3 hops", "1 hop", "Nearby". */
 fun hopsText(h: Int?): String? = h?.let { hopsPlain(it, SettingsView.advanced) }
 
 /** Plain words for the number of stops: "direct", "via 1 other", "via 3 others"; the Advanced view keeps "3 hops". */
 fun hopsPlain(h: Int, advanced: Boolean = SettingsView.advanced): String =
-    if (advanced) tr(if (h == 0) "Nearby" else plural(h, "hop"))
+    if (advanced) (if (h == 0) tr("Nearby") else plural(h, "hop"))
     else if (h == 0) tr("direct") else if (h == 1) tr("via 1 other") else tr("via {0} others", h)
 
 /** The signal strength as a word (Good / Fair / Weak) from the signal-to-noise ratio in dB. */
