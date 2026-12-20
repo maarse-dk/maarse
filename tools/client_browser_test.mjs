@@ -97,6 +97,15 @@ try {
   const yr = JSON.parse(youRows || "{}");
   if (yr.n >= 5 && !yr.bad?.length && yr.back && yr.lit) ok("every You menu row opens its page (" + yr.n + "), Back shows on a sub-page and its parent row is lit");
   else fail("the You menu: " + youRows);
+  // The browser's Back button (also the mouse's) goes one step back inside the app.
+  const backStep = await ev(`(async () => { markTab("settings"); setView("overview"); setView("network"); setView("firmware");
+    history.back(); await new Promise(r => setTimeout(r, 400)); const first = state.view;
+    history.back(); await new Promise(r => setTimeout(r, 400)); const second = state.view;
+    history.forward(); await new Promise(r => setTimeout(r, 400)); const forward = state.view; setView("chat");
+    return JSON.stringify({ first, second, forward, same: location.pathname }); })()`);
+  const bs = JSON.parse(backStep || "{}");
+  if (bs.first === "network" && bs.second === "overview" && bs.forward === "network") ok("Back goes one step back inside the app, and Forward one step on");
+  else fail("the browser's Back button: " + backStep);
 
   await ev(`openPage('maarse://${addr}/')`);
   const text = await until("document.querySelector('.page')?.innerText", 15);

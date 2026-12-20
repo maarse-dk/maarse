@@ -14451,7 +14451,10 @@ function renderMeshcoreChats(box) {
   panel.append(list, el("div", { className: "composer mc-compose" }, text, count, send));
   text.value = mc.drafts.get(conv) || ""; text.oninput();
   if (mc.caret?.conv === conv) { text.focus(); text.setSelectionRange(mc.caret.from, mc.caret.to); }
-  setTimeout(() => { list.scrollTop = list.scrollHeight; }, 0);
+  // Stay where the person is reading: only go to the newest message when the list is new or was already at the bottom.
+  list.addEventListener("scroll", () => { mc.scroll = { conv, top: list.scrollTop, atBottom: list.scrollHeight - list.scrollTop - list.clientHeight < 60 }; });
+  const keep = mc.scroll && mc.scroll.conv === conv && !mc.scroll.atBottom ? mc.scroll.top : null;
+  setTimeout(() => { list.scrollTop = keep === null ? list.scrollHeight : keep; }, 0);
 }
 
 // What the scan is doing, and what it has found so far.
@@ -17571,6 +17574,23 @@ $("btn-rail").onclick = () => { $("rail").classList.toggle("slim"); store.set("r
 if (store.get("railSlim", false)) $("rail").classList.add("slim");
 $("btn-detail").onclick = () => { state.detail = !state.detail; store.set("detail", state.detail); renderDetail(); };
 $("btn-back-view").onclick = () => { const b = state.backTo; if (b) { state.backTo = null; if (b.tab) markTab(b.tab); setView(b.view); } };
+// The mouse's and the browser's Back button go one step back in the app (the last page that was open), not out of it
+// and not a page reload. Every change of page puts one step in the browser's history.
+{
+  const openPage = setView; let restoring = false;
+  history.replaceState({ view: state.view, tab: state.tab }, "");
+  setView = function (v) {
+    const before = state.view;
+    openPage(v);
+    if (!restoring && state.view !== before) history.pushState({ view: state.view, tab: state.tab }, "");
+  };
+  window.addEventListener("popstate", e => {
+    const s = e.state;
+    if (!s || !s.view) return;
+    restoring = true;
+    try { markTab(s.tab); openPage(s.view); } finally { restoring = false; }
+  });
+}
 for (const b of document.querySelectorAll("#messages [data-conn]")) b.onclick = () => $("btn-" + b.dataset.conn).click();
 // The settings menu: an entry with no click handler of its own just opens its page. Overview, Profile and account,
 // How this computer connects, Notifications, Appearance and Shortcuts had none and did nothing when clicked.
