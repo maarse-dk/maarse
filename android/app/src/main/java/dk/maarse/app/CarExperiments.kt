@@ -85,27 +85,6 @@ internal class SpectrumTool : CarTool(tr("Spectrum scanner"), tr("Who is on the 
     }
 }
 
-internal class RecordingTool : CarTool(tr("Spectrum recording"), tr("Record two minutes and play it back on the phone")) {
-    override fun running() = SweepRecording.active.value != null
-    override val every = 1000L
-    override fun startOrStop(context: CarContext) { if (SweepRecording.active.value == null) SweepRecording.start(120) else SweepRecording.finish() }
-
-    override fun board(): CarBoard {
-        val active = SweepRecording.active.value
-        val saved = SweepStore.items.value
-        val rows = mutableListOf(
-            CarBoard.Row(tr("State"), if (active != null) tr("Recording") else tr("Stopped"), if (active != null) 1 else 0),
-        )
-        if (active != null) {
-            val seconds = SweepRecording.elapsedMs.value / 1000
-            rows += CarBoard.Row(tr("Time"), "$seconds / ${active.durationS} s", bar = seconds / active.durationS.toFloat())
-            rows += CarBoard.Row(tr("Sweeps"), "${active.rec.sweeps}")
-        }
-        rows += CarBoard.Row(tr("Saved recordings"), "${saved.size}")
-        return CarBoard(title, rows, SweepRecording.message.value.ifEmpty { needsRadio() }.let { tr(it) })
-    }
-}
-
 internal class SignalTool : CarTool(tr("Signal per neighbour"), tr("How well each neighbour is heard")) {
     override fun poll() { Node.send(Cmd.getNeighbors()) }
 

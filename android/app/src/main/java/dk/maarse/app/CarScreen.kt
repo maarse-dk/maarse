@@ -108,7 +108,7 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
         } else when (Mapping.ready(carContext)) {
             Mapping.Start.OK -> screenManager.push(CarWarDriveWarningScreen(carContext, map))
             Mapping.Start.NO_RADIO -> toast(tr("War driving needs a radio"))
-            Mapping.Start.NO_SETUP -> screenManager.push(CarWarDriveSetupScreen(carContext))
+            Mapping.Start.NO_SETUP -> {}
             Mapping.Start.NO_LOCATION -> askForLocation()
         }
         map.draw()
@@ -126,7 +126,10 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
         shownUnread = unread()
         // Icons only: buttons with words run into the panel. Chats, Contacts, You, then war driving.
         val active = Mapping.state.value.active
-        val mapping = if (Node.prefs.usePhoneGps && !Node.hasLocation(carContext)) Action.Builder().setTitle(tr("Allow location")).setOnClickListener { askForLocation() }.build()
+        // Without the equipment entered on the phone there is no war driving to offer: the button is not shown.
+        val noSetup = !active && Mapping.ready(carContext) == Mapping.Start.NO_SETUP
+        val mapping = if (noSetup) null
+        else if (Node.prefs.usePhoneGps && !Node.hasLocation(carContext)) Action.Builder().setTitle(tr("Allow location")).setOnClickListener { askForLocation() }.build()
         else Action.Builder().setIcon(carIcon(carContext, if (active) R.drawable.ic_stop else R.drawable.ic_record)).setOnClickListener { startOrStop() }
             .apply { if (BuildConfig.CAR_NAVIGATION) setFlags(Action.FLAG_IS_PERSISTENT) }.build()
         val actions = carTabs(carContext, { screenManager.push(it) }, map, mapping)

@@ -55,12 +55,8 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    /** A tap on a notification: open that conversation, the alerts, or the war driving setup. */
+    /** A tap on a notification: open that conversation, or the alerts. */
     private fun handle(i: Intent?) {
-        if (i?.getStringExtra("open") == "wardriving") {
-            nav.home(Tab.MAP)
-            nav.go(Screen.Page(dk.maarse.app.ui.MePage.WARDRIVING))
-        }
         // "Answer" on the call notification. Without the microphone the call screen asks for it.
         if (i?.getStringExtra("call") == "answer" && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) Calls.answer()
         // The "Are you OK?" warning was tapped.

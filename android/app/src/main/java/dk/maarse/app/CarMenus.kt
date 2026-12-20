@@ -76,8 +76,8 @@ abstract class CarListScreen(carContext: CarContext, private val title: String, 
         shown = signature()
         val all = rows()
         val room = limit(carContext)
-        // What does not fit is said, not silently left out.
-        val fits = if (all.size <= room) all else all.take(room - 1) + Item(tr("{0} more on the phone", all.size - room + 1))
+        // Only what fits is shown: the car has no way to reach the rest.
+        val fits = all.take(room)
         fits.forEach { item ->
             val row = Row.Builder().setTitle(item.title.ifBlank { "–" })
             if (item.text.isNotBlank()) row.addText(item.text)
@@ -174,7 +174,7 @@ private fun age(t: Long): String? {
 
 /** The sensors and what they read. With a [map] it is a panel beside the map, without one it fills the screen. */
 class CarSensorsScreen(carContext: CarContext, private val map: CarMapController? = null) : CarListScreen(carContext, tr("Sensors")) {
-    override val empty get() = tr("No sensors. Set one up on the phone when parked.")
+    override val empty get() = tr("No sensors")
     override fun poll() { Sensors.refresh() }
 
     override fun frame(list: ListTemplate): Template = map?.let {
@@ -258,12 +258,10 @@ private class CarNetworkScreen(carContext: CarContext, private val map: CarMapCo
 
     override fun rows(): List<Item> {
         val links = Node.backbones.value.size
-        val role = Node.stats.value[7]?.let { tr(Names.ROLES.getOrElse(it) { "" }) } ?: "–"
         val alerts = Node.alerts.value
         return listOf(
             Item(tr("Status"), networkStatus() + " · " + if (links == 1) tr("1 internet link") else tr("{0} internet links", links)),
             Item(tr("Neighbours"), if (Node.neighbors.value.size == 1) tr("1 radio nearby") else tr("{0} radios nearby", Node.neighbors.value.size)) { go(CarNeighboursScreen(carContext)) },
-            Item(tr("Role"), role, open = { toast(carContext, tr("Change the role on the phone when parked")) }),
             Item(tr("Alerts"), alerts.lastOrNull()?.text ?: tr("None received")),
             Item(tr("Ping test"), tr("Loss and round trip")) { go(CarPickNodeScreen(carContext, tr("Ping test"), repeatersOnly = false) { CarToolScreen(carContext, map, PingTool(it)) }) },
             Item(tr("Network crawl"), tr("Who hears whom")) { go(CarPickNodeScreen(carContext, tr("Network crawl"), repeatersOnly = true) { CarToolScreen(carContext, map, CrawlTool(it)) }) },
@@ -293,13 +291,11 @@ private class CarRadioScreen(carContext: CarContext, private val map: CarMapCont
     override fun rows(): List<Item> {
         val s = Node.stats.value
         return listOf(
-            Item(tr("Connection"), tr(Node.conn.value.text).ifBlank { networkStatus() }) { toast(carContext, tr("Change the connection on the phone when parked")) },
             Item(tr("Battery and temperature"), s[85]?.let { "$it %" } ?: "–") { go(CarToolScreen(carContext, map, PowerTool())) },
             Item(tr("GPS"), s[103]?.let { tr("{0} satellites in use", it) } ?: "–") { go(CarToolScreen(carContext, map, GpsTool(map))) },
             Item(tr("Use the phone's GPS"), tr("When the radio has no position of its own"), on = Node.prefs.usePhoneGps, set = {
                 Node.setUsePhoneGps(it); map.startLocation(); map.draw()
             }),
-            Item(tr("Firmware"), tr("Updated on the phone or computer, not while driving")),
         )
     }
 }
@@ -308,7 +304,7 @@ private class CarToolsScreen(carContext: CarContext, private val map: CarMapCont
     private fun tool(t: CarTool) = Item(t.title, t.about) { go(CarToolScreen(carContext, map, t)) }
 
     override fun rows(): List<Item> = listOf(
-        tool(ScanTool()), tool(SpectrumTool()), tool(RecordingTool()), tool(SignalTool()), tool(DhtTool()),
+        tool(ScanTool()), tool(SpectrumTool()), tool(SignalTool()), tool(DhtTool()),
         Item(tr("War driving"), tr("Options and report")) { go(CarWarDriveOptionsScreen(carContext)) },
     )
 }
@@ -326,7 +322,7 @@ private class CarWarDriveOptionsScreen(carContext: CarContext) : CarListScreen(c
 
 /** "Are you OK?": answer it, end it, or start it with someone. */
 private class CarCheckInScreen(carContext: CarContext) : CarListScreen(carContext, tr("Are you OK?")) {
-    override val empty get() = tr("Nobody to tell yet. Add a contact on the phone.")
+    override val empty get() = tr("No contacts to ask")
 
     override fun rows(): List<Item> {
         if (CheckIn.active) return listOf(
@@ -350,9 +346,7 @@ private class CarSettingsScreen(carContext: CarContext) : CarListScreen(carConte
             Item(tr("Name and position"), Node.me.value?.name.orEmpty()) { go(CarPositionScreen(carContext)) },
             Item(tr("Notifications and sounds"), tr("Messages and channels")) { go(CarNotificationsScreen(carContext)) },
             Item(tr("Language"), if (I18n.choice == I18n.AUTO) tr("Automatic") else I18n.languages.firstOrNull { it.code == I18n.choice }?.name ?: "English") { go(CarLanguageScreen(carContext)) },
-            Item(tr("MeshCore"), if (Node.meshcoreAccess.value.key != null) tr("Set up") else tr("Set up on the phone")),
             Item("ATAK", tr("Share with the ATAK app on the phone"), on = atak, set = { AtakBridge.setEnabled(it) }),
-            Item(tr("Profile and account"), tr("Backup and new devices are done on the phone")),
         )
     }
 }
@@ -361,7 +355,6 @@ private class CarNotificationsScreen(carContext: CarContext) : CarListScreen(car
     override fun rows(): List<Item> = listOf(
         Item(tr("Direct messages"), tr("Notify when someone writes to you"), on = Node.prefs.notifyMessages, set = { Node.prefs.notifyMessages = it }),
         Item(tr("Channel messages"), tr("Notify about new messages in your channels"), on = Node.prefs.notifyChannels, set = { Node.prefs.notifyChannels = it }),
-        Item(tr("Sounds"), tr("Chosen on the phone")),
     )
 }
 
@@ -372,19 +365,17 @@ private class CarLanguageScreen(carContext: CarContext) : CarListScreen(carConte
         }
 }
 
-/** How precisely others see where you are. The name is typed on the phone: the car has no keyboard while driving. */
+/** How precisely others see where you are. */
 private class CarPositionScreen(carContext: CarContext) : CarListScreen(carContext, tr("Name and position")) {
     override fun poll() { Node.send(Cmd.getSharing()) }
 
     override fun rows(): List<Item> {
-        val name = Item(tr("Name"), Node.me.value?.name?.takeIf { it.isNotBlank() } ?: tr("No name yet")) { toast(carContext, tr("Change the name on the phone when parked")) }
-        val s = Node.sharing.value ?: return listOf(name)
+        val s = Node.sharing.value ?: return emptyList()
         fun send(prec: Int = s.prec, telemetry: Boolean = s.telemetry) {
             Node.send(Cmd.setSharing(prec, (s.lat * 1e7).toInt(), (s.lon * 1e7).toInt(), telemetry, s.moves, s.carry))
             Node.send(Cmd.getSharing())
         }
         return listOf(
-            name,
             Item(tr("Share my position"), tr("Roughly where you are"), on = s.prec > 0, set = { send(prec = if (it) 1 else 0) }),
             Item(tr("Share battery and uptime"), tr("Helps others see if a node is healthy."), on = s.telemetry, set = { send(telemetry = it) }),
         )
@@ -392,13 +383,13 @@ private class CarPositionScreen(carContext: CarContext) : CarListScreen(carConte
 }
 
 /** The bar of buttons on the car's map: the same places as the phone. */
-fun carTabs(context: CarContext, push: (Screen) -> Unit, map: CarMapController, extra: Action): ActionStrip {
+fun carTabs(context: CarContext, push: (Screen) -> Unit, map: CarMapController, extra: Action?): ActionStrip {
     fun button(icon: Int, open: () -> Screen) = Action.Builder().setIcon(carIcon(context, icon)).setOnClickListener { push(open()) }
         .apply { if (BuildConfig.CAR_NAVIGATION) setFlags(Action.FLAG_IS_PERSISTENT) }.build()
     return ActionStrip.Builder()
         .addAction(button(R.drawable.ic_message) { CarMessagesScreen(context) })
         .addAction(button(R.drawable.ic_contacts) { CarContactsScreen(context, map) })
         .addAction(button(R.drawable.ic_person) { CarYouScreen(context, map) })
-        .addAction(extra)
+        .apply { extra?.let { addAction(it) } }
         .build()
 }
