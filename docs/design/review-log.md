@@ -7,6 +7,8 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 
 **Update 2026-12-20 (late):** PC rounds 3-5 installed and pushed. After round 4 Opus judged 17 of 21 main views good enough; Radio, Activity, Connections and Chat were then fixed in round 5 and seen by the main session at 1400 px only (not yet re-judged by Opus, 1000 px not seen). Focus test on the installed app: 13 fields, none lost focus or text (fields inside closed folds are skipped). Android: parity for rounds 3-5 built and installed on the dev phone; seen on the phone: Chats list, Sensors, You, Network. Radio screen and Profile on Android are not yet matched (no equivalent rows found by the agent).
 
+**Update 2026-12-20 (evening):** PC rounds 6-7 installed. Opus after round 6: 20 of 21 main views good enough (Connections was the last; its Satellite card is now folded like APRS and MQTT, seen by the main session). Android seen on the phone and fixed: Profile (address once, names truncated), Map (chips above map), open chat (game events folded, banner as count), Chats list, Radio, Tools, Explore, Sensors, You, Network. PC got the same game-event fold and banner. Not seen: most other Android screens (about 105 of 118), the Android Auto menu, the single-node page on PC.
+
 
 ## PC web client (maarse-client/index.html)
 

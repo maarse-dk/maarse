@@ -3775,11 +3775,36 @@ function renderChatInner() {
       next[g[0]] = play;
     }
   }
+  // Runs of game events on one day fold into one line "N game events". The newest event of a run and the
+  // invitations still open stay visible; the rest is hidden until the line is tapped.
+  const groupOf = new Map(), groupSize = new Map();
+  if (kind === "dm") {
+    const invited = new Set(gm.games.filter(g => g.peer === addr && g.status === "invited").map(g => g.name));
+    const keep = new Set(), runs = [];
+    let run = [], runDay = "";
+    const flush = () => { if (run.length) { runs.push(run); keep.add(run[run.length - 1]); } run = []; };
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (hiddenMoves.has(i) || !isGameText(msgs[i].text)) continue;
+      const x = /^Shall we play (.+)\?$/.exec(gmShown(msgs[i].text));
+      if (x && !msgs[i].mine && invited.delete(x[1])) keep.add(i);
+    }
+    for (const [i, m] of msgs.entries()) {
+      if (hiddenMoves.has(i)) continue;
+      const isG = isGameText(m.text), day = m.ts ? mcDayName(m.ts) : "";
+      if (!isG || (run.length && day !== runDay)) flush();
+      if (isG) { if (!run.length) runDay = day; run.push(i); }
+    }
+    flush();
+    for (const r of runs) { const folded = r.filter(i => !keep.has(i)); if (folded.length >= 2) { groupSize.set(folded[0], folded.length); folded.forEach(i => groupOf.set(i, folded[0])); } }
+  }
   let prevRun = null;   // who wrote the message above, and with which route and area: those chips show again only when they change
   for (const [i, m] of msgs.entries()) {
     if (hiddenMoves.has(i)) continue;
     if (kind === "ch" && !areaMatches(areaPick, areaKeys[i])) continue;
+    const head = groupOf.get(i), foldKey = key + "#" + head, foldIsOpen = head !== undefined && gm.foldOpen.has(foldKey);
+    if (head !== undefined && head !== i && !foldIsOpen) continue;
     if (m.ts) { const day = mcDayName(m.ts); if (day !== lastDay) { box.appendChild(el("div", { className: "day", textContent: day })); lastDay = day; prevRun = null; } }
+    if (head === i) box.appendChild(el("button", { type: "button", className: "gm-event gm-fold", textContent: t(foldIsOpen ? "Hide {0} game events" : "{0} game events", groupSize.get(i)), translate: false, onclick: () => { if (foldIsOpen) gm.foldOpen.delete(foldKey); else gm.foldOpen.add(foldKey); renderChat(); } }));
     if (kind === "dm" && isGameText(m.text)) { box.appendChild(gmEventLine(m, addr)); continue; }
     const d = document.createElement("div");
     d.className = "msg" + (m.mine ? " mine" : "");
@@ -14066,7 +14091,7 @@ function renderDevices(wrap) {
     const radio = d.kind !== "backbone";
     const extra = radio && d.snr != null ? ` · SNR ${d.snr} dB` : "";
     const plainName = d.kind === "backbone" ? t("Connected to the internet") : d.kind === "usb-modem" ? t("Radio on {0}", String(d.name).replace(/^serial\s+/, "")) : d.kind === "wifi-modem" ? t("Radio over Wi-Fi") : d.kind === "ble-modem" ? t("Radio over Bluetooth") : (DEVICE_KINDS[d.kind] || d.kind);
-    wrap.append(el("div", { className: "row", style: "display:flex;align-items:center;gap:8px" }, el("span", { className: "dot on" }), el("b", { textContent: plainName }), el("span", { className: "hint", textContent: t("Connected") })));
+    wrap.append(el("div", { className: "row", style: "display:flex;align-items:center;gap:8px" }, el("span", { className: "dot on" }), el("b", { textContent: plainName }), d.kind === "backbone" ? "" : el("span", { className: "hint", textContent: t("Connected") })));
     raw.append(el("div", { className: "row" },
       el("b", { textContent: DEVICE_KINDS[d.kind] || d.kind }), " ",
       el("span", { className: "hint", textContent: `${d.name} · up ${hsAgo(d.up_s)} · in ${d.rx} / out ${d.tx} · last heard ${hsAgo(d.last_rx_s)}${extra}` })));
@@ -15606,7 +15631,7 @@ function renderSettings(box, part = "connections") {
       inputs.push([flag, kind, inp]);
     }
     // MQTT / Home Assistant (Home Assistant users) and APRS (licensed radio amateurs) are for few people: the whole card sits behind one fold in the simple view.
-    const foldAll = (title.startsWith("MQTT") || title.startsWith("APRS")) && !store.get("settingsAdvanced", false);
+    const foldAll = (title.startsWith("MQTT") || title.startsWith("APRS") || title.startsWith("Satellite")) && !store.get("settingsAdvanced", false);
     if (!foldAll) sec.append(f);
     if (foldAll || fm.children.length || foldHints.length || HS_DETAILS[title]) {
       const more = el("details", {}, el("summary", { textContent: "More" }));
@@ -16754,7 +16779,7 @@ $("messages").addEventListener("scroll", () => { if (state.view === "chat" && $(
 // The rules and the protocol are in Rust (maarse-hostrules/src/games), reached
 // through the host (POST /api/games), which also keeps the games. This page
 // draws them and sends their messages. The Android app does the same (GamesUi.kt).
-var gm = { games: [], catalog: [], ready: false, waiting: [], chain: Promise.resolve(), open: null, box: null, error: "", orders: {}, dropSeen: {}, info: false, menu: false, dragAt: 0, back: null, wordsHintSeen: (() => { try { return localStorage.getItem("maarse.gmWordsHintSeen") === "1"; } catch { return false; } })() };
+var gm = { foldOpen: new Set(), games: [], catalog: [], ready: false, waiting: [], chain: Promise.resolve(), open: null, box: null, error: "", orders: {}, dropSeen: {}, info: false, menu: false, dragAt: 0, back: null, wordsHintSeen: (() => { try { return localStorage.getItem("maarse.gmWordsHintSeen") === "1"; } catch { return false; } })() };
 function isGameText(text) { return / \[mg1:[A-Za-z0-9_-]{8,}\]$/.test(text || ""); }
 // What people read: the line without the game's bytes.
 function gmShown(text) { if (text?.startsWith("[A message from this contact could not be decrypted")) return t(text); return isGameText(text) ? text.replace(/ \[mg1:[A-Za-z0-9_-]+\]$/, "").replace(" (Needs Games in Må:rse.)", "") : text; }
@@ -16818,7 +16843,6 @@ const gmMine = g => g.your_turn || g.status === "invited";
 
 // Running games where it is my turn first, finished ones last.
 function gmOrdered(peer) { return gm.games.filter(g => g.peer === peer).sort((a, b) => (gmMine(b) && !b.finished) - (gmMine(a) && !a.finished) || a.finished - b.finished); }
-const gmEntry = g => t(g.name) + (gmMine(g) && !g.finished ? " · " + t(g.status === "invited" ? "invited" : "your turn") : "");
 // The last game message of mine could not be sent.
 function gmLastFailed(peer) {
   const m = [...conv("dm:" + peer)].reverse().find(x => x.mine && isGameText(x.text));
@@ -16832,8 +16856,9 @@ function gmStrip() {
   box.hidden = !games.length; box.replaceChildren();
   if (!games.length) return;
   const urgent = games.some(g => gmMine(g) && !g.finished);
-  const entries = games.map(gmEntry), take = entries.length > 1 && entries[0].length + entries[1].length <= 34 ? 2 : 1;
-  const text = t("Games") + ": " + entries.slice(0, take).join(", ") + (games.length > take ? ", +" + (games.length - take) : "");
+  // A plain count; the games themselves are listed when the line is tapped.
+  const running = games.filter(g => !g.finished).length;
+  const text = running === 0 ? t("{0} finished", games.length) : running === 1 ? t("1 game running or invited") : t("{0} games running or invited", running);
   const failed = gmLastFailed(addr);
   const row = el("button", { type: "button", className: "gm-line" + (urgent ? " mine" : ""), onclick: () => gmList(addr) },
     gmIcon(games[0].game), el("span", { className: "t", textContent: text, translate: false }));
@@ -18395,7 +18420,7 @@ function renderDetail() {
 var PARENT_VIEW = { radio: "radiohome", bluetooth: "radiohome", tones: "radiohome", firmware: "radiohome", mcgateway: "radiohome",
   experimental: "toolshome", diag: "toolshome", traffic: "toolshome", emergency: "toolshome", wardriving: "toolshome", batch: "toolshome",
   soundkind: "notifs", backup: "profile", myqr: "profile", "meshcore-setup": "profile", alerts: "network", activity: "network", status: "network" };
-var PARENT_LABEL = { radiohome: "Radios", toolshome: "Tools", notifs: "Notifications and sounds", profile: "Profile and account", network: "Network" };
+var PARENT_LABEL = { radiohome: "Radio", toolshome: "Tools", notifs: "Notifications and sounds", profile: "Profile and account", network: "Network" };
 function backFor(v) {
   if (state.target && ["status", "radio", "firmware"].includes(v)) return { tab: "settings", view: "node", label: "Nearby" };
   if (v === "announces") return { tab: "settings", view: "node", label: "Nearby" };

@@ -314,3 +314,45 @@ NEW (polish): own channel is "public" in lowercase while the MeshCore one is "Pu
 | chat | no | no |
 
 Of the 4: 1 yes, 3 no. All 21 views: 18 yes, 3 no.
+
+## Round 6
+
+Judged from `<view>-1400-r6.png` and `<view>-1000-r6.png` (real data) against the round 5 remarks; for activity the newest `activity-<width>-r7.png` counts (r6 still had "Forbundet til your radio." in English, fixed in r7). The 3 "no" views plus radio were checked again.
+
+### Shared faults (round 6)
+
+- **Sensorer subtitle fixed:** "3 sensorer" in every shot, radio-1400 included.
+- **S12 / S3** stay fixed: two badges side by side at 1400 px ("26", "3"), one "3" badge and a dot at 1000 px; "Profil og konto 26" fully visible.
+- **Inner scroll area** still on Forbindelser (second scroll bar at the right edge of the page).
+- Battery and neighbours move between shots (82 % · 2, 75 % · 3, 68 % · 2): live data, not a fault.
+
+### radio (Radioer): good enough: yes
+FIXED: the card title is now "Forbindelser" over the two status rows.
+REMAINS (polish): "Forbundet til internettet · Forbundet" and "Radio på COM7 · Forbundet" still say "forbundet" twice.
+NEW (polish): the back link now reads "‹ Radioer", the same as the page title, so it looks like a link to the page you are on; it should name the parent ("‹ Dig"), as Forbindelser does. The Dig list item is "Radio" (singular) while the page is "Radioer".
+
+### activity (Aktivitet, r7): good enough: yes
+FIXED: "2 forbindelser er oppe." (no "(r)"); "Historik på denne computer" (no "værten"); "Forbundet via denne computer" (no host name); the hex id is now "din radio"; "Hørte 124 radioer" now has a time.
+REMAINS (polish): the other times are still monospace and top-aligned; "Hørte 124 radioer" still shows no sign that it can be opened. "Forbundet via denne computer" next to "Forbundet til Må:rse." still reads as the same fact twice.
+NEW (polish): the new time on "Hørte 124 radioer" ("17.17") is in a different font, larger, brighter and vertically centred, unlike every other row's time; use the same style.
+
+### connections (Forbindelser): good enough: no
+FIXED: APRS is a closed fold with "APRS er slået fra."; "hvilke pakker" is now "hvilke beskeder der kommer ind"; the heading is "Internet-backbone" instead of "Backbone (TCP)".
+REMAINS: "Offentlige backbone-servere" still has no help line, and "backbone" is still the word in the heading and the label (write "Internet" / "Offentlige servere på internettet"). Inner scroll area (see shared).
+NEW (first visible now that APRS is folded): the **Satellitforbindelse** card is open in Enkel visning with an empty "Satellitmodem" field and a four-line text about cost per message. Most people have no satellite modem; show "Ikke i brug." and put the field and text behind "Mere", like APRS. That is the last blocker on this page.
+
+### chat (public channel, 1400 and 1000 px): good enough: yes
+FIXED: the voice message preview is "Talebesked" (no file name or MIME type), at both widths.
+REMAINS (polish): the small flag letters "DK" are still before the MeshCore name in the #nordjylland preview ("DK 9270 Zepsus"); own channel "public" in lowercase while MeshCore has "Public"; the "~" before names (~Må:rse Turtle, ~Designtest) is still not explained; the channel panel shows the raw address "63369c1e…b4b826".
+NEW (check): the same chat (Talebesked, badge 3, "fre.") is "Uden navn · 5517" at 1400 px and "~Designtest" at 1000 px; probably the name arrived between the two shots, but if names come in late the list changes under the user's eyes. 1000 px layout is clean: list and bubbles fit, side panel hidden, nothing cut off except normal "…" truncation of previews.
+
+### Summary (round 6)
+
+| View | Round 5 | Round 6 |
+|---|---|---|
+| radio | yes | yes |
+| activity | no | yes |
+| connections | no | no |
+| chat | no | yes |
+
+Of the 3 "no" views: 2 yes, 1 no. All 21 views: 20 yes, 1 no (connections: fold the satellite card).
