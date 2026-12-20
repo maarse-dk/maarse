@@ -4067,7 +4067,7 @@ function onEvent(ev) {
       // An alarm raised while nobody was connected is told now, as on the phone.
       if (snHasHost()) setTimeout(() => snLoad().then(() => { snTellAlarms(); snRenderSide(); }), 3000);
       if (transport) transport.send(Cmd.getName());
-      log(t("Connected to radio {0}.", short(ev.addr)));
+      log(t("Connected to your radio."));
       break;
     case "joined":
       { const parts = chSplit(ev.name); state.channels.set(ev.channel, parts.base); if (parts.area) state.chAreas.set(ev.channel, parts.area); else state.chAreas.delete(ev.channel); }
@@ -6189,7 +6189,7 @@ function renderHostRadios(w) {
     if (n.tagName === "H3") { if (card && card.children.length === 1) continue; open(n.textContent); continue; }
     // The command line of the service is for people who start the host themselves: behind Details.
     if (n.matches("p.hint") && /command line/i.test(n.textContent)) { details = n; continue; }
-    if (!card) open("Connected radios");
+    if (!card) open("Connections");
     if (n.matches("p.hint")) n.className = "cardnote";
     card.append(n);
   }
@@ -12066,8 +12066,11 @@ function previewText(text) {
   if (invite) return t("Private group invitation") + ": " + invite.name;
   let s = gmShown(text);
   // A voice message arrives as a file called voice.c2: say what it is, not its file name and type.
-  const v = /^\S+\.c2 \((\d+) KB, audio\/x-codec2\)/.exec(s || "");
-  if (v) return t("Voice message") + " (" + v[1] + " KB)";
+  s = (s || "").replace(/[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu, "");
+  const fm = /^(\S.*?) \([\d.,<]+ ?KB, ([a-z]+)\/[\w.+-]+\)/.exec(s);
+  if (fm && (/\.c2$/i.test(fm[1]) || fm[2] === "audio")) return t("Voice message");
+  if (fm) return t(fm[2] === "image" ? "Picture" : "File");
+  if (/^\S+\.c2\b/i.test(s)) return t("Voice message");
   if (/^Voice message, [\d.]+ s \(\d+ bytes\)$/.test(s || "")) return t("Voice message");
   // The texts of Are you OK? are sent in the sender's language: show the ones we know in ours.
   if (s === ciEndText(x => x)) return ciEndText(t);
@@ -13959,11 +13962,11 @@ const HS_FIELDS = [
       [["", "Default (anchor)"], ...ROLE_CHOICES]],
     ["--send-every", "text", "Send by itself every (hours)", "How often this computer announces itself on the radio, 0.25 to 64. Empty uses the default for the role."],
   ]],
-  ["Backbone (TCP)", [
+  ["Internet backbone", [
     ["--listen", "text", "Listen on", "Default 127.0.0.1:4242. Choose a reachable interface for remote peers."],
     ["--peer", "list", "Connect to", "host:port, one per line."],
     ["--public", "bool", "Public backbone servers", ""],
-    ["--no-observe", "boolinv", "Share anonymous numbers", "What a radio on this computer hears (which packets and how strong), never message text, contacts or your position."],
+    ["--no-observe", "boolinv", "Share anonymous numbers", "What a radio on this computer hears (which messages arrive and how strongly), never message text, contacts or your position."],
     ["--public-addr", "text", "My public address", "host:port — makes the host a DHT node."],
     ["--dht", "list", "DHT seeds", "host:port, one per line."],
   ]],
@@ -15512,7 +15515,7 @@ function renderApprovedDevices(host) {
 // Which part of the settings each section of settings.txt belongs to. Every
 // setting has one home: Regions are set on the Radio page (SetRegions) and are
 // not shown here; the serial port of the LoRa radio sits with the radios.
-const HS_PART = { "Routing role": "connections", "Backbone (TCP)": "connections",
+const HS_PART = { "Routing role": "connections", "Internet backbone": "connections",
   "MQTT / Home Assistant": "connections", "APRS (amateur radio)": "connections", "Satellite link": "connections", "LoRa radio (serial)": "radio", "Storage and mailbox": "computer", "Web client": "computer" };
 // Settings that sit behind "More" (technical), and the technical text of a group.
 const HS_EXPERT = new Set(["--baud", "--send-every", "--listen", "--peer", "--public-addr", "--dht"]);   // behind "More" unless the advanced view is on
@@ -15556,7 +15559,7 @@ function renderSettings(box, part = "connections") {
     if (!hs.err) wrap.append(flat ? el("p", { className: "hint", textContent: "Fetching …" }) : el("div", { className: "card" }, el("p", { className: "cardnote", textContent: "Fetching …" })));
     return;
   }
-  if (flat) { wrap.append(el("h3", { className: "grp", textContent: "Connected radios" })); renderDevices(wrap); }
+  if (flat) { wrap.append(el("h3", { className: "grp", textContent: "Connections" })); renderDevices(wrap); }
   const cliFlags = new Set(d.cli.filter(a => a.startsWith("--")));
   let cliCard = null;
   if (cliFlags.size) {
@@ -15602,8 +15605,8 @@ function renderSettings(box, part = "connections") {
       if (HS_FOLD_HINT[flag]) foldHints.push(el("p", { className: "hint", textContent: HS_FOLD_HINT[flag] }));
       inputs.push([flag, kind, inp]);
     }
-    // MQTT / Home Assistant is for Home Assistant users only: the whole card sits behind one fold in the simple view.
-    const foldAll = title.startsWith("MQTT") && !store.get("settingsAdvanced", false);
+    // MQTT / Home Assistant (Home Assistant users) and APRS (licensed radio amateurs) are for few people: the whole card sits behind one fold in the simple view.
+    const foldAll = (title.startsWith("MQTT") || title.startsWith("APRS")) && !store.get("settingsAdvanced", false);
     if (!foldAll) sec.append(f);
     if (foldAll || fm.children.length || foldHints.length || HS_DETAILS[title]) {
       const more = el("details", {}, el("summary", { textContent: "More" }));
@@ -16685,7 +16688,7 @@ function histOnEvent(ev) {
     case "historyInfo":
       hist.on = true; hist.loading = true; hist.busy = true; hist.items = []; hist.more.clear();
       state.convs.clear(); state.unread.clear(); state.byMsgId.clear();
-      log(`History on the host: ${ev.count} messages (kept for ${ev.days} days)`);
+      log(`History on this computer: ${ev.count} messages (kept for ${ev.days} days)`);
       histSend(histCmd.get(++hist.req & 0xffff, null, "0", 200));
       return true;
     case "backbone":
@@ -17771,7 +17774,7 @@ function lastLine(key) {
   if (!m) return "";
   if (key.startsWith("dm:") && isGameText(m.text)) return gmEventText(m, key.slice(3));
   const what = m.voice ? t("Voice message") : m.url ? (m.mime?.startsWith("image/") ? t("Picture") : m.mime?.startsWith("audio/") ? t("Voice message") : t("File")) : (previewText(m.text) || "");
-  return (m.mine ? t("You") + ": " : key.startsWith("ch:") && m.from ? label(m.from) + ": " : "") + what;
+  return (m.mine ? t("You") + ": " : key.startsWith("ch:") && m.from ? label(m.from).replace(/[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu, "") + ": " : "") + what;
 }
 function updateUnreadBadge() {
   let n = 0; for (const [k, v] of state.unread) if (!chatMuted(k)) n += v;
@@ -17997,6 +18000,10 @@ var ACT_KINDS = [
 function actKind(t) { for (const [k, re] of ACT_KINDS) if (re.test(t)) return k; return ""; }
 function pushActivity(s) {
   if (!state.activity) state.activity = [];
+  // Plain wording for what the host reports: this computer, and a correct plural.
+  const up = /^Connected to maarse-host\. (\d+) link\(s\) up\.$/.exec(s);
+  if (up) s = up[1] === "1" ? "Connected to Må:rse. 1 connection up." : "Connected to Må:rse. " + up[1] + " connections up.";
+  else if (/^Connected via maarse-host/.test(s)) s = "Connected via this computer";
   state.activity.push({ t: new Date(), text: s, kind: actKind(s) });
   if (state.activity.length > 600) state.activity.shift();
   if (state.view === "activity") { clearTimeout(state.actTimer); state.actTimer = setTimeout(renderChat, 250); }
@@ -18030,7 +18037,7 @@ function renderActivity(box) {
   const evRow = (x, n) => {
     const r = el("div", { className: "ev" + (x.kind === "bad" ? " problem" : "") });
     r.innerHTML = `<span class="ic ${x.kind}"><svg class="i s"><use href="#${ICON[x.kind]}"/></svg></span>`;
-    r.append(el("span", { className: "tx", textContent: x.text + (n > 1 ? " ×" + n : "") }), el("span", { className: "tm", textContent: x.t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }));
+    r.append(el("span", { className: "tx", textContent: t(x.text) + (n > 1 ? " ×" + n : "") }), el("span", { className: "tm", textContent: x.t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }));
     return r;
   };
   const isHeard = x => /^(Heard|Hørte): /.test(x.text);
@@ -18053,7 +18060,7 @@ function renderActivity(box) {
   }
   for (const it of items) {
     if (it.heard && it.n > 1) {
-      const d = el("details", { className: "ev-group" }, el("summary", {}, el("span", { className: "ic acc", innerHTML: '<svg class="i s"><use href="#i-wave"/></svg>' }), el("span", { className: "tx", textContent: t("Heard {0} radios", it.n) })));
+      const d = el("details", { className: "ev-group" }, el("summary", {}, el("span", { className: "ic acc", innerHTML: '<svg class="i s"><use href="#i-wave"/></svg>' }), el("span", { className: "tx", textContent: t("Heard {0} radios", it.n) }), el("span", { className: "tm", style: "margin-left:auto", textContent: it.x.t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })));
       for (const x of it.rows) d.append(evRow(x, 1));
       feed.append(d);
     } else feed.append(evRow(it.x, it.n));
@@ -18388,7 +18395,7 @@ function renderDetail() {
 var PARENT_VIEW = { radio: "radiohome", bluetooth: "radiohome", tones: "radiohome", firmware: "radiohome", mcgateway: "radiohome",
   experimental: "toolshome", diag: "toolshome", traffic: "toolshome", emergency: "toolshome", wardriving: "toolshome", batch: "toolshome",
   soundkind: "notifs", backup: "profile", myqr: "profile", "meshcore-setup": "profile", alerts: "network", activity: "network", status: "network" };
-var PARENT_LABEL = { radiohome: "Radio", toolshome: "Tools", notifs: "Notifications and sounds", profile: "Profile and account", network: "Network" };
+var PARENT_LABEL = { radiohome: "Radios", toolshome: "Tools", notifs: "Notifications and sounds", profile: "Profile and account", network: "Network" };
 function backFor(v) {
   if (state.target && ["status", "radio", "firmware"].includes(v)) return { tab: "settings", view: "node", label: "Nearby" };
   if (v === "announces") return { tab: "settings", view: "node", label: "Nearby" };
