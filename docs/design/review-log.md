@@ -9,6 +9,8 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 
 **Update 2026-12-20 (evening):** PC rounds 6-7 installed. Opus after round 6: 20 of 21 main views good enough (Connections was the last; its Satellite card is now folded like APRS and MQTT, seen by the main session). Android seen on the phone and fixed: Profile (address once, names truncated), Map (chips above map), open chat (game events folded, banner as count), Chats list, Radio, Tools, Explore, Sensors, You, Network. PC got the same game-event fold and banner. Not seen: most other Android screens (about 105 of 118), the Android Auto menu, the single-node page on PC.
 
+**Update 2026-12-20 (night):** Opus judged 17 Android screens (docs/design/review-android-2026-12-20.md): 8 good, 9 not. Fixed since: doubled words, 0 dBm, contradicting heard badges, radio-only items without a radio, jargon in the simple view (signal as words, hops as direct/via N, 'Internet servers', 'Connection test'), sound choice hidden without a radio, disabled segments dimmed, map chips above the map, game events folded. Seen on screen after the fix: PC Network (simple view), PC Profile, Android Notifications, Map, open chat, Profile. Not seen in simple view on the phone (advanced view is on there): Neighbours, Nearby, Repeaters. Still open: unnamed contacts ('Uden navn · xxxx') need a design decision; about 100 of 118 Android screens not seen; Android Auto menu not seen in a car.
+
 
 ## PC web client (maarse-client/index.html)
 
