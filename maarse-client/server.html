@@ -97,6 +97,12 @@
   th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; user-select: none; }
   th:hover { color: var(--fg); }
   tbody tr:hover td { background: var(--surface2); }
+  section details { margin: 12px 0 4px; }
+  section details > summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+  #mc-gw-table tbody tr { cursor: pointer; }
+  #mc-gw-table tbody tr:has(.gwrow.sel) td { background: var(--sc); box-shadow: inset 0 -1px 0 var(--primary); }
+  .gwrow.sel { color: var(--primary); font-weight: 600; }
+  #mc-r-now { gap: 6px; margin: 4px 0 8px; }
   td .b { opacity: .75; }
   tr:hover td .b, td .b:focus-visible { opacity: 1; }
   .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
@@ -332,22 +338,28 @@
     </div>
   </div>
 
-  <!-- Connections -->
-  <div class="page" data-page="conns">
-    <div class="tiles" id="conn-tiles"></div>
+  <!-- MeshCore gateways -->
+  <div class="page" data-page="meshcore">
     <section>
-      <h2>MeshCore gateway</h2>
-      <p class="help">The Heltec V4 radio gateway connects here over TLS, and the local radio worker drives the MeshCore radio. Only people on the list below can use MeshCore from the apps. Grants are kept in <span class="mono">meshcore-access.txt</span> in the data folder.</p>
-      <div class="row"><label>Gateway <select id="mc-gw"></select></label><button class="b" id="mc-gw-add">Add gateway</button><button class="b" id="mc-gw-rename">Rename</button><button class="b" id="mc-gw-remove">Remove</button></div>
+      <h2>Gateways</h2>
+      <p class="help">Each gateway is a radio that connects to this server over TLS. Click a row to see and change that gateway below.</p>
+      <div class="tablewrap" id="mc-gw-table"></div>
+      <div class="row" style="margin-top:8px"><button class="b" id="mc-gw-add">Add gateway</button><button class="b" id="mc-gw-rename">Rename</button><button class="b" id="mc-gw-remove">Remove</button></div>
       <div class="msg" id="mc-gw-msg"></div>
+    </section>
+    <section>
+      <h2><span>Selected gateway</span> <span id="mc-sel-name"></span></h2>
       <div class="tiles" id="mc-tiles"></div>
-      <h3 style="margin-top:14px">Radio time, last hour</h3>
+      <h3>Radio time, last hour</h3>
       <p class="help">How long the gateway radio has been transmitting. The legal limit in the 869.4-869.65 MHz band is 10 % per device and hour. The radio worker adds this up from the packets it sends, because the modem has no counter of its own.</p>
       <div class="tiles" id="mc-radio-tiles"></div>
-      <div class="tablewrap" id="mc-radio-people"></div>
-      <h3 style="margin-top:14px">Gateway radio</h3>
-      <p class="help">What the radio itself reports (asked every ten seconds), and the settings it should use. The settings must match the MeshCore network you want to reach; the EU narrow preset is 869.618 MHz, 62.5 kHz, spreading factor 8, coding rate 4/8. The radio worker applies a saved change within a few seconds and keeps it across restarts.</p>
-      <div class="tiles" id="mc-modem-tiles"></div>
+      <details id="mc-radio-details">
+        <summary>Details</summary>
+        <div class="tiles" id="mc-radio-tiles2"></div>
+        <div class="tablewrap" id="mc-radio-people"></div>
+      </details>
+      <h3>Radio settings</h3>
+      <p class="help">The settings must match the MeshCore network you want to reach; the EU narrow preset is 869.618 MHz, 62.5 kHz, spreading factor 8, coding rate 4/8. The radio worker applies a saved change within a few seconds and keeps it across restarts.</p>
       <div class="row">
         <label>Frequency (MHz) <input type="number" id="mc-r-freq" step="0.001" min="150" max="960" style="width:110px"></label>
         <label>Bandwidth (kHz) <select id="mc-r-bw"><option>7.8</option><option>10.4</option><option>15.6</option><option>20.8</option><option>31.25</option><option>41.7</option><option>62.5</option><option>125</option><option>250</option><option>500</option></select></label>
@@ -356,41 +368,65 @@
         <label>Power (dBm) <input type="number" id="mc-r-power" step="1" min="0" max="22" style="width:70px"></label>
       </div>
       <div class="row"><button class="b on" id="mc-r-save">Save radio settings</button><button class="b" id="mc-r-reboot">Restart the radio</button><span class="help" id="mc-r-note"></span></div>
+      <div class="row help" id="mc-r-now" hidden><span>In the radio now</span><b id="mc-r-now-v"></b><span id="mc-r-now-m"></span></div>
       <div class="msg" id="mc-r-msg"></div>
-      <p class="help" style="margin-top:12px"><b>Allowed people</b> by Må:rse person address (32 hex characters).</p>
+      <details id="mc-health-details">
+        <summary>Radio health</summary>
+        <p class="help">What the radio itself reports, asked every ten seconds.</p>
+        <div class="tiles" id="mc-modem-tiles"></div>
+      </details>
+      <details id="mc-connect-details">
+        <summary>Connect this gateway</summary>
+        <div class="form">
+          <label>Gateway token<small>copy this into the gateway</small></label><div class="row" style="margin:0"><input id="mc-token" readonly spellcheck="false"></div>
+          <label>New token<small>the gateway stops connecting until it has the new token</small></label><div class="row" style="margin:0"><button class="b" id="mc-newtoken-btn">Create new token</button></div>
+        </div>
+        <h3>Pair a gateway</h3>
+        <p class="help">Save the server connection below first. Create a pairing code, then paste it into the gateway's setup page (<b>Pairing code</b>) together with its Wi-Fi. The code works once and for ten minutes. The gateway then contacts this server, gets its own token and restarts. A new pairing replaces the old gateway's token.</p>
+        <div class="row"><button class="b on" id="mc-pair">Create pairing code</button><span class="help" id="mc-pair-left"></span></div>
+        <textarea id="mc-pair-code" readonly rows="2" hidden style="width:100%;margin-top:8px;font:inherit;font-family:var(--mono,monospace)"></textarea>
+        <div class="row" id="mc-pair-copy-row" hidden style="margin-top:8px"><button class="b" id="mc-pair-copy">Copy code</button></div>
+        <div class="msg" id="mc-pair-msg"></div>
+        <h3>Manual setup <small>without a pairing code</small></h3>
+        <p class="help">Instead of a pairing code you can enter these in the gateway's setup page (Backbone connection): the name, the port, the token and the authority certificate below. The authority only has to be entered once; it stays the same when the server certificate is renewed.</p>
+        <textarea id="mc-copybox" readonly rows="10" style="width:100%;font:inherit;font-family:var(--mono,monospace)"></textarea>
+        <div class="row" style="margin-top:8px"><button class="b" id="mc-select">Select all</button><button class="b" id="mc-copy-ca">Copy authority certificate</button></div>
+        <div class="msg" id="mc-cfg-msg"></div>
+      </details>
+    </section>
+    <section>
+      <h2>People</h2>
+      <p class="help">Only people on this list can use MeshCore from the apps, by Må:rse person address (32 hex characters). Grants are kept in <span class="mono">meshcore-access.txt</span> in the data folder.</p>
       <div class="row"><input type="search" id="mc-person" placeholder="Person address" spellcheck="false"><button class="b on" id="mc-grant">Grant</button></div>
       <div class="tablewrap" id="mc-grants"></div>
       <div class="msg" id="mc-msg"></div>
-      <h2 style="margin-top:18px">Import a MeshCore identity</h2>
-      <p class="help">For a person on the list above who moves from a MeshCore radio: their private key, or the MeshCore app's configuration export with the private key. The old radio must be switched off or given a new key afterwards.</p>
-      <div class="row"><input type="search" id="mc-imp-person" placeholder="Person address" spellcheck="false"><input type="file" id="mc-imp-file" accept=".json,.txt" aria-label="MeshCore export file"></div>
-      <div class="row"><input type="password" id="mc-imp-key" placeholder="Or paste the private key" autocomplete="off"><button class="b on" id="mc-imp-go">Import</button></div>
-      <div class="msg" id="mc-imp-msg"></div>
+      <details>
+        <summary>Import a MeshCore identity</summary>
+        <p class="help">For a person on the list above who moves from a MeshCore radio: their private key, or the MeshCore app's configuration export with the private key. The old radio must be switched off or given a new key afterwards.</p>
+        <div class="row"><input type="search" id="mc-imp-person" placeholder="Person address" spellcheck="false"><input type="file" id="mc-imp-file" accept=".json,.txt" aria-label="MeshCore export file"></div>
+        <div class="row"><input type="password" id="mc-imp-key" placeholder="Or paste the private key" autocomplete="off"><button class="b on" id="mc-imp-go">Import</button></div>
+        <div class="msg" id="mc-imp-msg"></div>
+      </details>
     </section>
     <section>
-      <h2>Gateway setup <small>port, name and token; the server makes its own certificates</small></h2>
-      <p class="help">The server runs its own small certificate authority for the gateway. The gateway trusts that authority and nothing else, so no certificate files need to be copied. Forward the gateway port in the router to this server. Saving creates the certificate and restarts the server.</p>
-      <div class="msg bad" id="mc-cfg-warn"></div>
-      <div class="form">
-        <label>Gateway port<small>listen address on this server; the gateway connects here</small></label><input id="mc-listen" placeholder="0.0.0.0:4343" spellcheck="false">
-        <label>Server DNS name<small>the name the gateway connects to, e.g. backbone.example.org; it must point at this server</small></label><input id="mc-host" placeholder="backbone.example.org" spellcheck="false">
-        <label>Gateway token<small>copy this into the gateway</small></label><div class="row" style="margin:0"><input id="mc-token" readonly spellcheck="false"></div>
-        <label>New token<small>the gateway stops connecting until it has the new token</small></label><div class="row" style="margin:0"><button class="b" id="mc-newtoken-btn">Create new token</button></div>
-        <label>Certificate<small>the server's own certificate for the name</small></label><div class="help" id="mc-cert-state"></div>
-      </div>
-      <div class="row" style="margin-top:12px"><button class="b on" id="mc-save">Save and restart</button></div>
-      <div class="msg" id="mc-cfg-msg"></div>
-      <h2 style="margin-top:18px">Pair a gateway</h2>
-      <p class="help">Save the port and name above first. Create a pairing code, then paste it into the gateway's setup page (<b>Pairing code</b>) together with its Wi-Fi. The code works once and for ten minutes. The gateway then contacts this server, gets its own token and restarts. A new pairing replaces the old gateway's token.</p>
-      <div class="row"><button class="b on" id="mc-pair">Create pairing code</button><span class="help" id="mc-pair-left"></span></div>
-      <textarea id="mc-pair-code" readonly rows="2" hidden style="width:100%;margin-top:8px;font:inherit;font-family:var(--mono,monospace)"></textarea>
-      <div class="row" id="mc-pair-copy-row" hidden style="margin-top:8px"><button class="b" id="mc-pair-copy">Copy code</button></div>
-      <div class="msg" id="mc-pair-msg"></div>
-      <h2 style="margin-top:18px">Manual setup <small>without a pairing code</small></h2>
-      <p class="help">Instead of a pairing code you can enter these in the gateway's setup page (Backbone connection): the name, the port, the token and the authority certificate below. The authority only has to be entered once; it stays the same when the server certificate is renewed.</p>
-      <textarea id="mc-copybox" readonly rows="10" style="width:100%;font:inherit;font-family:var(--mono,monospace)"></textarea>
-      <div class="row" style="margin-top:8px"><button class="b" id="mc-select">Select all</button><button class="b" id="mc-copy-ca">Copy authority certificate</button></div>
+      <details id="mc-server-details">
+        <summary>Server connection <small>applies to all gateways</small></summary>
+        <div class="msg bad" id="mc-cfg-warn"></div>
+        <p class="help">The server runs its own small certificate authority for the gateways. A gateway trusts that authority and nothing else, so no certificate files need to be copied. Forward the gateway port in the router to this server. Saving creates the certificate and restarts the server.</p>
+        <div class="form">
+          <label>Gateway port<small>listen address on this server; the gateway connects here</small></label><input id="mc-listen" placeholder="0.0.0.0:4343" spellcheck="false">
+          <label>Server DNS name<small>the name the gateway connects to, e.g. backbone.example.org; it must point at this server</small></label><input id="mc-host" placeholder="backbone.example.org" spellcheck="false">
+          <label>Certificate<small>the server's own certificate for the name</small></label><div class="help" id="mc-cert-state"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="b on" id="mc-save">Save and restart server</button></div>
+        <div class="msg" id="mc-srv-msg"></div>
+      </details>
     </section>
+  </div>
+
+  <!-- Connections -->
+  <div class="page" data-page="conns">
+    <div class="tiles" id="conn-tiles"></div>
     <section>
       <h2>Connections now</h2>
       <p class="help">Every link: backbone peers (in and out), modems and other links. Incoming links are limited per address and rate limited; a peer sending junk or flooding is banned for a while. "Close" drops a link (it may come back); "Block" closes it and keeps its address out.</p>
@@ -514,7 +550,7 @@ const names = () => { const m = new Map(); for (const n of T?.nodes || []) if (n
 let NAMES = new Map();
 
 // ---------- navigation ----------
-const PAGES = { overview: "Overview", live: "Live traffic", nodes: "Nodes & map", dests: "Destinations", routes: "Routes & repeaters", delivery: "Delivery & latency", journeys: "Journeys & carry", radio: "Radio & modem", links: "Links", backbone: "Backbone (DHT)", post: "Post office", pages: "Pages", counters: "Counters", conns: "Connections", firmware: "Firmware", settings: "Settings", log: "Log" };
+const PAGES = { overview: "Overview", live: "Live traffic", nodes: "Nodes & map", dests: "Destinations", routes: "Routes & repeaters", delivery: "Delivery & latency", journeys: "Journeys & carry", radio: "Radio & modem", links: "Links", backbone: "Backbone (DHT)", post: "Post office", pages: "Pages", counters: "Counters", meshcore: "MeshCore gateways", conns: "Connections", firmware: "Firmware", settings: "Settings", log: "Log" };
 $("nav").innerHTML = Object.entries(PAGES).map(([k, v]) => `<button data-p="${k}">${v}</button>`).join("");
 $("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.p); });
 function show(p) {
@@ -522,7 +558,8 @@ function show(p) {
   if ((page === "settings" || page === "pages") && !settingsState) loadSettings();
   if (page === "pages") loadFiles();
   if (page === "firmware") fwLoad();
-  if (page === "conns") { get("/api/guard").then(x => { G = x; renderConns(); }).catch(() => {}); loadMeshcore(); loadGateway(); }
+  if (page === "conns") { get("/api/guard").then(x => { G = x; renderConns(); }).catch(() => {}); }
+  if (page === "meshcore") { loadMeshcore(); loadGateway(); }
   for (const b of $("nav").children) b.classList.toggle("on", b.dataset.p === page);
   for (const d of document.querySelectorAll(".page")) d.classList.toggle("on", d.dataset.page === page);
   render();
@@ -740,7 +777,7 @@ function render() {
   if (!T) return;
   const m = T.minutes || [];
   try {
-    ({ overview, live: renderLive, nodes, dests, routes, delivery, journeys, radio, links, backbone, post, pages: pagesTab, counters, conns: () => {}, settings: () => {}, log: () => {} })[page]?.(m);
+    ({ overview, live: renderLive, nodes, dests, routes, delivery, journeys, radio, links, backbone, post, pages: pagesTab, counters, meshcore: () => {}, conns: () => {}, settings: () => {}, log: () => {} })[page]?.(m);
   } catch (e) { console.error(e); }
 }
 function lastHour(m, f) { const t0 = Date.now() / 1000 - 3600; return sum(m.filter(x => x.t >= t0).map(f)); }
@@ -1039,7 +1076,8 @@ function backbone() {
 // ---------- connections ----------
 let G = null;
 async function pollGuard() {
-  if (page === "conns") { try { G = await get("/api/guard"); renderConns(); } catch {} loadMeshcore(); }
+  if (page === "conns") { try { G = await get("/api/guard"); renderConns(); } catch {} }
+  if (page === "meshcore") loadMeshcore();
   setTimeout(pollGuard, 3000);
 }
 document.addEventListener("click", async e => {
@@ -1091,30 +1129,36 @@ let gwId = "g1";
 function gatewayList() { return (M && M.gateway && M.gateway.gateways) || []; }
 function selectedGateway() { const list = gatewayList(); return list.find(g => g.id === gwId) || list[0] || null; }
 async function loadMeshcore() { try { M = await get("/api/meshcore"); renderMeshcore(); } catch {} }
+function peopleOn(id) {
+  const pg = M.personGateways || {};
+  return M.grants.filter(p => pg[p] === id || (!pg[p] && id === "g1"));
+}
 function renderMeshcore() {
   if (!M) return;
   const gw = M.gateway;
   const list = gatewayList();
   if (!list.some(g => g.id === gwId)) gwId = list.length ? list[0].id : "g1";
-  const picker = $("mc-gw");
-  if (document.activeElement !== picker) {
-    picker.innerHTML = list.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
-    picker.value = gwId;
-  }
   $("mc-gw-remove").disabled = gwId === "g1";
   const sel = selectedGateway() || {};
+  $("mc-sel-name").textContent = sel.name || gwId;
+  table("mc-gw-table", ["Name", "Status", "Radio worker", "Radio time (% of limit)", "People", "Last heard"], list.map(g => [
+    { h: `<span class="gwrow${g.id === gwId ? " sel" : ""}" data-gw="${esc(g.id)}" tabindex="0" role="button" aria-pressed="${g.id === gwId}">${esc(g.name)}</span>`, s: g.name },
+    !gw.enabled ? "off" : g.gatewayConnected ? "connected" : "waiting",
+    g.workerConnected ? "yes" : gw.workerInstalled ? "no" : "not installed",
+    g.radio && g.radio.total ? g.radio.total.percent.toFixed(2) + " %" : "-",
+    n(peopleOn(g.id).length),
+    g.gatewayConnected && g.connectedSince ? { h: `<span>connected since</span> <span>${esc(new Date(g.connectedSince * 1000).toLocaleString())}</span>`, s: g.connectedSince } : "not connected",
+  ]), { empty: "No gateways yet." });
   // The server used up the pairing code: the gateway has its own token now.
   const paired = (list.find(g => g.id === pair.gateway) || {}).pairedAt || 0;
   if (pair.expires && paired >= pair.created) pairDone("The gateway paired and has its own token. It restarts and connects now.", true);
   const state = !gw.enabled ? "off" : sel.gatewayConnected ? "connected" : "waiting";
-  const mine = M.grants.filter(p => (M.personGateways || {})[p] === gwId || (!(M.personGateways || {})[p] && gwId === "g1"));
   tiles("mc-tiles", [
-    [state, "gateway (Heltec V4 over TLS)"],
+    [state, "status"],
     [sel.workerConnected ? "yes" : gw.workerInstalled ? "no" : "not installed", "radio worker connected"],
     [gw.enabled ? gw.address : "-", "gateway listens on"],
     [sel.connectedSince ? new Date(sel.connectedSince * 1000).toLocaleString() : "-", "gateway connected since"],
-    [n(mine.length), "people on this gateway"],
-    [n(M.grants.length), "people allowed"],
+    [n(peopleOn(gwId).length), "people on this gateway"],
   ]);
   renderRadioTime(sel.radio);
   const choices = p => {
@@ -1123,43 +1167,72 @@ function renderMeshcore() {
   };
   table("mc-grants", ["Person address", "Gateway", ""], M.grants.map(p => [{ h: `<span class="mono">${esc(p)}</span>` }, { h: choices(p) }, { h: `<button class="b" data-revoke="${esc(p)}">Revoke</button>` }]), { empty: "No one is allowed yet." });
 }
+// A click on a gateway row selects that gateway (same as the old drop-down did).
+function pickGateway(id) {
+  if (!id || id === gwId) return;
+  gwId = id; radioDirty = false; pairDone("", false); $("mc-pair-msg").textContent = "";
+  renderMeshcore(); if (GW) renderGateway();
+}
+$("mc-gw-table").addEventListener("click", e => {
+  const tr = e.target.closest("tbody tr"); const el = tr && tr.querySelector("[data-gw]");
+  if (el) pickGateway(el.dataset.gw);
+});
+$("mc-gw-table").addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.gw) { e.preventDefault(); pickGateway(e.target.dataset.gw); }
+});
 // Radio time of the gateway radio: the worker's numbers for the last hour, as a share of the 10 % limit.
+let lastModem = null;
 function renderModem(m) {
+  lastModem = m || null;
+  updateRadioNow();
   if (!m) { tiles("mc-modem-tiles", [["-", "no answer from the radio yet"]]); return; }
   const list = [];
   if (!m.connected) list.push(["no", "gateway radio connected to the worker"]);
   else if (m.ageSeconds > 30) list.push([dur(m.ageSeconds), "since the radio last answered"]);
-  if (m.freqMHz != null) list.push([m.freqMHz.toFixed(3) + " MHz", "frequency in the radio"]);
-  if (m.bwKHz != null) list.push([m.bwKHz + " kHz", "bandwidth in the radio"]);
-  if (m.sf != null) list.push(["SF" + m.sf + " · 4/" + m.cr, "spreading factor and coding rate in the radio"]);
-  if (m.powerDbm != null) list.push([m.powerDbm + " dBm", "power in the radio"]);
   if (m.noiseFloorDbm != null) list.push([m.noiseFloorDbm + " dBm", "noise floor", "How loud the channel is with nobody sending. Lower is better."]);
   if (m.rssiDbm != null) list.push([m.rssiDbm + " dBm", "signal strength now"]);
   if (m.batteryMv != null) list.push([(m.batteryMv / 1000).toFixed(2) + " V", "radio supply voltage"]);
   if (m.mcuTempC != null) list.push([m.mcuTempC.toFixed(1) + " °C", "chip temperature"]);
-  if (m.rx != null) list.push([n(m.rx) + " / " + n(m.tx) + " / " + n(m.rxErrors), "packets heard / sent / bad (radio counters)", "Since the radio started."]);
+  if (m.rx != null) list.push([n(m.rx), "packets heard by the radio", "Since the radio started."]);
+  if (m.tx != null) list.push([n(m.tx), "packets sent by the radio", "Since the radio started."]);
+  if (m.rxErrors != null) list.push([n(m.rxErrors), "bad packets (radio counters)", "Since the radio started."]);
   if (m.version != null) list.push(["v" + m.version, "modem firmware"]);
   tiles("mc-modem-tiles", list.length ? list : [["-", "no answer from the radio yet"]]);
+}
+// "In the radio now" against the saved settings of the selected gateway.
+function updateRadioNow() {
+  const m = lastModem, box = $("mc-r-now");
+  if (!m || m.freqMHz == null || m.bwKHz == null || m.sf == null) { box.hidden = true; return; }
+  box.hidden = false;
+  $("mc-r-now-v").textContent = m.freqMHz.toFixed(3) + " MHz · " + m.bwKHz + " kHz · SF" + m.sf + " · 4/" + m.cr + (m.powerDbm != null ? " · " + m.powerDbm + " dBm" : "");
+  const r = (configOf(gwId) || {}).radioSettings, tag = $("mc-r-now-m");
+  if (!r) { tag.textContent = ""; return; }
+  const same = Math.abs(r.freqMHz - m.freqMHz) < 0.0005 && +r.bwKHz === +m.bwKHz && +r.sf === +m.sf && +r.cr === +m.cr && (m.powerDbm == null || +r.powerDbm === +m.powerDbm);
+  tag.textContent = same ? "matches the saved settings" : "differs from the saved settings";
+  tag.style.color = same ? "" : "var(--red)";
 }
 function renderRadioTime(r) {
   renderModem(r && r.modem);
   if (!r || !r.total) {
     tiles("mc-radio-tiles", [["-", "no radio numbers yet (the radio worker has not written any)"]]);
+    tiles("mc-radio-tiles2", []);
     table("mc-radio-people", ["Person", "Radio time", "Share of limit", "Packets", "Messages"], [], { empty: "No one has sent anything yet." });
     return;
   }
   const t = r.total, limit = r.limitPercent || 10, used = limit ? t.percent / limit * 100 : 0;
   tiles("mc-radio-tiles", [
     [t.percent.toFixed(2) + " %", "share of the 10 % limit", used >= 80 ? "More than 80 % of the limit is used." : "Share of the last hour the radio was transmitting."],
-    ...(r.fresh ? [] : [[dur(r.ageSeconds), "since the radio worker wrote these numbers"]]),
     [(t.airMs / 1000).toFixed(1) + " s", "time on air"],
+    [dur(r.observedSeconds), "measured for", "Shorter than an hour right after the radio worker starts."],
+    ...(r.fresh ? [] : [[dur(r.ageSeconds), "since the radio worker wrote these numbers"]]),
+  ]);
+  tiles("mc-radio-tiles2", [
     [n(t.messages), "message packets sent", "Direct and channel messages, including repeats."],
     [n(t.adverts), "adverts"],
     [n(t.acks), "acknowledgements"],
     [n(t.other), "other packets"],
-    [n(r.lifetime.failed), "failed sends since start", "Sends the modem refused or did not confirm. They used no air time."],
-    [n(r.lifetime.heard), "packets heard since start"],
-    [dur(r.observedSeconds), "measured for", "Shorter than an hour right after the radio worker starts."],
+    [n(r.lifetime.failed), "failed sends since the radio worker started", "Sends the modem refused or did not confirm. They used no air time."],
+    [n(r.lifetime.heard), "packets heard since the radio worker started"],
   ]);
   table("mc-radio-people", ["Person", "Radio time", "Share of limit", "Packets", "Messages"],
     (r.people || []).map(p => [
@@ -1173,11 +1246,12 @@ function renderRadioTime(r) {
 let radioDirty = false;
 function configOf(id) { return ((GW && GW.gateways) || []).find(g => g.id === id) || null; }
 function fillRadioForm() {
+  updateRadioNow();
   const r = (configOf(gwId) || {}).radioSettings;
   if (!r || radioDirty) return;
   $("mc-r-freq").value = r.freqMHz; $("mc-r-bw").value = String(r.bwKHz); $("mc-r-sf").value = String(r.sf);
   $("mc-r-cr").value = String(r.cr); $("mc-r-power").value = r.powerDbm;
-  $("mc-r-note").textContent = r.saved ? "Saved." : "Nothing saved yet: the radio uses the EU narrow preset shown.";
+  $("mc-r-note").textContent = r.saved ? "Saved." : "Using the EU narrow preset (default).";
 }
 for (const id of ["mc-r-freq", "mc-r-bw", "mc-r-sf", "mc-r-cr", "mc-r-power"]) $(id).addEventListener("input", () => { radioDirty = true; });
 async function gatewayPost(path, body, msg) {
@@ -1212,10 +1286,6 @@ async function meshcoreGrant(person, allowed) {
     await loadMeshcore(); return true;
   } catch { msg.className = "msg bad"; msg.textContent = "Could not reach the server."; return false; }
 }
-$("mc-gw").onchange = () => {
-  gwId = $("mc-gw").value; radioDirty = false; pairDone("", false); $("mc-pair-msg").textContent = "";
-  renderMeshcore(); if (GW) renderGateway();
-};
 $("mc-gw-add").onclick = async () => {
   const name = (prompt("Name of the new gateway") || "").trim();
   if (!name) return;
@@ -1320,7 +1390,7 @@ async function createToken(ask = true) {
   } catch { msg.className = "msg bad"; msg.textContent = "Could not reach the server."; }
 }
 async function saveGateway() {
-  const msg = $("mc-cfg-msg");
+  const msg = $("mc-srv-msg");
   if (!confirm("Save and restart the server? Backbone links reconnect after a few seconds.")) return;
   msg.className = "msg"; msg.textContent = "Saving…";
   const body = { listen: $("mc-listen").value.trim(), host: $("mc-host").value.trim() };
