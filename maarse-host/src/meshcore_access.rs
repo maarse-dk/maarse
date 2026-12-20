@@ -184,11 +184,9 @@ pub fn session(stream: impl io::Read + io::Write, dir: &Path) {
             match outcome {
                 Ok(mut reply) => {
                     // So a client can tell "backbone reachable" from "radio gateway connected".
-                    let gateway = crate::meshcore_gateway::status();
-                    reply["gateway"] = serde_json::json!({
-                        "connected": gateway["gatewayConnected"],
-                        "worker": gateway["workerConnected"],
-                    });
+                    // The gateway this person uses, not any gateway.
+                    let (connected, worker) = crate::meshcore_gateway::person_status(dir, &person);
+                    reply["gateway"] = serde_json::json!({"connected": connected, "worker": worker});
                     reply
                 }
                 Err(_) => {
@@ -1032,6 +1030,8 @@ fn provision(dir: &Path, person: &str, create: bool) -> io::Result<Option<String
         return Ok(key);
     }
     fs::create_dir_all(&node)?;
+    // A new person starts on the first gateway; the administrator can move them.
+    crate::meshcore_gateway::ensure_person_gateway(dir, person)?;
     fs::OpenOptions::new()
         .create(true)
         .append(true)

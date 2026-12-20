@@ -338,6 +338,8 @@
     <section>
       <h2>MeshCore gateway</h2>
       <p class="help">The Heltec V4 radio gateway connects here over TLS, and the local radio worker drives the MeshCore radio. Only people on the list below can use MeshCore from the apps. Grants are kept in <span class="mono">meshcore-access.txt</span> in the data folder.</p>
+      <div class="row"><label>Gateway <select id="mc-gw"></select></label><button class="b" id="mc-gw-add">Add gateway</button><button class="b" id="mc-gw-rename">Rename</button><button class="b" id="mc-gw-remove">Remove</button></div>
+      <div class="msg" id="mc-gw-msg"></div>
       <div class="tiles" id="mc-tiles"></div>
       <h3 style="margin-top:14px">Radio time, last hour</h3>
       <p class="help">How long the gateway radio has been transmitting. The legal limit in the 869.4-869.65 MHz band is 10 % per device and hour. The radio worker adds this up from the packets it sends, because the modem has no counter of its own.</p>
@@ -1084,22 +1086,42 @@ $("block-add").onclick = () => { const v = $("block-input").value.trim(); if (v)
 // The gateway is the Heltec V4 radio that connects over TLS (--meshcore-gateway).
 // Grants decide which Må:rse people may use MeshCore from the apps.
 let M = null;
+// The gateway the page shows and edits. Everything below the selector (numbers, settings, token, pairing) is about this one.
+let gwId = "g1";
+function gatewayList() { return (M && M.gateway && M.gateway.gateways) || []; }
+function selectedGateway() { const list = gatewayList(); return list.find(g => g.id === gwId) || list[0] || null; }
 async function loadMeshcore() { try { M = await get("/api/meshcore"); renderMeshcore(); } catch {} }
 function renderMeshcore() {
   if (!M) return;
   const gw = M.gateway;
+  const list = gatewayList();
+  if (!list.some(g => g.id === gwId)) gwId = list.length ? list[0].id : "g1";
+  const picker = $("mc-gw");
+  if (document.activeElement !== picker) {
+    picker.innerHTML = list.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+    picker.value = gwId;
+  }
+  $("mc-gw-remove").disabled = gwId === "g1";
+  const sel = selectedGateway() || {};
   // The server used up the pairing code: the gateway has its own token now.
-  if (pair.expires && gw.pairedAt >= pair.created) pairDone("The gateway paired and has its own token. It restarts and connects now.", true);
-  const state = !gw.enabled ? "off" : gw.gatewayConnected ? "connected" : "waiting";
+  const paired = (list.find(g => g.id === pair.gateway) || {}).pairedAt || 0;
+  if (pair.expires && paired >= pair.created) pairDone("The gateway paired and has its own token. It restarts and connects now.", true);
+  const state = !gw.enabled ? "off" : sel.gatewayConnected ? "connected" : "waiting";
+  const mine = M.grants.filter(p => (M.personGateways || {})[p] === gwId || (!(M.personGateways || {})[p] && gwId === "g1"));
   tiles("mc-tiles", [
     [state, "gateway (Heltec V4 over TLS)"],
-    [gw.workerConnected ? "yes" : gw.workerInstalled ? "no" : "not installed", "radio worker connected"],
+    [sel.workerConnected ? "yes" : gw.workerInstalled ? "no" : "not installed", "radio worker connected"],
     [gw.enabled ? gw.address : "-", "gateway listens on"],
-    [gw.connectedSince ? new Date(gw.connectedSince * 1000).toLocaleString() : "-", "gateway connected since"],
+    [sel.connectedSince ? new Date(sel.connectedSince * 1000).toLocaleString() : "-", "gateway connected since"],
+    [n(mine.length), "people on this gateway"],
     [n(M.grants.length), "people allowed"],
   ]);
-  renderRadioTime(gw.radio);
-  table("mc-grants", ["Person address", ""], M.grants.map(p => [{ h: `<span class="mono">${esc(p)}</span>` }, { h: `<button class="b" data-revoke="${esc(p)}">Revoke</button>` }]), { empty: "No one is allowed yet." });
+  renderRadioTime(sel.radio);
+  const choices = p => {
+    const at = (M.personGateways || {})[p] || "g1";
+    return `<select data-person="${esc(p)}" class="mc-person-gw">${list.map(g => `<option value="${esc(g.id)}"${g.id === at ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select>`;
+  };
+  table("mc-grants", ["Person address", "Gateway", ""], M.grants.map(p => [{ h: `<span class="mono">${esc(p)}</span>` }, { h: choices(p) }, { h: `<button class="b" data-revoke="${esc(p)}">Revoke</button>` }]), { empty: "No one is allowed yet." });
 }
 // Radio time of the gateway radio: the worker's numbers for the last hour, as a share of the 10 % limit.
 function renderModem(m) {
@@ -1149,8 +1171,9 @@ function renderRadioTime(r) {
 }
 // Radio settings: filled from the saved ones, not overwritten while someone is typing.
 let radioDirty = false;
+function configOf(id) { return ((GW && GW.gateways) || []).find(g => g.id === id) || null; }
 function fillRadioForm() {
-  const r = GW && GW.radioSettings;
+  const r = (configOf(gwId) || {}).radioSettings;
   if (!r || radioDirty) return;
   $("mc-r-freq").value = r.freqMHz; $("mc-r-bw").value = String(r.bwKHz); $("mc-r-sf").value = String(r.sf);
   $("mc-r-cr").value = String(r.cr); $("mc-r-power").value = r.powerDbm;
@@ -1167,7 +1190,7 @@ async function gatewayPost(path, body, msg) {
 }
 $("mc-r-save").onclick = async () => {
   const msg = $("mc-r-msg");
-  const body = { freqMHz: +$("mc-r-freq").value, bwKHz: +$("mc-r-bw").value, sf: +$("mc-r-sf").value, cr: +$("mc-r-cr").value, powerDbm: +$("mc-r-power").value };
+  const body = { id: gwId, freqMHz: +$("mc-r-freq").value, bwKHz: +$("mc-r-bw").value, sf: +$("mc-r-sf").value, cr: +$("mc-r-cr").value, powerDbm: +$("mc-r-power").value };
   if (await gatewayPost("/api/meshcore/gateway/radio", body, msg)) {
     radioDirty = false; msg.className = "msg good";
     msg.textContent = "Saved. The radio worker applies it within a few seconds; the numbers above show what the radio really has.";
@@ -1177,7 +1200,7 @@ $("mc-r-save").onclick = async () => {
 $("mc-r-reboot").onclick = async () => {
   if (!confirm("Restart the gateway radio? It is off the air for about ten seconds.")) return;
   const msg = $("mc-r-msg");
-  if (await gatewayPost("/api/meshcore/gateway/command", { command: "reboot" }, msg)) { msg.className = "msg good"; msg.textContent = "Restart sent."; }
+  if (await gatewayPost("/api/meshcore/gateway/command", { id: gwId, command: "reboot" }, msg)) { msg.className = "msg good"; msg.textContent = "Restart sent."; }
 };
 async function meshcoreGrant(person, allowed) {
   const msg = $("mc-msg");
@@ -1189,6 +1212,48 @@ async function meshcoreGrant(person, allowed) {
     await loadMeshcore(); return true;
   } catch { msg.className = "msg bad"; msg.textContent = "Could not reach the server."; return false; }
 }
+$("mc-gw").onchange = () => {
+  gwId = $("mc-gw").value; radioDirty = false; pairDone("", false); $("mc-pair-msg").textContent = "";
+  renderMeshcore(); if (GW) renderGateway();
+};
+$("mc-gw-add").onclick = async () => {
+  const name = (prompt("Name of the new gateway") || "").trim();
+  if (!name) return;
+  const msg = $("mc-gw-msg");
+  const out = await gatewayAction("/api/meshcore/gateways", { name }, msg);
+  if (out) { gwId = out.id; radioDirty = false; msg.className = "msg good"; msg.textContent = "Gateway added. Pair it, or copy its token into the gateway."; await loadGateway(); await loadMeshcore(); }
+};
+$("mc-gw-rename").onclick = async () => {
+  const current = selectedGateway();
+  const name = (prompt("New name of the gateway", current ? current.name : "") || "").trim();
+  if (!name) return;
+  const msg = $("mc-gw-msg");
+  if (await gatewayAction("/api/meshcore/gateways/rename", { id: gwId, name }, msg)) { msg.textContent = ""; await loadMeshcore(); }
+};
+$("mc-gw-remove").onclick = async () => {
+  if (gwId === "g1") return;
+  if (!confirm("Remove this gateway? Its token and radio settings are deleted, and the gateway can no longer connect.")) return;
+  const msg = $("mc-gw-msg");
+  if (await gatewayAction("/api/meshcore/gateways/remove", { id: gwId }, msg)) { gwId = "g1"; msg.className = "msg good"; msg.textContent = "Gateway removed."; await loadGateway(); await loadMeshcore(); }
+};
+async function gatewayAction(path, body, msg) {
+  msg.className = "msg"; msg.textContent = "";
+  try {
+    const r = await fetch(path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) { msg.className = "msg bad"; msg.textContent = out.error || "Could not do that."; return null; }
+    return out;
+  } catch { msg.className = "msg bad"; msg.textContent = "Could not reach the server."; return null; }
+}
+document.addEventListener("change", async e => {
+  const person = e.target.dataset?.person;
+  if (!person || !e.target.classList.contains("mc-person-gw")) return;
+  const msg = $("mc-msg");
+  if (await gatewayAction("/api/meshcore/person-gateway", { person, gateway: e.target.value }, msg)) {
+    msg.className = "msg good"; msg.textContent = "Moved. That person's MeshCore radio restarts on the new gateway within a few seconds.";
+    loadMeshcore();
+  }
+});
 $("mc-grant").onclick = async () => { const v = $("mc-person").value.trim(); if (v && await meshcoreGrant(v, true)) $("mc-person").value = ""; };
 document.addEventListener("click", e => {
   const person = e.target.dataset?.revoke;
@@ -1216,7 +1281,8 @@ $("mc-imp-go").onclick = async () => {
 let GW = null;
 function renderGateway() {
   fillRadioForm();
-  $("mc-token").value = GW.token || "(no token yet)";
+  const token = (configOf(gwId) || {}).token || "";
+  $("mc-token").value = token || "(no token yet)";
   $("mc-cert-state").textContent = GW.certificateExpires
     ? "Valid until " + new Date(GW.certificateExpires * 1000).toLocaleDateString() + ". Renewed automatically 30 days before."
     : "Not created yet. Save to create it.";
@@ -1225,7 +1291,7 @@ function renderGateway() {
   $("mc-copybox").value = [
     "Server DNS name: " + (GW.host || "(not set)"),
     "Port: " + (port || "(not set)"),
-    "Gateway token: " + (GW.token || "(not set)"),
+    "Gateway token: " + (token || "(not set)"),
     "Issuing CA certificate (PEM):",
     GW.authorityPem || "(created on save)",
   ].join("\n");
@@ -1236,17 +1302,19 @@ async function loadGateway() {
   if (!$("mc-listen").value) $("mc-listen").value = GW.listen || "0.0.0.0:4343";
   if (!$("mc-host").value) $("mc-host").value = GW.host || "";
   // The first visit creates the token, so there is one to copy at once.
-  if (!GW.token) await createToken(false);
+  if (!(configOf("g1") || {}).token) await createToken(false);
   renderGateway();
 }
 async function createToken(ask = true) {
   const msg = $("mc-cfg-msg");
   if (ask && !confirm("Create a new token? The gateway stops connecting until it has the new token.")) return;
   try {
-    const r = await fetch("/api/meshcore/gateway/token", { method: "POST", credentials: "same-origin" });
+    const r = await fetch("/api/meshcore/gateway/token", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: gwId }) });
     const b = await r.json().catch(() => ({}));
     if (!r.ok) { msg.className = "msg bad"; msg.textContent = b.error || "Could not create a token."; return; }
-    GW = GW || {}; GW.token = b.token;
+    GW = GW || {}; GW.gateways = GW.gateways || [];
+    const known = configOf(gwId);
+    if (known) known.token = b.token; else GW.gateways.push({ id: gwId, token: b.token });
     renderGateway();
     if (ask) { msg.className = "msg good"; msg.textContent = "New token created. Copy it into the gateway."; }
   } catch { msg.className = "msg bad"; msg.textContent = "Could not reach the server."; }
@@ -1267,7 +1335,7 @@ $("mc-newtoken-btn").onclick = () => createToken(true);
 $("mc-select").onclick = () => { const box = $("mc-copybox"); box.focus(); box.select(); };
 
 // Pairing: a code that works once for ten minutes. The gateway uses it to fetch its own token.
-let pair = { expires: 0, timer: null };
+let pair = { expires: 0, timer: null, gateway: "g1" };
 function pairDone(text, good) {
   clearInterval(pair.timer); pair.expires = 0;
   $("mc-pair-code").hidden = $("mc-pair-copy-row").hidden = true; $("mc-pair-code").value = "";
@@ -1283,10 +1351,10 @@ $("mc-pair").onclick = async () => {
   const msg = $("mc-pair-msg");
   msg.className = "msg"; msg.textContent = "";
   try {
-    const r = await fetch("/api/meshcore/gateway/pairing", { method: "POST", credentials: "same-origin" });
+    const r = await fetch("/api/meshcore/gateway/pairing", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: gwId }) });
     const b = await r.json().catch(() => ({}));
     if (!r.ok) { msg.className = "msg bad"; msg.textContent = b.error || "Could not create a pairing code."; return; }
-    pair.expires = b.expires; pair.created = b.expires - 600; // both from the server's clock
+    pair.expires = b.expires; pair.created = b.expires - 600; pair.gateway = gwId; // both from the server's clock
     $("mc-pair-code").value = b.code; $("mc-pair-code").hidden = $("mc-pair-copy-row").hidden = false;
     msg.className = "msg"; msg.textContent = "Paste this code into the gateway's setup page. It works once.";
     clearInterval(pair.timer); pair.timer = setInterval(pairTick, 1000); pairTick();

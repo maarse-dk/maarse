@@ -321,6 +321,15 @@ fn send(stream: &mut TcpStream, status: &str, ctype: &str, extra: &str, body: &[
 
 const BODY_TOO_LARGE: &str = "Request body is too large";
 
+/// The gateway a pairing or token request is for: `{"id":"g2"}` in the body, the first gateway when there is none.
+fn optional_gateway_id(stream: &mut TcpStream, request: &mut Vec<u8>, head_end: usize) -> String {
+    request_body(stream, request, head_end, 1024, HTTP_TIMEOUT)
+        .ok()
+        .and_then(|body| serde_json::from_slice::<serde_json::Value>(body).ok())
+        .and_then(|value| value["id"].as_str().map(str::to_string))
+        .unwrap_or_else(|| "g1".to_string())
+}
+
 fn request_body<'a>(stream: &mut TcpStream, request: &'a mut Vec<u8>, head_end: usize, max: usize, timeout: Duration) -> Result<&'a [u8], &'static str> {
     let head = std::str::from_utf8(&request[..head_end]).map_err(|_| "Invalid headers")?;
     let mut lengths = head.lines().skip(1).filter_map(|line| {
@@ -490,7 +499,8 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
                 Ok(grants) => grants,
                 Err(_) => return reply(&mut stream, "500 Internal Server Error", jsn, "{\"error\":\"Could not read MeshCore grants.\"}"),
             };
-            let body = serde_json::json!({"gateway": crate::meshcore_gateway::status(), "grants": grants});
+            let places: serde_json::Map<String, serde_json::Value> = grants.iter().map(|person| (person.to_string(), crate::meshcore_gateway::person_gateway(data_dir, &person.to_string()).into())).collect();
+            let body = serde_json::json!({"gateway": crate::meshcore_gateway::status(), "grants": grants, "personGateways": places});
             reply(&mut stream, "200 OK", "application/json; charset=utf-8", &body.to_string())
         }
         // A person's MeshCore key or export, uploaded by the operator.
@@ -696,7 +706,8 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
             }
-            match crate::meshcore_gateway::create_pairing(data_dir) {
+            let gateway = optional_gateway_id(&mut stream, &mut req, head_end);
+            match crate::meshcore_gateway::create_pairing(data_dir, &gateway) {
                 Ok((code, expires)) => {
                     crate::debug::push("admin", serde_json::json!({"op": "gateway pairing code created", "ip": ip.to_string()}));
                     send(&mut stream, "200 OK", jsn, "", serde_json::json!({"code": code, "expires": expires}).to_string().as_bytes())
@@ -709,13 +720,14 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
             }
-            match crate::meshcore_gateway::create_token(data_dir) {
+            let gateway = optional_gateway_id(&mut stream, &mut req, head_end);
+            match crate::meshcore_gateway::create_token_for(data_dir, &gateway) {
                 Ok(token) => send(&mut stream, "200 OK", jsn, "", serde_json::json!({"token": token}).to_string().as_bytes()),
                 Err(error) => send(&mut stream, "500 Internal Server Error", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
             }
         }
-        // Radio settings and a restart command for the gateway radio; the radio worker applies them.
-        ("POST", path @ ("/api/meshcore/gateway/radio" | "/api/meshcore/gateway/command")) => {
+        // Gateways, their radio settings and restart command, and which gateway a person uses; the radio workers apply them.
+        ("POST", path) if crate::meshcore_gateway::is_admin_path(path) => {
             let host = header(&head, "host").unwrap_or("");
             if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
@@ -727,15 +739,10 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             let Ok(update) = serde_json::from_slice::<serde_json::Value>(body) else {
                 return send(&mut stream, "400 Bad Request", jsn, "", b"{\"error\":\"Send the request as JSON.\"}");
             };
-            let result = if path.ends_with("/radio") {
-                crate::meshcore_gateway::save_radio_settings(data_dir, &update)
-            } else {
-                crate::meshcore_gateway::send_command(data_dir, update["command"].as_str().unwrap_or(""))
-            };
-            match result {
-                Ok(()) => {
-                    crate::debug::push("admin", serde_json::json!({"op": if path.ends_with("/radio") { "gateway radio settings saved" } else { "gateway radio restart" }, "ip": ip.to_string()}));
-                    send(&mut stream, "200 OK", jsn, "", b"{\"ok\":true}")
+            match crate::meshcore_gateway::admin_post(data_dir, path, &update) {
+                Ok(answer) => {
+                    crate::debug::push("admin", serde_json::json!({"op": format!("gateway request {path}"), "ip": ip.to_string()}));
+                    send(&mut stream, "200 OK", jsn, "", answer.to_string().as_bytes())
                 }
                 Err(error) => send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
             }
@@ -936,15 +943,15 @@ fn api(mut stream: TcpStream, method: &str, path: &str, query: &str, head: &str,
         // The MeshCore gateway of this host (Settings > MeshCore gateway): a Wi-Fi radio that reaches MeshCore for us.
         ("GET", "/api/meshcore/gateway") => reply(&mut stream, "200 OK", "application/json; charset=utf-8", &crate::meshcore_gateway::config_json(data_dir).to_string()),
         ("GET", "/api/meshcore/gateway/status") => reply(&mut stream, "200 OK", "application/json; charset=utf-8", &crate::meshcore_gateway::status().to_string()),
-        ("POST", "/api/meshcore/gateway/pairing") => match crate::meshcore_gateway::create_pairing(data_dir) {
+        ("POST", "/api/meshcore/gateway/pairing") => match crate::meshcore_gateway::create_pairing(data_dir, &optional_gateway_id(&mut stream, &mut req, head_end)) {
             Ok((code, expires)) => reply(&mut stream, "200 OK", "application/json; charset=utf-8", &serde_json::json!({"code": code, "expires": expires}).to_string()),
             Err(error) => reply(&mut stream, "400 Bad Request", "application/json; charset=utf-8", &serde_json::json!({"error": error}).to_string()),
         },
-        ("POST", "/api/meshcore/gateway/token") => match crate::meshcore_gateway::create_token(data_dir) {
+        ("POST", "/api/meshcore/gateway/token") => match crate::meshcore_gateway::create_token_for(data_dir, &optional_gateway_id(&mut stream, &mut req, head_end)) {
             Ok(token) => reply(&mut stream, "200 OK", "application/json; charset=utf-8", &serde_json::json!({"token": token}).to_string()),
             Err(error) => reply(&mut stream, "500 Internal Server Error", "application/json; charset=utf-8", &serde_json::json!({"error": error}).to_string()),
         },
-        ("POST", path @ ("/api/meshcore/gateway/radio" | "/api/meshcore/gateway/command")) => {
+        ("POST", path) if crate::meshcore_gateway::is_admin_path(path) => {
             let body = match request_body(&mut stream, &mut req, head_end, 4 * 1024, HTTP_TIMEOUT) {
                 Ok(body) => body,
                 Err(error) => return reply(&mut stream, "400 Bad Request", "application/json; charset=utf-8", &serde_json::json!({"error": error}).to_string()),
@@ -952,13 +959,8 @@ fn api(mut stream: TcpStream, method: &str, path: &str, query: &str, head: &str,
             let Ok(update) = serde_json::from_slice::<serde_json::Value>(body) else {
                 return reply(&mut stream, "400 Bad Request", "application/json; charset=utf-8", "{\"error\":\"Send the request as JSON.\"}");
             };
-            let result = if path.ends_with("/radio") {
-                crate::meshcore_gateway::save_radio_settings(data_dir, &update)
-            } else {
-                crate::meshcore_gateway::send_command(data_dir, update["command"].as_str().unwrap_or(""))
-            };
-            match result {
-                Ok(()) => reply(&mut stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}"),
+            match crate::meshcore_gateway::admin_post(data_dir, path, &update) {
+                Ok(answer) => reply(&mut stream, "200 OK", "application/json; charset=utf-8", &answer.to_string()),
                 Err(error) => reply(&mut stream, "400 Bad Request", "application/json; charset=utf-8", &serde_json::json!({"error": error}).to_string()),
             }
         }

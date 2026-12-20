@@ -7515,6 +7515,13 @@
     "No one has sent anything in the last hour.": "Ingen har sendt noget den seneste time.",
     "Nothing saved yet: the radio uses the EU narrow preset shown.": "Intet gemt endnu: radioen bruger den viste EU-smalle forudindstilling.",
     "Saved. The radio worker applies it within a few seconds; the numbers above show what the radio really has.": "Gemt. Radioworkeren bruger det inden for få sekunder; tallene ovenfor viser, hvad radioen faktisk har.",
-    "Restart sent.": "Genstart sendt."
+    "Restart sent.": "Genstart sendt.",
+    "Gateway": "Gateway",
+    "Add gateway": "Tilføj gateway",
+    "people on this gateway": "personer på denne gateway",
+    "Could not do that.": "Det kunne ikke lade sig gøre.",
+    "Gateway added. Pair it, or copy its token into the gateway.": "Gateway tilføjet. Par den, eller kopier dens token ind i gatewayen.",
+    "Gateway removed.": "Gateway fjernet.",
+    "Moved. That person's MeshCore radio restarts on the new gateway within a few seconds.": "Flyttet. Personens MeshCore-radio genstarter på den nye gateway inden for få sekunder."
   }
 }

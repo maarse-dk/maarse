@@ -1087,7 +1087,7 @@ and hour), the time on air, message, advert and acknowledgement packets sent, an
 the same per person (first eight characters of the address). The MeshCore modem
 has no counter for time on air, so the radio worker adds up the estimated time on
 air of every packet it sends (a failed send counts as failed, not as air time) and
-replaces `radio-stats.json` in `meshcore-nodes` every two seconds; the server reads
+replaces `radio-stats-<gateway>.json` in `meshcore-nodes` every two seconds; the server reads
 it for `/api/meshcore` (`gateway.radio`). The numbers are zero after the worker
 restarts and cover less than an hour until it has run that long. They count the
 packets of this gateway's radio only. Nothing limits the radio yet; the numbers are
@@ -1099,14 +1099,31 @@ signal strength, supply voltage, chip temperature, packet counters and modem ver
 and a form for the radio settings: frequency (150-960 MHz), bandwidth, spreading
 factor 5-12, coding rate 4/5-4/8 and power 0-22 dBm. The limits are what the radio
 chip and the KISS modem can do; they are not a legal check. **Save radio settings**
-writes `gateway-radio.txt` in `meshcore-nodes` (also `POST /api/meshcore/gateway/radio`);
+writes `gateway-<gateway>-radio.txt` in `meshcore-nodes` (also `POST /api/meshcore/gateway/radio` with the gateway's `id`);
 the radio worker applies a change within about two seconds, sends it to the modem and
 uses it again after every restart, and the radio line above then shows what the modem
 really has. Without a file the worker uses the EU narrow preset (869.618 MHz,
 62.5 kHz, SF8, 4/8, 22 dBm). **Restart the radio** (`POST /api/meshcore/gateway/command`
-with `{"command":"reboot"}`) restarts the modem, which is off the air for about ten
+with `{"id":"g1","command":"reboot"}`) restarts the modem, which is off the air for about ten
 seconds and then gets its settings again. Both need the admin login and the same
-origin. There is one gateway radio per server for now. The old `/meshcore-access` address redirects to the dashboard. When using the dashboard
+origin.
+
+**More than one gateway.** A server can have up to 16 gateways (`g1`, `g2` ...). `g1`
+always exists and keeps the token the single gateway had before. **Add gateway** gives a
+new gateway a name and its own token; pair it or copy the token into it as usual. The
+selector at the top of the MeshCore gateway section chooses which gateway the numbers,
+settings, token and pairing code below belong to. Each gateway has its own radio worker
+process (the worker port plus the gateway number minus one: 5057, 5058 ...), its own
+`radio-stats-<gateway>.json`, `gateway-<gateway>-radio.txt` and
+`gateway-<gateway>-command.txt` in `meshcore-nodes`, and its own token (the server finds
+the gateway from the token it sends, and a new token replaces only that gateway's).
+Every person uses **one** gateway, chosen in the **Gateway** column of the allowed
+people (`gateway.txt` in the person's folder; new people start on `g1`, and a gateway
+that has been removed falls back to `g1`). Moving a person restarts the radio workers of
+the old and the new gateway, which takes a few seconds. A gateway that still has people
+cannot be removed, and `g1` cannot be removed. Pairing a gateway changes only its own
+token. The Android app and the PC client ask the gateway of the person
+(the `gateway` part of the access reply is that gateway's state). The old `/meshcore-access` address redirects to the dashboard. When using the dashboard
 remotely, use the same HTTPS reverse proxy or SSH tunnel as for other admin actions.
 On Android or web, open **Account → MeshCore**, enter the HTTPS address of the
 backbone and choose **Check access**. Once granted, choose **Create MeshCore

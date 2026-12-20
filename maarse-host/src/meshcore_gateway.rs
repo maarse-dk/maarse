@@ -15,13 +15,14 @@ use rustls::{
 };
 use sha2::{Digest, Sha256};
 use std::{
+    collections::BTreeMap,
     fs,
     io::{self, Read, Write},
     net::{SocketAddr, TcpListener, TcpStream},
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
     },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -59,38 +60,87 @@ const CERT_LIFETIME: u64 = 365 * 86400;
 const RENEW_BEFORE: u64 = 30 * 86400;
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
-static GATEWAY_UP: AtomicBool = AtomicBool::new(false);
-static WORKER_UP: AtomicBool = AtomicBool::new(false);
-static CONNECTED_SINCE: AtomicU64 = AtomicU64::new(0);
 static ADDRESS: Mutex<String> = Mutex::new(String::new());
-static PAIRED_AT: AtomicU64 = AtomicU64::new(0);
+
+/// The first gateway. It always exists, keeps the token file of the single-gateway days
+/// (`meshcore-gateway-token.txt`), and is where people without a choice are placed.
+const FIRST_GATEWAY: &str = "g1";
+/// Where the other gateways keep their name and token: `meshcore-gateways/<id>/`.
+const GATEWAYS_DIR: &str = "meshcore-gateways";
+/// At most this many gateways; the worker of gateway N listens on the worker port plus N - 1.
+const MAX_GATEWAYS: usize = 16;
+
+/// What the server knows about one gateway right now.
+#[derive(Clone, Default)]
+struct Live {
+    /// The radio gateway is connected and relaying.
+    up: bool,
+    /// Its radio worker is connected to the server.
+    worker_up: bool,
+    since: u64,
+    paired_at: u64,
+    /// Number of the connection that wrote this, so an old connection that ends late does not mark a new one down.
+    session: u64,
+}
+
+static LIVE: Mutex<BTreeMap<String, Live>> = Mutex::new(BTreeMap::new());
+static SESSIONS: AtomicU64 = AtomicU64::new(0);
+/// Raised to make the connection of a gateway end, when the same gateway connects again.
+static STOP_FLAGS: Mutex<BTreeMap<String, Arc<AtomicBool>>> = Mutex::new(BTreeMap::new());
+/// The loopback listener each gateway's radio worker connects to.
+static LISTENERS: Mutex<BTreeMap<String, Arc<TcpListener>>> = Mutex::new(BTreeMap::new());
+/// Connections being served at the same moment (handshake included).
+static OPEN_CONNECTIONS: AtomicUsize = AtomicUsize::new(0);
+const MAX_OPEN_CONNECTIONS: usize = 64;
+
+/// What the gateways need to start another radio worker while the server runs.
+#[derive(Clone)]
+struct Runtime {
+    binary: Option<PathBuf>,
+    worker_base: SocketAddr,
+}
+
+static RUNTIME: Mutex<Option<Runtime>> = Mutex::new(None);
+/// The server's data folder, once the gateway has been started.
+static DATA: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(|error| error.into_inner())
+}
 
 /// A pairing code that has been created and not yet used or expired.
 struct Pairing {
     secret_hash: [u8; 32],
     expires: u64,
     failures: u8,
+    /// The gateway the code is for; pairing gives that gateway a new token.
+    gateway: String,
 }
 
 static PAIRING: Mutex<Option<Pairing>> = Mutex::new(None);
 
-/// The folder the radio worker keeps its per-person folders and its radio statistics in.
-static NODES_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
-/// File the worker replaces every couple of seconds with its radio-time numbers.
-const RADIO_STATS_FILE: &str = "radio-stats.json";
 /// The numbers count as current for this many seconds after the worker wrote them.
 const RADIO_STATS_FRESH: u64 = 15;
 
-/// Radio settings the dashboard saves for the gateway radio; the worker applies them when the file changes.
-const RADIO_SETTINGS_FILE: &str = "gateway-radio.txt";
-/// A one-line command for the worker (only "reboot"); the worker removes the file when it has read it.
-const COMMAND_FILE: &str = "gateway-command.txt";
+/// Names of the files a gateway's radio worker reads and writes in `meshcore-nodes`:
+/// the radio settings the dashboard saves (applied when the file changes), a one-line command
+/// ("reboot"; the worker removes the file when it has read it) and the radio-time numbers.
+fn radio_file(id: &str) -> String {
+    format!("gateway-{id}-radio.txt")
+}
+fn command_file(id: &str) -> String {
+    format!("gateway-{id}-command.txt")
+}
+fn stats_file(id: &str) -> String {
+    format!("radio-stats-{id}.json")
+}
 /// Bandwidths (kHz) the LoRa radio supports.
 const BANDWIDTHS_KHZ: [f64; 10] = [7.8, 10.4, 15.6, 20.8, 31.25, 41.7, 62.5, 125.0, 250.0, 500.0];
 
 static WORKER_INSTALLED: AtomicBool = AtomicBool::new(false);
 static WORKER_STOPPING: AtomicBool = AtomicBool::new(false);
-static WORKER: Mutex<Option<std::process::Child>> = Mutex::new(None);
+/// The running radio workers, one per gateway.
+static WORKERS: Mutex<BTreeMap<String, std::process::Child>> = Mutex::new(BTreeMap::new());
 static LAST_WORKER_START_ERROR: AtomicU64 = AtomicU64::new(0);
 
 /// Where the radio worker (meshcore-host) is: the environment variable
@@ -108,30 +158,32 @@ fn worker_binary() -> Option<std::path::PathBuf> {
     candidates.into_iter().find(|path| path.is_file())
 }
 
-/// Keeps the radio worker running for as long as the server does. It connects to
-/// the worker socket and exits when it cannot, so it is started again every few
-/// seconds. Its output goes to the server's log.
-fn supervise_worker(binary: std::path::PathBuf, worker_address: SocketAddr, nodes: std::path::PathBuf) {
-    let _ = std::thread::Builder::new().name("meshcore-worker".into()).spawn(move || {
-        while !WORKER_STOPPING.load(Ordering::Relaxed) {
+/// Keeps the radio worker of one gateway running for as long as the server and the gateway do.
+/// It connects to the gateway's worker socket and exits when it cannot, so it is started again
+/// every few seconds. Its output goes to the server's log.
+fn supervise_worker(binary: std::path::PathBuf, worker_address: SocketAddr, nodes: std::path::PathBuf, id: String) {
+    let _ = std::thread::Builder::new().name(format!("meshcore-worker-{id}")).spawn(move || {
+        while !WORKER_STOPPING.load(Ordering::Relaxed) && lock(&LISTENERS).contains_key(&id) {
             let started = std::process::Command::new(&binary)
                 .arg("--service")
                 .arg("--tcp")
                 .arg(worker_address.to_string())
                 .arg("--data")
                 .arg(&nodes)
+                .arg("--gateway")
+                .arg(&id)
                 .stdin(std::process::Stdio::null())
                 .spawn();
             match started {
                 Ok(child) => {
-                    *WORKER.lock().unwrap_or_else(|error| error.into_inner()) = Some(child);
+                    lock(&WORKERS).insert(id.clone(), child);
                     loop {
                         std::thread::sleep(Duration::from_millis(500));
-                        let mut slot = WORKER.lock().unwrap_or_else(|error| error.into_inner());
-                        match slot.as_mut().map(|child| child.try_wait()) {
+                        let mut workers = lock(&WORKERS);
+                        match workers.get_mut(&id).map(|child| child.try_wait()) {
                             Some(Ok(None)) => continue,
                             _ => {
-                                *slot = None;
+                                workers.remove(&id);
                                 break;
                             }
                         }
@@ -147,12 +199,23 @@ fn supervise_worker(binary: std::path::PathBuf, worker_address: SocketAddr, node
     });
 }
 
-/// Stops the radio worker. Called before the server restarts itself.
+/// Stops the radio workers. Called before the server restarts itself.
 pub fn stop_worker() {
     WORKER_STOPPING.store(true, Ordering::Relaxed);
-    if let Some(mut child) = WORKER.lock().unwrap_or_else(|error| error.into_inner()).take() {
+    let children: Vec<_> = std::mem::take(&mut *lock(&WORKERS)).into_values().collect();
+    for mut child in children {
         let _ = child.kill();
         let _ = child.wait();
+    }
+}
+
+/// Makes the radio workers of these gateways start again (a worker reads its people when it starts).
+fn restart_workers(ids: &[&str]) {
+    let mut workers = lock(&WORKERS);
+    for id in ids {
+        if let Some(child) = workers.get_mut(*id) {
+            let _ = child.kill();
+        }
     }
 }
 
@@ -207,8 +270,6 @@ pub fn spawn(address: SocketAddr, worker_address: SocketAddr, data: &Path) -> io
         ));
     }
     let gateway = TcpListener::bind(address)?;
-    let worker = TcpListener::bind(worker_address)?;
-    worker.set_nonblocking(true)?;
     if let Ok(mut shown) = ADDRESS.lock() {
         *shown = address.to_string();
     }
@@ -216,20 +277,27 @@ pub fn spawn(address: SocketAddr, worker_address: SocketAddr, data: &Path) -> io
     if let Err(error) = gateway_credentials(data) {
         crate::settings::report(format!("MeshCore gateway not ready: {error}"), false);
     }
-    *NODES_DIR.lock().unwrap_or_else(|error| error.into_inner()) = Some(nodes_folder(data));
-    match worker_binary() {
+    *lock(&DATA) = Some(data.to_path_buf());
+    let nodes = nodes_folder(data);
+    fs::create_dir_all(&nodes)?;
+    place_people(data);
+    let binary = worker_binary();
+    match &binary {
         Some(binary) => {
             WORKER_INSTALLED.store(true, Ordering::Relaxed);
-            let nodes = data.join("meshcore-nodes");
-            fs::create_dir_all(&nodes)?;
             crate::settings::report(format!("  MeshCore radio worker: {}", binary.display()), false);
             watch_messages(nodes.clone());
-            supervise_worker(binary, worker_address, nodes);
         }
         None => crate::settings::report(
             "MeshCore radio worker (meshcore-host) not found: gateways are turned away until it is installed (scripts/install-meshcore-worker.sh)",
             true,
         ),
+    }
+    *lock(&RUNTIME) = Some(Runtime { binary, worker_base: worker_address });
+    for id in gateway_ids(data) {
+        if let Err(error) = start_gateway_runtime(data, &id) {
+            crate::settings::report(format!("MeshCore gateway {id}: its radio worker socket could not start: {error}"), true);
+        }
     }
     let data = data.to_path_buf();
     std::thread::Builder::new()
@@ -237,50 +305,91 @@ pub fn spawn(address: SocketAddr, worker_address: SocketAddr, data: &Path) -> io
         .spawn(move || {
             for socket in gateway.incoming() {
                 let Ok(socket) = socket else { break };
-                // Read per connection, so dashboard changes apply without a restart.
-                match gateway_credentials(&data) {
-                    Ok((config, token_hash)) => {
-                        let _ = serve(socket, &worker, config, &token_hash, &data);
-                    }
-                    Err(error) => {
-                        crate::settings::report(format!("MeshCore gateway refused: {error}"), true);
-                    }
+                // Every gateway has its own connection, so one that stalls does not hold up the others.
+                if OPEN_CONNECTIONS.fetch_add(1, Ordering::Relaxed) >= MAX_OPEN_CONNECTIONS {
+                    OPEN_CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
+                    continue;
                 }
-                GATEWAY_UP.store(false, Ordering::Relaxed);
-                WORKER_UP.store(false, Ordering::Relaxed);
+                let data = data.clone();
+                let spawned = std::thread::Builder::new().name("meshcore-gateway-session".into()).spawn(move || {
+                    // Read per connection, so dashboard changes apply without a restart.
+                    match gateway_credentials(&data) {
+                        Ok(config) => {
+                            let _ = serve(socket, config, &data);
+                        }
+                        Err(error) => {
+                            crate::settings::report(format!("MeshCore gateway refused: {error}"), true);
+                        }
+                    }
+                    OPEN_CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
+                });
+                if spawned.is_err() {
+                    OPEN_CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
+                }
             }
         })?;
     Ok(())
 }
 
-/// Gateway state for the backbone dashboard.
+/// Gateway state for the backbone dashboard: the old single-gateway fields (a gateway counts as connected
+/// when any is) and `gateways` with one entry per gateway.
 pub fn status() -> serde_json::Value {
-    let gateway_up = GATEWAY_UP.load(Ordering::Relaxed);
-    let pairing_expires = PAIRING
-        .lock()
-        .map(|pending| pending.as_ref().map(|p| p.expires).filter(|&expires| expires > unix_now()).unwrap_or(0))
-        .unwrap_or(0);
+    let data = lock(&DATA).clone();
+    let ids = data.as_deref().map(gateway_ids).unwrap_or_default();
+    let live = lock(&LIVE).clone();
+    let now = unix_now();
+    let pending = lock(&PAIRING).as_ref().filter(|p| p.expires > now).map(|p| (p.expires, p.gateway.clone()));
+    let mut gateways = Vec::new();
+    let (mut any_up, mut any_worker, mut since, mut paired_at) = (false, false, 0u64, 0u64);
+    for id in &ids {
+        let state = live.get(id).cloned().unwrap_or_default();
+        any_up |= state.up;
+        any_worker |= state.worker_up;
+        if state.up && (since == 0 || state.since < since) {
+            since = state.since;
+        }
+        paired_at = paired_at.max(state.paired_at);
+        let (name, radio, settings) = match &data {
+            Some(data) => (gateway_name(data, id), radio_status(data, id), radio_settings(data, id)),
+            None => (String::new(), serde_json::Value::Null, serde_json::Value::Null),
+        };
+        gateways.push(serde_json::json!({
+            "id": id,
+            "name": name,
+            "gatewayConnected": state.up,
+            "workerConnected": state.worker_up,
+            "connectedSince": if state.up { state.since } else { 0 },
+            "pairedAt": state.paired_at,
+            "radio": radio,
+            "radioSettings": settings,
+            "pairingExpires": pending.as_ref().filter(|(_, gateway)| gateway == id).map(|(expires, _)| *expires).unwrap_or(0),
+        }));
+    }
     serde_json::json!({
-        "pairingExpires": pairing_expires,
-        "pairedAt": PAIRED_AT.load(Ordering::Relaxed),
+        "pairingExpires": pending.as_ref().map(|(expires, _)| *expires).unwrap_or(0),
+        "pairingGateway": pending.as_ref().map(|(_, gateway)| gateway.clone()).unwrap_or_default(),
+        "pairedAt": paired_at,
         "workerInstalled": WORKER_INSTALLED.load(Ordering::Relaxed),
         "enabled": ENABLED.load(Ordering::Relaxed),
         "address": ADDRESS.lock().map(|shown| shown.clone()).unwrap_or_default(),
-        "gatewayConnected": gateway_up,
-        "workerConnected": WORKER_UP.load(Ordering::Relaxed),
-        "connectedSince": if gateway_up { CONNECTED_SINCE.load(Ordering::Relaxed) } else { 0 },
-        "radio": radio_status(),
+        "gatewayConnected": any_up,
+        "workerConnected": any_worker,
+        "connectedSince": since,
+        "gateways": gateways,
     })
+}
+
+/// Whether the gateway of this person is connected, and whether its radio worker is: what a client asks.
+pub fn person_status(data: &Path, person: &str) -> (bool, bool) {
+    let id = person_gateway(data, person);
+    let state = lock(&LIVE).get(&id).cloned().unwrap_or_default();
+    (state.up, state.worker_up)
 }
 
 /// The radio worker's time-on-air numbers for the dashboard: the last hour in total and per
 /// person, as a share of the legal 10 % limit. `null` when the worker has not written any.
-fn radio_status() -> serde_json::Value {
-    let nodes = NODES_DIR.lock().unwrap_or_else(|error| error.into_inner()).clone();
-    match nodes {
-        Some(nodes) => read_radio_stats(&nodes.join(RADIO_STATS_FILE), unix_now()),
-        None => serde_json::Value::Null,
-    }
+fn radio_status(data: &Path, id: &str) -> serde_json::Value {
+    read_radio_stats(&nodes_folder(data).join(stats_file(id)), unix_now())
 }
 
 fn read_radio_stats(path: &Path, now: u64) -> serde_json::Value {
@@ -298,6 +407,248 @@ fn read_radio_stats(path: &Path, now: u64) -> serde_json::Value {
         }
     }
     stats
+}
+
+// ---------- gateways: the list, their tokens and where their radio workers listen ----------
+
+/// `g1`, `g2` ...: a `g` and a number from 1 to 99 without a leading zero.
+fn gateway_number(id: &str) -> Option<u32> {
+    let digits = id.strip_prefix('g')?;
+    if digits.is_empty() || digits.len() > 2 || digits.starts_with('0') || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse().ok()
+}
+
+/// The gateways this server knows: the first one, and every folder `meshcore-gateways/g<N>`.
+pub fn gateway_ids(data: &Path) -> Vec<String> {
+    let mut found: Vec<(u32, String)> = vec![(1, FIRST_GATEWAY.to_string())];
+    if let Ok(entries) = fs::read_dir(data.join(GATEWAYS_DIR)) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if let Some(number) = gateway_number(&name).filter(|&number| number > 1) {
+                found.push((number, name));
+            }
+        }
+    }
+    found.sort();
+    found.into_iter().map(|(_, id)| id).collect()
+}
+
+fn ensure_gateway(data: &Path, id: &str) -> Result<(), String> {
+    if gateway_ids(data).iter().any(|known| known == id) {
+        Ok(())
+    } else {
+        Err("This gateway does not exist.".into())
+    }
+}
+
+/// The first gateway keeps the token file it always had; the others have their own folder.
+fn token_path(data: &Path, id: &str) -> PathBuf {
+    if id == FIRST_GATEWAY { data.join(TOKEN_FILE) } else { data.join(GATEWAYS_DIR).join(id).join("token.txt") }
+}
+
+fn name_path(data: &Path, id: &str) -> PathBuf {
+    data.join(GATEWAYS_DIR).join(id).join("name.txt")
+}
+
+/// The name the operator gave a gateway ("Gateway 2" until then).
+pub fn gateway_name(data: &Path, id: &str) -> String {
+    let saved = read_trimmed(&name_path(data, id));
+    if saved.is_empty() { format!("Gateway {}", gateway_number(id).unwrap_or(0)) } else { saved }
+}
+
+fn clean_name(name: &str) -> Result<String, String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 40 || name.chars().any(char::is_control) {
+        return Err("Give the gateway a name of 1 to 40 characters.".into());
+    }
+    Ok(name.to_string())
+}
+
+/// The gateway whose token this is. Every token is compared, so the time does not show which one matched.
+fn gateway_for_token(data: &Path, token: &[u8]) -> Option<String> {
+    if !valid_token(token) {
+        return None;
+    }
+    let hash = Sha256::digest(token);
+    let mut found = None;
+    for id in gateway_ids(data) {
+        let saved = read_trimmed(&token_path(data, &id));
+        if valid_token(saved.as_bytes()) && bool::from(Sha256::digest(saved.as_bytes()).as_slice().ct_eq(hash.as_slice())) {
+            found = Some(id);
+        }
+    }
+    found
+}
+
+/// Where the radio worker of a gateway listens: the worker port plus the gateway number minus one.
+fn worker_port(base: SocketAddr, id: &str) -> io::Result<SocketAddr> {
+    let number = gateway_number(id).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "bad gateway id"))?;
+    let port = base
+        .port()
+        .checked_add((number - 1) as u16)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no free worker port"))?;
+    Ok(SocketAddr::new(base.ip(), port))
+}
+
+/// Opens the worker socket of a gateway and starts its radio worker (when one is installed).
+fn start_gateway_runtime(data: &Path, id: &str) -> io::Result<()> {
+    let Some(runtime) = lock(&RUNTIME).clone() else { return Ok(()) };
+    let address = worker_port(runtime.worker_base, id)?;
+    let listener = TcpListener::bind(address)?;
+    listener.set_nonblocking(true)?;
+    lock(&LISTENERS).insert(id.to_string(), Arc::new(listener));
+    if let Some(binary) = runtime.binary {
+        supervise_worker(binary, address, nodes_folder(data), id.to_string());
+    }
+    Ok(())
+}
+
+/// Adds a gateway with a new token. Its radio worker starts at once when the server runs.
+pub fn add_gateway(data: &Path, name: &str) -> Result<String, String> {
+    let name = clean_name(name)?;
+    let ids = gateway_ids(data);
+    if ids.len() >= MAX_GATEWAYS {
+        return Err(format!("A server can have at most {MAX_GATEWAYS} gateways."));
+    }
+    let number = (2..=99).find(|number| !ids.contains(&format!("g{number}"))).ok_or("No free gateway number.")?;
+    let id = format!("g{number}");
+    fs::create_dir_all(data.join(GATEWAYS_DIR).join(&id)).map_err(|error| format!("Could not add the gateway: {error}"))?;
+    write_file(&name_path(data, &id), &name, false)?;
+    create_token_for(data, &id)?;
+    if let Err(error) = start_gateway_runtime(data, &id) {
+        crate::settings::report(format!("MeshCore gateway {id}: its radio worker socket could not start: {error}"), true);
+    }
+    Ok(id)
+}
+
+pub fn rename_gateway(data: &Path, id: &str, name: &str) -> Result<(), String> {
+    ensure_gateway(data, id)?;
+    let name = clean_name(name)?;
+    fs::create_dir_all(data.join(GATEWAYS_DIR).join(id)).map_err(|error| format!("Could not rename the gateway: {error}"))?;
+    write_file(&name_path(data, id), &name, false)
+}
+
+/// Removes a gateway, its token and its settings. The first gateway stays, and a gateway with people is kept.
+pub fn remove_gateway(data: &Path, id: &str) -> Result<(), String> {
+    ensure_gateway(data, id)?;
+    if id == FIRST_GATEWAY {
+        return Err("The first gateway cannot be removed.".into());
+    }
+    if !people_on(data, id).is_empty() {
+        return Err("Move the people of this gateway to another gateway first.".into());
+    }
+    lock(&LISTENERS).remove(id);
+    if let Some(stop) = lock(&STOP_FLAGS).remove(id) {
+        stop.store(true, Ordering::Relaxed);
+    }
+    if let Some(mut child) = lock(&WORKERS).remove(id) {
+        let _ = child.kill();
+    }
+    lock(&LIVE).remove(id);
+    let _ = fs::remove_dir_all(data.join(GATEWAYS_DIR).join(id));
+    let nodes = nodes_folder(data);
+    for file in [radio_file(id), command_file(id), stats_file(id)] {
+        let _ = fs::remove_file(nodes.join(file));
+    }
+    Ok(())
+}
+
+// ---------- which gateway a person uses ----------
+
+/// A Må:rse person address: 32 lowercase hex characters.
+fn valid_person(person: &str) -> bool {
+    person.len() == 32 && person.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// The gateway a person uses: the one named in `gateway.txt` in their folder, or the first.
+pub fn person_gateway(data: &Path, person: &str) -> String {
+    let saved = read_trimmed(&nodes_folder(data).join(person).join("gateway.txt"));
+    if !saved.is_empty() && gateway_ids(data).contains(&saved) { saved } else { FIRST_GATEWAY.to_string() }
+}
+
+/// Gives a new person the first gateway, unless they have one already.
+pub fn ensure_person_gateway(data: &Path, person: &str) -> io::Result<()> {
+    if !valid_person(person) {
+        return Ok(());
+    }
+    let folder = nodes_folder(data).join(person);
+    fs::create_dir_all(&folder)?;
+    let file = folder.join("gateway.txt");
+    if !file.exists() {
+        fs::write(file, FIRST_GATEWAY)?;
+    }
+    Ok(())
+}
+
+/// People who were there before gateways were chosen use the first gateway.
+fn place_people(data: &Path) {
+    let Ok(entries) = fs::read_dir(nodes_folder(data)) else { return };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if valid_person(&name) && entry.path().is_dir() {
+            let _ = ensure_person_gateway(data, &name);
+        }
+    }
+}
+
+/// The people (full addresses) placed on a gateway.
+fn people_on(data: &Path, id: &str) -> Vec<String> {
+    let Ok(entries) = fs::read_dir(nodes_folder(data)) else { return Vec::new() };
+    entries
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            (valid_person(&name) && entry.path().is_dir() && person_gateway(data, &name) == id).then_some(name)
+        })
+        .collect()
+}
+
+/// Moves a person to another gateway. Both radio workers start again, because a worker reads its people when it starts.
+pub fn set_person_gateway(data: &Path, person: &str, id: &str) -> Result<(), String> {
+    if !valid_person(person) {
+        return Err("Enter the person address (32 hex characters).".into());
+    }
+    ensure_gateway(data, id)?;
+    let old = person_gateway(data, person);
+    let folder = nodes_folder(data).join(person);
+    fs::create_dir_all(&folder).map_err(|error| format!("Could not move the person: {error}"))?;
+    write_file(&folder.join("gateway.txt"), id, false)?;
+    if old != id {
+        restart_workers(&[old.as_str(), id]);
+    }
+    Ok(())
+}
+
+/// Dashboard requests that change gateways, their radio settings or where people are. The caller has
+/// checked the admin login and the origin.
+pub fn is_admin_path(path: &str) -> bool {
+    matches!(
+        path,
+        "/api/meshcore/gateway/radio"
+            | "/api/meshcore/gateway/command"
+            | "/api/meshcore/gateways"
+            | "/api/meshcore/gateways/rename"
+            | "/api/meshcore/gateways/remove"
+            | "/api/meshcore/person-gateway"
+    )
+}
+
+pub fn admin_post(data: &Path, path: &str, body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let id = body["id"].as_str().unwrap_or(FIRST_GATEWAY);
+    let done = serde_json::json!({"ok": true});
+    match path {
+        "/api/meshcore/gateway/radio" => save_radio_settings(data, id, body).map(|_| done),
+        "/api/meshcore/gateway/command" => send_command(data, id, body["command"].as_str().unwrap_or("")).map(|_| done),
+        "/api/meshcore/gateways" => add_gateway(data, body["name"].as_str().unwrap_or("")).map(|id| serde_json::json!({"ok": true, "id": id})),
+        "/api/meshcore/gateways/rename" => rename_gateway(data, id, body["name"].as_str().unwrap_or("")).map(|_| done),
+        "/api/meshcore/gateways/remove" => remove_gateway(data, id).map(|_| done),
+        "/api/meshcore/person-gateway" => {
+            set_person_gateway(data, body["person"].as_str().unwrap_or(""), body["gateway"].as_str().unwrap_or("")).map(|_| done)
+        }
+        _ => Err("Unknown request.".into()),
+    }
 }
 
 fn valid_token(token: &[u8]) -> bool {
@@ -326,13 +677,7 @@ impl Write for GatewaySocket {
     fn flush(&mut self) -> io::Result<()> { self.socket.flush() }
 }
 
-fn serve(
-    socket: TcpStream,
-    worker: &TcpListener,
-    config: Arc<ServerConfig>,
-    token_hash: &[u8],
-    data: &Path,
-) -> io::Result<()> {
+fn serve(socket: TcpStream, config: Arc<ServerConfig>, data: &Path) -> io::Result<()> {
     socket.set_write_timeout(Some(WRITE_TIMEOUT))?;
     socket.set_nodelay(true)?;
     let deadline = Instant::now() + AUTH_TIMEOUT;
@@ -361,19 +706,34 @@ fn serve(
     let Some(token) = hello.strip_prefix(HELLO) else {
         return Ok(());
     };
-    if !valid_token(token) || !bool::from(Sha256::digest(token).as_slice().ct_eq(token_hash)) {
+    // The token says which gateway this is.
+    let Some(id) = gateway_for_token(data, token) else {
         report_often(&LAST_TOKEN_REFUSED, "MeshCore gateway refused: it sent a token this server does not know. Pair it again.");
         refuse(&mut radio, "token");
         return Ok(());
-    }
-    let mut worker = match accept_worker(worker) {
+    };
+    let Some(listener) = lock(&LISTENERS).get(&id).cloned() else {
+        refuse(&mut radio, "worker");
+        return Ok(());
+    };
+    let mut worker = match accept_worker(&listener) {
         Ok(worker) => worker,
         Err(error) => {
             refuse(&mut radio, "worker");
             return Err(error);
         }
     };
-    WORKER_UP.store(true, Ordering::Relaxed);
+    // A gateway that connects again (its old connection may be half dead) replaces the old connection.
+    let session = SESSIONS.fetch_add(1, Ordering::Relaxed) + 1;
+    let stop = Arc::new(AtomicBool::new(false));
+    if let Some(old) = lock(&STOP_FLAGS).insert(id.clone(), stop.clone()) {
+        old.store(true, Ordering::Relaxed);
+    }
+    set_live(&id, |state| {
+        state.worker_up = true;
+        state.session = session;
+    });
+    let _down_when_done = LiveGuard { id: id.clone(), session };
     worker.set_nonblocking(false)?;
     worker.set_nodelay(true)?;
     radio.sock.deadline = None;
@@ -382,13 +742,35 @@ fn serve(
         socket.set_write_timeout(Some(WRITE_TIMEOUT))?;
     }
     radio.write_all(b"OK\n")?;
-    CONNECTED_SINCE.store(unix_now(), Ordering::Relaxed);
-    GATEWAY_UP.store(true, Ordering::Relaxed);
+    set_live(&id, |state| {
+        state.since = unix_now();
+        state.up = true;
+    });
     let mut buffer = [0; 4096];
-    while relay(&mut worker, &mut radio, &mut buffer)?
+    while !stop.load(Ordering::Relaxed)
+        && relay(&mut worker, &mut radio, &mut buffer)?
         && relay(&mut radio, &mut worker, &mut buffer)?
     {}
     Ok(())
+}
+
+fn set_live(id: &str, change: impl FnOnce(&mut Live)) {
+    change(lock(&LIVE).entry(id.to_string()).or_default());
+}
+
+/// Marks a gateway down when its connection ends, unless a newer connection has taken over.
+struct LiveGuard {
+    id: String,
+    session: u64,
+}
+
+impl Drop for LiveGuard {
+    fn drop(&mut self) {
+        if let Some(state) = lock(&LIVE).get_mut(&self.id).filter(|state| state.session == self.session) {
+            state.up = false;
+            state.worker_up = false;
+        }
+    }
 }
 
 static LAST_TOKEN_REFUSED: AtomicU64 = AtomicU64::new(0);
@@ -413,27 +795,24 @@ fn refuse(radio: &mut StreamOwned<ServerConnection, GatewaySocket>, reason: &str
     let _ = radio.flush();
 }
 
-/// Answers a pairing request: a valid, unused, unexpired secret gets a new
-/// gateway token (which replaces the old one); anything else gets `ERR`.
 fn pair(
     radio: &mut StreamOwned<ServerConnection, GatewaySocket>,
     secret: &[u8],
     data: &Path,
 ) -> io::Result<()> {
-    let reply = if take_pairing(secret) {
-        match create_token(data).and_then(|token| authority_body(data).map(|authority| (token, authority))) {
+    let reply = match take_pairing(secret) {
+        Some(id) => match create_token_for(data, &id).and_then(|token| authority_body(data).map(|authority| (token, authority))) {
             Ok((token, authority)) => {
-                PAIRED_AT.store(unix_now(), Ordering::Relaxed);
-                crate::settings::report("MeshCore gateway paired; it has a new token", false);
+                set_live(&id, |state| state.paired_at = unix_now());
+                crate::settings::report(format!("MeshCore gateway {} paired; it has a new token", gateway_name(data, &id)), false);
                 format!("PAIRED {token}\n{authority}\n")
             }
             Err(error) => {
                 crate::settings::report(format!("MeshCore gateway pairing failed: {error}"), true);
                 "ERR\n".to_string()
             }
-        }
-    } else {
-        "ERR\n".to_string()
+        },
+        None => "ERR\n".to_string(),
     };
     radio.write_all(reply.as_bytes())?;
     radio.flush()?;
@@ -441,25 +820,22 @@ fn pair(
     radio.flush()
 }
 
-/// Checks a secret against the pending code. A match uses the code up; too many
-/// wrong secrets cancel it.
-fn take_pairing(secret: &[u8]) -> bool {
-    let mut pending = PAIRING.lock().unwrap_or_else(|error| error.into_inner());
-    let Some(code) = pending.as_mut() else { return false };
+fn take_pairing(secret: &[u8]) -> Option<String> {
+    let mut pending = lock(&PAIRING);
+    let code = pending.as_mut()?;
     if unix_now() >= code.expires {
         *pending = None;
-        return false;
+        return None;
     }
     if bool::from(Sha256::digest(secret).as_slice().ct_eq(&code.secret_hash)) {
-        *pending = None;
-        return true;
+        return pending.take().map(|code| code.gateway);
     }
     code.failures += 1;
     if code.failures >= PAIRING_MAX_FAILURES {
         *pending = None;
         crate::settings::report("MeshCore pairing code cancelled after too many wrong attempts", true);
     }
-    false
+    None
 }
 
 /// The base64 body of the authority certificate: one line, without the PEM markers.
@@ -491,7 +867,8 @@ fn certificate_pin(data: &Path) -> Result<String, String> {
 /// once, for ten minutes. The pin identifies this server's certificate. The
 /// gateway checks it, sends the secret, and gets its own token and the authority
 /// certificate over that connection.
-pub fn create_pairing(data: &Path) -> Result<(String, u64), String> {
+pub fn create_pairing(data: &Path, gateway: &str) -> Result<(String, u64), String> {
+    ensure_gateway(data, gateway)?;
     let host = read_trimmed(&data.join(HOST_FILE));
     if !valid_host(&host) {
         return Err("Save the gateway name and port first.".into());
@@ -514,7 +891,7 @@ pub fn create_pairing(data: &Path) -> Result<(String, u64), String> {
     let expires = unix_now() + PAIRING_LIFETIME;
     let mut secret_hash = [0u8; 32];
     secret_hash.copy_from_slice(&Sha256::digest(secret.as_bytes()));
-    *PAIRING.lock().unwrap_or_else(|error| error.into_inner()) = Some(Pairing { secret_hash, expires, failures: 0 });
+    *lock(&PAIRING) = Some(Pairing { secret_hash, expires, failures: 0, gateway: gateway.to_string() });
     Ok((code, expires))
 }
 
@@ -674,9 +1051,8 @@ fn nodes_folder(data: &Path) -> PathBuf {
     data.join("meshcore-nodes")
 }
 
-/// The radio settings the dashboard shows: the saved ones, or the defaults the worker uses without a file.
-pub fn radio_settings(data: &Path) -> serde_json::Value {
-    match fs::read_to_string(nodes_folder(data).join(RADIO_SETTINGS_FILE)) {
+pub fn radio_settings(data: &Path, id: &str) -> serde_json::Value {
+    match fs::read_to_string(nodes_folder(data).join(radio_file(id))) {
         Ok(text) => match RadioSettings::from_file(&text) {
             Some(settings) => settings.to_json(true),
             None => RadioSettings::default().to_json(false),
@@ -685,32 +1061,43 @@ pub fn radio_settings(data: &Path) -> serde_json::Value {
     }
 }
 
-/// Saves new radio settings for the worker, which applies them within a few seconds.
-pub fn save_radio_settings(data: &Path, update: &serde_json::Value) -> Result<(), String> {
+pub fn save_radio_settings(data: &Path, id: &str, update: &serde_json::Value) -> Result<(), String> {
+    ensure_gateway(data, id)?;
     let settings = RadioSettings::from_json(update)?;
     let folder = nodes_folder(data);
     fs::create_dir_all(&folder).map_err(|error| format!("Could not save the radio settings: {error}"))?;
-    write_file(&folder.join(RADIO_SETTINGS_FILE), &settings.to_file(), false)
+    write_file(&folder.join(radio_file(id)), &settings.to_file(), false)
 }
 
-/// Gives the worker a command for the radio. Only "reboot" exists.
-pub fn send_command(data: &Path, command: &str) -> Result<(), String> {
+pub fn send_command(data: &Path, id: &str, command: &str) -> Result<(), String> {
+    ensure_gateway(data, id)?;
     if command != "reboot" {
         return Err("Unknown command.".into());
     }
-    if !WORKER_UP.load(Ordering::Relaxed) {
+    if !lock(&LIVE).get(id).is_some_and(|state| state.worker_up) {
         return Err("The gateway radio is not connected.".into());
     }
     let folder = nodes_folder(data);
     fs::create_dir_all(&folder).map_err(|error| format!("Could not send the command: {error}"))?;
-    write_file(&folder.join(COMMAND_FILE), "reboot\n", false)
+    write_file(&folder.join(command_file(id)), "reboot\n", false)
 }
 
 /// What the dashboard shows and edits: the listen address (kept in settings.txt),
 /// the gateway name, the token, and the authority certificate the gateway trusts.
 pub fn config_json(data: &Path) -> serde_json::Value {
+    let gateways: Vec<serde_json::Value> = gateway_ids(data)
+        .iter()
+        .map(|id| {
+            serde_json::json!({
+                "id": id,
+                "name": gateway_name(data, id),
+                "token": read_trimmed(&token_path(data, id)),
+                "radioSettings": radio_settings(data, id),
+            })
+        })
+        .collect();
     serde_json::json!({
-        "radioSettings": radio_settings(data),
+        "gateways": gateways,
         "listen": config_listen(data),
         "host": read_trimmed(&data.join(HOST_FILE)),
         "token": read_trimmed(&data.join(TOKEN_FILE)),
@@ -762,13 +1149,18 @@ pub fn save_config(data: &Path, update: &serde_json::Value) -> Result<(), String
     crate::settings::save(data, &lines.join("\n"))
 }
 
-/// Creates a new gateway token and returns it. The gateway must be given the
-/// new token before it can connect again.
 pub fn create_token(data: &Path) -> Result<String, String> {
+    create_token_for(data, FIRST_GATEWAY)
+}
+
+/// Creates a new token for one gateway and returns it. That gateway must be given the
+/// new token before it can connect again.
+pub fn create_token_for(data: &Path, id: &str) -> Result<String, String> {
+    ensure_gateway(data, id)?;
     let mut bytes = [0u8; 32];
     rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, &mut bytes);
     let token: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
-    write_file(&data.join(TOKEN_FILE), &token, true)?;
+    write_file(&token_path(data, id), &token, true)?;
     Ok(token)
 }
 
@@ -859,20 +1251,15 @@ fn tls_config(certificate: &[u8], key: &[u8]) -> Result<Arc<ServerConfig>, Strin
         .map_err(|e| e.to_string())
 }
 
-/// The TLS configuration and the token hash for one gateway connection.
-fn gateway_credentials(data: &Path) -> Result<(Arc<ServerConfig>, Vec<u8>), String> {
+fn gateway_credentials(data: &Path) -> Result<Arc<ServerConfig>, String> {
     let host = read_trimmed(&data.join(HOST_FILE));
     if !valid_host(&host) {
         return Err("no gateway name is set in the dashboard".into());
     }
-    // Without a token the hash is empty: no gateway can connect with a token yet,
-    // but a gateway can still pair and get one.
-    let token = read_trimmed(&data.join(TOKEN_FILE));
-    let token_hash = if valid_token(token.as_bytes()) { Sha256::digest(token.as_bytes()).to_vec() } else { Vec::new() };
     ensure_certificates(data, &host)?;
     let certificate = fs::read(data.join(CERT_FILE)).map_err(|e| e.to_string())?;
     let key = fs::read(data.join(KEY_FILE)).map_err(|e| e.to_string())?;
-    Ok((tls_config(&certificate, &key)?, token_hash))
+    tls_config(&certificate, &key)
 }
 
 fn valid_host(host: &str) -> bool {
@@ -914,7 +1301,7 @@ mod tests {
     fn radio_stats_are_read_with_age_and_short_names() {
         let dir = std::env::temp_dir().join(format!("maarse-radio-stats-test-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
-        let file = dir.join(RADIO_STATS_FILE);
+        let file = dir.join(stats_file("g1"));
         assert!(read_radio_stats(&file, 1000).is_null(), "no file: null");
         fs::write(&file, "not json").unwrap();
         assert!(read_radio_stats(&file, 1000).is_null(), "broken file: null");
@@ -938,16 +1325,16 @@ mod tests {
         let data = std::env::temp_dir().join(format!("maarse-radio-settings-test-{}", std::process::id()));
         fs::create_dir_all(&data).unwrap();
         // Nothing saved: the defaults, marked as not saved.
-        let shown = radio_settings(&data);
+        let shown = radio_settings(&data, "g1");
         assert_eq!(shown["saved"], false);
         assert_eq!(shown["sf"], 8);
         assert_eq!(shown["bwKHz"], 62.5);
         // A good change is written for the worker.
         let good = serde_json::json!({"freqMHz": 869.525, "bwKHz": 125, "sf": 9, "cr": 5, "powerDbm": 14});
-        save_radio_settings(&data, &good).unwrap();
-        let file = fs::read_to_string(data.join("meshcore-nodes").join(RADIO_SETTINGS_FILE)).unwrap();
+        save_radio_settings(&data, "g1", &good).unwrap();
+        let file = fs::read_to_string(data.join("meshcore-nodes").join(radio_file("g1"))).unwrap();
         assert_eq!(file, "freq_mhz=869.525\nbw_khz=125\nsf=9\ncr=5\npower_dbm=14\n");
-        let shown = radio_settings(&data);
+        let shown = radio_settings(&data, "g1");
         assert_eq!(shown["saved"], true);
         assert_eq!(shown["freqMHz"], 869.525);
         assert_eq!(shown["powerDbm"], 14);
@@ -955,18 +1342,84 @@ mod tests {
         for (key, value) in [("sf", 13), ("sf", 4), ("cr", 9), ("powerDbm", 23), ("powerDbm", -1), ("bwKHz", 100), ("freqMHz", 1000)] {
             let mut bad = good.clone();
             bad[key] = serde_json::json!(value);
-            assert!(save_radio_settings(&data, &bad).is_err(), "{key}={value}");
+            assert!(save_radio_settings(&data, "g1", &bad).is_err(), "{key}={value}");
         }
         let mut bad = good.clone();
         bad["sf"] = serde_json::json!(8.5);
-        assert!(save_radio_settings(&data, &bad).is_err());
+        assert!(save_radio_settings(&data, "g1", &bad).is_err());
         bad = good.clone();
         bad["sf"] = serde_json::json!("nine");
-        assert!(save_radio_settings(&data, &bad).is_err());
-        assert_eq!(fs::read_to_string(data.join("meshcore-nodes").join(RADIO_SETTINGS_FILE)).unwrap(), file);
+        assert!(save_radio_settings(&data, "g1", &bad).is_err());
+        assert_eq!(fs::read_to_string(data.join("meshcore-nodes").join(radio_file("g1"))).unwrap(), file);
         // Only the reboot command exists.
-        assert!(send_command(&data, "format").is_err());
+        assert!(send_command(&data, "g1", "format").is_err());
         let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn gateways_have_own_tokens_settings_and_people() {
+        let data = std::env::temp_dir().join(format!("maarse-multi-gateway-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&data);
+        fs::create_dir_all(&data).unwrap();
+        // Only the first gateway to begin with.
+        assert_eq!(gateway_ids(&data), vec!["g1"]);
+        let first = create_token(&data).unwrap();
+        let id = add_gateway(&data, "  Roof  ").unwrap();
+        assert_eq!(id, "g2");
+        assert_eq!(gateway_name(&data, "g2"), "Roof");
+        assert_eq!(gateway_name(&data, "g1"), "Gateway 1");
+        assert_eq!(gateway_ids(&data), vec!["g1", "g2"]);
+        // A token belongs to exactly one gateway; a replaced token stops working.
+        let second = read_trimmed(&token_path(&data, "g2"));
+        assert_ne!(first, second);
+        assert_eq!(gateway_for_token(&data, first.as_bytes()).as_deref(), Some("g1"));
+        assert_eq!(gateway_for_token(&data, second.as_bytes()).as_deref(), Some("g2"));
+        let newer = create_token_for(&data, "g2").unwrap();
+        assert_eq!(gateway_for_token(&data, second.as_bytes()), None);
+        assert_eq!(gateway_for_token(&data, newer.as_bytes()).as_deref(), Some("g2"));
+        assert_eq!(gateway_for_token(&data, b"not a token"), None);
+        // Settings and commands are per gateway.
+        let wide = serde_json::json!({"freqMHz": 869.525, "bwKHz": 125, "sf": 9, "cr": 5, "powerDbm": 14});
+        save_radio_settings(&data, "g2", &wide).unwrap();
+        assert_eq!(radio_settings(&data, "g2")["sf"], 9);
+        assert_eq!(radio_settings(&data, "g1")["saved"], false);
+        assert!(save_radio_settings(&data, "g3", &wide).is_err(), "unknown gateway");
+        // People: the first gateway unless moved; a gateway with people cannot be removed.
+        let person = "0123456789abcdef0123456789abcdef";
+        assert_eq!(person_gateway(&data, person), "g1");
+        ensure_person_gateway(&data, person).unwrap();
+        assert_eq!(person_gateway(&data, person), "g1");
+        set_person_gateway(&data, person, "g2").unwrap();
+        assert_eq!(person_gateway(&data, person), "g2");
+        ensure_person_gateway(&data, person).unwrap();
+        assert_eq!(person_gateway(&data, person), "g2", "an existing choice is kept");
+        assert!(set_person_gateway(&data, person, "g9").is_err());
+        assert!(set_person_gateway(&data, "short", "g2").is_err());
+        assert!(remove_gateway(&data, "g2").unwrap_err().contains("Move the people"));
+        set_person_gateway(&data, person, "g1").unwrap();
+        // A gateway that is removed takes its token and settings with it; the first one stays.
+        assert!(remove_gateway(&data, "g1").is_err());
+        remove_gateway(&data, "g2").unwrap();
+        assert_eq!(gateway_ids(&data), vec!["g1"]);
+        assert_eq!(gateway_for_token(&data, newer.as_bytes()), None);
+        assert!(!nodes_folder(&data).join(radio_file("g2")).exists());
+        // A person pointing at a gateway that is gone falls back to the first.
+        fs::write(nodes_folder(&data).join(person).join("gateway.txt"), "g2").unwrap();
+        assert_eq!(person_gateway(&data, person), "g1");
+        // Bad names and ids.
+        assert!(add_gateway(&data, "").is_err());
+        assert!(add_gateway(&data, &"x".repeat(41)).is_err());
+        assert!(gateway_number("g0").is_none() && gateway_number("g01").is_none() && gateway_number("../g2").is_none());
+        assert_eq!(gateway_number("g12"), Some(12));
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn worker_ports_follow_the_gateway_number() {
+        let base: SocketAddr = "127.0.0.1:5057".parse().unwrap();
+        assert_eq!(worker_port(base, "g1").unwrap().port(), 5057);
+        assert_eq!(worker_port(base, "g4").unwrap().port(), 5060);
+        assert!(worker_port(base, "x").is_err());
     }
 
     #[test]
@@ -1038,7 +1491,7 @@ mod tests {
         let old_token = create_token(&dir).unwrap();
 
         // The code carries the name, the port, a secret and a pin of the server certificate.
-        let (code, expires) = create_pairing(&dir).unwrap();
+        let (code, expires) = create_pairing(&dir, "g1").unwrap();
         assert!(expires > unix_now());
         let fields: Vec<&str> = code.split(';').collect();
         assert_eq!(fields.len(), 5, "{code}");
@@ -1071,11 +1524,11 @@ mod tests {
         assert_eq!(pair_over_tls(&dir, &authority, &secret), "ERR");
 
         // An expired code is refused, and five wrong secrets cancel a code.
-        let (code, _) = create_pairing(&dir).unwrap();
+        let (code, _) = create_pairing(&dir, "g1").unwrap();
         let secret = code.split(';').nth(3).unwrap().to_string();
         PAIRING.lock().unwrap().as_mut().unwrap().expires = unix_now() - 1;
         assert_eq!(pair_over_tls(&dir, &authority, &secret), "ERR");
-        let (code, _) = create_pairing(&dir).unwrap();
+        let (code, _) = create_pairing(&dir, "g1").unwrap();
         let secret = code.split(';').nth(3).unwrap().to_string();
         for _ in 0..PAIRING_MAX_FAILURES {
             assert_eq!(pair_over_tls(&dir, &authority, &"1".repeat(32)), "ERR");
@@ -1084,7 +1537,7 @@ mod tests {
 
         // A gateway name that makes the code longer than the limit is refused.
         fs::write(dir.join(HOST_FILE), format!("{}.example.org", "a".repeat(60))).unwrap();
-        assert!(create_pairing(&dir).unwrap_err().contains("too long"));
+        assert!(create_pairing(&dir, "g1").unwrap_err().contains("too long"));
         fs::remove_dir_all(&dir).ok();
     }
 
@@ -1112,7 +1565,7 @@ mod tests {
     /// Connects as a gateway that trusts only `authority`, sends `hello` as its
     /// first line and returns what the server answers.
     fn hello_over_tls(dir: &Path, authority: &str, hello: &str) -> String {
-        let (config, token_hash) = gateway_credentials(dir).unwrap();
+        let config = gateway_credentials(dir).unwrap();
         let mut roots = RootCertStore::empty();
         for certificate in CertificateDer::pem_slice_iter(authority.as_bytes()) {
             roots.add(certificate.unwrap()).unwrap();
@@ -1124,12 +1577,10 @@ mod tests {
             .with_no_client_auth();
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
-        let worker = TcpListener::bind("127.0.0.1:0").unwrap();
-        worker.set_nonblocking(true).unwrap();
         let data = dir.to_path_buf();
         let gateway = std::thread::spawn(move || {
             let (socket, _) = listener.accept().unwrap();
-            let _ = serve(socket, &worker, config, &token_hash, &data);
+            let _ = serve(socket, config, &data);
         });
         let reply = {
             let socket = TcpStream::connect(address).unwrap();
@@ -1145,14 +1596,14 @@ mod tests {
         reply.trim().to_string()
     }
 
-    fn gateway_credentials_for_test(dir: &Path) -> (Arc<ServerConfig>, Vec<u8>) {
+    fn gateway_credentials_for_test(dir: &Path) -> (Arc<ServerConfig>, ()) {
         gateway_credentials_with(dir, "backbone.example.org")
     }
 
-    fn gateway_credentials_with(dir: &Path, host: &str) -> (Arc<ServerConfig>, Vec<u8>) {
+    fn gateway_credentials_with(dir: &Path, host: &str) -> (Arc<ServerConfig>, ()) {
         fs::write(dir.join(HOST_FILE), host).unwrap();
         create_token(dir).unwrap();
-        gateway_credentials(dir).unwrap()
+        (gateway_credentials(dir).unwrap(), ())
     }
 
     fn handshake(server: Arc<ServerConfig>, authority: &[u8], name: &str) -> Result<(), String> {
