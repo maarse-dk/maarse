@@ -2,7 +2,7 @@
 
 > **Type:** how-to · **Goal:** put Må:rse firmware on a LoRa board · **Assumes:** you know which board you have. If you are new, start with the [tutorial](../tutorials/first-node.md).
 >
-> **Status:** `released`. The commands are taken from [GUIDE.md](../GUIDE.md). The web flasher is live at <https://flash.maarse.dk/>. `bench-tested`: Heltec V4 and XIAO nRF52840 by cable. WisMesh Tag, XIAO ESP32-S3, Heltec V3 and Heltec T114 build, but are not yet tested on hardware (Heltec V3 and T114 are new: not yet tested on hardware).
+> **Status:** `released`. The commands are taken from [GUIDE.md](../GUIDE.md). The web flasher is live at <https://flash.maarse.dk/>. `bench-tested`: Heltec V4, Heltec V3, Heltec T114 and XIAO nRF52840 by cable. WisMesh Tag and XIAO ESP32-S3 build, but are not yet tested on hardware.
 
 Supported boards: `wismesh-tag`, `xiao-nrf52840`, `heltec-t114`, `heltec-v3`, `heltec-v4`, `xiao-esp32s3`.
 
