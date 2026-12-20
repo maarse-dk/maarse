@@ -1,6 +1,6 @@
 # Android Auto: encrypted Groups, Pages and Map settings (proposal)
 
-Status: proposal only, nothing built. Rule for the car: only what works in the car is shown; setup and management stay on the phone and are not mentioned. Messaging is never removed (see CLAUDE.md).
+Status: Pages (b) built 2026-12-20; groups (a) and map settings (c) are still proposals. Rule for the car: only what works in the car is shown; setup and management stay on the phone and are not mentioned. Messaging is never removed (see CLAUDE.md).
 
 Template limits that shape all three: list screens hold only as many rows as `ConstraintManager.CONTENT_LIMIT_TYPE_LIST` allows (about six while driving, more when parked); no free typing while driving (voice reply and quick replies only); `ParkedOnlyOnClickListener` for actions that need attention; no images in rows beyond small icons; no web or markup rendering. Each screen below is a single list or message template.
 
@@ -20,14 +20,13 @@ Risks: a reply goes to every member, so the quick-reply toast should say "Sendin
 
 ## (b) Pages (maarse:// pages)
 
-**Recommendation: leave out for now; at most a later read-aloud of saved pages.**
+**Decision (2026-12-20): INCLUDED. Built; not yet seen on a head unit.** The first recommendation here was to leave Pages out; the user overruled it.
 
-What exists: `Pages` and `ui/PagesScreen.kt` render markup with tables, pictures, links and forms. That is a browsing task: it needs typing addresses, scrolling and looking at pictures, which the car templates do not allow while driving, and the content is often large and slow over LoRa.
+Built (`CarPagesBrowse.kt`, `CarPageText.kt`): a **Pages** row under You (next to Tools). It opens one list of pages already on the phone: favourites' front pages first (subtitle "Favourite"), then the other pages kept offline ("Saved"); a page with a notice board says so. Opening a page shows its text in a `MessageTemplate`, a few lines per screen with Previous / Next and "(2/5)" in the title (a `MessageTemplate` is allowed while driving; `LongMessageTemplate` was not used because its driving restrictions were not checked). At most 12 screens; if the page is longer the last screen ends with "…". The text is made by the phone's own Mu parser (`muParse`) and title code (`Pages.title`): markup, colours and emphasis removed, pictures shown as "[picture: caption]", tables as "first cell: Head value, Head value" lines, notice board notes as "name: text". Links: a "Links (n)" button in the page header lists only links whose target page is already kept on the phone; a tap shows that page. Links to pages that are not kept, anchors and web addresses are left out, so nothing is requested over LoRa from the car.
 
-If anything: "Saved pages" under You, one list of the pages kept offline (`Pages.isOffline`) or favourites (`favPages`), limited to what fits. Opening one shows a `LongMessageTemplate` with the page text stripped of markup and pictures, with the car's read-aloud; no links, no fetching of new pages from the car (nothing is requested over LoRa while driving). Boards (BBS-style lists) would show as a list of titles only.
+Not in the car: typing or choosing an address, forms, writing on boards, editing or creating pages, saving or favouriting (all stay on the phone), fetching a page that is not kept, pictures. No read-aloud button: the Car App Library has no read-aloud action for a message or list template (only conversations get one), so none was added; messages keep theirs.
 
-Effort: M for saved pages as text; L for anything interactive (links, boards, forms).
-Risks: stripping markup loses tables and pictures, which can mislead; long text breaks the template limits (needs truncation); a page that is not cached would trigger airtime, so only already-saved pages may be listed; low value to a driver compared with messages. Decision for the user: nothing, or the M version.
+Risks left: tables with many columns are flattened and can lose meaning; a page with only pictures shows "[picture]" lines; long pages are cut at 12 screens. Unit tests cover the text conversion and the cutting (`CarPageTextTest`).
 
 ## (c) Map settings
 
@@ -50,5 +49,5 @@ Risks: more layers draw more on a small map, so default stays as the phone has i
 | Area | Recommendation | Effort |
 |---|---|---|
 | Groups | Include (read, read aloud, reply); verify only | S |
-| Pages | Leave out (optional saved pages as text later) | M |
+| Pages | **Included, built** (kept pages as text, offline links only) | M |
 | Map settings | Include four toggles, nothing else | S |

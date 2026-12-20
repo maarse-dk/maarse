@@ -244,6 +244,7 @@ class CarYouScreen(carContext: CarContext, private val map: CarMapController) : 
         Item(tr("Network"), networkStatus()) { go(CarNetworkScreen(carContext, map)) },
         Item(tr("Radio"), tr("Connection, battery, GPS")) { go(CarRadioScreen(carContext, map)) },
         Item(tr("Tools"), tr("Spectrum, recordings, war driving")) { go(CarToolsScreen(carContext, map)) },
+        Item(tr("Pages"), tr("Pages kept on the phone, read as text")) { go(CarPagesScreen(carContext)) },
         Item(tr("Are you OK?"), if (CheckIn.active) tr("It is on") else tr("A contact gets an alarm if you stop answering")) { go(CarCheckInScreen(carContext)) },
         Item(tr("Settings"), tr("Name, sounds, language, MeshCore")) { go(CarSettingsScreen(carContext)) },
     )

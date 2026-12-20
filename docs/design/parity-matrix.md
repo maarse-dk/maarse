@@ -68,6 +68,7 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | ATAK bridge | found | none | **Android only (decision)** |
 | Server on this phone, Following this phone | found | none (the PC is the host itself) | Android only by nature |
 | Android Auto | found | none | Android only |
+| Android Auto: Pages (You > Pages: favourites and pages kept offline as text, offline links only; built 2026-12-20, unit-tested, not seen on a head unit) | found | none | Android only |
 | First-start screens (welcome, account, share, radio) | found (4 screens) | found (name dialog, connect page) | check |
 
 ## What this means

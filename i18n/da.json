@@ -7223,6 +7223,12 @@
     "Pins": "Pins",
     "Send alarm": "Send en alarm",
     "No sensors": "Ingen sensorer",
-    "No contacts to ask": "Ingen kontakter at spørge"
+    "No contacts to ask": "Ingen kontakter at spørge",
+    "Previous": "Forrige",
+    "Links ({0})": "Links ({0})",
+    "notice board": "opslagstavle",
+    "Pages kept on the phone, read as text": "Sider gemt på telefonen, læst som tekst",
+    "No pages kept on this phone. Favourite or save a page on the phone first.": "Ingen sider gemt på telefonen. Gør en side til favorit eller gem den på telefonen først.",
+    "This page has no text.": "Siden har ingen tekst."
   }
 }
