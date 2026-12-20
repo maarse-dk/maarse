@@ -617,6 +617,17 @@ if (window.INGRESS) {
   /* Chats: Må:rse unread in the primary colour, MeshCore unread as its own small violet badge. */
   #tab-unread, [data-mirror='tab-unread'] { background: var(--accent); color: var(--accent-ink); }
   .badge.meshcore-unread { font-size: 10px; padding: 0 6px; }
+  /* Collapsed rail: the two counts are small and sit at the corners, not over the icon. */
+  .rail.slim .badge, .rail.slim .meshcore-unread { font-size: 9px; padding: 0 4px; min-width: 14px; line-height: 14px; text-align: center; right: 1px; }
+  .rail.slim .badge { top: 0; }
+  .rail.slim .meshcore-unread { top: auto; bottom: 0; }
+  @media (max-width: 1100px) {
+    .rail .badge, .rail .meshcore-unread { font-size: 9px; padding: 0 4px; min-width: 14px; line-height: 14px; text-align: center; right: 1px; }
+    .rail .badge { top: 0; }
+    .rail .meshcore-unread { top: auto; bottom: 0; }
+  }
+  /* One style for every fold ("Details", "More"). */
+  .setpage details > summary, .card details > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
   /* "You" is a place in the rail, as in the phone app: the round picture in the top bar is not needed too. */
   #btn-avatar { display: none; }
   .me-card button.me-t { background: none; border: 0; padding: 0; text-align: left; flex: 1; min-width: 0; cursor: pointer; color: inherit; font: inherit; }
@@ -720,7 +731,9 @@ if (window.INGRESS) {
   .msg .mh button.del:hover { color: var(--warn); }
   .msg.mc .from { color: var(--mc); }
   .msg.mc .from a { color: var(--mc); }
-  .day { align-self: center; font-size: 12px; color: var(--muted); padding: 2px 10px; border-radius: 10px; background: var(--raised); margin: 8px auto 4px; }
+  .ev-group { border-radius: 8px; background: var(--raised); margin: 2px 0; padding: 8px 12px; }
+  .ev-group > summary { display: list-item; }
+  .day { flex: none; align-self: center; font-size: 12px; color: var(--muted); padding: 2px 10px; border-radius: 10px; background: var(--raised); margin: 8px auto 4px; }
   .composer { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); align-items: center; }
   .composer input#text { flex: 1; padding: 9px 14px; border-radius: 999px; background: var(--bg); }
   .composer button.icon { border-radius: 50%; width: 38px; height: 38px; }
@@ -1754,6 +1767,8 @@ if (window.INGRESS) {
 .wz-seg button { min-height: 44px; border: 0; background: transparent; border-radius: 9px; font-weight: 600; }
 .wz-seg button[aria-pressed="true"] { background: var(--raised); color: var(--accent); box-shadow: var(--shadow); }
 .wz-det { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+.wz-det.pf-addr > summary::after { content: "›"; margin-left: auto; font-size: 18px; color: var(--muted); transition: transform .12s; }
+.wz-det.pf-addr[open] > summary::after { transform: rotate(90deg); }
 .wz-det summary { min-height: 48px; display: flex; align-items: center; padding: 0 14px; cursor: pointer; font-weight: 600; } .wz-det > div { padding: 0 14px 14px; }
 .wz-det .row { align-items: center; } .wz-det .row input[type=checkbox] { flex: 0 0 auto; }
 .wz-note { background: var(--accent-soft); border-radius: 12px; padding: 12px; font-size: 14px; margin: 14px 0; } .wz-note.bad { background: var(--warn-soft); }
@@ -3506,7 +3521,13 @@ Removes it here and from your node's history; the other person keeps their copy.
 }
 // A private group: one with a member list, or one with only a shared key.
 const isGroup = addr => state.groups.has(addr) || !!privateChannels[addr];
-function convRow(key, name, title) {
+// The time of a chat row: the same format as the MeshCore rows (today the clock, yesterday the word, this week the weekday, else the date).
+function chatListTime(m) {
+  if (!m) return "";
+  const ts = m.ts || (m.sentAt ? Math.floor(m.sentAt / 1000) : 0);
+  return ts ? mcListTime(ts) : (m.time || "");
+}
+function convRow(key, name, title, unheard) {
   const ch = key.startsWith("ch:"), u = state.unread.get(key);
   const group = ch && isGroup(key.slice(3));
   const last = (state.convs.get(key) || []).slice(-1)[0];
@@ -3516,7 +3537,7 @@ function convRow(key, name, title) {
   actions.push(["i-trash", "Delete this chat (Del)", () => askDeleteChat(key)]);
   const area = ch ? state.chAreas.get(key.slice(3)) : "";
   const sw = last?.mine ? statusWords(last.status, ch, last.sentAt, group) : null;
-  return listRow({ lock: group, mark: sw && statusMark(sw), glyph: ch ? "#" : initialOf(name), title: name + (area ? " · " + areaLabel(area) : ""), sub: typeof lastLine === "function" ? lastLine(key) : "", time: last?.time || "",
+  return listRow({ lock: group, mark: sw && statusMark(sw), glyph: ch ? "#" : initialOf(name), title: name + (area ? " · " + areaLabel(area) : ""), sub: (typeof lastLine === "function" ? lastLine(key) : "") || (unheard ? t("Not heard yet") : ""), time: chatListTime(last),
     badge: u ? (mentioned.has(key) ? "@ " : "") + u : "", active: state.active === key && state.view === "chat", titleAttr: title, onClick: () => openChat(key), ctx: "chat:" + key, actions,
     pinned: chatPinIndex(key) >= 0, muted: chatMuted(key) });
 }
@@ -3576,10 +3597,10 @@ function renderSide() {
   for (const [addr, name] of state.channels) if (chatVisible("ch:" + addr)) items.push({ key: "ch:" + addr, name, title: addr, t: when("ch:" + addr) });
   for (const addr of all) if (chatVisible("dm:" + addr)) {
     const heard = state.contacts.get(addr)?.heard;
-    items.push({ key: "dm:" + addr, name: label(addr) + (ownAccount(addr) ? "" : (isVerified(addr) ? " ✓" : "") + (heard ? "" : " · " + t("not heard"))), title: addr, t: when("dm:" + addr) });
+    items.push({ key: "dm:" + addr, name: label(addr) + (ownAccount(addr) ? "" : (isVerified(addr) ? " ✓" : "")), unheard: !ownAccount(addr) && !heard, title: addr, t: when("dm:" + addr) });
   }
   items.sort((a, b) => ((chatPinIndex(a.key) + 1 || 1e9) - (chatPinIndex(b.key) + 1 || 1e9)) || (b.t - a.t) || a.name.localeCompare(b.name));
-  for (const it of items) ch.appendChild(convRow(it.key, it.name, it.title));
+  for (const it of items) ch.appendChild(convRow(it.key, it.name, it.title, it.unheard));
   // Search: people (saved or heard) who are not in the list yet, to start a chat with.
   const q = state.chatQuery;
   if (q && state.chatFilter !== "mc" && state.chatFilter !== "ch") {
@@ -3738,15 +3759,20 @@ function renderChatInner() {
       next[g[0]] = play;
     }
   }
+  let prevRun = null;   // who wrote the message above, and with which route and area: those chips show again only when they change
   for (const [i, m] of msgs.entries()) {
     if (hiddenMoves.has(i)) continue;
     if (kind === "ch" && !areaMatches(areaPick, areaKeys[i])) continue;
-    if (m.ts) { const day = mcDayName(m.ts); if (day !== lastDay) { box.appendChild(el("div", { className: "day", textContent: day })); lastDay = day; } }
+    if (m.ts) { const day = mcDayName(m.ts); if (day !== lastDay) { box.appendChild(el("div", { className: "day", textContent: day })); lastDay = day; prevRun = null; } }
     if (kind === "dm" && isGameText(m.text)) { box.appendChild(gmEventLine(m, addr)); continue; }
     const d = document.createElement("div");
     d.className = "msg" + (m.mine ? " mine" : "");
     d.dataset.ctx = "msg:" + key + ":" + i;
-    if (!m.mine && kind === "ch") {
+    const runWho = m.mine ? "\u0000me" : (m.from || ""), area = kind === "ch" ? areaText(areaKeys[i]) : "";
+    const again = !!prevRun && prevRun.who === runWho;
+    const showHops = !again || prevRun.hops !== m.hops, showArea = !again || prevRun.area !== area;
+    prevRun = { who: runWho, hops: m.hops, area };
+    if (!m.mine && kind === "ch" && !again) {
       const f = document.createElement("div"); f.className = "from";
       // Tap the name to mention them (@name); the envelope writes to them directly.
       const who = el("a", { href: "#", textContent: label(m.from), title: "Mention " + label(m.from) });
@@ -3789,13 +3815,13 @@ function renderChatInner() {
       p.appendChild(bar); d.appendChild(p);
     }
     const meta = document.createElement("div"); meta.className = "meta";
-    meta.textContent = m.time;
-    { const at = kind === "ch" ? areaText(areaKeys[i]) : ""; if (at) meta.append(el("span", { className: "area", textContent: " · " + at })); }
+    meta.textContent = m.ts ? mcClock(m.ts) : m.time;
+    { const at = showArea && kind === "ch" ? areaText(areaKeys[i]) : ""; if (at) meta.append(el("span", { className: "area", textContent: " · " + at })); }
     // Traffic shown (Settings > Traffic and debugging): your own messages get a Route button that opens their journey.
     if (trShown() && m.mine && (m.msgId || m.req !== undefined)) meta.append(el("button", { className: "sm tr-route", textContent: "Route", title: "Show how this message travelled", onclick: ev => { ev.stopPropagation(); trOpenMessage(m); } }));
     if (m.unproven) meta.append(el("span", { className: "area", textContent: " · " + t("not confirmed"), title: t("The sender's signature has not arrived yet: another member could have written this in their name.") }));
     // A route chip under messages from others: how far they came.
-    if (!m.mine && m.hops !== undefined) { const rc = el("span", { className: "route", title: "Route: " + (m.hops === 0 ? "heard directly" : plural(m.hops, "hop")) }); rc.innerHTML = '<svg class="i"><use href="#i-radio"/></svg>'; rc.append(m.hops === 0 ? "direct" : plural(m.hops, "hop")); meta.append(rc); }
+    if (!m.mine && m.hops !== undefined && showHops) { const rc = el("span", { className: "route", title: "Route: " + (m.hops === 0 ? "heard directly" : plural(m.hops, "hop")) }); rc.innerHTML = '<svg class="i"><use href="#i-radio"/></svg>'; rc.append(m.hops === 0 ? "direct" : plural(m.hops, "hop")); meta.append(rc); }
     // A mark on every message you sent; the words too on the last one and whenever something needs attention.
     const sw = m.mine ? statusWords(m.status, state.active.startsWith("ch:"), m.sentAt, state.active.startsWith("ch:") && isGroup(state.active.slice(3))) : null;
     let words = null;
@@ -6340,9 +6366,11 @@ function renderBluetooth(box) {
   if (!state.ble) {
     // Through the Må:rse program on this computer the radio's Bluetooth settings cannot be read: the program answers for itself.
     const msg = !transport ? "The radio is not connected."
-      : transport instanceof WsTransport ? "The Bluetooth code and name are set on the radio itself. Connect to the radio directly over USB or Bluetooth to see or change them."
+      : transport instanceof WsTransport ? "This radio is used through Må:rse on this computer, so its Bluetooth name and code cannot be read from here. To see or change them, plug the radio into a computer with USB and connect to it directly."
       : "The radio has not told its Bluetooth settings yet.";
-    w.append(el("div", { className: "card" }, el("h4", { textContent: "Bluetooth on the radio" }), el("p", { className: "cardnote", textContent: msg })));
+    const bc = el("div", { className: "card" }, el("h4", { textContent: "Bluetooth on the radio" }), el("p", { className: "cardnote", textContent: msg }));
+    if (!transport || transport instanceof WsTransport) bc.append(el("div", { className: "btnrow" }, dbtn("Open Radios", () => setView(transport ? "radio" : "connect"))));
+    w.append(bc);
     return;
   }
   const tmp = el("div");
@@ -6410,7 +6438,7 @@ function renderRemoteSettings(box) {
 }
 
 function renderAdmins(box) {
-  const w = el("div", { className: "card" }, el("h4", { textContent: "Administrators of this node" }),
+  const w = el("div", {}, el("h4", { textContent: "Administrators of this node" }),
     el("p", { className: "cardnote", textContent: "At most 4. They can see status and change radio settings over the network. One address per line: the address of the device you manage this node from, not its own." }));
   const ta = document.createElement("textarea");
   ta.rows = 3; ta.style.width = "100%"; ta.style.fontFamily = "ui-monospace, Consolas, monospace"; ta.setAttribute("aria-label", "Administrators of this node");
@@ -6422,7 +6450,8 @@ function renderAdmins(box) {
     if (refused.hidden) transport?.send(Cmd.setAdmins(list));
   });
   w.append(ta, el("div", { className: "btnrow" }, b), refused);
-  box.appendChild(w);
+  // Behind a fold unless someone already is an administrator.
+  box.appendChild(el("div", { className: "card" }, el("details", { open: state.admins.length > 0 }, el("summary", { textContent: "Administrators" }), w)));
 }
 
 function renderRegions(box) {
@@ -6997,7 +7026,7 @@ function renderProfile(box) {
   const kids = [...top.children];
 
   kids.push(profileHero(p, member, host, adr, devs, send, r));
-  kids.push(el("details", { className: "wz-det" }, el("summary", { textContent: "What is my address?" }),
+  kids.push(el("details", { className: "wz-det pf-addr" }, el("summary", { textContent: "What is my address?" }),
     el("div", {}, el("p", { className: "fine", textContent: member
       ? "This is the address you give to others: in the contact card, as a QR code and when you share. It is the same on all your devices."
       : "Without an account the address belongs to this device only. If you change device without a backup, you get a new address and your friends have to find you again." }))));
@@ -7015,11 +7044,12 @@ function renderProfile(box) {
   const lon = el("input", { placeholder: "Longitude, e.g. 10.2107", value: sh.lon ? sh.lon.toFixed(5) : "" });
   const posRows = [hubRow("pin", "Share my position", null, () => profilePositionDialog(sh, lat, lon), { value: t(PRECISION[sh.prec] || "Off") })];
   posRows.push(pfSwitch("range", "This radio moves", "Car, boat, bike or backpack. Then you are not asked about mast height and fixed site.", sh.moves, v => sendShare({ moves: v })));
-  if (host) posRows.push(pfSwitch("host", "Carry messages for others", "Keeps messages for people who cannot be reached, for up to 2 hours, and hands them on when it meets them or someone on the way there. It cannot read them. Costs some battery and airtime.", sh.carry, v => sendShare({ carry: v })));
+  const carryRow = host ? pfSwitch("host", "Carry messages for others", "Keeps messages for people who cannot be reached, for up to 2 hours, and hands them on when it meets them. It cannot read them. Costs some battery and airtime.", sh.carry, v => sendShare({ carry: v })) : null;
   posRows.push(pfSwitch("pin", "Use this device's position", "For the map and for sharing: when the radio has no GPS, or no radio is connected. The browser asks for permission.", devGpsOn(), v => { store.set("device-gps", v); devGps.sent = 0; devGpsApply(); renderChat(); }));
   posRows.push(pfSwitch("batt", "Share battery and uptime", "Helps others see whether a node is doing well", sh.telemetry, v => sendShare({ telemetry: v })));
   posRows.push(hubRow("pin", "Site of a fixed node", "For a radio or host on a roof or mast", () => profileSiteDialog(sh, lat, lon)));
   kids.push(hubGroup("Position", posRows));
+  if (carryRow) kids.push(hubGroup("Help the network", [carryRow]));
 
   if (member) kids.push(...profileDevices(p, devs, adv, send, r));
   else {
@@ -7040,6 +7070,8 @@ function renderProfile(box) {
 
 // "9b2e1a…41": the start and the end of an address, enough to recognise it.
 const pfShort = a => a ? a.slice(0, 4) + "…" + a.slice(-2) : "–";
+// A long address in a panel: the start and the end; the copy button gives the whole.
+const shortAddr = a => a && a.length > 16 ? a.slice(0, 8) + "…" + a.slice(-6) : (a || "–");
 async function pfCopy(text) {
   try { await navigator.clipboard.writeText(text); toast(t("Copied")); } catch { toast(t("Copy failed")); }
 }
@@ -7065,7 +7097,7 @@ function profileHero(p, member, host, adr, devs, send, r) {
     : ["amber", waiting ? "Waiting to be linked" : "No account yet", waiting ? null : () => acrStart()];
   const pill = el("button", { type: "button", className: "pf-pill " + cls, disabled: !act }, el("i", { className: "dot " + (cls === "on" ? "on" : "amber"), "aria-hidden": "true" }), text);
   if (act) pill.onclick = act;
-  const meta = el("p", { className: "pf-meta", textContent: t("Address {0}", pfShort(adr)) + " · " + (member ? (devs.length === 1 ? t("1 device") : t("{0} devices", devs.length)) : t("Only this device")) });
+  const meta = el("p", { className: "pf-meta", textContent: member ? (devs.length === 1 ? t("1 device") : t("{0} devices", devs.length)) : t("Only this device") });
   return el("div", { className: "pf-hero" }, dg, pill, meta);
 }
 function profileNameDialog() {
@@ -12015,7 +12047,15 @@ function groupPage(wrap, id) {
 // A message as shown in lists and notifications: an invitation without its link and key.
 function previewText(text) {
   const invite = invitationIn(text || "");
-  return invite ? t("Private group invitation") + ": " + invite.name : gmShown(text);
+  if (invite) return t("Private group invitation") + ": " + invite.name;
+  let s = gmShown(text);
+  // A voice message arrives as a file called voice.c2: say what it is, not its file name and type.
+  const v = /^\S+\.c2 \((\d+) KB, audio\/x-codec2\)/.exec(s || "");
+  if (v) return t("Voice message") + " (" + v[1] + " KB)";
+  // The texts of Are you OK? are sent in the sender's language: show the ones we know in ours.
+  if (s === ciEndText(x => x)) return ciEndText(t);
+  if (s === ciClearText(x => x)) return ciClearText(t);
+  return s;
 }
 // The people an invitation can be sent to: named nodes and contacts.
 function invitePeople() {
@@ -13898,22 +13938,22 @@ function renderBackup(box) {
 const hs = { data: null, err: "", msg: "" };
 const HS_FIELDS = [
   ["Routing role", [
-    ["--role", "select", "Role", "Anchor is the default for a host on a computer. A client forwards nothing, a repeater passes messages on for others, a relay does so for a few hops and carries messages where no repeater is around (forest mode), an anchor also splits long routes (12 hops on each side of the backbone), and auto is a client until no repeater has been heard for 2 minutes and then a relay. The same five roles as on a radio.",
+    ["--role", "select", "Role", "How this computer takes part in the network. The default is fine for most people.",
       [["", "Default (anchor)"], ...ROLE_CHOICES]],
-    ["--send-every", "text", "Send by itself every (hours)", "How often this node announces itself on the radio, 0.25 to 64. Empty: 6 hours for a repeater or anchor, 12 for a client. It answers scans whatever this says."],
+    ["--send-every", "text", "Send by itself every (hours)", "How often this computer announces itself on the radio, 0.25 to 64. Empty uses the default for the role."],
   ]],
   ["Backbone (TCP)", [
     ["--listen", "text", "Listen on", "Default 127.0.0.1:4242. Choose a reachable interface for remote peers."],
     ["--peer", "list", "Connect to", "host:port, one per line."],
-    ["--public", "bool", "Public backbone nodes", ""],
-    ["--no-observe", "bool", "Do not share anonymous statistics", "Normally what a radio on this computer hears, if you use one (which packets, how strong, which repeaters; never message text, contacts, your own messages or your position) is shared with the shared network (nj01), so everyone can see where coverage is good. The address that identifies a moving device is replaced by one that changes every day. Tick this to share nothing."],
+    ["--public", "bool", "Public backbone servers", ""],
+    ["--no-observe", "boolinv", "Share anonymous numbers", "What a radio on this computer hears (which packets and how strong), never message text, contacts or your position."],
     ["--public-addr", "text", "My public address", "host:port — makes the host a DHT node."],
     ["--dht", "list", "DHT seeds", "host:port, one per line."],
   ]],
   ["LoRa radio (serial)", [
     ["--serial", "port", "Port", "Node with modem firmware."],
     ["--baud", "text", "Baud rate", "Default 115200."],
-    ["--radio-quiet", "bool", "Silence the radio's beeper", "A radio with a buzzer (RAK WisMesh Tag) plays a tone when a message or an alarm arrives (Radio tones). Tick this to stop it. A double click on the radio's button mutes it until it restarts."],
+    ["--radio-quiet", "bool", "Silence the radio's beeper", "Stops the beeper of a radio that has one."],
   ]],
   ["MQTT / Home Assistant", [
     ["--mqtt", "text", "Broker", "host:port, empty = disabled."],
@@ -13952,6 +13992,14 @@ const HS_FIELDS = [
     ["--no-browser", "bool", "Do not open the browser at startup", ""],
   ]],
 ];
+// The longer explanation of a setting: a "More" fold under the field, not a wall of text.
+const HS_FOLD_HINT = {
+  "--role": "Client: forwards nothing. Repeater: passes messages on for others. Relay: does the same and also carries messages where no repeater is around. Anchor: also splits long routes. Auto: a client until no repeater has been heard for 2 minutes, then a relay.",
+  "--no-observe": "It is shared with the shared network (nj01), so everyone can see where coverage is good. The address of a moving device is replaced by one that changes every day. Switch it off to share nothing.",
+  "--radio-quiet": "A radio with a buzzer (RAK WisMesh Tag) plays a tone when a message or an alarm arrives (see Radio tones). A double click on the radio's button mutes it until it restarts.",
+};
+// What an empty field shows inside it (the default or the form of the answer), when the hint has no "Default x".
+const HS_PLACEHOLDER = { "--send-every": "6", "--public-addr": "host:port", "--peer": "host:port", "--dht": "host:port", "--mqtt": "host:port", "--aprs-is": "host:port", "--mailbox": "32 hex characters" };
 function hsBase() {
   const r = remoteHost.get();
   const token = hostToken();
@@ -13993,16 +14041,19 @@ function renderDevices(wrap) {
   const list = hs.devices;
   if (!list) { wrap.append(el("p", { className: "hint", textContent: "This host does not report its devices (older version)." })); return; }
   if (!list.length) wrap.append(el("p", { className: "hint", textContent: "No devices or peers connected." }));
+  const raw = el("div");
   for (const d of list) {
     const radio = d.kind !== "backbone";
     const extra = radio && d.snr != null ? ` · SNR ${d.snr} dB` : "";
-    wrap.append(el("div", { className: "row" },
+    wrap.append(el("div", { className: "row" }, el("b", { textContent: DEVICE_KINDS[d.kind] || d.kind }), " ", el("span", { className: "hint", textContent: d.name, translate: false })));
+    raw.append(el("div", { className: "row" },
       el("b", { textContent: DEVICE_KINDS[d.kind] || d.kind }), " ",
       el("span", { className: "hint", textContent: `${d.name} · up ${hsAgo(d.up_s)} · in ${d.rx} / out ${d.tx} · last heard ${hsAgo(d.last_rx_s)}${extra}` })));
   }
   const b = el("button", { textContent: "Refresh" });
   b.onclick = async () => { await hsLoadDevices(); renderChat(); };
-  wrap.append(el("div", { className: "row" }, b));
+  if (list.length) wrap.append(el("details", {}, el("summary", { textContent: "Details" }), raw, el("div", { className: "row" }, b)));
+  else wrap.append(el("div", { className: "row" }, b));
 }
 function hsParse(text) {
   const vals = new Map(), other = [];
@@ -15465,8 +15516,8 @@ function hsGatewayStatus(title, s) {
     `. Last position: ${last}. Messages in: ${s.messages_in}, out: ${s.messages_out}.`;
 }
 function renderSettings(box, part = "connections") {
-  const titles = { connections: ["Connections", "Everything that is not the radio. Stored in settings.txt; the host restarts on save"],
-    computer: ["This computer", "Storage, mailbox and web access. Stored in settings.txt; the host restarts on save"],
+  const titles = { connections: ["Connections", "Everything that is not the radio. Saving restarts Må:rse."],
+    computer: ["This computer", "Storage, mailbox and web access. Saving restarts Må:rse."],
     radio: ["", ""] };
   // The "radio" part is a flat list that the Radio page wraps into its own cards (renderHostRadios); the other parts are built as cards here.
   const flat = part === "radio";
@@ -15508,7 +15559,7 @@ function renderSettings(box, part = "connections") {
     for (const [flag, kind, label, hint, choices] of fields) {
       const cur = vals.get(flag) || [];
       let inp;
-      if (kind === "bool") { inp = el("input", { type: "checkbox", checked: cur.length > 0 }); inp.style.width = "auto"; inp.style.justifySelf = "start"; }
+      if (kind === "bool" || kind === "boolinv") { inp = el("input", { type: "checkbox", checked: kind === "boolinv" ? cur.length === 0 : cur.length > 0 }); inp.style.width = "auto"; inp.style.justifySelf = "start"; }
       else if (kind === "list") { inp = el("textarea", { rows: 2, value: cur.join("\n"), spellcheck: false }); inp.style.width = "100%"; }
       else if (kind === "select") {
         inp = el("select");
@@ -15524,9 +15575,11 @@ function renderSettings(box, part = "connections") {
       const lab = el("label", { textContent: label + (cliFlags.has(flag) ? " *" : ""), title: hint });
       const def = hint.match(/(?:Default|Standard) ([^ .,]+(?:\.[0-9]+)*(?::[0-9]+)?)/);
       if (def && "placeholder" in inp) inp.placeholder = def[1];
+      else if (HS_PLACEHOLDER[flag] && "placeholder" in inp) inp.placeholder = HS_PLACEHOLDER[flag];
       const to = HS_MORE.has(flag) ? fm : f;
       to.append(lab, inp);
       if (hint) { const h = el("div", { className: "hint", textContent: hint }); h.style.cssText = "grid-column:2;margin:-6px 0 4px"; to.append(h); }
+      if (HS_FOLD_HINT[flag]) { const fd = el("details", {}, el("summary", { textContent: "More" }), el("p", { className: "hint", textContent: HS_FOLD_HINT[flag] })); fd.style.cssText = "grid-column:2;margin:-2px 0 6px"; to.append(fd); }
       inputs.push([flag, kind, inp]);
     }
     sec.append(f);
@@ -15541,7 +15594,7 @@ function renderSettings(box, part = "connections") {
   const extra = el("textarea", { rows: 3, value: other.join("\n"), spellcheck: false, placeholder: "One command-line option per line" });
   extra.style.width = "100%";
   if (part === "computer") wrap.append(el("div", { className: "card" }, el("h4", { textContent: "Other options (advanced)" }),
-    el("p", { className: "cardnote", textContent: "For options that have no field above. One per line, as in settings.txt." }), extra));
+    el("p", { className: "cardnote", textContent: "For options that have no field above. One per line." }), extra));
 
   const save = flat ? el("button", { textContent: "Save and restart host" }) : dbtn("Save and restart host", null, "primary");
   const restart = flat ? el("button", { textContent: "Restart without changes" }) : dbtn("Restart without changes", null, "");
@@ -15550,6 +15603,7 @@ function renderSettings(box, part = "connections") {
     const lines = [];
     for (const [flag, kind, inp] of inputs) {
       if (kind === "bool") { if (inp.checked) lines.push(flag); }
+      else if (kind === "boolinv") { if (!inp.checked) lines.push(flag); }
       else if (kind === "list") { for (const v of inp.value.split("\n").map(s => s.trim()).filter(Boolean)) lines.push(`${flag} ${v}`); }
       else if (inp.value.trim()) lines.push(`${flag} ${inp.value.trim()}`);
     }
@@ -15557,7 +15611,7 @@ function renderSettings(box, part = "connections") {
     const shown = new Set(inputs.map(x => x[0]));
     for (const [, fields] of HS_FIELDS) for (const [flag, kind] of fields) {
       if (shown.has(flag)) continue;
-      for (const v of vals.get(flag) || []) lines.push(kind === "bool" || v === "" ? flag : `${flag} ${v}`);
+      for (const v of vals.get(flag) || []) lines.push(kind === "bool" || kind === "boolinv" || v === "" ? flag : `${flag} ${v}`);
     }
     lines.push(...extra.value.split("\n").map(s => s.trim()).filter(Boolean));
     save.disabled = restart.disabled = true;
@@ -15569,7 +15623,7 @@ function renderSettings(box, part = "connections") {
     try { await hsPost("/api/restart", ""); hsAfterRestart(); }
     catch (e) { out.textContent = e.message; restart.disabled = false; }
   };
-  if (flat) wrap.append(el("div", { className: "row" }, save, restart), out);
+  if (flat) wrap.append(el("div", { className: "row" }, save), out);
   else { wrap.append(el("div", { className: "card" }, el("div", { className: "btnrow" }, save, restart), out)); if (cliCard) wrap.append(cliCard); }
 }
 $("btn-meshcore").onclick = () => setView("meshcore-setup");
@@ -16203,7 +16257,8 @@ function renderShareApp(box) {
   if (SA.err) wrap.append(el("div", { className: "card warnc" }, el("p", { className: "cardnote", textContent: SA.err }), el("div", { className: "btnrow" }, dbtn("Try again", () => { SA.err = ""; saLoad(); }))));
   if (!st) { if (!SA.err) card("Share the app", "Fetching …"); return; }
   if (!st.found) {
-    const c0 = card("The app for the phone", "Not available on this computer yet. Later versions of Må:rse will bring it with them.");
+    const dl = "https://github.com/maarse-dk/maarse/releases/latest";
+    const c0 = card("The app for the phone", "To get the app on a phone, scan this code with the phone's camera and download the Android app.", qrBox(dl), copyRow(dl));
     c0.append(el("details", {}, el("summary", { textContent: "Details" }),
       el("p", { className: "cardnote", textContent: t("Put the app file (it ends in .apk) in this folder, then open this page again:") }), copyRow(st.folder)));
     return;
@@ -17925,7 +17980,7 @@ function pushActivity(s) {
 state.actFilter = "all";
 function renderActivity(box) {
   $("chat-title").textContent = "Activity";
-  $("chat-sub").textContent = "Everything your node and Må:rse do, newest first. Kept while this page is open.";
+  $("chat-sub").textContent = "Everything this computer and Må:rse do, newest first. Kept while this page is open.";
   const bar = el("div", { className: "filters", style: "padding:0 0 10px" });
   const F = [["all", "All"], ["msg", "Messages"], ["acc", "Routing"], ["links", "Links"], ["bad", "Problems"]];
   for (const [k, t] of F) {
@@ -17951,7 +18006,7 @@ function renderActivity(box) {
   const evRow = (x, n) => {
     const r = el("div", { className: "ev" + (x.kind === "bad" ? " problem" : "") });
     r.innerHTML = `<span class="ic ${x.kind}"><svg class="i s"><use href="#${ICON[x.kind]}"/></svg></span>`;
-    r.append(el("span", { className: "tx", textContent: x.text + (n > 1 ? " ×" + n : "") }), el("span", { className: "tm", textContent: x.t.toLocaleTimeString() }));
+    r.append(el("span", { className: "tx", textContent: x.text + (n > 1 ? " ×" + n : "") }), el("span", { className: "tm", textContent: x.t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }));
     return r;
   };
   const isHeard = x => /^(Heard|Hørte): /.test(x.text);
@@ -17961,7 +18016,10 @@ function renderActivity(box) {
     if (x.kind === "bad") {
       const same = items.find(i => i.x.kind === "bad" && i.x.text === x.text);
       if (same) { same.n++; continue; }
-    } else if (last && last.x.text === x.text && !last.heard) { last.n++; continue; }
+    } else if (!isHeard(x)) {
+      const same = items.find(i => !i.heard && i.x.kind !== "bad" && i.x.text === x.text);
+      if (same) { same.n++; continue; }
+    }
     if (isHeard(x)) {
       if (last && last.heard) { last.n++; last.rows.push(x); continue; }
       items.push({ x, n: 1, heard: true, rows: [x] });
@@ -18098,7 +18156,8 @@ function renderNodesTable() {
   }
   const tbl = el("table", { className: "tbl" }), thead = el("thead"), hr = el("tr");
   const th = (key, text, sortable = true) => {
-    const h = el("th", { className: sortable ? "sortable" : "", textContent: text + (sortable && k === key ? (d > 0 ? " ▲" : " ▼") : "") });
+    const h = el("th", { className: sortable ? "sortable" : "", textContent: text });
+    if (sortable && k === key) h.append(el("span", { textContent: d > 0 ? " ▲" : " ▼", translate: false }));
     if (sortable) { h.title = "Sort by " + text.toLowerCase(); h.onclick = () => { state.nodeSort = { k: key, d: k === key ? -d : 1 }; renderNodesTable(); }; }
     return h;
   };
@@ -18214,7 +18273,7 @@ function chatDetailEl(key) {
     if (tr && tr.out?.length) route.push(el("div", { className: "muted", style: "font-size:12.5px", textContent: "Out " + snrText(Math.min(...tr.out)) + " · back " + (tr.back?.length ? snrText(Math.min(...tr.back)) : "–") }));
     route.push(el("div", { className: "acts" }, dbtn("A message's journey", toolGo("journey"), "", "Shortcut · You › Tools"), dbtn("Trace route", () => { const req = state.nextReq++ & 0xffff; state.traceReq.set(req, addr); transport?.send(Cmd.traceRoute(req, addr)); log("Trace route sent"); }, "", "Find out which nodes carry your messages")));
     root.append(dsec("Route", ...route));
-    root.append(dsec("Address", el("div", { className: "mono", textContent: addr }), el("div", { className: "acts" }, dbtn("Copy full address", () => copyText(addr))), k.position ? el("div", { className: "muted", textContent: "Shares a position (" + PRECISION[k.position.prec] + ")" }) : ""));
+    root.append(dsec("Address", el("div", { className: "mono", textContent: shortAddr(addr), title: addr }), el("div", { className: "acts" }, dbtn("Copy full address", () => copyText(addr))), k.position ? el("div", { className: "muted", textContent: "Shares a position (" + PRECISION[k.position.prec] + ")" }) : ""));
     root.append(dsec("", el("div", { className: "acts" }, dbtn("Open in Nodes", () => openNode(addr), "ghost"))));
   } else {
     const name = state.channels.get(addr) || addr, priv = !!privateChannels[addr];
@@ -18226,7 +18285,7 @@ function chatDetailEl(key) {
     root.append(headBlock("#", name, el("div", { className: "muted", textContent: priv ? "Private channel" : "Open channel" })));
     root.append(dsec("About", el("div", { className: "muted", textContent: priv ? "Only people with the invitation can read and write here." : "Anyone can read and write here. Sender names are not verified. Messages in open channels can appear on the public Denmark map." })));
     if (priv) root.append(dsec("", el("div", { className: "acts" }, dbtn("Share invitation", () => setView("invite")))));
-    root.append(dsec("Address", el("div", { className: "mono", textContent: addr }), el("div", { className: "acts" }, dbtn("Copy address", () => copyText(addr)))));
+    root.append(dsec("Address", el("div", { className: "mono", textContent: shortAddr(addr), title: addr }), el("div", { className: "acts" }, dbtn("Copy address", () => copyText(addr)))));
   }
   return root;
 }
@@ -18273,7 +18332,7 @@ function nodeDetailEl(a) {
     ["Uptime", k.telemetry ? fmt(k.telemetry.uptime, "time") : "–"],
     ["Position", k.position ? PRECISION[k.position.prec] : "not shared"],
     ["Confirmed", isVerified(a) ? "yes ✓" : "no"]])));
-  root.append(dsec("Address", el("div", { className: "mono", textContent: a }), el("div", { className: "acts" }, dbtn("Copy address", () => copyText(a)))));
+  root.append(dsec("Address", el("div", { className: "mono", textContent: shortAddr(a), title: a }), el("div", { className: "acts" }, dbtn("Copy address", () => copyText(a)))));
   const mg = el("div", { className: "acts" });
   for (const [t, v] of [["Status and counters", "status"], ["Radio, role and regions", "radio"], ["Firmware", "firmware"]]) {
     const x = dbtn(t, () => { state.target = a; markTab("nodes"); setView(v); }); x.disabled = !transport; mg.append(x);
@@ -19093,21 +19152,28 @@ function renderOverview(box) {
   const n = state.myName || (state.me ? "My node" : "Not connected");
   const prof = el("div", { className: "card ov-me" },
     el("span", { className: "av", textContent: initialOf(n) }),
-    el("div", { className: "grow" }, el("b", { className: "ov-name", textContent: n, translate: false }), el("div", { className: "mono muted", textContent: state.me ? short(giveAddr()) + "… · " + (acct.p?.state === 2 ? plural(acct.p.devices?.length || 1, "device") : t("no account yet")) : "Connect to your node to see your address." }), el("div", { className: "muted ov-sub", textContent: "One person, two networks." })),
+    el("div", { className: "grow" }, el("b", { className: "ov-name", textContent: n, translate: false }), el("div", { className: "muted", textContent: state.me ? (acct.p?.state === 2 ? plural(acct.p.devices?.length || 1, "device") : t("no account yet")) : "Not connected" }), el("div", { className: "muted ov-sub", textContent: "One person, two networks." })),
     dbtn("Edit", () => openSettings("profile")));
   const kids = [prof];
+  // What matters first: unread chats and alarms that are on now.
+  { let unreadN = 0; for (const [k, v] of state.unread) if (!chatMuted(k)) unreadN += v;
+    const alarmN = alerts.list.filter(a => alertLoud(a) && !alerts.dismissed.has(alertKey(a))).length;
+    const rows = [];
+    if (alarmN) rows.push(hubRow("alert", alarmN === 1 ? t("1 active alarm") : t("{0} active alarms", alarmN), null, () => setView("alerts"), { dot: "amber" }));
+    if (unreadN) rows.push(hubRow("chat", unreadN === 1 ? t("1 unread message") : t("{0} unread messages", unreadN), null, () => { markTab("chats"); renderSide(); renderChat(); }));
+    if (rows.length) kids.push(el("div", { className: "card hubs" }, ...rows)); }
   if (backupDue()) kids.push(el("div", { className: "card warnc" }, el("div", { style: "display:flex;gap:12px;align-items:center;flex-wrap:wrap" }, el("div", { style: "flex:1 1 240px;min-width:0" }, el("b", { textContent: "Your account is not backed up" }), el("div", { className: "cardnote", textContent: "If this device is lost, a backup or the 24 words get your account back." })),
     dbtn("Back up now", () => openSettings("profile"), "primary"), dbtn("I have a backup", () => { backupDone(); renderChat(); }, "ghost"))));
   const links = statVal(5) || 0, radio = statVal(46) != null;
   const a = el("div", { className: "card" }, el("div", { className: "statusline", style: "display:flex;gap:8px;align-items:center" }, el("span", { className: "tagm", textContent: "Må:rse" })),
     el("div", { className: "statusline", style: "display:flex;gap:8px;align-items:center;font-weight:600" }, el("span", { className: "dot " + (transport ? (links ? "on" : "amber") : "") }), !transport ? "Not connected" : links && radio ? "Online, radio on the air" : links ? "Online, no radio in use" : radio ? "Radio only" : "Connected"),
-    el("div", { className: "cardnote", textContent: transport ? `${transport.name}${links ? " · " + plural(links, "internet link") : ""}${statVal(61) != null ? " · " + t("post office keeps {0}", statVal(61) === 1 ? t("1 message") : t("{0} messages", statVal(61))) : ""}` : "Connect to a node to chat." }),
-    el("div", { className: "btnrow" }, dbtn("How this computer connects", () => openSettings("connect"))));
-  const b = el("div", { className: "card mcc" }, el("div", {}, el("span", { className: "tagmc", textContent: "MeshCore" })),
-    el("div", { style: "display:flex;gap:8px;align-items:center;font-weight:600" }, el("span", { className: "dot " + (mc.ready ? "mc" : "amber") }), mc.ready ? t("Connected · {0} heard", t(plural((meshcoreAccess.nodes || []).length, "node"))) : mc.known ? "Not available now" : "Not set up"),
+    el("div", { className: "cardnote", textContent: transport ? `${transport.name}${links ? " · " + (links === 1 ? t("1 internet connection") : t("{0} internet connections", links)) : ""}${statVal(61) != null ? " · " + t("post office keeps {0}", statVal(61) === 1 ? t("1 message") : t("{0} messages", statVal(61))) : ""}` : "Connect to a node to chat." }),
+    el("div", { className: "btnrow" }, dbtn("Connect this computer", () => openSettings("connect"))));
+  const b = el("div", { className: "card mcc" }, el("div", { className: "statusline", style: "display:flex;gap:8px;align-items:center" }, el("span", { className: "tagmc", textContent: "MeshCore" })),
+    el("div", { style: "display:flex;gap:8px;align-items:center;font-weight:600" }, el("span", { className: "dot " + (mc.ready ? "mc" : "amber") }), mc.ready ? t("Connected · {0} heard", (meshcoreAccess.nodes || []).length === 1 ? t("1 radio") : t("{0} radios", (meshcoreAccess.nodes || []).length)) : mc.known ? "Not available now" : "Not set up"),
     el("div", { className: "cardnote", textContent: "Own identity, own channels. Never mixed with Må:rse chats." }), el("div", { className: "btnrow" }, dbtn("MeshCore setup", () => openSettings("meshcore-setup"))));
   kids.push(el("div", { className: "grid2" }, a, b));
-  kids.push(el("div", { className: "card" }, el("h4", { textContent: "Tip" }), el("p", { className: "cardnote", style: "font-size:13.5px" }, ...t("Press Ctrl K to find anything, Ctrl , for settings, and Ctrl 1 to 4 to change place.").split(/(Ctrl K|Ctrl ,|Ctrl 1|(?<=\s)4(?=[\s.]))/).map(x => /^(Ctrl K|Ctrl ,|Ctrl 1|4)$/.test(x) ? el("kbd", { textContent: x }) : x))));
+  kids.push(el("p", { className: "hint" }, ...t("Press Ctrl K to find anything, Ctrl , for settings, and Ctrl 1 to 4 to change place.").split(/(Ctrl K|Ctrl ,|Ctrl 1|(?<=\s)4(?=[\s.]))/).map(x => /^(Ctrl K|Ctrl ,|Ctrl 1|4)$/.test(x) ? el("kbd", { textContent: x }) : x)));
   setPage(box, "Overview", "Everything about you, in one place", ...kids).classList.add("wide");
 }
 function renderConnectPage(box) {
