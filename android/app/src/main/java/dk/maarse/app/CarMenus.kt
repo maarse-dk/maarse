@@ -238,13 +238,49 @@ private fun networkStatus(): String {
     }
 }
 
-class CarYouScreen(carContext: CarContext, private val map: CarMapController) : CarListScreen(carContext, tr("You")) {
+/** The top-level menu behind the person button: everything the car offers apart from messages, in a few plain groups. */
+class CarMenuScreen(carContext: CarContext, private val map: CarMapController, private val warDrive: () -> Unit) : CarListScreen(carContext, tr("Menu")) {
     override fun rows(): List<Item> = listOf(
+        Item(tr("Contacts"), tr("Friends and repeaters nearby")) { go(CarContactsScreen(carContext, map)) },
+        Item(tr("Map"), tr("What the map shows, war driving")) { go(CarMapMenuScreen(carContext, map, warDrive)) },
         Item(tr("Emergency message"), tr("Sends your position to #nød and your favourites")) { go(CarEmergencyScreen(carContext, map)) },
+        Item(tr("Are you OK?"), if (CheckIn.active) tr("It is on") else tr("A contact gets an alarm if you stop answering")) { go(CarCheckInScreen(carContext)) },
+        Item(tr("Radio and settings"), tr("Network, radio, tools, name, sounds")) { go(CarYouScreen(carContext, map)) },
+    )
+}
+
+/** What the map shows and war driving, in one place: the switches, then the trip. */
+class CarMapMenuScreen(carContext: CarContext, private val map: CarMapController, private val warDrive: () -> Unit) : CarListScreen(carContext, tr("Map")) {
+    override fun rows(): List<Item> {
+        val rows = overlayItems(carContext, map).toMutableList()
+        val active = Mapping.state.value.active
+        // Without the equipment entered on the phone there is no war driving to offer.
+        if (active || Mapping.ready(carContext) != Mapping.Start.NO_SETUP) {
+            rows += Item(if (active) tr("Stop war driving") else tr("Start war driving"),
+                if (active) tr("A trip is running") else tr("Measures coverage while you drive")) { warDrive(); invalidate() }
+            rows += Item(tr("War driving options"), tr("Report, scanning, next repeater")) { go(CarWarDriveOptionsScreen(carContext)) }
+        }
+        return rows
+    }
+}
+
+/** The rows that switch what is drawn on the car's ordinary map. Each flips the setting the phone's layer sheet uses, and the map is redrawn at once. */
+internal fun overlayItems(context: CarContext, map: CarMapController): List<CarListScreen.Item> = map.overlays().map { o ->
+    when (o) {
+        CarMap.Overlay.SHARED -> CarListScreen.Item(tr("Shared map"), tr("Everybody's published coverage"), on = SharedMap.on.value,
+            set = { SharedMap.set(context, it); map.draw() })
+        CarMap.Overlay.WAR_DRIVING -> CarListScreen.Item(tr("War driving cells"), tr("Where your radio has heard others"), on = History.showCoverage,
+            set = { History.showCoverage = it; map.draw() })
+        CarMap.Overlay.ROUTE -> CarListScreen.Item(tr("Route"), tr("The latest trip"), on = CarSettings.showRoute(context),
+            set = { CarSettings.setShowRoute(context, it); map.draw() })
+    }
+}
+
+class CarYouScreen(carContext: CarContext, private val map: CarMapController) : CarListScreen(carContext, tr("Radio and settings")) {
+    override fun rows(): List<Item> = listOf(
         Item(tr("Network"), networkStatus()) { go(CarNetworkScreen(carContext, map)) },
         Item(tr("Radio"), tr("Connection, battery, GPS")) { go(CarRadioScreen(carContext, map)) },
-        Item(tr("Tools"), tr("Spectrum, recordings, war driving")) { go(CarToolsScreen(carContext, map)) },
-        Item(tr("Are you OK?"), if (CheckIn.active) tr("It is on") else tr("A contact gets an alarm if you stop answering")) { go(CarCheckInScreen(carContext)) },
+        Item(tr("Tools"), tr("Spectrum, scan, signal")) { go(CarToolsScreen(carContext, map)) },
         Item(tr("Settings"), tr("Name, sounds, language, MeshCore")) { go(CarSettingsScreen(carContext)) },
     )
 }
@@ -305,7 +341,6 @@ private class CarToolsScreen(carContext: CarContext, private val map: CarMapCont
 
     override fun rows(): List<Item> = listOf(
         tool(ScanTool()), tool(SpectrumTool()), tool(SignalTool()), tool(DhtTool()),
-        Item(tr("War driving"), tr("Options and report")) { go(CarWarDriveOptionsScreen(carContext)) },
     )
 }
 
@@ -382,28 +417,12 @@ private class CarPositionScreen(carContext: CarContext) : CarListScreen(carConte
     }
 }
 
-/** The bar of buttons on the car's map: the same places as the phone. */
-fun carTabs(context: CarContext, push: (Screen) -> Unit, map: CarMapController, extra: Action?): ActionStrip {
+/** The two buttons on the car's map: Messages, and the menu (the person button) that holds everything else. */
+fun carTabs(context: CarContext, push: (Screen) -> Unit, map: CarMapController, warDrive: () -> Unit): ActionStrip {
     fun button(icon: Int, open: () -> Screen) = Action.Builder().setIcon(carIcon(context, icon)).setOnClickListener { push(open()) }
         .apply { if (BuildConfig.CAR_NAVIGATION) setFlags(Action.FLAG_IS_PERSISTENT) }.build()
     return ActionStrip.Builder()
         .addAction(button(R.drawable.ic_message) { CarMessagesScreen(context) })
-        .addAction(button(R.drawable.ic_contacts) { CarContactsScreen(context, map) })
-        .addAction(button(R.drawable.ic_person) { CarYouScreen(context, map) })
-        .apply { extra?.let { addAction(it) } }
+        .addAction(button(R.drawable.ic_person) { CarMenuScreen(context, map, warDrive) })
         .build()
-}
-
-/** What is drawn on the car's ordinary map. Each row flips the setting the phone's layer sheet uses, and the map is redrawn at once. */
-class CarOverlaysScreen(carContext: CarContext, private val map: CarMapController) : CarListScreen(carContext, tr("Show on the map")) {
-    override fun rows(): List<Item> = map.overlays().map { o ->
-        when (o) {
-            CarMap.Overlay.SHARED -> Item(tr("Shared map"), tr("Everybody's published coverage"), on = SharedMap.on.value,
-                set = { SharedMap.set(carContext, it); map.draw() })
-            CarMap.Overlay.WAR_DRIVING -> Item(tr("War driving"), tr("Where your radio has heard others"), on = History.showCoverage,
-                set = { History.showCoverage = it; map.draw() })
-            CarMap.Overlay.ROUTE -> Item(tr("Route"), tr("The latest trip"), on = CarSettings.showRoute(carContext),
-                set = { CarSettings.setShowRoute(carContext, it); map.draw() })
-        }
-    }
 }

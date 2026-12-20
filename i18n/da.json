@@ -7290,5 +7290,19 @@
     "Change 1 repeater": "Skift 1 repeater",
     "Traffic": "Trafik",
     "For options that have no field above. One per line, as in settings.txt.": "Til valg, der ikke har et felt ovenfor. Ét pr. linje, som i settings.txt."
-  }
+  },
+    "Menu": "Menu",
+    "Friends and repeaters nearby": "Venner og repeatere i nærheden",
+    "Map": "Kort",
+    "What the map shows, war driving": "Hvad kortet viser, war driving",
+    "Radio and settings": "Radio og indstillinger",
+    "Network, radio, tools, name, sounds": "Netværk, radio, værktøjer, navn, lyde",
+    "Stop war driving": "Stop war driving",
+    "Start war driving": "Start war driving",
+    "A trip is running": "En tur kører",
+    "Measures coverage while you drive": "Måler dækning mens du kører",
+    "War driving options": "War driving-valg",
+    "Report, scanning, next repeater": "Rapport, scanning, næste repeater",
+    "War driving cells": "War driving-felter",
+    "Spectrum, scan, signal": "Spektrum, scan, signal"
 }

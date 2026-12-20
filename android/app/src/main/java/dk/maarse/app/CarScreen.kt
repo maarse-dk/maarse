@@ -127,15 +127,8 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
     override fun onGetTemplate(): Template {
         shown = map.summary()
         shownUnread = unread()
-        // Icons only: buttons with words run into the panel. Chats, Contacts, You, then war driving.
-        val active = Mapping.state.value.active
-        // Without the equipment entered on the phone there is no war driving to offer: the button is not shown.
-        val noSetup = !active && Mapping.ready(carContext) == Mapping.Start.NO_SETUP
-        val mapping = if (noSetup) null
-        else if (Node.prefs.usePhoneGps && !Node.hasLocation(carContext)) Action.Builder().setTitle(tr("Allow location")).setOnClickListener { askForLocation() }.build()
-        else Action.Builder().setIcon(carIcon(carContext, if (active) R.drawable.ic_stop else R.drawable.ic_record)).setOnClickListener { startOrStop() }
-            .apply { if (BuildConfig.CAR_NAVIGATION) setFlags(Action.FLAG_IS_PERSISTENT) }.build()
-        val actions = carTabs(carContext, { screenManager.push(it) }, map, mapping)
+        // Two buttons only, to leave the map free: Messages, and the menu that holds the rest (war driving included).
+        val actions = carTabs(carContext, { screenManager.push(it) }, map) { startOrStop() }
         // The private navigation build: nothing but the map and the buttons.
         if (BuildConfig.CAR_NAVIGATION) return NavigationTemplate.Builder()
             .setActionStrip(actions).setMapActionStrip(map.mapButtons()).setPanModeListener { }.build()
@@ -145,9 +138,6 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
         val row = Row.Builder().setTitle(sensorButton ?: "Må:rse").addText(shown)
         if (sensorButton != null) row.setBrowsable(true).setOnClickListener { screenManager.push(CarSensorsScreen(carContext, map)) }
         val rows = ItemList.Builder().addItem(row.build())
-        // A second line only for the overlays: what is drawn on the map can be switched here.
-        if (map.overlays().isNotEmpty()) rows.addItem(Row.Builder().setTitle(tr("Show on the map")).setBrowsable(true)
-            .setOnClickListener { screenManager.push(CarOverlaysScreen(carContext, map)) }.build())
         val panel = ListTemplate.Builder().setSingleList(rows.build()).build()
         return MapWithContentTemplate.Builder()
             .setContentTemplate(panel)
