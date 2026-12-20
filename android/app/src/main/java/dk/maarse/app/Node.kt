@@ -985,7 +985,9 @@ object Node : LinkListener {
         val conversations: List<McConversation> = emptyList(), val nodes: List<McNode> = emptyList(), val scanning: Boolean = false,
         val items: List<McMessage> = emptyList(), val scan: McScan = McScan(), val radio: McRadio = McRadio(),
         /** Area of each MeshCore channel: "public" or "channel-<name>" to the area name (absent = everywhere). */
-        val scopes: Map<String, String> = emptyMap())
+        val scopes: Map<String, String> = emptyMap(),
+        /** True while the list is the one saved on this device and the backbone has not answered yet. */
+        val cached: Boolean = false)
     /** One row of the MeshCore conversation list; kind is public, channel or direct. */
     data class McConversation(val kind: String, val id: String, val title: String, val last: String, val mine: Boolean,
                               val unread: Int, val time: Long)
@@ -1063,6 +1065,29 @@ object Node : LinkListener {
     private var meshcoreAttempt: MeshCoreAttempt? = null
 
     private var meshcoreDenied = false
+
+    /** Saves the chat list per person; shown at the next start before the backbone has answered. */
+    private fun mcCacheSave() {
+        val who = person.value?.person ?: return
+        val a = meshcoreAccess.value
+        if (!a.allowed || a.key == null) return
+        val rows = org.json.JSONArray()
+        a.conversations.take(100).forEach { c -> rows.put(org.json.JSONObject().put("kind", c.kind).put("id", c.id).put("title", c.title)
+            .put("last", c.last).put("mine", c.mine).put("unread", c.unread).put("time", c.time)) }
+        prefs.mcCache = org.json.JSONObject().put("person", who).put("key", a.key).put("total", a.totalUnread).put("rows", rows).toString()
+    }
+
+    private fun mcCacheLoad(who: String) {
+        runCatching {
+            val o = org.json.JSONObject(prefs.mcCache.ifEmpty { return })
+            if (o.optString("person") != who) return
+            val array = o.getJSONArray("rows")
+            val rows = List(array.length()) { val r = array.getJSONObject(it)
+                McConversation(r.optString("kind"), r.optString("id"), r.optString("title"), r.optString("last"), r.optBoolean("mine"), r.optInt("unread"), r.optLong("time")) }
+            if (rows.isNotEmpty()) meshcoreAccess.value = MeshCoreAccess(allowed = true, key = o.optString("key"), conversations = rows,
+                totalUnread = o.optInt("total"), cached = true)
+        }
+    }
 
     private var mcNextPoll = 0L
     private var mcSentName = ""
@@ -1281,7 +1306,7 @@ object Node : LinkListener {
                             repeaterStatus = if (json.has("repeater")) json.optString("repeaterStatus").ifEmpty {
                                 if (json.has("queued")) "Request queued." else ""
                             } else previous.repeaterStatus) else MeshCoreAccess(if (background) "" else status)
-                        if (allowed && json.has("conversations")) mcCheckMentions(meshcoreAccess.value.conversations)
+                        if (allowed && json.has("conversations")) { mcCheckMentions(meshcoreAccess.value.conversations); mcCacheSave() }
                         socket.close(1000, null)
                         mcCurrent?.done?.complete(meshcoreAccess.value)
                         mcCurrent = null
@@ -1562,6 +1587,7 @@ object Node : LinkListener {
                     meshcoreAttempt = null
                     meshcoreDenied = false
                     meshcoreAccess.value = MeshCoreAccess()
+                    if (ev.state == PersonState.MEMBER) mcCacheLoad(ev.person)
                 }
                 person.value = ev
                 if (ev.state == PersonState.MEMBER) prefs.ownDevices = OwnDevices(me.value?.addr.orEmpty(), ev.devices.filter { !it.second }.map { it.first }, me.value?.name.orEmpty())

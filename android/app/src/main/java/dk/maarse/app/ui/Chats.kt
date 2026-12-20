@@ -186,7 +186,7 @@ internal fun chatItems(): List<ChatItem> {
     val last = remember(version) { Node.db.lastPerConv() }
     val marse = last.map { ChatItem(it.conv, friendlyName(Node.convTitle(it.conv)), it.ts, unread[it.conv] ?: 0, msg = it) } +
         channels.keys.map { "ch:$it" }.filter { c -> last.none { it.conv == c } }.map { ChatItem(it, friendlyName(Node.convTitle(it)), 0, unread[it] ?: 0) }
-    val meshcore = if (mcReady) mc.conversations.map { ChatItem("mc:${it.kind}:${it.id}", it.title, it.time * 1000, it.unread, mc = it) } else emptyList()
+    val meshcore = if (mcReady || (mc.cached && mc.key != null)) mc.conversations.map { ChatItem("mc:${it.kind}:${it.id}", it.title, it.time * 1000, it.unread, mc = it) } else emptyList()
     ChatMarks.version.collectAsState().value
     // Pinned chats first (the last one pinned on top), then the rest, newest first.
     return (marse + meshcore).sortedWith(compareBy<ChatItem> { ChatMarks.pinIndex(it.key) ?: Int.MAX_VALUE }.thenByDescending { it.time })

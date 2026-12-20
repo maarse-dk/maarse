@@ -345,6 +345,8 @@ class Prefs(ctx: Context) {
     fun sound(kind: String): String = p.getString("sound-$kind", "") ?: ""
     fun setSound(kind: String, spec: String) = p.edit().putString("sound-$kind", spec).apply()
     /** MeshCore names seen per public key, to name nodes that a scan finds before they advertise. */
+    /** Last MeshCore chat list of the account (JSON), so the list shows at once on the next start. */
+    var mcCache: String get() = p.getString("mcCache", "")!!; set(v) = p.edit().putString("mcCache", v).apply()
     var mcNames: Map<String, String>
         get() = runCatching { JSONObject(p.getString("mcNames", "{}")!!).let { o -> o.keys().asSequence().associateWith { o.getString(it) } } }.getOrDefault(emptyMap())
         set(v) = p.edit().putString("mcNames", JSONObject(v).toString()).apply()
