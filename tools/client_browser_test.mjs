@@ -106,6 +106,12 @@ try {
   const bs = JSON.parse(backStep || "{}");
   if (bs.first === "network" && bs.second === "overview" && bs.forward === "network") ok("Back goes one step back inside the app, and Forward one step on");
   else fail("the browser's Back button: " + backStep);
+  // Every page opens without a script error (a variable used before it is declared only shows when the page is drawn).
+  const walk = await ev(`(async () => { const bad = [], views = ["chat", "meshcore", "mcnodes", "meshcore-setup", "myqr", "profile", "backup", "overview", "radiohome", "radio", "connect", "bluetooth", "firmware", "tones", "notifs", "appearance", "help", "shareapp", "shortcuts", "wardriving", "batch", "mcgateway", "experimental", "toolshome", "emergency", "traffic", "network", "node", "announces", "alerts", "activity", "status", "sensors", "map", "pages", "pagesettings", "sharepages", "connections", "computer", "service", "diag"];
+    for (const v of views) { try { setView(v); await new Promise(r => setTimeout(r, 120)); } catch (e) { bad.push(v + ": " + e.message); } }
+    setView("chat"); return JSON.stringify({ n: views.length, bad }); })()`);
+  const wk = JSON.parse(walk || "{}");
+  if (wk.n && !wk.bad?.length) ok("all " + wk.n + " pages open without a script error"); else fail("pages with a script error: " + walk);
 
   await ev(`openPage('maarse://${addr}/')`);
   const text = await until("document.querySelector('.page')?.innerText", 15);

@@ -499,11 +499,11 @@ if (window.INGRESS) {
   .picklist label { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 0 6px; border-radius: 8px; cursor: pointer; }
   .picklist label:hover { background: var(--bg); }
   /* One checkbox look everywhere (low specificity, so special switches keep their own rules). */
-  :where(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; min-height: 0; flex: none; margin: 0; padding: 0; border: 1.5px solid color-mix(in srgb, var(--muted) 60%, var(--line)); border-radius: 5px; background: var(--panel, #fff); display: inline-grid; place-content: center; cursor: pointer; vertical-align: middle; }
-  :where(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
-  :where(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox]:checked::after { content: ""; width: 5px; height: 9px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
-  :where(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  :where(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox]:disabled { opacity: .5; cursor: default; }
+  :is(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 18px !important; height: 18px !important; min-width: 18px; min-height: 0; flex: none; margin: 0; padding: 0; border: 2px solid var(--muted); border-radius: 5px; background: var(--panel, #fff); display: inline-grid; place-content: center; cursor: pointer; vertical-align: middle; }
+  :is(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+  :is(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox]:checked::after { content: ""; width: 5px; height: 9px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+  :is(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :is(.card, .picklist, .tr-switch, .alert-form, .wz, .form, .setpage) input[type=checkbox]:disabled { opacity: .5; cursor: default; }
   .secure h3 { font-size: 15px; margin: 18px 0 6px; }
   .safety { display: grid; grid-template-columns: repeat(4, max-content); gap: 6px 18px; font-family: var(--mono);
             font-size: 20px; letter-spacing: 1px; margin: 12px 0; font-variant-numeric: tabular-nums; }
@@ -18096,14 +18096,14 @@ function renderNodesTable() {
       el("p", { textContent: transport ? "Nodes appear here when your node hears their announce." : "Connect to your node to see who is around." })));
     return;
   }
-  const t = el("table", { className: "tbl" }), thead = el("thead"), hr = el("tr");
+  const tbl = el("table", { className: "tbl" }), thead = el("thead"), hr = el("tr");
   const th = (key, text, sortable = true) => {
     const h = el("th", { className: sortable ? "sortable" : "", textContent: text + (sortable && k === key ? (d > 0 ? " ▲" : " ▼") : "") });
     if (sortable) { h.title = "Sort by " + text.toLowerCase(); h.onclick = () => { state.nodeSort = { k: key, d: k === key ? -d : 1 }; renderNodesTable(); }; }
     return h;
   };
   hr.append(th("name", "Name"), th("net", "Network"), th("kind", "Kind"), th("hops", "Hops"), th("snr", "Signal"), th("at", "Last heard"), th("", "", false));
-  thead.append(hr); t.append(thead);
+  thead.append(hr); tbl.append(thead);
   const body = el("tbody");
   for (const r of rows) {
     const tr = el("tr", { className: state.nodeSel === r.id ? "sel" : "", title: r.id });
@@ -18127,7 +18127,7 @@ function renderNodesTable() {
     tr.ondblclick = () => messageNode(r);
     body.append(tr);
   }
-  t.append(body); wrap.append(t);
+  tbl.append(body); wrap.append(tbl);
 }
 function selectNode(id) {
   state.nodeSel = id;
