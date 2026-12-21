@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
+      # The hosted Ubuntu image already carries the Android SDK (ANDROID_HOME); setup-android fails on its package list.
       # The native library (cargoNdk) is not needed by these tests, so the Rust build is skipped.
       - name: Source rules, inset arithmetic and layout tests (Robolectric)
         working-directory: android
