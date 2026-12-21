@@ -121,6 +121,39 @@
   .form input[type=text], .form input[type=number], .form input[type=password], .form select, .form textarea, .form input:not([type]) { width: 100%; }
   .form textarea { min-height: 64px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
   @media (max-width: 640px) { .form { grid-template-columns: 1fr; } .form label { padding-top: 0; } }
+  /* managing a hybrid gateway */
+  #hy-box { margin-top: 12px; }
+  #hy-box h3 small { font-weight: 400; color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+  .hy-banner { display: flex; gap: 10px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--amber-bg); color: var(--amber-fg); border: 1px solid var(--amber); border-radius: 10px; padding: 8px 12px; margin: 8px 0; position: sticky; top: 0; z-index: 3; }
+  .hy-banner[hidden] { display: none; }
+  .hy-banner .row { margin: 0; }
+  .hy-field input[type=checkbox] { width: 16px; }
+  .hy-set { border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; margin: 8px 0; background: var(--surface); }
+  .hy-set > summary { padding: 8px 0; margin: 0; }
+  .hy-dirty { color: var(--amber); font-weight: 600; margin-left: 6px; }
+  .hy-field { min-width: 0; }
+  .hy-field input, .hy-field select, .hy-field textarea { width: 100%; box-sizing: border-box; }
+  .hy-note { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .hy-clear { display: inline-flex !important; padding-top: 4px !important; font-weight: 400 !important; font-size: 12.5px !important; }
+  .hy-save { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 8px 0; margin-top: 8px; display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; z-index: 2; }
+  .hy-trial-opt { font-size: 12.5px; font-weight: 400; max-width: 520px; }
+  .hy-group { margin: 10px 0 14px; }
+  .hy-group h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .hy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px 14px; }
+  .hy-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: baseline; gap: 2px 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
+  .hy-row .hy-l { overflow-wrap: anywhere; color: var(--muted); font-size: 12.5px; }
+  .hy-row .hy-v { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hy-row .hy-v.stale { opacity: .55; }
+  .hy-row small { grid-column: 2 / 4; font-size: 11px; color: var(--muted); opacity: .8; overflow-wrap: anywhere; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--line2); align-self: center; }
+  .dot.ok { background: #2E9B57; } .dot.warn { background: var(--amber); } .dot.bad { background: #D6453A; }
+  .hy-term { display: flex; flex-direction: column; border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; background: #10151c; color: #d7e0ea; }
+  .hy-out { margin: 0; padding: 10px 12px; height: 340px; max-height: 55vh; overflow: auto; font: 12.5px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hy-out .t-cmd { color: #8fd0ff; } .hy-out .t-err { color: #ff9b91; }
+  .hy-input { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-top: 1px solid #2a3340; background: #171d26; }
+  .hy-input input { flex: 1; min-width: 0; background: transparent; border: 0; color: inherit; outline: none; min-height: 34px; }
+  .hy-input .mono { color: #8fd0ff; }
+  @media (max-width: 640px) { .hy-row { grid-template-columns: 12px minmax(0, 1fr); } .hy-row .hy-v { text-align: left; grid-column: 2; } .hy-save { justify-content: stretch; } .hy-out { height: 260px; } }
   .msg { margin-top: 8px; font-size: 13.5px; }
   .msg.bad { color: var(--red); } .msg.good { color: var(--primary); }
   .yes { color: var(--primary); font-weight: 600; } .no { color: var(--muted); }
@@ -375,6 +408,55 @@
         <p class="help">What the radio itself reports, asked every ten seconds.</p>
         <div class="tiles" id="mc-modem-tiles"></div>
       </details>
+      <div id="hy-box" hidden>
+        <h3>Manage this gateway <small id="hy-state"></small></h3>
+        <p class="help" id="hy-intro">This radio runs the Må:rse repeater firmware, so its settings, live numbers and command line can be reached from here, through the connection it already has to this server. Only the administrator can do this, and every change is written to the audit log.</p>
+        <div class="hy-banner" id="hy-trial" hidden>
+          <span id="hy-trial-text"></span>
+          <span class="row"><button class="b on" id="hy-trial-keep">Keep the change now</button><button class="b" id="hy-trial-undo">Undo now</button></span>
+        </div>
+        <div class="hy-banner" id="hy-reboot" hidden>
+          <span>A restart is needed before the change takes effect.</span>
+          <span class="row"><button class="b on" id="hy-reboot-now">Restart now</button></span>
+        </div>
+        <details id="hy-settings-details">
+          <summary>Settings</summary>
+          <p class="help">Each group has its own Save button. Passwords and keys are never shown: leave the field empty to keep what the gateway has, or type a new value. The small grey text is the technical name of the setting.</p>
+          <div class="row"><button class="b" id="hy-settings-reload">Read from the gateway again</button></div>
+          <div id="hy-settings"><div class="empty">Open to load the settings.</div></div>
+          <div class="msg" id="hy-settings-msg"></div>
+        </details>
+        <details id="hy-status-details">
+          <summary>Status <small>live</small></summary>
+          <p class="help" id="hy-status-age"></p>
+          <div id="hy-status"></div>
+        </details>
+        <details id="hy-terminal-details">
+          <summary>Terminal</summary>
+          <p class="help">The same command line as on the gateway's USB cable. Commands that erase the gateway or reveal keys are blocked here. Up and down arrows bring back earlier commands; Ctrl+L clears the screen.</p>
+          <div class="row" id="hy-quick"></div>
+          <div class="hy-term">
+            <pre id="hy-out" class="hy-out" translate="no" tabindex="0" aria-label="Terminal output"></pre>
+            <div class="hy-input">
+              <span class="mono">&gt;</span>
+              <input id="hy-cmd" class="mono" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a command, for example: ver" aria-label="Command">
+              <button class="b on" id="hy-send">Send</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <select id="hy-templates" aria-label="Command templates"></select>
+            <button class="b" id="hy-copy">Copy the session</button>
+            <button class="b" id="hy-download">Download the session</button>
+            <button class="b" id="hy-clear">Clear the screen</button>
+          </div>
+        </details>
+        <details id="hy-audit-details">
+          <summary>Audit log</summary>
+          <p class="help">Every command and every change made from this page, with who made it and when. Secrets are hidden. The log can only be added to.</p>
+          <div class="row"><button class="b" id="hy-audit-reload">Refresh</button></div>
+          <div class="tablewrap" id="hy-audit"></div>
+        </details>
+      </div>
       <details id="mc-connect-details">
         <summary>Connect this gateway</summary>
         <div class="form">
@@ -1788,6 +1870,375 @@ drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add(
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); pgUpload([...e.dataTransfer.files]); });
 $("pages-save").onclick = () => { $("settings-save").onclick(); const m = $("pages-msg"); const copy = () => { m.className = $("settings-msg").className; m.textContent = $("settings-msg").textContent; }; copy(); const iv = setInterval(copy, 700); setTimeout(() => clearInterval(iv), 65000); };
+
+// ---------- Managing a hybrid gateway: settings, status, terminal, audit log ----------
+// The radio worker of a gateway with the Må:rse repeater firmware answers these requests (gateway_manage.rs).
+// A plain radio modem answers "supported: no" and the whole block stays hidden.
+(() => {
+  const GROUPS = {
+    wifi: "Wi-Fi", tunnel: "Connection to the Må:rse server", mqtt: "MQTT, general", mqtt1: "MQTT broker 1", mqtt2: "MQTT broker 2",
+    mqtt3: "MQTT broker 3", mqtt4: "MQTT broker 4", time: "Time", display: "Screen", policy: "Permissions and security", repeater: "MeshCore repeater",
+  };
+  // Only changeable on the gateway itself; the firmware refuses them over the tunnel and so does the server.
+  const LOCAL_ONLY = new Set(["config.pin", "tunnel.pair", "ota.allow_remote", "server_may_set_radio", "prv.key"]);
+  const RADIO_KEYS = new Set(["radio", "tx", "radio.rxgain", "radio.fem.rxgain"]);
+  const TRIAL_PREFIX = ["wifi.", "tunnel."];
+  const QUICK = [["ver", "ver"], ["get radio", "get radio"], ["maarse.status", "maarse.status"], ["neighbors", "neighbors"], ["stats-radio", "stats-radio"], ["reboot", "reboot"]];
+  const TEMPLATES = [
+    ["Command templates", ""],
+    ["MQTT: meshview.dk server", "set mqtt1.server wss://mqtt.meshview.dk:443/mqtt"],
+    ["MQTT: meshview.dk audience", "set mqtt1.audience mqtt.meshview.dk"],
+    ["MQTT: topic template", "set mqtt1.topic meshcore/{iata}/{device}/{type}"],
+    ["MQTT: airport code (IATA)", "set mqtt.iata CPH"],
+    ["MQTT: owner public key", "set mqtt.owner <64 hex characters>"],
+    ["MQTT: show the broker states", "maarse.status"],
+    ["Radio: show settings", "get radio"],
+    ["Name: set", "set name My repeater"],
+  ];
+  const S = { gw: null, supported: null, schema: null, values: {}, secrets: {}, status: null, loaded: false, rebootNeeded: false, lastUp: null,
+              sessions: {}, history: {}, pos: -1, busy: false, polling: false, audit: null };
+  const q = id => document.getElementById(id);
+  const html = s => esc(s);
+  const api = async (method, part, body, query) => {
+    const r = await fetch(`/api/meshcore/gateway/${encodeURIComponent(gwId)}/${part}${query ? "?" + query : ""}`, {
+      method, cache: "no-store", credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined,
+    });
+    if (r.status === 401) { location.href = "/login"; throw 0; }
+    const data = await r.json().catch(() => ({}));
+    return { status: r.status, ok: r.ok, data };
+  };
+
+  // ----- the block as a whole
+  function resetFor(id) {
+    S.gw = id; S.schema = null; S.values = {}; S.secrets = {}; S.status = null; S.loaded = false; S.rebootNeeded = false; S.lastUp = null; S.audit = null;
+    q("hy-settings").innerHTML = '<div class="empty">Open to load the settings.</div>'; q("hy-settings-msg").textContent = "";
+    q("hy-status").innerHTML = ""; renderTerminal();
+  }
+  async function poll() {
+    if (S.polling || page !== "meshcore") return;
+    S.polling = true;
+    try {
+      if (S.gw !== gwId) resetFor(gwId);
+      const r = await api("GET", "status");
+      if (!r.ok) { q("hy-box").hidden = true; return; }
+      S.status = r.data; S.supported = r.data.supported;
+      const show = r.data.supported !== "no";
+      q("hy-box").hidden = !show;
+      if (!show) return;
+      const state = r.data.supported === "yes" ? (r.data.fresh ? "live" : "no recent answer") : "waiting for the first answer";
+      q("hy-state").textContent = state;
+      renderStatus(); renderBanners();
+      if (q("hy-settings-details").open && !S.loaded) loadSettings();
+    } catch { /* the page polls again */ } finally { S.polling = false; }
+  }
+
+  // ----- status
+  const FRIENDLY = {
+    name: "Name", role: "Role", id: "Device id", firmware: "Firmware version", build: "Built", board: "Board", mac: "MAC address",
+    uptime_s: "Running for", battery_mv: "Battery", noise_floor: "Noise floor", queue: "Packets waiting to be sent", tx_air_s: "Time on air, sent",
+    rx_air_s: "Time on air, received", reset_reason: "Last restart because of",
+    wifi: "Wi-Fi", tunnel: "Connection to the server", ssid: "Wi-Fi network", channel: "Wi-Fi channel", rssi: "Wi-Fi signal", ip: "IP address",
+    wifi_attempts: "Wi-Fi tries", tunnel_attempts: "Server connection tries", tunnel_sessions: "Server sessions", tunnel_reconnects: "Server reconnects",
+    tunnel_since_s: "Connected to the server for", tunnel_frames_in: "Frames from the server", tunnel_frames_out: "Frames to the server", clock_unix: "Clock",
+    active: "Active", published: "Published", dropped: "Dropped", failures: "Failures", queued: "Waiting", skipped_unsynced: "Skipped, clock not set",
+    state: "State", connects: "Connections", last_publish_age_s: "Last message published", last_error: "Last error",
+    last_stage: "Failed at", last_error_code: "Error code", last_error_age_s: "Last failure", last_open_ms: "Connection set-up took",
+    heap_free: "Free memory", heap_min_free: "Lowest free memory", heap_max_alloc: "Largest free block", psram_free: "Free extra memory",
+    loop_stack_free: "Main loop stack left", net_stack_free: "Network stack left", loop_max_gap_ms: "Longest loop pause", rx_dropped_tap: "Received, lost",
+    tx_dropped_tap: "Sent, lost", inject_dropped: "Injected, dropped", observer_dropped: "MQTT, dropped", observer_published: "MQTT, published",
+    freq: "Frequency (MHz)", bw: "Bandwidth (kHz)", sf: "Spreading factor", cr: "Coding rate", tx: "Power (dBm)",
+    tx_flood: "Sent, flooded", tx_direct: "Sent, direct", rx_flood: "Heard, flooded", rx_direct: "Heard, direct",
+    in: "Requests received", out_chunks: "Reply pieces sent", errors: "Errors", denied: "Refused", preempted: "Cut short",
+    pending: "On trial now", remaining_s: "Time left on trial", reverted: "Undone", confirmed: "Made permanent",
+  };
+  // Where a broker connection failed, in plain words (the gateway sends the machine name in last_stage).
+  const STAGE_WORDS = {
+    dns: "Looking up the broker name", tcp: "Opening the network connection", tls: "Secure connection (TLS)",
+    "ws-upgrade": "WebSocket upgrade", "mqtt-connect": "Sending the MQTT login", connack: "The broker's answer to the login",
+    jwt: "Making the login token", clock: "Waiting for the clock", heap: "Not enough memory", timeout: "Took too long",
+    closed: "The broker closed the connection",
+  };
+  const GROUP_NAMES = { net: "Network", mqtt: "MQTT", telemetry: "Memory and health", radio: "Radio", counters: "Packets", ota: "Firmware update", ctl: "Settings channel", trial: "Trial change" };
+  const humanize = k => { const s = k.replace(/_/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const OK_WORDS = new Set(["connected", "up", "ok", "ready", "idle", "valid", "poweron", "sw", "deepsleep", "live"]);
+  const BAD_WORDS = new Set(["failed", "error", "down", "disconnected", "panic", "task_wdt", "int_wdt", "wdt", "brownout"]);
+  function light(key, v) {
+    if (typeof v === "string") { const w = v.toLowerCase(); if (OK_WORDS.has(w)) return "ok"; if (BAD_WORDS.has(w)) return "bad"; if (["state", "wifi", "tunnel", "reset_reason"].includes(key)) return "warn"; return ""; }
+    if (typeof v === "boolean") return ["active", "valid", "connected"].includes(key) ? (v ? "ok" : "bad") : "";
+    if (typeof v !== "number") return "";
+    if (key === "heap_free" || key === "heap_min_free") return v < 20000 ? "bad" : v < 50000 ? "warn" : "ok";
+    if (key.endsWith("stack_free")) return v < 200 ? "bad" : v < 500 ? "warn" : "ok";
+    if (key === "battery_mv") return v < 3400 ? "bad" : v < 3600 ? "warn" : "ok";
+    if (["failures", "dropped", "errors", "denied", "rx_dropped_tap", "tx_dropped_tap", "inject_dropped", "observer_dropped", "preempted"].includes(key)) return v > 0 ? "warn" : "ok";
+    if (key === "last_publish_age_s") return v < 0 || v > 600 ? "warn" : "ok";
+    if (key === "rssi") return v < -85 ? "bad" : v < -75 ? "warn" : "ok";
+    return "";
+  }
+  function format(key, v) {
+    if (v === null || v === undefined) return "-";
+    if (typeof v === "boolean") return v ? "yes" : "no";
+    if (typeof v === "string") return v === "" ? "-" : v;
+    if (typeof v !== "number") return JSON.stringify(v);
+    if (key === "last_publish_age_s") return v < 0 ? "never" : dur(v) + " ago";
+    if (key === "last_error_age_s") return dur(v) + " ago";
+    if (key === "clock_unix") return v ? new Date(v * 1000).toLocaleString() : "not set";
+    if (key === "battery_mv") return (v / 1000).toFixed(2) + " V";
+    if (key === "noise_floor") return v + " dBm";
+    if (key.endsWith("_ms")) return v + " ms";
+    if (key.endsWith("_s")) return dur(v);
+    if (/^(heap|psram)/.test(key) || key.endsWith("stack_free")) return v >= 10240 ? (v / 1024).toFixed(0) + " KB" : v + " B";
+    return v.toLocaleString();
+  }
+  function groupsOf(status) {
+    const out = [];
+    const general = { title: "General", rows: [] };
+    out.push(general);
+    for (const [k, v] of Object.entries(status || {})) {
+      if (k === "mqtt" && v && typeof v === "object") {
+        const base = { title: "MQTT", rows: [] };
+        for (const [mk, mv] of Object.entries(v)) { if (mk !== "slot_detail" && mk !== "slots" && typeof mv !== "object") base.rows.push([mk, mv]); }
+        out.push(base);
+        (v.slot_detail || []).forEach((slot, i) => {
+          if (slot.state === "off" && !slot.connects && !slot.failures && !slot.published) return;
+          // The failure reason: stage in plain words, then the gateway's own detail text, code and age.
+          const rows = Object.entries(slot).filter(([k]) => !["last_error", "last_stage", "last_error_code", "last_error_age_s", "last_open_ms"].includes(k));
+          if (slot.last_stage) rows.push(["last_stage", STAGE_WORDS[slot.last_stage] || slot.last_stage]);
+          if (slot.last_error !== undefined) rows.push(["last_error", slot.last_error]);
+          if (slot.last_error_code) rows.push(["last_error_code", slot.last_error_code]);
+          if (slot.last_error_age_s >= 0 && slot.last_stage) rows.push(["last_error_age_s", slot.last_error_age_s]);
+          if (slot.last_open_ms) rows.push(["last_open_ms", slot.last_open_ms]);
+          out.push({ title: "MQTT broker " + (i + 1), rows });
+        });
+      } else if (v && typeof v === "object" && !Array.isArray(v)) {
+        const g = { title: GROUP_NAMES[k] || humanize(k), rows: [] };
+        for (const [sk, sv] of Object.entries(v)) {
+          if (sv && typeof sv === "object" && !Array.isArray(sv)) for (const [tk, tv] of Object.entries(sv)) g.rows.push([tk, tv]);
+          else if (!Array.isArray(sv)) g.rows.push([sk, sv]);
+        }
+        out.push(g);
+      } else if (!Array.isArray(v)) general.rows.push([k, v]);
+    }
+    return out.filter(g => g.rows.length);
+  }
+  function renderStatus() {
+    const r = S.status || {};
+    const age = r.ageSeconds;
+    q("hy-status-age").textContent = r.supported !== "yes" ? "The gateway has not answered yet." :
+      r.fresh ? "Updated " + dur(age) + " ago. The radio worker asks every ten seconds." : "The last answer is " + dur(age) + " old. The numbers below may be out of date.";
+    if (!q("hy-status-details").open && !S.statusEverOpen) return;
+    const groups = groupsOf(r.status);
+    if (!groups.length) { q("hy-status").innerHTML = '<div class="empty">No status yet.</div>'; return; }
+    q("hy-status").innerHTML = groups.map(g => `<div class="hy-group"><h4>${html(g.title)}</h4><div class="hy-grid">` + g.rows.map(([k, v]) => {
+      const lt = light(k, v);
+      return `<div class="hy-row"><i class="dot ${lt}" aria-hidden="true"></i><span class="hy-l">${html(FRIENDLY[k] || humanize(k))}</span><b class="hy-v${r.fresh ? "" : " stale"}" translate="no">${html(format(k, v))}</b><small class="mono">${html(k)}</small></div>`;
+    }).join("") + `</div></div>`).join("");
+    // The gateway restarted: a pending "restart needed" is done.
+    const up = r.status && r.status.uptime_s;
+    if (typeof up === "number") { if (S.lastUp !== null && up + 2 < S.lastUp) { S.rebootNeeded = false; S.loaded = false; } S.lastUp = up; }
+  }
+
+  // ----- banners: trial and restart
+  function renderBanners() {
+    const r = S.status || {};
+    const ctl = r.status && r.status.ctl && r.status.ctl.trial;
+    const t = r.trial || {};
+    const pending = ctl ? ctl.pending : t.active;
+    const left = ctl ? ctl.remaining_s : Math.max(0, (t.deadlineAt || 0) - (r.now || 0));
+    q("hy-trial").hidden = !pending;
+    if (pending) q("hy-trial-text").textContent = "A change to Wi-Fi or the server connection is on trial. It becomes permanent when the gateway is back online" + (left ? ", or is undone in " + left + " s." : ".");
+    q("hy-reboot").hidden = !S.rebootNeeded;
+  }
+  q("hy-trial-keep").onclick = () => trialAction("confirm");
+  q("hy-trial-undo").onclick = () => trialAction("revert");
+  async function trialAction(part) {
+    const msg = q("hy-settings-msg");
+    const r = await api("POST", part, {});
+    msg.className = r.ok ? "msg good" : "msg bad";
+    msg.textContent = r.ok ? (part === "confirm" ? "The change is permanent now." : "The old settings are back.") : (r.data.error || "Could not do that.");
+    S.loaded = false; poll();
+  }
+  q("hy-reboot-now").onclick = async () => {
+    if (!confirm("Restart the gateway now? It is off the air for about ten seconds.")) return;
+    const r = await send("reboot");
+    if (r && r.ok) { S.rebootNeeded = false; renderBanners(); }
+  };
+
+  // ----- settings
+  async function loadSettings(keepMessage) {
+    const msg = q("hy-settings-msg");
+    S.loaded = true;
+    if (!keepMessage) { msg.className = "msg"; msg.textContent = "Reading the settings from the gateway ..."; }
+    const [schema, values] = await Promise.all([api("GET", "schema"), api("GET", "config")]);
+    if (!schema.ok || !values.ok) {
+      S.loaded = false; msg.className = "msg bad";
+      msg.textContent = (!schema.ok ? schema.data.error : values.data.error) || "The gateway did not answer.";
+      return;
+    }
+    S.schema = (schema.data.schema && schema.data.schema.settings) || [];
+    S.values = values.data.values || {}; S.secrets = values.data.secrets || {};
+    if (!keepMessage) msg.textContent = schema.data.cached ? "The gateway's list of settings is the one saved earlier." : "";
+    renderSettings();
+  }
+  q("hy-settings-details").addEventListener("toggle", () => { if (q("hy-settings-details").open && !S.loaded) loadSettings(); });
+  q("hy-settings-reload").onclick = () => { S.loaded = false; loadSettings(); };
+  q("hy-status-details").addEventListener("toggle", () => { if (q("hy-status-details").open) { S.statusEverOpen = true; renderStatus(); } });
+
+  const isOn = v => v === true || ["on", "true", "1", "yes"].includes(String(v).toLowerCase());
+  function field(s) {
+    const k = s.key, v = S.values[k], id = "hyf-" + k.replace(/[^a-z0-9]/gi, "_");
+    const local = LOCAL_ONLY.has(k);
+    const dis = local ? " disabled" : "";
+    let input;
+    if (s.secret || s.writeOnly) {
+      const set = S.secrets[k];
+      input = `<input type="password" id="${id}" data-k="${html(k)}" data-t="secret" autocomplete="new-password" placeholder="${s.writeOnly ? "Type to set" : set ? "Set. Type to replace" : "Not set"}"${dis}>` +
+        (s.writeOnly ? "" : `<label class="hy-clear"><input type="checkbox" data-clear="${html(k)}"${dis}> <span>Clear this value</span></label>`);
+    } else if (s.type === "bool") {
+      input = `<select id="${id}" data-k="${html(k)}" data-t="bool"${dis}><option value="true"${isOn(v) ? " selected" : ""}>On</option><option value="false"${isOn(v) ? "" : " selected"}>Off</option></select>`;
+    } else if (s.type === "enum") {
+      input = `<select id="${id}" data-k="${html(k)}" data-t="enum"${dis}>${v === undefined || v === null || v === "" ? '<option value="" selected>-</option>' : ""}` +
+        (s.enum || []).map(o => `<option${o === v ? " selected" : ""}>${html(o)}</option>`).join("") + "</select>";
+    } else if (s.type === "int" || s.type === "float") {
+      input = `<input type="number" id="${id}" data-k="${html(k)}" data-t="${s.type}" inputmode="decimal" step="${s.type === "int" ? 1 : "any"}"${s.min != null ? ` min="${s.min}"` : ""}${s.max != null ? ` max="${s.max}"` : ""} value="${html(v ?? "")}"${dis}>`;
+    } else if (s.type === "text") {
+      input = `<textarea id="${id}" data-k="${html(k)}" data-t="text" rows="4"${s.maxLen ? ` maxlength="${s.maxLen}"` : ""}${dis}>${html(v ?? "")}</textarea>`;
+    } else {
+      input = `<input type="text" id="${id}" data-k="${html(k)}" data-t="string" spellcheck="false" autocomplete="off"${s.maxLen ? ` maxlength="${s.maxLen}"` : ""} value="${html(v ?? "")}"${dis}>`;
+    }
+    const notes = [];
+    if (s.help) notes.push(s.help);
+    if (s.reboot) notes.push("Needs a restart to take effect.");
+    if (local) notes.push("Can only be changed on the gateway itself.");
+    if (RADIO_KEYS.has(k) && !isOn(S.values.server_may_set_radio)) notes.push("The gateway only accepts this from the server when \"Server may change radio settings\" is on at the gateway.");
+    return `<label for="${id}"><span translate="no">${html(s.label || humanize(k))}</span><small class="mono">${html(k)}</small></label><div class="hy-field">${input}${notes.map((n, i) => `<small class="hy-note"${i === 0 && s.help ? ' translate="no"' : ""}>${html(n)}</small>`).join("")}</div>`;
+  }
+  function renderSettings() {
+    const groups = new Map();
+    for (const s of S.schema) { if (!groups.has(s.group)) groups.set(s.group, []); groups.get(s.group).push(s); }
+    q("hy-settings").innerHTML = [...groups].map(([g, list]) => {
+      const trial = list.some(s => TRIAL_PREFIX.some(p => s.key.startsWith(p)));
+      return `<details class="hy-set"data-g="${html(g)}"><summary>${html(GROUPS[g] || humanize(g))} <small class="hy-dirty" hidden>changed</small></summary>
+        <div class="form">${list.map(field).join("")}</div>
+        <div class="hy-save">${trial ? `<label class="hy-trial-opt"><input type="checkbox" data-trial checked> <span>Try the change first: go back to the old settings after 60 seconds if the gateway does not come back</span></label>` : ""}
+        <span class="row" style="margin:0"><button class="b on" data-save="${html(g)}" disabled>Save these settings</button><button class="b" data-reset="${html(g)}" disabled>Undo my edits</button></span></div></details>`;
+    }).join("");
+  }
+  function groupBox(g) { return q("hy-settings").querySelector(`details[data-g="${CSS.escape(g)}"]`); }
+  q("hy-settings").addEventListener("input", e => {
+    const box = e.target.closest("details.hy-set"); if (!box) return;
+    markDirty(box);
+  });
+  q("hy-settings").addEventListener("change", e => { const box = e.target.closest("details.hy-set"); if (box) markDirty(box); });
+  function changes(box) {
+    const out = {};
+    for (const el of box.querySelectorAll("[data-k]")) {
+      if (el.disabled) continue;
+      const k = el.dataset.k, t = el.dataset.t, old = S.values[k];
+      if (t === "secret") {
+        const clear = box.querySelector(`[data-clear="${CSS.escape(k)}"]`);
+        if (clear && clear.checked) out[k] = ""; else if (el.value !== "") out[k] = el.value;
+      } else if (t === "bool") { const v = el.value === "true"; if (v !== isOn(old)) out[k] = v; }
+      else if (t === "int" || t === "float") { if (el.value !== String(old ?? "")) out[k] = el.value === "" ? "" : Number(el.value); }
+      else if (el.value !== String(old ?? "")) out[k] = el.value;
+    }
+    return out;
+  }
+  function markDirty(box) {
+    const n = Object.keys(changes(box)).length;
+    box.querySelector("[data-save]").disabled = n === 0; box.querySelector("[data-reset]").disabled = n === 0;
+    box.querySelector(".hy-dirty").hidden = n === 0;
+  }
+  q("hy-settings").addEventListener("click", async e => {
+    const save = e.target.closest("[data-save]"), reset = e.target.closest("[data-reset]");
+    if (reset) { renderSettings(); const box = groupBox(reset.dataset.reset); if (box) box.open = true; return; }
+    if (!save) return;
+    const box = groupBox(save.dataset.save), msg = q("hy-settings-msg");
+    const values = changes(box);
+    if (!Object.keys(values).length) return;
+    const trialBox = box.querySelector("[data-trial]");
+    const trial = !!(trialBox && trialBox.checked && Object.keys(values).some(k => TRIAL_PREFIX.some(p => k.startsWith(p))));
+    save.disabled = true; msg.className = "msg"; msg.textContent = "Saving ...";
+    const r = await api("PUT", "config", { values, trial });
+    if (!r.ok || r.data.ok === false) { msg.className = "msg bad"; msg.textContent = (r.data.error) || "The gateway did not accept the change."; save.disabled = false; return; }
+    msg.className = "msg good";
+    msg.textContent = r.data.linkDropped ? "The change was sent. The gateway is reconnecting with the new settings. If it does not come back, it returns to the old settings after 60 seconds."
+      : r.data.trial ? "Saved on trial. It becomes permanent when the gateway is back online." : "Saved.";
+    if (r.data.needsReboot) { S.rebootNeeded = true; renderBanners(); }
+    const open = [...q("hy-settings").querySelectorAll("details.hy-set[open]")].map(d => d.dataset.g);
+    setTimeout(async () => { await loadSettings(true); for (const g of open) { const b = groupBox(g); if (b) b.open = true; } poll(); }, r.data.linkDropped ? 6000 : 800);
+  });
+
+  // ----- terminal
+  const session = () => (S.sessions[gwId] = S.sessions[gwId] || []);
+  const maskLocal = c => {
+    const w = c.trim().split(/\s+/);
+    if (/^(password|passwd)$/i.test(w[0])) return w[0] + " ***";
+    if (/^set$/i.test(w[0]) && w[1] && /(pass|secret|token|psk|pwd|prv|private)/i.test(w[1])) return w[0] + " " + w[1] + " ***";
+    return c;
+  };
+  const secretLooking = c => /^\s*(password|passwd)\b/i.test(c) || /^\s*set\s+\S*(pass|secret|token|psk|pwd|prv|private)/i.test(c);
+  function renderTerminal() {
+    const out = q("hy-out");
+    out.innerHTML = session().map(l => `<span class="t-${l.k}">${html(l.text)}</span>`).join("\n");
+    out.scrollTop = out.scrollHeight;
+  }
+  function add(kind, text) { const s = session(); s.push({ k: kind, t: Date.now(), text }); if (s.length > 1000) s.shift(); renderTerminal(); }
+  async function send(command) {
+    command = (command || "").trim();
+    if (!command || S.busy) return null;
+    S.busy = true; q("hy-send").disabled = true;
+    const shown = maskLocal(command);
+    add("cmd", "> " + shown);
+    if (!secretLooking(command)) { const h = (S.history[gwId] = S.history[gwId] || []); if (h[h.length - 1] !== command) h.push(command); }
+    S.pos = -1;
+    let r;
+    try { r = await api("POST", "terminal", { command }); } catch { r = { ok: false, data: { error: "Could not reach the server." } }; }
+    if (r.ok) add("out", r.data.output === "" ? "(no output)" : r.data.output); else add("err", r.data.error || "The command failed.");
+    S.busy = false; q("hy-send").disabled = false; q("hy-cmd").focus();
+    return r;
+  }
+  q("hy-send").onclick = () => { const c = q("hy-cmd").value; q("hy-cmd").value = ""; send(c); };
+  q("hy-cmd").addEventListener("keydown", e => {
+    const h = S.history[gwId] || [];
+    if (e.key === "Enter") { e.preventDefault(); q("hy-send").click(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (!h.length) return; S.pos = S.pos < 0 ? h.length - 1 : Math.max(0, S.pos - 1); q("hy-cmd").value = h[S.pos]; }
+    else if (e.key === "ArrowDown") { e.preventDefault(); if (S.pos < 0) return; S.pos++; if (S.pos >= h.length) { S.pos = -1; q("hy-cmd").value = ""; } else q("hy-cmd").value = h[S.pos]; }
+    else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); S.sessions[gwId] = []; renderTerminal(); }
+  });
+  q("hy-quick").innerHTML = QUICK.map(([label, cmd]) => `<button class="b" data-cmd="${html(cmd)}">${html(label)}</button>`).join("");
+  q("hy-quick").addEventListener("click", e => {
+    const b = e.target.closest("[data-cmd]"); if (!b) return;
+    if (b.dataset.cmd === "reboot" && !confirm("Restart the gateway now? It is off the air for about ten seconds.")) return;
+    send(b.dataset.cmd);
+  });
+  q("hy-templates").innerHTML = TEMPLATES.map(([label, cmd]) => `<option value="${html(cmd)}">${html(label)}</option>`).join("");
+  q("hy-templates").onchange = e => { const c = e.target.value; e.target.selectedIndex = 0; if (!c) return; q("hy-cmd").value = c; q("hy-cmd").focus(); const i = c.indexOf("<"); if (i > 0) q("hy-cmd").setSelectionRange(i, c.length); };
+  const transcript = () => session().map(l => (l.k === "cmd" ? `[${new Date(l.t).toLocaleTimeString()}] ` : "") + l.text).join("\n") + "\n";
+  q("hy-copy").onclick = async () => { try { await navigator.clipboard.writeText(transcript()); q("hy-copy").textContent = "Copied"; } catch { q("hy-copy").textContent = "Select the text and copy it"; } setTimeout(() => { q("hy-copy").textContent = "Copy the session"; }, 1800); };
+  q("hy-download").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([transcript()], { type: "text/plain" }));
+    a.download = `maarse-${gwId}-terminal-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.txt`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  q("hy-clear").onclick = () => { S.sessions[gwId] = []; renderTerminal(); q("hy-cmd").focus(); };
+  q("hy-terminal-details").addEventListener("toggle", () => { if (q("hy-terminal-details").open) { renderTerminal(); q("hy-cmd").focus(); } });
+
+  // ----- audit log
+  async function loadAudit() {
+    const r = await api("GET", "audit", null, "limit=300");
+    if (!r.ok) { q("hy-audit").innerHTML = `<div class="empty">${html(r.data.error || "Could not read the audit log.")}</div>`; return; }
+    const rows = (r.data.entries || []).slice().reverse().map(e => [{ h: html(new Date(e.t * 1000).toLocaleString()) }, e.who + " (" + e.ip + ")", e.kind === "terminal" ? "Terminal" : "Settings",
+      { h: `<span class="mono" translate="no">${html(e.command)}</span>` }, e.result]);
+    table("hy-audit", ["When", "Who", "What", "Command", "Result"], rows, { empty: "Nothing has been done from this page yet." });
+  }
+  q("hy-audit-details").addEventListener("toggle", () => { if (q("hy-audit-details").open) loadAudit(); });
+  q("hy-audit-reload").onclick = loadAudit;
+
+  setInterval(poll, 4000); setTimeout(poll, 600);
+  // After the page is shown again or another gateway is picked, ask at once.
+  document.getElementById("mc-gw-table").addEventListener("click", () => setTimeout(poll, 50));
+})();
 
 addEventListener("resize", () => render());
 show(page);

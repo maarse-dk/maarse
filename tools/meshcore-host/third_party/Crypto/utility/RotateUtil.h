@@ -23,6 +23,10 @@
 #ifndef CRYPTO_ROTATEUTIL_H
 #define CRYPTO_ROTATEUTIL_H
 
+#if defined(_MSC_VER)
+#include <stdlib.h>
+#endif
+
 #include <inttypes.h>
 
 // Rotation functions that are optimised for best performance on AVR.
@@ -43,18 +47,26 @@
 // Rotation macros for 32-bit arguments.
 
 // Generic left rotate - best performance when "bits" is 1 or a multiple of 8.
+#if defined(_MSC_VER)
+#define leftRotate(a, bits) ((uint32_t)(_rotl((a), (int)(bits))))
+#else
 #define leftRotate(a, bits) \
     (__extension__ ({ \
         uint32_t _temp = (a); \
         (_temp << (bits)) | (_temp >> (32 - (bits))); \
     }))
+#endif
 
 // Generic right rotate - best performance when "bits" is 1 or a multiple of 8.
+#if defined(_MSC_VER)
+#define rightRotate(a, bits) ((uint32_t)(_rotr((a), (int)(bits))))
+#else
 #define rightRotate(a, bits) \
     (__extension__ ({ \
         uint32_t _temp = (a); \
         (_temp >> (bits)) | (_temp << (32 - (bits))); \
     }))
+#endif
 
 // Left rotate by 1.
 #define leftRotate1(a)  (leftRotate((a), 1))
@@ -190,18 +202,26 @@
 // Rotation macros for 32-bit arguments.
 
 // Generic left rotate.
+#if defined(_MSC_VER)
+#define leftRotate(a, bits) ((uint32_t)(_rotl((a), (int)(bits))))
+#else
 #define leftRotate(a, bits) \
     (__extension__ ({ \
         uint32_t _temp = (a); \
         (_temp << (bits)) | (_temp >> (32 - (bits))); \
     }))
+#endif
 
 // Generic right rotate.
+#if defined(_MSC_VER)
+#define rightRotate(a, bits) ((uint32_t)(_rotr((a), (int)(bits))))
+#else
 #define rightRotate(a, bits) \
     (__extension__ ({ \
         uint32_t _temp = (a); \
         (_temp >> (bits)) | (_temp << (32 - (bits))); \
     }))
+#endif
 
 // Left rotate by a specific number of bits.
 #define leftRotate1(a)  (leftRotate((a), 1))
@@ -276,18 +296,26 @@
 // Rotation macros for 64-bit arguments.
 
 // Generic left rotate - best performance when "bits" is 1 or a multiple of 8.
+#if defined(_MSC_VER)
+#define leftRotate_64(a, bits) ((uint64_t)(_rotl64((a), (int)(bits))))
+#else
 #define leftRotate_64(a, bits) \
     (__extension__ ({ \
         uint64_t _temp = (a); \
         (_temp << (bits)) | (_temp >> (64 - (bits))); \
     }))
+#endif
 
 // Generic right rotate - best performance when "bits" is 1 or a multiple of 8.
+#if defined(_MSC_VER)
+#define rightRotate_64(a, bits) ((uint64_t)(_rotr64((a), (int)(bits))))
+#else
 #define rightRotate_64(a, bits) \
     (__extension__ ({ \
         uint64_t _temp = (a); \
         (_temp >> (bits)) | (_temp << (64 - (bits))); \
     }))
+#endif
 
 // Left rotate by 1.
 #define leftRotate1_64(a)  (leftRotate_64((a), 1))
@@ -548,18 +576,26 @@
 // Rotation macros for 64-bit arguments.
 
 // Generic left rotate.
+#if defined(_MSC_VER)
+#define leftRotate_64(a, bits) ((uint64_t)(_rotl64((a), (int)(bits))))
+#else
 #define leftRotate_64(a, bits) \
     (__extension__ ({ \
         uint64_t _temp = (a); \
         (_temp << (bits)) | (_temp >> (64 - (bits))); \
     }))
+#endif
 
 // Generic right rotate.
+#if defined(_MSC_VER)
+#define rightRotate_64(a, bits) ((uint64_t)(_rotr64((a), (int)(bits))))
+#else
 #define rightRotate_64(a, bits) \
     (__extension__ ({ \
         uint64_t _temp = (a); \
         (_temp >> (bits)) | (_temp << (64 - (bits))); \
     }))
+#endif
 
 // Left rotate by a specific number of bits.
 #define leftRotate1_64(a)  (leftRotate_64((a), 1))

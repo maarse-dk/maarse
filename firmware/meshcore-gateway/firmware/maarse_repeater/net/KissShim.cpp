@@ -48,7 +48,9 @@ bool KissShim::sendRx(float snr, float rssi, const uint8_t* raw, uint16_t len) {
 
 bool KissShim::sendControl(const uint8_t* payload, size_t len) {
   if (len == 0 || len > MAX_PACKET + 150) return false;
-  return emit(CMD_MAARSE_CTRL, payload, len);
+  const bool ok = emit(CMD_MAARSE_CTRL, payload, len);
+  if (ok) { _c.ctrlOut++; if (payload[0] == CTRL_ERROR) _c.ctrlErr++; }
+  return ok;
 }
 
 bool KissShim::sendTxDone(bool ok) {
@@ -163,23 +165,27 @@ void KissShim::handleControl(const uint8_t* d, size_t len) {
   uint8_t sub = d[0];
   if (sub == CTRL_PING) {
     if (len < 5) {
-      uint8_t e[2] = {sub, CTRL_ERR_LENGTH};
-      uint8_t s = CTRL_ERROR;
-      emit(CMD_MAARSE_CTRL, &s, 1, e, 2);
+      uint8_t e[3] = {CTRL_ERROR, sub, CTRL_ERR_LENGTH};
+      sendControl(e, 3);
       return;
     }
     uint8_t body[4 + 48];
     memcpy(body, d + 1, 4);  // echo the nonce
     size_t n = _host.controlStatus(body + 4, sizeof(body) - 4);
     uint8_t s = CTRL_STATUS;
-    emit(CMD_MAARSE_CTRL, &s, 1, body, 4 + n);
+    if (emit(CMD_MAARSE_CTRL, &s, 1, body, 4 + n)) _c.ctrlOut++;
+    return;
+  }
+  if (sub >= CTRL_CTL_FIRST && sub <= CTRL_CTL_LAST) {
+    if (sub <= CTRL_CTL_LAST_USED && _host.onCtlControl(d, len)) return;
+    uint8_t e[4] = {CTRL_ERROR, sub, len >= 2 ? d[1] : (uint8_t)0, CTRL_ERR_UNSUPPORTED};
+    sendControl(e, 4);
     return;
   }
   if (sub >= CTRL_OTA_FIRST && sub <= CTRL_OTA_LAST && _host.onOtaControl(d, len)) return;
   // Unknown subtype, or an OTA subtype nobody handles.
-  uint8_t e[2] = {sub, CTRL_ERR_UNSUPPORTED};
-  uint8_t s = CTRL_ERROR;
-  emit(CMD_MAARSE_CTRL, &s, 1, e, 2);
+  uint8_t e[3] = {CTRL_ERROR, sub, CTRL_ERR_UNSUPPORTED};
+  sendControl(e, 3);
 }
 
 }  // namespace net

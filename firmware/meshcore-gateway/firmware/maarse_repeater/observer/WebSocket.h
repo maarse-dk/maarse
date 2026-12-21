@@ -29,6 +29,9 @@ public:
   size_t write(const uint8_t* data, size_t len) override;
   size_t read(uint8_t* buf, size_t cap) override;
   void close() override;
+  bool failure(LinkDiag& out) override;
+  FailStage progress() override;
+  uint32_t connectMs() override { return in_->connectMs(); }
 
   static constexpr size_t kTxCap = 8192;
   // The MQTT client reads CONNACK/PUBACK/PINGRESP only. Control frames are at most 125 bytes; one data
@@ -39,6 +42,7 @@ public:
 private:
   void pump();
   void drainTx();
+  void failWs(FailStage st, const char* code, const std::string& detail);
   Transport* in_;
   RandomSource* rng_;
   std::string host_, path_, key_;
@@ -48,6 +52,7 @@ private:
   std::vector<uint8_t> rxRaw_;   // bytes from the inner transport
   std::vector<uint8_t> rxData_;  // unwrapped payload for the reader
   size_t rxOff_ = 0;
+  LinkDiag diag_;  // why this layer failed (empty: ask the inner transport)
 };
 
 }  // namespace obs

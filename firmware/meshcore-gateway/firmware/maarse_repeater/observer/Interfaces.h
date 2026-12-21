@@ -3,6 +3,8 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
 
 namespace maarse {
 namespace obs {
@@ -32,6 +34,46 @@ public:
   virtual uint32_t next32() = 0;
 };
 
+// Where a broker connection attempt went wrong. Names (failStageName) are the strings shown in the status.
+enum class FailStage : uint8_t { None, Dns, Tcp, Tls, WsUpgrade, MqttConnect, Connack, Jwt, Clock, Heap, Timeout, Closed };
+inline const char* failStageName(FailStage s) {
+  switch (s) {
+    case FailStage::Dns: return "dns";
+    case FailStage::Tcp: return "tcp";
+    case FailStage::Tls: return "tls";
+    case FailStage::WsUpgrade: return "ws-upgrade";
+    case FailStage::MqttConnect: return "mqtt-connect";
+    case FailStage::Connack: return "connack";
+    case FailStage::Jwt: return "jwt";
+    case FailStage::Clock: return "clock";
+    case FailStage::Heap: return "heap";
+    case FailStage::Timeout: return "timeout";
+    case FailStage::Closed: return "closed";
+    default: return "";
+  }
+}
+
+// One failure reason in fixed buffers (no heap): stage, short machine code, human detail (<= 95 characters).
+constexpr size_t kDiagCodeLen = 24, kDiagDetailLen = 96;
+struct LinkDiag {
+  FailStage stage = FailStage::None;
+  char code[kDiagCodeLen] = {0};
+  char detail[kDiagDetailLen] = {0};
+  void clear() { stage = FailStage::None; code[0] = 0; detail[0] = 0; }
+  void set(FailStage s, const char* c, const char* d) {
+    stage = s;
+    snprintf(code, sizeof code, "%s", c ? c : "");
+    snprintf(detail, sizeof detail, "%s", d ? d : "");
+  }
+  // printf-style detail
+  template <typename... A>
+  void setf(FailStage s, const char* c, const char* fmt, A... a) {
+    stage = s;
+    snprintf(code, sizeof code, "%s", c ? c : "");
+    snprintf(detail, sizeof detail, fmt, a...);
+  }
+};
+
 enum class LinkState : uint8_t { Closed, Connecting, Open, Failed };
 
 // Non-blocking byte pipe. On the device this wraps WiFiClient / WiFiClientSecure
@@ -44,6 +86,13 @@ public:
   virtual size_t write(const uint8_t* data, size_t len) = 0;  // may accept fewer bytes
   virtual size_t read(uint8_t* buf, size_t cap) = 0;          // 0 when nothing is waiting
   virtual void close() = 0;
+  // Why the link is Failed/Closed, when the transport knows (TLS error text, HTTP status line, heap numbers).
+  // Returns false when it has nothing more specific than "failed".
+  virtual bool failure(LinkDiag& /*out*/) { return false; }
+  // What a Connecting link is busy with right now (Dns, Tcp, Tls or WsUpgrade); used to name a timeout.
+  virtual FailStage progress() { return FailStage::Tcp; }
+  // Milliseconds the last connect (DNS + TCP + TLS) took, 0 when unknown.
+  virtual uint32_t connectMs() { return 0; }
 };
 
 }  // namespace obs

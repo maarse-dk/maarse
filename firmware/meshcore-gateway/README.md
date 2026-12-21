@@ -27,3 +27,9 @@ Install Git and PlatformIO CLI and make both available on `PATH`. From this dire
 Use `-Environment heltec_v4_kiss_backbone` for OLED or `-Environment heltec_v4_kiss_backbone_tft` for TFT. Both scripts fetch the upstream MeshCore revision pinned in `MESHCORE_REVISION` into the local `src` checkout on first run. The gateway configuration lives in `platformio.gateway.ini`. The application binaries are written to `src/.pio/build/<environment>/firmware.bin`.
 
 The gateway can be configured through the setup portal after flashing. If a private `firmware/kiss_modem_wifi/backbone_config.h` is used for build-time defaults, keep it outside version control.
+
+## Hybrid repeater: remote management over the tunnel
+
+The hybrid repeater (`firmware/maarse_repeater/`) can be configured, monitored and given MeshCore CLI commands from the
+backbone server over its tunnel (control subtypes 0x20..0x26, version 0.3.0). See
+[config-over-tunnel.md](../../docs/maybe/hybrid-repeater/config-over-tunnel.md). Native tests: `tests/ctl/build_and_run.bat`.

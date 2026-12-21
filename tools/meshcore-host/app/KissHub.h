@@ -7,6 +7,7 @@
 #include <Dispatcher.h>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -54,6 +55,13 @@ public:
   uint32_t sentAirtimeMillis(int len) const;
   const LoRaParams& params() const { return _p; }
 
+  // Control frames (KISS command 0x0A, the hybrid gateway's configuration channel; see ConfigClient.h).
+  // onControl gets the payload after the type byte; onLink(true/false) is called when the link to the
+  // radio comes back after a loss (not for the first connection) or goes away.
+  std::function<void(const uint8_t*, size_t)> onControl;
+  std::function<void(bool)> onLink;
+  void sendControl(const std::vector<uint8_t>& payload) { writeFrame(0x0A, payload.data(), payload.size()); }
+
   bool verbose = false;
   uint32_t rx_count = 0, tx_count = 0, tx_fail = 0;
   ModemInfo modem;
@@ -64,6 +72,7 @@ private:
 
   void* _h = nullptr;  // Win32 HANDLE (serial)
   bool _is_tcp = false;
+  bool _was_connected = false;
   uintptr_t _sock = 0;  // SOCKET (tcp)
   std::string _tcp_host, _tcp_port;
   unsigned long _next_reconnect = 0;

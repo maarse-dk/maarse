@@ -10,6 +10,7 @@
 #include <freertos/semphr.h>
 
 #include "Backoff.h"
+#include "CtlHandler.h"
 #include "KissShim.h"
 #include "MaarseMesh.h"
 #include "NetSettings.h"
@@ -53,6 +54,8 @@ public:
   typedef bool (*OtaMsgHook)(const uint8_t* payload, size_t len, void* ctx);
   typedef void (*LinkHook)(bool up, void* ctx);
   void setOtaHooks(OtaMsgHook msg, LinkHook link, void* ctx) { _otaMsg = msg; _otaLink = link; _otaCtx = ctx; }
+  // 0.3.0: config/status/CLI control family (subtypes 0x20..0x26); handler runs in the NetTask thread. Set before begin().
+  void setCtlHandler(CtlHandler* h) { _ctl = h; }
   // Control frame to the server (NetTask thread only). False = tunnel down or the socket refused it.
   bool sendControl(const uint8_t* payload, size_t len);
 
@@ -65,6 +68,7 @@ public:
   bool injectPacket(const uint8_t* raw, uint16_t len) override;
   size_t controlStatus(uint8_t* out, size_t cap) override;
   bool onOtaControl(const uint8_t* payload, size_t len) override;
+  bool onCtlControl(const uint8_t* payload, size_t len) override;
   void log(const char* msg) override;
   // FrameSink
   bool writeFrame(const uint8_t* data, size_t len) override;
@@ -92,6 +96,7 @@ private:
   RxObserver _txObs = nullptr; void* _txObsCtx = nullptr;
   TickHook _tick = nullptr; void* _tickCtx = nullptr;
   std::atomic<bool> _apActive{false};
+  CtlHandler* _ctl = nullptr;
   PairedCallback _paired = nullptr; void* _pairedCtx = nullptr;
   OtaMsgHook _otaMsg = nullptr; LinkHook _otaLink = nullptr; void* _otaCtx = nullptr;
 

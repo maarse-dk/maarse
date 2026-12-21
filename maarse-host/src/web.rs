@@ -751,6 +751,39 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
                 Err(error) => send(&mut stream, "500 Internal Server Error", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
             }
         }
+        // Managing a hybrid gateway: its settings, status, command terminal and audit log (gateway_manage.rs).
+        (_, path) if crate::gateway_manage::is_route(path) => {
+            let mut body = serde_json::Value::Null;
+            if crate::gateway_manage::changes(&method) {
+                let host = header(&head, "host").unwrap_or("");
+                if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+                    return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
+                }
+                match request_body(&mut stream, &mut req, head_end, 8 * 1024, HTTP_TIMEOUT) {
+                    Ok(bytes) => body = serde_json::from_slice(bytes).unwrap_or(serde_json::Value::Null),
+                    Err(error) if error == BODY_TOO_LARGE => return send(&mut stream, "413 Payload Too Large", jsn, "", b"{\"error\":\"The request is too large.\"}"),
+                    Err(_) => {}
+                }
+            } else if method != "GET" {
+                return send(&mut stream, "405 Method Not Allowed", jsn, "", b"{\"error\":\"Not allowed.\"}");
+            }
+            let ip_text = ip.to_string();
+            let (status, answer) = crate::gateway_manage::handle(data_dir, &method, path, query, &body, &crate::gateway_manage::Caller { ip: &ip_text });
+            let line = match status {
+                200 => "200 OK",
+                400 => "400 Bad Request",
+                403 => "403 Forbidden",
+                404 => "404 Not Found",
+                405 => "405 Method Not Allowed",
+                429 => "429 Too Many Requests",
+                500 => "500 Internal Server Error",
+                501 => "501 Not Implemented",
+                503 => "503 Service Unavailable",
+                504 => "504 Gateway Timeout",
+                _ => "502 Bad Gateway",
+            };
+            send(&mut stream, line, jsn, "Cache-Control: no-store\r\n", answer.to_string().as_bytes())
+        }
         // Gateways, their radio settings and restart command, and which gateway a person uses; the radio workers apply them.
         ("POST", path) if crate::meshcore_gateway::is_admin_path(path) => {
             let host = header(&head, "host").unwrap_or("");
@@ -1403,6 +1436,35 @@ mod tests {
 
         let no_login = dashboard_request(&dir, "GET /api/meshcore/gateway HTTP/1.1\r\nHost: localhost\r\n\r\n");
         assert!(no_login.starts_with("HTTP/1.1 401"), "{no_login}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// The management routes of a hybrid gateway need the admin login, the same origin for changes, and
+    /// give a plain modem a clear "not supported".
+    #[test]
+    fn gateway_management_routes_need_the_admin_login() {
+        let dir = std::env::temp_dir().join(format!("maarse-web-manage-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("meshcore-nodes")).unwrap();
+        let _alone = crate::admin::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        crate::admin::set_password(&dir, "a long test password").unwrap();
+        let session = crate::admin::login(&dir, IpAddr::from([127, 0, 0, 1]), "a long test password").unwrap();
+        let cookie = format!("Cookie: maarse_session={session}\r\n");
+        let none = dashboard_request(&dir, "GET /api/meshcore/gateway/g1/status HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        assert!(none.starts_with("HTTP/1.1 401"), "{none}");
+        let terminal_no_login = dashboard_request(&dir, "POST /api/meshcore/gateway/g1/terminal HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\n{}");
+        assert!(terminal_no_login.starts_with("HTTP/1.1 401"), "{terminal_no_login}");
+        let status = dashboard_request(&dir, &format!("GET /api/meshcore/gateway/g1/status HTTP/1.1\r\nHost: localhost\r\n{cookie}\r\n"));
+        assert!(status.starts_with("HTTP/1.1 200") && status.contains("\"supported\":\"unknown\""), "{status}");
+        let evil = dashboard_request(&dir, &format!(
+            "POST /api/meshcore/gateway/g1/terminal HTTP/1.1\r\nHost: localhost\r\nOrigin: http://evil.example\r\n{cookie}Content-Length: 2\r\n\r\n{{}}"
+        ));
+        assert!(evil.starts_with("HTTP/1.1 403"), "{evil}");
+        let body = "{\"command\":\"erase\"}";
+        let denied = dashboard_request(&dir, &format!(
+            "POST /api/meshcore/gateway/g1/terminal HTTP/1.1\r\nHost: localhost\r\nOrigin: http://localhost\r\n{cookie}Content-Length: {}\r\n\r\n{body}",
+            body.len()
+        ));
+        assert!(denied.starts_with("HTTP/1.1 403") && denied.contains("serial console"), "{denied}");
         std::fs::remove_dir_all(&dir).ok();
     }
 

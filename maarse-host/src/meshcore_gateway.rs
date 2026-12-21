@@ -7,7 +7,7 @@
 
 use rcgen::{
     BasicConstraints, CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
-    KeyUsagePurpose,
+    KeyUsagePurpose, SanType,
 };
 use rustls::{
     ServerConfig, ServerConnection, StreamOwned,
@@ -28,7 +28,9 @@ use std::{
 };
 use subtle::ConstantTimeEq;
 
-const AUTH_TIMEOUT: Duration = Duration::from_secs(5);
+// The whole TLS handshake and hello line. A small radio board does the key exchange in software (and may be on a weak
+// Wi-Fi link), which can take several seconds: 5 s dropped a real Heltec V4 board in the handshake.
+const AUTH_TIMEOUT: Duration = Duration::from_secs(25);
 const READ_INTERVAL: Duration = Duration::from_millis(20);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 const HELLO: &[u8] = b"MAARSE-KISS/1 ";
@@ -379,6 +381,17 @@ pub fn status() -> serde_json::Value {
     })
 }
 
+/// Whether the radio worker of this gateway is connected to the server, and the radio gateway behind it.
+pub(crate) fn link_state(id: &str) -> (bool, bool) {
+    let state = lock(&LIVE).get(id).cloned().unwrap_or_default();
+    (state.worker_up, state.up)
+}
+
+#[cfg(test)]
+pub(crate) fn test_mark_worker(id: &str, up: bool) {
+    set_live(id, |live| live.worker_up = up);
+}
+
 /// Whether the gateway of this person is connected, and whether its radio worker is: what a client asks.
 pub fn person_status(data: &Path, person: &str) -> (bool, bool) {
     let id = person_gateway(data, person);
@@ -388,7 +401,7 @@ pub fn person_status(data: &Path, person: &str) -> (bool, bool) {
 
 /// The radio worker's time-on-air numbers for the dashboard: the last hour in total and per
 /// person, as a share of the legal 10 % limit. `null` when the worker has not written any.
-fn radio_status(data: &Path, id: &str) -> serde_json::Value {
+pub(crate) fn radio_status(data: &Path, id: &str) -> serde_json::Value {
     read_radio_stats(&nodes_folder(data).join(stats_file(id)), unix_now())
 }
 
@@ -435,7 +448,7 @@ pub fn gateway_ids(data: &Path) -> Vec<String> {
     found.into_iter().map(|(_, id)| id).collect()
 }
 
-fn ensure_gateway(data: &Path, id: &str) -> Result<(), String> {
+pub(crate) fn ensure_gateway(data: &Path, id: &str) -> Result<(), String> {
     if gateway_ids(data).iter().any(|known| known == id) {
         Ok(())
     } else {
@@ -953,7 +966,7 @@ fn relay(
     }
 }
 
-fn unix_now() -> u64 {
+pub(crate) fn unix_now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|elapsed| elapsed.as_secs())
@@ -1047,7 +1060,7 @@ impl RadioSettings {
 }
 
 /// The folder the worker watches for settings and commands.
-fn nodes_folder(data: &Path) -> PathBuf {
+pub(crate) fn nodes_folder(data: &Path) -> PathBuf {
     data.join("meshcore-nodes")
 }
 
@@ -1218,6 +1231,12 @@ fn ca_params(now: u64) -> Result<CertificateParams, String> {
 
 fn leaf_params(host: &str, now: u64) -> Result<CertificateParams, String> {
     let mut params = CertificateParams::new(vec![host.to_string()]).map_err(|e| e.to_string())?;
+    // A host that is an IP address becomes an IP entry. The radio's TLS library (mbedTLS) only compares DNS entries,
+    // so the same text is also written as a DNS entry; otherwise a gateway paired by IP address rejects the server.
+    if host.parse::<std::net::IpAddr>().is_ok() {
+        let name = rcgen::string::Ia5String::try_from(host.to_string()).map_err(|e| e.to_string())?;
+        params.subject_alt_names.push(SanType::DnsName(name));
+    }
     params.distinguished_name.push(DnType::CommonName, host);
     params.is_ca = IsCa::NoCa;
     params.key_usages = vec![KeyUsagePurpose::DigitalSignature];

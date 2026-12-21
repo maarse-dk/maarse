@@ -21,7 +21,7 @@ struct JwtClaims {
 extern const char kJwtHeaderB64[];
 
 // Returns false when the signer's self-check fails or the payload is too large (> 381 JSON bytes, as upstream).
-bool createJwt(Signer& signer, const JwtClaims& claims, std::string& tokenOut);
+bool createJwt(Signer& signer, const JwtClaims& claims, std::string& tokenOut, const char** why = nullptr);
 std::string mqttUsernameForKey(const uint8_t pub[32]);  // "v1_" + UPPER HEX
 
 }  // namespace obs

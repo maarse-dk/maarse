@@ -7,7 +7,7 @@ namespace obs {
 
 const char kJwtHeaderB64[] = "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiSldUIn0";
 
-bool createJwt(Signer& signer, const JwtClaims& c, std::string& out) {
+bool createJwt(Signer& signer, const JwtClaims& c, std::string& out, const char** why) {
   JsonObj o;
   o.str("publicKey", toHexUpper(signer.publicKey(), 32));
   o.str("aud", c.audience);
@@ -17,11 +17,14 @@ bool createJwt(Signer& signer, const JwtClaims& c, std::string& out) {
   if (!c.client.empty()) o.str("client", c.client);
   if (!c.email.empty()) o.str("email", c.email);
   std::string json = o.finish();
-  if (json.size() > 381) return false;
+  if (json.size() > 381) { if (why) *why = "payload too large (> 381 bytes: shorten owner, email or audience)"; return false; }
   std::string signing = std::string(kJwtHeaderB64) + "." + base64UrlEncode(reinterpret_cast<const uint8_t*>(json.data()), json.size());
   uint8_t sig[64];
   signer.sign(sig, reinterpret_cast<const uint8_t*>(signing.data()), signing.size());
-  if (!signer.verify(sig, reinterpret_cast<const uint8_t*>(signing.data()), signing.size())) return false;
+  if (!signer.verify(sig, reinterpret_cast<const uint8_t*>(signing.data()), signing.size())) {
+    if (why) *why = "signer self-check failed";
+    return false;
+  }
   out = signing + "." + toHexUpper(sig, 64);
   return true;
 }

@@ -15,6 +15,7 @@
 | See which way packets go, and why (Traffic and debugging) | [How to see the traffic](see-the-traffic.md) | from 0.9.17; unit-tested |
 | Add a sensor to a node | [Sensors](../sensors.md) | released |
 | Get my sensors into Home Assistant | [How to use Må:rse with Home Assistant](home-assistant.md) | released; MQTT part unit-tested |
+| Manage a hybrid gateway (settings, status, terminal) from the dashboard | [Hybrid gateway management](hybrid-gateway-management.md) | built; tested against a fake gateway |
 | Publish a release | [Releases (signed)](../GUIDE.md#releases-signed) | released |
 | Use the app as an ordinary person | [User guide](../user/README.md) | partly written |
 | Share pages from a computer or phone | [Share pages](share-pages.md) | from 0.9.23 |

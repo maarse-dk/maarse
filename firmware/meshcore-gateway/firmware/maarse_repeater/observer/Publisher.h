@@ -38,6 +38,14 @@ struct SlotStats {
   size_t queued = 0, queuedBytes = 0;
 };
 
+// Last failure of a slot (fixed buffers, no heap): what the status shows as last_stage / last_error_code / last_error.
+struct SlotDiag {
+  LinkDiag d;
+  uint32_t atMs = 0;       // tick time of the failure
+  bool has = false;
+  uint32_t openMs = 0;     // how long the last successful connect (DNS+TCP+TLS) took
+};
+
 struct PublisherDeps {
   Signer* signer = nullptr;
   ClockSource* clock = nullptr;
@@ -45,6 +53,9 @@ struct PublisherDeps {
   TransportFactory* factory = nullptr;
   PacketDecoder* decoder = nullptr;
   StatusSource* status = nullptr;  // optional
+  // Optional one-line log (serial). Called once per failed attempt: "[obs] slot N failed at <stage>: <detail>".
+  void (*log)(void* ctx, const char* line) = nullptr;
+  void* logCtx = nullptr;
 };
 
 class ObserverPublisher {
@@ -62,6 +73,7 @@ public:
 
   SlotState slotState(int i) const;
   SlotStats slotStats(int i) const;
+  const SlotDiag& slotDiag(int i) const;
   std::string slotTopic(int i, const char* type) const;  // for diagnostics / tests
   uint32_t skippedUnsynced() const { return skippedUnsynced_; }
   // True when at least one slot has a connection up or being set up (the only slots that take live data).
@@ -79,6 +91,9 @@ private:
   void tickSlot(Slot&, uint32_t nowMs);
   void startConnect(Slot&, uint32_t nowMs);
   void fail(Slot&, uint32_t nowMs, bool charge = true);
+  void failWith(Slot&, uint32_t nowMs, const LinkDiag& why, bool charge = true);  // record + log + fail
+  void openingFailed(Slot&, uint32_t nowMs, bool timedOut);
+  void noteDiag(Slot&, uint32_t nowMs, const LinkDiag& why, bool log);
   void enqueue(Slot&, Msg m, bool front = false);
   void fanOut(const char* type, const std::string& json, uint8_t qos, bool retainIfAllowed, int payloadType, bool onlyConnected);
   void trySend(Slot&, uint32_t nowMs);

@@ -23,6 +23,10 @@ struct ObserverSnapshot {
   bool active = false;          // a publisher exists (at least one broker slot is configured)
   uint8_t slotState[obs::kMaxSlots] = {0, 0, 0, 0};  // obs::SlotState
   uint32_t published = 0, dropped = 0, failures = 0, queued = 0, skippedUnsynced = 0;
+  // per slot (0.3.0 STATUS): counters and the uptime second of the last publish (0 = never)
+  uint32_t slotConnects[obs::kMaxSlots] = {0, 0, 0, 0}, slotFailures[obs::kMaxSlots] = {0, 0, 0, 0};
+  uint32_t slotPublished[obs::kMaxSlots] = {0, 0, 0, 0}, slotDropped[obs::kMaxSlots] = {0, 0, 0, 0};
+  uint32_t slotQueued[obs::kMaxSlots] = {0, 0, 0, 0}, slotLastPublishS[obs::kMaxSlots] = {0, 0, 0, 0};
 };
 
 class ObserverGlue : public obs::Signer,
@@ -40,6 +44,8 @@ public:
   // NetTask thread, once per pass.
   void tick(uint32_t nowMs);
   ObserverSnapshot snapshot() const;
+  // Last failure of a broker slot (stage, code, detail), refreshed once a second by tick(). Never null for i < kMaxSlots.
+  const obs::SlotDiag& slotDiag(int i) const { return _diag[i]; }
 
   // obs::Signer
   const uint8_t* publicKey() const override { return _mesh->self_id.pub_key; }
@@ -58,6 +64,7 @@ public:
 
 private:
   ObserverGlue() = default;
+  static void logLine(void* ctx, const char* line);
   static void onRx(const RxTapEntry& e, void* self);
   static void onTx(const RxTapEntry& e, void* self);
   void applyPending();
@@ -71,7 +78,9 @@ private:
   std::atomic<bool> _hasPending{false};
   // snapshot, written by the NetTask thread
   mutable ObserverSnapshot _snap;
+  obs::SlotDiag _diag[obs::kMaxSlots];
   uint32_t _lastSnapMs = 0;
+  uint32_t _prevPublished[obs::kMaxSlots] = {0, 0, 0, 0}, _lastPublishS[obs::kMaxSlots] = {0, 0, 0, 0};
 };
 
 bool anySlotEnabled(const obs::ObserverConfig& c);

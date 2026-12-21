@@ -25,7 +25,25 @@
 
 #include <inttypes.h>
 
-#if !defined(HOST_BUILD)
+#if defined(_MSC_VER)
+
+// Maarse: MSVC has no GNU statement expressions; Windows is little endian.
+#include <stdlib.h>
+#define CRYPTO_LITTLE_ENDIAN 1
+#define htole16(x)  (x)
+#define le16toh(x)  (x)
+#define htobe16(x)  _byteswap_ushort((unsigned short)(x))
+#define be16toh(x)  _byteswap_ushort((unsigned short)(x))
+#define htole32(x)  (x)
+#define le32toh(x)  (x)
+#define htobe32(x)  _byteswap_ulong((unsigned long)(x))
+#define be32toh(x)  _byteswap_ulong((unsigned long)(x))
+#define htole64(x)  (x)
+#define le64toh(x)  (x)
+#define htobe64(x)  _byteswap_uint64((unsigned __int64)(x))
+#define be64toh(x)  _byteswap_uint64((unsigned __int64)(x))
+
+#elif !defined(HOST_BUILD)
 
 // CPU is assumed to be little endian.   Edit this file if you
 // need to port this library to a big endian CPU.

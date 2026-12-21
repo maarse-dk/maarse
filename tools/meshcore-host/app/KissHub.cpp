@@ -119,6 +119,8 @@ bool KissHub::tcpConnect() {
   _rx.clear(); _esc = false;
   printf("[kiss] connected to %s:%s\n", _tcp_host.c_str(), _tcp_port.c_str());
   configureModem();
+  if (onLink && _was_connected) onLink(true);
+  _was_connected = true;
   return true;
 }
 
@@ -126,6 +128,7 @@ void KissHub::tcpLost() {
   if (_sock) { closeNative(toSocket(_sock)); _sock = 0; }
   printf("[kiss] connection to gateway lost, reconnecting...\n");
   _next_reconnect = millis() + 3000;
+  if (onLink) onLink(false);
   if (_tx_in_flight) finishTx(false);
 }
 
@@ -267,6 +270,7 @@ void KissHub::finishTx(bool ok) {
 void KissHub::onFrame(const uint8_t* f, size_t len) {
   if (len < 1) return;
   uint8_t type = f[0] & 0x0F;
+  if (type == 0x0A) { if (onControl) onControl(f + 1, len - 1); return; }
   if (type == CMD_DATA) {
     rx_count++;
     if (verbose) printf("[kiss] RX %zu bytes\n", len - 1);

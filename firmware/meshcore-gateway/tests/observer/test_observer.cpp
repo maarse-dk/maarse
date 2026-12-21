@@ -69,12 +69,16 @@ struct Link {
   bool serverClosed = false, clientClosed = false;
   bool stallWrites = false;  // client writes accepted: 0 bytes
   std::string host; uint16_t port = 0; bool tls = false;
+  LinkDiag fail; bool hasFail = false;  // what a real transport would report (TLS error, heap gate ...)
+  bool hang = false;                    // connect never completes
 };
 class FakeStream : public Transport {
 public:
   explicit FakeStream(std::shared_ptr<Link> l, bool* reachable) : l_(l), reach_(reachable) {}
-  bool open(const char* h, uint16_t p, bool t) override { l_->host = h; l_->port = p; l_->tls = t; st_ = *reach_ ? LinkState::Open : LinkState::Failed; return true; }
-  LinkState state() override { return l_->serverClosed ? LinkState::Closed : st_; }
+  bool open(const char* h, uint16_t p, bool t) override { l_->host = h; l_->port = p; l_->tls = t; st_ = l_->hang ? LinkState::Connecting : *reach_ ? LinkState::Open : LinkState::Failed; return true; }
+  bool failure(LinkDiag& o) override { if (!l_->hasFail) return false; o = l_->fail; return true; }
+  FailStage progress() override { return FailStage::Tls; }
+  LinkState state() override { return l_->serverClosed && l_->s2c.empty() ? LinkState::Closed : st_; }  // like a socket: unread data first
   size_t write(const uint8_t* d, size_t n) override { if (l_->stallWrites || st_ != LinkState::Open) return 0; l_->c2s.insert(l_->c2s.end(), d, d + n); return n; }
   size_t read(uint8_t* b, size_t cap) override { size_t n = std::min(cap, l_->s2c.size()); for (size_t i = 0; i < n; i++) b[i] = l_->s2c[i]; l_->s2c.erase(l_->s2c.begin(), l_->s2c.begin() + n); return n; }
   void close() override { l_->clientClosed = true; }
@@ -121,11 +125,17 @@ public:
   std::vector<std::string> tokens;
   int pings = 0;
   bool stallNewLinks = false;
+  int refuseCode = 5;                 // CONNACK code when refuse is set
+  std::string upgradeStatus;          // e.g. "403 Forbidden": answer the WebSocket upgrade with this instead of 101
+  bool silentClose = false;           // close right after CONNECT without a CONNACK
+  bool newLinkHangs = false;          // connect never finishes
+  LinkDiag newLinkFail; bool newLinkHasFail = false;
 
   std::unique_ptr<Transport> createStream() override {
     auto s = std::make_unique<Session>();
     s->link = std::make_shared<Link>();
     s->link->stallWrites = stallNewLinks;
+    s->link->hang = newLinkHangs; s->link->fail = newLinkFail; s->link->hasFail = newLinkHasFail;
     auto t = std::make_unique<FakeStream>(s->link, &reachable);
     sessions.push_back(std::move(s));
     return t;
@@ -170,6 +180,7 @@ public:
         std::string key = h.substr(k + 19, h.find("\r\n", k) - k - 19);
         std::string resp = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + wsAcceptFor(key) +
                            "\r\nSec-WebSocket-Protocol: mqtt\r\n\r\n";
+        if (!upgradeStatus.empty()) resp = "HTTP/1.1 " + upgradeStatus + "\r\nServer: test\r\n\r\n";
         l.s2c.insert(l.s2c.end(), resp.begin(), resp.end());
         s.raw.erase(s.raw.begin(), s.raw.begin() + e + 4);
         s.wsDone = true;
@@ -188,7 +199,8 @@ public:
           mqtt::parseConnect(p, s.connect);
           connectTimes.push_back(nowMs);
           if (verifyJwt && !s.connect.password.empty()) checkJwt(s.connect);
-          if (refuse) { mqtt::encodeConnAck(5, out); sendMqtt(s, out); l.serverClosed = true; break; }
+          if (silentClose) { l.serverClosed = true; break; }
+          if (refuse) { mqtt::encodeConnAck(uint8_t(refuseCode), out); sendMqtt(s, out); l.serverClosed = true; break; }
           s.connected = true; s.connectedAtMs = nowMs;
           mqtt::encodeConnAck(0, out); sendMqtt(s, out);
         } else if (p.type == mqtt::PUBLISH) {
@@ -210,8 +222,10 @@ public:
 struct Rig {
   TestSigner signer; FakeClock clock; Lcg rng; StubDecoder dec; FakeBroker broker; ObserverConfig cfg;
   std::unique_ptr<ObserverPublisher> pub; uint32_t t = 0;
+  std::vector<std::string> logLines;
+  static void logSink(void* c, const char* l) { static_cast<Rig*>(c)->logLines.push_back(l); }
   void build(QueueLimits lim = QueueLimits()) {
-    PublisherDeps d; d.signer = &signer; d.clock = &clock; d.rng = &rng; d.factory = &broker; d.decoder = &dec;
+    PublisherDeps d; d.log = &Rig::logSink; d.logCtx = this; d.signer = &signer; d.clock = &clock; d.rng = &rng; d.factory = &broker; d.decoder = &dec;
     pub.reset(new ObserverPublisher(cfg, d, lim));
   }
   void run(uint32_t ms, uint32_t step = 100) {
@@ -680,10 +694,100 @@ static void test_no_work_without_connection() {
   CHECK(r.dec.calls == 1);
 }
 
+// ---------- every failure explains itself (stage, code, detail, one log line) ----------
+static const SlotDiag& diagOf(Rig& r) { return r.pub->slotDiag(0); }
+static bool has(const char* hay, const char* needle) { return std::strstr(hay, needle) != nullptr; }
+
+static void test_failure_reasons() {
+  puts("failure reasons");
+  // TLS error from the transport (mbedTLS text) is passed through unchanged, with a serial line
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.newLinkHasFail = true; r.broker.reachable = false;
+    r.broker.newLinkFail.set(FailStage::Tls, "tls_-0x2700", "-0x2700 X509 - Certificate verification failed; hs=SERVER_CERTIFICATE");
+    r.run(3000);
+    const SlotDiag& d = diagOf(r);
+    CHECK(d.has && d.d.stage == FailStage::Tls && std::string(d.d.code) == "tls_-0x2700" && has(d.d.detail, "X509"));
+    CHECK_EQ(failStageName(d.d.stage), "tls");
+    CHECK(r.logLines.size() == 1 && has(r.logLines[0].c_str(), "[obs] slot 1 failed at tls: -0x2700 X509")); }
+  // heap gate numbers
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.newLinkHasFail = true; r.broker.reachable = false;
+    r.broker.newLinkFail.setf(FailStage::Heap, "heap_gate", "largest free block %u B < %u B needed (free %u B)", 41000u, 57344u, 60000u);
+    r.run(3000);
+    CHECK(diagOf(r).d.stage == FailStage::Heap && has(diagOf(r).d.detail, "41000 B < 57344 B")); }
+  // DNS and TCP stages from the transport
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.newLinkHasFail = true; r.broker.reachable = false;
+    r.broker.newLinkFail.set(FailStage::Dns, "dns", "no address for mqtt.meshview.dk");
+    r.run(3000);
+    CHECK(diagOf(r).d.stage == FailStage::Dns && std::string(diagOf(r).d.code) == "dns");
+    Rig q; meshviewCfg(q.cfg, "00"); q.build(); q.broker.reachable = false;  // transport says nothing: generic link failure at tcp
+    q.run(3000);
+    CHECK(diagOf(q).d.stage != FailStage::None && std::string(diagOf(q).d.code) == "link_failed" && has(diagOf(q).d.detail, "connect failed")); }
+  // handshake that never finishes: timeout names the phase, and the 20 s old limit is gone
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.newLinkHangs = true;
+    r.run(40000);
+    CHECK(r.pub->slotState(0) == SlotState::Opening && r.pub->slotStats(0).failures == 0);  // 40 s of TLS work is allowed
+    r.run(30000);
+    const SlotDiag& d = diagOf(r);
+    CHECK(d.d.stage == FailStage::Timeout && std::string(d.d.code) == "timeout_open" && has(d.d.detail, "stuck at tls")); }
+  // WebSocket upgrade refused: status line in the detail, code carries the HTTP status
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.verifyJwt = false; r.broker.upgradeStatus = "403 Forbidden";
+    r.run(3000);
+    const SlotDiag& d = diagOf(r);
+    CHECK(d.d.stage == FailStage::WsUpgrade && std::string(d.d.code) == "ws_http_403" && has(d.d.detail, "HTTP/1.1 403 Forbidden"));
+    CHECK(r.pub->slotStats(0).failures >= 1); }
+  // CONNACK refusals with their meaning
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.verifyJwt = false; r.broker.refuse = true; r.broker.refuseCode = 4;
+    r.run(3000);
+    const SlotDiag& d = diagOf(r);
+    CHECK(d.d.stage == FailStage::Connack && std::string(d.d.code) == "connack_4" && has(d.d.detail, "bad username or password"));
+    ObserverConfig c2; std::string e; applyObserverSet(c2, "mqtt.iata", "CPH", &e); applyObserverSet(c2, "mqtt1.preset", "custom", &e);
+    applyObserverSet(c2, "mqtt1.server", kMeshview, &e); applyObserverSet(c2, "mqtt1.audience", "mqtt.meshview.dk", &e);
+    Rig q; q.cfg = c2; q.build(); q.broker.verifyJwt = false; q.broker.refuse = true; q.broker.refuseCode = 5; q.run(3000);
+    CHECK(std::string(diagOf(q).d.code) == "connack_5" && has(diagOf(q).d.detail, "not authorized") && has(diagOf(q).d.detail, "mqtt.owner is empty")); }
+  // all five CONNACK codes
+  for (int code = 1; code <= 5; code++) {
+    Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.verifyJwt = false; r.broker.refuse = true; r.broker.refuseCode = code; r.run(3000);
+    CHECK_EQ(diagOf(r).d.code, "connack_" + std::to_string(code));
+  }
+  // broker closes after CONNECT without answering
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.verifyJwt = false; r.broker.silentClose = true; r.run(3000);
+    CHECK(diagOf(r).d.stage == FailStage::Closed && std::string(diagOf(r).d.code) == "closed_connect"); }
+  // no CONNACK at all: connack timeout
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.verifyJwt = false; r.broker.stallNewLinks = true; r.run(70000);
+    CHECK(diagOf(r).d.stage == FailStage::Timeout && has(diagOf(r).d.detail, "stuck at ws-upgrade")); }
+  // JWT: clock far in the past, and a payload that is too large
+  { Rig r; meshviewCfg(r.cfg, "00"); r.clock.secs = 5000; r.build(); r.broker.verifyJwt = false; r.run(3000);
+    CHECK(diagOf(r).d.stage == FailStage::Clock && std::string(diagOf(r).d.code) == "clock_invalid"); }
+  { Rig r; meshviewCfg(r.cfg, std::string(400, 'A')); r.build(); r.broker.verifyJwt = false; r.run(3000);
+    CHECK(diagOf(r).d.stage == FailStage::Jwt && has(diagOf(r).d.detail, "payload too large")); }
+  // clock not synced: waiting, no failure counted
+  { Rig r; meshviewCfg(r.cfg, "00"); r.clock.sync = false; r.build(); r.run(3000);
+    CHECK(r.pub->slotState(0) == SlotState::WaitingClock && diagOf(r).d.stage == FailStage::Clock && r.pub->slotStats(0).failures == 0 && r.logLines.empty()); }
+  // a failure while connected (PINGRESP missing) is explained too
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.verifyJwt = false; r.run(1000); r.broker.pong = false; r.run(100000, 200);
+    CHECK(diagOf(r).d.stage == FailStage::Timeout && std::string(diagOf(r).d.code) == "ping_timeout"); }
+  // bounded strings: a hostile status line cannot overflow the buffers
+  { Rig r; meshviewCfg(r.cfg, "00"); r.build(); r.broker.verifyJwt = false; r.broker.upgradeStatus = std::string(300, 'x'); r.run(3000);
+    CHECK(std::strlen(diagOf(r).d.detail) < kDiagDetailLen && std::strlen(diagOf(r).d.code) < kDiagCodeLen); }
+  // WebSocket layer alone: missing subprotocol, close frame code
+  { ScriptedTransport t; Lcg r; WsTransport w(&t, &r, "h", "/mqtt"); w.open("h", 443, true); (void)w.state();
+    std::string k = wsKeyFrom(t.out);
+    feedStr(t, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + wsAcceptFor(k) + "\r\n\r\n");
+    CHECK(w.state() == LinkState::Failed);
+    LinkDiag d; CHECK(w.failure(d) && d.stage == FailStage::WsUpgrade && std::string(d.code) == "ws_no_mqtt"); }
+  { ScriptedTransport t; Lcg r; WsTransport w(&t, &r, "h", "/mqtt"); w.open("h", 443, true); (void)w.state();
+    std::string k = wsKeyFrom(t.out);
+    feedStr(t, "HTTP/1.1 101 x\r\nSec-WebSocket-Protocol: mqtt\r\nSec-WebSocket-Accept: " + wsAcceptFor(k) + "\r\n\r\n");
+    CHECK(w.state() == LinkState::Open);
+    const uint8_t cl[] = {0x03, 0xF0};  // 1008
+    std::vector<uint8_t> f; wsEncodeFrame(8, cl, 2, false, 0, f); t.in.insert(t.in.end(), f.begin(), f.end());
+    CHECK(w.state() == LinkState::Closed);
+    LinkDiag d; CHECK(w.failure(d) && d.stage == FailStage::Closed && std::string(d.code) == "ws_close_1008"); }
+}
+
 int main() {
   test_codec(); test_jwt(); test_messages(); test_url_topic(); test_mqtt(); test_websocket();
   test_meshview_golden(); test_tx_advert_only(); test_slot_backoff_stagger(); test_queue_overflow(); test_clock_unsynced();
-  test_jwt_renewal_and_acks(); test_ws_failures(); test_hostile_limits(); test_no_work_without_connection();
+  test_jwt_renewal_and_acks(); test_ws_failures(); test_hostile_limits(); test_no_work_without_connection(); test_failure_reasons();
   printf("\n%d checks, %d failed\n", g_checks, g_fail);
   puts(g_fail ? "RESULT: FAIL" : "RESULT: PASS");
   return g_fail ? 1 : 0;

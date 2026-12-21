@@ -21,6 +21,8 @@
 //   Subtypes server -> radio: 0x01 PING(nonce u32 LE). 0x10..0x1F firmware update (OFFER, GET,
 //   CHUNK, DONE, STATUS, ERROR; see ota/OtaProtocol.h): handed to ShimHost::onOtaControl, answered
 //   with 0xFF ERROR only when the host does not take them.
+//   0.3.0: 0x20..0x26 config/status/CLI family (ShimHost::onCtlControl), error frame for those:
+//   0xFF, subtype, req_id, code, text.
 //   Subtypes radio -> server: 0x81 STATUS (answer to PING), 0xFF ERROR {offending subtype, code}.
 
 #include <stddef.h>
@@ -43,6 +45,10 @@ static const uint8_t CTRL_PING = 0x01, CTRL_STATUS = 0x81, CTRL_ERROR = 0xFF;
 // Reserved OTA subtypes (not implemented): OFFER 0x10, GET 0x11, CHUNK 0x12, DONE 0x13, ERROR 0x1F.
 static const uint8_t CTRL_OTA_FIRST = 0x10, CTRL_OTA_LAST = 0x1F;
 static const uint8_t CTRL_ERR_UNSUPPORTED = 0x05, CTRL_ERR_LENGTH = 0x01;
+// 0.3.0 config/status/terminal family: request subtype, reply = subtype | 0x80.
+static const uint8_t CTRL_CFG_SCHEMA = 0x20, CTRL_CFG_GET = 0x21, CTRL_CFG_SET = 0x22, CTRL_STATUS_REQ = 0x23,
+                     CTRL_CLI = 0x24, CTRL_CFG_CONFIRM = 0x25, CTRL_CFG_REVERT = 0x26;
+static const uint8_t CTRL_CTL_FIRST = 0x20, CTRL_CTL_LAST = 0x2F, CTRL_CTL_LAST_USED = 0x26;
 static const size_t MAX_FRAME = 512;        // KISS_MAX_FRAME_SIZE
 static const size_t MAX_PACKET = 255;       // KISS_MAX_PACKET_SIZE
 static const uint8_t KISS_FW_VERSION = 1;  // KISS_KISS_FW_VERSION
@@ -64,6 +70,10 @@ public:
   // Return true when the update receiver took it (it answers through KissShim::sendControl);
   // false (default) keeps the old reply ERROR/UNSUPPORTED.
   virtual bool onOtaControl(const uint8_t* /*payload*/, size_t /*len*/) { return false; }
+  // 0.3.0: a control frame of the config/status/terminal family (subtypes 0x20..0x26, see
+  // docs/maybe/hybrid-repeater/config-over-tunnel.md). payload = subtype byte + req_id + data. Return true when the
+  // handler took it (it answers through KissShim::sendControl); false keeps the reply ERROR/UNSUPPORTED.
+  virtual bool onCtlControl(const uint8_t* /*payload*/, size_t /*len*/) { return false; }
   virtual void log(const char* /*msg*/) {}
 };
 
@@ -83,6 +93,7 @@ enum class RadioPolicy : uint8_t {
 struct ShimCounters {
   uint32_t framesIn = 0, framesOut = 0, dataIn = 0, dataBusy = 0, rxOut = 0, txDoneOut = 0;
   uint32_t radioCmds = 0, ctrlIn = 0, badFrames = 0, outDropped = 0, overflow = 0;
+  uint32_t ctrlOut = 0, ctrlErr = 0;  // control frames sent / 0xFF error frames sent (answers to our own requests)
 };
 
 class KissShim {

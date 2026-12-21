@@ -50,6 +50,10 @@ struct NetStatus {
   uint32_t txDoneSent = 0;
   uint32_t ctrlFrames = 0;
   uint32_t badFrames = 0;
+  uint32_t ctrlOut = 0;           // control frames sent to the server (own replies and OTA frames)
+  uint32_t ctrlErr = 0;           // 0xFF error control frames sent
+  uint32_t framesIn = 0, framesOut = 0;  // KISS frames from/to the server in total
+  uint32_t tunnelSinceS = 0;      // uptime second the current tunnel session began, 0 = not up
   uint32_t stackFreeMin = 0;      // NetTask stack high-water mark, bytes still free
 };
 

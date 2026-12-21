@@ -53,6 +53,7 @@ std::string wsAcceptFor(const std::string& key) {
 }
 
 bool WsTransport::open(const char* host, uint16_t port, bool tls) {
+  diag_.clear();
   tx_.clear(); txOff_ = 0; rxRaw_.clear(); rxData_.clear(); rxOff_ = 0;
   uint8_t k[16];
   for (int i = 0; i < 16; i += 4) { uint32_t r = rng_->next32(); k[i] = uint8_t(r); k[i + 1] = uint8_t(r >> 8); k[i + 2] = uint8_t(r >> 16); k[i + 3] = uint8_t(r >> 24); }
@@ -60,6 +61,18 @@ bool WsTransport::open(const char* host, uint16_t port, bool tls) {
   phase_ = Phase::TcpConnecting;
   return in_->open(host, port, tls);
 }
+
+void WsTransport::failWs(FailStage st, const char* code, const std::string& detail) {
+  phase_ = Phase::Failed;
+  if (diag_.stage == FailStage::None) diag_.set(st, code, detail.c_str());
+}
+
+bool WsTransport::failure(LinkDiag& out) {
+  if (diag_.stage != FailStage::None) { out = diag_; return true; }
+  return in_->failure(out);
+}
+
+FailStage WsTransport::progress() { return phase_ == Phase::Upgrading ? FailStage::WsUpgrade : in_->progress(); }
 
 void WsTransport::drainTx() {
   while (txOff_ < tx_.size()) {
@@ -74,7 +87,11 @@ void WsTransport::pump() {
   if (phase_ == Phase::Idle || phase_ == Phase::Failed || phase_ == Phase::Closed) return;
   LinkState s = in_->state();
   if (s == LinkState::Failed) { phase_ = Phase::Failed; return; }
-  if (s == LinkState::Closed) { phase_ = Phase::Closed; return; }
+  if (s == LinkState::Closed) {
+    if (phase_ == Phase::Upgrading) diag_.set(FailStage::WsUpgrade, "ws_closed", "server closed the connection before answering the WebSocket upgrade");
+    phase_ = Phase::Closed;
+    return;
+  }
   if (phase_ == Phase::TcpConnecting && s == LinkState::Open) {
     std::string req = "GET " + path_ + " HTTP/1.1\r\nHost: " + host_ + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " +
                       key_ + "\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: mqtt\r\n\r\n";
@@ -93,35 +110,53 @@ void WsTransport::pump() {
   if (phase_ == Phase::Upgrading) {
     std::string h(rxRaw_.begin(), rxRaw_.end());
     size_t end = h.find("\r\n\r\n");
-    if (end == std::string::npos) { if (h.size() > 2048) phase_ = Phase::Failed; return; }
+    if (end == std::string::npos) { if (h.size() > 2048) failWs(FailStage::WsUpgrade, "ws_header_big", "upgrade answer has no end of header within 2 KB"); return; }
+    // First line of the answer, e.g. "HTTP/1.1 403 Forbidden" (kept short: the status holds 95 characters)
+    std::string status = h.substr(0, h.find("\r\n"));
+    if (status.size() > 60) status.resize(60);
+    for (auto& c : status) if (c < 0x20 || c > 0x7E) c = '?';
     bool ok = h.compare(0, 9, "HTTP/1.1 ") == 0 && h.compare(9, 3, "101") == 0;
+    if (!ok) {
+      char code[kDiagCodeLen] = "ws_http";
+      if (h.compare(0, 9, "HTTP/1.1 ") == 0 && h.size() >= 12) snprintf(code, sizeof code, "ws_http_%.3s", h.c_str() + 9);
+      failWs(FailStage::WsUpgrade, code, "upgrade refused: " + status);
+      return;
+    }
     std::string lower = h.substr(0, end);
     for (auto& c : lower) if (c >= 'A' && c <= 'Z') c = char(c + 32);
-    if (lower.find("sec-websocket-protocol: mqtt") == std::string::npos) ok = false;  // not an MQTT endpoint: fail now, not at the CONNACK timeout
+    if (lower.find("sec-websocket-protocol: mqtt") == std::string::npos) {  // not an MQTT endpoint: fail now, not at the CONNACK timeout
+      failWs(FailStage::WsUpgrade, "ws_no_mqtt", "101 without Sec-WebSocket-Protocol: mqtt (not an MQTT endpoint)");
+      return;
+    }
     std::string want = "sec-websocket-accept: ";
     size_t at = lower.find(want);
-    if (ok && at != std::string::npos) {
-      size_t e = h.find("\r\n", at);
-      std::string got = h.substr(at + want.size(), (e == std::string::npos ? end : e) - at - want.size());
-      ok = got == wsAcceptFor(key_);
-    } else ok = false;
-    if (!ok) { phase_ = Phase::Failed; return; }
+    if (at == std::string::npos) { failWs(FailStage::WsUpgrade, "ws_no_accept", "101 without Sec-WebSocket-Accept"); return; }
+    size_t e = h.find("\r\n", at);
+    std::string got = h.substr(at + want.size(), (e == std::string::npos ? end : e) - at - want.size());
+    if (got != wsAcceptFor(key_)) { failWs(FailStage::WsUpgrade, "ws_bad_accept", "Sec-WebSocket-Accept does not match our key"); return; }
     rxRaw_.erase(rxRaw_.begin(), rxRaw_.begin() + end + 4);
     phase_ = Phase::Open;
   }
   WsFrame f;
   bool tooBig = false;
   while (phase_ == Phase::Open && wsDecodeFrame(rxRaw_, f, &tooBig, kMaxFramePayload)) {
-    if (f.masked) { phase_ = Phase::Failed; return; }  // servers must not mask
+    if (f.masked) { failWs(FailStage::Closed, "ws_masked", "server sent a masked WebSocket frame"); return; }  // servers must not mask
     switch (f.opcode) {
       case 0: case 1: case 2: rxData_.insert(rxData_.end(), f.payload.begin(), f.payload.end()); break;
       case 9: wsEncodeFrame(10, f.payload.data(), f.payload.size(), true, rng_->next32(), tx_); break;
-      case 8: wsEncodeFrame(8, f.payload.data(), f.payload.size() >= 2 ? 2 : 0, true, rng_->next32(), tx_); drainTx(); phase_ = Phase::Closed; break;
+      case 8:
+        if (diag_.stage == FailStage::None) {
+          unsigned cc = f.payload.size() >= 2 ? (unsigned(f.payload[0]) << 8) | f.payload[1] : 0;
+          char code[kDiagCodeLen];
+          snprintf(code, sizeof code, "ws_close_%u", cc);
+          diag_.setf(FailStage::Closed, code, "server closed the WebSocket (close code %u)", cc);
+        }
+        wsEncodeFrame(8, f.payload.data(), f.payload.size() >= 2 ? 2 : 0, true, rng_->next32(), tx_); drainTx(); phase_ = Phase::Closed; break;
       default: break;
     }
   }
   if (phase_ == Phase::Open && (tooBig || rxRaw_.size() > kMaxFramePayload + 16 || rxData_.size() - rxOff_ > kMaxRxData)) {
-    phase_ = Phase::Failed;  // hostile or broken broker: close instead of buffering without limit
+    failWs(FailStage::Closed, "ws_flood", "oversized or too many WebSocket frames from broker");  // close instead of buffering without limit
     rxRaw_.clear(); rxRaw_.shrink_to_fit();
   }
   drainTx();

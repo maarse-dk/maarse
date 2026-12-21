@@ -11,7 +11,9 @@ static const uint32_t kBackoffSecs[] = {10, 30, 60, 120, 300, 900};
 static const int kBackoffSteps = 6;
 static const uint32_t kStaggerMs = 3000;
 static const uint32_t kStableMs = 120000;       // backoff ladder resets only after this much uptime
-static const uint32_t kOpenTimeoutMs = 20000;   // TCP/TLS/WebSocket
+// DNS + TCP (8 s) + TLS handshake (up to 45 s: P-384 chain verification in software at priority 0) + WebSocket upgrade.
+// A handshake that finishes after the slot gave up is thrown away, so this must be longer than the transport's own limits.
+static const uint32_t kOpenTimeoutMs = 60000;
 static const uint32_t kConnackTimeoutMs = 15000;
 static const uint32_t kPubackTimeoutMs = 15000;
 
@@ -41,6 +43,9 @@ struct ObserverPublisher::Slot {
   uint32_t tokenIat = 0;
   mqtt::ConnectOptions connectOpts;
   SlotStats st;
+  SlotDiag diag;
+  uint32_t lastLogMs = 0;
+  bool logged = false;
 };
 
 ObserverPublisher::ObserverPublisher(const ObserverConfig& cfg, const PublisherDeps& deps, const QueueLimits& lim)
@@ -92,6 +97,39 @@ SlotStats ObserverPublisher::slotStats(int i) const {
   r.queued = slots_[i]->queue.size();
   r.queuedBytes = slots_[i]->queueBytes;
   return r;
+}
+
+const SlotDiag& ObserverPublisher::slotDiag(int i) const { return slots_[i]->diag; }
+
+void ObserverPublisher::noteDiag(Slot& s, uint32_t nowMs, const LinkDiag& why, bool log) {
+  if (&why != &s.diag.d) s.diag.d = why;
+  s.diag.atMs = nowMs;
+  s.diag.has = true;
+  // One line per failed attempt; the backoff ladder (>= 10 s) already spaces attempts, this is a second guard.
+  if (log && d_.log && (!s.logged || nowMs - s.lastLogMs >= 2000)) {
+    static char line[160];  // one NetTask thread: static keeps it off the small task stack
+    snprintf(line, sizeof line, "[obs] slot %d failed at %s: %s", s.index + 1, failStageName(why.stage), why.detail);
+    d_.log(d_.logCtx, line);
+    s.logged = true;
+    s.lastLogMs = nowMs;
+  }
+}
+
+void ObserverPublisher::failWith(Slot& s, uint32_t nowMs, const LinkDiag& why, bool charge) {
+  noteDiag(s, nowMs, why, charge);
+  fail(s, nowMs, charge);
+}
+
+// The link of an Opening slot failed, closed or ran out of time: take the transport's own reason when it has one.
+void ObserverPublisher::openingFailed(Slot& s, uint32_t nowMs, bool timedOut) {
+  LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+  if (!s.top->failure(w)) {
+    FailStage at = s.top->progress();
+    if (timedOut) w.setf(FailStage::Timeout, "timeout_open", "no connection after %u s, stuck at %s", unsigned((nowMs - s.stateSinceMs) / 1000), failStageName(at));
+    else if (s.top->state() == LinkState::Closed) w.set(FailStage::Closed, "closed_open", "connection closed while opening");
+    else w.setf(at, "link_failed", "%s connect failed", failStageName(at));
+  }
+  failWith(s, nowMs, w);
 }
 
 std::string ObserverPublisher::buildStatus(bool online) {
@@ -196,6 +234,12 @@ void ObserverPublisher::startConnect(Slot& s, uint32_t nowMs) {
   switch (s.cfg.auth()) {
     case SlotAuth::Jwt: {
       uint32_t t = d_.clock->unixSeconds();
+      if (t < 1700000000u) {  // 2023-11: a clock that was never set (1970) or reset would give a token the broker refuses
+        LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+        w.setf(FailStage::Clock, "clock_invalid", "system time %u is before 2023-11: clock not really synced", (unsigned)t);
+        failWith(s, nowMs, w);
+        return;
+      }
       bool stale = s.token.empty() || t < s.tokenIat || t >= s.tokenIat + s.cfg.tokenLifetimeSecs / 2;
       if (stale) {
         JwtClaims c;
@@ -204,7 +248,14 @@ void ObserverPublisher::startConnect(Slot& s, uint32_t nowMs) {
         c.lifetimeSecs = s.cfg.tokenLifetimeSecs;
         c.owner = cfg_.owner;
         c.email = cfg_.email;
-        if (!createJwt(*d_.signer, c, s.token)) { s.token.clear(); fail(s, nowMs); return; }
+        const char* why = nullptr;
+        if (!createJwt(*d_.signer, c, s.token, &why)) {
+          s.token.clear();
+          LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+          w.setf(FailStage::Jwt, "jwt_failed", "cannot make login token: %s", why ? why : "unknown");
+          failWith(s, nowMs, w);
+          return;
+        }
         s.tokenIat = t;
       }
       co.username = mqttUsernameForKey(d_.signer->publicKey());
@@ -221,7 +272,12 @@ void ObserverPublisher::startConnect(Slot& s, uint32_t nowMs) {
   co.willRetain = s.cfg.retain;
 
   s.stream = d_.factory->createStream();
-  if (!s.stream) { fail(s, nowMs); return; }
+  if (!s.stream) {
+    LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+    w.set(FailStage::Heap, "no_stream", "could not create the network stream (out of memory)");
+    failWith(s, nowMs, w);
+    return;
+  }
   if (s.url.websocket()) {
     bool defPort = (s.url.scheme == Scheme::Wss && s.url.port == 443) || (s.url.scheme == Scheme::Ws && s.url.port == 80);
     std::string hostHdr = defPort ? s.url.host : s.url.host + ":" + std::to_string(s.url.port);
@@ -231,7 +287,12 @@ void ObserverPublisher::startConnect(Slot& s, uint32_t nowMs) {
     s.top = s.stream.get();
   }
   s.client.attach(s.top);
-  if (!s.top->open(s.url.host.c_str(), s.url.port, s.url.tls())) { fail(s, nowMs); return; }
+  if (!s.top->open(s.url.host.c_str(), s.url.port, s.url.tls())) {
+    LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+    if (!s.top->failure(w)) w.set(FailStage::Tcp, "open_refused", "network stream refused to start connecting");
+    failWith(s, nowMs, w);
+    return;
+  }
   s.connectOpts = co;
   s.state = SlotState::Opening;
   s.stateSinceMs = nowMs;
@@ -268,18 +329,34 @@ void ObserverPublisher::tickSlot(Slot& s, uint32_t nowMs) {
     case SlotState::Disabled: return;
     case SlotState::WaitingClock:
     case SlotState::Backoff:
-      if (!synced) { s.state = SlotState::WaitingClock; return; }  // JWT and timestamps need real time
+      if (!synced) {  // JWT and timestamps need real time
+        if (s.state != SlotState::WaitingClock) {
+          LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+          w.set(FailStage::Clock, "clock_wait", "waiting for the clock to be set (NTP)");
+          noteDiag(s, nowMs, w, false);
+        }
+        s.state = SlotState::WaitingClock;
+        return;
+      }
       s.state = SlotState::Backoff;
       if (int32_t(nowMs - s.nextAttemptMs) >= 0) startConnect(s, nowMs);
       return;
     case SlotState::Opening: {
       LinkState ls = s.top->state();
       if (ls == LinkState::Open) {
-        if (!s.client.sendConnect(s.connectOpts)) { fail(s, nowMs); return; }
+        if (!s.client.sendConnect(s.connectOpts)) {
+          LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+          w.set(FailStage::MqttConnect, "connect_not_sent", "could not queue the MQTT CONNECT packet (transmit buffer full)");
+          failWith(s, nowMs, w);
+          return;
+        }
+        s.diag.openMs = s.top->connectMs();
         s.state = SlotState::Handshake;
         s.stateSinceMs = nowMs;
-      } else if (ls == LinkState::Failed || ls == LinkState::Closed || nowMs - s.stateSinceMs > kOpenTimeoutMs) {
-        fail(s, nowMs);
+      } else if (ls == LinkState::Failed || ls == LinkState::Closed) {
+        openingFailed(s, nowMs, false);
+      } else if (nowMs - s.stateSinceMs > kOpenTimeoutMs) {
+        openingFailed(s, nowMs, true);
       }
       return;
     }
@@ -287,7 +364,19 @@ void ObserverPublisher::tickSlot(Slot& s, uint32_t nowMs) {
       s.client.flush();
       mqtt::Client::Result r = s.client.poll();
       if (r.event == mqtt::Client::Event::ConnAck) {
-        if (r.connackCode != 0) { s.token.clear(); fail(s, nowMs); return; }  // refused: fresh token next time
+        if (r.connackCode != 0) {  // refused: fresh token next time
+          s.token.clear();
+          static const char* const kMeaning[] = {"accepted", "unacceptable protocol version", "client id rejected", "server unavailable",
+                                                 "bad username or password (login token refused)", "not authorized"};
+          char code[kDiagCodeLen];
+          snprintf(code, sizeof code, "connack_%u", (unsigned)r.connackCode);
+          LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+          w.setf(FailStage::Connack, code, "CONNACK %u: %s%s", (unsigned)r.connackCode,
+                 r.connackCode < 6 ? kMeaning[r.connackCode] : "unknown refusal code",
+                 (r.connackCode >= 4 && s.cfg.auth() == SlotAuth::Jwt && cfg_.owner.empty()) ? "; mqtt.owner is empty" : "");
+          failWith(s, nowMs, w);
+          return;
+        }
         s.state = SlotState::Connected;
         s.connectedAtMs = s.lastTxMs = s.lastRxMs = nowMs;
         s.st.connects++;
@@ -297,9 +386,18 @@ void ObserverPublisher::tickSlot(Slot& s, uint32_t nowMs) {
         m.qos = 1;
         m.retain = s.cfg.retain;
         enqueue(s, std::move(m), true);
-      } else if (r.event == mqtt::Client::Event::Error || s.top->state() != LinkState::Open ||
-                 nowMs - s.stateSinceMs > kConnackTimeoutMs) {
-        fail(s, nowMs);
+      } else if (r.event == mqtt::Client::Event::Error) {
+        LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+        w.set(FailStage::Connack, "bad_packet", "malformed or oversized MQTT packet instead of CONNACK");
+        failWith(s, nowMs, w);
+      } else if (s.top->state() != LinkState::Open) {
+        LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+        if (!s.top->failure(w)) w.set(FailStage::Closed, "closed_connect", "broker closed the connection after CONNECT, no CONNACK");
+        failWith(s, nowMs, w);
+      } else if (nowMs - s.stateSinceMs > kConnackTimeoutMs) {
+        LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+        w.setf(FailStage::Connack, "connack_timeout", "no CONNACK within %u s", unsigned(kConnackTimeoutMs / 1000));
+        failWith(s, nowMs, w);
       }
       return;
     }
@@ -308,11 +406,21 @@ void ObserverPublisher::tickSlot(Slot& s, uint32_t nowMs) {
         mqtt::Client::Result r = s.client.poll();
         if (r.event == mqtt::Client::Event::None) break;
         s.lastRxMs = nowMs;
-        if (r.event == mqtt::Client::Event::Error) { fail(s, nowMs); return; }
+        if (r.event == mqtt::Client::Event::Error) {
+          LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+          w.set(FailStage::Closed, "bad_packet", "malformed or oversized MQTT packet from broker");
+          failWith(s, nowMs, w);
+          return;
+        }
         if (r.event == mqtt::Client::Event::PingResp) s.awaitingPing = false;
         if (r.event == mqtt::Client::Event::PubAck && s.inflight && r.packetId == s.inflightId) { s.inflight = false; s.st.acked++; }
       }
-      if (s.top->state() != LinkState::Open) { fail(s, nowMs); return; }
+      if (s.top->state() != LinkState::Open) {
+        LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+        if (!s.top->failure(w)) w.set(FailStage::Closed, "closed", "broker closed the connection");
+        failWith(s, nowMs, w);
+        return;
+      }
       // JWT renewal at 50% of the lifetime: clean reconnect with a new token, no backoff charge.
       if (s.cfg.auth() == SlotAuth::Jwt && synced && d_.clock->unixSeconds() >= s.tokenIat + s.cfg.tokenLifetimeSecs / 2) {
         s.client.sendDisconnect();
@@ -320,13 +428,23 @@ void ObserverPublisher::tickSlot(Slot& s, uint32_t nowMs) {
         return;
       }
       if (s.inflight && nowMs - s.inflightSentMs >= kPubackTimeoutMs) {
-        if (s.inflightTries >= 2) { fail(s, nowMs); return; }
+        if (s.inflightTries >= 2) {
+          LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+          w.set(FailStage::Timeout, "puback_timeout", "no PUBACK after a resend");
+          failWith(s, nowMs, w);
+          return;
+        }
         if (s.client.sendPublish(s.inflightMsg.topic, *s.inflightMsg.payload, s.inflightMsg.qos, s.inflightMsg.retain, true, s.inflightId)) {
           s.inflightTries++; s.inflightSentMs = nowMs; s.lastTxMs = nowMs; s.st.retransmits++;
         }
       }
       uint32_t kaMs = uint32_t(s.cfg.keepAliveSecs) * 1000u;
-      if (s.awaitingPing && nowMs - s.pingSentMs > kaMs) { fail(s, nowMs); return; }
+      if (s.awaitingPing && nowMs - s.pingSentMs > kaMs) {
+        LinkDiag& w = s.diag.d;  // built in place: the NetTask stack is small
+        w.setf(FailStage::Timeout, "ping_timeout", "no PINGRESP within the keepalive of %u s", unsigned(kaMs / 1000));
+        failWith(s, nowMs, w);
+        return;
+      }
       if (!s.awaitingPing && nowMs - s.lastTxMs >= kaMs / 2 && s.client.sendPing()) {
         s.awaitingPing = true; s.pingSentMs = nowMs; s.lastTxMs = nowMs;
       }

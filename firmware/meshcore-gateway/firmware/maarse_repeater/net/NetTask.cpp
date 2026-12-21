@@ -289,6 +289,12 @@ void NetTask::pump() {
   const ShimCounters& c = _shim.counters();
   _st.injectBusy = c.dataBusy;
   _st.ctrlFrames = c.ctrlIn;
+  _st.ctrlOut = c.ctrlOut;
+  _st.ctrlErr = c.ctrlErr;
+  _st.framesIn = c.framesIn;
+  _st.framesOut = c.framesOut;
+  _st.tunnelSinceS = _tunnelUp.load() ? _sessionStarted / 1000 : 0;
+  if (_ctl && _tunnelUp.load()) _ctl->pump();
   _st.badFrames = c.badFrames;
 
   // 3. TX_DONE for injected packets that went on air (or failed).
@@ -301,6 +307,7 @@ void NetTask::pump() {
 
 void NetTask::setTunnelUp(bool up) {
   _tunnelUp.store(up);
+  if (!up && _ctl) _ctl->linkDown();
   if (_otaLink) _otaLink(up, _otaCtx);
 }
 
@@ -311,6 +318,10 @@ bool NetTask::sendControl(const uint8_t* payload, size_t len) {
 bool NetTask::onOtaControl(const uint8_t* payload, size_t len) {
   if (!_otaMsg) return false;
   return _otaMsg(payload, len, _otaCtx);
+}
+
+bool NetTask::onCtlControl(const uint8_t* payload, size_t len) {
+  return _ctl && _ctl->onControl(payload, len);
 }
 
 bool NetTask::injectPacket(const uint8_t* raw, uint16_t len) {

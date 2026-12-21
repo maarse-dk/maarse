@@ -16,6 +16,7 @@ mod admin;
 mod sensors;
 mod meshcore_access;
 mod meshcore_gateway;
+mod gateway_manage;
 mod meshcore_import;
 mod debug;
 mod telemetry;

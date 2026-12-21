@@ -21,6 +21,7 @@
 #include <vector>
 #include <memory>
 #include "KissHub.h"
+#include "ConfigRpc.h"
 #include "RadioSettings.h"
 #include "VirtualRadio.h"
 #include "VirtualNode.h"
@@ -235,6 +236,24 @@ int main(int argc, char** argv) {
   hub.verbose = verbose || std::getenv("MAARSE_WORKER_VERBOSE") != nullptr;
   if (!(tcp.empty() ? hub.open(port, lp) : hub.openTcp(tcp, lp))) return 1;
 
+  // Managing a hybrid gateway from the dashboard (settings, status, command line): ConfigRpc.h.
+  const auto nowMs = [] {
+    return (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+  };
+  const auto unixNow = [] { return (uint64_t)std::time(nullptr); };
+  std::unique_ptr<cfg::Client> configClient;
+  std::unique_ptr<cfg::Manager> configManager;
+  if (service) {
+    configClient = std::make_unique<cfg::Client>([&hub](const std::vector<uint8_t>& payload) { hub.sendControl(payload); });
+    configManager = std::make_unique<cfg::Manager>(*configClient, data, g_gateway);
+    hub.onControl = [&](const uint8_t* bytes, size_t length) { configClient->feed(bytes, length, nowMs()); };
+    hub.onLink = [&](bool up) {
+      if (up) configManager->onConnected(nowMs(), unixNow());
+      else configManager->onLost(nowMs(), unixNow());
+    };
+    configManager->onConnected(nowMs(), unixNow());
+  }
+
   SystemRNG rng;
   SystemRTC rtc;
   std::vector<std::unique_ptr<VirtualRadio>> radios;
@@ -402,6 +421,7 @@ int main(int argc, char** argv) {
     }
     hub.loop();
     for (auto& n : nodes) n->loop();
+    if (configManager) configManager->tick(nowMs(), unixNow(), hub.modem.have_version);
     if (service && std::chrono::steady_clock::now() >= nextFileCheck) {
       nextFileCheck += std::chrono::seconds(2);
       checkGatewayFiles(data, hub, lastRadioFile);

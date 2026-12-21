@@ -2,10 +2,14 @@
 
 #include <WiFi.h>
 #include <esp_ota_ops.h>
+#include <esp_system.h>
+#include <time.h>
 #include <stdarg.h>
 
 #include "../config/ConfigService.h"
 #include "../config/Frontends.h"
+#include "../ctl/ControlService.h"
+#include "../ctl/TrialChange.h"
 #include "../net/NetTask.h"
 #include "DefaultsData.h"
 #include "GlueInternal.h"
@@ -60,6 +64,8 @@ struct Ctx {
   cfg::ConfigService config;
   cfg::RadioTrial trial;
   cfg::SerialFront serial;
+  ctl::TrialChange trial2;           // wifi/tunnel changes made over the tunnel, reverted unless confirmed
+  ctl::ControlService* ctlSvc = nullptr;
   MainThreadCall main;
   LoopGapTracker gap;
   IntervalTimer teleTimer{kTelemetryEveryMs};
@@ -73,7 +79,7 @@ struct Ctx {
   Hooks* hooks = nullptr;
   cfg::HttpApi* api = nullptr;
   explicit Ctx(MaarseMesh& m)
-      : mesh(m), meshCli(m), config(store, meshCli), trial(config, meshCli), serial(config, trial) {}
+      : mesh(m), meshCli(m), config(store, meshCli), trial(config, meshCli), serial(config, trial), trial2(config, store) {}
 };
 
 Ctx* g = nullptr;
@@ -211,6 +217,21 @@ const char* slotText(uint8_t s) {
 // Cached by loopTick() (loop task only touches the ADC); any task may read it.
 uint32_t batteryMv() { return g ? g->battMv : 0; }
 
+const char* resetText() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON: return "poweron";
+    case ESP_RST_SW: return "sw";
+    case ESP_RST_PANIC: return "panic";
+    case ESP_RST_INT_WDT: return "int_wdt";
+    case ESP_RST_TASK_WDT: return "task_wdt";
+    case ESP_RST_WDT: return "wdt";
+    case ESP_RST_BROWNOUT: return "brownout";
+    case ESP_RST_EXT: return "ext";
+    case ESP_RST_DEEPSLEEP: return "deepsleep";
+    default: return "unknown";
+  }
+}
+
 std::string statusJson() {
   const net::NetStatus ns = net::NetTask::instance().status();
   const ObserverSnapshot os = ObserverGlue::instance().snapshot();
@@ -224,7 +245,12 @@ std::string statusJson() {
   jn.str("tunnel", tunnelText(ns.tunnel)).num("tunnel_problem", (uint8_t)ns.problem)
       .boolean("clock_synced", ns.clockSynced).boolean("tls_dates_checked", ns.tlsDatesChecked)
       .num("rx_to_server", ns.rxToServer).num("inject_accepted", ns.injectAccepted).num("inject_busy", ns.injectBusy)
-      .boolean("portal_open", Portal::instance().active());
+      .boolean("portal_open", Portal::instance().active())
+      .num("wifi_attempts", ns.wifiAttempts).num("tunnel_attempts", ns.tunnelAttempts).num("tunnel_sessions", ns.tunnelSessions)
+      .num("tunnel_reconnects", ns.tunnelSessions ? ns.tunnelSessions - 1 : 0).num("tunnel_since_s", ns.tunnelSinceS)
+      .num("tunnel_frames_in", ns.framesIn).num("tunnel_frames_out", ns.framesOut)
+      .num("clock_unix", ns.clockSynced ? (uint32_t)time(nullptr) : 0);
+  if (ns.wifi == net::WifiState::Online) jn.str("ssid", WiFi.SSID().c_str()).num("channel", WiFi.channel());
 
   std::string slots = "[";
   for (int i = 0; i < obs::kMaxSlots; i++) { if (i) slots += ","; slots += std::string("\"") + slotText(os.slotState[i]) + "\""; }
@@ -232,6 +258,31 @@ std::string statusJson() {
   obs::JsonObj mq;
   mq.boolean("active", os.active).raw("slots", slots).num("published", os.published).num("dropped", os.dropped)
       .num("failures", os.failures).num("queued", os.queued).num("skipped_unsynced", os.skippedUnsynced);
+  {
+    std::string det = "[";
+    const uint32_t upS = millis() / 1000;
+    for (int i = 0; i < obs::kMaxSlots; i++) {
+      obs::JsonObj d;
+      const obs::SlotDiag& dg = ObserverGlue::instance().slotDiag(i);
+      d.str("state", slotText(os.slotState[i])).num("connects", os.slotConnects[i]).num("failures", os.slotFailures[i])
+          .num("published", os.slotPublished[i]).num("dropped", os.slotDropped[i]).num("queued", os.slotQueued[i])
+          .inum("last_publish_age_s", os.slotLastPublishS[i] ? (int64_t)(upS - os.slotLastPublishS[i]) : -1)
+          .str("last_error", dg.has && (dg.d.stage != obs::FailStage::None) ? dg.d.detail : "")
+          .str("last_error_code", dg.has ? dg.d.code : "")
+          .str("last_stage", dg.has ? obs::failStageName(dg.d.stage) : "")
+          .inum("last_error_age_s", dg.has ? (int64_t)(upS - dg.atMs / 1000) : -1)
+          .num("last_open_ms", dg.openMs);
+      det += (i ? "," : "") + d.finish();
+    }
+    mq.raw("slot_detail", det + "]");
+  }
+  obs::JsonObj rad;
+  rad.raw("freq", [&] { char b[24]; snprintf(b, sizeof b, "%.3f", p->freq); return std::string(b); }())
+      .raw("bw", [&] { char b[24]; snprintf(b, sizeof b, "%.1f", p->bw); return std::string(b); }())
+      .num("sf", p->sf).num("cr", p->cr).inum("tx", p->tx_power_dbm).inum("noise_floor", radio_driver.getNoiseFloor());
+  obs::JsonObj cnt;
+  cnt.num("tx_flood", g->mesh.getNumSentFlood()).num("tx_direct", g->mesh.getNumSentDirect())
+      .num("rx_flood", g->mesh.getNumRecvFlood()).num("rx_direct", g->mesh.getNumRecvDirect());
 
   return obs::JsonObj()
       .str("name", p->node_name).str("role", "repeater").str("id", id)
@@ -239,6 +290,9 @@ std::string statusJson() {
       .num("uptime_s", millis() / 1000).num("battery_mv", batteryMv())
       .inum("noise_floor", radio_driver.getNoiseFloor()).num("queue", g->mesh.queueLen())
       .num("tx_air_s", g->mesh.getTotalAirTime() / 1000).num("rx_air_s", g->mesh.getReceiveAirTime() / 1000)
+      .str("mac", WiFi.macAddress().c_str()).str("reset_reason", resetText())
+      .raw("radio", rad.finish()).raw("counters", cnt.finish())
+      .raw("ctl", g->ctlSvc ? g->ctlSvc->countersJson(millis()) : std::string("{}"))
       .raw("ota", otaStatusJson())
       .raw("net", jn.finish()).raw("mqtt", mq.finish())
       .raw("telemetry", telemetryJson(collect()))
@@ -274,6 +328,49 @@ void netTick(uint32_t now, void*) {
   ObserverGlue::instance().tick(now);
   otaNetTick(now);
 }
+
+// Commands the console handles itself before the upstream CLI (also used by the tunnel CLI).
+bool localConsole(const std::string& l, std::string& reply) {
+  if (l == "maarse.status") { reply = statusJson(); return true; }
+  if (l.compare(0, 10, "maarse.ota") == 0 || l.compare(0, 13, "maarse.portal") == 0) {
+    // The tunnel classifier only lets "status" through; the USB path keeps its own handling below.
+    if (l.compare(0, 10, "maarse.ota") == 0) { reply = otaCommand(l.size() > 10 ? l.substr(11) : std::string()); return true; }
+    reply = Portal::instance().active() ? std::string("open, code ") + Portal::instance().code() : "closed";
+    return true;
+  }
+  return false;
+}
+
+// Control family over the tunnel (0x20..0x26): runs jobs on the main loop task, talks to the tunnel on NetTask.
+class CtlGlueEnv : public ctl::CtlEnv {
+public:
+  bool onMain(const std::function<void()>& fn, uint32_t timeoutMs, bool writesFlash) override {
+    return g->main.run(fn, timeoutMs, writesFlash);
+  }
+  uint32_t nowMs() override { return millis(); }
+  std::string statusJson() override { return glue::statusJson(); }
+  bool extraCommand(const std::string& line, std::string& reply) override { return localConsole(line, reply); }
+  void meshCommand(const std::string& line, std::string& reply) override {
+    char cmd[200];
+    if (line.size() >= sizeof cmd) { reply = "ERR line too long"; return; }
+    memcpy(cmd, line.c_str(), line.size() + 1);
+    char r[160];
+    r[0] = 0;
+    g->mesh.handleCommand(0, cmd, r);
+    reply = r;
+  }
+  std::vector<std::string> secretValues() override {
+    std::vector<std::string> v;
+    for (const cfg::Setting& s : cfg::Registry::get().all())
+      if (s.secret && s.store == cfg::Store::Maarse && !s.virt) { std::string x = g->config.maarseValue(s.key); if (!x.empty()) v.push_back(x); }
+    return v;
+  }
+  void applied() override { reloadIfChanged(); }
+  void requestReboot(uint32_t delayMs) override {
+    g->main.post([delayMs] { g->rebootPending = true; g->rebootAt = millis() + delayMs; });
+  }
+  bool sendFrame(const uint8_t* p, size_t n) override { return net::NetTask::instance().sendControl(p, n); }
+};
 
 void printReply(const std::string& r) {
   Serial.print("  -> ");
@@ -320,7 +417,11 @@ void begin(MaarseMesh& mesh) {
   std::string err;
   if (!g->config.load(&err)) Serial.printf("[glue] %s (defaults are used)\n", err.c_str());
 
+  // A Wi-Fi/tunnel change made over the tunnel that was never confirmed is undone here, before the network starts.
+  if (g->trial2.onBoot(millis())) Serial.println("[glue] unconfirmed tunnel-made change reverted at boot");
   net::NetTask& nt = net::NetTask::instance();
+  g->ctlSvc = new ctl::ControlService(*new CtlGlueEnv(), g->config, g->serial, g->trial2);
+  nt.setCtlHandler(g->ctlSvc);
   buildNetSettings(g_net);
   g->netSig = signature(true);
   g->obsSig = signature(false);
@@ -393,6 +494,7 @@ void loopTick() {
     Serial.flush();
     ESP.restart();
   }
+  if (g->trial2.tick(now)) { Serial.println("[glue] change not confirmed in time: reverted"); reloadIfChanged(); }
   otaLoop(now);
   if (g->teleTimer.due(now)) {
     const std::string line = telemetryLine(collect());
