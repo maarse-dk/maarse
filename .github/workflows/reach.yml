@@ -27,4 +27,4 @@ jobs:
       # The native library (cargoNdk) is not needed by these tests, so the Rust build is skipped.
       - name: Source rules, inset arithmetic and layout tests (Robolectric)
         working-directory: android
-        run: ./gradlew :app:testDebugUnitTest -x cargoNdk --tests 'dk.maarse.app.ReachabilityRulesTest' --tests 'dk.maarse.app.SafeInsetsTest' --tests 'dk.maarse.app.ReachLayoutTest'
+        run: bash ./gradlew :app:testDebugUnitTest -x cargoNdk --tests 'dk.maarse.app.ReachabilityRulesTest' --tests 'dk.maarse.app.SafeInsetsTest' --tests 'dk.maarse.app.ReachLayoutTest'
