@@ -9,6 +9,12 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -654,7 +660,7 @@ fun Modifier.reachableBody(minHeight: Dp): Modifier = this.heightIn(min = minHei
  * the maker's navigation (gesture bar 24 dp, three buttons 48 dp, a taskbar) reports. See [SafeInsets] for the arithmetic.
  */
 val safeInsets: WindowInsets @Composable get() =
-    WindowInsets.safeDrawing.union(WindowInsets.systemBars).union(WindowInsets.tappableElement).union(WindowInsets.displayCutout)
+    WindowInsets.safeDrawing.union(WindowInsets.systemBars).union(WindowInsets.tappableElement).union(WindowInsets.displayCutout).union(LocalWindowOverlap.current.insets)
 
 /** [safeInsets] reduced to what a bottom bar needs. */
 val bottomBarInsets: WindowInsets @Composable get() = safeInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
@@ -696,6 +702,79 @@ fun ReachScaffold(
         }
         if (bottomBar != null) Column(Modifier.fillMaxWidth().aboveSystemBars(), content = bottomBar)
         else Spacer(Modifier.windowInsetsPadding(bottomBarInsets))
+    }
+}
+
+/**
+ * The frame of a board game, the way Wordfeud lays it out: [topBar] and [header] (the players, the scores, whose turn) stay
+ * fixed at the top, the [dock] (status text, the tile rack, the action buttons) is pinned at the bottom above the navigation bar
+ * and the keyboard, and the [board] takes ALL the height that is left (it is given that height and centres itself in it).
+ *
+ * Only when the window is too small for the header, a board of at least [minBoardHeight] and the dock does the whole body scroll,
+ * with the dock after the board: the last resort of rule 21, so no button is ever out of reach. A drag that starts on the board
+ * never scrolls the body: [holdDrags] keeps it (a zoomable board pans with it, see ZoomBox).
+ */
+@Composable
+fun GameScaffold(
+    modifier: Modifier = Modifier,
+    background: Color = Palette.c.bg,
+    topBar: @Composable () -> Unit = {},
+    minBoardHeight: Dp = 220.dp,
+    header: @Composable ColumnScope.() -> Unit = {},
+    dock: (@Composable ColumnScope.() -> Unit)? = null,
+    board: @Composable (height: Dp) -> Unit,
+) {
+    Column(modifier.fillMaxSize().background(background).windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+        topBar()
+        // The body stops above the navigation bar and the keyboard (safe insets), so nothing in it, scrolled or pinned, can end up under them.
+        Box(Modifier.weight(1f).fillMaxWidth().aboveSystemBars()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val available = constraints.maxHeight
+            val minBoard = with(androidx.compose.ui.platform.LocalDensity.current) { minBoardHeight.roundToPx() }
+            androidx.compose.ui.layout.Layout(
+                content = {
+                    Column(Modifier.fillMaxWidth(), content = header)
+                    BoxWithConstraints(Modifier.fillMaxSize().holdDrags()) { board(maxHeight) }
+                    Column(Modifier.fillMaxWidth()) { dock?.invoke(this) }
+                },
+                // Taller than the window only when it must be; then it scrolls (the scroll modifier hands the layout unbounded height).
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            ) { measurables, c ->
+                val w = c.maxWidth
+                val loose = androidx.compose.ui.unit.Constraints(minWidth = w, maxWidth = w)
+                val head = measurables[0].measure(loose)
+                val foot = measurables[2].measure(loose)
+                val boardH = maxOf(minBoard, available - head.height - foot.height)
+                val mid = measurables[1].measure(androidx.compose.ui.unit.Constraints.fixed(w, boardH))
+                val total = head.height + boardH + foot.height
+                layout(w, total) { head.place(0, 0); mid.place(0, head.height); foot.place(0, total - foot.height) }
+            }
+        }
+        }
+    }
+}
+
+/**
+ * A drag that starts on the content is the content's: once a finger has moved past the touch slop, its movement is taken
+ * (consumed) so a scrolling parent never starts to scroll under it, and two fingers always count. Children that handle drags
+ * themselves (a lifted tile, a chess piece) are served first because they sit lower in the tree; a tap still reaches its target
+ * because nothing is taken before the slop. A zoomable board (ZoomBox) does its own pan and pinch and needs none of this.
+ */
+fun Modifier.holdDrags(): Modifier = this.pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        var moved = Offset.Zero
+        var held = false
+        do {
+            val event = awaitPointerEvent()
+            // A child took the movement (its own drag): it is theirs.
+            if (event.changes.any { it.isConsumed && it.pressed && it.positionChangedIgnoreConsumed() }) return@awaitEachGesture
+            if (!held) {
+                moved += event.calculatePan()
+                if (event.changes.count { it.pressed } > 1 || moved.getDistance() > viewConfiguration.touchSlop) held = true
+            }
+            if (held) event.changes.forEach { if (it.positionChangedIgnoreConsumed()) it.consume() }
+        } while (event.changes.any { it.pressed })
     }
 }
 

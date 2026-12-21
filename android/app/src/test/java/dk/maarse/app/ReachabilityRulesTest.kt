@@ -23,7 +23,7 @@ class ReachabilityRulesTest {
     @Test fun gameScreenUsesTheSharedScrollingScaffold() {
         val games = source("GamesUi.kt")
         val body = games.substring(games.indexOf("fun GameDialog("))
-        assertTrue("GameDialog must use ReachScaffold", body.contains("ReachScaffold("))
+        assertTrue("the game screen must be built on GameScaffold (fixed header, board takes the rest, pinned dock)", body.contains("GameScaffold("))
         assertTrue("GameDialog must not pin a board to the window height", !body.substringBefore("if (info) EditSheet").contains("fillMaxHeight()"))
     }
 
@@ -103,6 +103,9 @@ class ReachabilityRulesTest {
         // decorFitsSystemWindows = true in a dialog hid the setup guide's button under the three-button navigation bar.
         val d = source("AppDialog.kt")
         assertTrue(d.contains("decorFitsSystemWindows = false"))
+        // The dialog window may report no or too small insets (the owner's S26): the window also measures the activity's bars, and safeInsets uses them.
+        assertTrue(d.contains("WindowOverlap.measure(") && d.contains("edgeToEdge(") && d.contains("LocalWindowOverlap provides"))
+        assertTrue("safeInsets must include the measured overlap", source("Design.kt").contains("LocalWindowOverlap.current"))
         val bad = sources.filter { it.name !in wrappers }.filter { it.readText().contains("DialogProperties(") && it.readText().contains("usePlatformDefaultWidth = false") }.map { it.name }
         assertTrue("full-screen windows must go through AppWindow(fullScreen = true): $bad", bad.isEmpty())
     }

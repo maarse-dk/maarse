@@ -86,6 +86,8 @@ internal fun SensorHistoryChart(
                 val down = awaitFirstDown(requireUnconsumed = false)
                 if (pts.isNotEmpty()) at = nearest(down.position.x)
                 var a = lo0; var b = hi0
+                // A drag that runs along the chart belongs to the chart (the page must not scroll under the scrubbing finger); a vertical one still scrolls the page.
+                var claimed = false
                 do {
                     val event = awaitPointerEvent(PointerEventPass.Main)
                     val pressed = event.changes.filter { it.pressed }
@@ -103,6 +105,9 @@ internal fun SensorHistoryChart(
                         event.changes.forEach { it.consume() }
                     } else if (pressed.size == 1 && pts.isNotEmpty()) {
                         at = nearest(pressed[0].position.x)
+                        val d = pressed[0].position - down.position
+                        if (!claimed && kotlin.math.abs(d.x) > viewConfiguration.touchSlop && kotlin.math.abs(d.x) > kotlin.math.abs(d.y)) claimed = true
+                        if (claimed) pressed[0].consume()
                     }
                 } while (event.changes.any { it.pressed })
             }

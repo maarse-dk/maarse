@@ -517,7 +517,7 @@ internal fun MapArea(all: List<MapPoint>, shown: List<MapPoint>, selected: Strin
     }
     val frame = if (control != null) modifier else modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
     Box(frame.onSizeChanged { box = it }) {
-        AndroidView({ tiles.map.view }, Modifier.fillMaxSize())
+        AndroidView({ tiles.map.view.keepGesturesFromScrollingParents() }, Modifier.fillMaxSize())
         val camera = tiles.camera
         if (showing && camera != null) MapCanvas(all, shown, selected, onSelect, Modifier.fillMaxSize(), spots, camera, tiles.map.credit(), trail = trail, cells = cells, showRoute = showRoute, dots = dots, legs = legs, shared = shared)
         // No tiles (yet): the plain grid covers the empty map view.
@@ -950,4 +950,16 @@ private fun CoverageNote(spots: List<History.Spot>) {
         tr("{0} measurements, farthest apart {1}.", spots.distinctBy { it.latE6 to it.lonE6 }.size, if (far < 1000) "${far.toInt()} m" else "%.1f km".format(far / 1000))
     }
     Text(text, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/**
+ * A map view inside a page that scrolls (a trip, a walk test, the setup guide): the map keeps its own dragging and pinching, so the page
+ * must not scroll while a finger is on it. The view asks its parent to stop intercepting for as long as a finger is down.
+ */
+internal fun android.view.View.keepGesturesFromScrollingParents(): android.view.View {
+    setOnTouchListener { v, e ->
+        v.parent?.requestDisallowInterceptTouchEvent(e.actionMasked != android.view.MotionEvent.ACTION_UP && e.actionMasked != android.view.MotionEvent.ACTION_CANCEL)
+        false
+    }
+    return this
 }

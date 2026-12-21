@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.focus.focusRequester
@@ -999,12 +1000,15 @@ internal fun Picture(caption: String, src: String, style: String, base: Pages.Ur
 private fun ZoomImage(img: androidx.compose.ui.graphics.ImageBitmap, name: String, pixels: Boolean, onClose: () -> Unit) {
     AppWindow(onClose, fullScreen = true, background = Color.Black) {
         var scale by remember { mutableStateOf(1f) }
+        var area by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         var offset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-        Box(Modifier.fillMaxSize().background(Color.Black)
+        Box(Modifier.fillMaxSize().background(Color.Black).onSizeChanged { area = it }
             .pointerInput(Unit) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     scale = (scale * zoom).coerceIn(1f, 8f)
-                    offset = if (scale == 1f) androidx.compose.ui.geometry.Offset.Zero else offset + pan
+                    // The picture cannot be dragged further than its own edge.
+                    val mx = area.width * (scale - 1f) / 2f; val my = area.height * (scale - 1f) / 2f
+                    offset = if (scale == 1f) androidx.compose.ui.geometry.Offset.Zero else androidx.compose.ui.geometry.Offset((offset.x + pan.x).coerceIn(-mx, mx), (offset.y + pan.y).coerceIn(-my, my))
                 }
             }
             .pointerInput(Unit) {
@@ -1014,7 +1018,7 @@ private fun ZoomImage(img: androidx.compose.ui.graphics.ImageBitmap, name: Strin
             }) {
             Image(img, name, Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
                 contentScale = ContentScale.Fit, filterQuality = if (pixels || scale > 2f) FilterQuality.None else FilterQuality.Low)
-            androidx.compose.material3.TextButton(onClick = onClose, Modifier.align(Alignment.TopEnd).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing).padding(8.dp).heightIn(min = 48.dp)) {
+            androidx.compose.material3.TextButton(onClick = onClose, Modifier.align(Alignment.TopEnd).windowInsetsPadding(safeInsets).padding(8.dp).heightIn(min = 48.dp)) {
                 Text("Close", color = Color.White)
             }
         }

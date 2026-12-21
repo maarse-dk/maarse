@@ -679,7 +679,7 @@ private fun PlaceMap(g: Guide) {
     val height = (LocalConfiguration.current.screenHeightDp * 0.5f).coerceAtLeast(280f).dp
     Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(14.dp)).onSizeChanged { box = it }) {
         // The map view keeps its own dragging and zooming; the page must not scroll while a finger is on it.
-        AndroidView({ tiles.map.view.also { v -> v.setOnTouchListener { view, e -> view.parent?.requestDisallowInterceptTouchEvent(e.actionMasked != MotionEvent.ACTION_UP && e.actionMasked != MotionEvent.ACTION_CANCEL); false } } }, Modifier.fillMaxSize())
+        AndroidView({ tiles.map.view.keepGesturesFromScrollingParents() }, Modifier.fillMaxSize())
         val camera = tiles.camera
         if (showing && camera != null) {
             Canvas(Modifier.fillMaxSize()) {

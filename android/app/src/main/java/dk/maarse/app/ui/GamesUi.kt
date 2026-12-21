@@ -62,6 +62,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.animation.core.animateDecay
 import kotlinx.coroutines.launch
 import dk.maarse.app.BoardZoom
@@ -1008,7 +1009,7 @@ private fun ColumnScope.BackgammonBoard(g: Game, board: JSONObject, can: Boolean
  * Zoom and pan of a board, readable by whoever needs the screen position of a square. Zoom 1 is "fit" (the whole board is visible);
  * the pan is where the board's top-left corner is inside the viewport. The rules are in [BoardZoom] (unit tested).
  */
-private class ZoomState {
+internal class ZoomState {
     var zoom by mutableFloatStateOf(1f)
     var pan by mutableStateOf(Offset.Zero)
     /** The viewport in pixels (set by [ZoomBox]). */
@@ -1087,7 +1088,7 @@ private class ZoomState {
  * smaller side (zoom 1), kept inside the viewport; [state] holds the view for whoever needs the screen position of a square.
  */
 @Composable
-private fun ZoomBox(modifier: Modifier, state: ZoomState = remember { ZoomState() }, content: @Composable () -> Unit) {
+internal fun ZoomBox(modifier: Modifier, state: ZoomState = remember { ZoomState() }, content: @Composable () -> Unit) {
     val still = rememberReducedMotion()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     state.still = still; state.scope = scope
@@ -1122,7 +1123,9 @@ private fun ZoomBox(modifier: Modifier, state: ZoomState = remember { ZoomState(
                     var pastSlop = false; var zoomAcc = 1f; var panAcc = Offset.Zero; var pointers = 1
                     do {
                         val event = awaitPointerEvent()
-                        val cancelled = event.changes.any { it.isConsumed }
+                        // Whoever is below us took a finger's MOVEMENT (a lifted tile being dragged): the gesture is not ours. A consumed DOWN
+                        // (a second finger landing on a square that listens for taps) is not that: it used to end every pinch.
+                        val cancelled = event.changes.any { it.isConsumed && it.pressed && it.positionChangedIgnoreConsumed() }
                         if (!cancelled) {
                             val zoomChange = event.calculateZoom(); val panChange = event.calculatePan()
                             val centroid = event.calculateCentroid(useCurrent = false)
@@ -1229,7 +1232,7 @@ private fun ZoomHint(modifier: Modifier) {
 @Composable
 private fun WordsBoard(
     g: Game, board: JSONObject, can: Boolean, move: (String) -> Unit, error: (String?) -> Unit,
-    frame: @Composable (bottom: (@Composable ColumnScope.() -> Unit)?, overlay: @Composable () -> Unit, body: @Composable ColumnScope.() -> Unit) -> Unit,
+    frame: @Composable (bottom: (@Composable ColumnScope.() -> Unit)?, overlay: @Composable () -> Unit, extras: (@Composable ColumnScope.() -> Unit)?, board: @Composable ColumnScope.() -> Unit) -> Unit,
 ) {
     val key = g.peer + g.id
     val zoom = remember(key) { ZoomState() }
@@ -1491,17 +1494,34 @@ private fun WordsBoard(
             }
         }
     }
-    frame(bottom, overlay) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-    val viewH = minOf(boardMax(), maxWidth * 1.25f)
-    // The board lives in a viewport that fills the width; it opens zoomed in when the whole board would be too small to hit.
-    ZoomBox(Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxWidth().height(viewH).shadow(3.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(cs.surfaceContainerLow)
+    // Under the board, above the tiles: what happened last, the bags and the states that need a line. Part of the pinned dock, so the board keeps the rest.
+    val extras: @Composable ColumnScope.() -> Unit = {
+        val lp = board.optJSONObject("last")
+        val lastText = if (lp != null && ui.parts.isEmpty()) {
+            val name = if (lp.getBoolean("mine")) tr("You") else who
+            when (lp.getString("kind")) {
+                "play" -> tr(GameBoards.plural(lp.getInt("points"), "{0} played {1} for 1 point.", "{0} played {1} for {2} points."), name, lp.getJSONArray("words").let { a -> (0 until a.length()).joinToString(", ") { a.getJSONArray(it).getString(0) } }, lp.getInt("points"))
+                "swap" -> tr(GameBoards.plural(lp.getInt("count"), "{0} swapped 1 tile.", "{0} swapped {1} tiles."), name, lp.getInt("count"))
+                else -> tr("{0} passed.", name)
+            }
+        } else ""
+        val bags = tr("Bags: {0} / {1}", board.getJSONArray("bag").getInt(0), board.getJSONArray("bag").getInt(1))
+        RawText(listOf(lastText, bags).filter { it.isNotEmpty() }.joinToString("  ·  "), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 2)
+        if (board.optBoolean("mismatch")) Text("Your word list is not the same as your friend's, so you cannot play this game. Both of you need the same list.", color = cs.error)
+        if (board.optBoolean("waiting_tiles")) Text("Your tiles come after the first move.", style = MaterialTheme.typography.bodySmall)
+        if (board.optBoolean("ending") && !g.finished) Text("The game is over. The tiles are being counted.")
+        if (g.finished && board.has("left")) board.getJSONArray("left").let { RawText(tr("Tiles left over: you {0} points, {1} {2} points.", it.getInt(0), who, it.getInt(1)), Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant) }
+        if (board.optBoolean("accept")) Button(onClick = { move("accept") }, Modifier.heightIn(min = 52.dp)) { Text("Accept") }
+    }
+    frame(bottom, overlay, extras) {
+    // The board lives in a viewport that takes ALL the height that is left and the full width; it opens zoomed in when the whole board would be too small to hit.
+    Box(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)) {
+    ZoomBox(Modifier.fillMaxSize()
         .onGloballyPositioned {
             val r = it.boundsInRoot(); val side = minOf(it.size.width, it.size.height).toFloat()
             ui.viewRect = r; ui.boardRect = androidx.compose.ui.geometry.Rect(r.left, r.top, r.left + side, r.top + side)
         }.semantics { contentDescription = tr("Tilewords board") }, ui.zoom) {
-    Column(Modifier.fillMaxSize().background(gridLine).padding(1.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+    Column(Modifier.fillMaxSize().shadow(3.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(gridLine).padding(1.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
         for (r in 0 until size) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
             for (c in 0 until size) {
                 val pos = r * size + c
@@ -1572,23 +1592,6 @@ private fun WordsBoard(
     }
     ZoomHint(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
     }
-    RawText(tr("Bags: {0} / {1}", board.getJSONArray("bag").getInt(0), board.getJSONArray("bag").getInt(1)), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-    val lp = board.optJSONObject("last")
-    if (lp != null && ui.parts.isEmpty()) {
-        val name = if (lp.getBoolean("mine")) tr("You") else who
-        val text = when (lp.getString("kind")) {
-            "play" -> tr(GameBoards.plural(lp.getInt("points"), "{0} played {1} for 1 point.", "{0} played {1} for {2} points."), name, lp.getJSONArray("words").let { a -> (0 until a.length()).joinToString(", ") { a.getJSONArray(it).getString(0) } }, lp.getInt("points"))
-            "swap" -> tr(GameBoards.plural(lp.getInt("count"), "{0} swapped 1 tile.", "{0} swapped {1} tiles."), name, lp.getInt("count"))
-            else -> tr("{0} passed.", name)
-        }
-        RawText(text, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-    }
-    if (board.optBoolean("mismatch")) Text("Your word list is not the same as your friend's, so you cannot play this game. Both of you need the same list.", color = cs.error)
-    if (board.optBoolean("waiting_tiles")) Text("Your tiles come after the first move.", style = MaterialTheme.typography.bodySmall)
-    if (board.optBoolean("ending") && !g.finished) Text("The game is over. The tiles are being counted.")
-    if (g.finished && board.has("left")) board.getJSONArray("left").let { RawText(tr("Tiles left over: you {0} points, {1} {2} points.", it.getInt(0), who, it.getInt(1)), Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant) }
-    if (board.optBoolean("accept")) Button(onClick = { move("accept") }, Modifier.heightIn(min = 52.dp)) { Text("Accept") }
-    }
     }
 }
 
@@ -1613,75 +1616,11 @@ fun GameDialog(peer: String, id: String, onDone: () -> Unit, onAgain: (String) -
     var error by remember(id) { mutableStateOf<String?>(null) }
     var sure by remember(id) { mutableStateOf(false) }
     val act = { op: String, choice: String -> error = Games.call(op, peer, id = id, choice = choice) }
-    val can = g.mine
     var info by remember(id) { mutableStateOf(false) }
-    var menu by remember(id) { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     val back = { val inner = GameFx.back; if (inner != null) inner() else onDone() }
     AppWindow(back, fullScreen = true, background = cs.background) {
-        // The shared scaffold: title bar on top, everything else scrolls when it does not fit (rule 21), so no button under a board is ever out of reach.
-        val topBar: @Composable () -> Unit = {
-            // The same bar as every other sub-page: back arrow and the title (the versus card names the opponent).
-            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-                Text(g.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                IconButton(onClick = { info = true }) { Icon(Icons.Default.Info, "How to play") }
-                Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        if (g.status == "offered") DropdownMenuItem(text = { Text("Take it back") }, onClick = { menu = false; act("resign", "") })
-                        if (g.sendAgain && g.status != "elsewhere") DropdownMenuItem(text = { Text("Send again") }, onClick = { menu = false; act("again", "") })
-                        if (!g.finished && g.status != "invited" && g.status != "offered") DropdownMenuItem(text = { Text("Give up", color = cs.error) }, onClick = { menu = false; sure = true })
-                    }
-                }
-            }
-        }
-        // [bottom] stays pinned under the scrolling board (Tilewords: the tiles and the buttons); [overlay] is drawn over everything (the lifted tile).
-        val frame: @Composable (bottom: (@Composable ColumnScope.() -> Unit)?, overlay: @Composable () -> Unit, board: @Composable ColumnScope.() -> Unit) -> Unit = { bottom, overlay, board ->
-        Box(Modifier.fillMaxSize()) {
-        ReachScaffold(background = cs.background, topBar = topBar, bottomBar = bottom) { bodyHeight ->
-            // The board gets what is left under the versus card and above the buttons; if that is less than a board needs, the page scrolls.
-            androidx.compose.runtime.CompositionLocalProvider(LocalBoardHeight provides (bodyHeight - (if (g.game == "words") 150.dp else if (g.game == "chess") 220.dp else 150.dp)).coerceAtLeast(240.dp)) {
-                Versus(g, can)
-                Column(
-                    Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = if (g.game == "four") Arrangement.spacedBy(8.dp, Alignment.CenterVertically) else Arrangement.spacedBy(8.dp),
-                ) {
-                    board()
-                    if (g.status == "invited" && g.game == "four") Text("Tap a column to accept and make the first move.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-                    if (g.status == "invited" && g.game == "chess") Text("Moving a piece accepts the game.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-                    if (g.sendAgain && !g.finished) Text("No answer for a long time? Send again, in case the message was lost.", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-                    if (g.sendAgain && !g.finished && g.status != "elsewhere") OutlinedButton(onClick = { act("again", "") }, Modifier.heightIn(min = 48.dp)) { Text("Send again") }
-                }
-            }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                g.warning?.let { Text(it, color = cs.error) }
-                error?.let { Text(it, color = cs.error) }
-                if (g.status == "invited") Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    OutlinedButton(onClick = { act("decline", "") }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("No thanks") }
-                }
-                // The mockup's last row: "Give up the game" in red (the same confirmation as the menu item). "Undo" needs a take-back move: later.
-                if (!g.finished && g.status != "invited" && g.status != "offered") Group(Modifier.padding(bottom = 8.dp)) {
-                    ListRow("Give up", titleColor = Palette.c.bad, trailing = Trailing.None, onClick = { sure = true })
-                }
-                if (g.finished) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Button(onClick = { onAgain(g.game) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Play again") }
-                    OutlinedButton(onClick = { act("remove", ""); onDone() }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Remove from the list") }
-                }
-            }
-        }
-        overlay()
-        }
-        }
-        if (g.game == "words") WordsBoard(g, g.board, can, { act("move", it) }, { error = it }, frame)
-        else frame(null, {}) {
-            when (g.game) {
-                        "four" -> FourBoard(g, g.board, can) { act("move", it) }
-                        "rps" -> RpsBoard(g, g.board, can) { act("move", it) }
-                        "chess" -> ChessBoard(g, g.board, can, { act("move", it) }) { error = it }
-                        "backgammon" -> BackgammonBoard(g, g.board, can, { act("move", it) }) { error = it }
-                    }
-        }
+        GameContent(g, error, { error = it }, act, back, { info = true }, { sure = true }, onDone, onAgain)
     }
     if (info) EditSheet(tr("How to play"), { info = false }) {
         Text(g.rules, style = MaterialTheme.typography.bodyLarge)
@@ -1692,4 +1631,86 @@ fun GameDialog(peer: String, id: String, onDone: () -> Unit, onAgain: (String) -
         confirmButton = { TextButton(onClick = { sure = false; act("resign", "") }) { Text("Give up") } },
         dismissButton = { TextButton(onClick = { sure = false }) { Text("Cancel") } },
     )
+}
+
+/** Everything inside the game's window: the title bar, the players, the board and the dock. Split from [GameDialog] so a layout test can render it at any window size. */
+@Composable
+internal fun GameContent(g: Game, error: String?, setError: (String?) -> Unit, act: (String, String) -> Unit, back: () -> Unit, onInfo: () -> Unit, onGiveUp: () -> Unit, onDone: () -> Unit, onAgain: (String) -> Unit) {
+    val can = g.mine
+    var menu by remember(g.id) { mutableStateOf(false) }
+    val cs = MaterialTheme.colorScheme
+    // The shared scaffold: title bar on top, everything else scrolls when it does not fit (rule 21), so no button under a board is ever out of reach.
+    val topBar: @Composable () -> Unit = {
+        // The same bar as every other sub-page: back arrow and the title (the versus card names the opponent).
+        Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+            Text(g.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            IconButton(onClick = onInfo) { Icon(Icons.Default.Info, "How to play") }
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    if (g.status == "offered") DropdownMenuItem(text = { Text("Take it back") }, onClick = { menu = false; act("resign", "") })
+                    if (g.sendAgain && g.status != "elsewhere") DropdownMenuItem(text = { Text("Send again") }, onClick = { menu = false; act("again", "") })
+                    if (!g.finished && g.status != "invited" && g.status != "offered") DropdownMenuItem(text = { Text("Give up", color = cs.error) }, onClick = { menu = false; onGiveUp() })
+                }
+            }
+        }
+    }
+    // The layout of Wordfeud (GameScaffold): the title bar and the players stay at the top, the board takes ALL the height that is left,
+    // and the dock (notes, [extras], [bottom] = the tiles and the buttons) is pinned above the navigation bar. [overlay] is drawn over everything (the lifted tile).
+    val frame: @Composable (bottom: (@Composable ColumnScope.() -> Unit)?, overlay: @Composable () -> Unit, extras: (@Composable ColumnScope.() -> Unit)?, board: @Composable ColumnScope.() -> Unit) -> Unit = { bottom, overlay, extras, board ->
+    Box(Modifier.fillMaxSize()) {
+        // What a board of this game needs under itself besides the dock: Chess has its own rows (captured pieces, promotion).
+        val below = if (g.game == "chess") 110.dp else 40.dp
+        val words = g.game == "words"
+        GameScaffold(
+            background = cs.background, topBar = topBar,
+            minBoardHeight = if (words) 160.dp else 240.dp + below,
+            header = { Versus(g, can) },
+            dock = {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    g.warning?.let { Text(it, color = cs.error) }
+                    error?.let { Text(it, color = cs.error) }
+                    if (g.status == "invited" && g.game == "four") Text("Tap a column to accept and make the first move.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    if (g.status == "invited" && g.game == "chess") Text("Moving a piece accepts the game.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    if (g.sendAgain && !g.finished) Text("No answer for a long time? Send again, in case the message was lost.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    if (g.sendAgain && !g.finished && g.status != "elsewhere") OutlinedButton(onClick = { act("again", "") }, Modifier.heightIn(min = 48.dp)) { Text("Send again") }
+                }
+                extras?.invoke(this)
+                bottom?.invoke(this)
+                Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (g.status == "invited") Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        OutlinedButton(onClick = { act("decline", "") }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("No thanks") }
+                    }
+                    // "Give up" is in the menu at the top (with its confirmation): the board and the tiles keep the space.
+                    if (g.finished) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Button(onClick = { onAgain(g.game) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Play again") }
+                        OutlinedButton(onClick = { act("remove", ""); onDone() }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Remove from the list") }
+                    }
+                }
+            },
+        ) { height ->
+            androidx.compose.runtime.CompositionLocalProvider(LocalBoardHeight provides (height - below).coerceAtLeast(240.dp)) {
+                if (words) Column(Modifier.fillMaxSize()) { board() }
+                // The other boards size themselves from the height; whatever is taller than the slot scrolls inside it (never out of reach).
+                else Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(min = height), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                    ) { board() }
+                }
+            }
+        }
+        overlay()
+    }
+    }
+    if (g.game == "words") WordsBoard(g, g.board, can, { act("move", it) }, { setError(it) }, frame)
+    else frame(null, {}, null) {
+        when (g.game) {
+                    "four" -> FourBoard(g, g.board, can) { act("move", it) }
+                    "rps" -> RpsBoard(g, g.board, can) { act("move", it) }
+                    "chess" -> ChessBoard(g, g.board, can, { act("move", it) }) { setError(it) }
+                    "backgammon" -> BackgammonBoard(g, g.board, can, { act("move", it) }) { setError(it) }
+                }
+    }
 }

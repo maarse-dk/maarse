@@ -383,6 +383,65 @@ try {
     st = await zs();
     if (Math.abs(st.z - 1) > 0.01) throw new Error("a double tap did not go back to fit: " + JSON.stringify(st));
     ok("Tilewords zoom: wheel, drag, pinch and double tap, the board stays inside its viewport");
+    // The Wordfeud layout: the bar and the players on top, the viewport takes ALL the height that is left, the tiles and the buttons at the bottom.
+    {
+      const geo = () => a.ev(`(() => { const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom, h: b.height, w: b.width }; };
+        const d = document.querySelector(".dlg.gm-dlg"); return { dlg: r(".dlg.gm-dlg"), game: r(".gm-game"), body: r(".gm-body"), foot: r(".dlg.gm-dlg > .foot"), bodyCss: [getComputedStyle(document.querySelector(".gm-body")).display, getComputedStyle(document.querySelector(".gm-body")).flex, d.className], zoomFlex: getComputedStyle(document.querySelector(".gm-zoom")).flex, bar: r(".gm-bar"), vs: r(".gm-vs"), zoom: r(".gm-zoom"), dock: r(".gm-dock"), rack: r(".gm-rack"), btns: r(".gm-bottom.tight"), win: innerHeight, dlgScroll: d.scrollHeight - d.clientHeight, top: d.scrollTop }; })()`);
+      let g = await geo();
+      if (!(g.zoom.t >= g.vs.b - 0.5)) throw new Error("the board viewport starts above the players: " + JSON.stringify(g));
+      if (!(g.btns.b <= g.win + 0.5)) throw new Error("the buttons end below the window: " + JSON.stringify(g));
+      if (!(g.dock.b >= g.win - 24)) throw new Error("the dock is not pinned at the bottom of the window: " + JSON.stringify(g));
+      if (!(g.dock.t - g.zoom.b < 70)) throw new Error("the viewport leaves a gap above the dock instead of taking the rest: " + JSON.stringify(g));
+      if (!(g.zoom.h > 300)) throw new Error("the viewport did not take the height that is left: " + JSON.stringify(g));
+      if (g.dlgScroll > 1) throw new Error("the dialog scrolls although everything fits: " + JSON.stringify(g));
+      ok(`Tilewords layout (390x844): header fixed, the board viewport takes the rest (${Math.round(g.zoom.h)} px), the dock is pinned at the bottom`);
+      // Real touch input through the browser: a drag that starts on the board never scrolls the dialog, a pinch zooms. A window too small for
+      // everything makes the dialog scroll (the last resort), so a drag outside the board does scroll there and one on the board must not.
+      await a.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 420, deviceScaleFactor: 2, mobile: true });
+      await sleep(500);
+      g = await geo();
+      if (!(g.dlgScroll > 20)) throw new Error("the 420 px window must make the dialog scroll (the last resort): " + JSON.stringify(g));
+      const touchDrag = async (x0, y0, x1, y1) => {
+        const pt = (x, y, id = 1) => ({ x, y, id, radiusX: 4, radiusY: 4, force: 1 });
+        await a.cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt(x0, y0)] });
+        for (let i = 1; i <= 8; i++) { await a.cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [pt(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8)] }); await sleep(16); }
+        await a.cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await sleep(400);
+      };
+      await a.ev(`document.querySelector(".gm-zoom").gmZoom.goTo(2, 0, 0, false)`);
+      const zr = await a.ev(`(() => { const b = document.querySelector(".gm-zoom").getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+      await a.ev(`document.querySelector(".dlg.gm-dlg").scrollTop = 0`);
+      await touchDrag(zr[0], zr[1] + 40, zr[0] - 20, zr[1] - 40);
+      let after = await a.ev(`document.querySelector(".dlg.gm-dlg").scrollTop`);
+      if (after > 0.5) throw new Error("a drag on the board scrolled the dialog by " + after + " px");
+      // Control: the same drag on the players does scroll the dialog, so the check above can fail.
+      const vr = await a.ev(`(() => { const b = document.querySelector(".gm-vs").getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+      await touchDrag(vr[0], vr[1] + 20, vr[0], vr[1] - 20);
+      if (!((await a.ev(`document.querySelector(".dlg.gm-dlg").scrollTop`)) > 3)) throw new Error("control: dragging outside the board must scroll the small window's dialog, or the check above proves nothing");
+      await a.ev(`document.querySelector(".dlg.gm-dlg").scrollTop = 0`);
+      await a.ev(`document.querySelector(".gm-zoom").gmZoom.goTo(1, 0, 0, false)`);
+      // A two-finger pinch on the board, with real touch points.
+      const pinch = async (c, from, to) => {
+        const pts = (d) => [{ x: c[0] - d, y: c[1], id: 1, radiusX: 4, radiusY: 4, force: 1 }, { x: c[0] + d, y: c[1], id: 2, radiusX: 4, radiusY: 4, force: 1 }];
+        await a.cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(from) });
+        for (let i = 1; i <= 8; i++) { await a.cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(from + (to - from) * i / 8) }); await sleep(16); }
+        await a.cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await sleep(300);
+      };
+      const z0 = (await zs()).z;
+      await pinch(zr, 25, 110);
+      st = await zs();
+      if (!(st.z > z0 + 0.4)) throw new Error("a two-finger pinch on the board did not zoom in: " + z0 + " -> " + st.z);
+      after = await a.ev(`document.querySelector(".dlg.gm-dlg").scrollTop`);
+      if (after > 0.5) throw new Error("a pinch on the board scrolled the dialog by " + after + " px");
+      await pinch(zr, 110, 25);
+      st = await zs();
+      if (!(st.z < 1.5)) throw new Error("a two-finger pinch in did not zoom out: " + st.z);
+      ok("Tilewords gestures (real touch input): a drag or pinch on the board never scrolls the dialog, and the pinch zooms in and out");
+      await a.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      await sleep(500);
+      await a.ev(`document.querySelector(".gm-zoom").gmZoom.goTo(1, 0, 0, false)`);
+    }
     // Zoomed in, a tile is dropped on a square, and a tile held at the edge moves the board.
     await a.ev(`document.querySelector(".gm-zoom").gmZoom.zoomAt(2.2, ${v.w / 2}, ${v.h / 2}, false)`);
     await a.shot("zoom-2-in");

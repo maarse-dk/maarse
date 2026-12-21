@@ -277,3 +277,21 @@ Seen on the dev phone (simple view) and on the installed PC app after fixes. Opu
 | Lists of radios (both) | set og rettet | Simple view shows 6 rows with "Show all N" |
 
 Still open: unnamed contacts ("Uden navn · xxxx", needs a decision), ~80 Android screens not seen, Android Auto in a real car, PC single-node page.
+
+## Round 14 (2026-12-21): Tilewords on the owner's S26 (0.9.50)
+
+The owner tried 0.9.50 on a Samsung S26 (three-button navigation, forced edge-to-edge) and reported three faults in the Tilewords game. All three were reproduced or explained on the JVM before they were fixed (`BoardGestureTest`, `GameFrameTest`, `WindowOverlapTest`).
+
+| Fault | Cause | Fix |
+|---|---|---|
+| Pinch does not zoom | `ZoomBox` gave up as soon as ANY change of the event was consumed. A second finger landing on a square (`clickable` consumes the DOWN) therefore ended the gesture before the pinch began. | Give up only when a child consumed a finger's MOVEMENT (a lifted tile). |
+| The whole page scrolls | The same early exit: with the viewport out of the gesture, the first finger was left to the scrolling parent (reproduced: a vertical pinch scrolled the body by 64 px). The old layout also put the board, the "Give up" row and the notes inside the scrolling body. | The gesture fix, `Modifier.holdDrags()` for the other boards, and the Wordfeud layout (`GameScaffold`): the board no longer lives in a scrolling body at all unless the window is too small. |
+| Buttons half under the navigation bar | A dialog window can report no or too small insets. `decorFitsSystemWindows = false` (0.9.50) was not enough on the S26. | `AppWindow` measures the window against the activity's insets (`WindowOverlap`) and `safeInsets` uses the larger value; the dialog window is also set to full size. Only measured on the JVM (arithmetic and injected insets), not yet on an S26. |
+
+Lessons:
+
+- A gesture handler must not read "something in this event was consumed" as "this gesture is taken". A tap target consumes a DOWN. Look at movement only.
+- A test for a scrolling parent needs a real parent that scrolls, real pointer input (swipe, pinch) and a negative control that fails without the fix. A stand-in column of buttons proved nothing about gestures.
+- Insets reported by a dialog window are not the truth. Measure the window's geometry against the activity.
+- A game screen is not a form. Give the board the free height and pin the controls; scrolling is the last resort, not the layout.
+- Look for the same class of fault in every viewport inside a scroller: the picture viewer (pan limits added), maps (the page must not scroll under a map view in a trip or walk-test page), the sensor chart (a horizontal scrub no longer scrolls the page), chess, four in a row and backgammon.

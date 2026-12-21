@@ -1294,7 +1294,15 @@ if (window.INGRESS) {
   .gm-tools .gm-hint.warn { color: var(--warn); }
   .gm-tools .gm-hint.ok { color: var(--ink); font-weight: 600; }
   /* The board's viewport: the board is a square of its smaller side (zoom 1 = fit), moved and scaled with a transform. */
-  .gm-zoom { position: relative; overflow: hidden; container-type: size; background: var(--gm-grid); width: 100%; max-width: 560px; justify-self: center; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; box-shadow: var(--shadow); }
+  .gm-zoom { position: relative; overflow: hidden; container-type: size; background: var(--gm-grid); width: 100%; max-width: 560px; justify-self: center; aspect-ratio: 1; touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; border-radius: 12px; box-shadow: var(--shadow); }
+  /* Tilewords (Wordfeud layout): the bar and the players stay at the top, the viewport takes ALL the height that is left, the tiles and the buttons
+     sit at the bottom. Only a window too small for all three (the viewport never gets under 160px) makes the dialog scroll, and a drag that starts on the
+     board never scrolls it (touch-action: none, overscroll-behavior: contain, preventDefault while a finger or two are on the board). */
+  .dlg.gm-dlg.gm-fill { display: flex; flex-direction: column; height: min(calc(100dvh - 24px - var(--kb, 0px)), 920px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  .gm-fill .gm-game { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .gm-fill .gm-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 6px; align-content: normal; }
+  .gm-fill .gm-zoom { aspect-ratio: auto; flex: 1 1 0; min-height: 160px; max-width: none; width: 100%; }
+  .gm-fill .gm-dock { position: static; align-self: center; }
   .gm-zoom > .gm-words { transform-origin: 0 0; will-change: transform; }
   .gm-zoom .gm-words { max-width: none; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); box-sizing: border-box; border-radius: 0; border-width: 0; grid-template-rows: repeat(var(--n), 1fr); }
   .gm-zhint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 14px; border-radius: 22px; background: rgba(20, 32, 27, .92); color: #fff; font-size: 13px; white-space: nowrap; touch-action: manipulation; }
@@ -1324,14 +1332,14 @@ if (window.INGRESS) {
   .gm-bottom .row button.primary { flex: 1.6 1 0; font-size: 16px; font-weight: 700; }
   .gm-dlg .gm-body { display: grid; gap: 10px; align-content: start; }
   .dlg.gm-dlg { padding: 8px 12px 12px; position: relative; }
-  .dlg.gm-dlg > h3, .dlg.gm-dlg > .row:last-child { display: none; }
+  .dlg.gm-dlg > h3, .dlg.gm-dlg > .row:last-child, .dlg.gm-dlg > .foot { display: none; } /* the game has its own Back / Close in the bar, as on the phone */
   @media (max-width: 760px) {
     .dlg.gm-dlg { position: fixed; inset: 0; margin: 0; width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100dvh; border-radius: 0; padding: 4px 8px 0; gap: 6px; display: flex; flex-direction: column; overflow-y: auto; box-shadow: none; }
     .gm-dlg .gm-game { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
     .gm-dlg .gm-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
     .gm-dlg .gm-zoom, .gm-dlg .gm-chess, .gm-dlg .gm-bg, .gm-dlg .gm-rack, .gm-dlg .gm-tools, .gm-dlg .gm-dock { max-width: none; }
-    /* The viewport takes what is left above the pinned tiles; the page scrolls when even the smallest viewport does not fit. */
-    .gm-dlg .gm-zoom { aspect-ratio: auto; height: clamp(260px, calc(100vh - 400px - 16vw), 125vw); height: clamp(260px, calc(100dvh - 400px - 16vw), 125vw); }
+    /* The viewport takes all that is left above the dock (.gm-fill, above); the dialog scrolls only when even the smallest viewport does not fit. */
+    .dlg.gm-dlg.gm-fill { height: 100vh; height: 100dvh; max-height: 100dvh; padding: 4px 8px max(8px, env(safe-area-inset-bottom, 0px)); }
     .gm-dlg .gm-dock { margin-top: auto; }
     .gm-dlg .gm-chess, .gm-dlg .gm-bg { border-left: 0; border-right: 0; border-radius: 0; }
     .gm-dlg .gm-bottom { padding: 0 0 8px; }
@@ -1347,6 +1355,8 @@ if (window.INGRESS) {
   @keyframes gm-pulse { 50% { opacity: .35; } }
   @keyframes gm-in { from { opacity: .4; } }
   .gm-letters { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+  /* The other boards too: a drag that starts on the board is the board's (a piece, a tap), never a scroll of the dialog. The page scrolls from the area around the board. */
+  .gm-chess, .gm-bg, .gm-four { touch-action: none; overscroll-behavior: contain; }
   .gm-bg { display: grid; grid-template-columns: repeat(6, 1fr) 1.1fr repeat(6, 1fr); grid-template-rows: repeat(2, min(calc((100vw - 24px) * .41), 228px)); row-gap: 12px; width: 100%; max-width: 560px; justify-self: center; background: var(--gm-sq); border: 1px solid var(--line); border-radius: 14px; padding: 6px 4px; box-shadow: var(--shadow); box-sizing: border-box; }
   .gm-game button.gm-pt { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; background: none; border-radius: 8px; padding: 3px 0; }
   .gm-game button.gm-pt.low { flex-direction: column-reverse; }
@@ -17204,20 +17214,29 @@ function gmZoomable(inner, n, opts = {}) {
   setTimeout(run, 0); requestAnimationFrame(run);
   // Moving and zooming with pointers.
   const ptrs = new Map(); let dragged = false, lastDist = 0, samples = [];
+  // Once a finger drags, the board keeps it also when it leaves the viewport (a tap on a square is never captured, so clicks still land).
+  const keep = e => { try { if (!wrap.hasPointerCapture(e.pointerId)) wrap.setPointerCapture(e.pointerId); } catch {} };
   wrap.addEventListener("pointerdown", e => { stop(); ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false; lastDist = 0; samples = []; });
+  // The board owns its gestures: no page or dialog scrolling, no browser pinch-zoom, no pull-to-refresh while fingers are on it (touch-action: none says so
+  // in CSS; these are the belt and braces for browsers that start a scroll anyway). Taps are not touched: only moves are cancelled.
+  const hold = e => { if (e.cancelable) e.preventDefault(); };
+  wrap.addEventListener("touchmove", hold, { passive: false });
+  wrap.addEventListener("gesturestart", hold, { passive: false });
+  wrap.addEventListener("gesturechange", hold, { passive: false });
   wrap.addEventListener("pointermove", e => {
     const prev = ptrs.get(e.pointerId); if (!prev) return;
+    if (e.cancelable) e.preventDefault();
     const now = [e.clientX, e.clientY];
     if (ptrs.size === 2) {
       ptrs.set(e.pointerId, now);
       const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = wrap.getBoundingClientRect();
       if (lastDist) zoomAt(zm.z * d / lastDist, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, false);
-      lastDist = d; dragged = true; samples = []; return;
+      lastDist = d; dragged = true; samples = []; keep(e); return;
     }
     if (ptrs.size === 1) {
       const dx = now[0] - prev[0], dy = now[1] - prev[1];
       if (dragged || Math.hypot(dx, dy) > 4) {
-        dragged = true; ptrs.set(e.pointerId, now);
+        dragged = true; ptrs.set(e.pointerId, now); keep(e);
         if (zm.z > 1) { [zm.x, zm.y] = clampP(zm.x + dx, zm.y + dy, zm.z); apply(false); samples.push([performance.now(), zm.x, zm.y]); if (samples.length > 6) samples.shift(); }
       }
     }
@@ -17820,6 +17839,8 @@ function gmDraw() {
   gm.back = null;
   const act = (op, choice) => gmCall({ op, peer: g.peer, id: g.id, choice }).catch(() => gmDraw());
   const can = gmMine(g);
+  // Tilewords lays out like Wordfeud (CSS .gm-fill): the board viewport takes all the height between the players and the dock.
+  gm.box.parentElement?.classList.toggle("gm-fill", g.game === "words");
   const playing = !g.finished && g.status !== "invited" && g.status !== "offered";
   const who = label(g.peer);
   const wide = matchMedia("(min-width: 761px)").matches;
