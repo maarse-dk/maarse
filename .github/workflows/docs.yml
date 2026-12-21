@@ -6,9 +6,9 @@ name: Documentation
 #   python tools/gen_settings_reference.py --check
 on:
   push:
-    paths: ["docs/**", "README.md", "tools/docs_check.py", "tools/gen_settings_reference.py"]
+    paths: ["docs/**", "README.md", "tools/docs_check.py", "tools/gen_settings_reference.py", "tools/spec_check.py", "maarse-core/src/packet.rs", "maarse-core/src/lib.rs", "maarse-core/src/companion.rs", "maarse-core/src/content.rs", "maarse-hostrules/src/history.rs"]
   pull_request:
-    paths: ["docs/**", "README.md", "tools/docs_check.py", "tools/gen_settings_reference.py"]
+    paths: ["docs/**", "README.md", "tools/docs_check.py", "tools/gen_settings_reference.py", "tools/spec_check.py", "maarse-core/src/packet.rs", "maarse-core/src/lib.rs", "maarse-core/src/companion.rs", "maarse-core/src/content.rs", "maarse-hostrules/src/history.rs"]
 
 jobs:
   check:
@@ -19,3 +19,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/docs_check.py --no-settings
+      - run: python tools/spec_check.py   # protocol-spec.md section 3 against the packet types and limits in the code

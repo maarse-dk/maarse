@@ -336,7 +336,7 @@ fun AppShell(nav: Nav) {
             val onHome = s == Screen.Home && !mcChat && !reading
             Column(Modifier.fillMaxSize()) {
                 // Screens without the bar keep clear of the system navigation bar themselves.
-                Box(Modifier.weight(1f).then(if (onHome) Modifier else Modifier.navigationBarsPadding())) {
+                Box(Modifier.weight(1f).then(if (onHome) Modifier else Modifier.aboveSystemBars())) {
                     ScreenContent(nav, s, mcChat)
                 }
                 if (onHome && !keyboardOpen) BottomBar(nav)
@@ -492,7 +492,7 @@ private fun WideLayout(nav: Nav, keyboardOpen: Boolean) {
     val you = nav.tab == Tab.YOU
     val detail = s is Screen.Chat || s is Screen.Contact || s is Screen.Manage
     val listPlace = nav.tab == Tab.CHATS && (s == Screen.Home || detail)
-    Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).navigationBarsPadding()) {
+    Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).aboveSystemBars()) {
         when {
             you && (s == Screen.Home || s is Screen.Page || s is Screen.Net) -> {
                 Rail(nav, keyboardOpen)

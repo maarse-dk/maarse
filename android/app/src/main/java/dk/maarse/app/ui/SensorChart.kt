@@ -51,6 +51,7 @@ import java.util.TimeZone
 internal fun SensorHistoryChart(
     points: List<Pair<Double, Double?>>, from: Double, to: Double, unit: String,
     lines: List<Double> = emptyList(), lineLabels: List<String> = emptyList(),
+    hint: Boolean = true,
     fmt: (Double) -> String,
 ) {
     val pal = Palette.c
@@ -186,7 +187,7 @@ internal fun SensorHistoryChart(
             }
         }
         if (zoom != null) SecondaryButton(tr("Show the whole period"), { zoom = null; at = -1 })
-        else RawText(tr("Pinch with two fingers to zoom. Touch the graph to read a value."), style = Type.rowSub, color = pal.textSub, modifier = Modifier.padding(top = 2.dp))
+        else if (hint) RawText(tr("Pinch with two fingers to zoom. Touch the graph to read a value."), style = Type.rowSub, color = pal.textSub, modifier = Modifier.padding(top = 2.dp))
     }
 }
 

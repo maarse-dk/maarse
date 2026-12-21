@@ -19,13 +19,14 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
@@ -236,7 +237,7 @@ private fun FullScene(
     camera: Boolean, facing: Sight.Facing?, seen: List<SightRules.Seen>, onPick: (String) -> Unit, onBack: () -> Unit,
     side: Boolean = false, top: @Composable () -> Unit = {}, middle: @Composable () -> Unit = {}, bottom: @Composable () -> Unit,
 ) {
-    Dialog(onBack, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    AppWindow(onBack, fullScreen = true, background = Color.Black) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         val view = LocalView.current
         LaunchedEffect(window) {
@@ -304,7 +305,7 @@ private fun FullScene(
                     }
                 }
             }
-            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.systemBars))) {
                 Column(Modifier.align(Alignment.TopStart).padding(8.dp).padding(end = if (beside) SIDE_DP.dp else 0.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(PANEL).clickable(onClick = onBack), contentAlignment = Alignment.Center) {

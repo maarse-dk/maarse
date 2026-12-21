@@ -63,7 +63,7 @@ async function open(port) {
   const closeDialogs = () => ev(`document.querySelectorAll(".scrim:not([hidden])").forEach(s => { if (s.querySelector(".dlg")) s.remove(); })`);
   // "Play a game" is in the More menu of the conversation (the three dots), next to Contact and Safety number.
   const playMenu = async () => { await ev(`[...document.querySelectorAll('button[aria-label="More"]')].find(b => !b.closest(".gm-bar") && b.getClientRects().length).click()`); await until(`[...document.querySelectorAll("#ctx .ci")].some(c => c.textContent.trim() === "Play a game")`, "the Play a game entry"); await ev(`[...document.querySelectorAll("#ctx .ci")].find(c => c.textContent.trim() === "Play a game").click()`); };
-  return { ev, until, load, shot, click, closeDialogs, playMenu, errors };
+  return { ev, until, load, shot, click, closeDialogs, playMenu, errors, cdp };
 }
 
 try {
@@ -71,7 +71,7 @@ try {
   await sleep(800);
   start("b", ["--http", "127.0.0.1:8572", "--listen", "off", "--peer", "127.0.0.1:4570"]);
   await sleep(1500);
-  procs.push(spawn(browser, ["--headless=new", "--remote-debugging-port=9397", `--user-data-dir=${join(tmp, "browser")}`, "--no-first-run", "about:blank"], { stdio: "ignore" }));
+  procs.push(spawn(browser, ["--headless=new", "--remote-debugging-port=9397", `--user-data-dir=${join(tmp, "browser")}`, "--no-first-run", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "about:blank"], { stdio: "ignore" }));
   for (let i = 0; i < 40; i++) { await sleep(300); try { await fetch("http://127.0.0.1:9397/json"); break; } catch {} }
 
   const a = await open(8571), b = await open(8572);
@@ -137,8 +137,9 @@ try {
     if (!listOpen) await p.playMenu();
     await p.until(`document.querySelector(".gm-pick .gm-list > button")`, "the list of games");
     await p.ev(`[...document.querySelectorAll(".gm-pick .gm-list > button")].find(o => o.querySelector(".tx b").textContent === ${JSON.stringify(name)}).click()`);
-    // Tilewords asks for the language in a second step; the first language is chosen.
-    if (name === "Tilewords") await p.click("Challenge");
+    // Tilewords asks for the language in a second step. The first language is Danish, but the words below are English:
+    // choose English, or a rack with no Danish word from the list fails the game at random.
+    if (name === "Tilewords") { await p.click("English"); await p.click("Challenge"); }
   };
 
   // Four in a row.
@@ -347,12 +348,104 @@ try {
     ok("Tilewords drag and drop: rack to square, square to square, back to the rack, reorder");
     await a.shot("22a-words-dragged");
   }
+  // The board is a zoomable viewport (zoom, pan, double tap, drag and drop inside it, the small window, the first tile of a move).
+  {
+    const zs = () => a.ev(`({ z: gm.zoom.z, x: gm.zoom.x, y: gm.zoom.y, init: gm.zoom.init, saved: !!gm.zoom.saved, start: gm.zoom.start })`);
+    const settled = () => a.until(`!document.querySelector('.gm-zoom[data-moving="1"]')`, "the zoom to settle");
+    const view = () => a.ev(`(() => { const r = document.querySelector(".gm-zoom").getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; })()`);
+    const touch = (kind, id, x, y, tg = `document.querySelector(".gm-zoom")`) => `(${tg}).dispatchEvent(new PointerEvent(${JSON.stringify(kind)}, { bubbles: true, cancelable: true, pointerId: ${id}, isPrimary: ${id === 21}, pointerType: "touch", button: 0, clientX: ${x}, clientY: ${y} }))`;
+    // Two pages are open; a page in the background gets no animation frames, which the zoom (and the edge pan) needs.
+    await a.cdp("Page.bringToFront");
+    await a.until(`gm.zoom.init`, "the board viewport to initialise " + JSON.stringify(await a.ev(`({zoom: !!document.querySelector(".gm-zoom"), w: document.querySelector(".gm-zoom")?.clientWidth, dlg: !!document.querySelector(".gm-dlg, .dlg"), title: document.querySelector(".dlg h2, .gm-title")?.textContent, body: document.body.innerText.slice(0, 200)})`)));
+    let st = await zs();
+    if (!st.init || Math.abs(st.z - 1) > 0.01) throw new Error("the board did not open at fit on a 390 px wide screen: " + JSON.stringify(st));
+    await a.shot("zoom-1-fit");
+    const v = await view(), cx = v.l + v.w / 2, cy = v.t + v.h / 2;
+    // Ctrl + wheel zooms around the pointer.
+    await a.ev(`document.querySelector(".gm-zoom").dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -70, clientX: ${cx}, clientY: ${cy} }))`);
+    st = await zs();
+    if (st.z < 1.6 || st.z > 3.01) throw new Error("the wheel did not zoom in: " + JSON.stringify(st));
+    // A drag moves the board and keeps it inside the viewport.
+    const before = st;
+    for (const e of [touch("pointerdown", 21, cx, cy), touch("pointermove", 21, cx + 20, cy + 10), touch("pointermove", 21, cx + 60, cy + 30), touch("pointerup", 21, cx + 60, cy + 30)]) await a.ev(e);
+    st = await zs();
+    const [vw, vh] = [v.w, v.h], side = Math.min(vw, vh) * st.z;
+    if (st.x === before.x && st.y === before.y) throw new Error("dragging did not move the board");
+    if (st.x > 0.5 || st.y > 0.5 || st.x < vw - side - 0.5 || st.y < vh - side - 0.5) throw new Error("the board left the viewport: " + JSON.stringify(st));
+    // Two fingers moving apart zoom in, up to three times.
+    for (const e of [touch("pointerdown", 21, cx - 30, cy), touch("pointerdown", 22, cx + 30, cy), touch("pointermove", 21, cx - 60, cy), touch("pointermove", 22, cx + 60, cy), touch("pointermove", 21, cx - 120, cy), touch("pointermove", 22, cx + 120, cy), touch("pointerup", 21, cx - 120, cy), touch("pointerup", 22, cx + 120, cy)]) await a.ev(e);
+    st = await zs();
+    if (st.z < 2.99 || st.z > 3.01) throw new Error("pinching did not reach the most zoom: " + JSON.stringify(st));
+    // A double tap goes back to fit (each tap is a touch down and up first, as on a phone, which also ends the drag before it).
+    for (const e of [touch("pointerdown", 21, cx, cy), touch("pointerup", 21, cx, cy)]) await a.ev(e);
+    await a.ev(`(() => { const t = document.querySelector('.gm-words button[data-pos="84"]'); for (const k of [0, 1]) t.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, clientX: ${cx}, clientY: ${cy} })); })()`);
+    await settled();
+    st = await zs();
+    if (Math.abs(st.z - 1) > 0.01) throw new Error("a double tap did not go back to fit: " + JSON.stringify(st));
+    ok("Tilewords zoom: wheel, drag, pinch and double tap, the board stays inside its viewport");
+    // Zoomed in, a tile is dropped on a square, and a tile held at the edge moves the board.
+    await a.ev(`document.querySelector(".gm-zoom").gmZoom.zoomAt(2.2, ${v.w / 2}, ${v.h / 2}, false)`);
+    await a.shot("zoom-2-in");
+    const [x0, y0] = await a.ev(cellXY(6 * 13 + 6));
+    await dragTo(a, `[...document.querySelectorAll('.gm-rack button')].find(b => b.dataset.tile === ${JSON.stringify(word[0])})`, x0, y0, "touch");
+    await a.until(`document.querySelectorAll(".gm-wc.new").length === 1 && document.querySelector('.gm-words button[data-pos="84"]').classList.contains("new")`, "the tile dropped on the zoomed board");
+    ok("Tilewords zoom: a tile dropped on the zoomed board lands on the square under it");
+    const xBefore = (await zs()).x;
+    const tileAt = await a.ev(cellXY(84));
+    const drag = (kind, x, y, tg) => a.ev(`(${tg}).dispatchEvent(new PointerEvent(${JSON.stringify(kind)}, { bubbles: true, cancelable: true, pointerId: 31, isPrimary: true, pointerType: "mouse", button: 0, clientX: ${x}, clientY: ${y} }))`);
+    const placed = `document.querySelector('.gm-words button[data-pos="84"]')`;
+    await drag("pointerdown", tileAt[0], tileAt[1], placed);
+    await drag("pointermove", tileAt[0] + 20, tileAt[1], "window");
+    // The lifted tile floats above the finger, so hold the finger low enough that the tile stays inside the viewport.
+    const edgeY = Math.min(v.t + v.h - 10, v.t + v.h / 2 + 70);
+    await drag("pointermove", v.l + v.w - 10, edgeY, "window");
+    await sleep(700);
+    let xAfter = (await zs()).x;
+    // The view may already sit against its right limit: then the left edge must move it.
+    if (Math.abs(xAfter - xBefore) <= 5) { await drag("pointermove", v.l + 10, edgeY, "window"); await sleep(700); xAfter = (await zs()).x; }
+    if (!(Math.abs(xAfter - xBefore) > 5)) throw new Error("holding a tile at the edge did not move the board: " + xBefore + " -> " + xAfter + " " + JSON.stringify(await a.ev(`(() => { const g = document.querySelector(".gm-ghost"), r = g && g.getBoundingClientRect(), z = document.querySelector(".gm-zoom").getBoundingClientRect(); return { ghost: r && [r.left, r.top], view: [z.left, z.top, z.right, z.bottom], want: [${v.l + v.w - 10}, ${edgeY}] }; })()`)));
+    await a.shot("zoom-3-drag");
+    // Out of the viewport (above it): the tile goes back to the rack.
+    await drag("pointermove", cx, v.t - 12, "window");
+    await drag("pointerup", cx, v.t - 12, "window");
+    await a.until(`document.querySelectorAll(".gm-wc.new").length === 0 && document.querySelectorAll(".gm-rack button").length === 7`, "the tile dragged out of the viewport back in the rack");
+    ok("Tilewords zoom: a held tile moves the board at the edge; dragged out of the viewport it returns to the rack");
+    await a.ev(`document.querySelector(".gm-zoom").gmZoom.goTo(1, 0, 0, false)`);
+    // A small window: squares under 28 px, so the board opens zoomed in; the first tile of a move zooms in, clearing it goes back.
+    await a.cdp("Emulation.setDeviceMetricsOverride", { width: 360, height: 640, deviceScaleFactor: 2, mobile: true });
+    await sleep(400);
+    await a.closeDialogs(); await openWords(a);
+    await a.until(`gm.zoom.init`, "the small board to open");
+    st = await zs();
+    const cell = await a.ev(`document.querySelector(".gm-zoom").gmZoom.side() / 13 * gm.zoom.z`);
+    if (!(st.start > 1.1) || cell < 27.5) throw new Error("the small board did not open zoomed in on comfortable squares: " + JSON.stringify(st) + " cell " + cell);
+    if (!await a.ev(`!!document.querySelector(".gm-zhint")`)) throw new Error("the first-use zoom hint is not shown");
+    await a.shot("zoom-4-small");
+    await a.ev(`document.querySelector(".gm-zhint button").click()`);
+    if (await a.ev(`!!document.querySelector(".gm-zhint") || !gm.zoomHintSeen`)) throw new Error("the zoom hint did not go away");
+    await a.ev(`document.querySelector(".gm-zoom").gmZoom.goTo(1, 0, 0, false)`);
+    await a.ev(`[...document.querySelectorAll('.gm-rack button')].find(b => b.dataset.tile === ${JSON.stringify(word[0])}).click()`);
+    await a.ev(`document.querySelector('.gm-words button[data-pos="84"]').click()`);
+    await a.until(`document.querySelectorAll(".gm-wc.new").length === 1`, "the first tile on the small board");
+    await settled();
+    st = await zs();
+    if (!(st.z > 1.1) || !st.saved) throw new Error("the first tile did not zoom in to its area: " + JSON.stringify(st));
+    await a.click("Clear");
+    await a.until(`document.querySelectorAll(".gm-wc.new").length === 0`, "the board cleared");
+    await a.until(`Math.abs(gm.zoom.z - 1) < 0.01 && !gm.zoom.saved`, "the view to go back after clearing");
+    ok("Tilewords zoom: the small window opens zoomed in, the first tile zooms to its area and Clear goes back");
+    await a.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await sleep(400);
+    await a.closeDialogs(); await openWords(a);
+    await a.until(`document.querySelector(".gm-words")`, "the board again");
+  }
   for (let i = 0; i < word.length; i++) {
     await a.ev(`[...document.querySelectorAll('.gm-rack button')].find(b => b.dataset.tile === ${JSON.stringify(word[i])} && !b.classList.contains("sel")).click()`);
     await a.ev(`document.querySelector('.gm-words button:nth-child(${6 * 13 + 6 + i + 1})').click()`);
     await a.until(`document.querySelectorAll(".gm-wc.new").length === ${i + 1}`, "the tile on the board");
   }
-  await a.until(`document.querySelector(".gm-game").innerText.includes("points")`, "the score of the word");
+  try { await a.until(`document.querySelector(".gm-game").innerText.includes("points")`, "the score of the word"); }
+  catch (e) { throw new Error(e.message + " | word " + word + ", rack " + rack + ", board text: " + await a.ev(`(document.querySelector(".gm-game")?.innerText || "no .gm-game").replace(/\\s+/g, " ").slice(-300)`)); }
   await a.shot("22-words-preview");
   await a.until(`[...document.querySelectorAll("button")].some(x => x.textContent.trim() === "Send move" && !x.disabled)`, "Send move");
   await a.click("Send move");

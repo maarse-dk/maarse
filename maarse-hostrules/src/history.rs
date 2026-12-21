@@ -1,5 +1,5 @@
 //! Message history: the companion protocol part (commands 0x30-0x33,
-//! events 0xB0-0xB9) shared by maarse-host (which stores the log on disk,
+//! events 0xB0-0xB3 and 0xAD) shared by maarse-host (which stores the log on disk,
 //! `history.rs` there) and the Denmark simulator (in memory). See
 //! maarse-host's `history.rs` for the record format and the protocol.
 
@@ -9,7 +9,8 @@ pub const CMD_GET_HISTORY: u8 = 0x30;
 pub const CMD_MARK_READ: u8 = 0x31;
 pub const CMD_GET_READ_STATE: u8 = 0x32;
 pub const CMD_DELETE: u8 = 0x33;
-pub const EV_DELETED: u8 = 0xB9;
+/// 0xAD, not 0xB9: 0xB9 is the companion event `SweepRecState`.
+pub const EV_DELETED: u8 = 0xAD;
 pub const DEL_OUTGOING: u8 = 1;
 pub const DEL_CONVERSATION: u8 = 2;
 pub const EV_ITEM: u8 = 0xB0;
@@ -152,3 +153,29 @@ pub fn read_mark_frame(conv: Address, up_to: u64, unread: usize) -> Vec<u8> {
     frame(EV_READ_MARK, &b)
 }
 
+
+#[cfg(test)]
+mod code_tests {
+    use super::*;
+    use maarse_core::companion::Event;
+
+    /// The history events share the event number space with the companion events (spec 9.3): none may reuse a number.
+    #[test]
+    fn history_event_codes_are_distinct_from_companion_events() {
+        let codes = [EV_ITEM, EV_END, EV_READ_MARK, EV_INFO, EV_DELETED];
+        for (i, a) in codes.iter().enumerate() {
+            for b in &codes[i + 1..] {
+                assert_ne!(a, b);
+            }
+        }
+        // Every companion event code from 0x81 up that the core can decode must not be a history code.
+        for code in 0x81u8..=0xff {
+            let mut frame = vec![code];
+            frame.extend_from_slice(&[0u8; 40]);
+            if Event::decode(&frame).is_ok() {
+                assert!(!codes.contains(&code), "0x{code:02x} is both a companion event and a history event");
+            }
+        }
+        assert_eq!(EV_DELETED, 0xAD);
+    }
+}

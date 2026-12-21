@@ -16,7 +16,7 @@ prototype disagree, this page wins.
 
 1. [Principles](#principles)
 2. [Foundations](#foundations): colour, type, spacing, shape, depth, motion, icons, touch targets
-3. [The 20 design rules](#the-20-design-rules)
+3. [The 21 design rules](#the-21-design-rules)
 4. [Components](#components)
 5. [Navigation](#navigation)
 6. [Sitemap](#sitemap)
@@ -149,7 +149,7 @@ All text scales with the system font size. Rows grow in height and never clip.
 
 Every tappable element is at least **48 × 48 dp**. Primary buttons are 52 dp high. Play buttons are 48 dp circles. Grid cells in the tone designer are at least 48 dp high.
 
-## The 20 design rules
+## The 21 design rules
 
 1. **Four fixed tabs: Chats · Map · Explore · You.** People are found with Search and + New chat in Chats. Explore is Pages: search, favourites and Announced now. The bottom bar is shown only on a tab's root.
 2. **Chats is the main function.** It shows only conversations, with at most one banner. There is one slim top bar with a large title, search and +. Above the list there is at most one line, in this order: alarm, then not connected, then nothing. Filters and people live in Search. Everything else is added from You and Explore.
@@ -209,6 +209,24 @@ Every tappable element is at least **48 × 48 dp**. Primary buttons are 52 dp hi
     - Every action has its own verb and object ("Give a nickname", "Name the sensor", "Remove from the network"), never "Rename" or "OK".
     - Jargon appears only in Advanced view, which is turned on at the bottom of You.
     - Search finds everything and shows the path.
+21. **Everything is reachable.** Every control on every screen can be reached and operated at any window size, font size and system-bar setup. A screen either fits or scrolls; there is no third case.
+    - A full screen, guide step, board or dialog body is built with `ReachScaffold` or `Modifier.reachableBody(minHeight)` in `ui/Design.kt`: it fills the height when its content fits and scrolls when it does not. Never use a fixed height or `fillMaxHeight()` for a body that holds controls.
+    - A primary action that must stay visible sits in the bottom bar of the scaffold (`aboveSystemBars()`): above the navigation bar and the keyboard, clear of a cut-out at the sides. In a window that is too short for a pinned bar (landscape, split screen), the bar moves into the scrolling body.
+    - No screen decides its layout from the window height alone (`screenHeightDp >= 500` and the like). Fixed-aspect content (boards, map) takes the space that is left, and the buttons under it stay inside the scroll.
+    - Dialog text scrolls and never pushes the buttons out of the window. Large fonts grow the controls and wrap the text; nothing is clipped.
+    - Windows: a full-screen window is opened only with `AppWindow(onDismiss, fullScreen = true)` (`ui/AppDialog.kt`), which sets `decorFitsSystemWindows = false` so Compose sees the real insets. A plain dialog window with the default reports no insets on Android 15+ and put the setup guide's primary button under the three-button navigation bar. Cards use `AlertDialog`/`ConfirmDialog`; sheets use `Sheet` or `BareSheet`. Raw `Dialog`, `ModalBottomSheet`, `Popup` are not used outside the wrappers.
+    - Insets: every bottom bar and every floating control clears `safeInsets` (system bars + tappable elements + cut-out + keyboard), through `aboveSystemBars()` or `ReachScaffold`. `navigationBarsPadding()` is not used. The arithmetic (`SafeInsets`) is a plain function with a unit test.
+    - Proof without a device: `ReachabilityRulesTest` (source rules over all of `ui/`), `SafeInsetsTest`, and `ReachLayoutTest`, which renders the scaffolds, the dialog card, the sheet and the guide on the JVM at seven window sizes and three font scales, with three-button (48 dp), gesture (24 dp) and keyboard insets, and fails if any clickable node cannot be brought wholly inside the window or is under 48 dp. `node tools/reach_lint_web.mjs` does the source check for the PC client and `tools/reach_check_web.mjs` audits rendered pages. All run in CI (`.github/workflows/reach.yml`). `tools/reach_check.py` on a phone remains the last, optional proof.
+
+### How a new screen stays reachable
+
+1. Is it a full screen, a guide step or a board? Build it on `ReachScaffold` (top bar, scrolling body, pinned bottom bar) or `GuideScaffold`. Do not write your own `Column(fillMaxSize())` with a fixed bar.
+2. Is it a dialog? `AlertDialog` (text scrolls, buttons wrap), `ConfirmDialog`, `Sheet`/`BareSheet`, or `AppWindow(fullScreen = true)` + `ReachScaffold`. Never `Dialog(...)`.
+3. A floating control (a pill, a zoom button, a FAB)? Put it in a `Box` whose parent already sits inside the safe area, or add `windowInsetsPadding(safeInsets)`; never an absolute offset.
+4. Fixed heights only for content that has no controls (a chart, a map) and sits inside a scrolling body; a button never gets a fixed container height of 200 dp or more.
+5. Touch targets are at least 48 dp. Run `./gradlew :app:testDebugUnitTest --tests 'dk.maarse.app.Reach*'`; if the source rules flag your function, fix the layout, and only add an allow-list entry (with a reason) when the content really scrolls elsewhere.
+6. On the PC client: dialogs are `.dlg` with the sticky `.foot` for buttons; `node tools/reach_lint_web.mjs` fails on a new kind of dialog container.
+
 
 ## Components
 
@@ -489,6 +507,29 @@ Choices that change the route through the guide are made at the start: "My radio
 - Colour is never the only signal: state is also said in words or with an icon.
 - Text scales with the system font. Layouts wrap and never clip.
 - Reduced motion turns animations off. See [Motion](#motion).
+
+### Reachability and the test matrix
+
+Rule 21 is checked on the dev phone with `adb shell wm size`, `wm density` and `settings put system font_scale`, always restored afterwards (`tools/reach_check.py drive` does this in a `finally` block; the phone's normal font scale is 1.1).
+
+| Case | Window (dp) | Font scale | Why |
+|---|---|---|---|
+| Small phone | 320 × 568 | 1.0 | smallest realistic phone |
+| Compact phone | 360 × 640 | 1.3 | common small phone with a large font |
+| S25-like | 360 × 780 | 1.0 and 1.15 | the owner's phone, where the bug was seen |
+| Tall phone (S26 Ultra class) | 412 × 915 | 1.0 and 2.0 | very tall, very large font |
+| Landscape phone | 780 × 360 | 1.0 | short window, keyboard covers most of it |
+| Split screen / small window | 360 × 400 | 1.0 | multi-window |
+| Fold cover screen | about 360 × 840 | 1.0 | narrow and tall |
+| Fold unfolded | about 700 × 780 | 1.0 | near square, two panes |
+| Navigation | gesture bar and three-button bar | | the bottom inset differs |
+| Keyboard open | every screen with a text field | | the keyboard inset |
+
+A control is reachable when, at some scroll position, it lies completely inside the window and not under the status bar or the navigation bar. Results per screen and case are in [review-responsive-audit.md](review-responsive-audit.md).
+
+## Zoomable boards
+
+A board with many small squares (Tilewords, 13 x 13) sits in a zoomable viewport instead of being scaled to the width, so every screen size works. Zoom 1 is "fit" and the limit is 3 x. It opens at fit when squares are at least 28 dp and otherwise zoomed in (squares of about 34 dp) on the last played word. Pinch, drag with inertia and clamping, and double tap to toggle; a tap on a square that is too small zooms in to it first. The tile rack and the action buttons are pinned under the viewport (through the `frame` of `GameDialog` in the shared `ReachScaffold`) at a constant size, never scaled by the board zoom. A lifted tile sits above the finger, the board pans at the viewport edge, and a tile dragged out of the viewport returns to the rack. Reduced motion turns the gliding and the animated zoom off. The PC client behaves the same (`gmZoomable`). The math is `BoardZoom.kt`, unit tested.
 
 ## Light and dark
 

@@ -56,7 +56,7 @@
 //! * `0xB1 HistoryEnd`: req (u16) | conv (16) | count (u8) | more (u8)
 //!   | oldest id (u64).
 //! * `0xB2 ReadMark`: conv (16) | up to and including id (u64) | unread (u16).
-//! * `0xB9 Deleted`: the same fields as `Delete`.
+//! * `0xAD Deleted`: the same fields as `Delete`.
 //! * `0xB3 HistoryInfo`: enabled (u8) | days (u16) | count (u32) |
 //!   newest id (u64). Sent on connect; the client only uses history
 //!   once it has received this.

@@ -45,7 +45,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.TextButton
@@ -691,8 +690,8 @@ private fun McNodeScreen(n: Node.McNode, mc: Node.MeshCoreAccess, onChat: () -> 
 @Composable
 private fun LoginSheet(n: Node.McNode, name: String, onDone: () -> Unit) {
     var password by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDone, modifier = Modifier.statusBarsPadding()) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    BareSheet(onDone) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NodeAvatar(n, 40)
                 Column(Modifier.weight(1f)) {
@@ -742,12 +741,12 @@ private fun LoggedIn(n: Node.McNode, name: String, mc: Node.MeshCoreAccess) {
     LaunchedEffect(n.key, McNav.loginKind) { while (McNav.loginKind == 0) { Node.mcAsk("repeater-status:${n.key}"); delay(1_500) } }
     when (McNav.loginKind) {
         1, 2 -> RepeaterAdminScreen(n, name, mc, admin = McNav.loginKind == 1, onLogout = { McNav.loggedIn = null; McNav.loginKind = 0 })
-        3 -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        3 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             RawText(tr("Could not log in to {0}", name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(McNav.loginNote, color = muted)
             Button(onClick = { McNav.loggedIn = null; McNav.loginKind = 0 }, Modifier.heightIn(min = 48.dp)) { Text("Try again") }
         }
-        else -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             RawText(tr("Logging in to {0}…", name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text("The password is sent over the radio. This takes a few seconds.", color = muted)
             LinearProgressIndicator(Modifier.fillMaxWidth(), color = Mc.color, trackColor = Mc.container)

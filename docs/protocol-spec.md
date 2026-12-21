@@ -105,7 +105,7 @@ Flags byte:
 | Bits | Field | Value |
 | --- | --- | --- |
 | 7–6 | version | `VERSION = 0` |
-| 5–2 | packet type | 0–11, see 3.2 |
+| 5–2 | packet type | 0–15, see 3.2 |
 | 1 | path present | `FLAG_HAS_PATH = 0b10` |
 | 0 | region present | `FLAG_REGION = 0b01` |
 
@@ -149,7 +149,7 @@ Fixed header length `FIXED_HEADER = 18`. The full header length is
 neighbor table (role, coverage, bridge choice, mobile flag, post office class,
 time, mail waiting). When it is sent depends on the software:
 
-* **Quiet mode** (firmware and host from 2026-11-30, working copy): no timed
+* **Quiet mode** (firmware and host since 2026-11-30): no timed
   hellos. A node scans once 5-35 s after a start, and sends one ordinary hello,
   at most one a minute, when its role changes, it starts or stops moving or
   being an edge bridge, its chosen bridge changes, or a post office gets mail
@@ -227,7 +227,7 @@ with a stamp too (section 4.3).
 | `MAX_PACKET` | 255 bytes (largest LoRa packet) | `lib.rs` |
 | `MAX_HOPS` | 64 (decoder rejects `hops > 64`) | `lib.rs` |
 | `MAX_PATH` | 12 hops (24 bytes of path) | `lib.rs` |
-| `LOCAL_SCOPE` | 8 hops for flooded channels, announces and probes | `lib.rs` |
+| `LOCAL_SCOPE` | 8 hops for flooded channels, probes and key requests (and a mobile node's announces) | `lib.rs` |
 | `MAX_DIRECT_PAYLOAD` | 255 − 18 − 1 − 24 = **212** bytes | `router.rs` |
 
 `MAX_DIRECT_PAYLOAD` is the payload budget for any source-routed packet, so a
@@ -271,7 +271,8 @@ is a receiver policy and preserves the wire encoding.
 Source: `maarse-crypto/src/lib.rs` (`Identity::announce`, `verify_announce`).
 
 Sent as packet type 2 with destination = the announcing node's address, no
-path, flooded within `LOCAL_SCOPE`.
+path, flooded within `ANNOUNCE_SCOPE` (3 hops), or `LOCAL_SCOPE` (8) for an announce whose
+role flags carry `ROLE_MOBILE` (see "Announce scope" in 4.2).
 
 ```text
 offset 0   Ed25519 public key (32)
@@ -299,10 +300,11 @@ destination; the signature must verify.
 Announce intervals are implementation choices. `maarse-host` announces every
 600 s (`ANNOUNCE_EVERY`, `maarse-host/src/node.rs`). The firmware announces
 5-35 s after a start (at random), then every 15 minutes
-(`RadioConfig::BOOT_ANNOUNCE_S`) until it hears a repeater or an anchor, and
-from then on at the interval in the radio settings
-(`RadioConfig::announce_interval_s`, default 12 h), each time ±10 % at
-random (`firmware/common/src/node.rs`).
+(`RadioConfig::BOOT_ANNOUNCE_S`) until it hears a repeater or an anchor, or has
+chosen an edge bridge (5.9), and from then on at the interval in the radio
+settings (`RadioConfig::announce_interval_s`; 0 means the default: 12 h
+(`DEFAULT_ANNOUNCE_S`) for a client, 6 h (`FORWARDER_ANNOUNCE_S`) for a node
+that forwards), each time ±10 % at random (`firmware/common/src/node.rs`).
 
 ### 4.2 App data fields
 
@@ -317,13 +319,23 @@ Source: `maarse-core/src/appdata.rs`.
 0x05 | len | UTF-8 name (at most MAX_NAME = 24 bytes)                    display name
 0x06 | len | role (1) | flags (1) [| bridge (PathId, u16 BE)]          role (len 2, or 4 with the chosen edge bridge)
 0x07 | len | capabilities (1) [| capabilities 2 (1)]                    capabilities (len 1 or 2)
+0x08 | len | person address (16) | device index (1)                         linked device (len 17)
+0x09 | len | antenna height (u16, 0.1 m) | antenna gain (i8, 0.5 dB) | tx power (i8, dBm) | owner (UTF-8, the rest)
+                                                                         site (fixed nodes, `MAX_OWNER` = 40)
 ```
+
+`0x08` is a claim only ("I am device i of person M"); it is trusted after the
+device's certificate has been checked (`maarse_crypto::person`, section 6.4).
+`0x09` is filled in by the owner of a fixed node and is not proven, like the name.
 
 Capabilities (`APP_CAPS`): bit 6 `CAP_COMPACT` (reads compact forward-secrecy
 messages, section 6.3), bit 0 `CAP_TEXTZ` (reads compressed text, content
 type `TEXT_Z`, section 7.1), bit 1 `CAP_BUNDLE` (reads mail bundles,
 `OP_BUNDLE`, section 8.1), bit 7 `CAP_PROOF` (proves delivery, section 5.5;
-since 2026-11-27). A sender compresses text and bundles mail only for
+since 2026-11-27). Host-only bits: bit 2 `CAP_SEQ` (reads sequence-numbered
+content, `SEQ`, 7.1), bit 3 `CAP_CALL_DG` (takes call audio as datagrams),
+bit 4 `CAP_FILE_PULL` (takes files the pull way, section 7.3), bit 5 `CAP_PAGES`
+(shares `maarse://` pages, section 7.1). A sender compresses text and bundles mail only for
 a recipient whose announce has the bit; older nodes skip the field by its
 length. The second byte (since 0.9.13; older nodes send one byte
 and read only the first): bit 0 `CAP2_MAILKEY` (takes the weekly mail key,
@@ -348,13 +360,18 @@ with the same or better delivery (docs/denmark/README.md).
 | `APP_NAME` | 0x05 |
 | `APP_ROLE` | 0x06 |
 | `APP_CAPS` | 0x07 |
+| `APP_PERSON` | 0x08 |
+| `APP_SITE` | 0x09 |
 | `ROLE_HEARS_REPEATER` | 0x01 (role flags bit 0: "I hear a repeater or anchor directly") |
 
 Role flags: bit 0 `ROLE_HEARS_REPEATER` (the sender hears a repeater or
 anchor directly), bits 1-2 the number of edge bridges heard (0-3; hellos send
 0), bit 3 `ROLE_MOBILE` (the sender is moving: routes to it are looked up
-afresh after `MOBILE_ROUTE_MS`, 5 minutes, and it never acts as an edge
-bridge). Firmware sets the bit by itself only for clients and relays whose
+afresh after `MOBILE_ROUTE_MS`, 5 minutes, and the automatic role never makes it
+an edge bridge, 5.9), bits 4-5 the post office class (`ROLE_MAIL_SHIFT` = 4,
+`ROLE_MAIL_MASK` = 0x30: 0 none, 1 small flash, 2 megabytes, 3 a host with a disk;
+section 8.1). Bit 6 `HELLO_TIME` is used only in a `Hello`: a time (u32 BE, Unix s)
+and a stratum (u8) follow the bridge field. Firmware sets the bit by itself only for clients and relays whose
 best repeater keeps changing; a repeater or anchor never sets it. The optional bytes 2-3 name the edge bridge the sender has
 chosen (a node without coverage relies on the nearest relay that hears a
 repeater, see GUIDE "Edge bridges in role auto"); receivers that read only
@@ -362,8 +379,9 @@ role and flags are unaffected.
 
 Parsing rules (`appdata::parse`):
 
-* Fields `0x01` and `0x02` have fixed sizes and must come first, in that order
-  (when present).
+* Fields `0x01` and `0x02` have fixed sizes. A sender puts them first, in that
+  order (when present); the parser accepts them at any position and does not
+  check the order.
 * Every field type `>= 0x03` is TLV: `type | length | data`. A receiver skips
   unknown TLV types by their length, and reads only the bytes it knows inside
   a known field (so fields may grow).
@@ -442,7 +460,7 @@ no I/O and no clock; it turns received bytes and timestamps into actions.
 | --- | --- |
 | Client (0) | never |
 | Repeater (1), Anchor (3) | yes, unless energy is Critical |
-| Relay (2) | yes, unless energy is Critical, and only while `hops < min(relay_hops, 7)`; `DEFAULT_RELAY_HOPS = 4` |
+| Relay (2) | yes, unless energy is Critical, and only while `hops < min(relay_hops, MAX_RELAY_HOPS)`; `MAX_RELAY_HOPS` = 12; `DEFAULT_RELAY_HOPS = 4` |
 
 Auto (stored value 4) is not a router role: the node is a client while it hears a
 repeater or anchor and a relay after 120 s without one (checked every 15 s), and an
@@ -451,7 +469,7 @@ used by the radio firmware and by `maarse-host`; a neighbour sees only the role 
 effect.
 
 Energy also limits floods (`on_flood`): at `Low`, local floods (channel,
-announce, probe) are not forwarded; at `Critical` nothing is forwarded.
+announce, probe, key request, mail sync) are not forwarded; at `Critical` nothing is forwarded.
 
 ### 5.2 Path discovery
 
@@ -460,8 +478,8 @@ announce, probe) are not forwarded; at `Critical` nothing is forwarded.
    `reply token (16, random) | [first queued Data payload] | stamp (5)`.
    The first queued `Data` message for the target is included when
    `16 + len + 5 <= MAX_DIRECT_PAYLOAD`; the reply then also acknowledges it.
-   Since 0.9.14 one attempt, the second after the first one failed (resends
-   and repeated requests together, `BARE_ATTEMPT`), goes without the message:
+   Since 0.9.14 one attempt, the third request (the second retry; resends
+   and repeated requests together, `BARE_ATTEMPT` = 2 counted from 0), goes without the message:
    a target that cannot open it (it restarted and lost the session) answers
    nothing (section 5.5), and without this the route was never found, so the
    messages queued behind it were dropped too.
@@ -509,6 +527,7 @@ share delivered +0.2, +7.0, +5.2, +0.3 and -1.3 points
 ```text
 bucket = (clamp(snr_db, -20, 19) + 20) / 5            -- 0..7
 delay  = bucket × slot_ms + energy_penalty + (Relay ? 2 × slot_ms : 0) + extra_flood_delay_ms
+         (doubled while load control is on and the load is high)
 ```
 
 High SNR (a near neighbour) gives a long wait, so distant forwarders send
@@ -532,8 +551,9 @@ sensitivity floor plus 5 dB:
 | floor (dB) | −5 | −8 | −10 | −13 | −15 | −18 | −20 |
 | weak limit (dB) | 0 | −3 | −5 | −8 | −10 | −13 | −15 |
 
-Scope: channel, announce and probe floods stop at `LOCAL_SCOPE` (8) hops;
-other floods at `MAX_HOPS` (64).
+Scope: channel, probe and key request floods stop at `LOCAL_SCOPE` (8) hops;
+announces at `ANNOUNCE_SCOPE` (3), or `LOCAL_SCOPE` for a mobile node's announce
+(4.2); `MailSync` at `MAIL_SCOPE` (2); other floods at `MAX_HOPS` (64).
 
 #### 5.3.3 Choosing the reply trail
 
@@ -658,7 +678,8 @@ could not be opened, extra items in a mail bundle). The fix is part of releases 
 older sender adds, so every sender of deposits has to be updated.
 An acknowledgement of an earlier copy still counts while the resend is looking
 for a route; the resend is then dropped (5.2).
-A node marked `mobile` ignores routes older than `MOBILE_ROUTE_MS` = 300 000 ms.
+A node marked `mobile`, or sending to a destination that announced `ROLE_MOBILE`, ignores routes
+older than `MOBILE_ROUTE_MS` = 300 000 ms and searches again.
 
 #### 5.6.1 Many messages at once (sender behaviour, radios)
 
@@ -668,8 +689,8 @@ A radio paces the direct messages its client (or its sensor setup) sends
 (`Router::send_paced`). Per destination:
 
 * The next message is sent when the one before it has been acknowledged or
-  given up, or has waited a quarter of the ack timeout (`PACE_PATIENCE`, 5 s
-  by default; counted again after a resend).
+  given up, or has waited a quarter of the ack timeout (`ack_timeout / PACE_PATIENCE`
+  with `PACE_PATIENCE` = 4, so 5 s by default; counted again after a resend).
 * At most `PACE_WINDOW` = 4 are unacknowledged on the air at a time.
 * At most `PACE_SPAN` = 6 are sent after the oldest unacknowledged one. A
   receiver keeps the keys of only 8 skipped messages (section 6), so a resend
@@ -755,7 +776,8 @@ repeater network and must not be silenced by the group's own copies.
 * Neighbours learn each other's role from the role app-data field
   (`0x06`, section 4.2), from 0-hop announces.
 * `is_edge_bridge`: the node is a `Relay`, it hears a repeater or anchor
-  directly (within `EDGE_WINDOW_MS` = 300 000 ms), and at least one recent
+  directly (within `EDGE_WINDOW_MS` = 300 000 ms; in quiet mode a repeater or anchor that
+  does not move counts for `FIXED_WINDOW_MS` = 13 h), and at least one recent
   non-repeater neighbour does **not** (by its own `ROLE_HEARS_REPEATER` flag;
   for neighbours without the field, a guess: it forwards floods and no
   repeater has been heard echoing it).
@@ -768,8 +790,8 @@ Enabled when `carry_copies > 0` (firmware: relays with 4 copies; off
 elsewhere). A `Data` message the router gives up on (path request failed, or
 no ack after all retries) is carried with `carry_copies` tokens
 ("binary spray and wait"), for `CARRY_TTL_MS` = 2 h (30 min up to 0.9.23), at most
-`CARRY_MAX` messages, kept in RAM only: 32 on nRF52840 radios, 16 on ESP32-S3
-radios, 8 elsewhere. When that time is over the message is given up: copies waiting for a
+`CARRY_MAX` messages, kept in RAM only: 32 on nRF52840 radios (`carry32`), 16 on ESP32-S3
+radios (`carry16`), 32 on `maarse-host` (`carry32`, with room for `CARRY_CAP` = 128 with `big-carry`), 8 elsewhere. When that time is over the message is given up: copies waiting for a
 route are dropped and it is not resent or carried again, while an
 acknowledgement of a copy already on its way still counts (source after
 0.9.14; before, an attempt that failed after the expiry started a new
@@ -846,9 +868,9 @@ first byte of an encoded packet (lower goes first):
 | --- | --- | --- |
 | 0 | `PRIO_CONTROL` | `Ack`, `PathResponse`, `Carry` without path (delivered notice) |
 | 1 | `PRIO_DIRECT` | `Data`, `Datagram`, `Carry` handoff, `Deposit`, `Control`; channel messages to the bulletin channel (`priority_with`); anything that is not a version-0 packet |
-| 2 | `PRIO_CHANNEL` | `Channel` |
+| 2 | `PRIO_CHANNEL` | `Channel`, `Hello`, `Summary` |
 | 3 | `PRIO_BULK` | `Fragment` |
-| 4 | `PRIO_FLOOD` | `PathRequest`, `Announce`, `Probe` |
+| 4 | `PRIO_FLOOD` | `PathRequest`, `Announce`, `Probe`, `KeyRequest`, `MailSync` |
 
 Radio nodes size the flood slot from their radio settings: `qos::slot_ms` (the
 airtime of a 24-byte packet, clamped to 20–2000 ms), and they scale the ack,
@@ -1071,8 +1093,8 @@ Rules:
   a trailer `"EPO1" | epoch (u64 LE)` (older versions ignore it). The first
   epoch is random and it goes up with every synced write. The same number is
   kept in a marker file outside the data folder
-  (`%LOCALAPPDATA%\Maarse\state` on Windows, `~/.local/state/maarse`
-  elsewhere, or `MAARSE_STATE_DIR`; the Android app keeps it in its no-backup
+  (`%LOCALAPPDATA%\Maarse\state` on Windows, `$XDG_STATE_HOME/maarse`, else `~/.local/state/maarse`
+  elsewhere, or `MAARSE_STATE_DIR` first; the Android app keeps it in its no-backup
   folder, and the Linux service files and `install-server.sh` use
   `/var/lib/<service>-state`). The marker is written first: **if it cannot be
   written, the message is not sent.** At start the file is used only if its
@@ -1156,7 +1178,7 @@ the hashtag channel `#bulletin` whose plaintext is:
 
 ```text
 0xB1 | timestamp (u32 BE, Unix seconds) | Ed25519 signature (64) | text
-signature over: "maarse/bulletin/v1" | channel address (16) | timestamp (BE) | text
+signature (Ed25519) over the SHA-256 digest of: "maarse/bulletin/v1" | channel address (16) | timestamp (BE) | text
 ```
 
 `TAG` = 0xB1 (never valid as the first byte of UTF-8), `OVERHEAD` = 69. The
@@ -1254,8 +1276,10 @@ entropy (32 random bytes)
   -> identity secret = master  (Ed25519 seed | X25519 secret)
 ```
 
-The phrase must be canonical (lowercase, single spaces); the passphrase must be
-NFKD-normalised. Today the node identity **is** the master identity.
+The phrase is normalised on input (any case and spacing is read, whitespace-separated words are
+lowercased) and then used in its canonical form (lowercase, single spaces); the passphrase must be
+NFKD-normalised by the caller (`recovery.rs` uses the bytes as given; the web client normalises, the host and
+the Android app use an empty passphrase). Today the node identity **is** the master identity.
 
 ---
 
@@ -1278,8 +1302,11 @@ The decrypted plaintext of a `Data` message starts with a content type byte:
 | 0x06 | `CALL` | call signalling or Opus audio; format belongs to the clients; TCP only |
 | 0x07 | `IP` | IP tunnel session setup (see `maarse-host/src/tunnel.rs`); TCP, or LoRa with `--tun-lora` |
 | 0x08 | `TEXT_Z` | text compressed with `maarse-core/src/textz.rs`; only to a recipient announcing `CAP_TEXTZ` |
+| 0x09 | `PERSON` | linked devices: `op (1)` \| data (the `person` module in `maarse-core/src/content.rs`); direct messages between a person's own devices |
+| 0x0A | `SEQ` | `n (u32 LE)` \| content: a sequence number in front of other content, so a receiver can show missing messages; only to a recipient announcing `CAP_SEQ`; hosts only |
 | 0x0B | `FILE_CANCEL` | file ID (u64 LE) \| who stopped it: 1 the sender, 2 the recipient (7.3) |
 | 0x0C | `FILE_REQUEST` | file ID (u64 LE) \| base (u16 LE) \| count (u8) \| missing (u32 LE, bit i = chunk base+i); base = the chunk count: all of it is here (7.3) |
+| 0x0D | `BOARD_POST` | a note for a page's notice board (`@board`): path length (u8) \| path \| text (UTF-8, at most `MAX_NOTE` bytes); kept if the page has a board and the sender may read it |
 | 0x0E | `SENSOR` | a report or the calibration from a sensor node to an owner (`op` 3 and 4), or, from a host to its clients, readings and alarms (`op` 1 and 2): `op (1)` then the body; see `docs/sensors.md` |
 | 0x0F | `GROUP` | a private group with members: `op (1)` \| group ID (16) \| rest. 1 header (from the owner only): version (u32 LE) \| key (32) \| name; 2 let me in; 3 refused or removed (from the owner only): version (u32 LE); 4 I leave. A header counts if its version is higher than ours, a removal if it is higher too. Direct messages only, between hosts; rules in `maarse-host/src/group.rs` |
 
@@ -1287,9 +1314,9 @@ The decrypted plaintext of a `Data` message starts with a content type byte:
 
 **Group history (backbone requests).** `9` GroupStore `public key (32) | time (u64, ms) | signature (64) | n (u16) | sealed channel payload`, answered with `Stored`; `10` GroupFetch `public key (32) | time | signature (64) | after (u64)`, answered with `0x87 count (u16) | count x (number (u64) | n (u16) | payload)`, at most about 3500 bytes. The group's signature covers `maarse/group-request/v1` \| post office address \| time \| `1` and SHA-256 of the payload, or `2` and `after`; the time may differ 10 minutes. Nothing secret is sent. The number is the post office's time in milliseconds, increasing within a group. A member stores what it writes and what it hears over radio, at the replica post offices of the address, and reads from the time it joined. Limits: 500 messages and 128 KB per group, 200 groups, 25 new groups per asking node, 30 days; when full, only a group unused for 7 days gives way.
 
-**Sensor history (backbone requests).** `11` HistoryStore `public key (32) | slot (1, 0 to 4) | time (u64, ms) | signature (64) | n (u16) | sealed batch`, answered with `Stored`; `12` HistoryFetch `public key (32) | slot | time | signature (64) | after (u64)`, answered like GroupFetch. The signing key is derived from the person's history key as a group's is from its channel key; the signature covers `maarse/history/v1` \| slot \| the data a GroupStore or GroupFetch signs. The stream is the group address of the public key with the slot mixed into its last byte, so a person has five. The batch is ChaCha20-Poly1305: `nonce (12) | ciphertext`, the nonce taken from the content so that a batch sent twice is kept once. Limits: 1500 batches and 384 KB per stream, 2000 streams, 10 new streams per asking node, 30 days, and the operator's total (`--sensor-history-mb`; 0 = refused). The history key is derived from the account's master key and inbox chain number (it follows the inbox chain to linked devices), or from the device's own key without an account.
+**Sensor history (backbone requests).** `13` HistoryRegister `public key (32) | slot (1) | time (u64, ms) | signature (64) | sensor address (16; all zeros = none)`, answered with `Stored`, makes the stream take that sensor's own reports; `11` HistoryStore `public key (32) | slot (1, 0 to 4) | time (u64, ms) | signature (64) | n (u16) | sealed batch`, answered with `Stored`; `12` HistoryFetch `public key (32) | slot | time | signature (64) | after (u64)`, answered like GroupFetch. The signing key is derived from the person's history key as a group's is from its channel key; the signature covers `maarse/history/v1` \| slot \| the data a GroupStore or GroupFetch signs. The stream is the group address of the public key with the slot mixed into its last byte, so a person has five. The batch is ChaCha20-Poly1305: `nonce (12) | ciphertext`, the nonce taken from the content so that a batch sent twice is kept once. Limits: 6000 batches and 1 MiB per stream, 2000 streams, 10 new streams per asking node, 30 days, and the operator's total (`--sensor-history-mb`; 0 = refused). The history key is derived from the account's master key and inbox chain number (it follows the inbox chain to linked devices), or from the device's own key without an account.
 
-`TEXT_Z` is a static codebook of about 230 common Danish and English
+`TEXT_Z` is a static codebook of 213 common Danish and English
 fragments (after SMAZ): each byte is a codebook index, `ESC` (254) + one
 literal byte, or `RUN` (255) + length + literal bytes. Text is compressed
 only when that makes it shorter; the receiver expands it to `TEXT` before
@@ -1305,7 +1332,7 @@ are refused. A `CONTROL_REPLY` repeats the counter of the command it answers;
 counter 0 is a report sent without a command, after a firmware update
 (section 9.4).
 
-Page requests: the path is limited to `a-z 0-9 - _ . /`, no empty segments,
+Page requests: whitespace and leading and trailing `/` are trimmed first (`page_path`); the path is limited to `a-z 0-9 - _ . /`, no empty segments,
 no segment starting with `.`; empty becomes `index`. The answer is an ordinary
 file with MIME `PAGE_MIME` = `text/x-maarse-page;deflate` (raw deflate,
 RFC 1951) and the path as its name.
@@ -1597,7 +1624,8 @@ Source: `maarse-host/src/links.rs`.
 backbone frame: length (u16 LE, 1..255) | Må:rse packet
 ```
 
-A zero length or one above `MAX_PACKET` closes the link. Packets received over
+A zero length or one above `MAX_PACKET` closes the link (the serial and Wi-Fi modem
+streams carry a marker byte first, so they accept `MAX_PACKET + 1` when the first byte is `0x7D` or `0x7E`). Packets received over
 TCP are treated as heard with SNR 10 (`TCP_SNR`). Links use TCP keepalive
 (30 s idle, then every 10 s). Outgoing peers are reconnected every 5 s.
 
@@ -1845,11 +1873,19 @@ response = type (1) | responder ID (16) | body
 | 0x05 | MailStore | recipient (16) \| length (u16 LE) \| sealed message |
 | 0x06 | MailFetch | recipient (16) \| count (1) \| count × have ID (u32 BE) |
 | 0x07 | MailDelivered (legacy) | recipient (16) \| count (1) \| count × ID (u32 BE). Updated hosts refuse this unauthenticated deletion request. |
+| 0x08 | Caps | – (the capabilities of the host, 8.3) |
+| 0x09 | GroupStore | see 7.1 |
+| 0x0A | GroupFetch | see 7.1 |
+| 0x0B | HistoryStore | see 7.1 |
+| 0x0C | HistoryFetch | see 7.1 |
+| 0x0D | HistoryRegister | see 7.1 |
 | 0x81 | Pong | – |
 | 0x82 | Nodes | count (1, at most 16) \| count × (ID (16) \| endpoint (str)) |
 | 0x83 | Value | record |
 | 0x84 | Stored | ok (1) |
 | 0x85 | Mail | count (1) \| count × (length (u16 LE) \| sealed message) |
+| 0x86 | Caps | capabilities (8.3) |
+| 0x87 | GroupItems | count (u16) \| count × (number (u64) \| n (u16) \| payload), the answer to GroupFetch and HistoryFetch (7.1) |
 
 The three mail requests carry post office copies between hosts (section 8.1).
 
@@ -1921,11 +1957,11 @@ client) have type >= 0x80. `req` is a client-chosen u16 echoed in replies.
 | 0x1a | OtaEnd | req (2) \| apply (1) | |
 | 0x1b | OtaStatus | – | |
 | 0x1c | OtaConfirm | req (2) \| keep (1) | ends a firmware trial: keep = 1 keeps the new firmware, 0 rolls back to the previous one now (restart, after a short delay so the reply gets out). Without a trial: reply with the state only. Local, via `Remote` (administrators) and on the Wi-Fi modem link; reply `OtaState` |
-| 0x4b | FastOtaStart | req (2) \| session (2) \| profile (1) \| dbm (1, signed) \| flags (1) \| manifest (112) | be the target of a fast update (section 9.7). Flags: bit 0 allow an older version (local only), bit 1 install when complete. Local or via `Remote` (administrators). Reply `OtaState`: `ERROR`/`UNSUPPORTED`, or `FAST_ERASING` (local only) and then `FAST_READY` (`next` = first block wanted) |
+| 0x4b | FastOtaStart | req (2) \| session (2) \| profile (1) \| dbm (1, signed) \| flags (1) \| manifest (112) | be the target of a fast update (section 9.9). Flags: bit 0 allow an older version (local only), bit 1 install when complete. Local or via `Remote` (administrators). Reply `OtaState`: `ERROR`/`UNSUPPORTED`, or `FAST_ERASING` (local only) and then `FAST_READY` (`next` = first block wanted) |
 | 0x4c | FastOtaSend | req (2) \| session (2) \| profile (1) \| dbm (1, signed) \| blocks (2) \| wire_bytes (4) | send a fast update over the air (local only). Reply and progress: `FastOta` |
 | 0x4d | FastOtaBlock | session (2) \| block (2) \| offset (2) \| len (2) \| data | part of the block asked for in `FastOta.want`, in order from `FastOta.have`; `len` is the whole block. Local only, no reply |
 | 0x4e | AcceptFile | file_id (u64) | take a file offered by someone who is not a friend (`FileAsk`); `CancelFile` declines |
-| 0x4f | SetFriends | flags (1: bit 0 first frame, replaces the list) \| addresses (16 each) | the app's named and confirmed contacts and own devices; their files are fetched without asking. A radio keeps 32 in memory, maarse-host 1000 on disk |
+| 0x4f | SetFriends | flags (1: bit 0 first frame, replaces the list) \| addresses (the rest of the frame, 16 bytes each) | the app's named and confirmed contacts and own devices; their files are fetched without asking. A radio keeps 32 in memory, maarse-host 1000 on disk |
 | 0x20 | TraceRoute | req (2) \| dest (16) \[\| via (1)\] | reply `TraceResult`; `via` 0 (or absent) = the node's choice, 1 = look for the route and send the probe over the radio only, 2 = over the internet links only (a host with both kinds of link; other nodes ignore it; a host without that kind answers `Error`) |
 | 0x45 | DhtCheck | req (2) | host only (a radio node ignores it): checks the backbone DHT (contacts answer, other hosts hold the records this host publishes and agree on them, a lookup succeeds); reply one `DhtLine` per finding, the last one marked |
 | 0x21 | GetNeighbors | – | reply one or more `Neighbors` |
@@ -1939,13 +1975,28 @@ client) have type >= 0x80. `req` is a client-chosen u16 echoed in replies.
 | 0x29 | GetWifi | – | reply `Wifi` |
 | 0x2b | GetPower | – | reply `Power`; radio firmware only (0x2a is unused) |
 | 0x2d | SetModemKey | passphrase (UTF-8, empty = remove) | Wi-Fi modem key, local only; the node stores SHA-256("maarse/modem-key" \| passphrase) |
+| 0x2e | PostBoard | req (2) \| dest (16) \| path length (1) \| path \| text | write a note on a page's notice board (`@board`) at `dest` (content `BOARD_POST`, 7.1) |
 | 0x2c | SendAlert | req (u16) \| AlertMeta \| text | issue a signed alert (host with `--issuer-key`); reply `Sent` with msg_id = serial, firmware replies an error |
-| 0x30 | GetHistory | req (2) \| conv (16) \| before id (u64) \| count (1) | host only |
-| 0x31 | MarkRead | conv (16) \| id (u64) | host only |
-| 0x32 | GetReadState | – | host only |
-| 0x33 | – | reserved for history | |
+| 0x30 | GetHistory | req (2) \| conv (16, all zeros = every conversation) \| before id (u64, 0 = newest) \| count (1, at most 200) | host only; reply `HistoryItem`s (oldest first), then `HistoryEnd` |
+| 0x31 | MarkRead | conv (16) \| id (u64, 0 = everything so far) | host only; forwarded to all screens as `ReadMark` |
+| 0x32 | GetReadState | – | host only; one `ReadMark` per conversation |
+| 0x33 | Delete | conv (16) \| flags (1: bit 0 outgoing, bit 1 the whole conversation) \| unix (u32 LE) \| content (the rest) | host only: deletes the message with that text and direction within two minutes of that time, or the whole conversation; forwarded to all screens as `Deleted` (0xad) |
 | 0x34 | SetIdentity | flags (1: bit 0 confirm) \| secret (64) | local only; reply `IdentityChanged` |
-| 0x35–0x37 | – | reserved (linked devices) |
+| 0x35 | LinkDevice | req (2) \| device (16) | on the master device: link `device` (which must be waiting): sign its certificate, add it to the device list and send both to it. Local only. Replies `Person`, and `DeviceLinked` on every device of the person |
+| 0x36 | GetPerson | – | the person this device belongs to; reply `Person` |
+| 0x37 | PersonSetup | req (2) \| op (1) \| text | set up linked devices on this device (`person_op`). Local only. Replies `Person` (and `PersonPhrase` after `CREATE`) |
+| 0x38 | CancelFile | file_id (u64) | stop sending a file, or decline one offered by `FileAsk`; the reply is `FileDone` with ok = 0 |
+| 0x3a | SetSite | site (`Site`, section 4.2 field `0x09`) | set the site of a fixed node (antenna height, gain, owner); stored and sent in announces while the height is set, height 0 clears it; the node fills in its own transmit power. Reply `Site` |
+| 0x3b | GetSite | – | reply `Site` |
+| 0x3c | GetGps | – | GPS details (`gpsinfo`); reply `Gps` (a board without GPS does not answer) |
+| 0x3d | Sweep | start (kHz, u32) \| step (kHz, u16) \| count (1, at most 128) \| sweeps (1, 0 = stop) | measure the signal strength on a row of frequencies; one `Sweep` event per sweep. The radio cannot receive meanwhile (experimental, below) |
+| 0x3e | SweepRecStart | start (kHz, u32) \| step (kHz, u16) \| duration (s, u16) \| interval (0.1 s, 1) \| threshold (dB, 1) | record the spectrum on the radio (experimental, below); reply `SweepRecState` |
+| 0x3f | SweepRecStop | – | stop a recording and drop what it has |
+| 0x43 | SweepRecStatus | – | reply `SweepRecState` |
+| 0x50 | GetTones | – | the radio's tones (`tones`); local only, like 0x51–0x53; replies one `Tone` per built-in and own tone, then `ToneKinds` |
+| 0x51 | SetTone | slot (1) \| name length (1) \| name \| notes | store own tone `slot` (no notes = delete it); reply as `GetTones` |
+| 0x52 | SetToneKinds | kinds (one tone id per kind of notification) | reply `ToneKinds` |
+| 0x53 | PlayTone | kind (1) \| notes | play the tone chosen for `kind`; with kind `PLAY_NOTES` play `notes` (none = stop) |
 | 0x39 | Sensor | req (2) \| dest (16, all zeros = the connected node or the host) \| op (1) \| data | sensor nodes: recipe, owners, status, host operations (history, simulation); a command for another node goes to it as a control command; see `docs/sensors.md` | |
 | 0x40 | Group | req (2) \| op (1) \| group (16) \| address (16) \| name | maarse-host only: 0 list, 1 create, 2 ask the address to be let in, 3 let in, 4 refuse, 5 remove, 8 leave. A refusal is `Error` with `req` |
 | 0x46 | SetBlePin | code (u32, 0..999999, not 123456) | radio nodes (2026-11-27): a new Bluetooth code (section 9.8); locally or through `Remote` from an administrator. Other paired devices are forgotten. Reply `BlePin` |
@@ -2014,21 +2065,36 @@ client queue is full, as before.
 | 0xab | Power | uptime (u32, s) \| battery (u16, mV) \| external power (i8) \| tx power (i8) \| base, receive, transmit current (u16, 0.1 mA) \| TX packets (u32) \| counted time (u32, s) \| TX on-time (u32, ms) \| estimated charge (u32, mA·s) |
 | 0xac | Alert | issuer (16) \| serial (u32) \| issued (u32) \| AlertMeta \| hops (1) \| trust (1) \| name length (1) \| name \| text | a verified alert, shown once (section 6.6.1); trust 0 key, 1 certificate, 2 old v1 bulletin |
 
-`AlertMeta` (little-endian like the rest of the companion protocol):
-status (1) | kind (1) | event (1) | severity (1) | expires minutes (u16) |
-reference serial (u32) | area present (1) [| lat (i32) | lon (i32) |
-radius (u16, 100 m)].
 | 0xb0 | HistoryItem | host only, see `history.rs`: id (u64) \| unix (u32) \| flags (1) \| kind (1) \| state (1) \| hops (1) \| msg_id (u64) \| conv (16) \| from (16) \| region (2, big endian, 0 = none) \| content |
 | 0xb1 | HistoryEnd | host only |
 | 0xb2 | ReadMark | host only |
 | 0xb3 | HistoryInfo | host only |
 | 0xb4 | IdentityChanged | addr (16) \| public identity (64) |
-| 0xb5–0xb7 | – | reserved (linked devices) |
+| 0xad | Deleted | host only, see `history.rs`: conv (16) \| flags (1) \| unix (u32 LE) \| content; a message or a conversation was deleted (answer to 0x33, sent to every screen). Not 0xb9: that is `SweepRecState` |
+| 0xb5 | DeviceLinked | device (16) \| index (1) \| words (the new device's link words, which the user checks) | a device was linked to our person, shown on every device |
+| 0xb6 | Person | state (1) \| flags (1, bit 0 master) \| person (16) \| index (1) \| version (u32) \| count (1) \| count × (device (16) \| revoked (1)) \| words | the person this device belongs to; reply to `GetPerson` and sent on every change |
+| 0xb7 | PersonPhrase | the 24 words of a new person, sent once after `PersonSetup` CREATE; the node does not keep them |
+| 0xb8 | PersonBackup | the 6-word code of a backup written (`account-backup.maarse`), sent once; the node does not keep it |
+| 0xb9 | SweepRecState | see "Experimental" below: state (1) \| seconds recorded (u16) \| seconds asked for (u16) \| sweeps (u16) \| file size (u16, 0 until made) |
+| 0xbb | Site | the node's site (`Site`, section 4.2 field `0x09`; height 0 = not set); reply to `SetSite` and `GetSite` |
+| 0xbc | MeshCoreProof | req (2) \| offset (u16) \| total (u16) \| data | one chunk of a linked-device proof for the MeshCore service; node to client like all events |
+| 0xbe | Gps | GPS details in the layout of `gpsinfo`; reply to `GetGps` |
+| 0xbf | Sweep | seq (u16) \| start (kHz, u32) \| step (kHz, u16) \| strength of each step as −dBm × 2 (one byte each; 255 = not measured) |
+| 0xc6 | Tone | id (1) \| name length (1) \| name \| notes | one of the radio's tones; reply to `GetTones` |
+| 0xc7 | ToneKinds | the tone of each kind of notification; ends the list of `GetTones` |
 | 0xba | RelinkRequest | device (16) \| words (text): on the master device, a removed device asks to be linked again. Answer with `LinkDevice`, or `PersonSetup` operation 11 (refuse, address as 32 hex characters) |
 | 0xbd | Sensor | node (16) \| op (1) \| data: an answer or a push about a sensor node (recipe pieces, status, owners, a reading or alarm message); see `docs/sensors.md` |
 
+`AlertMeta` (little-endian like the rest of the companion protocol):
+status (1) | kind (1) | event (1) | severity (1) | expires minutes (u16) |
+reference serial (u32) | area present (1) [| lat (i32) | lon (i32) |
+radius (u16, 100 m)].
+
 Firmware answers commands it does not know (including 0x14 and 0x30–0x33)
 with `Error`.
+
+Event codes 0xb0–0xb3 are the history events of `maarse-host` and 0xad is its `Deleted` event; no other
+event may use these codes (`maarse-hostrules` has a test for it).
 
 ### 9.4 Error codes and state values
 
@@ -2098,14 +2164,12 @@ The fast update adds the states 8 `FAST_ERASING`, 9 `FAST_READY`,
 ```text
 radio config (16): freq Hz (u32) | bandwidth Hz (u32) | sf (1) | cr denominator (1)
                    | tx power dBm (i8) | duty permille (u16) | preamble (u16)
-                   | announce interval (1, quarter hours; 0 = default 12 h)
+                   | announce interval (1, quarter hours; 0 = default: 12 h, 6 h for a node that forwards)
 EU default: 869 525 000 Hz, 125 kHz, SF9, 4/5, 22 dBm, 100 ‰, preamble 16, announce 0
 
 sharing (10):      precision (1) | lat (i32, 1e-7°) | lon (i32) | flags (1): bit 0 telemetry, bit 1 this radio moves, bit 2 carry messages for others (hosts)
 neighbour (15):    path ID (u16) | address prefix (4, zeros = unknown) | SNR (i8)
                    | RSSI (i16, 0 = unknown) | seconds since heard (u32) | packet count (u16)
-range config (15): mode (1) | flags (1) | interval s (u16) | sf mask (1) | per step (1)
-                   | pad (1) | lat (i32) | lon (i32)
 ```
 
 ### 9.6 Stats keys
@@ -2128,7 +2192,8 @@ Keys in `Stats` (module `stat`): 1 uptime s, 2 known nodes, 3 routes,
 88 heap free, 89 heap min free, 90 crashes, 91 panic line, 92 panic file,
 93 hellos sent, 94 key requests sent, 95 local repairs, 96 messages carried,
 97 pinned contacts, 98 mobile mode (0/1), 99 quota dropped, 100 messages
-waiting for a key, 101 outbox (messages kept for a post office deposit), 118 seconds left of a remote radio change on trial (0 = none).
+waiting for a key, 101 outbox (messages kept for a post office deposit), 102 modem fallback (1 while a Wi-Fi modem
+works as an ordinary node because it has had no host for 60 s), 118 seconds left of a remote radio change on trial (0 = none).
 From a radio that knows its battery size (the WisMesh Tag; since
 2026-11-28): 119 minutes of battery left, 120 what that rests on (0 unknown,
 1 on external power, 2 measured from the fall of the voltage, 3 estimated),
@@ -2151,7 +2216,7 @@ Clients must ignore unknown keys.
 
 A `Stats` frame holds at most 59 values (the frame limit is 300 bytes), so the
 firmware answers `GetStats` with **two** frames: the first with keys 1–92,
-the second with the post office counters (60, 61, 70) and keys 93–101.
+the second with the post office counters (60, 61, 70) and keys 93–102, 118 and 126 (when it has them).
 Receivers merge them by key (a frame containing key 1 starts a new set).
 Over remote control the values come in chunks of 25 as before. In modem mode
 the firmware answers `GetStats` and `GetRadio` without leaving modem mode;
@@ -2160,7 +2225,7 @@ Experimental tools (2026-11-25 ): command `0x3c`
 `maarse-core/src/gpsinfo.rs`: state, satellites used and in view, HDOP, height, speed,
 course, UTC, position and up to 24 satellites with system, number, elevation, azimuth,
 signal and used flag) and `0x3d` `Sweep` (start kHz u32, step kHz u16, count u8 (at most
-128), sweeps u8: 255 = until stopped or 2 minutes, 0 = stop). The radio measures the
+128), sweeps u8: a count, at most 255 sweeps and at most `SWEEP_MAX` = 120 s in all, 0 = stop). The radio measures the
 signal strength on each step and answers with one event `0xBF` `Sweep` per sweep: number
 u16, start kHz u32, step kHz u16 and one byte per step, `-dBm x 2` (255 = not measured).
 Both are answered in modem mode without leaving it; maarse-host passes them to its USB
@@ -2329,7 +2394,7 @@ the connection, except for the Bluetooth client that sent the change.
 
 ---
 
-### 9.7 Fast update over GFSK
+### 9.9 Fast update over GFSK
 
 A node's firmware can be sent over a short GFSK session from a radio next to the
 host (the *sender*) to the node being updated (the *target*). The image is
@@ -2360,7 +2425,8 @@ waits 2 ms and polls again. The target writes a complete block to flash before i
 Status with block = block count means everything has arrived.
 
 Output power: `dbm` in `FastOtaStart` and `FastOtaSend` is -9 to 22, or -128
-for "the radio's own configured LoRa tx power" (the host's default). On a board
+for "the radio's own configured LoRa tx power" (the host's default). A node limits any other value
+to -9..22 (`fastota::session_dbm`), and the host's web API does the same before it sends the command. On a board
 with an amplifier (Heltec V4) the number is the level into the amplifier.
 
 Sequence: `FastOtaStart` to the target (it checks the manifest, erases the

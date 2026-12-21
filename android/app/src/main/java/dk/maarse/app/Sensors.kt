@@ -612,3 +612,9 @@ object Sensors {
         }
     }
 }
+
+/** An output's own name, or "Output N" in the language of the screen when the sensor kept the default name. */
+fun outputName(name: String, output: Int): String {
+    val m = Regex("Output (\\d+)").matchEntire(name.trim())
+    return if (name.isBlank()) tr("Output {0}", output + 1) else if (m != null) tr("Output {0}", m.groupValues[1].toInt()) else name
+}

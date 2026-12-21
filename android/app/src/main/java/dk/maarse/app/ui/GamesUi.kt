@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -35,7 +37,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.window.Dialog
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -55,6 +56,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.key
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculateCentroidSize
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.animation.core.animateDecay
+import kotlinx.coroutines.launch
+import dk.maarse.app.BoardZoom
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -133,7 +143,12 @@ fun gameEventLine(text: String, mine: Boolean, who: String?): String {
     }
 }
 
-private fun status(g: Game) = g.statusWords(peerName(g.peer)) { text, who -> tr(text, who) }
+/** Peers whose last move or invite did not go out; set by [GameStrip], read by [status] so the list and the board say so. */
+private val sendFailedPeers = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+
+private fun status(g: Game) =
+    if ((g.status == "offered" || g.status == "waiting") && sendFailedPeers[g.peer] == true) tr("Not sent · Send again")
+    else g.statusWords(peerName(g.peer)) { text, who -> tr(text, who) }
 
 // ---- the shared look: small pieces used by the shell, the picker and the strip ----
 
@@ -242,8 +257,8 @@ private fun PlayerSide(name: String, avatarTitle: String, key: String, score: In
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Avatar(avatarTitle, key, 32.dp)
-        // Both sides read the same way: avatar, name (cut with an ellipsis when long), score.
-        RawText(name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        // Both sides read the same way: avatar, name (wraps to two lines, so a name with its code shows in full), score.
+        RawText(name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2, lineHeight = 15.sp, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         if (score != null) RawText("$score", fontWeight = FontWeight.Bold, fontSize = 22.sp, maxLines = 1, modifier = Modifier.padding(start = 2.dp, end = 8.dp))
     }
 }
@@ -280,6 +295,7 @@ private fun orderedGames(all: List<Game>, peer: String) = all.filter { it.peer =
  */
 @Composable
 fun GameStrip(peer: String, failed: Boolean = false, onOpen: (String) -> Unit) {
+    androidx.compose.runtime.SideEffect { sendFailedPeers[peer] = failed }
     val all by Games.games.collectAsState()
     val games = orderedGames(all, peer)
     if (games.isEmpty()) return
@@ -319,7 +335,7 @@ fun GameEventLine(text: String, mine: Boolean, status: String, peer: String, onO
     val line = gameEventLine(text, mine, who)
     val failed = mine && (status.startsWith("error") || status.startsWith("cancelled"))
     Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-        RawText(line + if (failed) " · " + tr("not sent") else "", style = MaterialTheme.typography.labelMedium, color = if (failed) cs.error else cs.onSurfaceVariant,
+        RawText(line + if (failed) " · " + tr("not sent") + " · " + tr("Send again") else "", style = MaterialTheme.typography.labelMedium, color = if (failed) cs.error else cs.onSurfaceVariant,
             modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(cs.surfaceContainer).clickable(onClick = onOpen).padding(horizontal = 10.dp, vertical = 6.dp))
     }
 }
@@ -988,53 +1004,151 @@ private fun ColumnScope.BackgammonBoard(g: Game, board: JSONObject, can: Boolean
     }
 }
 
-/** Zoom and pan of a board, readable by whoever needs the screen position of a square. */
+/**
+ * Zoom and pan of a board, readable by whoever needs the screen position of a square. Zoom 1 is "fit" (the whole board is visible);
+ * the pan is where the board's top-left corner is inside the viewport. The rules are in [BoardZoom] (unit tested).
+ */
 private class ZoomState {
     var zoom by mutableFloatStateOf(1f)
     var pan by mutableStateOf(Offset.Zero)
+    /** The viewport in pixels (set by [ZoomBox]). */
+    var view by mutableStateOf(androidx.compose.ui.unit.IntSize.Zero)
+    var inited = false
+    /** The zoom the board opened at, and the one a double tap goes to. */
+    var start = 1f
+    /** The view before the first tile of a move zoomed in, to go back to when the move is sent or cleared. */
+    var saved: Triple<Float, Float, Float>? = null
+    var still = false
+    var scope: kotlinx.coroutines.CoroutineScope? = null
+    /** Sets the opening zoom once the viewport size is known. */
+    var initializer: ((ZoomState) -> Unit)? = null
+    private var job: kotlinx.coroutines.Job? = null
+
+    val side get() = BoardZoom.fitSide(view.width.toFloat(), view.height.toFloat())
+    val level get() = BoardZoom.zoomedLevel(start)
+
+    fun clamp(o: Offset, z: Float = zoom): Offset =
+        BoardZoom.clampPan(o.x to o.y, view.width.toFloat(), view.height.toFloat(), side, z).let { Offset(it.first, it.second) }
+
+    fun stop() { job?.cancel(); job = null }
+
+    /** Sets the view at once. */
+    fun jump(z: Float, p: Offset) { stop(); zoom = z; pan = clamp(p, z) }
+
+    /** Moves to a view, smoothly unless animations are off. */
+    fun goTo(z: Float, p: Offset) {
+        val z0 = zoom; val p0 = pan; val target = clamp(p, z)
+        val sc = scope
+        if (still || sc == null) { jump(z, target); return }
+        stop()
+        job = sc.launch {
+            androidx.compose.animation.core.animate(0f, 1f, animationSpec = androidx.compose.animation.core.tween(220)) { t, _ ->
+                zoom = BoardZoom.lerp(z0, z, t)
+                pan = clamp(Offset(BoardZoom.lerp(p0.x, target.x, t), BoardZoom.lerp(p0.y, target.y, t)))
+            }
+        }
+    }
+
+    /** Zooms to [nz] keeping the viewport point [at] where it is. */
+    fun zoomAt(nz: Float, at: Offset, animate: Boolean) {
+        val z = nz.coerceIn(1f, BoardZoom.MAX_ZOOM)
+        val p = BoardZoom.panForZoom(pan.x to pan.y, zoom, z, at.x, at.y, view.width.toFloat(), view.height.toFloat(), side).let { Offset(it.first, it.second) }
+        if (animate) goTo(z, p) else jump(z, p)
+    }
+
+    /** Zooms in on square [pos] of an n x n board. */
+    fun zoomToCell(pos: Int, n: Int, z: Float) {
+        val f = BoardZoom.focusOf(listOf(pos), n)
+        val p = BoardZoom.panCentring(f.first, f.second, view.width.toFloat(), view.height.toFloat(), side, z)
+        goTo(z, Offset(p.first, p.second))
+    }
+
+    /** Keeps moving after the finger lets go, slowing down; [v] is pixels per second. */
+    fun fling(v: Offset) {
+        val sc = scope ?: return
+        val speed = v.getDistance()
+        if (still || speed < 400f) return
+        stop()
+        val dir = Offset(v.x / speed, v.y / speed)
+        job = sc.launch {
+            var last = 0f
+            androidx.compose.animation.core.AnimationState(0f, speed).animateDecay(androidx.compose.animation.core.exponentialDecay<Float>(frictionMultiplier = 2.2f)) {
+                val d = value - last; last = value
+                val next = clamp(Offset(pan.x + dir.x * d, pan.y + dir.y * d))
+                if (next == pan) cancelAnimation() else pan = next
+            }
+        }
+    }
 }
 
-/** Pinch or double-tap to zoom a board and drag to move it; taps on the content still land where they are made. */
+/**
+ * The zoomable viewport of a board, the way Wordfeud does it: pinch to zoom (up to 3 x), drag to move with inertia, double tap to
+ * toggle between fit and zoomed in; taps on the content still land where they are made. The board is a square of the viewport's
+ * smaller side (zoom 1), kept inside the viewport; [state] holds the view for whoever needs the screen position of a square.
+ */
 @Composable
 private fun ZoomBox(modifier: Modifier, state: ZoomState = remember { ZoomState() }, content: @Composable () -> Unit) {
-    var zoom by state::zoom
-    var pan by state::pan
-    var box by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-    fun clamp(o: Offset, z: Float) = Offset(
-        o.x.coerceIn(box.width * (1f - z), 0f),
-        o.y.coerceIn(box.height * (1f - z), 0f),
-    )
-    // Keeps the content point under [at] fixed while the zoom changes.
-    fun zoomTo(z: Float, at: Offset) {
-        val nz = z.coerceIn(1f, 4f)
-        pan = clamp((pan - at) * (nz / zoom) + at, nz)
-        zoom = nz
-    }
+    val still = rememberReducedMotion()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    state.still = still; state.scope = scope
+    val density = LocalDensity.current
     Box(
-        modifier.clipToBounds().onSizeChanged { box = it }
+        modifier.clipToBounds().onSizeChanged {
+            state.view = it
+            if (!state.inited && it.width > 0 && it.height > 0) { state.inited = true; state.initializer?.invoke(state) }
+            else state.jump(state.zoom, state.pan)
+        }
             .pointerInput(Unit) {
                 // Watches without consuming; the second tap of a double tap is consumed so it does not reach the squares.
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    state.stop()
                     val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
-                    val t0 = up.uptimeMillis
+                    if (up.position.minus(down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
                     val second = withTimeoutOrNull(280) { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial) } ?: return@awaitEachGesture
                     if (second.position.minus(down.position).getDistance() > viewConfiguration.touchSlop * 4) return@awaitEachGesture
                     second.consume()
                     waitForUpOrCancellation(PointerEventPass.Initial)?.consume()
-                    if (zoom > 1.05f) { pan = Offset.Zero; zoom = 1f } else zoomTo(1.9f, second.position)
+                    val to = BoardZoom.toggleTarget(state.zoom, state.level)
+                    state.zoomAt(to, second.position, true)
                 }
             }
             .pointerInput(Unit) {
-                detectTransformGestures { centroid, dragged, scale, _ ->
-                    val nz = (zoom * scale).coerceIn(1f, 4f)
-                    pan = clamp((pan - centroid) * (nz / zoom) + centroid + dragged, nz)
-                    zoom = nz
+                // Pinch and drag: only taken over once the fingers have moved past the touch slop, so taps and tile drags are left alone.
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    state.stop()
+                    val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
+                    var pastSlop = false; var zoomAcc = 1f; var panAcc = Offset.Zero; var pointers = 1
+                    do {
+                        val event = awaitPointerEvent()
+                        val cancelled = event.changes.any { it.isConsumed }
+                        if (!cancelled) {
+                            val zoomChange = event.calculateZoom(); val panChange = event.calculatePan()
+                            val centroid = event.calculateCentroid(useCurrent = false)
+                            val now = event.changes.count { it.pressed }
+                            if (now != pointers) { pointers = now; tracker.resetTracking() }
+                            if (!pastSlop) {
+                                zoomAcc *= zoomChange; panAcc += panChange
+                                val zoomMotion = kotlin.math.abs(1f - zoomAcc) * event.calculateCentroidSize(useCurrent = false)
+                                if (zoomMotion > viewConfiguration.touchSlop || panAcc.getDistance() > viewConfiguration.touchSlop) pastSlop = true
+                            }
+                            if (pastSlop && centroid != Offset.Unspecified) {
+                                val nz = (state.zoom * zoomChange).coerceIn(1f, BoardZoom.MAX_ZOOM)
+                                val p = BoardZoom.panForZoom(state.pan.x to state.pan.y, state.zoom, nz, centroid.x, centroid.y, state.view.width.toFloat(), state.view.height.toFloat(), state.side)
+                                state.zoom = nz; state.pan = state.clamp(Offset(p.first + panChange.x, p.second + panChange.y), nz)
+                                tracker.addPosition(event.changes.first().uptimeMillis, centroid)
+                                event.changes.forEach { if (it.positionChanged()) it.consume() }
+                            }
+                        }
+                    } while (!cancelled && event.changes.any { it.pressed })
+                    if (pastSlop && pointers <= 1) { val v = tracker.calculateVelocity(); state.fling(Offset(v.x, v.y)) }
                 }
             },
     ) {
-        Box(Modifier.fillMaxSize().graphicsLayer {
-            scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y
+        val sideDp = with(density) { state.side.toDp() }
+        Box(Modifier.requiredSize(sideDp).graphicsLayer {
+            scaleX = state.zoom; scaleY = state.zoom; translationX = state.pan.x; translationY = state.pan.y
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
         }) { content() }
     }
@@ -1055,7 +1169,7 @@ private fun Action(label: String, modifier: Modifier, primary: Boolean = false, 
 }
 
 // The word tile game: what is picked but not yet sent (the shared rules answer "preview"), and a tile being dragged.
-private class WordsUi(key: String) {
+private class WordsUi(key: String, val zoom: ZoomState) {
     var sel by mutableStateOf<Int?>(null)
     var letter by mutableStateOf<String?>(null)
     var pendingPos by mutableStateOf<Int?>(null)
@@ -1074,8 +1188,9 @@ private class WordsUi(key: String) {
     var fromPos by mutableStateOf<Int?>(null)
     var hoverPos by mutableStateOf<Int?>(null)
     var hoverSlot by mutableStateOf<Int?>(null)
-    val zoom = ZoomState()
+    /** The square the board covers at zoom 1 (its top-left is the viewport's), and the viewport itself. */
     var boardRect = androidx.compose.ui.geometry.Rect.Zero
+    var viewRect = androidx.compose.ui.geometry.Rect.Zero
     var rackRect = androidx.compose.ui.geometry.Rect.Zero
     val slotRects = HashMap<Int, androidx.compose.ui.geometry.Rect>()
 
@@ -1093,10 +1208,32 @@ private fun WordColors() = if (isSystemInDarkTheme())
     listOf(Color(0xFFE3EBE7), Color(0xFF7F948B), Color(0xFF0F1513), Color(0xFF1F2B27), Color(0xFF2C3B35))
 else listOf(Color(0xFFFBFCFB), Color(0xFFAEBCB5), Color(0xFF14201B), Color(0xFFE6EDE9), Color(0xFFC9D5CF))
 
+/** Text size for a fixed-size graphic cell: a fraction of the cell, ignoring the system font scale. */
 @Composable
-private fun WordsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) -> Unit, error: (String?) -> Unit) {
+private fun cellSp(cell: androidx.compose.ui.unit.Dp, fraction: Float) = (cell.value * fraction / LocalDensity.current.fontScale).sp
+
+/** The one-time hint above a zoomable board; dismissed with OK and never shown again on this device. */
+@Composable
+private fun ZoomHint(modifier: Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("maarse-games", android.content.Context.MODE_PRIVATE) }
+    var seen by remember { mutableStateOf(prefs.getBoolean("zoomHintSeen", false)) }
+    if (seen) return
+    val cs = MaterialTheme.colorScheme
+    Row(modifier.clip(RoundedCornerShape(20.dp)).background(cs.inverseSurface.copy(alpha = 0.92f)).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Pinch to zoom, drag to move", style = MaterialTheme.typography.bodySmall, color = cs.inverseOnSurface)
+        TextButton(onClick = { seen = true; prefs.edit().putBoolean("zoomHintSeen", true).apply() }, Modifier.heightIn(min = 48.dp)) { Text("OK", color = cs.inversePrimary) }
+    }
+}
+
+@Composable
+private fun WordsBoard(
+    g: Game, board: JSONObject, can: Boolean, move: (String) -> Unit, error: (String?) -> Unit,
+    frame: @Composable (bottom: (@Composable ColumnScope.() -> Unit)?, overlay: @Composable () -> Unit, body: @Composable ColumnScope.() -> Unit) -> Unit,
+) {
     val key = g.peer + g.id
-    val ui = remember(g.peer, g.id, board.toString()) { WordsUi(key) }
+    val zoom = remember(key) { ZoomState() }
+    val ui = remember(g.peer, g.id, board.toString()) { WordsUi(key, zoom) }
     val cs = MaterialTheme.colorScheme
     val (tileBg, tileEdge, tileInk, squareBg, gridLine) = WordColors()
     val tk = gameTokens()
@@ -1120,6 +1257,35 @@ private fun WordsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) 
     fun lift() = GameBoards.lift(cellHalf(ui.boardRect, size, ui.zoom) * 2f, with(density) { 32.dp.toPx() }, with(density) { 56.dp.toPx() })
     var origin by remember { mutableStateOf(Offset.Zero) }
 
+    val comfortPx = with(density) { BoardZoom.COMFORT_DP.dp.toPx() }
+    val startPx = with(density) { BoardZoom.START_DP.dp.toPx() }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    zoom.initializer = { z ->
+        z.start = BoardZoom.startZoom(z.side / size, comfortPx, startPx)
+        val f = BoardZoom.focusOf(lastCells, size)
+        z.jump(z.start, BoardZoom.panCentring(f.first, f.second, z.view.width.toFloat(), z.view.height.toFloat(), z.side, z.start).let { Offset(it.first, it.second) })
+    }
+    // The zoom that makes squares comfortable to hit, from where the view is now.
+    fun comfy() = (startPx / (zoom.side / size).coerceAtLeast(1f)).coerceIn(zoom.zoom, BoardZoom.MAX_ZOOM)
+    // A new move by the other side: bring it into view.
+    androidx.compose.runtime.LaunchedEffect(lastCells) {
+        if (lastCells.isEmpty() || !zoom.inited) return@LaunchedEffect
+        val f = BoardZoom.focusOf(lastCells, size)
+        if (!BoardZoom.visible(f.first, f.second, zoom.pan.x to zoom.pan.y, zoom.view.width.toFloat(), zoom.view.height.toFloat(), zoom.side, zoom.zoom))
+            zoom.goTo(zoom.zoom, BoardZoom.panCentring(f.first, f.second, zoom.view.width.toFloat(), zoom.view.height.toFloat(), zoom.side, zoom.zoom).let { Offset(it.first, it.second) })
+    }
+    // The first tile of a move: zoom to the area around it so the squares are big enough to hit; back again when the move is sent or cleared.
+    androidx.compose.runtime.LaunchedEffect(ui.parts.isEmpty()) {
+        if (!zoom.inited) return@LaunchedEffect
+        if (ui.parts.isNotEmpty()) {
+            if (zoom.saved == null && BoardZoom.tooSmall(zoom.side / size, zoom.zoom, comfortPx)) {
+                zoom.saved = Triple(zoom.zoom, zoom.pan.x, zoom.pan.y)
+                val at = placed.lastOrNull() ?: (size * size / 2)
+                zoom.zoomToCell(at, size, comfy())
+            }
+        } else zoom.saved?.let { zoom.saved = null; zoom.goTo(it.first, Offset(it.second, it.third)) }
+    }
+
     fun place(pos: Int, idx: Int) {
         val tile = shown.getOrNull(idx) ?: return
         val part = GameBoards.wordsPart(pos, size, tile, ui.letter)
@@ -1128,6 +1294,8 @@ private fun WordsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) 
         ui.preview(g, ui.parts + part, error)
     }
     fun tap(pos: Int) {
+        // A square that is too small to hit: the first tap zooms in to it (as Wordfeud does), the next one places the tile.
+        if (BoardZoom.tooSmall(zoom.side / size, zoom.zoom, comfortPx) && (pos !in placed)) { zoom.zoomToCell(pos, size, comfy()); return }
         if (pos in placed) { ui.preview(g, GameBoards.wordsWithout(ui.parts, pos, size), error); return }
         place(pos, sel ?: return)
     }
@@ -1137,7 +1305,7 @@ private fun WordsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) 
     fun find(p: Offset): Pair<Int?, Int?> {
         val c = Offset(p.x, p.y - lift())
         val r = ui.boardRect
-        val pos = GameBoards.squareAt(c.x, c.y, r.left, r.top, r.width, r.height, ui.zoom.zoom, ui.zoom.pan.x, ui.zoom.pan.y, size)
+        val pos = if (!ui.viewRect.contains(c)) null else GameBoards.squareAt(c.x, c.y, r.left, r.top, r.width, r.height, ui.zoom.zoom, ui.zoom.pan.x, ui.zoom.pan.y, size)
         if (pos != null) return (if ((cells[pos].isEmpty() || pos == ui.fromPos)) pos else null) to null
         val rr = ui.rackRect.inflate(with(density) { 14.dp.toPx() })
         if (rr.contains(p) || rr.contains(c)) return null to GameBoards.slotAt((0 until 7).map { (ui.slotRects[it] ?: androidx.compose.ui.geometry.Rect.Zero).center.x }, p.x)
@@ -1150,104 +1318,20 @@ private fun WordsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) 
     fun moveTo(at: Offset) { ui.pointer = at; val (p, s) = find(at); if (p != ui.hoverPos) ui.hoverPos = p; if (s != ui.hoverSlot) ui.hoverSlot = s }
     fun finish(cancelled: Boolean) {
         val p = ui.hoverPos; val s = ui.hoverSlot; val slot = ui.fromSlot; val from = ui.fromPos
+        val lifted = Offset(ui.pointer.x, ui.pointer.y - lift())
         ui.dragging = false; ui.hoverPos = null; ui.hoverSlot = null; ui.fromSlot = null; ui.fromPos = null
         if (cancelled) return
         if (slot != null) {
-            if (p != null) place(p, slot)
+            if (p != null) { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); place(p, slot) }
             else if (s != null) setOrder(GameBoards.rackReorder(shown, slot, minOf(s, shown.size - 1)))
         } else if (from != null) {
-            if (p != null) GameBoards.wordsMovePart(ui.parts, from, p, size)?.let { ui.preview(g, it, error) }
-            else if (s != null) ui.preview(g, GameBoards.wordsWithout(ui.parts, from, size), error)
+            if (p != null) { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); GameBoards.wordsMovePart(ui.parts, from, p, size)?.let { ui.preview(g, it, error) } }
+            // Dragged out of the viewport, or onto the rack: the tile goes back to the rack.
+            else if (s != null || !ui.viewRect.contains(lifted)) ui.preview(g, GameBoards.wordsWithout(ui.parts, from, size), error)
         }
     }
 
-    Box(Modifier.fillMaxWidth().onGloballyPositioned { origin = it.positionInRoot() }) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    ZoomBox(Modifier.padding(horizontal = 8.dp).widthIn(max = boardMax()).fillMaxWidth().aspectRatio(1f).shadow(3.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(gridLine)
-        .onGloballyPositioned { ui.boardRect = it.boundsInRoot() }.semantics { contentDescription = tr("Tilewords board") }, ui.zoom) {
-    Column(Modifier.fillMaxSize().padding(1.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        for (r in 0 until size) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-            for (c in 0 until size) {
-                val pos = r * size + c
-                val v = cells[pos]
-                val prem = premium[pos]
-                val label = GameBoards.wordsPremium(prem)
-                val blank = GameBoards.wordsIsBlank(v)
-                val isNew = pos in placed
-                // Word premiums are greens, letter premiums two neutral grey-greens (the web client uses the same values).
-                val bg = when {
-                    v.isNotEmpty() -> tileBg
-                    label == "2L" -> tk.l2
-                    label == "3L" -> tk.l3
-                    label == "2W" -> tk.w2
-                    label == "3W" -> tk.w3
-                    else -> squareBg
-                }
-                val ink = when {
-                    v.isNotEmpty() -> tileInk
-                    label == "2L" -> tk.l2t
-                    label == "3L" -> tk.l3t
-                    label == "2W" -> tk.w2t
-                    label == "3W" -> tk.w3t
-                    else -> cs.onSurfaceVariant
-                }
-                val hover = ui.hoverPos == pos && ui.dragging
-                val where = tr("Row {0}, column {1}", r + 1, c + 1)
-                val what = when {
-                    v.isNotEmpty() -> tr(GameBoards.plural(if (blank) 0 else value(v.uppercase()).toIntOrNull() ?: 0, "letter {0}, 1 point", "letter {0}, {1} points"), v.uppercase(), if (blank) 0 else value(v.uppercase())) + (if (isNew) ", " + tr("not sent yet") else if (pos in lastCells) ", " + tr("last move") else "")
-                    pos == size * size / 2 -> tr("start square")
-                    label != null -> tr(when (label) { "2W" -> "double word"; "3W" -> "triple word"; "2L" -> "double letter"; else -> "triple letter" })
-                    else -> tr("empty")
-                }
-                val dragSource = ui.dragging && ui.fromPos == pos
-                val dragMod = if (mine && isNew) Modifier.pointerInput(pos, ui.parts) {
-                    // The finger is read as a position, never added up from the movements: the first movement after the touch
-                    // slop is already inside the start position, and adding it again threw the tile far ahead of a quick drag.
-                    detectDragGestures(
-                        onDragStart = { off -> begin(v.uppercase(), if (blank) "" else value(v.uppercase()), null, pos, boardFinger(pos, size, ui, off, this.size)) },
-                        onDrag = { change, _ -> change.consume(); moveTo(boardFinger(pos, size, ui, change.position, this.size)) },
-                        onDragEnd = { finish(false) }, onDragCancel = { finish(true) },
-                    )
-                } else Modifier
-                Box(
-                    Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = if (dragSource) 0.25f else 1f }
-                        .then(if (isNew) Modifier.shadow(4.dp, RoundedCornerShape(3.dp)) else Modifier)
-                        .background(if (hover) cs.primaryContainer else bg, if (v.isNotEmpty()) RoundedCornerShape(3.dp) else RoundedCornerShape(0.dp))
-                        .then(if (v.isNotEmpty() && !isNew) Modifier.drawBehind { drawRect(tileEdge, Offset(0f, this.size.height - 3.dp.toPx()), androidx.compose.ui.geometry.Size(this.size.width, 3.dp.toPx())) } else Modifier)
-                        .then(if (isNew) Modifier.drawBehind { drawRoundRect(cs.primary, style = Stroke(2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9f, 6f))), cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())) } else if (pos in lastCells) Modifier.border(2.dp, cs.primary, RoundedCornerShape(3.dp)) else Modifier)
-                        .then(if (hover) Modifier.border(3.dp, cs.primary) else Modifier)
-                        .clickable(enabled = mine && (v.isEmpty() || isNew)) { tap(pos) }
-                        .then(dragMod)
-                        .semantics { contentDescription = "$where, $what" },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (v.isNotEmpty()) {
-                        RawText(v.uppercase(), Modifier.offset(x = (-1).dp, y = (-2).dp), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (blank) cs.primary else ink)
-                        if (!blank) RawText(value(v.uppercase()), fontSize = 8.sp, fontWeight = FontWeight.SemiBold, color = ink.copy(alpha = 0.85f), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 2.dp, bottom = 1.dp))
-                    } else if (pos == size * size / 2) RawText("★", fontSize = 18.sp, color = cs.primary)
-                    else if (label != null) RawText(label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ink)
-                }
-            }
-        }
-    }
-    }
-    RawText(tr("Bags: {0} / {1}", board.getJSONArray("bag").getInt(0), board.getJSONArray("bag").getInt(1)), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-    val lp = board.optJSONObject("last")
-    if (lp != null && ui.parts.isEmpty()) {
-        val name = if (lp.getBoolean("mine")) tr("You") else who
-        val text = when (lp.getString("kind")) {
-            "play" -> tr(GameBoards.plural(lp.getInt("points"), "{0} played {1} for 1 point.", "{0} played {1} for {2} points."), name, lp.getJSONArray("words").let { a -> (0 until a.length()).joinToString(", ") { a.getJSONArray(it).getString(0) } }, lp.getInt("points"))
-            "swap" -> tr(GameBoards.plural(lp.getInt("count"), "{0} swapped 1 tile.", "{0} swapped {1} tiles."), name, lp.getInt("count"))
-            else -> tr("{0} passed.", name)
-        }
-        RawText(text, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-    }
-    if (board.optBoolean("mismatch")) Text("Your word list is not the same as your friend's, so you cannot play this game. Both of you need the same list.", color = cs.error)
-    if (board.optBoolean("waiting_tiles")) Text("Your tiles come after the first move.", style = MaterialTheme.typography.bodySmall)
-    if (board.optBoolean("ending") && !g.finished) Text("The game is over. The tiles are being counted.")
-    if (g.finished && board.has("left")) board.getJSONArray("left").let { RawText(tr("Tiles left over: you {0} points, {1} {2} points.", it.getInt(0), who, it.getInt(1)), Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant) }
-    if (board.optBoolean("accept")) Button(onClick = { move("accept") }, Modifier.heightIn(min = 52.dp)) { Text("Accept") }
-    if (mine) {
+    val bottom: (@Composable ColumnScope.() -> Unit)? = if (mine) ({
         var confirmPass by remember { mutableStateOf(false) }
         val swapping = ui.swapping
         val blankPicked = !swapping && sel != null && shown.getOrNull(sel) == "?"
@@ -1330,9 +1414,10 @@ private fun WordsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) 
                             .semantics { contentDescription = if (tile == "?") tr("Blank tile") else tr(GameBoards.plural(v.toIntOrNull() ?: 0, "Tile {0}, 1 point", "Tile {0}, {1} points"), tile, v); selected = on },
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (tile != "?") {
-                            RawText(tile, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = tileInk)
-                            RawText(v, fontSize = 11.sp, color = tileInk, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 3.dp))
+                        if (tile != "?") BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            val cellDp = minOf(maxWidth, maxHeight)
+                            RawText(tile, fontSize = cellSp(cellDp, 0.5f), fontWeight = FontWeight.Bold, color = tileInk, maxLines = 1, softWrap = false)
+                            RawText(v, fontSize = cellSp(cellDp, 0.22f), color = tileInk, maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.BottomEnd).padding(end = (cellDp.value * 0.07f).dp, bottom = (cellDp.value * 0.04f).dp))
                         }
                     }
                 }
@@ -1360,8 +1445,9 @@ private fun WordsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) 
             confirmButton = { TextButton(onClick = { confirmPass = false; move("pass") }) { Text("Pass") } },
             dismissButton = { TextButton(onClick = { confirmPass = false }) { Text("Cancel") } },
         )
-    }
-    }
+    }) else null
+    val overlay: @Composable () -> Unit = {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
     // The lifted tile, above the finger so it stays visible; over a square it snaps to it.
     if (ui.dragging) {
         val r = ui.boardRect
@@ -1379,9 +1465,129 @@ private fun WordsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) 
         ) {
             if (ui.dragTile != "?") {
                 RawText(ui.dragTile, fontSize = with(density) { (h * 0.5f).toSp() }, fontWeight = FontWeight.Bold, color = tileInk)
-                RawText(ui.dragValue, fontSize = 11.sp, color = tileInk, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 3.dp, bottom = 2.dp))
+                RawText(ui.dragValue, fontSize = with(density) { (h * 0.22f).toSp() }, color = tileInk, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 3.dp, bottom = 2.dp))
             }
         }
+    }
+    }
+    }
+    // Near the viewport edge a dragged tile moves the board under it.
+    androidx.compose.runtime.LaunchedEffect(ui.dragging) {
+        if (!ui.dragging) return@LaunchedEffect
+        val edge = with(density) { 48.dp.toPx() }; val top = with(density) { 420.dp.toPx() }
+        var t0 = androidx.compose.runtime.withFrameNanos { it }
+        while (ui.dragging) {
+            val t = androidx.compose.runtime.withFrameNanos { it }
+            val dt = (t - t0) / 1e9f; t0 = t
+            val vr = ui.viewRect
+            val c = Offset(ui.pointer.x, ui.pointer.y - lift())
+            if (!vr.inflate(edge).contains(c)) continue
+            val vx = BoardZoom.edgeSpeed(c.x, vr.left, vr.right, edge, top)
+            val vy = BoardZoom.edgeSpeed(c.y, vr.top, vr.bottom, edge, top)
+            if (vx != 0f || vy != 0f) {
+                zoom.stop()
+                val next = zoom.clamp(Offset(zoom.pan.x + vx * dt, zoom.pan.y + vy * dt))
+                if (next != zoom.pan) { zoom.pan = next; moveTo(ui.pointer) }
+            }
+        }
+    }
+    frame(bottom, overlay) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+    val viewH = minOf(boardMax(), maxWidth * 1.25f)
+    // The board lives in a viewport that fills the width; it opens zoomed in when the whole board would be too small to hit.
+    ZoomBox(Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxWidth().height(viewH).shadow(3.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(cs.surfaceContainerLow)
+        .onGloballyPositioned {
+            val r = it.boundsInRoot(); val side = minOf(it.size.width, it.size.height).toFloat()
+            ui.viewRect = r; ui.boardRect = androidx.compose.ui.geometry.Rect(r.left, r.top, r.left + side, r.top + side)
+        }.semantics { contentDescription = tr("Tilewords board") }, ui.zoom) {
+    Column(Modifier.fillMaxSize().background(gridLine).padding(1.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        for (r in 0 until size) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+            for (c in 0 until size) {
+                val pos = r * size + c
+                val v = cells[pos]
+                val prem = premium[pos]
+                val label = GameBoards.wordsPremium(prem)
+                val blank = GameBoards.wordsIsBlank(v)
+                val isNew = pos in placed
+                // Word premiums are greens, letter premiums two neutral grey-greens (the web client uses the same values).
+                val bg = when {
+                    v.isNotEmpty() -> tileBg
+                    label == "2L" -> tk.l2
+                    label == "3L" -> tk.l3
+                    label == "2W" -> tk.w2
+                    label == "3W" -> tk.w3
+                    else -> squareBg
+                }
+                val ink = when {
+                    v.isNotEmpty() -> tileInk
+                    label == "2L" -> tk.l2t
+                    label == "3L" -> tk.l3t
+                    label == "2W" -> tk.w2t
+                    label == "3W" -> tk.w3t
+                    else -> cs.onSurfaceVariant
+                }
+                val hover = ui.hoverPos == pos && ui.dragging
+                val where = tr("Row {0}, column {1}", r + 1, c + 1)
+                val what = when {
+                    v.isNotEmpty() -> tr(GameBoards.plural(if (blank) 0 else value(v.uppercase()).toIntOrNull() ?: 0, "letter {0}, 1 point", "letter {0}, {1} points"), v.uppercase(), if (blank) 0 else value(v.uppercase())) + (if (isNew) ", " + tr("not sent yet") else if (pos in lastCells) ", " + tr("last move") else "")
+                    pos == size * size / 2 -> tr("start square")
+                    label != null -> tr(when (label) { "2W" -> "double word"; "3W" -> "triple word"; "2L" -> "double letter"; else -> "triple letter" })
+                    else -> tr("empty")
+                }
+                val dragSource = ui.dragging && ui.fromPos == pos
+                val dragMod = if (mine && isNew) Modifier.pointerInput(pos, ui.parts) {
+                    // The finger is read as a position, never added up from the movements: the first movement after the touch
+                    // slop is already inside the start position, and adding it again threw the tile far ahead of a quick drag.
+                    detectDragGestures(
+                        onDragStart = { off -> begin(v.uppercase(), if (blank) "" else value(v.uppercase()), null, pos, boardFinger(pos, size, ui, off, this.size)) },
+                        onDrag = { change, _ -> change.consume(); moveTo(boardFinger(pos, size, ui, change.position, this.size)) },
+                        onDragEnd = { finish(false) }, onDragCancel = { finish(true) },
+                    )
+                } else Modifier
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = if (dragSource) 0.25f else 1f }
+                        .then(if (isNew) Modifier.shadow(4.dp, RoundedCornerShape(3.dp)) else Modifier)
+                        .background(if (hover) cs.primaryContainer else bg, if (v.isNotEmpty()) RoundedCornerShape(3.dp) else RoundedCornerShape(0.dp))
+                        .then(if (v.isNotEmpty() && !isNew) Modifier.drawBehind { drawRect(tileEdge, Offset(0f, this.size.height - 3.dp.toPx()), androidx.compose.ui.geometry.Size(this.size.width, 3.dp.toPx())) } else Modifier)
+                        .then(if (isNew) Modifier.drawBehind { drawRoundRect(cs.primary, style = Stroke(2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9f, 6f))), cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())) } else if (pos in lastCells) Modifier.border(2.dp, cs.primary, RoundedCornerShape(3.dp)) else Modifier)
+                        .then(if (hover) Modifier.border(3.dp, cs.primary) else Modifier)
+                        .clickable(enabled = mine && (v.isEmpty() || isNew)) { tap(pos) }
+                        .then(dragMod)
+                        .semantics { contentDescription = "$where, $what" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        val cellDp = minOf(maxWidth, maxHeight)
+                        if (v.isNotEmpty()) {
+                            RawText(v.uppercase(), Modifier.offset(x = (-cellDp.value * 0.03f).dp, y = (-cellDp.value * 0.08f).dp), fontSize = cellSp(cellDp, 0.5f), fontWeight = FontWeight.Bold, color = if (blank) cs.primary else ink, maxLines = 1, softWrap = false)
+                            if (!blank) RawText(value(v.uppercase()), fontSize = cellSp(cellDp, 0.24f), fontWeight = FontWeight.SemiBold, color = ink.copy(alpha = 0.85f), maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.BottomEnd).padding(end = (cellDp.value * 0.05f).dp, bottom = 0.dp))
+                        } else if (pos == size * size / 2) RawText("★", fontSize = cellSp(cellDp, 0.5f), color = cs.primary, maxLines = 1, softWrap = false)
+                        else if (label != null) RawText(tr(label), fontSize = cellSp(cellDp, 0.34f), fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+        }
+    }
+    }
+    ZoomHint(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+    }
+    RawText(tr("Bags: {0} / {1}", board.getJSONArray("bag").getInt(0), board.getJSONArray("bag").getInt(1)), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+    val lp = board.optJSONObject("last")
+    if (lp != null && ui.parts.isEmpty()) {
+        val name = if (lp.getBoolean("mine")) tr("You") else who
+        val text = when (lp.getString("kind")) {
+            "play" -> tr(GameBoards.plural(lp.getInt("points"), "{0} played {1} for 1 point.", "{0} played {1} for {2} points."), name, lp.getJSONArray("words").let { a -> (0 until a.length()).joinToString(", ") { a.getJSONArray(it).getString(0) } }, lp.getInt("points"))
+            "swap" -> tr(GameBoards.plural(lp.getInt("count"), "{0} swapped 1 tile.", "{0} swapped {1} tiles."), name, lp.getInt("count"))
+            else -> tr("{0} passed.", name)
+        }
+        RawText(text, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+    }
+    if (board.optBoolean("mismatch")) Text("Your word list is not the same as your friend's, so you cannot play this game. Both of you need the same list.", color = cs.error)
+    if (board.optBoolean("waiting_tiles")) Text("Your tiles come after the first move.", style = MaterialTheme.typography.bodySmall)
+    if (board.optBoolean("ending") && !g.finished) Text("The game is over. The tiles are being counted.")
+    if (g.finished && board.has("left")) board.getJSONArray("left").let { RawText(tr("Tiles left over: you {0} points, {1} {2} points.", it.getInt(0), who, it.getInt(1)), Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant) }
+    if (board.optBoolean("accept")) Button(onClick = { move("accept") }, Modifier.heightIn(min = 52.dp)) { Text("Accept") }
     }
     }
 }
@@ -1412,64 +1618,69 @@ fun GameDialog(peer: String, id: String, onDone: () -> Unit, onAgain: (String) -
     var menu by remember(id) { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     val back = { val inner = GameFx.back; if (inner != null) inner() else onDone() }
-    Dialog(onDismissRequest = back, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = cs.background) {
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // The same bar as every other sub-page: back arrow and the title (the versus card names the opponent).
-                Row(Modifier.fillMaxWidth().statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-                    Text(g.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    IconButton(onClick = { info = true }) { Icon(Icons.Default.Info, "How to play") }
-                    Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            if (g.status == "offered") DropdownMenuItem(text = { Text("Take it back") }, onClick = { menu = false; act("resign", "") })
-                            if (g.sendAgain && g.status != "elsewhere") DropdownMenuItem(text = { Text("Send again") }, onClick = { menu = false; act("again", "") })
-                            if (!g.finished && g.status != "invited" && g.status != "offered") DropdownMenuItem(text = { Text("Give up", color = cs.error) }, onClick = { menu = false; sure = true })
-                        }
+    AppWindow(back, fullScreen = true, background = cs.background) {
+        // The shared scaffold: title bar on top, everything else scrolls when it does not fit (rule 21), so no button under a board is ever out of reach.
+        val topBar: @Composable () -> Unit = {
+            // The same bar as every other sub-page: back arrow and the title (the versus card names the opponent).
+            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                Text(g.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                IconButton(onClick = { info = true }) { Icon(Icons.Default.Info, "How to play") }
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        if (g.status == "offered") DropdownMenuItem(text = { Text("Take it back") }, onClick = { menu = false; act("resign", "") })
+                        if (g.sendAgain && g.status != "elsewhere") DropdownMenuItem(text = { Text("Send again") }, onClick = { menu = false; act("again", "") })
+                        if (!g.finished && g.status != "invited" && g.status != "offered") DropdownMenuItem(text = { Text("Give up", color = cs.error) }, onClick = { menu = false; sure = true })
                     }
                 }
-                if (LocalConfiguration.current.screenHeightDp >= 500) Versus(g, can)
-                // Lying down the board takes the whole height: what is under it is reached by scrolling.
-                val scroll = g.game == "four" || g.game == "rps" || LocalConfiguration.current.screenHeightDp < 500
-                // Four in a row sits in the middle of the height that is left (and scrolls when the screen is small).
-                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalBoardHeight provides maxHeight) {
+            }
+        }
+        // [bottom] stays pinned under the scrolling board (Tilewords: the tiles and the buttons); [overlay] is drawn over everything (the lifted tile).
+        val frame: @Composable (bottom: (@Composable ColumnScope.() -> Unit)?, overlay: @Composable () -> Unit, board: @Composable ColumnScope.() -> Unit) -> Unit = { bottom, overlay, board ->
+        Box(Modifier.fillMaxSize()) {
+        ReachScaffold(background = cs.background, topBar = topBar, bottomBar = bottom) { bodyHeight ->
+            // The board gets what is left under the versus card and above the buttons; if that is less than a board needs, the page scrolls.
+            androidx.compose.runtime.CompositionLocalProvider(LocalBoardHeight provides (bodyHeight - (if (g.game == "words") 150.dp else if (g.game == "chess") 220.dp else 150.dp)).coerceAtLeast(240.dp)) {
+                Versus(g, can)
                 Column(
-                    Modifier.fillMaxWidth().then(if (scroll) Modifier.heightIn(min = maxHeight).verticalScroll(rememberScrollState()) else Modifier.fillMaxHeight()),
+                    Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = if (g.game == "four") Arrangement.spacedBy(8.dp, Alignment.CenterVertically) else Arrangement.spacedBy(8.dp),
                 ) {
-                    when (g.game) {
-                        "four" -> FourBoard(g, g.board, can) { act("move", it) }
-                        "rps" -> RpsBoard(g, g.board, can) { act("move", it) }
-                        "chess" -> ChessBoard(g, g.board, can, { act("move", it) }) { error = it }
-                        "backgammon" -> BackgammonBoard(g, g.board, can, { act("move", it) }) { error = it }
-                        "words" -> WordsBoard(g, g.board, can, { act("move", it) }) { error = it }
-                    }
+                    board()
                     if (g.status == "invited" && g.game == "four") Text("Tap a column to accept and make the first move.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     if (g.status == "invited" && g.game == "chess") Text("Moving a piece accepts the game.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     if (g.sendAgain && !g.finished) Text("No answer for a long time? Send again, in case the message was lost.", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     if (g.sendAgain && !g.finished && g.status != "elsewhere") OutlinedButton(onClick = { act("again", "") }, Modifier.heightIn(min = 48.dp)) { Text("Send again") }
                 }
+            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                g.warning?.let { Text(it, color = cs.error) }
+                error?.let { Text(it, color = cs.error) }
+                if (g.status == "invited") Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    OutlinedButton(onClick = { act("decline", "") }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("No thanks") }
                 }
+                // The mockup's last row: "Give up the game" in red (the same confirmation as the menu item). "Undo" needs a take-back move: later.
+                if (!g.finished && g.status != "invited" && g.status != "offered") Group(Modifier.padding(bottom = 8.dp)) {
+                    ListRow("Give up", titleColor = Palette.c.bad, trailing = Trailing.None, onClick = { sure = true })
                 }
-                // Above the system's navigation bar (three buttons or gesture line), or the buttons hide behind it.
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    g.warning?.let { Text(it, color = cs.error) }
-                    error?.let { Text(it, color = cs.error) }
-                    if (g.status == "invited") Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                        OutlinedButton(onClick = { act("decline", "") }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("No thanks") }
-                    }
-                    // The mockup's last row: "Give up the game" in red (the same confirmation as the menu item). "Undo" needs a take-back move: later.
-                    if (!g.finished && g.status != "invited" && g.status != "offered") Group(Modifier.padding(bottom = 8.dp)) {
-                        ListRow("Give up", titleColor = Palette.c.bad, trailing = Trailing.None, onClick = { sure = true })
-                    }
-                    if (g.finished) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Button(onClick = { onAgain(g.game) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Play again") }
-                        OutlinedButton(onClick = { act("remove", ""); onDone() }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Remove from the list") }
-                    }
+                if (g.finished) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Button(onClick = { onAgain(g.game) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Play again") }
+                    OutlinedButton(onClick = { act("remove", ""); onDone() }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Remove from the list") }
                 }
             }
+        }
+        overlay()
+        }
+        }
+        if (g.game == "words") WordsBoard(g, g.board, can, { act("move", it) }, { error = it }, frame)
+        else frame(null, {}) {
+            when (g.game) {
+                        "four" -> FourBoard(g, g.board, can) { act("move", it) }
+                        "rps" -> RpsBoard(g, g.board, can) { act("move", it) }
+                        "chess" -> ChessBoard(g, g.board, can, { act("move", it) }) { error = it }
+                        "backgammon" -> BackgammonBoard(g, g.board, can, { act("move", it) }) { error = it }
+                    }
         }
     }
     if (info) EditSheet(tr("How to play"), { info = false }) {

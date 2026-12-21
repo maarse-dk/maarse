@@ -190,7 +190,8 @@ object Node : LinkListener {
 
     fun convTitle(conv: String): String {
         val (k, a) = conv.split(":", limit = 2)
-        return if (k == "ch") channelTitle(a) else label(a)
+        // A chat with the phone's own node is "You (this phone)": it is the person themself, not another device.
+        return if (k == "ch") channelTitle(a) else if (prefs.mode == Mode.PHONE && a.isNotEmpty() && a == me.value?.addr) tr("You (this phone)") else label(a)
     }
 
     /** The area of a joined channel ("" = everywhere), the part after @ in its name. */

@@ -39,6 +39,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -150,7 +152,7 @@ fun PagesPage(onExit: () -> Unit = {}) {
             val markup = cur?.let { Pages.markup(it) } ?: partial
             when {
                 cur == null -> StartPage(v)
-                markup == null -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                markup == null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(if (Pages.loading) "Loading the page…" else Pages.status.ifEmpty { "This page is not here yet." },
                         style = MaterialTheme.typography.bodyLarge)
                     if (!Pages.loading) OutlinedButton(onClick = { Pages.reload() }) { Text("Try again") }
@@ -995,8 +997,7 @@ internal fun Picture(caption: String, src: String, style: String, base: Pages.Ur
  *  and out; Back or Close closes. */
 @Composable
 private fun ZoomImage(img: androidx.compose.ui.graphics.ImageBitmap, name: String, pixels: Boolean, onClose: () -> Unit) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onClose,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+    AppWindow(onClose, fullScreen = true, background = Color.Black) {
         var scale by remember { mutableStateOf(1f) }
         var offset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
         Box(Modifier.fillMaxSize().background(Color.Black)
@@ -1013,7 +1014,7 @@ private fun ZoomImage(img: androidx.compose.ui.graphics.ImageBitmap, name: Strin
             }) {
             Image(img, name, Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
                 contentScale = ContentScale.Fit, filterQuality = if (pixels || scale > 2f) FilterQuality.None else FilterQuality.Low)
-            androidx.compose.material3.TextButton(onClick = onClose, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) {
+            androidx.compose.material3.TextButton(onClick = onClose, Modifier.align(Alignment.TopEnd).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing).padding(8.dp).heightIn(min = 48.dp)) {
                 Text("Close", color = Color.White)
             }
         }

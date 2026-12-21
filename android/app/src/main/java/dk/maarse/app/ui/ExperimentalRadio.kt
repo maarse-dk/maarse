@@ -86,7 +86,7 @@ fun GpsPage() {
         Text("%.5f, %.5f".format(phone.latitude, phone.longitude), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(listOfNotNull(
             if (phone.hasAccuracy()) "± %.0f m".format(phone.accuracy) else null,
-            if (phone.hasAltitude()) "%.0f m".format(phone.altitude) else null,
+            if (phone.hasAltitude()) tr("height {0} m", "%.0f".format(phone.altitude)) else null,
             if (phone.hasSpeed()) "%.1f km/h".format(phone.speed * 3.6) else null,
         ).joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("The radio has no position of its own", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -96,6 +96,7 @@ fun GpsPage() {
             Text("No GPS reported", fontWeight = FontWeight.SemiBold)
             Text("Either the connected radio has no GPS module (the RAK WisMesh Tag has one), or it has not answered yet.", style = MaterialTheme.typography.bodyMedium)
         } else {
+            Text("The radio's GPS", fontWeight = FontWeight.SemiBold)
             Text(GPS_STATES.getOrElse(state) { "$state" }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                 color = if (state == 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
             Text(
@@ -107,6 +108,7 @@ fun GpsPage() {
                 },
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (state == 0) androidx.compose.material3.OutlinedButton(onClick = { PageNav.open(MePage.NODE) }, modifier = Modifier.height(48.dp)) { Text("Open profile and account") }
         }
     }
     if (g == null || g.sats.isEmpty()) {

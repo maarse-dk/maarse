@@ -30,9 +30,14 @@ pub const FREQ_HZ: u32 = 869_525_000;
 /// level into the amplifier, so a fixed number would not be right for it.
 pub const DBM_OWN: i8 = i8::MIN;
 
-/// The output power of a session, given what the command asked for.
+/// The lowest and highest `dbm` the radio chip can send at (SX126x: -9 to 22 dBm).
+pub const DBM_MIN: i8 = -9;
+pub const DBM_MAX: i8 = 22;
+
+/// The output power of a session, given what the command asked for: `DBM_OWN` gives `own`, any other value is
+/// limited to the chip's range -9..22 (the spec promises that range; the host's web API already clamps to it).
 pub fn session_dbm(asked: i8, own: i8) -> i8 {
-    if asked == DBM_OWN { own } else { asked }
+    if asked == DBM_OWN { own } else { asked.clamp(DBM_MIN, DBM_MAX) }
 }
 /// The duty cycle limit of that band.
 pub const BAND_PERMILLE: u32 = 100;
@@ -454,6 +459,10 @@ mod tests {
         assert_eq!(session_dbm(DBM_OWN, 22), 22);
         assert_eq!(session_dbm(-9, 22), -9);
         assert_eq!(session_dbm(14, 10), 14);
+        // Out of range values are limited; only -128 means "own".
+        assert_eq!(session_dbm(100, 10), 22);
+        assert_eq!(session_dbm(-50, 10), -9);
+        assert_eq!(session_dbm(-127, 10), -9);
     }
 
     /// Runs a whole transfer, losing every frame that `lose` picks.

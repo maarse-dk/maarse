@@ -37,6 +37,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -440,7 +442,9 @@ fun ChatSearchScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onMcNode: (St
             if (q.isNotEmpty() && (people.isNotEmpty() || mcPeople.isNotEmpty())) {
                 item(key = "h-people") { GroupTitle("People") }
                 items(people.take(8), key = { "p" + it.addr }) { n ->
-                    val (title, code) = listName(Node.label(n.addr))
+                    val (title, code0) = listName(Node.label(n.addr))
+            // Two people with the same visible name get their four-character code, so they can be told apart.
+            val code = code0 ?: if (people.count { listName(Node.label(it.addr)).first == title } > 1) n.addr.take(4) else null
                     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onOpen("dm:${n.addr}") }.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Avatar(avatarTitle(title), n.addr, 44.dp)
@@ -605,7 +609,7 @@ private fun reachText(conv: String): String {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, onRoute: () -> Unit = {}, onJourney: () -> Unit = {}) {
     val version by Node.msgVersion.collectAsState()
@@ -659,9 +663,11 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
     var menuOpen by remember { mutableStateOf(false) }
     var filterOpen by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(p.bg).imePadding()) {
+    // A low window with the keyboard open (a phone lying down): the title bar and the game strip give way, so the message field stays in view (rule 21).
+    val squeezed = androidx.compose.foundation.layout.WindowInsets.isImeVisible && isShort()
+    Column(Modifier.fillMaxSize().background(p.bg).imePadding().then(if (squeezed) Modifier.statusBarsPadding() else Modifier)) {
         val asking = memberGroup?.members?.values?.count { it == 3 } ?: 0
-        ChatTopBar(
+        if (!squeezed) ChatTopBar(
             onBack = onBack,
             avatar = { if (isChannel) ConvTile(if (Node.isGroup(conv.substringAfter(":"))) Icons.Outlined.Groups else Icons.Outlined.Tag, 40.dp) else Avatar(avatarTitle(title), conv.substringAfter(":"), 40.dp) },
             title = title, sub = if (ownAccount) "Your own account" else reachText(conv), signal = if (isDm) snrOf(conv.substringAfter(":")) else null,
@@ -707,7 +713,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
         if (isDm && !ownAccount) {
             val peer = conv.substringAfter(":")
             val moveFailed = msgs.lastOrNull { it.mine && dk.maarse.app.GameText.isGame(it.text) }?.status?.let { it.startsWith("error") || it.startsWith("cancelled") } == true
-            GameStrip(peer, moveFailed) { openGame = it }
+            if (!squeezed) GameStrip(peer, moveFailed) { openGame = it }
             if (pickGame) GamePicker(peer, pickOnly, onDone = { pickGame = false }) { pickGame = false; openGame = it }
             openGame?.let { id -> GameDialog(peer, id, onDone = { openGame = null }) { kind -> openGame = null; pickOnly = kind; pickGame = true } }
         }
@@ -899,7 +905,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
             if (r.start()) { recording = r; recSecs = 0 } else error = "The microphone could not be opened"
         }
         val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) startRec() else error = "Voice messages need the microphone" }
-        if (ownAccount) Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
+        if (ownAccount) Column(Modifier.fillMaxWidth().aboveSystemBars().padding(bottom = 8.dp)) {
             WhyCard("This is your own account: it shows messages written on your other devices. To answer, use the device you want to write on.", title = "Why can I not write here?")
         }
         else Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 10.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1107,9 +1113,8 @@ private fun FullImage(path: String, mime: String, onClose: () -> Unit) {
             else androidx.compose.ui.geometry.Offset((offset.x + pan.x).coerceIn(-mx, mx), (offset.y + pan.y).coerceIn(-my, my))
     }
     // Mockup page "Picture": a top bar with back, the picture (pinch to zoom, drag to move) and a Share button.
-    androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Palette.c.bg).systemBarsPadding()) {
-            SubTopBar("Picture", onClose)
+    AppWindow(onClose, fullScreen = true) {
+        ReachScaffold(topBar = { SubTopBar("Picture", onClose) }, bottomBar = { SecondaryButton("Share", { shareFile(ctx, path, mime) }, Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) }, scrollBody = false) {
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().androidx_onSize { area = it }, contentAlignment = Alignment.Center) {
                 bmp?.let {
                     androidx.compose.foundation.Image(
@@ -1119,7 +1124,6 @@ private fun FullImage(path: String, mime: String, onClose: () -> Unit) {
                     )
                 }
             }
-            SecondaryButton("Share", { shareFile(ctx, path, mime) }, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
         }
     }
 }

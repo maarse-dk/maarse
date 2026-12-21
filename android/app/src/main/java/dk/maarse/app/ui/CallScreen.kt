@@ -5,6 +5,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,7 +57,9 @@ fun CallOverlay() {
     LaunchedEffect(s.phase) { while (true) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
     val name = Node.label(s.peer)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        // Scrolls when the window is short or the font is large, so Answer, Reject and Hang up are always reachable.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(safeInsets)) {
+        Column(Modifier.fillMaxWidth().reachableBody(maxHeight).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(48.dp))
             Avatar(name, s.peer, 120.dp)
             Spacer(Modifier.height(20.dp))
@@ -90,6 +96,7 @@ fun CallOverlay() {
                 }
             }
             Spacer(Modifier.height(32.dp))
+        }
         }
     }
 }

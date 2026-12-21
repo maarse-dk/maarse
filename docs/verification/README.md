@@ -54,6 +54,7 @@
 | Heltec display and button settings | released | preview tool `tools/display_preview.py`; confirm on the board |
 | Firmware update from the host (USB, Bluetooth, Wi-Fi) | released | – |
 | Web flasher | live on the Pages site | – |
+| Reachability of controls (Android scaffolds, windows and insets; PC dialogs) | tested (automated, no device) | `ReachabilityRulesTest`, `SafeInsetsTest`, `ReachLayoutTest` (Robolectric: 7 window sizes x 3 font scales, three-button and gesture navigation, keyboard), `tools/reach_lint_web.mjs`, `tools/reach_check_web.mjs`; not covered: the system keyboard on very short windows and real OEM inset reporting – see rule 21 |
 | Android app (native) | released | some features missing (see [decision 0009](../decisions/0009-native-android-app.md)) |
 | Windows service, tray, installer | released | signed updates; SmartScreen warning accepted |
 | Network test tools (ping, crawl, DHT check) | released | `tools/ping_test.mjs`, `crawl_test.mjs`, `dht_check_test.mjs` |
@@ -83,8 +84,17 @@ It checks that
 3. the generated [settings reference](../reference/settings.md) is up to date when a
    `maarse-host` binary is available (`tools/gen_settings_reference.py --check`).
 
-Still missing: a check that constants in the specification equal the constants in
-`maarse-core`, and that code examples in the pages run.
+`tools/spec_check.py` also runs in the same workflow. It compares section 3 of the
+[protocol specification](../protocol-spec.md) with `maarse-core`: the packet type
+table (numbers and names), the limits table (`MAX_PACKET`, `MAX_HOPS`, `MAX_PATH`,
+`LOCAL_SCOPE`), `FIXED_HEADER`, `VERSION` and the width of the type field. Since 2026-12-21 it also compares the
+content types (7.1), the companion command numbers (9.2) and event numbers (9.3) with `maarse-core` and
+`maarse-hostrules`, and fails when a history event number is also a companion event number or a section number is
+used twice. The other parts of the specification are checked only by review; the last full review is the
+[spec audit of sections 4-9](spec-audit-2026-12-21.md).
+
+Still missing: constants in the other sections of the specification, and that code
+examples in the pages run.
 
 ## When you change something
 

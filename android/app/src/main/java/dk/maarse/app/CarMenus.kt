@@ -202,7 +202,7 @@ private class CarSensorScreen(carContext: CarContext, private val node: String) 
             open = if (raised == null) null else ({ Sensors.dismiss(node); toast(carContext, tr("Marked as seen")) }))
         val outputs = s.outputs.map { o ->
             val on = o.wanted ?: o.on ?: false
-            Item(o.name.ifBlank { tr("Output {0}", o.output + 1) }, if (o.waiting) tr("Waiting for the sensor") else "", on = on, set = { want ->
+            Item(outputName(o.name, o.output), if (o.waiting) tr("Waiting for the sensor") else "", on = on, set = { want ->
                 Sensors.setOutput(node, o.output, want, null) { error -> if (error != null) toast(carContext, error) else Sensors.refresh() }
             })
         }

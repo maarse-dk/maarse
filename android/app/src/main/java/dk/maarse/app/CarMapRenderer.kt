@@ -208,7 +208,9 @@ object CarMapRenderer {
         val left = area.left + dp(8f)
         val right = area.right - dp(8f)
         val bottom = area.bottom - dp(8f)
-        val top = bottom - dp(32f)
+        // What the radio and the node report gets its own line above scale and legend, so nothing is cut at the right edge.
+        val info = (scene.status + listOf(scene.note).filter { it.isNotEmpty() }).joinToString("  ·  ")
+        val top = bottom - dp(if (info.isNotEmpty()) 54f else 32f)
         val base = bottom - dp(11f)
         val gap = dp(14f)
         box(left, top, right, bottom)
@@ -236,18 +238,17 @@ object CarMapRenderer {
         at += gap - dp(10f)
 
         // The credit has to stay; where there is little room it is shortened.
-        val info = (scene.status + listOf(scene.note).filter { it.isNotEmpty() }).joinToString("  ·  ")
         var credit = scene.credit
-        if (credit.isNotEmpty() && right - at - width(credit, 10f) - gap < minOf(width(info, 13f), dp(220f))) credit = "© OpenStreetMap"
+        if (credit.isNotEmpty() && right - at - width(credit, 10f) - gap < dp(10f)) credit = "© OpenStreetMap"
         val creditWidth = if (credit.isEmpty()) 0f else width(credit, 10f)
         if (credit.isNotEmpty()) text(credit, right - dp(10f) - creditWidth, base, 10f, c.muted)
 
-        // The rest of the bar; text that does not fit ends in dots.
-        val room = right - dp(10f) - creditWidth - (if (creditWidth > 0f) gap else 0f) - at
-        if (info.isNotEmpty() && room > dp(40f)) {
+        // The status line: text that still does not fit ends in dots.
+        if (info.isNotEmpty()) {
+            val room = right - left - dp(20f)
             val fits = width(info, 13f) <= room
             val shown = if (fits) info else info.take(paint.breakText(info, true, room - paint.measureText("…"), null)) + "…"
-            text(shown, at, base, 13f, c.ink)
+            text(shown, left + dp(10f), base - dp(21f), 13f, c.ink)
         }
     }
 }

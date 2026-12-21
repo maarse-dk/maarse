@@ -46,8 +46,9 @@ begin. There is no doubling cube; a gammon is only shown.
 ### Tilewords
 
 A word game on a 13 x 13 board. You and your friend each have your own bag of
-letter tiles and seven tiles on your rack. Tap a tile, then a square; tap a
-placed tile to take it back. The board shows the score of your move and, if the
+letter tiles and seven tiles on your rack. Drag a tile from your rack onto a
+square, or tap a tile and then a square; tap a placed tile to take it back, or drag
+it to another square (drag it off the board to return it to the rack). The board shows the score of your move and, if the
 move is not allowed, why. Coloured squares double or triple a letter or a whole
 word, and a word that uses all seven tiles gets 40 extra points. A blank tile
 can be any letter: tap it, choose the letter, then tap a square. Press **Send
@@ -55,6 +56,18 @@ move** when you are happy, or use **Undo** and **Clear**. **Swap tiles** puts ti
 back into your bag and draws new ones; **Pass** skips your turn (you are asked
 first). The game ends when one of you is out of tiles with an empty bag, or after
 six turns in a row without points.
+
+**Zooming the board.** On a small screen the squares would be too small to hit, so the
+board opens zoomed in on the last word played (the middle of an empty board). Pinch to
+zoom in or out (up to three times), drag to move the board (it keeps gliding a little
+and never leaves the screen), and double tap to switch between the whole board and a
+close-up. Tapping a square that is too small to hit zooms in to it first. On the PC use
+the mouse wheel (or Ctrl and the wheel) to zoom, drag to move and double click. Your
+tiles and buttons stay fixed under the board at the same size, whatever the zoom. When
+you place the first tile of a move, the board zooms to that area, and it goes back when
+you send the move or press **Clear**. Hold a tile near the edge of the board and the
+board moves under it. A hint on first use explains this once; turn animations off in
+your system settings and the board moves without gliding.
 
 **Word lists.** Danish and English word lists come with Må:rse. You and your friend must
 use the same list; a list you add yourself replaces the built-in one for that language, so

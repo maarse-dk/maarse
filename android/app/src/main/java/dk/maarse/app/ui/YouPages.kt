@@ -629,20 +629,16 @@ internal fun RadioPage(go: (MePage) -> Unit, onConnect: () -> Unit) {
     }
     val radioName = Node.prefs.bleName ?: tr("Your radio")
     // A tap on the state folds out how to connect (mockup); the details lead on to the connection sheet.
-    var details by remember { mutableStateOf(false) }
-    StatusHero(tr(state), if (radioOn) Dot.OK else Dot.WARN, onTap = { details = !details }, picture = {
+    StatusHero(tr(state), if (radioOn) Dot.OK else Dot.WARN, onTap = { onConnect() }, picture = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             HeroNode(Icons.Outlined.Smartphone, if (ble) tr("Phone") + "\n" + tr("= screen") else tr("Your phone"), dim = false, filled = true)
             Canvas(Modifier.width(90.dp).height(2.dp)) {
-                drawLine(if (radioOn) Color(0xFF5CC0A0) else Color(0xFFE7A94B), Offset(0f, 0f), Offset(size.width, 0f), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
+                drawLine(if (radioOn) Color(0xFF5CC0A0) else Color(0xFFE7A94B), Offset(0f, 0f), Offset(size.width, 0f), 2.dp.toPx(), pathEffect = if (radioOn) null else PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
             }
             if (hasRadio) HeroNode(Icons.Outlined.Radio, if (ble) radioName else radioName + "\n" + tr("= antenna"), dim = !radioOn)
             else HeroNode(Icons.Outlined.Add, tr("Add a radio"), dim = true, dashed = true)
         }
     })
-    if (details) Group(Modifier.padding(bottom = 8.dp)) {
-        NavRow("Connect", Icons.Outlined.Bluetooth, sub = tr("Bluetooth or USB"), last = true) { onConnect() }
-    }
     val facts = when {
         radioOn -> listOfNotNull(stats[85]?.let { "$it %" }, plural(nb.size, "neighbour")).joinToString(" · ")
         !online -> tr("Neither internet nor radio")
@@ -657,9 +653,9 @@ internal fun RadioPage(go: (MePage) -> Unit, onConnect: () -> Unit) {
     if (hasRadio) Group {
         NavRow("Battery and temperature", Icons.Outlined.BatteryStd, value = stats[85]?.takeIf { radioOn }?.let { "$it %" }, last = false) { go(MePage.X_POWER) }
         if (SettingsView.advanced) NavRow("GPS", Icons.Outlined.SatelliteAlt, value = stats[103]?.let { tr("{0} satellites", it) }) { go(MePage.X_GPS) } else hidden++
-        if (tones.kinds != null) NavRow("Radio tones", Icons.Outlined.MusicNote, value = tr("On")) { go(MePage.TONES) }
+        if (radioOn) NavRow("Radio tones", Icons.Outlined.MusicNote, value = if (tones.kinds != null) tr("On") else null) { go(MePage.TONES) }
         if (ble || (hasRadio && ModemBridge.connected && !dk.maarse.app.UsbRadio.isUsb(Node.prefs.bleAddress))) NavRow("Bluetooth", Icons.Outlined.Bluetooth, value = Node.blePin.collectAsState().value?.let { tr(if (it) "Own code" else "Standard code") }) { go(MePage.BLUETOOTH) }
-        NavRow("Connection", Icons.Outlined.Smartphone, value = tr(modeName(conn.mode)), last = true) { onConnect() }
+        NavRow("Connection", Icons.Outlined.Smartphone, value = if (conn.mode == Mode.PHONE) tr("This phone") else tr(modeName(conn.mode)), last = true) { onConnect() }
     }
     GroupTitle("Setting up")
     Group {

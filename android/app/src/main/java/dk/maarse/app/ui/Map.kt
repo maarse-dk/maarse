@@ -218,7 +218,6 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
         if (choosingMap) LaunchedEffect(Unit) { choosingMap = false; PageNav.open(MePage.OFFLINE_MAP) }
     }
     val info: @Composable () -> Unit = {
-        if (!coverageOn) MapRecord(onWarDriving)
         if (coverageOn) Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
             WarDriveStartStop(Modifier.weight(1f), onSetUp = onWarDriving)
             OutlinedButton(onClick = onWarDriving, Modifier.heightIn(min = 48.dp)) { Text("Wardriving settings", maxLines = 1) }
@@ -243,7 +242,10 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
     }
     // A wide window: the map takes the whole height and the rest stands beside it.
     if (isWide()) Row(Modifier.fillMaxSize()) {
-        map(Modifier.weight(1f).fillMaxHeight())
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            map(Modifier.fillMaxSize())
+            if (!coverageOn) MapRecord(onWarDriving, Modifier.align(Alignment.BottomStart).padding(12.dp))
+        }
         Column(Modifier.width(240.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
             chips()
             info()
@@ -346,15 +348,19 @@ private fun FullMap(
                     }
                 }
             }
-            if (!searching) MapRecord(onWarDriving)
             if (searching && find.length >= 2 && shown.none { it.name.contains(find.trim(), ignoreCase = true) })
                 Text("Nothing found.", Modifier.padding(horizontal = 16.dp).clip(Radius.pill).background(glass).padding(horizontal = 12.dp, vertical = 6.dp), style = Type.rowSub, color = p.text)
         }
         // The sheet: "Nearby" with the nearest; open, the list or the chosen point.
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-            if (!open) Column(Modifier.align(Alignment.End).padding(end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MapRound(Icons.Outlined.NearMe, "Find me") { control.follow() }
-                MapRound(Icons.Outlined.Layers, "Show on the map", onLayers)
+            // The record pill floats on the map at the left, level with the round buttons, and is in view whether the sheet is open or not.
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp), verticalAlignment = Alignment.Bottom) {
+                MapRecord(onWarDriving)
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                if (!open) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MapRound(Icons.Outlined.NearMe, "Find me") { control.follow() }
+                    MapRound(Icons.Outlined.Layers, "Show on the map", onLayers)
+                }
             }
             Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(p.surface)
                 .pointerInput(Unit) { detectVerticalDragGestures { _, dy -> if (dy < -6f) open = true else if (dy > 6f) open = false } }) {
@@ -398,8 +404,8 @@ private fun FullMap(
  * page does (warning, permissions, equipment), and the same button stops it. Without a radio an amber line takes its place.
  */
 @Composable
-private fun MapRecord(onSetUp: () -> Unit) {
-    WarDriveStartStop(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), radioLine = true, startLabel = "Record", stopLabel = "Stop recording", onSetUp = onSetUp)
+private fun MapRecord(onSetUp: () -> Unit, modifier: Modifier = Modifier) {
+    WarDriveStartStop(modifier, radioLine = true, pill = true, startLabel = "Record", stopLabel = "Stop recording", onSetUp = onSetUp)
 }
 
 @Composable
@@ -734,6 +740,17 @@ private fun MapCanvas(
         val maxLabels = if (zoomedIn) 14 else 4
         var labels = 0
         val spots = fanOut(all, place, 28.dp.toPx())
+        // The chosen pin keeps its name: its boxes are reserved first, so the names of the others give way to it.
+        all.firstOrNull { it.id == selected && it.id != "me" && it.kind != PKind.APRS && it in shown }?.let { sp ->
+            val c = spots[sp.id] ?: Offset(place.x(sp.lon), place.y(sp.lat))
+            if (c.x in 0f..size.width && c.y in 0f..size.height) {
+                val lay = measurer.measure(sp.name.take(18), label.copy(fontWeight = FontWeight.Bold), overflow = TextOverflow.Ellipsis, maxLines = 1,
+                    constraints = androidx.compose.ui.unit.Constraints(maxWidth = 140.dp.toPx().toInt()))
+                val r = 15.dp.toPx()
+                taken += androidx.compose.ui.geometry.Rect(Offset(c.x - lay.size.width / 2f, c.y + 3.dp.toPx()), androidx.compose.ui.geometry.Size(lay.size.width.toFloat(), lay.size.height.toFloat())).inflate(2.dp.toPx())
+                taken += androidx.compose.ui.geometry.Rect(Offset(c.x - 14.dp.toPx(), c.y - r * 2.1f - r), androidx.compose.ui.geometry.Size(28.dp.toPx(), r * 2f + 6.dp.toPx())).inflate(2.dp.toPx())
+            }
+        }
         for (p in order) {
             val on = p in shown
             val c = spots[p.id] ?: Offset(place.x(p.lon), place.y(p.lat))

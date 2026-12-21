@@ -15,6 +15,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -144,7 +147,11 @@ fun GuideScaffold(
 ) {
     val p = Palette.c
     BackHandler(onBack = onBack)
-    Column(Modifier.fillMaxSize().background(p.bg).statusBarsPadding().navigationBarsPadding()) {
+    // Safe drawing insets: status bar, cut-out, navigation bar and keyboard (rule 21). In a short window (landscape, split
+    // screen, keyboard open) the buttons move into the scrolling body so they cannot take the whole height.
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(p.bg).windowInsetsPadding(safeInsets)) {
+    val short = maxHeight < 520.dp
+    Column(Modifier.fillMaxSize()) {
         // [step] counts from 0; the island and the dots count from 1.
         val n = (step + 1).coerceAtMost(steps)
         Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
@@ -152,16 +159,22 @@ fun GuideScaffold(
             FlowIsland(title, n, steps, Modifier.padding(horizontal = 56.dp))
         }
         StepDots(n, steps)
-        Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp), content = content,
-        )
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (primary != null) PrimaryButton(primary, onPrimary, enabled = primaryEnabled)
-            if (onSkip != null) Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(Radius.button).selectable(false, role = Role.Button, onClick = onSkip), contentAlignment = Alignment.Center) {
-                Text("Skip", style = Type.button, color = p.accent)
+        val actions: @Composable () -> Unit = {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (primary != null) PrimaryButton(primary, onPrimary, enabled = primaryEnabled)
+                if (onSkip != null) Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(Radius.button).selectable(false, role = Role.Button, onClick = onSkip), contentAlignment = Alignment.Center) {
+                    Text("Skip", style = Type.button, color = p.accent)
+                }
             }
         }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().reachableBody(maxHeight)) {
+                Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+                if (short) actions()
+            }
+        }
+        if (!short) actions()
+    }
     }
 }
 

@@ -1,0 +1,30 @@
+name: Reachability
+
+# Rule 21 (docs/design/android-design-direction.md): no control may end up outside the window. These checks need no
+# device and no screenshots.
+on:
+  push:
+    paths: ["android/**", "maarse-client/**", "tools/reach_lint_web.mjs", ".github/workflows/reach.yml"]
+  pull_request:
+    paths: ["android/**", "maarse-client/**", "tools/reach_lint_web.mjs", ".github/workflows/reach.yml"]
+
+jobs:
+  web-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/reach_lint_web.mjs
+
+  android-layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      # The native library (cargoNdk) is not needed by these tests, so the Rust build is skipped.
+      - name: Source rules, inset arithmetic and layout tests (Robolectric)
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest -x cargoNdk --tests 'dk.maarse.app.ReachabilityRulesTest' --tests 'dk.maarse.app.SafeInsetsTest' --tests 'dk.maarse.app.ReachLayoutTest'

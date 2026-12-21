@@ -137,8 +137,8 @@ fun PowerPage() {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(pct?.let { "$it %" } ?: "–", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 mv?.let { Text("%.2f V".format(it / 1000.0), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp)) }
-                if (ext) Text("charging or on USB power", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 6.dp))
             }
+            if (ext) Text("charging or on USB power", color = MaterialTheme.colorScheme.primary)
             val low = (pct ?: 100) < 20 && !ext
             LinearProgressIndicator(
                 progress = { (pct ?: 0).coerceIn(3, 100) / 100f }, modifier = Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)),
@@ -169,8 +169,11 @@ fun PowerPage() {
                     if (fall != null && !ext) Text(tr("{0} % per hour", "%.1f".format(fall / 10.0)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (basis == null) Text("Estimated from the last 6 hours. It changes when you send or receive a lot.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+    if (pct != null || mv != null) {
+        val basis0 = stats[120]
+        if (basis0 == null) WhyCard("Estimated from the last 6 hours. It changes when you send or receive a lot.")
     }
     GroupTitle("What uses power")
     Card2 {
@@ -186,11 +189,11 @@ fun PowerPage() {
                 }
                 LinearProgressIndicator(progress = { ma.toFloat() / total }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(8.dp).clip(RoundedCornerShape(4.dp)))
             }
-            Text("Estimated from typical values and time on air: the radio cannot measure current. The time left is estimated until the battery voltage has been followed for an hour off power, and measured after that.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
         }
     }
+    WhyCard("Estimated from typical values and time on air: the radio cannot measure current. The time left is estimated until the battery voltage has been followed for an hour off power, and measured after that.", modifier = Modifier.padding(top = 8.dp))
     GroupTitle("Battery history")
-    RangeChips(listOf("24 h", "7 days"), range) { range = it }
+    RangeChips(listOf("24 hours", "7 days"), range) { range = it }
     Card2(Modifier.padding(top = 8.dp)) {
         val data = hist.filter { it.pct != null && it.t >= now - span }
         if (data.size < 2) Text(if (History.keep) "History builds up while the app runs and a radio answers (one value a minute)." else "History is off. Turn it on under Experimental.", style = MaterialTheme.typography.bodyMedium)

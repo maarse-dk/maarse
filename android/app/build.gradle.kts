@@ -65,6 +65,8 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
     packaging { jniLibs { useLegacyPackaging = true } }
+    // Robolectric needs the merged resources and manifest of the app.
+    testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
 // maarse-host as a native library (maarse-android crate), built with cargo-ndk.
@@ -169,4 +171,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Android's own JSON classes are empty stubs in unit tests.
     testImplementation("org.json:json:20240303")
+    // Layout tests on the JVM with no device (ReachLayoutTest): Compose UI tests run on Robolectric.
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

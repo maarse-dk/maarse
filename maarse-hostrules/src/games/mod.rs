@@ -34,6 +34,8 @@ pub const MARK: &str = " [mg1:";
 const CHALLENGE_AGE: u64 = 30 * 86_400;
 /// Games kept; the oldest finished ones go first, then unanswered invitations.
 const MAX_GAMES: usize = 100;
+/// How long an unanswered invitation stays in the list (seconds).
+const INVITATION_LIFETIME_S: u64 = 7 * 24 * 3600;
 /// Unanswered challenges to or from one contact.
 const MAX_INVITES: usize = 3;
 /// A repeated request from the other side is answered at most this often
@@ -437,6 +439,20 @@ impl Run<'_> {
         }
     }
 
+    /// An invitation (sent or received) that nobody has answered for a week is forgotten, so a game
+    /// with a person who is gone, or with an address the person has left, does not stay in the list for good.
+    fn expire_invitations(&mut self) {
+        if self.now == 0 {
+            return;
+        }
+        let now = self.now;
+        let before = self.store.games.len();
+        self.store.games.retain(|g| !(g.unanswered() && g.updated.saturating_add(INVITATION_LIFETIME_S) < now));
+        if self.store.games.len() != before {
+            self.changed = true;
+        }
+    }
+
     fn add(&mut self, g: Game) -> usize {
         self.store.games.push(g);
         while self.store.games.len() > MAX_GAMES {
@@ -745,6 +761,7 @@ pub fn handle(store: &str, request: &str, rng: &mut dyn FnMut(&mut [u8])) -> Han
         }
     };
     let mut run = Run { store, send: Vec::new(), changed: false, preview: None, rng, now: request.now };
+    run.expire_invitations();
     let result = run.request(&request);
     let mut games: Vec<&Game> = run.store.games.iter().collect();
     games.sort_by_key(|g| std::cmp::Reverse(g.updated));

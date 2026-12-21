@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Må:rse</title>
 <!-- <pwa-head> app installation; the manifest is only added over http(s), see <pwa> at the bottom -->
 <script src="i18n.js"></script>
@@ -780,7 +780,7 @@ if (window.INGRESS) {
   .wdfull .wdstage .mchips button { flex: none; }
   #radio-missing { background: var(--signal-soft); border-color: var(--signal); }
   @media (max-width: 760px) {
-    .wdfull { grid-template-columns: 1fr; grid-template-rows: 52% 48%; }
+    .wdfull { grid-template-columns: 1fr; grid-template-rows: minmax(340px, 52%) minmax(260px, auto); overflow-y: auto; }
     .wdfull .wdstage { order: -1; }
     .wdfull .wdside { border-right: 0; border-top: 1px solid var(--line); }
   }
@@ -977,9 +977,15 @@ if (window.INGRESS) {
   .mlb .conv .av { width: 28px; height: 28px; font-size: 12px; }
   .mcard { position: absolute; right: 12px; top: 12px; width: 270px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); display: grid; gap: 8px; }
   .mtool .sc:empty { display: none; }
-  .mrec { display: inline-flex; gap: 8px; align-items: center; }
-  .mrec-state { background: var(--panel); border: 1px solid var(--warn); color: var(--warn); border-radius: 10px; padding: 4px 10px; font-size: 13px; font-weight: 600; }
-  .mrec-warn { display: inline-flex; gap: 8px; align-items: center; background: var(--signal-soft); border: 1px solid var(--signal); border-radius: 10px; padding: 3px 4px 3px 10px; font-size: 13px; }
+  /* Desktop: the stack adds no box and the card, record pill and legend sit where they always did.
+     Narrow windows (below): one column at the bottom left, so nothing covers anything else. */
+  .mstack { display: contents; }
+  /* the record pill floats on the map, above the legend, and is always in view */
+  .mrec { position: absolute; left: 304px; bottom: 64px; z-index: 6; display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: calc(100% - 330px); }
+  .mrec .btn, .mrec button { border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, .28); min-height: 44px; padding-left: 20px; padding-right: 20px; }
+  .mrec-state, .mrec-warn { box-shadow: 0 4px 14px rgba(0, 0, 0, .22); }
+  .mrec-state { background: var(--panel); border: 1px solid var(--warn); color: var(--warn); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+  .mrec-warn { display: inline-flex; gap: 8px; align-items: center; background: var(--signal-soft); border: 1px solid var(--signal); border-radius: 999px; padding: 3px 4px 3px 14px; font-size: 13px; }
   .mtool { max-width: calc(100% - 24px); flex-wrap: wrap; } .mtool button { white-space: nowrap; }
   .mtool { position: absolute; top: 12px; left: 304px; display: flex; gap: 8px; align-items: center; }
   .zoom { position: absolute; right: 12px; bottom: 60px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
@@ -1079,9 +1085,9 @@ if (window.INGRESS) {
   .warnc { border-color: var(--signal); background: var(--signal-soft); }
 
   /* overlays: palette, context menu, new chat dialog */
-  .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-start; justify-content: center; z-index: 70; }
+  .scrim { position: fixed; inset: 0; bottom: var(--kb, 0px); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); box-sizing: border-box; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-start; justify-content: center; z-index: 70; }
   .scrim[hidden] { display: none; }
-  .pal { margin-top: 90px; width: 620px; max-width: calc(100vw - 24px); background: var(--raised); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); overflow: hidden; }
+  .pal { margin-top: 90px; width: 620px; max-width: calc(100vw - 24px); background: var(--raised); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px - var(--kb, 0px)); overflow-y: auto; }
   .pin { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
   .pin input { flex: 1; background: none; border: 0; outline: 0; box-shadow: none; font: inherit; font-size: 16px; padding: 0; }
   .plist { max-height: 50vh; overflow-y: auto; }
@@ -1096,13 +1102,14 @@ if (window.INGRESS) {
   .ci:hover { background: var(--accent-soft); color: var(--accent); }
   .ci.err { color: var(--warn); }
   .ctx hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
-  .dlg { margin-top: 90px; width: 520px; max-width: calc(100vw - 24px); max-height: calc(100vh - 120px); overflow-y: auto; background: var(--raised); border-radius: 18px; padding: 18px 18px 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); display: grid; gap: 12px; }
+  .dlg { margin-top: 90px; width: 520px; max-width: calc(100vw - 24px); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px - var(--kb, 0px)); overflow-y: auto; background: var(--raised); border-radius: 18px; padding: 18px 18px 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); display: grid; gap: 12px; }
   .dlg h3 { margin: 0; }
   .dlg .opt { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; background: var(--bg); }
   .dlg .opt h4 { margin: 0; font-size: 14px; display: flex; gap: 8px; align-items: center; }
   .dlg .opt h4 svg { color: var(--accent); }
   .dlg .opt .row { margin: 4px 0 0; }
-  .dlg .foot { display: flex; justify-content: flex-end; }
+  /* The footer buttons stay in view while the content of a tall dialog scrolls. */
+  .dlg .foot { display: flex; justify-content: flex-end; position: sticky; bottom: -14px; background: var(--raised); padding: 8px 0 max(14px, env(safe-area-inset-bottom, 0px)); margin-bottom: -14px; z-index: 1; box-shadow: 0 -8px 8px -8px rgba(0, 0, 0, .25); }
 
   #pwa-update { }
   #gm-strip { display: block; padding: 6px 12px; flex: none; }
@@ -1222,7 +1229,7 @@ if (window.INGRESS) {
   .gm-gi svg { width: 28px; height: 28px; fill: currentColor; stroke: none; }
   .gm-gi svg.ln { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   /* Chess and Backgammon use the whole width of a phone. */
-  .dlg.gm-dlg { margin-top: 12px; max-height: calc(100vh - 24px); padding: 12px 10px; max-width: min(600px, calc(100vw - 8px)); width: 600px; }
+  .dlg.gm-dlg { margin-top: 12px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px - var(--kb, 0px)); padding: 12px 10px; max-width: min(600px, calc(100vw - 8px)); width: 600px; }
   .gm-game button.gm-sq, .gm-game button.gm-pt { padding: 0; border: 0; border-radius: 0; min-width: 0; min-height: 0; }
   .gm-game button.gm-sq:disabled, .gm-game button.gm-pt:disabled { opacity: 1; cursor: default; }
   .gm-chess { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; max-width: 560px; justify-self: center; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
@@ -1286,11 +1293,25 @@ if (window.INGRESS) {
   .gm-tools .gm-hint { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
   .gm-tools .gm-hint.warn { color: var(--warn); }
   .gm-tools .gm-hint.ok { color: var(--ink); font-weight: 600; }
-  .gm-zoom { position: relative; overflow: hidden; width: 100%; max-width: 560px; justify-self: center; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; box-shadow: var(--shadow); }
-  .gm-zoom > * { transform-origin: 0 0; }
-  .gm-zoom .gm-words { max-width: none; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0; border-width: 0; grid-template-rows: repeat(var(--n), 1fr); }
+  /* The board's viewport: the board is a square of its smaller side (zoom 1 = fit), moved and scaled with a transform. */
+  .gm-zoom { position: relative; overflow: hidden; container-type: size; background: var(--gm-grid); width: 100%; max-width: 560px; justify-self: center; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; box-shadow: var(--shadow); }
+  .gm-zoom > .gm-words { transform-origin: 0 0; will-change: transform; }
+  .gm-zoom .gm-words { max-width: none; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); box-sizing: border-box; border-radius: 0; border-width: 0; grid-template-rows: repeat(var(--n), 1fr); }
+  .gm-zhint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 14px; border-radius: 22px; background: rgba(20, 32, 27, .92); color: #fff; font-size: 13px; white-space: nowrap; touch-action: manipulation; }
+  .gm-zhint button { min-height: 44px; min-width: 44px; padding: 0 10px; background: transparent; border: 0; color: #9fe0c0; font-weight: 700; }
+  /* The hint, the tiles and the buttons stay under the board and in reach. */
+  .gm-dock { display: grid; gap: 8px; width: 100%; max-width: 560px; justify-self: center; position: sticky; bottom: 0; z-index: 6; background: var(--raised); padding: 4px 0; }
   .gm-zoom .gm-wc { aspect-ratio: auto; font-size: clamp(14px, 5vw, 24px); }
   .gm-zoom .gm-wc .pn { font-size: clamp(9px, 2.8vw, 13px); }
+  /* Cell text scales with the cell itself (container units), never clipped at a small board size. */
+  .gm-game .gm-words .gm-wc, .gm-game .gm-rack .gm-rt { container-type: size; overflow: hidden; white-space: nowrap; }
+  /* The letter is sized by its own element: font-size on the container itself would resolve against an outer container instead. */
+  .gm-game .gm-words .gm-wc > span { font-size: 46cqmin; line-height: 1; }
+  .gm-game .gm-words .gm-wc .pn { font-size: 34cqmin; letter-spacing: 0; }
+  .gm-game .gm-words .gm-wc .star { font-size: 50cqmin; }
+  .gm-game .gm-words .gm-wc i, .gm-game .gm-rack .gm-rt i { font-size: 24cqmin; right: 6%; bottom: 3%; }
+  .gm-game .gm-rack .gm-rt > span { font-size: 50cqmin; line-height: 1; }
+  .gm-game .gm-rack .gm-rt i { font-size: 22cqmin; }
   .gm-zoom .gm-wc i { font-size: clamp(7px, 2.1vw, 10px); }
   .gm-how { font-size: 13px; }
   .gm-bottom { display: grid; gap: 6px; margin-top: auto; }
@@ -1306,9 +1327,12 @@ if (window.INGRESS) {
   .dlg.gm-dlg > h3, .dlg.gm-dlg > .row:last-child { display: none; }
   @media (max-width: 760px) {
     .dlg.gm-dlg { position: fixed; inset: 0; margin: 0; width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100dvh; border-radius: 0; padding: 4px 8px 0; gap: 6px; display: flex; flex-direction: column; overflow-y: auto; box-shadow: none; }
-    .gm-dlg .gm-game { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-    .gm-dlg .gm-body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-    .gm-dlg .gm-zoom, .gm-dlg .gm-chess, .gm-dlg .gm-bg, .gm-dlg .gm-rack, .gm-dlg .gm-tools { max-width: none; }
+    .gm-dlg .gm-game { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .gm-dlg .gm-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .gm-dlg .gm-zoom, .gm-dlg .gm-chess, .gm-dlg .gm-bg, .gm-dlg .gm-rack, .gm-dlg .gm-tools, .gm-dlg .gm-dock { max-width: none; }
+    /* The viewport takes what is left above the pinned tiles; the page scrolls when even the smallest viewport does not fit. */
+    .gm-dlg .gm-zoom { aspect-ratio: auto; height: clamp(260px, calc(100vh - 400px - 16vw), 125vw); height: clamp(260px, calc(100dvh - 400px - 16vw), 125vw); }
+    .gm-dlg .gm-dock { margin-top: auto; }
     .gm-dlg .gm-chess, .gm-dlg .gm-bg { border-left: 0; border-right: 0; border-radius: 0; }
     .gm-dlg .gm-bottom { padding: 0 0 8px; }
   }
@@ -1390,8 +1414,14 @@ if (window.INGRESS) {
     #detail { position: absolute; right: 0; top: 0; bottom: 0; z-index: 20; box-shadow: -8px 0 24px rgba(0, 0, 0, .25); }
     main { position: relative; }
     .mlist { width: 230px; }
-    .mtool { left: 254px; } .legend { left: 254px; max-width: calc(100% - 270px); }
-    .mcard { top: auto; bottom: 12px; }
+    .mtool { left: 254px; }
+    .mstack { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; position: absolute; left: 254px; right: 64px; bottom: 12px; z-index: 6; max-height: calc(100% - 64px); pointer-events: none; }
+    .mstack > *, .mstack .mrec, .mstack .legend { pointer-events: auto; }
+    .mstack #mcardslot { max-width: 100%; display: contents; }
+    .mstack .mcard, .mstack .mrec, .mstack .legend { position: static; max-width: 100%; }
+    .mstack .mcard { width: min(300px, 100%); max-height: min(45vh, 340px); overflow-y: auto; }
+    @media (max-height: 479.98px) { .mstack .legend { display: none; } .mstack .mcard { max-height: max(90px, calc(100dvh - 240px)); } }
+    .mapwrap.gl .mstack { bottom: 36px; }
   }
   @media (max-width: 760px) {
     header.topbar { padding: 0 8px; gap: 6px; }
@@ -1427,7 +1457,7 @@ if (window.INGRESS) {
     body.side-closed #listpane { display: none; }
     body[data-tab="chats"]:not(.side-closed) #listpane, body[data-tab="settings"]:not(.side-closed) #listpane { display: flex; }
     body.side-closed #btn-side { display: inline-flex; }
-    .mlist { display: none; } .mtool, .legend { left: 12px; } .legend { max-width: calc(100% - 24px); } .mapwrap.gl .zoom { bottom: 80px; }
+    .mlist { display: none; } .mtool, .mstack { left: 12px; } .mapwrap.gl .zoom { bottom: 80px; }
   }
 
   /* ---------- Sensors (Nodes > Sensors) ---------- */
@@ -1515,6 +1545,7 @@ if (window.INGRESS) {
   .sn-opt.on { border: 2px solid var(--accent); background: var(--accent-soft); }
   .sn-opt small { color: var(--muted); }
   .sn-log { font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+  .sn-log:empty { display: none; }
   .sn-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
   .sn-dotc { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); flex: none; }
   .sn-dotc.out { background: var(--signal); }
@@ -1592,7 +1623,7 @@ if (window.INGRESS) {
   .sn-drag { cursor: grab; color: var(--muted); letter-spacing: -2px; padding: 0 4px; user-select: none; }
   .sn-rule.dragging { opacity: .5; } .sn-rule.dropt { outline: 2px dashed var(--accent); }
   .sn-thr { border-radius: 999px; background: var(--signal-soft); color: var(--signal); font-family: var(--mono); font-weight: 600; border-color: transparent; }
-  .sn-pop { position: fixed; z-index: 120; width: 260px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 36px rgba(0, 0, 0, .35); padding: 12px; display: grid; gap: 10px; }
+  .sn-pop { position: fixed; z-index: 120; width: 260px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 36px rgba(0, 0, 0, .35); padding: 12px; display: grid; gap: 10px; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
   .sn-pop input[type=number] { width: 90px; } .sn-pop input[type=range] { width: 100%; accent-color: var(--accent); }
   .sn-tags { display: inline-flex; gap: 4px; flex: none; }
 
@@ -1918,8 +1949,7 @@ ol.words3 li { height: 1.5em; }
     .sn-cards { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
     .sn-main { padding: 12px 10px 24px; }
     .mlist { width: 200px; }
-    .mtool, .legend { left: 224px; }
-    .legend { max-width: calc(100% - 236px); }
+    .mtool, .mstack { left: 224px; }
     .mapwrap.gl .zoom { bottom: 80px; }
     .chat-head { flex-wrap: wrap; }
     .chat-head .ttl { min-width: 110px; }
@@ -1988,8 +2018,7 @@ ol.words3 li { height: 1.5em; }
     .mlist { top: 6px; bottom: 6px; }
     .mlist .search { margin: 6px; }
     .mtool { top: 6px; }
-    .mcard { max-height: calc(100% - 16px); overflow-y: auto; bottom: 8px; }
-    .legend { bottom: 6px; }
+    .mstack { bottom: 6px; }
 
     .dlg, .pal { margin-top: 8px; }
     .dlg { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
@@ -3233,8 +3262,9 @@ function tnDelete(id) {
   setTimeout(tnAsk, 300);
 }
 function tnChoose(kind, id) {
-  const kinds = [...TN.kinds]; kinds[kind] = id; TN.kinds = kinds;
-  const kept = store.get("toneKindsSaved", null); if (kept) { kept[kind] = id; store.set("toneKindsSaved", kept); }
+  const group = Array.isArray(kind) ? kind : [kind]; kind = group[0];
+  const kinds = [...TN.kinds]; group.forEach(k => { kinds[k] = id; }); TN.kinds = kinds;
+  const kept = store.get("toneKindsSaved", null); if (kept) { group.forEach(k => { kept[k] = id; }); store.set("toneKindsSaved", kept); }
   tnSend(Cmd.setToneKinds(kinds));
   if (id) tnHear(TN.tones.get(id).notes, "ev:" + kind);
   renderChat();
@@ -3283,9 +3313,13 @@ function tnPlayButton(notes, key) {
 function tnShow(change) { change(); renderChat(); $("messages").scrollTop = 0; document.querySelector("#messages .scrolly")?.scrollTo(0, 0); }
 function tnKindsCard() {
   const card = el("div", { className: "card" }, el("h4", { textContent: "Which tone plays when" }));
-  TN_KINDS.forEach(([label, hint], kind) => {
+  // Simple view: four groups (the first kind of a group shows its tone and a change sets all of them); Advanced: the eight kinds.
+  const adv = advancedView();
+  const rows = adv ? TN_KINDS.map(([label, hint], kind) => [label, hint, [kind]]) : [["People", "", [0, 1]], ["Groups", "", [2, 3]], ["Alarms", "", [4, 5, 6]], ["MeshCore", "The other network", [7]]];
+  rows.forEach(([label, hint, group]) => {
+    const kind = group[0];
     const id = TN.kinds[kind];
-    const sel = el("select", { "aria-label": label, onchange: e => tnChoose(kind, +e.target.value) });
+    const sel = el("select", { "aria-label": label, onchange: e => tnChoose(group, +e.target.value) });
     sel.append(el("option", { value: 0, textContent: "Silent", selected: !id }));
     for (const x of TN.tones.values()) sel.append(el("option", { value: x.id, textContent: tnShown(x), selected: x.id === id, translate: false }));
     card.append(tnProg(el("div", { className: "snd tn-row" }, el("span", { textContent: label, title: hint || "" }), sel,
@@ -7655,7 +7689,7 @@ const FW_WHY = {
 // Why a check stopped: title and the one thing to do.
 const FW_PROBLEMS = {
   no_radio: ["Connect your own radio", "Plug it in with a cable, or connect it with Bluetooth."],
-  old_radio: ["Your radio needs an update first", "Go back and choose “Update my radio”."],
+  old_radio: ["Your radio needs an update first", "Go back and choose “Update firmware”, then “My radio”."],
   silent: ["Your radio does not answer", "Unplug it and plug it in again."],
   cable: ["This radio needs a cable once", "Update it once with the web flasher."],
   no_answer: ["The repeater did not answer", "Move closer to it."],
@@ -7919,13 +7953,15 @@ function fwHomeBuild(w, d) {
     w.append(el("div", { className: "card" }, el("p", { className: "cardnote", textContent: "Updating needs the Må:rse program on a computer or a phone, with your radio connected to it." })));
     return;
   }
-  const dev = d.devices, rows = [];
-  if (dev.length) {
-    const status = fwConnecting(d) ? "Connecting to your radio…" : dev.some(x => x.trial) ? "A new version is being tried out" : dev.some(x => ff.own ? x.local_newer : x.github_newer) ? "A new version is ready"
-      : dev.every(x => x.board && x.state !== 255) && d.github.checked_at ? "Up to date" : "Check for a new version";
-    rows.push(hubRow("chip", "Update my radio", status, () => fwBegin("radio")));
-  }
-  rows.push(hubRow("radio", "Update a repeater", fwSenders(d).length ? "A repeater near you" : fwConnecting(d) ? "Connecting to your radio…" : "Connect your own radio first", () => fwBegin("repeater")));
+  const dev = d.devices, canRepeater = fwSenders(d).length > 0;
+  // One entry. When both a radio and a repeater can be updated, the question comes inside the flow.
+  let status = "";
+  if (dev.length) status = fwConnecting(d) ? "Connecting to your radio…" : dev.some(x => x.trial) ? "A new version is being tried out" : dev.some(x => ff.own ? x.local_newer : x.github_newer) ? "A new version is ready"
+    : dev.every(x => x.board && x.state !== 255) && d.github.checked_at ? "Up to date" : "Not checked yet";
+  const ask = () => { let close; const pick = who => () => { close(); fwBegin(who); };
+    close = editDialog(t("My radio or a repeater?"), el("div", { className: "hub" }, hubRow("chip", t("My radio"), t(status), pick("radio")), hubRow("radio", t("A repeater"), t("A repeater near you"), pick("repeater")))); };
+  const rows = [hubRow("chip", "Update firmware", dev.length ? status : canRepeater ? "A repeater near you" : fwConnecting(d) ? "Connecting to your radio…" : "Connect your own radio first",
+    () => dev.length && canRepeater ? ask() : fwBegin(dev.length ? "radio" : "repeater"), { disabled: !dev.length && !canRepeater })];
   w.append(hubGroup("Update", rows));
 }
 function fwBuild(w) {
@@ -10915,11 +10951,13 @@ function xpRemoteTab(wrap) {
   if (noRadio) wrap.append(radioMissingLine());
   wrap.append(el("div", { className: "xp-bar" }, el("span", { className: "muted", textContent: "Radio" }), sel),
               el("div", { className: "xp-bar" }, el("span", { className: "muted", textContent: "Record for" }), dur, go, stop));
+  // A recording on the radio next to this computer takes the radio, as on the phone (note under the button).
+  if (!rm.target && !(rm.st && rm.st.state === 1)) wrap.append(el("p", { className: "cardnote", textContent: "The radio hears no messages while it records." }));
   const st = rm.st;
   if (st) {
     const pct = st.durationS ? Math.min(1, st.elapsedS / st.durationS) : 0;
     wrap.append(el("div", { className: "xp-bar" }, el("progress", { value: st.state === 1 ? pct : 1, max: 1 }),
-      el("span", { className: st.state === 4 ? "warn" : "muted", textContent: `${names[st.state] || st.state}${st.state === 1 ? ` · ${xpClock(st.elapsedS)} of ${xpClock(st.durationS)} · ${st.sweeps} sweeps` : ""}${st.bytes ? ` · file ${xpSize(st.bytes)}` : ""}` })));
+      el("span", { className: st.state === 4 ? "warn" : "muted", translate: false, textContent: `${window.t(names[st.state] || String(st.state))}${st.state === 1 ? ` · ${window.t("{0} of {1}", xpClock(st.elapsedS), xpClock(st.durationS))} · ${window.t("{0} sweeps", st.sweeps)}` : ""}${st.bytes ? ` ${window.t("· file {0}", xpSize(st.bytes))}` : ""}` })));
   }
   if (rm.msg) wrap.append(el("p", { className: "cardnote", textContent: rm.msg }));
   wrap.append(el("p", { className: "cardnote", textContent: "The radio records on its own and sends a small file back when it is done; by radio that takes a minute or two. While it records it hears and sends nothing, so a repeater is out of the network for that time (at most 10 minutes). The result appears under Recordings." }));
@@ -11176,7 +11214,7 @@ function xpSpectrumTab(wrap) {
   wrap.append(ax);
   wrap.append(el("p", { className: "cardnote", textContent: "The radio hears no messages while it scans. Live stops after 2 minutes. A recording goes on for as long as you choose and ends in a small file of about 1 KB with a summary of what stands out. The dashed vertical line is the Må:rse channel." }));
   if (!transport) wrap.append(el("p", { className: "warn", textContent: "Connect to your device first." }));
-  else if (!direct) wrap.append(el("p", { className: "cardnote", textContent: "This needs a radio connected to this computer by USB or Bluetooth." }));
+  else if (!direct && radioMissing()) wrap.append(el("p", { className: "cardnote", textContent: "This needs a radio connected to this computer by USB or Bluetooth." }));
   xpRefreshBar(); xpDrawLive();
 }
 function xpRecordingsTab(wrap) {
@@ -12210,7 +12248,8 @@ function inviteRows(tag, link) {
     const done = invited.has(tag + a);
     const b = el("button", { type: "button", className: "sm", textContent: done ? "Sent" : "Send", disabled: done });
     b.onclick = () => { invited.add(tag + a); sendTextTo("dm:" + a, link); };
-    return el("div", { className: "drow" }, el("span", { textContent: label(a), translate: false }), b);
+    const dup = people.filter(x => label(x).toLowerCase() === label(a).toLowerCase()).length > 1;
+    return el("div", { className: "drow" }, el("span", { textContent: dup ? label(a) + " · " + a.slice(0, 4) : label(a), translate: false }), b);
   })))];
 }
 const groupSub = g => g.forged ? t("Someone in this group is writing in your name.") : g.state === 0 ? "Waiting to be let in" : g.state === 2 ? "You are no longer in this group" : "Private group";
@@ -12218,7 +12257,9 @@ const groupSub = g => g.forged ? t("Someone in this group is writing in your nam
 function groupPage(wrap, id) {
   const g = state.groups.get(id);
   const sm = (textContent, onclick, cls = "") => el("button", { type: "button", className: "sm " + cls, textContent, onclick });
-  const row = (a, ...buttons) => el("div", { className: "drow" }, el("span", { textContent: a === state.me ? t("You") : label(a), translate: false }), ...buttons);
+  const people = [...g.members.keys()];
+  const nameOf = a => a === state.me ? t("You") : people.filter(x => x !== state.me && label(x).toLowerCase() === label(a).toLowerCase()).length > 1 ? label(a) + " · " + a.slice(0, 4) : label(a);
+  const row = (a, ...buttons) => el("div", { className: "drow" }, el("span", { textContent: nameOf(a), translate: false }), ...buttons);
   const members = [...g.members].filter(([, r]) => r !== 3).sort((x, y) => y[1] - x[1]);
   const asking = [...g.members].filter(([, r]) => r === 3);
   // Only the owner lets in and removes.
@@ -13915,7 +13956,7 @@ function chatMenuButton(key) {
 // Returns true if the view is one of ours.
 function renderSecurityView(box) {
   const v = state.view;
-  if (!["verify", "invite", "group", "myqr", "newprivate", "joininvite"].includes(v)) return false;
+  if (!["verify", "invite", "group", "myqr"].includes(v)) return false;
   if (v === "myqr") {
     const w = setPage(box, "My QR code", "Let someone add you");
     if (!state.meKey) w.append(el("div", { className: "card" }, el("h4", { textContent: t("My QR code") }),
@@ -13971,28 +14012,6 @@ function renderSecurityView(box) {
   } else if (v === "group" && kind === "ch" && state.groups.has(addr)) {
     title(state.groups.get(addr).name);
     groupPage(wrap, addr);
-  } else if (v === "newprivate") {
-    title("New private group");
-    const name = el("input", { placeholder: "Name (for display only)", maxLength: 24 });
-    const make = dbtn("Create", () => {
-      if (hasGroups()) { wantGroup = true; groupCmd(1, null, null, name.value.trim() || "group"); return; }
-      const key = crypto.getRandomValues(new Uint8Array(32));
-      const ch = joinPrivate(name.value.trim() || "private", key);
-      state.active = "ch:" + ch; setView("invite");
-    }, "primary");
-    wrap.append(el("div", { className: "card" }, el("p", { className: "cardnote", textContent: hasGroups() ? "You own the group: you let people in and can remove them again." : "The group gets a random key. Only those you give the invitation to can join." }),
-      el("div", { className: "btnrow" }, name, make)));
-  } else if (v === "joininvite") {
-    title("Join via invitation");
-    const inp = el("input", { placeholder: "Paste the invitation here" });
-    const go = dbtn("Join", () => {
-      const l = parseMaarseLink(inp.value);
-      if (l?.kind === "group") { if (askToJoin(l)) { state.active = "ch:" + l.id; setView("chat"); } return; }
-      if (!l || l.kind !== "channel") { log("This is not a valid invitation"); return; }
-      const ch = joinPrivate(l.name, l.key);
-      state.active = "ch:" + ch; setView("chat");
-    }, "primary");
-    wrap.append(el("div", { className: "card" }, el("p", { className: "cardnote", textContent: "Paste the invitation you received." }), el("div", { className: "btnrow" }, inp, go)));
   } else {
     setView("chat"); return true;
   }
@@ -16768,7 +16787,7 @@ function histDecode(f, t) {
       return { type: "backbone", link: f[1] | f[2] << 8, flags: f[3], up: rd32(f, 4), addr: a(8),
         version: dec.decode(f.slice(25, 25 + vl)), name: dec.decode(f.slice(26 + vl, 26 + vl + nl)), regions: f[26 + vl + nl] || 0 };
     }
-    case 0xb9: return { type: "deleted", conv: a(1), flags: f[17], ts: rd32(f, 18), text: dec.decode(f.slice(22)) };
+    case 0xad: return { type: "deleted", conv: a(1), flags: f[17], ts: rd32(f, 18), text: dec.decode(f.slice(22)) };
   }
   return null;
 }
@@ -16815,7 +16834,7 @@ function histInsert(key, msgs) {
   state.convs.set(key, merged.concat(without));
 }
 // Deletes a message (or with whole = true the conversation) in the host's
-// history; the host tells every screen (event 0xb9).
+// history; the host tells every screen (event 0xad).
 function histDeleteMsg(key, m, whole = false) {
   const [, addr] = key.split(":");
   const ts = m?.ts || Math.floor(Date.now() / 1000);
@@ -16977,7 +16996,7 @@ $("messages").addEventListener("scroll", () => { if (state.view === "chat" && $(
 // The rules and the protocol are in Rust (maarse-hostrules/src/games), reached
 // through the host (POST /api/games), which also keeps the games. This page
 // draws them and sends their messages. The Android app does the same (GamesUi.kt).
-var gm = { foldOpen: new Set(), games: [], catalog: [], ready: false, waiting: [], chain: Promise.resolve(), open: null, box: null, error: "", orders: {}, dropSeen: {}, info: false, menu: false, dragAt: 0, back: null, wordsHintSeen: (() => { try { return localStorage.getItem("maarse.gmWordsHintSeen") === "1"; } catch { return false; } })() };
+var gm = { foldOpen: new Set(), games: [], catalog: [], ready: false, waiting: [], chain: Promise.resolve(), open: null, box: null, error: "", orders: {}, dropSeen: {}, info: false, menu: false, dragAt: 0, back: null, wordsHintSeen: (() => { try { return localStorage.getItem("maarse.gmWordsHintSeen") === "1"; } catch { return false; } })(), zoomHintSeen: (() => { try { return localStorage.getItem("maarse.gmZoomHintSeen") === "1"; } catch { return false; } })() };
 function isGameText(text) { return / \[mg1:[A-Za-z0-9_-]{8,}\]$/.test(text || ""); }
 // What people read: the line without the game's bytes.
 function gmShown(text) { if (text?.startsWith("[A message from this contact could not be decrypted")) return t(text); return isGameText(text) ? text.replace(/ \[mg1:[A-Za-z0-9_-]+\]$/, "").replace(" (Needs Games in Må:rse.)", "") : text; }
@@ -17027,7 +17046,7 @@ function gmStatus(g) {
   switch (g.status) {
     case "invited": return t("{0} asks you to play", who);
     case "your_turn": return t("Your turn");
-    case "offered": case "waiting": return t("Waiting for {0}", who);
+    case "offered": case "waiting": return gmLastFailed(g.peer) ? t("Not sent · Send again") : t("Waiting for {0}", who);
     case "won": return g.gave_up ? t("You won: {0} gave up", who) : t("You won");
     case "lost": return g.gave_up ? t("You gave up") : t("You lost");
     case "draw": return t("A draw");
@@ -17123,50 +17142,149 @@ function gmRedraw(changed) {
 }
 
 
-// Pinch, double-tap and drag for a board; clicks inside still land where the finger is, also when zoomed.
-function gmZoomable(inner) {
+// A board in a zoomable viewport, the way Wordfeud does it. Zoom 1 is "fit" (the whole square board is visible, centred in the
+// viewport); up to 3 x. Pinch (two pointers) or the mouse wheel zooms, a drag moves the board and keeps going a little after
+// the finger lets go, a double tap or double click toggles between fit and zoomed in, and a tap on a square that is too small
+// to hit zooms in to it first. Clicks inside still land where the finger is, also when zoomed. The same rules are unit tested
+// in the Android app (BoardZoom.kt); gm.zoom keeps the view while the board is redrawn.
+const GZ = { max: 3, comfort: 28, startPx: 34 };
+const gzAxis = (p, view, content) => content <= view ? (view - content) / 2 : Math.min(0, Math.max(view - content, p));
+const gmStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// opts: { focus: [fx, fy] (the board point to open on, fractions), hint: show the one-time hint }
+function gmZoomable(inner, n, opts = {}) {
   const wrap = el("div", { className: "gm-zoom" }, inner), zm = gm.zoom;
-  const apply = () => { inner.style.transform = `translate(${zm.x}px, ${zm.y}px) scale(${zm.z})`; };
-  const clamp = () => { zm.x = Math.min(0, Math.max(wrap.clientWidth * (1 - zm.z), zm.x)); zm.y = Math.min(0, Math.max(wrap.clientHeight * (1 - zm.z), zm.y)); };
-  const zoomAt = (nz, cx, cy) => { nz = Math.min(4, Math.max(1, nz)); zm.x = (zm.x - cx) * (nz / zm.z) + cx; zm.y = (zm.y - cy) * (nz / zm.z) + cy; zm.z = nz; clamp(); apply(); };
+  const view = () => [wrap.clientWidth, wrap.clientHeight];
+  const side = () => Math.min(...view());
+  const cell = () => side() / n * zm.z;
+  const clampP = (x, y, z) => { const [vw, vh] = view(), s = side() * z; return [gzAxis(x, vw, s), gzAxis(y, vh, s)]; };
+  const centring = (fx, fy, z) => { const [vw, vh] = view(); return clampP(vw / 2 - fx * side() * z, vh / 2 - fy * side() * z, z); };
+  let settle = 0;
+  const apply = anim => {
+    const go = anim && !gmStill();
+    inner.style.transition = go ? "transform .22s ease" : "none";
+    inner.style.transform = `translate(${zm.x}px, ${zm.y}px) scale(${zm.z})`;
+    wrap.dataset.moving = go ? "1" : "";
+    clearTimeout(settle); if (go) settle = setTimeout(() => { wrap.dataset.moving = ""; }, 300);
+  };
+  let fling = 0;
+  const stop = () => { if (fling) cancelAnimationFrame(fling); fling = 0; };
+  const goTo = (z, x, y, anim) => { stop(); [zm.x, zm.y] = clampP(x, y, z); zm.z = z; apply(anim); };
+  const zoomAt = (nz, cx, cy, anim) => {
+    nz = Math.min(GZ.max, Math.max(1, nz)); const k = nz / zm.z;
+    goTo(nz, (zm.x - cx) * k + cx, (zm.y - cy) * k + cy, anim);
+  };
+  const level = () => Math.min(GZ.max, Math.max(zm.start, 2));
+  const cellFocus = pos => [(pos % n + .5) / n, (Math.floor(pos / n) + .5) / n];
+  const comfy = () => Math.min(GZ.max, Math.max(zm.z, GZ.startPx / (side() / n)));
   const local = e => { const r = wrap.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const ptrs = new Map(); let dragged = false, lastDist = 0;
-  wrap.addEventListener("pointerdown", e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false; lastDist = 0; });
+  // What the board asked for after it was drawn: open, bring a new move into view, first tile of a move, and back again.
+  const run = () => {
+    if (!wrap.clientWidth) return;
+    if (!zm.init) {
+      zm.init = true;
+      zm.start = side() / n >= GZ.comfort ? 1 : Math.min(GZ.max, GZ.startPx / (side() / n));
+      const f = opts.focus || [.5, .5], [x, y] = centring(f[0], f[1], zm.start);
+      goTo(zm.start, x, y, false);
+    } else { [zm.x, zm.y] = clampP(zm.x, zm.y, zm.z); apply(false); }
+    const gt = zm.goto; zm.goto = null;
+    if (!gt) return;
+    if (gt.restore) { const sv = zm.saved; zm.saved = null; if (sv) goTo(sv.z, sv.x, sv.y, true); }
+    else if (gt.first !== undefined) {
+      if (!zm.saved && cell() < GZ.comfort - .5) {
+        zm.saved = { z: zm.z, x: zm.x, y: zm.y };
+        const z = comfy(), f = cellFocus(gt.first), [x, y] = centring(f[0], f[1], z); goTo(z, x, y, true);
+      }
+    } else if (gt.reveal) {
+      const [vw, vh] = view(), s = side() * zm.z, px = zm.x + gt.reveal[0] * s, py = zm.y + gt.reveal[1] * s;
+      if (px < 0 || py < 0 || px > vw || py > vh) { const [x, y] = centring(gt.reveal[0], gt.reveal[1], zm.z); goTo(zm.z, x, y, true); }
+    }
+  };
+  if (window.ResizeObserver) new ResizeObserver(run).observe(wrap);
+  // A board that is mounted already sized (or in a hidden or throttled page) may never get a resize callback: ask once more after mounting.
+  setTimeout(run, 0); requestAnimationFrame(run);
+  // Moving and zooming with pointers.
+  const ptrs = new Map(); let dragged = false, lastDist = 0, samples = [];
+  wrap.addEventListener("pointerdown", e => { stop(); ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false; lastDist = 0; samples = []; });
   wrap.addEventListener("pointermove", e => {
     const prev = ptrs.get(e.pointerId); if (!prev) return;
     const now = [e.clientX, e.clientY];
     if (ptrs.size === 2) {
       ptrs.set(e.pointerId, now);
       const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = wrap.getBoundingClientRect();
-      if (lastDist) zoomAt(zm.z * d / lastDist, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
-      lastDist = d; dragged = true; return;
+      if (lastDist) zoomAt(zm.z * d / lastDist, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, false);
+      lastDist = d; dragged = true; samples = []; return;
     }
-    if (zm.z > 1 && ptrs.size === 1) {
+    if (ptrs.size === 1) {
       const dx = now[0] - prev[0], dy = now[1] - prev[1];
-      if (dragged || Math.hypot(dx, dy) > 4) { dragged = true; zm.x += dx; zm.y += dy; clamp(); apply(); ptrs.set(e.pointerId, now); }
+      if (dragged || Math.hypot(dx, dy) > 4) {
+        dragged = true; ptrs.set(e.pointerId, now);
+        if (zm.z > 1) { [zm.x, zm.y] = clampP(zm.x + dx, zm.y + dy, zm.z); apply(false); samples.push([performance.now(), zm.x, zm.y]); if (samples.length > 6) samples.shift(); }
+      }
     }
   });
-  const up = e => { ptrs.delete(e.pointerId); lastDist = 0; };
+  const up = e => {
+    const had = ptrs.delete(e.pointerId); lastDist = 0;
+    // Inertia: keep going at the speed of the last 100 ms, slowing down; not when animations are off.
+    const t = performance.now(), recent = samples.filter(x => t - x[0] < 100);
+    if (had && !ptrs.size && recent.length > 1 && !gmStill()) {
+      const f = recent[0], l = recent[recent.length - 1], dt = Math.max(1, l[0] - f[0]);
+      let vx = (l[1] - f[1]) / dt, vy = (l[2] - f[2]) / dt, t0 = t;
+      if (Math.hypot(vx, vy) > .3) {
+        const step = now => {
+          const d = Math.min(50, now - t0); t0 = now;
+          const k = Math.exp(-d / 325); vx *= k; vy *= k;
+          const [nx, ny] = clampP(zm.x + vx * d, zm.y + vy * d, zm.z), moved = nx !== zm.x || ny !== zm.y;
+          zm.x = nx; zm.y = ny; apply(false);
+          fling = moved && Math.hypot(vx, vy) > .02 ? requestAnimationFrame(step) : 0;
+        };
+        fling = requestAnimationFrame(step);
+      }
+    }
+    samples = [];
+  };
   wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
+  wrap.addEventListener("wheel", e => {
+    e.preventDefault(); const [cx, cy] = local(e);
+    zoomAt(zm.z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), cx, cy, false);
+  }, { passive: false });
   wrap.addEventListener("click", e => {
     if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); return; }
-    if (!e.detail) return; // keyboard or script activation is never a double tap
-    const now = performance.now(), l = gm.lastTap;
-    gm.lastTap = { t: now, x: e.clientX, y: e.clientY };
+    if (!e.detail || e.target.closest?.(".gm-zhint")) return; // keyboard or script activation is never a tap
+    const now = performance.now(), l = gm.lastTap, [cx, cy] = local(e);
     if (l && now - l.t < 350 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 30) {
+      // Double tap: the first tap may already have zoomed in to the square, then it stays zoomed in.
       e.stopPropagation(); e.preventDefault(); gm.lastTap = null;
-      const [cx, cy] = local(e);
-      if (zm.z > 1.05) { zm.z = 1; zm.x = 0; zm.y = 0; apply(); } else zoomAt(1.9, cx, cy);
+      if (!l.zoomed) { if (zm.z > 1.05) goTo(1, 0, 0, true); else zoomAt(level(), cx, cy, true); }
+      return;
+    }
+    const sq = e.target.closest?.(".gm-wc");
+    const small = sq && !sq.classList.contains("new") && cell() < GZ.comfort - .5 && zm.z < GZ.max - .01;
+    gm.lastTap = { t: now, x: e.clientX, y: e.clientY, zoomed: !!small };
+    if (small) {
+      // A square too small to hit: the first tap zooms in to it, the next one places the tile.
+      e.stopPropagation(); e.preventDefault();
+      const f = cellFocus(+sq.dataset.pos), z = comfy(), [x, y] = centring(f[0], f[1], z); goTo(z, x, y, true);
     }
   }, true);
-  apply();
+  if (opts.hint && !gm.zoomHintSeen) {
+    const done = () => { gm.zoomHintSeen = true; try { localStorage.setItem("maarse.gmZoomHintSeen", "1"); } catch {} hint.remove(); };
+    const hint = el("div", { className: "gm-zhint", role: "status" }, el("span", { textContent: "Pinch to zoom, drag to move" }), el("button", { type: "button", textContent: "OK", onclick: done }));
+    wrap.append(hint);
+  }
+  const panBy = (dx, dy) => {
+    const [nx, ny] = clampP(zm.x + dx, zm.y + dy, zm.z);
+    if (nx === zm.x && ny === zm.y) return false;
+    stop(); zm.x = nx; zm.y = ny; apply(false); return true;
+  };
+  wrap.gmZoom = { zoomAt, goTo, view, side, panBy };
+  apply(false);
   return wrap;
 }
 
 function gmOpen(g) {
   gm.open = { peer: g.peer, id: g.id }; gm.error = "";
   gm.box = el("div", { className: "gm-game" });
-  gm.ui = null; gm.zoom = { z: 1, x: 0, y: 0 }; gm.lastTap = null;
+  gm.ui = null; gm.zoom = { z: 1, x: 0, y: 0, init: false, start: 1, saved: null, goto: null, lastKey: null }; gm.lastTap = null;
   gm.info = false; gm.menu = false;
   const closeDialog = editDialog(g.name, gm.box);
   gm.close = closeDialog;
@@ -17331,14 +17449,33 @@ function gmDragTile(e, o) {
   const cellOf = pos => o.cells ? o.cells(pos) : o.grid.children[pos];
   const find = (x, y) => {
     if (o.find) return o.find(x, y - lift);
-    const cy = y - lift, pos = gmCellAt(o.grid.getBoundingClientRect(), o.n, x, cy);
+    const cy = y - lift, vr = o.view && o.view.getBoundingClientRect();
+    // Only the part of the board inside the viewport counts.
+    const inView = !vr || (x >= vr.left && x < vr.right && cy >= vr.top && cy < vr.bottom);
+    const pos = inView ? gmCellAt(o.grid.getBoundingClientRect(), o.n, x, cy) : null;
     if (pos !== null) return o.canDrop(pos) ? { pos } : null;
     if (o.rack) {
       const r = o.rack.getBoundingClientRect(), near = (px, py) => px >= r.left - 12 && px <= r.right + 12 && py >= r.top - 14 && py <= r.bottom + 14;
       if (near(x, y) || near(x, cy)) return { slot: gmSlotAt([...o.rack.children].map(c => c.getBoundingClientRect()), x) };
     }
+    // Dragged out of the viewport: a tile that was on the board goes back to the rack.
+    if (o.onOut && !inView) return { out: true };
     return null;
   };
+  // Near the viewport edge the board moves under the tile (about 420 px per second at the very edge).
+  let last = null, raf = 0, t0 = 0;
+  const edge = (p, lo, hi) => p < lo + 48 ? 420 * Math.min(1, (lo + 48 - p) / 48) : p > hi - 48 ? -420 * Math.min(1, (p - (hi - 48)) / 48) : 0;
+  const tick = now => {
+    raf = 0; if (!ghost || !last) return;
+    const d = Math.min(50, now - t0) / 1000; t0 = now;
+    const vr = o.view.getBoundingClientRect(), cx = last.clientX, cy = last.clientY - lift;
+    if (cx >= vr.left - 48 && cx <= vr.right + 48 && cy >= vr.top - 48 && cy <= vr.bottom + 48) {
+      const vx = edge(cx, vr.left, vr.right), vy = edge(cy, vr.top, vr.bottom);
+      if ((vx || vy) && o.panBy(vx * d, vy * d)) update(last);
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  let update;
   const move = ev => {
     if (ev.pointerId !== id) return;
     if (!ghost) {
@@ -17346,8 +17483,13 @@ function gmDragTile(e, o) {
       ghost = o.ghost ? el("div", { className: "gm-ghost " + (o.ghostClass || "") }, o.ghost()) : el("div", { className: "gm-ghost" }, el("span", { textContent: o.tile === "?" ? "" : o.tile, translate: false }), el("i", { textContent: o.value, translate: false }));
       document.body.append(ghost); o.el.classList.add("lifted");
       for (const p of o.targets || []) cellOf(p)?.classList.add("lit");
+      if (o.view && o.panBy) { t0 = performance.now(); raf = requestAnimationFrame(tick); }
     }
     ev.preventDefault();
+    update(ev);
+  };
+  update = ev => {
+    last = ev;
     hit = find(ev.clientX, ev.clientY); clear();
     let w = o.ghostSize ? o.ghostSize.width : size.width, h = o.ghostSize ? o.ghostSize.height : size.height, cx = ev.clientX, cy = ev.clientY - lift;
     if (hit?.pos !== undefined) {
@@ -17359,11 +17501,13 @@ function gmDragTile(e, o) {
   const end = ev => {
     if (ev.pointerId !== id) return;
     window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
+    if (raf) cancelAnimationFrame(raf); raf = 0;
     if (!ghost) return;
     ghost.remove(); o.el.classList.remove("lifted"); clear(); unhint();
     gm.dragAt = performance.now();
     if (ev.type === "pointercancel" || !hit) return gmDraw();
-    if (hit.pos !== undefined) o.onBoard(hit.pos); else o.onRack(hit.slot);
+    if (hit.out) return o.onOut();
+    if (hit.pos !== undefined) { if (ev.pointerType !== "mouse") navigator.vibrate?.(8); o.onBoard(hit.pos); } else o.onRack(hit.slot);
   };
   window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
 }
@@ -17522,6 +17666,15 @@ const GM_BOARDS = {
     };
     const lastCells = new Set(!ui.parts.length && board.last ? board.last.cells : []);
     const grid = el("div", { className: "gm-words", style: `--n:${sz}`, role: "grid", ariaLabel: "Tilewords board" });
+    // The board sits in a zoomable viewport. It opens on the last played word (the middle of an empty board); the first tile of a move
+    // zooms in when the squares are small, and the view goes back when the move is sent or cleared.
+    const zs = gm.zoom, cellsOf = [...lastCells];
+    const focusOf = cs => { const cols = cs.map(c => c % sz), rows = cs.map(c => Math.floor(c / sz)); return cs.length ? [(Math.min(...cols) + Math.max(...cols) + 1) / 2 / sz, (Math.min(...rows) + Math.max(...rows) + 1) / 2 / sz] : [.5, .5]; };
+    if (ui.parts.length) { if (!zs.saved) { const lp = ui.parts[ui.parts.length - 1].split("."); zs.goto = { first: +lp[0] * sz + +lp[1] }; } }
+    else if (zs.saved) zs.goto = { restore: true };
+    const lastKey = cellsOf.join();
+    if (zs.lastKey !== lastKey) { zs.lastKey = lastKey; if (zs.init && cellsOf.length && !zs.goto) zs.goto = { reveal: focusOf(cellsOf) }; }
+    const zwrap = gmZoomable(grid, sz, { focus: focusOf(cellsOf), hint: true });
     const names = { D: "2W", T: "3W", d: "2L", t: "3L" };
     const longNames = { D: "double word", T: "triple word", d: "double letter", t: "triple letter" };
     const rack = el("div", { className: "gm-rack", role: "group", ariaLabel: "Your tiles" });
@@ -17536,15 +17689,16 @@ const GM_BOARDS = {
       btn.setAttribute("translate", "no");
       if (v) btn.append(el("span", { textContent: v.toUpperCase() }), el("i", { textContent: blank ? "" : String(board.values[v.toUpperCase()] ?? "") }));
       else if (pos === Math.floor(sz * sz / 2)) btn.append(el("span", { className: "star", textContent: "★" }));
-      else if (prem !== ".") btn.append(el("span", { className: "pn", textContent: names[prem] }));
+      else if (prem !== ".") btn.append(el("span", { className: "pn", textContent: t(names[prem]) }));
       if (mine && placed.has(pos)) btn.addEventListener("pointerdown", e => {
         e.stopPropagation();
         gmDragTile(e, { el: btn, tile: v.toUpperCase(), value: blank ? "" : String(board.values[v.toUpperCase()] ?? ""), grid, n: sz, rack,
-          canDrop: p => p === pos || !b.cells[p], onBoard: p => moveTile(pos, p), onRack: () => gmPreview(g, without(pos)) });
+          canDrop: p => p === pos || !b.cells[p], onBoard: p => moveTile(pos, p), onRack: () => gmPreview(g, without(pos)),
+          view: zwrap, panBy: zwrap.gmZoom.panBy, onOut: () => gmPreview(g, without(pos)) });
       });
       grid.append(btn);
     }
-    const out = [gmZoomable(grid), el("div", { className: "gm-meta", textContent: t("Bags: {0} / {1}", board.bag[0], board.bag[1]), translate: false })];
+    const out = [zwrap, el("div", { className: "gm-meta", textContent: t("Bags: {0} / {1}", board.bag[0], board.bag[1]), translate: false })];
     const lp = board.last;
     if (lp && !ui.parts.length) {
       const name = lp.mine ? "You" : who;
@@ -17579,6 +17733,7 @@ const GM_BOARDS = {
         btn.setAttribute("translate", "no");
         btn.append(el("span", { textContent: tile === "?" ? "" : tile }), el("i", { textContent: val }));
         if (!swapping) btn.addEventListener("pointerdown", e => gmDragTile(e, { el: btn, tile, value: val, grid, n: sz, rack,
+          view: zwrap, panBy: zwrap.gmZoom.panBy,
           canDrop: p => !b.cells[p], onBoard: p => place(p, i),
           onRack: s => { gm.orders[ok] = gmReorder(shown, i, Math.min(s, shown.length - 1)); ui.sel = null; gmDraw(); } }));
         slot.append(btn);
@@ -17593,8 +17748,10 @@ const GM_BOARDS = {
     if (swapping) gm.back = () => { ui.swapping = false; ui.swap = []; gmDraw(); };
     else if (blankPicked) gm.back = () => { ui.sel = null; ui.pendingPos = null; ui.as = null; gmDraw(); };
     const tools = el("div", { className: "gm-tools" }, ...(hint ? [hint] : []));
-    out.push(tools, rack);
-    if (blankPicked) out.push(el("div", { className: "gm-letters" }, ...Object.keys(board.values).map(l => el("button", { type: "button", className: "sm" + (ui.as === l ? " primary" : ""), textContent: l, onclick: () => { ui.as = l; if (ui.pendingPos !== null && ui.pendingPos !== undefined) place(ui.pendingPos, ui.sel); else gmDraw(); } }))));
+    // The hint, the tiles and the buttons stay pinned under the board (never scaled by the board zoom).
+    const dock = el("div", { className: "gm-dock" }, tools, rack);
+    out.push(dock);
+    if (blankPicked) dock.append(el("div", { className: "gm-letters" }, ...Object.keys(board.values).map(l => el("button", { type: "button", className: "sm" + (ui.as === l ? " primary" : ""), textContent: l, onclick: () => { ui.as = l; if (ui.pendingPos !== null && ui.pendingPos !== undefined) place(ui.pendingPos, ui.sel); else gmDraw(); } }))));
     const row = el("div", { className: "row" });
     if (swapping) {
       row.append(el("button", { type: "button", textContent: "Cancel", onclick: () => { ui.swapping = false; ui.swap = []; gmDraw(); } }),
@@ -17615,7 +17772,7 @@ const GM_BOARDS = {
         } }));
     }
     // While a letter is chosen for the blank the buttons would only push the rack off the screen: Back (or tapping the blank again) cancels.
-    if (!blankPicked) out.push(el("div", { className: "gm-bottom tight" }, row));
+    if (!blankPicked) dock.append(el("div", { className: "gm-bottom tight" }, row));
     return out;
   },
   four(g, b, can, move) {
@@ -17770,7 +17927,7 @@ function pwaTitle() {
 
 Object.assign(state, { tab: "chats", activity: [], airHist: [], nodeSel: null, chatFilter: "all", nodeFilter: "all", nodeKindSeg: "people", chatQuery: "", stripTimer: null,
   seg: "nodes", detail: store.get("detail", true), nodeSort: { k: "at", d: -1 }, nodeQuery: "", mapQuery: "", mapSel: null, mapView: null, canSync: false });
-var VIEW_TAB = { chat: "chats", meshcore: "chats", verify: "chats", invite: "chats", newprivate: "chats", joininvite: "chats",
+var VIEW_TAB = { chat: "chats", meshcore: "chats", verify: "chats", invite: "chats",
   map: "map", node: "settings", announces: "settings", mcnodes: "settings", sensors: "settings", pages: "explore",
   network: "settings", activity: "settings", status: "settings", alerts: "settings", diag: "settings", traffic: "settings",
   experimental: "settings", radio: "settings", firmware: "settings", tones: "settings", settings: "settings", connections: "settings", computer: "settings", service: "settings", batch: "settings", sharepages: "explore", shareapp: "settings", mcgateway: "settings",
@@ -18859,10 +19016,9 @@ function mapBuild() {
   const file = dbtn("Offline map", mapOpenPanel, "", "Download the map of Denmark to use it without internet, or remove it"); file.id = "mfilebtn"; file.hidden = true;
   const layers = advancedView() || localStorage.mapCov || covSharedOn();
   const tool = el("div", { className: "mtool" }, el("span", { className: "sc", id: "mapscale" }), ...(layers ? [cov, covSharedBox(() => covMain())] : []), fit, file);
-  tool.prepend(el("span", { id: "mrec", className: "mrec" }));
-  const legend = el("div", { className: "legend" });
+    const legend = el("div", { className: "legend" });
   legend.innerHTML = '<span><i></i>Person</span><span><i class="sq"></i>Repeater</span><span><i class="nd"></i>Device</span><span><i class="sn"></i>Sensor</span><span><i style="background:none;border:2px solid var(--accent)"></i>You</span><span><i style="background:none;border:1px dashed var(--accent)"></i>Rough position</span><span id="lg-aprs" hidden><i class="dia" style="background:#7c3aed"></i>APRS station</span>';
-  wrap.append(mgl, mapc, tool, list, el("div", { id: "mcardslot" }), zoom, legend, el("div", { id: "mpromptslot" }), el("div", { id: "mpanelslot" }));
+  wrap.append(mgl, mapc, tool, list, el("div", { className: "mstack" }, el("div", { id: "mcardslot" }), el("span", { id: "mrec", className: "mrec" }), legend), zoom, el("div", { id: "mpromptslot" }), el("div", { id: "mpanelslot" }));
   legend.append(el("span", { id: "covkeys" }));
   MAPG.wrap = wrap;
   covMain();
@@ -19573,15 +19729,15 @@ function connectRadioCard() {
 }
 function renderNotifsPage(box) {
   const w = setPage(box, "Notifications and sound", "Each kind of message has its own tone");
-  // Who says the sound? (the same three choices as on the phone)
+  // Who makes the sound? (the same three choices as on the phone)
   const who = soundWho(), radio = !!TN.kinds;
-  const seg = el("div", { className: "seg", role: "group", ariaLabel: "Who says the sound?" });
+  const seg = el("div", { className: "seg", role: "group", ariaLabel: "Who makes the sound?" });
   for (const [v, tt] of [["phone", "Computer"], ["radio", "Radio"], ["both", "Both"]]) {
     const b = el("button", { type: "button", textContent: tt, ariaPressed: String((radio ? who : "phone") === v), disabled: !radio && v !== "phone" });
     b.onclick = () => setSoundWho(v); seg.append(b);
   }
   // This computer is the node: without a radio in use the radio has no part in the sound, so the choice is hidden.
-  if (radio) w.append(el("div", { className: "card" }, el("h4", { textContent: "Who says the sound?" }), seg,
+  if (radio) w.append(el("div", { className: "card" }, el("h4", { textContent: "Who makes the sound?" }), seg,
     el("p", { className: "hint", textContent: "Alarms always sound on the computer too." })));
   // One row for each kind of message; each opens a page of its own (tone, who says it).
   const own = SOUND_KINDS.filter(([k]) => soundWhoOwn(k)).length, whoName = { phone: "Computer", radio: "Radio", both: "Both" };
@@ -19619,7 +19775,7 @@ function renderSoundKind(box) {
   const toneRows = Object.entries(TONE_NAMES).map(([id, n]) => el("div", { className: "row", style: "display:flex;align-items:center;gap:6px" }, el("div", { style: "flex:1" }, pick(t(n), "", "tone:" + id, true)), listen("tone:" + id)));
   if (store.get("soundfile-" + kind, "")) toneRows.push(el("div", { className: "row", style: "display:flex;align-items:center;gap:6px" }, el("div", { style: "flex:1" }, pick(t("Your file"), "", "file:" + kind, true)), listen("file:" + kind)));
   const fileBtn = dbtn(t("Choose an audio file") + " …", () => pickSoundFile(kind, true));
-  const seg = el("div", { className: "seg", role: "group", ariaLabel: "Who says the sound?" });
+  const seg = el("div", { className: "seg", role: "group", ariaLabel: "Who makes the sound?" });
   for (const [v, tt] of [["phone", "Computer"], ["radio", "Radio"], ["both", "Both"]]) {
     const b = el("button", { type: "button", textContent: tt, ariaPressed: String((radio ? who : "phone") === v), disabled: !radio && v !== "phone" });
     b.onclick = () => setSoundWhoFor(kind, v); seg.append(b);
@@ -19627,7 +19783,7 @@ function renderSoundKind(box) {
   const kids = [
     el("div", { className: "card" }, el("h4", { textContent: "Tone on this computer" }), el("div", { className: "card hubs", style: "box-shadow:none;border:0;padding:0" }, ...tones, ...toneRows), el("div", { className: "btnrow" }, fileBtn)),
   ];
-  if (radio) kids.push(el("div", { className: "card" }, el("h4", { textContent: "Who says the sound?" }), seg,
+  if (radio) kids.push(el("div", { className: "card" }, el("h4", { textContent: "Who makes the sound?" }), seg,
     el("p", { className: "hint", textContent: soundWhoOwn(kind) ? "Own choice. Choose the same as on the page before to follow it again." : "Same as on Notifications and sound." })));
   if (radio && slot !== undefined && who !== "phone") {
     const sel = el("select", { "aria-label": "Tone on the radio", onchange: e => tnChoose(slot, +e.target.value) });
@@ -19919,7 +20075,9 @@ function openNewChat() {
   const list = $("new-people-list"); list.replaceChildren();
   const ppl = nodeRows().filter(r => r.net === "m" && r.kind === "Person")
     .sort((a, b) => (isUnnamedName(a.name) - isUnnamedName(b.name)) || ((a.hops ?? 99) - (b.hops ?? 99)) || (b.contact - a.contact) || (b.at - a.at)).slice(0, 10);
-  for (const r of ppl) list.append(dbtn(r.name, () => { $("dlg-new").hidden = true; messageNode(r); }));
+  // Two people with the same visible name get the first four characters of the address.
+  const same = r => ppl.filter(x => x.name.toLowerCase() === r.name.toLowerCase()).length > 1;
+  for (const r of ppl) list.append(dbtn(same(r) ? r.name + " · " + r.id.slice(0, 4) : r.name, () => { $("dlg-new").hidden = true; messageNode(r); }));
   $("new-people").hidden = !ppl.length;
   $("dlg-new").hidden = false;
 }
@@ -20184,6 +20342,12 @@ function chatVisible(key) {
   return true;
 }
 
+// The on-screen keyboard covers the page without resizing it on phones: --kb is how much of the bottom it hides,
+// so dialogs and sheets end above it and their buttons stay reachable. Not set while the page is pinch-zoomed.
+if (window.visualViewport) {
+  const kbSync = () => { const v = visualViewport, hidden = v.scale > 1.02 ? 0 : Math.round(innerHeight - v.height - v.offsetTop); document.documentElement.style.setProperty("--kb", (hidden > 120 ? hidden : 0) + "px"); };
+  visualViewport.addEventListener("resize", kbSync); visualViewport.addEventListener("scroll", kbSync); kbSync();
+}
 function mobileSide(open) { document.body.classList.toggle("side-closed", !open); }
 $("btn-side").onclick = () => mobileSide(document.body.classList.contains("side-closed"));
 
@@ -20456,6 +20620,7 @@ const snMin = s => Math.round(s / 60);
 // Numbers and dates on the sensor pages follow the language of the app (decimal comma in Danish).
 const snLoc = () => { const c = window.I18N?.current?.() || "en"; return c === "en" ? [] : c; };
 const snFmt = (v, d = 1) => v == null ? "–" : (Math.abs(v) >= 1000 ? Math.round(v) : Number(v.toFixed(d))).toLocaleString(snLoc(), { maximumFractionDigits: 20, useGrouping: false });
+const snNever = s => s == null || s > 3e8;
 const snAgo = s => s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago";
 const snName = n => n.name || ("Sensor " + n.node.slice(0, 4));
 // Quiet: the host says so (its "Device went quiet" rule); an older host does not, then two hours.
@@ -20553,7 +20718,13 @@ function snTimeTicks(t0, t1, want) {
   return out;
 }
 function snHistory(box, all, o) {
-  const zoom = SN_ZOOM[o.key], from = zoom ? zoom[0] : o.from, to = zoom ? zoom[1] : o.to;
+  const zoom = SN_ZOOM[o.key];
+  let from = zoom ? zoom[0] : o.from; const to = zoom ? zoom[1] : o.to;
+  // A sensor with only minutes of history would be a vertical line at the right edge: start where the data starts.
+  if (!zoom) {
+    const ts = all.filter(p => p[1] != null && p[0] >= from && p[0] <= to).map(p => p[0]);
+    if (ts.length > 1) { const first = Math.min(...ts), span = Math.max(...ts) - first; if (span < (to - from) / 8) from = Math.max(from, first - Math.max(span * 0.1, 60)); }
+  }
   const pts = all.filter(p => p[1] != null && p[0] >= from && p[0] <= to);
   box.className = "sn-hist"; box.replaceChildren();
   const back = () => { const b = el("button", { className: "sm", type: "button", textContent: "Show the whole period" }); b.onclick = () => { delete SN_ZOOM[o.key]; snHistory(box, all, o); }; return b; };
@@ -20674,7 +20845,7 @@ function renderSensors(box) {
 
 // The cards: a summary line, filters, and one card per sensor with its latest values.
 function snGrid(main) {
-  const quiet = SN.list.filter(snQuiet).length, alarm = SN.list.filter(x => x.alarm).length, fine = SN.list.length - quiet - alarm;
+  const quiet = SN.list.filter(snQuiet).length, alarm = SN.list.filter(x => x.alarm).length, fine = SN.list.filter(x => !snQuiet(x) && !x.alarm && x.channels.some(c => c.value != null)).length;
   const bar = el("div", { className: "sn-bar" });
   const sum = el("div", { className: "sn-sum" });
   sum.append(...[[alarm, "alarm", "bad"], [quiet, "quiet", "warn"], [fine, "fine", "ok"]].filter(x => x[0]).flatMap(([c, w, cls]) => [el("span", { className: "sn-pill2 " + cls, textContent: c + " " + t(w) })]));
@@ -20688,10 +20859,10 @@ function snGrid(main) {
     const q = snQuiet(n);
     const card = el("button", { className: "sn-c" + (SN.sel === n.node ? " sel" : "") + (n.alarm ? " alarm" : q ? " quiet" : ""), type: "button" });
     card.dataset.ctx = "sensor:" + n.node;
-    card.append(el("div", { className: "sn-c1" }, el("b", { textContent: (n.favourite ? "★ " : "") + snName(n) }), n.alarm ? el("span", { className: "sn-pill2 bad", textContent: "Alarm" }) : q ? el("span", { className: "sn-pill2 warn", textContent: t("Quiet") + " " + t(snAgo(n.age_s)).replace(/ (ago|siden)$/, "") }) : ""));
+    card.append(el("div", { className: "sn-c1" }, el("b", { textContent: (n.favourite ? "★ " : "") + snName(n) }), n.alarm ? el("span", { className: "sn-pill2 bad", textContent: "Alarm" }) : q ? el("span", { className: "sn-pill2 warn", textContent: snNever(n.age_s) ? t("Not heard yet") : t("Quiet") + " " + t(snAgo(n.age_s)).replace(/ (ago|siden)$/, "") }) : ""));
     const vals = el("div", { className: "sn-vals" });
     for (const c of n.channels.filter(c => c.value != null && !(n.outputs || []).some(o => o.chan === c.chan)).slice(0, 3)) vals.append(el("div", {}, el("span", { className: "sn-v", textContent: snFmt(c.value) + (c.unit ? " " + c.unit : "") }), el("small", { textContent: t(c.name || "Value") })));
-    card.append(vals, el("small", { className: "muted", textContent: n.alarm ? "⚠ " + n.alarm.text : "Heard " + snAgo(n.age_s) }));
+    card.append(vals, el("small", { className: "muted", textContent: n.alarm ? "⚠ " + n.alarm.text : snNever(n.age_s) ? "Not heard yet" : "Heard " + snAgo(n.age_s) }));
     card.onclick = () => { SN.sel = n.node; SN.sub = null; SN.design = null; if (narrowWide()) state.detail = true; renderChat(); };
     grid.append(card);
   }
@@ -20721,7 +20892,7 @@ function snCardMenu(x, y, n) {
     { text: "Open", fn: () => { SN.sel = n.node; SN.sub = null; renderChat(); } },
     { text: "Edit setup", fn: () => snOpenDesigner(n.node) },
     { text: n.favourite ? "Remove from favourites" : "Add to favourites", fn: async () => { await snApi("POST", "/api/sensors/meta", { node: n.node, favourite: !n.favourite }); refresh(); } },
-    { text: "Rename…", fn: async () => { const v = await askText("Name of this sensor", n.name || ""); if (v != null) { await snApi("POST", "/api/sensors/meta", { node: n.node, name: v }); refresh(); } } },
+    { text: "Rename…", fn: async () => { const v = await askText("Name of this sensor", snName(n)); if (v != null) { await snApi("POST", "/api/sensors/meta", { node: n.node, name: v }); refresh(); } } },
     { text: "Copy link", fn: () => snCopyLink(n) },
     "-", { text: "Remove setup from the sensor…", danger: true, fn: () => snRemoveSetup(n) },
     { text: "Forget…", danger: true, fn: async () => { if (await askConfirm("Forget " + snName(n) + " and its history on this host? The sensor itself is not changed.", "Forget", true)) { await snApi("POST", "/api/sensors/forget", { node: n.node }); if (SN.sel === n.node) SN.sel = null; refresh(); } } }]);
@@ -20729,11 +20900,11 @@ function snCardMenu(x, y, n) {
 // The selected sensor: values, history, alarms and the actions.
 function snDetail(wrap, n) {
   const refresh = async () => { await snLoad(); renderChat(); };
-  const rename = async () => { const v = await askText("Name of this sensor", n.name || ""); if (v != null) { await snApi("POST", "/api/sensors/meta", { node: n.node, name: v }); refresh(); } };
+  const rename = async () => { const v = await askText("Name of this sensor", snName(n)); if (v != null) { await snApi("POST", "/api/sensors/meta", { node: n.node, name: v }); refresh(); } };
   const toggleFav = async () => { await snApi("POST", "/api/sensors/meta", { node: n.node, favourite: !n.favourite }); refresh(); };
   const forget = async () => { if (await askConfirm("Forget " + snName(n) + " and its history on this host? The sensor itself is not changed.", "Forget", true)) { await snApi("POST", "/api/sensors/forget", { node: n.node }); SN.sel = null; SN.sub = null; refresh(); } };
   const noData = !n.channels.some(c => c.value != null && !(n.outputs || []).some(o => o.chan === c.chan));
-  $("chat-title").textContent = snName(n); $("chat-sub").textContent = noData ? t("No reading yet") : t("Heard {0}", t(snAgo(n.age_s)));
+  $("chat-title").textContent = snName(n); $("chat-sub").textContent = noData ? t("No reading yet") : snNever(n.age_s) ? t("Not heard yet") : t("Heard {0}", t(snAgo(n.age_s)));
   const head = el("div", { className: "sn-head" });
   const close = el("button", { className: "ghost icon", title: "Close", type: "button" }); close.innerHTML = '<svg class="i"><use href="#i-x"/></svg>';
   close.onclick = () => { SN.sel = null; SN.sub = null; renderChat(); };
@@ -20774,8 +20945,8 @@ function snDetail(wrap, n) {
   if (main && main.value != null) hero.append(el("div", { className: "sn-hero-v" }, snFmt(main.value), el("small", { textContent: main.unit ? " " + main.unit : "" })));
   else hero.append(el("div", { className: "sn-hero-empty" }, el("b", { textContent: "No reading yet" }), el("span", { textContent: "The first reading shows up here when the sensor has reported." })));
   if (n.alarm) hero.append(el("div", { className: "sn-hero-al" }, "⚠ " + n.alarm.text + (n.alarm.t ? " · " + t("since {0}", new Date(n.alarm.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : "")));
-  else if (q && !noData) hero.append(el("div", { className: "sn-hero-al" }, t("No reading for {0}. The battery may be flat, or the sensor is out of range.", t(snAgo(n.age_s)).replace(/ (ago|siden)$/, ""))));
-  if (!noData) hero.append(el("small", { className: "sn-hero-s", textContent: t("Measured {0}", t(snAgo(n.age_s))) }));
+  else if (q && !noData && !snNever(n.age_s)) hero.append(el("div", { className: "sn-hero-al" }, t("No reading for {0}. The battery may be flat, or the sensor is out of range.", t(snAgo(n.age_s)).replace(/ (ago|siden)$/, ""))));
+  if (!noData && !snNever(n.age_s)) hero.append(el("small", { className: "sn-hero-s", textContent: t("Measured {0}", t(snAgo(n.age_s))) }));
   wrap.append(hero);
   if (n.alarm) {
     const read = el("button", { className: "primary", type: "button", textContent: "Acknowledge the alarm" });
@@ -20947,10 +21118,15 @@ function snOwnersCard(wrap, n) {
   mine.onclick = snCopyOwnerCode;
   card.append(el("div", { className: "sn-line" }, mine), el("small", { className: "hint", textContent: "Take someone off \"Who gets it\" in Edit setup if they should only be able to look after the sensor." }), msg);
   SN.ownersDraw = draw; draw(); ask();
+  // A sensor that sleeps answers late: ask again a few times while the list has not come.
+  let retries = 0;
+  const again = setInterval(() => { if (!card.isConnected || SN.owners.get(n.node) || ++retries > 4) clearInterval(again); else ask(); }, 4000);
   wrap.append(card);
 }
 const snDuration = s => s % 3600 === 0 ? s / 3600 + (s === 3600 ? " hour" : " hours") : s % 60 === 0 ? s / 60 + (s === 60 ? " minute" : " minutes") : s + " seconds";
 
+// The dots of the sensor guide (step i of n), the same as the other guides.
+const snDots = (i, n = 5) => el("div", { className: "wz-dots", role: "img", "aria-label": t("Step {0} of {1}", i, n) }, ...Array.from({ length: n }, (_, k) => el("i", { className: k < i ? "on" : "" })));
 // Step 1 of the sensor guide: turn it on, and say what powers it. A battery sensor sleeps between readings; a plugged-in one stays awake.
 function snPowerStep(wrap) {
   const mains = SN.mains ?? false;
@@ -20962,6 +21138,7 @@ function snPowerStep(wrap) {
   const go = el("button", { className: "primary wz-btn", type: "button", textContent: "Next" });
   go.onclick = () => { SN.mains = mains; SN.powerDone = true; renderChat(); };
   wrap.append(el("div", { className: "sn-head" }, el("h2", { textContent: "Turn the sensor on" }), el("span", { className: "muted", textContent: t("Set up a sensor") + " · " + t("Step {0} of {1}", 1, 5) })),
+    snDots(1),
     el("p", { className: "hint", textContent: "Put the battery in, or connect the sensor to power." }),
     card("Battery", "Sleeps between readings and lasts for months", !mains, () => { SN.mains = false; renderChat(); }, "batt"),
     card("Power from a plug", "Always awake and answers at once", mains, () => { SN.mains = true; renderChat(); }, "gear"),
@@ -20974,6 +21151,7 @@ function snStart(wrap) {
   // Step 1 of 5 (as on the phone): turn the sensor on and say what powers it. A battery sensor sleeps between readings.
   if (!SN.powerDone) return snPowerStep(wrap);
   wrap.append(el("div", { className: "sn-head" }, el("h2", { textContent: "Pick a starting point" }), el("span", { className: "muted", textContent: t("Set up a sensor") + " · " + t("Step {0} of {1}", 2, 5) })));
+  wrap.append(snDots(2));
   wrap.append(el("p", { className: "hint", textContent: "Pick what it should do, test it here, then send it to the device. You can change it later, also over the radio." }));
   const steps = el("div", { className: "sn-steps" }); wrap.append(steps);
 const s1 = snClaimCard();
@@ -21209,7 +21387,7 @@ function snRenderTop() {
   const d = SN.design, top = $("sn-top"); top.replaceChildren();
   if (d.guide && !d.node) top.append(el("div", { className: "muted", style: "flex:1 0 100%", textContent: t("Set up a sensor") + " · " + t("Steps 3 to 5 of 5") + ": " + t("Setup") + ", " + t("Rules") + ", " + t("Test and send") }));
   const name = el("input", { value: d.setup.name || "", placeholder: "Name, e.g. Cellar", style: "font-size:18px;font-weight:650;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink);min-width:220px" });
-  name.oninput = () => { d.setup.name = name.value; };
+  name.oninput = () => { d.setup.name = name.value; d.nameEdited = true; };
   const pill = el("span", { className: "sn-pill" }, el("span", { className: "sn-dotc" }), (advancedView() && d.setup.board ? snBoard(d).name.replace(/ \+ .*/, "") + " · " : "") + t(snHasHost() ? "This computer is connected" : "No computer connected"));
   const open = el("button", { textContent: "Open file" }); open.onclick = () => snPickFile(s => { d.setup = snImport(s); snRecompile(); renderChat(); });
   const file = el("button", { textContent: "Save file" }); file.onclick = () => snSaveFile(d.setup);
@@ -21221,7 +21399,7 @@ function snRenderTop() {
   };
   const save = el("button", { textContent: "Save on this host" });
   save.title = "Ctrl+S";
-  save.onclick = async () => { if (!d.node) { tell("A new sensor is saved when you send the setup to it."); return; } await snApi("PUT", "/api/sensors/setup?node=" + d.node, d.setup); if (d.setup.name) await snApi("POST", "/api/sensors/meta", { node: d.node, name: d.setup.name }); log("Setup saved"); };
+  save.onclick = async () => { if (!d.node) { tell("A new sensor is saved when you send the setup to it."); return; } await snApi("PUT", "/api/sensors/setup?node=" + d.node, d.setup); if (d.setup.name && (d.nameEdited || !SN.list?.find(x => x.node === d.node)?.name)) await snApi("POST", "/api/sensors/meta", { node: d.node, name: d.setup.name }); log("Setup saved"); };
   const up = el("button", { className: "primary", textContent: "Send to the sensor …", title: "Ctrl+Enter" }); up.onclick = () => snUploadDialog();
   const undo = el("button", { textContent: "↶ Undo", title: "Undo the last change (Ctrl+Z)", disabled: !(d.hist && d.hist.length > 1) }); undo.onclick = snUndo;
   d.undoBtn = undo;
@@ -21403,7 +21581,7 @@ function snCatalogLine(redraw) {
   };
   show(SN.catalog?.update);
   const up = SN.catalog?.update;
-  if (up && !up.can_update) { info.textContent += ". This program cannot check for newer lists."; box.append(info); return box; }
+  if (up && !up.can_update) { info.textContent += ". " + t("This program cannot check for newer lists."); box.append(info); return box; }
   const chk = el("button", { textContent: "Check for updates" });
   chk.onclick = async () => {
     chk.disabled = true; info.textContent = "Checking GitHub …";
@@ -21412,7 +21590,7 @@ function snCatalogLine(redraw) {
       SN.catalog = await snApi("GET", "/api/sensors/catalog");
       show({ ...SN.catalog.update, message: r.message, error: r.error || SN.catalog.update.error });
       redraw();
-    } catch (e) { info.textContent = "Not done: " + e.message; }
+    } catch (e) { info.textContent = t("Not done:") + " " + t(e.message); }
     chk.disabled = false;
   };
   const auto = el("label", { className: "sn-line" }, el("input", { type: "checkbox", checked: up?.auto !== false, onchange: e => snApi("POST", "/api/sensors/catalog/update", { auto: e.target.checked }) }), el("small", { textContent: "automatically" }));
@@ -21524,7 +21702,13 @@ function snCustomDialog(src, prefill) {
 }
 function snRecipients(d) {
   const card = el("div", { className: "sn-card" }, el("h3", { textContent: "Who gets it" }));
-  const owners = SN.owners.get(d.node) || [{ slot: 0, name: "Me" }];
+  // An existing sensor: wait for its owner list, so "Me" is the account's own slot and not an unchecked box.
+  if (d.node && !SN.owners.get(d.node)) {
+    transport?.send(Cmd.sensor(state.nextReq++ & 0xffff, d.node, 8));
+    card.append(el("p", { className: "hint", textContent: "Asking the sensor …" }));
+    return card;
+  }
+  const owners = (SN.owners.get(d.node) || [{ slot: 0, name: "Me" }]).map(o => ({ ...o, name: o.person ? (acct.p && o.person === acct.p.person ? "Me" : snOwnerName(o)) : o.name }));
   const mk = (key, label) => {
     const r = d.setup[key] || (d.setup[key] = { owners: [0], channel: false });
     const line = el("div", { className: "sn-line" }, el("span", { className: "sn-kw", textContent: label, style: "min-width:60px" }));
@@ -21712,7 +21896,7 @@ function snStatusWords(s) {
 function snParseStatus(b) { return { error: b[0], flags: b[1], len: b[2] | b[3] << 8, crc: b[4] | b[5] << 8, interval: b[6] | b[7] << 8, mv: b[8] | b[9] << 8, owners: b[10], cycles: b[11] | b[12] << 8 }; }
 function snOnEvent(ev) {
   if (ev.op === 2) { SN.status.set(ev.node, snParseStatus(ev.data)); }
-  else if (ev.op === 4) { setTimeout(() => SN.ownersDraw?.(), 0); const l = []; for (let i = 0; i + 22 <= ev.data.length; i += 22) l.push({ slot: ev.data[i], person: hex(ev.data.slice(i + 1, i + 17)), version: rd32(ev.data, i + 17), devices: ev.data[i + 21] }); SN.owners.set(ev.node, l.map(o => ({ ...o, name: acct.p && o.person === acct.p.person ? "Me" : "Owner " + (o.slot + 1) }))); }
+  else if (ev.op === 4) { setTimeout(() => { SN.ownersDraw?.(); if (SN.design?.node === ev.node) snRenderA?.(); }, 0); const l = []; for (let i = 0; i + 22 <= ev.data.length; i += 22) l.push({ slot: ev.data[i], person: hex(ev.data.slice(i + 1, i + 17)), version: rd32(ev.data, i + 17), devices: ev.data[i + 21] }); SN.owners.set(ev.node, l.map(o => ({ ...o, name: acct.p && o.person === acct.p.person ? "Me" : "Owner " + (o.slot + 1) }))); }
   else if (ev.op === 3) { clearTimeout(SN.eventTimer); SN.eventTimer = setTimeout(() => snLoad().then(() => { snTellAlarms(); snRenderSide(); if (state.view === "sensors" && !SN.design) renderChat(); }), Math.max(0, 4000 - (Date.now() - SN.refresh))); }
   else if (ev.op === 1) { const off = ev.data[0] | ev.data[1] << 8, tot = ev.data[2] | ev.data[3] << 8; const r = SN.recipe.get(ev.node) || new Uint8Array(tot); r.set(ev.data.slice(4), off); SN.recipe.set(ev.node, r); }
   else if (ev.op === 0x87) SN.ownerInfo = ev.data;
@@ -21746,6 +21930,8 @@ function snDiff(d) {
   for (const r of byId.values()) out.push(["del", r.name + " is removed", snRuleText(o, r)]);
   if (o.interval_s !== s.interval_s) out.push(["chg", `Reading every ${snMin(o.interval_s)} → ${snMin(s.interval_s)} minutes`, ""]);
   if (JSON.stringify(o.sources) !== JSON.stringify(s.sources)) out.push(["chg", "Inputs and outputs changed", ""]);
+  if (JSON.stringify(o.report_to) !== JSON.stringify(s.report_to)) out.push(["chg", "Who gets the readings changed", ""]);
+  if (JSON.stringify(o.alarm_to) !== JSON.stringify(s.alarm_to)) out.push(["chg", "Who gets the alarms changed", ""]);
   if (same) out.push(["same", (same === 1 ? "1 rule is unchanged" : `${same} rules are unchanged`), ""]);
   return out;
 }
@@ -21773,7 +21959,7 @@ function snUploadDialog() {
   go.onclick = async () => {
     go.disabled = true;
     try { if (mode.v === "usb") await snSendUsb(d, say); else await snSendRadio(d, say); }
-    catch (e) { say("Not done: " + e.message); }
+    catch (e) { say(t("Not done:") + " " + t(e.message)); }
     go.disabled = false;
   };
   SN.dialog = { ov }; document.body.append(ov);
@@ -21806,7 +21992,7 @@ async function snSendUsb(d, say) {
   const call = (frame, match, ms = 6000) => new Promise((ok, fail) => { const w = { match, ok }; waiters.push(w); t.send(frame); setTimeout(() => { const i = waiters.indexOf(w); if (i >= 0) { waiters.splice(i, 1); fail(new Error("The sensor did not answer")); } }, ms); });
   try {
     const me = await call(Cmd.getInfo(), e => e.type === "info");
-    say("Found node " + me.addr.slice(0, 8) + " ...");
+    say(window.t("Found node {0} ...", me.addr.slice(0, 8)));
     const og = await call(Cmd.sensor(1, SN_ZERO, 8), e => e.type === "sensor" && e.op === 4);
     let slot = -1, free = -1;
     const used = new Set();
@@ -21820,6 +22006,25 @@ async function snSendUsb(d, say) {
       slot = free;
       if (r.data.length < 22) throw new Error("The sensor did not accept you as owner");
     }
+    // A sensor that already had other owners: readings and alarms meant for "me" go to this account's own slot, not to slot 0.
+    let changed = false;
+    if (!d.node) for (const k of ["report_to", "alarm_to"]) {
+      const r = d.setup[k];
+      if (r && slot !== 0 && r.owners.length === 1 && r.owners[0] === 0) { r.owners = [slot]; changed = true; }
+    }
+    // The board is the one found over USB when the person has not chosen one.
+    if (!d.setup.board) {
+      try {
+        const b = await call(Cmd.otaStatus(), e => e.type === "board", 2500);
+        const found = { 1: "xiao_nrf52840", 3: "heltec_v4" }[b.board];
+        if (found && snBoards()[found]?.available !== false) { d.setup.board = found; changed = true; }
+      } catch { /* the board stays unnamed */ }
+    }
+    if (changed) {
+      const c = await snApi("POST", "/api/sensors/compile", d.setup);
+      if (!c.ok) throw new Error(c.error || "The setup does not compile");
+      d.compiled = c;
+    }
     const bytes = Uint8Array.from(d.compiled.hex.match(/../g).map(h => parseInt(h, 16)));
     say("Writing the setup ...");
     let status = null;
@@ -21831,9 +22036,10 @@ async function snSendUsb(d, say) {
     if (status.error) throw new Error(snStatusWords(status));
     if (status.crc !== d.compiled.crc) throw new Error("The sensor has a different setup than sent (checksum). Try again.");
     d.node = me.addr; SN.sel = me.addr;
-    if (d.setup.name) await snApi("POST", "/api/sensors/meta", { node: me.addr, name: d.setup.name });
+    // The name the person gave in the rename dialog stays unless the designer changed it.
+    if (d.setup.name && (d.nameEdited || !SN.list?.find(x => x.node === me.addr)?.name)) await snApi("POST", "/api/sensors/meta", { node: me.addr, name: d.setup.name });
     await snApi("PUT", "/api/sensors/setup?node=" + me.addr, d.setup);
-    say("Done. " + (d.setup.name || "The sensor") + " is set up and you are its owner." + (d.setup.sleep !== false ? " Unplug USB to let it sleep between readings." : ""));
+    say(window.t("Done. {0} is set up and you are its owner.", d.setup.name || window.t("The sensor")) + (d.setup.sleep !== false ? " " + window.t("Unplug USB to let it sleep between readings.") : ""));
     await snLoad(); snRenderSide();
   } finally { await t.close(); }
 }

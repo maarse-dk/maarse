@@ -71,7 +71,7 @@ private val WHY = mapOf(
 /** Why a check stopped: title and the one thing to do. */
 private val PROBLEMS = mapOf(
     "no_radio" to ("Connect your own radio" to "Plug it in with a cable, or connect it with Bluetooth."),
-    "old_radio" to ("Your radio needs an update first" to "Go back and choose “Update my radio”."),
+    "old_radio" to ("Your radio needs an update first" to "Go back and choose “Update firmware”, then “My radio”."),
     "silent" to ("Your radio does not answer" to "Unplug it and plug it in again."),
     "cable" to ("This radio needs a cable once" to "Update it once with the web flasher."),
     "no_answer" to ("The repeater did not answer" to "Move closer to it."),
@@ -133,6 +133,7 @@ private fun Home(d: JSONObject) {
     val own by Firmware.own.collectAsState()
     val devices = list(d, "devices")
     val connecting = Firmware.connecting(d)
+    var homeStatus = ""
     if (devices.isNotEmpty()) {
         val newer = if (own) "local_newer" else "github_newer"
         val status = when {
@@ -140,11 +141,25 @@ private fun Home(d: JSONObject) {
             devices.any { it.optBoolean("trial") } -> "A new version is being tried out"
             devices.any { !it.isNull(newer) && it.optString(newer).isNotBlank() } -> "A new version is ready"
             devices.all { it.optInt("board") != 0 && it.optInt("state") != 255 } && (d.optJSONObject("github")?.optLong("checked_at") ?: 0) > 0 -> "Up to date"
-            else -> "Check for a new version"
+            else -> "Not checked yet"
         }
-        Choice("Update my radio", status) { Firmware.begin(false) }
+        homeStatus = status
     }
-    Choice("Update a repeater", if (Firmware.senders(d).isNotEmpty()) "A repeater near you" else if (connecting) "Connecting to your radio…" else "Connect your own radio first", open = Firmware.senders(d).isNotEmpty()) { Firmware.begin(true) }
+    // One entry. When both a radio and a repeater can be updated, the question comes inside the flow, as a sheet.
+    val canRepeater = Firmware.senders(d).isNotEmpty()
+    var asking by remember { mutableStateOf(false) }
+    Group(Modifier.padding(vertical = 6.dp)) {
+        ListRow("Update firmware", sub = if (devices.isEmpty() && !canRepeater) (if (connecting) "Connecting to your radio…" else "Connect your own radio first") else homeStatus.ifEmpty { "A repeater near you" },
+            trailing = if (devices.isEmpty() && !canRepeater) Trailing.None else Trailing.Chevron,
+            onClick = { if (devices.isNotEmpty() && canRepeater) asking = true else if (devices.isNotEmpty()) Firmware.begin(false) else Firmware.begin(true) })
+    }
+    if (asking) Sheet("My radio or a repeater?", { asking = false }) {
+        Group {
+            ListRow("My radio", sub = homeStatus, onClick = { asking = false; Firmware.begin(false) })
+            RowDivider(16.dp)
+            ListRow("A repeater", sub = "A repeater near you", onClick = { asking = false; Firmware.begin(true) })
+        }
+    }
 }
 
 @Composable

@@ -739,3 +739,15 @@ fn word_tiles_through_the_messages_with_a_preview() {
     assert_eq!(r.v["ok"], false);
     assert!(r.sent().is_empty());
 }
+
+#[test]
+fn an_unanswered_invitation_expires_after_a_week() {
+    let (mut a, mut b) = pair("four", "");
+    a.now += 6 * 24 * 3600;
+    b.now += 6 * 24 * 3600;
+    assert_eq!((a.ask(json!({ "op": "list" })).games().len(), b.ask(json!({ "op": "list" })).games().len()), (1, 1));
+    a.now += 2 * 24 * 3600;
+    b.now += 2 * 24 * 3600;
+    assert!(a.ask(json!({ "op": "list" })).games().is_empty());
+    assert!(b.ask(json!({ "op": "list" })).games().is_empty());
+}

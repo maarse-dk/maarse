@@ -163,7 +163,7 @@ function decodeEvent(f) {
     case 0xb1: return { t: "HistoryEnd", req: r.u16(1), conv: r.addr(3), count: r.u8(19), more: r.u8(20) !== 0, oldest: r.u64(21) };
     case 0xb2: return { t: "ReadMark", conv: r.addr(1), upTo: r.u64(17), unread: r.u16(25) };
     case 0xb3: return { t: "HistoryInfo", days: r.u16(2), count: r.u32(4) };
-    case 0xb9: return { t: "Deleted", conv: r.addr(1), flags: r.u8(17), unix: r.u32(18), content: sub(22) };
+    case 0xad: return { t: "Deleted", conv: r.addr(1), flags: r.u8(17), unix: r.u32(18), content: sub(22) };
     default: return { t: "Unknown", kind: t };
   }
 }

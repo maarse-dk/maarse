@@ -388,7 +388,7 @@ fun decodeEvent(f: ByteArray): Ev {
             fun s(o: Int, n: Int) = if (o + n <= f.size) String(f, o, n) else ""
             Ev.Backbone(r.u16(1), r.u8(3), r.u32(4), r.addr(8), s(25, vl), s(26 + vl, nl), r.u8(26 + vl + nl))
         }
-        0xb9 -> Ev.Deleted(r.addr(1), r.u8(17), r.u32(18), f.copyOfRange(minOf(22, f.size), f.size))
+        0xad -> Ev.Deleted(r.addr(1), r.u8(17), r.u32(18), f.copyOfRange(minOf(22, f.size), f.size))
         0xa5 -> Ev.Call(r.addr(1), f.copyOfRange(minOf(17, f.size), f.size))
         0xb5 -> Ev.DeviceLinked(r.addr(1), r.u8(17), r.txt(18))
         0xba -> Ev.RelinkRequest(r.addr(1), r.txt(17))

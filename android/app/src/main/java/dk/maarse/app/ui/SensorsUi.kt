@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.nativeCanvas
@@ -199,11 +197,11 @@ private fun NumberDialog(title: String, initial: Double, unit: String, onOk: (Do
 }
 
 @Composable
-private fun TextDialog(title: String, initial: String, onOk: (String) -> Unit, onDismiss: () -> Unit) {
+private fun TextDialog(title: String, initial: String, onOk: (String) -> Unit, onDismiss: () -> Unit, confirm: String = "Save") {
     var t by remember { mutableStateOf(initial) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(title) },
         text = { OutlinedTextField(t, { t = it.take(40) }, singleLine = true) },
-        confirmButton = { TextButton(onClick = { onOk(t.trim()); onDismiss() }) { Text("OK") } },
+        confirmButton = { TextButton(onClick = { onOk(t.trim()); onDismiss() }) { Text(confirm) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
 }
 
@@ -289,7 +287,7 @@ fun SensorsPanel(onOpen: (String) -> Unit, onNew: () -> Unit) {
         }
         if (all.isNotEmpty()) item {
             Group(Modifier.padding(top = 6.dp)) {
-                ListRow("Add a sensor", sub = tr("Guide: from switching on to the first alarm"), leading = { Tile(Icons.Default.Add, Category.SENSORS) }, onClick = newGuide)
+                ListRow("Add a sensor", sub = tr("Guide: from switching on to the first alarm"), leading = { Tile(Icons.Default.Add) }, onClick = newGuide)
             }
         }
     }
@@ -357,7 +355,7 @@ private fun SensorCard(s: SensorInfo, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(shape).background(pal.surface).then(if (alarm) Modifier.border(1.5.dp, pal.bad, shape) else Modifier)
         .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Tile(Icons.Default.SensorsIcon, Category.SENSORS)
+            Tile(Icons.Default.SensorsIcon)
             Column(Modifier.weight(1f)) {
                 RawText((if (s.favourite) "★ " else "") + s.title, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = pal.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -379,7 +377,7 @@ private fun SensorCard(s: SensorInfo, onClick: () -> Unit) {
 
 /** "Heating: off" for the Outputs row: every switch of the sensor and where it stands. */
 private fun outputsSummary(s: SensorInfo): String =
-    s.outputs.joinToString(" · ") { o -> tr(o.name) + ": " + tr(if (o.waiting) "waiting" else when (o.on) { true -> "on"; false -> "off"; null -> "not heard yet" }) }
+    s.outputs.joinToString(" · ") { o -> dk.maarse.app.outputName(o.name, o.output) + ": " + tr(if (o.waiting) "waiting" else when (o.on) { true -> "on"; false -> "off"; null -> "not heard yet" }) }
 
 @Composable
 fun SensorDetailScreen(node: String, onBack: () -> Unit, onEdit: (String) -> Unit, onOutputs: (String) -> Unit = {}, onOwners: (String) -> Unit = {}, onAlarms: (String) -> Unit = {}) {
@@ -463,23 +461,30 @@ fun SensorDetailScreen(node: String, onBack: () -> Unit, onEdit: (String) -> Uni
         STitle("More")
         SGroup {
             NavRow("Name of this sensor", value = s.title) { renaming = true }
-            NavRow("Alarm history", value = if (alarms.isEmpty()) tr("None so far") else alarms.size.toString()) { onAlarms(node) }
-            ListRow("Copy link", sub = tr("To share the setup"), enabled = s.hasSetup, onClick = {
-                Sensors.copyFrom(node) { r ->
-                    r.onSuccess { setup ->
-                        (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Må:rse sensor", Sensors.shareText(setup)))
-                        note = "Link copied"
-                    }.onFailure { note = it.message ?: "Could not copy the link" }
-                }
-            }); RowDivider(16.dp)
-            ListRow("Remove setup from the sensor", titleColor = pal.bad, trailing = Trailing.None, onClick = { removing = true }); RowDivider(16.dp)
-            ListRow("Forget this sensor", titleColor = pal.bad, trailing = Trailing.None, onClick = { forgetting = true }); RowDivider(16.dp)
+            NavRow("Alarm history", value = if (alarms.isEmpty()) tr("None so far") else if (alarms.size == 1) tr("1 alarm") else tr("{0} alarms", alarms.size)) { onAlarms(node) }
+            if (s.hasSetup) {
+                ListRow("Copy link", sub = tr("To share the setup"), onClick = {
+                    Sensors.copyFrom(node) { r ->
+                        r.onSuccess { setup ->
+                            (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Må:rse sensor", Sensors.shareText(setup)))
+                            note = "Link copied"
+                        }.onFailure { note = it.message ?: "Could not copy the link" }
+                    }
+                }); RowDivider(16.dp)
+            }
             // The raw address is for support, not for the top of the page.
             ListRow("Technical", sub = tr("Address {0}", node), raw = false, trailing = Trailing.None)
         }
+        // The two destructive actions are red outlined buttons at the end of the page.
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val red = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = pal.bad)
+            val redLine = androidx.compose.foundation.BorderStroke(1.dp, pal.bad)
+            OutlinedButton(onClick = { removing = true }, Modifier.fillMaxWidth(), colors = red, border = redLine) { Text("Remove setup from the sensor") }
+            OutlinedButton(onClick = { forgetting = true }, Modifier.fillMaxWidth(), colors = red, border = redLine) { Text("Forget this sensor") }
+        }
         androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
     }
-    if (renaming) TextDialog("Name of this sensor", s?.name ?: "", { Sensors.meta(node, name = it) }, { renaming = false })
+    if (renaming) TextDialog("Name of this sensor", s?.title ?: "", { Sensors.meta(node, name = it) }, { renaming = false }, confirm = "Save name")
     if (removing) ConfirmDialog("Remove the setup from the sensor?", "It stops measuring and reporting. You stay its owner and its history stays.", "Remove",
         { Sensors.removeSetup(node); note = "The sensor removes its setup when it next wakes up" }, { removing = false })
     if (forgetting) ConfirmDialog("Forget this sensor?", "Its history is removed from this host. The sensor itself is not changed.", "Forget",
@@ -490,7 +495,7 @@ fun SensorDetailScreen(node: String, onBack: () -> Unit, onEdit: (String) -> Uni
 @Composable
 fun SensorOutputsScreen(node: String) {
     val s = Sensors.list.collectAsState().value?.firstOrNull { it.node == node }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().padding(vertical = 8.dp)) {
         if (s == null) EmptyScene(Scene.SENSOR, tr("Not known"), tr("This sensor is not known to the host (any more).")) else OutputsPage(node, s)
     }
 }
@@ -498,7 +503,7 @@ fun SensorOutputsScreen(node: String) {
 /** The owners of one sensor, a screen of its own. */
 @Composable
 fun SensorOwnersScreen(node: String) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) { OwnersPage(node) }
+    Column(Modifier.fillMaxSize().padding(vertical = 8.dp)) { OwnersPage(node) }
 }
 
 /** The alarm history of one sensor, a screen of its own. */
@@ -507,7 +512,7 @@ fun SensorAlarmsScreen(node: String) {
     val pal = Palette.c
     var alarms by remember(node) { mutableStateOf<List<Triple<Long, Boolean, String>>>(emptyList()) }
     LaunchedEffect(node) { Sensors.alarms(node) { alarms = it } }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
         if (alarms.isEmpty()) Group { ListRow("None so far", trailing = Trailing.None) }
         val day = java.text.SimpleDateFormat("EEEE d MMM", java.util.Locale.getDefault())
         val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
@@ -515,7 +520,7 @@ fun SensorAlarmsScreen(node: String) {
             GroupTitle(date)
             Group {
                 list.forEachIndexed { i, (t, raised, text) ->
-                    ListRow((if (raised) "" else tr("Cleared: ")) + text, sub = clock.format(java.util.Date(t * 1000)), raw = true, titleColor = if (raised) pal.bad else Color.Unspecified, trailing = Trailing.None)
+                    ListRow((if (raised) "" else tr("Cleared: ")) + text, sub = clock.format(java.util.Date(t * 1000)), raw = true, trailing = Trailing.None)
                     if (i < list.lastIndex) RowDivider(16.dp)
                 }
             }
@@ -572,15 +577,14 @@ private fun onTimes(o: SensorOutput): List<Pair<String, String>> {
 private fun ColumnScope.OutputsPage(node: String, s: SensorInfo) {
     var err by remember(node) { mutableStateOf("") }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageIntro(if (s.sleeps && s.intervalS > 0) tr("The sensor hears it when it wakes up, about every {0} minutes. A switch-on that waits too long is dropped.", s.intervalS / 60)
-            else "Switch the outputs of the sensor on and off here.")
+        if (s.sleeps && s.intervalS > 0) PageIntro(tr("The sensor hears it when it wakes up, about every {0} minutes. A switch-on that waits too long is dropped.", s.intervalS / 60))
         for (o in s.outputs) {
             var secs by remember(node, o.output) { mutableStateOf("") }
             var pick by remember(node, o.output) { mutableStateOf(false) }
             val state = when { o.waiting -> if (o.wanted == true) "Switching on …" else "Switching off …"; o.on == true -> "On"; o.on == false -> "Off"; else -> "Not heard yet" }
             val times = onTimes(o)
             Group {
-                ListRow(tr(o.name), sub = state, raw = true, trailing = Trailing.Toggle(if (o.waiting) o.wanted == true else o.on == true) { on ->
+                ListRow(dk.maarse.app.outputName(o.name, o.output), sub = state, raw = true, trailing = Trailing.Toggle(if (o.waiting) o.wanted == true else o.on == true) { on ->
                     Sensors.setOutput(node, o.output, on, if (on) secs.toIntOrNull() else null) { err = it ?: "" }
                 })
                 RowDivider(16.dp)
@@ -604,7 +608,7 @@ private fun ColumnScope.OwnersPage(node: String) {
     LaunchedEffect(node) { Sensors.askOwners(node) }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val relays = Sensors.list.collectAsState().value?.firstOrNull { it.node == node }?.outputs?.isNotEmpty() == true
-        PageIntro(if (relays) "Owners are equal: each gets the readings and alarms you choose and can switch relays, change the setup and remove the others."
+        WhyCard(if (relays) "Owners are equal: each gets the readings and alarms you choose and can switch relays, change the setup and remove the others."
             else "Owners are equal: each gets the readings and alarms you choose and can change the setup and remove the others.")
         Column {
             GroupTitle(tr("Owners ({0} of 4)", owners?.size ?: 0))
@@ -666,7 +670,7 @@ private fun ChannelCard(node: String, c: SensorChan, range: Long, alarmed: Boole
             RawText(fmtU(c.value, c.unit) + " " + c.unit, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = if (alarmed) Palette.c.bad else Palette.c.text)
         }
         val now = System.currentTimeMillis() / 1000.0
-        SensorHistoryChart(pts, now - range, now, c.unit) { fmtU(it, c.unit) }
+        SensorHistoryChart(pts, now - range, now, c.unit, hint = false) { fmtU(it, c.unit) }
     }
 }
 
@@ -715,7 +719,7 @@ fun SensorStartScreen(onPick: (String) -> Unit, onImported: () -> Unit, onUsb: (
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (t in row) Column(Modifier.weight(1f).heightIn(min = 128.dp).clip(Radius.card).background(Palette.c.surface)
                     .clickable { onPick(t.key) }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Tile(templateIcon(t.key), Category.SENSORS)
+                    Tile(templateIcon(t.key))
                     RawText(tr(t.title), style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold, hyphens = androidx.compose.ui.text.style.Hyphens.Auto, lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = Palette.c.text)
                     RawText(tr(t.text), style = Type.rowSub, color = Palette.c.textSub)
                 }
@@ -1190,19 +1194,16 @@ private fun inputText(inp: JSONObject, board: String): String = when (inp.getStr
 private fun FullPage(title: String, onBack: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     // A full-screen dialog that cannot be dragged: a bottom sheet followed the finger when a list was grabbed near
     // the top. The window draws edge to edge, so the bars and the keyboard are handled with insets here.
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onBack,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
-        androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().then(Modifier.navigationBarsPadding()).imePadding()) {
+    AppWindow(onBack, fullScreen = true, background = MaterialTheme.colorScheme.background) {
+        ReachScaffold(
+            background = MaterialTheme.colorScheme.background,
+            topBar = {
                 Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
                     Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
-                content()
-            }
-        }
+            },
+        ) { content() }
     }
 }
 
@@ -1536,8 +1537,8 @@ private fun ThresholdSheet(title: String, value: Double, unit: String, clear: Do
     val gap = kotlin.math.abs(clear - value).takeIf { it > 0 } ?: 2.0
     var auto by remember { mutableStateOf(clear != value) }
     fun snap(x: Double) = Math.round(x / step) * step
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    BareSheet(onDismiss) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = { v = snap(v - step) }, Modifier.width(64.dp).height(56.dp)) { Text("−", fontSize = 24.sp) }

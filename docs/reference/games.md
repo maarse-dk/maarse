@@ -89,6 +89,19 @@ fair scheme below. Moves are `row.col.LETTER` parts (`*` after the letter for a
 blank), `swap:ABC`, `pass` or `accept`; the ending move is answered by an
 automatic reveal of the seeds. Rules and wire format: `maarse-hostrules/src/games/words.rs`.
 
+The board is shown in a zoomable viewport on Android and in the PC web client (the game rules
+and wire format are not touched). Zoom 1 is "fit", the whole board; at most 3 x. It opens at fit
+when a square would be at least 28 dp (28 px on the PC) and otherwise zoomed in until squares
+are about 34 dp, on the last played word (the middle of an empty board). Pinch (two pointers)
+or the mouse wheel zooms, a drag moves the board with inertia and clamping, a double tap or
+double click toggles fit and zoomed in, and a tap on a too-small square zooms in to it first.
+The first tile of a move zooms to its area when squares are small, and the view returns when
+the move is sent or cleared. Tiles are dragged onto squares (the lifted tile sits above the
+finger); near the viewport edge the board pans; a placed tile dragged out of the viewport
+returns to the rack. The rack and buttons are pinned below the board and never scaled. The
+rules are in `android/app/src/main/java/dk/maarse/app/BoardZoom.kt` (unit tested) and
+`gmZoomable` in `maarse-client/index.html`.
+
 **Word lists ship with the program.** Danish (Stavekontrolden, MPL 1.1, 476,877 words) and
 English (SCOWL size 60, 76,637 words) are embedded in the host (and maarse-server) and
 are in the Android app's assets; sources, licences and the regeneration recipe are in

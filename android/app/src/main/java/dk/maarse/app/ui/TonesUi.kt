@@ -191,14 +191,18 @@ internal fun TonesSection() {
             WhyCard("Press Phone to hear the tone here, or Radio to hear it on the radio's beeper (such as RAK WisMesh Tag). Compare them before you choose.", title = "Why two play buttons?")
         }
         Group(Modifier.padding(top = 12.dp)) {
-            NavRow("Who says the sound?", Icons.Outlined.Notifications, sub = tr("Phone, radio or both · You › Notifications and sound"), shortcut = true, last = true) { PageNav.open(MePage.APP) }
+            NavRow("Who makes the sound?", Icons.Outlined.Notifications, sub = tr("Phone, radio or both · You › Notifications and sound"), shortcut = true, last = true) { PageNav.open(MePage.APP) }
         }
         // later: the volume of the phone and of the radio (two sliders) and "Play on phone and radio at once" need new firmware and logic.
         GroupTitle("Which tone plays when")
         Group {
-            ToneRules.KINDS.forEachIndexed { kind, (label, _) ->
+            // Simple view: four groups; Advanced view: the eight kinds. A group row shows the tone of its first kind and sets all its kinds.
+            val rows = if (SettingsView.advanced) ToneRules.KINDS.mapIndexed { i, k -> k.first to listOf(i) }
+                else listOf("People" to listOf(0, 1), "Groups" to listOf(2, 3), "Alarms" to listOf(4, 5, 6), "MeshCore" to listOf(7))
+            rows.forEachIndexed { r, (label, group) ->
+                val kind = group.first()
                 val tone = state.tones[kinds.getOrElse(kind) { 0 }]
-                ToneRowBoth(tr(label), tone?.let { shown(it) } ?: tr("Silent"), "ev:$kind", tone?.notes.orEmpty(), kind == ToneRules.KINDS.lastIndex) { choosing = kind }
+                ToneRowBoth(tr(label), tone?.let { shown(it) } ?: tr("Silent"), "ev:$kind", tone?.notes.orEmpty(), r == rows.lastIndex) { choosing = kind }
             }
         }
         GroupTitle("Tones")
@@ -218,11 +222,13 @@ internal fun TonesSection() {
         // later: "Turn off the radio's beeper" needs a firmware setting.
     }
     choosing?.let { kind ->
-        Sheet(ToneRules.KINDS[kind].first, { choosing = null }) {
+        val group = if (SettingsView.advanced) listOf(kind) else listOf(listOf(0, 1), listOf(2, 3), listOf(4, 5, 6), listOf(7)).first { kind in it }
+        val title = if (SettingsView.advanced) ToneRules.KINDS[kind].first else listOf("People", "Groups", "Alarms", "MeshCore")[listOf(0, 2, 4, 7).indexOf(group.first())]
+        Sheet(title, { choosing = null }) {
             val choices = listOf(0 to tr("Silent")) + state.tones.values.map { it.id to shown(it) }
             Group {
                 choices.forEachIndexed { i, (id, name) ->
-                    ListRow(name, raw = true, trailing = Trailing.Radio(kinds[kind] == id), onClick = { Tones.choose(kind, id); choosing = null })
+                    ListRow(name, raw = true, trailing = Trailing.Radio(kinds[kind] == id), onClick = { group.forEach { Tones.choose(it, id) }; choosing = null })
                     if (i < choices.lastIndex) RowDivider()
                 }
             }

@@ -21,6 +21,8 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 
 **Update 2026-12-20 (PC pass 2):** 32 PC rows were judged from the pc7 screenshots (two test hosts with real radio traffic) and now say `seen 2026-12-20`: 5-9, 30-40, 57, 68, 71, 76-78, 82-89, 91 and 98. 13 are good enough, and 19 have faults (5 P1, 10 P2, 10 P3). Verdicts, faults and their sources are in [review-pc-pass2.md](review-pc-pass2.md). PC table now: 32 seen 2026-12-20, 16 seen and fixed, 19 seen and fixed in rounds 1-2 but not re-checked, 6 seen and still open, 27 cannot be seen. Rows 90 and 92 need a sensor this host owns.
 
+**Update 2026-12-21 (ninth pass):** 27 Android rows judged from the b10 screenshots (real Tag radio over Bluetooth, phone as the node, Sensor 0139): 1, 2, 6, 11, 24, 29, 30, 31, 32, 36, 37, 38, 49, 51, 54, 55, 56, 57, 59, 61, 62, 71, 80, 104, 105, 114 and 118 now say `seen 2026-12-21`. 11 of them were seen for the first time (36, 51, 56, 57, 59, 61, 62, 71, 104, 105, 114), so 102 of 118 Android rows are now seen and 16 are `not seen`. 8 good enough, 19 not (row 2 shares the Map verdict of row 24); the top faults are a game that says "waiting" after "not sent", all 8 tone kinds in Simple view, the sensor name dialog (empty field, "OK"), the radio hub (dashed line when connected, two connection rows) and map labels that overlap again. Verdicts, faults and their sources are in [review-android-pass9.md](review-android-pass9.md). The PC half of this round is judged separately.
+
 
 ## PC web client (maarse-client/index.html)
 
@@ -61,8 +63,8 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 33 | Tools tab `aim` Antenna aiming | Tools > Antenna aiming | Live meter to aim an antenna | Yes | seen 2026-12-20 | Tools tab; needs a click |
 | 34 | Tools tab `walk` Range walk | Tools > Range walk | Range walk with GPS | Yes | seen 2026-12-20 | Tools tab; needs a click |
 | 35 | Tools tab `fox` Fox hunt | Tools > Fox hunt | Signal meter for finding a radio | Yes | seen 2026-12-20 | Tools tab; needs a click |
-| 36 | Tools tab `spectrum` Spectrum | Tools > Spectrum | Spectrum view | Yes | seen 2026-12-20 | Tools tab; needs a click |
-| 37 | Tools tab `remote` Record on a radio | Tools > Record on a radio | Start a recording on a radio | Check | seen 2026-12-20 | No matrix row. Tools tab; needs a click |
+| 36 | Tools tab `spectrum` Spectrum | Tools > Spectrum | Spectrum view | Yes | seen 2026-12-21 | Tools tab; needs a click; with a radio, see review-pc-sensor.md |
+| 37 | Tools tab `remote` Record on a radio | Tools > Record on a radio | Start a recording on a radio | Check | seen 2026-12-21 | No matrix row. Tools tab; needs a click; with a radio, see review-pc-sensor.md |
 | 38 | Tools tab `recordings` Recordings | Tools > Recordings (n) | Saved recordings and player | Check | seen 2026-12-20 | Android RecordingsPage; no matrix row. Tools tab; needs a click |
 | 39 | Tools tab `battery` Battery | Tools > Battery; Radio > Battery and temperature | Battery and temperature, 24 h and 7 day history | Yes | seen 2026-12-20 | Matrix: battery history. Tools tab; needs a click |
 | 40 | Tools tab `neighbours` Signal per neighbour | Tools tab; Network details (Advanced) | One line per neighbour over time | Yes | seen 2026-12-20 | Matrix: needs real radio. Tools tab; needs a click |
@@ -76,7 +78,7 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 48 | `alerts` Alerts | Network > Alerts; Chats banner | Alert list | Yes | seen and fixed | Good enough (round 2) |
 | 49 | `activity` Log | Network > Log / "Open the full log" | Live activity log | Yes | seen, still open | Still open: English first row, "Hørte 124 radioer" row unstyled, "værten" text, monospace times |
 | 50 | `status` Status | No menu button in code; URL route only (`#tab=settings&view=status`) | Node status and numbers | Check | seen and fixed | Not reached from menus. Good enough (round 2) |
-| 51 | `sensors` Sensors | You > Your equipment > Sensors | Sensors, their alarms, add a sensor | Yes | seen, fixed in rounds 1-2, not re-checked | Matrix: sensors (check). From findings A |
+| 51 | `sensors` Sensors | You > Your equipment > Sensors | Sensors, their alarms, add a sensor | Yes | seen 2026-12-21 | Matrix: sensors (check). From findings A; real sensor, see review-pc-sensor.md |
 | 52 | `map` Map | Map tab | Map of people, repeaters, sensors, coverage, war driving | Yes | seen, fixed in rounds 1-2, not re-checked | Matrix: map layers (check). From findings B |
 | 53 | `pages` Explore | Explore tab | Pages search, favourites, announced now | Yes | seen, fixed in rounds 1-2, not re-checked | From findings B |
 | 54 | `pagesettings` Pages settings | Explore > settings button | Pages settings | Yes | seen, fixed in rounds 1-2, not re-checked | From findings B |
@@ -115,9 +117,9 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 87 | dialog "Word lists" | From the games list (trigger not traced) | Credits for word lists | Check | seen 2026-12-20 | Dialog; trigger not traced |
 | 88 | dialog "Add a sensor or pin" | Sensors > Add | Sensor catalogue and pin choice | Check | seen 2026-12-20 | Android SensorStartScreen. Dialog from Sensors > Add |
 | 89 | dialog "Your own I2C sensor" | Add a sensor > custom I2C | Form for a custom I2C sensor | Check | seen 2026-12-20 | Dialog from Add a sensor |
-| 90 | sensor value pop (`sn-pop`) | Sensor > a value | Number, slider, step buttons | Check | cannot be seen (not captured: needs interaction or hardware) | Popup; needs a sensor value |
+| 90 | sensor value pop (`sn-pop`) | Sensor > a value | Number, slider, step buttons | Check | seen 2026-12-21 | Popup; needs a sensor value; threshold popover seen on real sensor, see review-pc-sensor.md |
 | 91 | dialog "Send to the sensor" | Sensor > Send | Send a value to the sensor | Check | seen 2026-12-20 | Android SensorSendScreen. Dialog; needs a sensor |
-| 92 | sensor sheet (`sn-dialog`) | Sensors > a sensor sub-dialog | Sensor sub-dialog (title per sensor) | Check | cannot be seen (not captured: needs interaction or hardware) | Trigger not traced. Sub-dialog; trigger not traced |
+| 92 | sensor sheet (`sn-dialog`) | Sensors > a sensor sub-dialog | Sensor sub-dialog (title per sensor) | Check | seen 2026-12-21 | Trigger not traced. Sub-dialog; trigger not traced; sub-dialogs seen on real sensor, see review-pc-sensor.md |
 | 93 | wizard "Your name" (`name-ov`) | First start, no name yet | Required name field | Check | cannot be seen (not captured: needs interaction or hardware) | Android WelcomeAccount. First-start wizard |
 | 94 | wizard "Set up a radio" (`wz-ov`) | Radio > Set up a radio | Guided setup: place, role, Wi-Fi, name | Check | cannot be seen (not captured: needs interaction or hardware) | Android SetupGuideDialog; matrix: open. Wizard; needs a radio |
 | 95 | wizard "Welcome to Må:rse" (`fs-ov`) | First start | Welcome steps | Check | cannot be seen (not captured: needs interaction or hardware) | Android Welcome screens. First-start wizard |
@@ -131,17 +133,17 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 
 | # | Page | Open via | What it shows | On both | Status | Notes |
 |---|---|---|---|---|---|---|
-| 1 | Chats tab (`Home`, Shell.kt) | Chats tab | Chat list with filters, banner, New | Yes | seen 2026-12-20 | |
-| 2 | Map tab (`MapScreen`, Map.kt:110) | Map tab | Map of people, repeaters, sensors, coverage | Yes | seen 2026-12-20 | |
+| 1 | Chats tab (`Home`, Shell.kt) | Chats tab | Chat list with filters, banner, New | Yes | seen 2026-12-21 | pass 9 |
+| 2 | Map tab (`MapScreen`, Map.kt:110) | Map tab | Map of people, repeaters, sensors, coverage | Yes | seen 2026-12-21 | pass 9 (24-map-overview) |
 | 3 | Explore tab (`PagesPage`, PagesScreen.kt:130) | Explore tab | Pages search, favourites, announced now | Yes | seen 2026-12-20 | |
 | 4 | You tab (`YouScreen`, YouPages.kt:231) | You tab | You front page with groups | Yes | seen 2026-12-20 |  |
 | 5 | Chat search (`ChatSearchScreen`, Chats.kt:380) | Chats > search | Search chats and people; filters | Yes | seen 2026-12-20 | |
-| 6 | Chat (`ChatScreen`, Chats.kt:604) | Tap a chat row | Messages and composer | Yes | seen 2026-12-20 | |
+| 6 | Chat (`ChatScreen`, Chats.kt:604) | Tap a chat row | Messages and composer | Yes | seen 2026-12-21 | pass 9 |
 | 7 | Contact (`ContactPage`, Chats.kt:1339) | Tap a name in a chat or Nearby | Contact card and actions | Check | seen 2026-12-20 | pass 6 |
 | 8 | Safety number (`SafetyNumberPage`, Chats.kt:1434) | Contact > Safety number | Safety number to compare | Check | seen 2026-12-20 | pass 6 |
 | 9 | Manage node (`ManageNodeScreen`, ManageNode.kt:68) | Contact > Manage | Status, neighbours, radio change on trial | Yes | seen 2026-12-20 | Matrix: repeater admin; pass 6 |
 | 10 | MeshCore nodes (`McNodesContent`, Shell.kt:464) | Chats > MeshCore nodes | Nodes heard by the MeshCore radio | Yes | not seen | |
-| 11 | New chat sheet (`NewChatSheet`, Chats.kt:498) | Chats "+" | Person, channel, group, MeshCore | Yes | seen 2026-12-20 | |
+| 11 | New chat sheet (`NewChatSheet`, Chats.kt:498) | Chats "+" | Person, channel, group, MeshCore | Yes | seen 2026-12-21 | pass 9 |
 | 12 | Add address (`AddAddressDialog`, Chats.kt:558) | New chat > add an address | Address field | Check | seen 2026-12-20 | |
 | 13 | Chat options (`ChatOptionsSheet`, Chats.kt:339) | Long-press a chat row | Options for one chat | Check | seen 2026-12-20 | PC: right-click menu |
 | 14 | Delete chat (`DeleteChatDialog`, Chats.kt:363) | Chat options > Delete | Confirm delete | Check | seen 2026-12-20 | pass 7 |
@@ -154,21 +156,21 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 21 | Area sheet (`AreaSheet`, AreasUi.kt:73) | Channel or MeshCore > area | Choose an area | Check | seen 2026-12-20 | pass 6 |
 | 22 | Node picker (`NodePickerSheet`, TripToolsScreens.kt:104) | Tools that need a repeater | Pick a node | Check | seen 2026-12-20 | pass 6 |
 | 23 | Call (`CallOverlay`, CallScreen.kt:47) | A call is started or received | Full-screen call | Yes | not seen | Matrix: calls |
-| 24 | Map point card (`PointCard`, Map.kt:757) | Tap a pin on Map | Node or sensor summary | Check | seen 2026-12-20 | |
+| 24 | Map point card (`PointCard`, Map.kt:757) | Tap a pin on Map | Node or sensor summary | Check | seen 2026-12-21 | pass 9 |
 | 25 | Welcome (`Welcome`, Me.kt:526) | First start | First-start screen | Check | seen 2026-12-20 | Matrix: first-start screens; pass 7 |
 | 26 | Welcome account (`WelcomeAccount`, Me.kt:587) | First start | Name and protection of the account | Check | not seen | |
 | 27 | Welcome share (`WelcomeShare`, Me.kt:621) | First start | Share the app to a phone | Check | not seen | |
 | 28 | Welcome radio (`WelcomeRadio`, Me.kt:680) | First start | Radio choice | Check | not seen | |
-| 29 | Connection sheet (`ConnectionSheet`, Me.kt:322) | Header status / Connect | Connection options | Check | seen 2026-12-20 | PC: rows 16 and 62; pass 7 |
-| 30 | Sensors list (`SensorsPanel`, SensorsUi.kt:259) | You > Sensors | Sensors and alarms | Yes | seen 2026-12-20 | |
-| 31 | Sensor detail (`SensorDetailScreen`, SensorsUi.kt:384) | Sensors > a sensor | One sensor: readings, chart, actions | Yes | seen 2026-12-20 | pass 7 |
-| 32 | Set up a sensor (`SensorStartScreen`, SensorsUi.kt:683) | Sensors > New | Pick a sensor kind | Yes | seen 2026-12-20 | |
+| 29 | Connection sheet (`ConnectionSheet`, Me.kt:322) | Header status / Connect | Connection options | Check | seen 2026-12-21 | PC: rows 16 and 62; pass 7; pass 9 |
+| 30 | Sensors list (`SensorsPanel`, SensorsUi.kt:259) | You > Sensors | Sensors and alarms | Yes | seen 2026-12-21 | pass 9 |
+| 31 | Sensor detail (`SensorDetailScreen`, SensorsUi.kt:384) | Sensors > a sensor | One sensor: readings, chart, actions | Yes | seen 2026-12-21 | pass 7; pass 9 |
+| 32 | Set up a sensor (`SensorStartScreen`, SensorsUi.kt:683) | Sensors > New | Pick a sensor kind | Yes | seen 2026-12-21 | pass 9 |
 | 33 | Sensor design (`SensorDesignScreen`, SensorsUi.kt:944) | Set up a sensor > pick | Designer: rules and outputs | Yes | seen 2026-12-20 | pass 7 |
 | 34 | Edit a rule (`SensorRuleScreen`, SensorsUi.kt:1554) | Sensor design > a rule | One rule | Yes | seen 2026-12-20 | pass 7 |
 | 35 | Test and send (`SensorSendScreen`, SensorsUi.kt:1745) | Sensor design > Send | Test and send to the sensor | Yes | seen 2026-12-20 | pass 7 |
-| 36 | Outputs and relays (`SensorOutputsScreen`, SensorsUi.kt:490) | Sensor > Outputs and relays | Outputs and relays of one sensor | Yes | not seen | Matrix: outputs and relays |
-| 37 | Owners (`SensorOwnersScreen`, SensorsUi.kt:499) | Sensor > Owners | Owners of one sensor | Yes | seen 2026-12-20 | Matrix: owners; pass 7 |
-| 38 | Alarm history (`SensorAlarmsScreen`, SensorsUi.kt:505) | Sensor > Alarm history | Alarm history of one sensor | Yes | seen 2026-12-20 | Matrix: alarm history; pass 7 |
+| 36 | Outputs and relays (`SensorOutputsScreen`, SensorsUi.kt:490) | Sensor > Outputs and relays | Outputs and relays of one sensor | Yes | seen 2026-12-21 | Matrix: outputs and relays; pass 9 |
+| 37 | Owners (`SensorOwnersScreen`, SensorsUi.kt:499) | Sensor > Owners | Owners of one sensor | Yes | seen 2026-12-21 | Matrix: owners; pass 7; pass 9 |
+| 38 | Alarm history (`SensorAlarmsScreen`, SensorsUi.kt:505) | Sensor > Alarm history | Alarm history of one sensor | Yes | seen 2026-12-21 | Matrix: alarm history; pass 7; pass 9 |
 | 39 | Network hub (`NetworkScreen`, Network.kt:86) | You > The network > Network | Net around you: state, pages | Yes | seen 2026-12-20 |  |
 | 40 | Backbone (`BackbonePage`, Network.kt) | Network > Backbone | Backbone state | Yes | seen 2026-12-20 | pass 6 |
 | 41 | Backbones (`BackbonesPage`, Network.kt) | Network > Backbones | Backbone list | Yes | seen 2026-12-20 | |
@@ -179,20 +181,20 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 46 | Pages in network (`PagesPage`, PagesScreen.kt:130) | Network > Pages | Pages list (same screen as Explore) | Check | seen 2026-12-20 | Same screen as row 3 |
 | 47 | Nearby (`AnnouncesPage`, AnnouncesScreen.kt:46) | Network > Nearby | Who announces, live | Yes | seen 2026-12-20 | |
 | 48 | Repeaters (`RepeatersPage`, Nodes.kt:74) | You > Repeaters | Repeaters you can see and look after | Yes | seen 2026-12-20 | |
-| 49 | MeshCore (`MePage.MESHCORE`, Me.kt:446) | You > MeshCore | MeshCore setup and access | Yes | seen 2026-12-20 | PC: row 4; pass 6 |
+| 49 | MeshCore (`MePage.MESHCORE`, Me.kt:446) | You > MeshCore | MeshCore setup and access | Yes | seen 2026-12-21 | PC: row 4; pass 6; pass 9 |
 | 50 | Profile and account (`MePage.NODE`, `ProfilePage`, YouPages.kt:438) | You > Profile and account | Name, account, devices | Yes | seen 2026-12-20 | |
-| 51 | Role and regions (`MePage.RADIO`, `NodeSection`, Settings.kt:169) | You > Radio > Role and regions | Radio role and regions | Yes | not seen | |
+| 51 | Role and regions (`MePage.RADIO`, `NodeSection`, Settings.kt:169) | You > Radio > Role and regions | Radio role and regions | Yes | seen 2026-12-21 | pass 9 |
 | 52 | Notifications and sound (`MePage.APP`, `NotificationsPage`, YouPages.kt:746) | You > Notifications and sound | Alert and sound settings | Yes | seen 2026-12-20 | |
 | 53 | Sound dialog (`SoundDialog`, SoundSettings.kt:72) | Notifications > a sound row | Tone choice for one kind | Check | seen 2026-12-20 | PC: row 20; pass 6 |
-| 54 | Radio (`MePage.RADIOHOME`, `RadioPage`, YouPages.kt:603) | You > Radio | Radio hub: connection, battery, GPS, tones | Yes | seen 2026-12-20 | |
-| 55 | Firmware (`MePage.FIRMWARE`, `FirmwareSection`, FirmwareScreen.kt:89) | You > Radio > Firmware | Firmware status and update steps | Yes | seen 2026-12-20 | Matrix: firmware update; pass 7 |
-| 56 | New radio by cable (`MePage.FLASH`, `FlashSection`, FlashScreen.kt:44) | Radio > Firmware > by cable | Flash a new radio over USB | Yes | not seen | |
-| 57 | Radio tones (`MePage.TONES`, `TonesSection`, TonesUi.kt:170) | Radio > Radio tones | The radio's own tones | Yes | not seen | |
+| 54 | Radio (`MePage.RADIOHOME`, `RadioPage`, YouPages.kt:603) | You > Radio | Radio hub: connection, battery, GPS, tones | Yes | seen 2026-12-21 | pass 9 |
+| 55 | Firmware (`MePage.FIRMWARE`, `FirmwareSection`, FirmwareScreen.kt:89) | You > Radio > Firmware | Firmware status and update steps | Yes | seen 2026-12-21 | Matrix: firmware update; pass 7; pass 9 |
+| 56 | New radio by cable (`MePage.FLASH`, `FlashSection`, FlashScreen.kt:44) | Radio > Firmware > by cable | Flash a new radio over USB | Yes | seen 2026-12-21 | pass 9 |
+| 57 | Radio tones (`MePage.TONES`, `TonesSection`, TonesUi.kt:170) | Radio > Radio tones | The radio's own tones | Yes | seen 2026-12-21 | pass 9 |
 | 58 | Phone tones (`MePage.PHONE_TONES`, `PhoneTonesPage`, TonesUi.kt:336) | Notifications > Tones | Phone ringtones | No (Android only) | seen 2026-12-20 | By design: "Choose a sound file" on PC; pass 6 |
-| 59 | Bluetooth (`MePage.BLUETOOTH`, `BluetoothPage`, YouPages.kt:872) | Radio > Bluetooth | Radio code and name | Yes | not seen | |
+| 59 | Bluetooth (`MePage.BLUETOOTH`, `BluetoothPage`, YouPages.kt:872) | Radio > Bluetooth | Radio code and name | Yes | seen 2026-12-21 | pass 9 |
 | 60 | Own code and pairing failed (`OwnCodeDialog`, `PairingFailedDialog`, Settings.kt:339/357) | Bluetooth code card | Own code; pairing failed | Check | not seen | PC: rows 79 and 80 |
-| 61 | Radio picker over Bluetooth (`BlePicker`, Settings.kt:81) | Bluetooth > pick a radio | List of radios | Check | not seen | |
-| 62 | Internet and sharing (`MePage.HOST`, `HostSection`, Settings.kt:519) | You > Internet and sharing | Internet link and MQTT | Yes | not seen | Shows by connection mode |
+| 61 | Radio picker over Bluetooth (`BlePicker`, Settings.kt:81) | Bluetooth > pick a radio | List of radios | Check | seen 2026-12-21 | pass 9 |
+| 62 | Internet and sharing (`MePage.HOST`, `HostSection`, Settings.kt:519) | You > Internet and sharing | Internet link and MQTT | Yes | seen 2026-12-21 | Shows by connection mode; pass 9 |
 | 63 | Connected apps (`MePage.APPS`, `AppsPage`, AppsUi.kt:37) | You > Connected apps and services | List of connected apps | Yes | seen 2026-12-20 | pass 8 |
 | 64 | Apps guide (`AppsGuide`, AppsUi.kt:78) | Connected apps, first use | Guide for apps | Check | seen 2026-12-20 | pass 8 |
 | 65 | APRS (`MePage.APRS`, `GatewayPage("aprs")`, AppsUi.kt:61) | Connected apps > APRS | APRS gateway settings | Yes | seen 2026-12-20 | Matrix: connected apps; pass 8 |
@@ -201,7 +203,7 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 68 | ATAK (`MePage.ATAK`, `AtakSection`, Settings.kt:722) | You > ATAK | ATAK bridge | No (Android only) | seen 2026-12-20 | Android only by decision; pass 8 |
 | 69 | Server on this phone (`MePage.SERVER`, `ServerPanel`, Settings.kt:796) | You > Server on this phone | Host running on the phone | No (Android only) | not seen | PC is the host itself |
 | 70 | Following this phone (`MePage.FOLLOWERS`, `FollowersSection`, Account.kt:475) | You > Following this phone | Phone that follows this phone | No (Android only) | not seen | |
-| 71 | Administrators (`MePage.ADMINS`, `AdminSection`, Settings.kt:370) | You > Administrators | Admin list of the node | Yes | not seen | Matrix: Administrators |
+| 71 | Administrators (`MePage.ADMINS`, `AdminSection`, Settings.kt:370) | You > Administrators | Admin list of the node | Yes | seen 2026-12-21 | Matrix: Administrators; pass 9 |
 | 72 | Android Auto (`MePage.CAR`, `CarPage`, YouPages.kt:840) | You > Android Auto | Car settings | No (Android only) | seen 2026-12-20 | pass 7: phone page only, not seen on a head unit |
 | 73 | Backup and restore (`MePage.BACKUP`, `BackupHubPage`, Account.kt:421) | You > Backup and restore | Backup hub | Yes | not seen | |
 | 74 | Backup dialogs (`Dialogs`, `FullGuide`, Account.kt:546/838) | Backup > Create | Backup code guide and confirms | Check | not seen | |
@@ -210,7 +212,7 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 77 | Contact card (`ContactCardSheet`, YouPages.kt:403; `ContactCardDialog`, Account.kt:110) | You > My QR code | Contact link and QR | Check | seen 2026-12-20 | PC: row 10 |
 | 78 | Help and about (`MePage.HELP`, `HelpPage`, YouPages.kt:825) | You > Help and about | Help text and links | Yes | seen 2026-12-20 | |
 | 79 | Licences (`MePage.LICENCES`, `LicencesPage`, YouPages.kt:852) | Help > Licences | Licence texts | Yes | seen 2026-12-20 | |
-| 80 | Appearance and language (`MePage.APPEARANCE`, `AppearancePage`, YouPages.kt:804) | You > Appearance and language | Theme, language, text size | Yes | seen 2026-12-20 | |
+| 80 | Appearance and language (`MePage.APPEARANCE`, `AppearancePage`, YouPages.kt:804) | You > Appearance and language | Theme, language, text size | Yes | seen 2026-12-21 | pass 9 |
 | 81 | Share Må:rse (`MePage.SHARE_APP`, `ShareAppPage`, ShareAppPage.kt:33) | You > Share and help > Share Må:rse | Share the app to a nearby phone | Yes | seen 2026-12-20 | |
 | 82 | Your Pages (`MePage.SHARE_PAGES`, `SharePagesPage`, SharePages.kt:49) | You > Your Pages | Pages this phone shares | Yes | seen 2026-12-20 | |
 | 83 | Pages settings (`MePage.PAGES_SETTINGS`, `PagesSettingsPage`, PagesScreen.kt:590) | Explore > settings | Pages settings | Yes | seen 2026-12-20 | |
@@ -234,8 +236,8 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 101 | Fox hunt (`MePage.X_FOX`, `FoxHuntPage`, SignalToolsScreens.kt:262) | Tools > Fox hunt | Signal meter | Yes | seen 2026-12-20 | |
 | 102 | Spectrum (`MePage.X_SPECTRUM`, `SpectrumPage`, ExperimentalRadio.kt:252) | Tools > Spectrum | Spectrum view | Yes | seen 2026-12-20 | pass 8 |
 | 103 | Recordings (`MePage.X_RECORDINGS`, `RecordingsPage`, Recordings.kt:144) | Tools > Recordings | Saved recordings and player | Check | seen 2026-12-20 | PC: row 38; pass 8 |
-| 104 | GPS (`MePage.X_GPS`, `GpsPage`, ExperimentalRadio.kt:72) | Tools > GPS | GPS of the radio | Check | not seen | PC: GPS row goes to Radios |
-| 105 | Battery and temperature (`MePage.X_POWER`, `PowerPage`, Experimental.kt:118) | Tools > Battery | Battery and temperature, history | Yes | not seen | |
+| 104 | GPS (`MePage.X_GPS`, `GpsPage`, ExperimentalRadio.kt:72) | Tools > GPS | GPS of the radio | Check | seen 2026-12-21 | PC: GPS row goes to Radios; pass 9 |
+| 105 | Battery and temperature (`MePage.X_POWER`, `PowerPage`, Experimental.kt:118) | Tools > Battery | Battery and temperature, history | Yes | seen 2026-12-21 | pass 9 |
 | 106 | Signal per neighbour (`MePage.X_NEIGHBOURS`, `NeighbourSignalPage`, Experimental.kt:223) | Tools > Signal per neighbour | One line per neighbour | Yes | seen 2026-12-20 | |
 | 107 | Traffic and debugging (`MePage.TRAFFIC`, `TrafficPage`, TrafficScreen.kt:113) | Tools > Traffic and debugging | Every packet and its reason | Yes | seen 2026-12-20 | pass 8 |
 | 108 | War driving (`MePage.WARDRIVING`, `WarDrivingPage`, WarDrivingPage.kt:101) | Tools > War driving | Recording and map | Yes | seen 2026-12-20 | |
@@ -244,11 +246,11 @@ Status legend: `not seen` · `seen and OK` · `seen and fixed` · `cannot be see
 | 111 | Change several repeaters (`MePage.BATCH`, `RepeaterBatchPage`, RepeaterBatch.kt:33) | Tools > Change several repeaters | One setting on up to 10 repeaters | Yes | seen 2026-12-20 | pass 8 |
 | 112 | Set up a radio guide (`SetupGuideDialog`, SetupGuide.kt:247) | Radio > Set up a radio | Guided setup: place, role, Wi-Fi, name | Check | seen 2026-12-20 | PC: row 94 |
 | 113 | Games: play a game (`GamePicker`, GamesUi.kt:353) | Chat > Play a game; game shortcut in message field | Choose a game to start | Yes | seen 2026-12-20 | Matrix: all five games; pass 7 |
-| 114 | Game board (`GameDialog`, GamesUi.kt:1401) | Tap a game in the chat | Board of the game | Yes | not seen | Matrix: board not opened on phone |
+| 114 | Game board (`GameDialog`, GamesUi.kt:1401) | Tap a game in the chat | Board of the game | Yes | seen 2026-12-21 | Matrix: board not opened on phone; pass 9 |
 | 115 | New group (`NewGroupDialog`, PrivateGroupsUi.kt:39) | Chats > New > New group | Name and create a group | Yes | seen 2026-12-20 | pass 6: Seen as channel guide step 3; NewGroupDialog is never called |
 | 116 | Join via invitation (`JoinInvitationDialog`, PrivateGroupsUi.kt:63) | New chat > Join | Paste an invitation link | Yes | seen 2026-12-20 | pass 7: seen through the channel guide (dialog deleted in pass 6) |
 | 117 | Invite (`InviteDialog`, PrivateGroupsUi.kt:96) | Group > Invite | Invite link and QR | Yes | not seen | pass 6: invite part seen in Members (row 118); InviteDialog only for key-based private groups |
-| 118 | Members (`MembersDialog`, PrivateGroupsUi.kt:159) | Chat header > Members | Members, ask, let in, remove, leave | Yes | seen 2026-12-20 | pass 6: Invite QR and link seen inside this dialog |
+| 118 | Members (`MembersDialog`, PrivateGroupsUi.kt:159) | Chat header > Members | Members, ask, let in, remove, leave | Yes | seen 2026-12-21 | pass 6: Invite QR and link seen inside this dialog; pass 9 |
 
 ## Not listed (for the reviewer)
 

@@ -12,12 +12,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -83,7 +94,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.Text as RawText
 import dk.maarse.app.Conn
 import dk.maarse.app.Mode
@@ -573,7 +583,7 @@ fun DestructiveButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
 @Composable
 fun ConfirmDialog(title: String, text: String, verb: String, onConfirm: () -> Unit, onDismiss: () -> Unit, rawTitle: Boolean = false, icon: ImageVector = Icons.Outlined.DeleteOutline) {
     val p = Palette.c
-    Dialog(onDismissRequest = onDismiss) {
+    AppWindow(onDismiss) {
         Column(
             Modifier.fillMaxWidth().clip(Radius.dialog).background(if (p.dark) p.surface2 else p.surface).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -585,8 +595,9 @@ fun ConfirmDialog(title: String, text: String, verb: String, onConfirm: () -> Un
             val ts = Type.topBarTitle.copy(fontSize = 20.sp, lineHeight = 26.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             if (rawTitle) RawText(title, Modifier.fillMaxWidth(), style = ts, color = p.text)
             else Text(title, Modifier.fillMaxWidth(), style = ts, color = p.text)
-            Text(text, style = Type.body, color = p.textSub)
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+            Text(text, Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), style = Type.body, color = p.textSub)
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
                 androidx.compose.material3.TextButton(onClick = onDismiss, Modifier.heightIn(min = 48.dp)) { Text("Cancel", style = Type.button, color = p.accent) }
                 androidx.compose.material3.TextButton(onClick = { onConfirm(); onDismiss() }, Modifier.heightIn(min = 48.dp)) { Text(verb, style = Type.button, color = p.bad) }
             }
@@ -628,12 +639,83 @@ fun UndoHost(modifier: Modifier = Modifier) {
     }
 }
 
+// ---------- reachability: the shared building blocks (rule 21 of docs/design/android-design-direction.md) ----------
+
+/**
+ * The body of a full screen: at least [minHeight] tall (so it fills the space and content can sit in the middle) and
+ * scrolling when its content is taller than that. Never give such a body a fixed height or `fillMaxHeight()`.
+ */
+@Composable
+fun Modifier.reachableBody(minHeight: Dp): Modifier = this.heightIn(min = minHeight).verticalScroll(rememberScrollState())
+
+/**
+ * The ONE inset set every pinned bottom bar uses: the union of the system bars, the tappable elements (the three-button
+ * navigation bar, 48 dp), the display cut-out and the keyboard, so the bar is cleared whatever the Android version or
+ * the maker's navigation (gesture bar 24 dp, three buttons 48 dp, a taskbar) reports. See [SafeInsets] for the arithmetic.
+ */
+val safeInsets: WindowInsets @Composable get() =
+    WindowInsets.safeDrawing.union(WindowInsets.systemBars).union(WindowInsets.tappableElement).union(WindowInsets.displayCutout)
+
+/** [safeInsets] reduced to what a bottom bar needs. */
+val bottomBarInsets: WindowInsets @Composable get() = safeInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+
+/** What a bottom bar needs so it is never hidden: above the navigation bar and the keyboard, clear of a cut-out at the sides. Consumes the insets, so nesting never applies them twice. */
+@Composable
+fun Modifier.aboveSystemBars(): Modifier = this.windowInsetsPadding(bottomBarInsets)
+
+/** The inset arithmetic behind [bottomBarInsets], in plain numbers so it is tested without a device. */
+object SafeInsets {
+    /** Space a pinned bottom bar needs under it: the largest of the sources, never their sum (they overlap on screen). */
+    fun bottom(navigationBar: Int, tappable: Int, keyboard: Int, cutout: Int = 0): Int = maxOf(navigationBar, tappable, keyboard, cutout, 0)
+    /** Top edge of a bar of [barHeight] pinned above the bottom inset. */
+    fun barTop(windowHeight: Int, bottomInset: Int, barHeight: Int): Int = windowHeight - bottomInset - barHeight
+}
+
+/**
+ * The shared frame of a full screen (a dialog screen, a guide step, a board): [topBar] stays on top clear of the status
+ * bar and a cut-out, the [content] fills the height when it fits and scrolls when it does not, and [bottomBar] (the
+ * primary action) stays visible above the navigation bar and the keyboard. Large fonts and small windows only make the
+ * body scroll; nothing is cut off. [bodyHeight] receives the height the body has before it scrolls, for fixed-aspect content.
+ */
+@Composable
+fun ReachScaffold(
+    modifier: Modifier = Modifier,
+    background: Color = Palette.c.bg,
+    topBar: @Composable () -> Unit = {},
+    bottomBar: (@Composable ColumnScope.() -> Unit)? = null,
+    scrollBody: Boolean = true,
+    content: @Composable ColumnScope.(bodyHeight: Dp) -> Unit,
+) {
+    Column(modifier.fillMaxSize().background(background).windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+        topBar()
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val h = maxHeight
+            // scrollBody = false only for a body that handles its own gestures (a zoomable picture): it gets exactly the free height.
+            if (scrollBody) Column(Modifier.fillMaxWidth().reachableBody(h)) { content(h) }
+            else Column(Modifier.fillMaxSize()) { content(h) }
+        }
+        if (bottomBar != null) Column(Modifier.fillMaxWidth().aboveSystemBars(), content = bottomBar)
+        else Spacer(Modifier.windowInsetsPadding(bottomBarInsets))
+    }
+}
+
 // ---------- sheets ----------
 
-/** A bottom sheet: grab handle, title, close button and the content. */
+/** A bottom sheet: grab handle, title, close button and the content. [Sheet] and [BareSheet] are the only users of ModalBottomSheet (ReachabilityRulesTest). */
+@Composable
+fun Sheet(title: String, onDismiss: () -> Unit, rawTitle: Boolean = false, scroll: Boolean = true, trailing: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    SheetShell(onDismiss) { SheetContent(title, onDismiss, rawTitle, scroll, trailing, content) }
+}
+
+/** A sheet whose content draws its own header: it only gets the shell, the scrolling and the safe insets (navigation bar, keyboard). */
+@Composable
+fun BareSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    SheetShell(onDismiss) { Column(Modifier.weight(1f, fill = false).aboveSystemBars().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), content = content) }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Sheet(title: String, onDismiss: () -> Unit, rawTitle: Boolean = false, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+private fun SheetShell(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val p = Palette.c
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -643,20 +725,27 @@ fun Sheet(title: String, onDismiss: () -> Unit, rawTitle: Boolean = false, scrol
         shape = Radius.sheet,
         containerColor = if (p.dark) p.surface else p.bg,
         dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 4.dp).size(36.dp, 4.dp).clip(Radius.pill).background(p.surface3)) },
-    ) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (rawTitle) RawText(title, Modifier.weight(1f), style = Type.topBarTitle.copy(fontSize = 20.sp, lineHeight = 26.sp), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            else Text(title, Modifier.weight(1f), style = Type.topBarTitle.copy(fontSize = 20.sp, lineHeight = 26.sp), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            IconButton(onClick = onDismiss, Modifier.size(48.dp)) {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(p.surface2), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, "Close", Modifier.size(18.dp), tint = p.textSub) }
-            }
+        content = content,
+    )
+}
+
+/** The inside of [Sheet] without its window (a layout test renders it at any window size): title row on top, the body scrolls, clear of the navigation bar and the keyboard. */
+@Composable
+internal fun ColumnScope.SheetContent(title: String, onDismiss: () -> Unit, rawTitle: Boolean, scroll: Boolean, trailing: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val p = Palette.c
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (rawTitle) RawText(title, Modifier.weight(1f), style = Type.topBarTitle.copy(fontSize = 20.sp, lineHeight = 26.sp), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        else Text(title, Modifier.weight(1f), style = Type.topBarTitle.copy(fontSize = 20.sp, lineHeight = 26.sp), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        trailing()
+        IconButton(onClick = onDismiss, Modifier.size(48.dp)) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(p.surface2), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, "Close", Modifier.size(18.dp), tint = p.textSub) }
         }
-        Column(
-            Modifier.imePadding().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            content = content,
-        )
     }
+    Column(
+        Modifier.weight(1f, fill = false).aboveSystemBars().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
 }
 
 /**

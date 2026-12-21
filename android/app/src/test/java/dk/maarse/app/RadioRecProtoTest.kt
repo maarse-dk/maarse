@@ -21,4 +21,16 @@ class RadioRecProtoTest {
         val ev = decodeEvent(bytes(0xb9, 1, 42, 0, 0x58, 0x02, 21, 0, 0, 0))
         assertEquals(Ev.SweepRecState(1, 42, 600, 21, 0), ev)
     }
+
+    @Test
+    fun historyDeletedUsesItsOwnCode() {
+        // 0xad Deleted: conv (16) | flags | unix (u32 LE) | content. 0xb9 stays the recording state.
+        val conv = ByteArray(16) { 7 }
+        val frame = byteArrayOf(0xad.toByte()) + conv + byteArrayOf(1, 10, 0, 0, 0, 'h'.code.toByte())
+        val ev = decodeEvent(frame) as Ev.Deleted
+        assertEquals(1, ev.flags)
+        assertEquals(10L, ev.unix)
+        assertEquals("h", String(ev.content))
+        assertEquals(Ev.SweepRecState(1, 42, 600, 21, 0), decodeEvent(bytes(0xb9, 1, 42, 0, 0x58, 0x02, 21, 0, 0, 0)))
+    }
 }

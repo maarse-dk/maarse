@@ -59,7 +59,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.text.KeyboardOptions
 import dk.maarse.app.Cmd
@@ -247,9 +246,8 @@ private fun placeText(p: String) = when (p) { "exact" -> "Exact spot"; "around" 
 fun SetupGuideDialog(onConnect: () -> Unit = {}, onFlash: () -> Unit = {}, onClose: () -> Unit) {
     val ready = Node.conn.value.let { it.mode == Mode.BLE && it.state == Conn.State.ONLINE }
     val g = remember { Guide().also { it.needConnect = !ready } }
-    Dialog(onDismissRequest = { if (!g.running) onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { SetupGuide(g, onClose, onConnect, onFlash) }
-    }
+    // Full-screen window with real insets (AppWindow): the guide's primary button stays above the navigation bar.
+    AppWindow({ if (!g.running) onClose() }, DialogProperties(dismissOnClickOutside = false), fullScreen = true, background = MaterialTheme.colorScheme.background) { SetupGuide(g, onClose, onConnect, onFlash) }
 }
 
 @Composable

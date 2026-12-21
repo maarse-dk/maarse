@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,11 +59,9 @@ import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -184,12 +184,11 @@ fun ModeChooser(advanced: Boolean = false, first: Boolean = false, onConnected: 
                 val cable = UsbRadio.isUsb(Node.prefs.bleAddress)
                 val name = radio
                 if (name != null && (mode == Mode.PHONE || mode == Mode.SERVER))
-                    ListRow("Use my radio", sub = name + " · " + tr(if (cable) "over USB" else "over Bluetooth"), trailing = Trailing.Custom {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { picking = true }) { Text("Change") }
-                            Switch(modem, { modem = it })
-                        }
-                    })
+                {
+                    ListRow("Use my radio", sub = name + " · " + tr(if (cable) "over USB" else "over Bluetooth"), trailing = Trailing.Custom { Switch(modem, { modem = it }) })
+                    RowDivider(16.dp)
+                    ListRow("Choose another radio", onClick = { picking = true })
+                }
                 else ListRow("My radio", trailing = Trailing.Value(name ?: tr("Choose")), onClick = { picking = true })
             }
             if (radio != null && modem && !dk.maarse.app.ModemBridge.connected && (mode == Mode.PHONE || mode == Mode.SERVER)) PageNote("Radio not connected. LoRa is not used.")
@@ -370,8 +369,8 @@ private fun SendingSheet(radio: Node.McRadio, onDismiss: () -> Unit) {
     var error by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    BareSheet(onDismiss) {
+        Column(Modifier.padding(bottom = 0.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Sending settings", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 NetworkTag()
@@ -411,8 +410,8 @@ private fun SendingSheet(radio: Node.McRadio, onDismiss: () -> Unit) {
 @Composable
 private fun RepeaterSheet(onNode: () -> Unit, nodes: List<Node.McNode>, onDismiss: () -> Unit) {
     val list = nodes.filter { it.type in 2..4 }.sortedWith(compareBy({ it.hops }, { it.name }))
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+    BareSheet(onDismiss) {
+        Column {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Repeater admin", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 NetworkTag()
@@ -604,7 +603,8 @@ fun WelcomeAccount(nav: Nav) {
 /** Shown while the node starts for the first time. No button: the next step opens by itself. */
 @Composable
 private fun StartSplash() {
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(safeInsets)) {
+    Column(Modifier.fillMaxWidth().reachableBody(maxHeight).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.size(88.dp).clip(RoundedCornerShape(22.dp)).background(Green), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.ic_stat), null, Modifier.size(56.dp), tint = androidx.compose.ui.graphics.Color.White)
         }
@@ -612,6 +612,7 @@ private fun StartSplash() {
         Text("Starting Må:rse…", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("This takes a moment the first time.", Modifier.padding(top = 6.dp, bottom = 20.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth(0.5f))
+    }
     }
 }
 

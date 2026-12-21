@@ -3,6 +3,13 @@
 package dk.maarse.app.ui
 
 import android.Manifest
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +58,7 @@ private fun boardName(id: Int) = when (id) {
  * entered yet.
  */
 @Composable
-fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, startSignal: Int = 0, radioLine: Boolean = false, startLabel: String = "Start wardriving", stopLabel: String = "Stop wardriving", onSetUp: () -> Unit) {
+fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, startSignal: Int = 0, radioLine: Boolean = false, pill: Boolean = false, startLabel: String = "Start wardriving", stopLabel: String = "Stop wardriving", onSetUp: () -> Unit) {
     val context = LocalContext.current
     val trip by Mapping.state.collectAsState()
     var warn by remember { mutableStateOf(false) }
@@ -75,7 +82,20 @@ fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, st
 
     // The guide's "Start the trip" asks the button to start: the same warning and permissions follow.
     LaunchedEffect(startSignal) { if (startSignal > 0 && !trip.active) press() }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    if (pill) Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // A floating pill on the map: green-free, small, never a full-width bar. Without a radio it turns amber and leads to the radio page.
+        val p = Palette.c
+        if (noRadio) Box(Modifier.shadow(4.dp, Radius.pill).clip(Radius.pill).background(p.warnContainer).clickable { PageNav.open(MePage.RADIOHOME) }
+            .heightIn(min = 48.dp).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+            Text("Connect radio", style = Type.button, color = p.text, maxLines = 1)
+        } else Button(onClick = ::press, Modifier.shadow(4.dp, Radius.pill).heightIn(min = 48.dp), shape = Radius.pill,
+            colors = if (trip.active) ButtonDefaults.buttonColors(containerColor = Red, contentColor = Color.White) else ButtonDefaults.buttonColors()) {
+            Text(if (trip.active) stopLabel else startLabel, maxLines = 1)
+        }
+        if (trip.active) Text(tr("{0} points on the map, {1} saved", trip.spots, trip.saved), Modifier.clip(Radius.pill).background(p.bg.copy(alpha = 0.86f)).padding(horizontal = 10.dp, vertical = 4.dp),
+            style = Type.rowSub, color = p.text)
+        if (problem.isNotEmpty()) Text(problem, Modifier.widthIn(max = 260.dp).clip(Radius.field).background(p.bg.copy(alpha = 0.92f)).padding(8.dp), style = Type.rowSub, color = MaterialTheme.colorScheme.error)
+    } else Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (noRadio) PrerequisiteLine(tr("The radio is not connected"), tr("Connect radio"), { PageNav.open(MePage.RADIOHOME) })
         // On the page the radio line brings its own side padding, so the rest is inset here.
         val inset = if (radioLine) Modifier.padding(horizontal = 16.dp) else Modifier

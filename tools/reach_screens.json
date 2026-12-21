@@ -1,0 +1,431 @@
+{
+ "_comment": "Screens the reach_check driver opens by tapping navigation labels (Danish UI of the dev phone). Never add send/delete/backup/account labels: the driver refuses them. 'expect' lists texts that must be reachable.",
+ "screens": [
+  {
+   "name": "chats",
+   "steps": []
+  },
+  {
+   "name": "map",
+   "steps": [
+    {
+     "tap": "Kort"
+    }
+   ]
+  },
+  {
+   "name": "explore",
+   "steps": [
+    {
+     "tap": "Udforsk"
+    }
+   ]
+  },
+  {
+   "name": "you",
+   "steps": [
+    {
+     "tap": "Dig"
+    }
+   ],
+   "expect": [
+    "Notifikationer og lyd",
+    "Udseende og sprog"
+   ]
+  },
+  {
+   "name": "chat-public",
+   "steps": [
+    {
+     "tap": "#public"
+    }
+   ]
+  },
+  {
+   "name": "new-chat",
+   "steps": [
+    {
+     "tap": "Ny chat"
+    }
+   ]
+  },
+  {
+   "name": "you>contact-card",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Mit kontaktkort"
+    }
+   ]
+  },
+  {
+   "name": "you>Radio",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Radio"
+    }
+   ]
+  },
+  {
+   "name": "you>Radio>Opsæt en radio",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Radio"
+    },
+    {
+     "tap": "Opsæt en radio"
+    }
+   ]
+  },
+  {
+   "name": "you>Radio>Radiotoner",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Radio"
+    },
+    {
+     "tap": "Radiotoner"
+    }
+   ]
+  },
+  {
+   "name": "you>Radio>Firmware",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Radio"
+    },
+    {
+     "tap": "Firmware"
+    }
+   ]
+  },
+  {
+   "name": "you>Radio>Forbindelse",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Radio"
+    },
+    {
+     "tap": "Forbindelse"
+    }
+   ]
+  },
+  {
+   "name": "you>Radio>Batteri og temperatur",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Radio"
+    },
+    {
+     "tap": "Batteri og temperatur"
+    }
+   ]
+  },
+  {
+   "name": "you>Radio>Bluetooth",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Radio"
+    },
+    {
+     "tap": "Bluetooth"
+    }
+   ]
+  },
+  {
+   "name": "you>Sensorer",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Sensorer"
+    }
+   ]
+  },
+  {
+   "name": "you>Sensorer>Tilføj en sensor",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Sensorer"
+    },
+    {
+     "tap": "Tilføj en sensor"
+    }
+   ]
+  },
+  {
+   "name": "you>Sensorer>Alarmer",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Sensorer"
+    },
+    {
+     "tap": "Alarmer"
+    }
+   ]
+  },
+  {
+   "name": "you>Sensorer>Sensor 0139",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Sensorer"
+    },
+    {
+     "tap": "Sensor 0139"
+    }
+   ]
+  },
+  {
+   "name": "you>Netværk",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Netværk"
+    }
+   ]
+  },
+  {
+   "name": "you>Netværk>Naboer og ruter",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Netværk"
+    },
+    {
+     "tap": "Naboer og ruter"
+    }
+   ]
+  },
+  {
+   "name": "you>Netværk>I nærheden",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Netværk"
+    },
+    {
+     "tap": "I nærheden"
+    }
+   ]
+  },
+  {
+   "name": "you>Netværk>Repeatere",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Netværk"
+    },
+    {
+     "tap": "Repeatere"
+    }
+   ]
+  },
+  {
+   "name": "you>Værktøjer",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Værktøjer"
+    }
+   ]
+  },
+  {
+   "name": "you>Værktøjer>En beskeds rejse",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Værktøjer"
+    },
+    {
+     "tap": "En beskeds rejse"
+    }
+   ]
+  },
+  {
+   "name": "you>Værktøjer>Forbindelsestest",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Værktøjer"
+    },
+    {
+     "tap": "Forbindelsestest"
+    }
+   ]
+  },
+  {
+   "name": "you>Værktøjer>Find med kameraet",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Værktøjer"
+    },
+    {
+     "tap": "Find med kameraet"
+    }
+   ]
+  },
+  {
+   "name": "you>Værktøjer>Rævejagt",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Værktøjer"
+    },
+    {
+     "tap": "Rævejagt"
+    }
+   ]
+  },
+  {
+   "name": "you>MeshCore",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "MeshCore"
+    }
+   ]
+  },
+  {
+   "name": "you>Notifikationer og lyd",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Notifikationer og lyd"
+    }
+   ]
+  },
+  {
+   "name": "you>Udseende og sprog",
+   "steps": [
+    {
+     "tap": "Dig"
+    },
+    {
+     "tap": "Udseende og sprog"
+    }
+   ]
+  },
+  {
+   "name": "explore>getting-started",
+   "steps": [
+    {
+     "tap": "Udforsk"
+    },
+    {
+     "tap": "Kom i gang med Pages"
+    }
+   ]
+  },
+  {
+   "name": "chat>game-tilewords",
+   "steps": [
+    {
+     "tap": "Du spillede i Tilewords"
+    },
+    {
+     "tap": "1 spil i gang eller inviteret"
+    },
+    {
+     "tap": "Tilewords"
+    }
+   ],
+   "expect": [
+    "Send igen",
+    "Giv op"
+   ],
+   "edge_swipes": true
+  },
+  {
+   "name": "chat>games-sheet",
+   "steps": [
+    {
+     "tap": "Du spillede i Tilewords"
+    },
+    {
+     "tap": "1 spil i gang eller inviteret"
+    }
+   ]
+  },
+  {
+   "name": "chat>keyboard",
+   "steps": [
+    {
+     "tap": "Du spillede i Tilewords"
+    },
+    {
+     "tap": "Besked"
+    }
+   ],
+   "expect": [
+    "Besked"
+   ]
+  },
+  {
+   "name": "chat>pick-a-game",
+   "steps": [
+    {
+     "tap": "Du spillede i Tilewords"
+    },
+    {
+     "tap": "Spil et spil"
+    }
+   ]
+  }
+ ]
+}

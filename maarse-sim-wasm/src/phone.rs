@@ -1321,8 +1321,8 @@ mod tests {
             .iter()
             .filter_map(|f| {
                 let b: Vec<u8> = f.as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u8).collect();
-                // History frames (0xB0-0xB9) are maarse-host's own, not companion events.
-                if maarse_hostrules::history::EV_ITEM <= b[2] && b[2] <= maarse_hostrules::history::EV_DELETED && !matches!(b[2], 0xb4..=0xb8) {
+                // History frames (0xB0-0xB3 and 0xAD) are maarse-host's own, not companion events.
+                if (maarse_hostrules::history::EV_ITEM..=maarse_hostrules::history::EV_INFO).contains(&b[2]) || b[2] == maarse_hostrules::history::EV_DELETED {
                     return None;
                 }
                 Some(Event::decode(&b[2..]).unwrap())

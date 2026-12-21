@@ -838,9 +838,7 @@ private fun McImport(address: String, replaces: Boolean, busy: Boolean) {
 /** A guide that covers the whole screen, over whatever page opened it. */
 @Composable
 internal fun FullGuide(content: @Composable () -> Unit) {
-    androidx.compose.ui.window.Dialog({}, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false, dismissOnClickOutside = false, decorFitsSystemWindows = false)) {
-        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Palette.c.bg)) { content() }
-    }
+    AppWindow({}, androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false), fullScreen = true) { content() }
 }
 
 /** Words of a code or a recovery phrase as numbered chips, three to a row. */

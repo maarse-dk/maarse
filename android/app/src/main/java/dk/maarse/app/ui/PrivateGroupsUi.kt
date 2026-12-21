@@ -73,18 +73,19 @@ private fun ShareInvitation(link: String) {
     val me by Node.me.collectAsState()
     var sentTo by remember(link) { mutableStateOf(emptySet<String>()) }
     val people = remember(nodes, nicknames, me) {
-        nodes.values.filter { it.addr != me?.addr && (!it.name.isNullOrBlank() || nicknames.containsKey(it.addr)) }.sortedByDescending { it.lastHeard }.take(12)
+        nodes.values.filter { it.addr != me?.addr && (it.person || nicknames.containsKey(it.addr)) && (!it.name.isNullOrBlank() || nicknames.containsKey(it.addr)) }.sortedByDescending { it.lastHeard }.take(12)
     }
     val bmp = remember(link) { qrBitmap(link) }
     Image(bmp.asImageBitmap(), tr("QR code of the invitation"), Modifier.size(200.dp))
     OutlinedButton(onClick = { ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Invitation", link)) },
         Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Copy link") }
-    if (people.isNotEmpty()) Text("Send as a message to", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge)
-    people.forEach { n ->
+    if (people.isNotEmpty()) GroupTitle("Send as a message to")
+    val shown = people.map { friendlyName(Node.label(it.addr)) }
+    people.forEachIndexed { idx, n ->
         val sent = n.addr in sentTo
         // A button of its own: a tap on a name must not send anything.
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            RawText(friendlyName(Node.label(n.addr)), Modifier.weight(1f))
+            RawText(shown[idx] + if (shown.count { it == shown[idx] } > 1) " · " + n.addr.take(4) else "", Modifier.weight(1f))
             if (sent) Text("Sent", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             else TextButton(onClick = { if (Node.sendText("dm:${n.addr}", link) == null) sentTo = sentTo + n.addr }) { Text("Send") }
         }
@@ -133,7 +134,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
     @Composable
     fun name(a: String) = if (a == me?.addr) Text("You") else RawText(friendlyName(Node.label(a)))
     Sheet(g.name, onDone, rawTitle = true) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.Start) {
                 if (g.state != 1) Text(memberGroupState(g), color = MaterialTheme.colorScheme.error)
                 if (asking.isNotEmpty()) Text("Asks to join", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge)
                 asking.forEach { (a, _) ->
@@ -157,7 +158,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
                         ShareInvitation(link)
                     }
                 }
-                Text("A message is marked \"not confirmed\" until the sender's signature has arrived. Over radio that is at the latest every 5th message or 10 minutes later.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WhyCard("A message is marked \"not confirmed\" until the sender's signature has arrived. Over radio that is at the latest every 5th message or 10 minutes later.", title = "What does not confirmed mean?")
                 if (g.role != 2 || members.size <= 1) TextButton(onClick = {
                     if (g.state != 1) { Node.groupCommand(GroupOp.LEAVE, id); onLeft() } else leave = true
                 }) { Text(if (g.state != 1) "Remove from my chats" else if (g.role == 2) "Delete the group" else "Leave the group", color = MaterialTheme.colorScheme.error) }

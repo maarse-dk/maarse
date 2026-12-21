@@ -138,7 +138,13 @@ internal fun BlePicker(onDone: (String?, String?) -> Unit) {
     // A new scan starts without a choice: the radio chosen before may not be in the new list.
     LaunchedEffect(round) { chosen = null }
     val items = usbRadios.map { d -> val a = UsbRadio.addressOf(d); Triple(a, usbNames[a] ?: UsbRadio.labelOf(d), tr("Cable")) } +
-        found.sortedByDescending { it.third }.map { (a, n, rssi) -> Triple(a, n, tr(if (rssi >= -75) "Strong signal" else "Weak signal")) }
+        found.filter { (_, n, _) ->
+            // A sensor advertises the same Bluetooth service as a radio; the ones this phone knows are equipment, not radios.
+            !(n.startsWith("Maarse-") && dk.maarse.app.Sensors.list.value.orEmpty().any { it.node.takeLast(4).equals(n.takeLast(4), ignoreCase = true) })
+        }.sortedByDescending { it.third }.map { (a, n, rssi) ->
+            val used = a == Node.prefs.bleAddress
+            Triple(a, n, tr(if (rssi >= -75) "Strong signal" else "Weak signal") + " (" + rssi + " dBm)" + if (used) " · " + tr("Used before") else "")
+        }
     Sheet(tr("Choose a Må:rse radio"), { onDone(null, null) }) {
         val note = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
         if (!granted) Text(tr("To find your radio over Bluetooth, Android asks for access to \"devices nearby\". Må:rse uses it only to find the radio."), note, style = Type.rowSub, color = Palette.c.textSub)
@@ -188,7 +194,7 @@ internal fun NodeSection(radioPart: Boolean = true) {
         WhyCard("The role decides whether your radio passes messages on for others. A phone you carry is a Client. A radio on a roof or mast is a Repeater. Regions keep channel messages local: a message marked with a region only travels where radios have it.",
             title = "What does a role do?", modifier = Modifier.padding(top = 8.dp))
         Group(Modifier.padding(top = 12.dp)) {
-            NavRow("Role", value = tr(roleSummary().substringBefore(" · "))) { edit = "role" }
+            NavRow(if (conn.mode == Mode.PHONE) "The phone's role" else "Role", value = tr(roleSummary().substringBefore(" · "))) { edit = "role" }
             NavRow("Regions", value = regions?.names?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(", ") { tr(regionTitle(it)) }?.ifEmpty { null } ?: tr("The whole network"), last = !fixedNode) { edit = "regions" }
             if (fixedNode) NavRow("Site", sub = tr("Antenna height and gain, for a fixed radio"), last = true) { edit = "site" }
         }
@@ -553,7 +559,7 @@ internal fun HostSection(server: Boolean, only: String? = null) {
     else if (server) {
         val pw = HostFiles.adminPassword(ctx)
         Hint("Dashboard: http://<this phone's address>:8080 — log in with the admin password" + (pw?.let { ": $it" } ?: " (shown after the first start)."))
-    } else PageNote("Saving restarts Må:rse.")
+    }
     var group = ""
     // Fields after a "More" row stay hidden until it is opened.
     val shown = run {
@@ -598,7 +604,10 @@ internal fun HostSection(server: Boolean, only: String? = null) {
             Kind.BOOL, Kind.BOOL_OFF -> {
                 val present = lines.any { it.first == f.flag }
                 val on = if (f.kind == Kind.BOOL) present else !present
-                Group { ListRow(f.label, sub = f.help.ifEmpty { null }, trailing = Trailing.Toggle(on) { v -> set(f.flag, if (v == (f.kind == Kind.BOOL)) listOf(null) else emptyList()) }) }
+                // A long explanation goes in a "Why?" card under the row.
+                val long = f.help.length > 160
+                Group { ListRow(f.label, sub = if (long) null else f.help.ifEmpty { null }, trailing = Trailing.Toggle(on) { v -> set(f.flag, if (v == (f.kind == Kind.BOOL)) listOf(null) else emptyList()) }) }
+                if (long) WhyCard(f.help)
             }
             Kind.TEXT -> OutlinedTextField(
                 lines.lastOrNull { it.first == f.flag }?.second ?: "", { v -> set(f.flag, if (v.isBlank()) emptyList() else listOf(v.trim())) },
@@ -639,6 +648,7 @@ internal fun HostSection(server: Boolean, only: String? = null) {
     }
     if (only == "aprs") PageNote(APRS_DETAILS)
     saved?.let { GuideLive("ok", tr(it)) }
+    if (only == null && !server) PageNote("Saving restarts Må:rse.")
     PrimaryButton(if (only != null) "Save" else "Save and restart", {
         HostFiles.writeSettings(ctx, server, raw)
         saved = "Saved. Restarting Må:rse…"
