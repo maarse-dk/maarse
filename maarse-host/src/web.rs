@@ -1,5 +1,6 @@
 //! Web client over HTTP and the companion protocol over WebSocket (same port).
 
+use crate::dashboard_tls::{self, Conn, Wire};
 use crate::{In, next_id};
 use std::io::{self, Cursor, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpStream};
@@ -7,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
-use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
+use std::sync::{Arc, atomic::Ordering};
 use maarse_core::companion::FrameDecoder;
 use tungstenite::handshake::server::{ErrorResponse, Request, Response};
 use tungstenite::{Error as WsError, Message};
@@ -46,12 +47,113 @@ pub fn access_token(data_dir: &std::path::Path) -> String {
 const MAX_WEB_CONNECTIONS: usize = 64;
 const MAX_HTTP_HEAD: usize = 16 * 1024;
 const HTTP_TIMEOUT: Duration = Duration::from_secs(5);
+/// Time to send the request headers: a connection that says nothing gives its place back.
+const HEAD_TIMEOUT: Duration = Duration::from_secs(3);
+/// Connections one other computer may have open at once (IPv6: its /64).
+const MAX_PER_ADDRESS: usize = 16;
+/// Places that only this machine can take, so that the dashboard can be reached at the server itself.
+const LOOPBACK_RESERVE: usize = 8;
+/// MeshCore sessions at once, in all and per visitor: they are accepted before the sender has proven anything.
+const MAX_MESH_SESSIONS: usize = 16;
+const MESH_PER_ADDRESS: usize = 4;
+/// Time for the whole MeshCore handshake and proof (an import of 1 MiB included).
+const MESH_DEADLINE: Duration = Duration::from_secs(15);
 
-struct ConnectionSlot(Arc<AtomicUsize>);
+#[derive(Default)]
+struct Slots {
+    open: std::sync::Mutex<(usize, std::collections::HashMap<IpAddr, usize>)>,
+    /// Open MeshCore sessions: in all, and per known visitor.
+    mesh: std::sync::Mutex<(usize, std::collections::HashMap<IpAddr, usize>)>,
+}
+
+impl Slots {
+    /// Like [`Slots::take`]; the reverse proxy's connections carry many visitors, who are counted when their
+    /// request has been read ([`Slots::take_visitor`]).
+    fn take_from(self: &Arc<Self>, ip: IpAddr, proxy: Option<IpAddr>) -> Option<ConnectionSlot> {
+        let proxied = proxy.is_some_and(|p| p.to_canonical() == ip.to_canonical()) && !ip.to_canonical().is_loopback();
+        self.take_limited(ip, if proxied { usize::MAX } else { MAX_PER_ADDRESS })
+    }
+
+    /// One of the places of a visitor behind the reverse proxy (the connection's place is already held).
+    fn take_visitor(self: &Arc<Self>, ip: IpAddr) -> Option<VisitorSlot> {
+        let ip = crate::accounts::ip_key(ip);
+        let mut open = self.open.lock().unwrap_or_else(|e| e.into_inner());
+        let n = open.1.entry(ip).or_default();
+        if *n >= MAX_PER_ADDRESS {
+            return None;
+        }
+        *n += 1;
+        Some(VisitorSlot(self.clone(), ip))
+    }
+
+    /// A MeshCore session; `visitor` is None when the proxy does not say who it is.
+    fn take_mesh(self: &Arc<Self>, visitor: Option<IpAddr>) -> Option<MeshSlot> {
+        let visitor = visitor.filter(|ip| !ip.to_canonical().is_loopback()).map(crate::accounts::ip_key);
+        let mut mesh = self.mesh.lock().unwrap_or_else(|e| e.into_inner());
+        if mesh.0 >= MAX_MESH_SESSIONS || visitor.is_some_and(|ip| mesh.1.get(&ip).is_some_and(|n| *n >= MESH_PER_ADDRESS)) {
+            return None;
+        }
+        mesh.0 += 1;
+        if let Some(ip) = visitor {
+            *mesh.1.entry(ip).or_default() += 1;
+        }
+        Some(MeshSlot(self.clone(), visitor))
+    }
+
+    /// A place for a connection from `ip`, freed when dropped. None: close the connection.
+    #[cfg(test)]
+    fn take(self: &Arc<Self>, ip: IpAddr) -> Option<ConnectionSlot> {
+        self.take_from(ip, None)
+    }
+
+    fn take_limited(self: &Arc<Self>, ip: IpAddr, per_address: usize) -> Option<ConnectionSlot> {
+        let local = ip.to_canonical().is_loopback();
+        let ip = crate::accounts::ip_key(ip);
+        let mut open = self.open.lock().unwrap_or_else(|e| e.into_inner());
+        let (total, per) = &mut *open;
+        if local {
+            if *total >= MAX_WEB_CONNECTIONS { return None; }
+        } else if *total >= MAX_WEB_CONNECTIONS - LOOPBACK_RESERVE || per.get(&ip).is_some_and(|n| *n >= per_address) {
+            return None;
+        }
+        *total += 1;
+        *per.entry(ip).or_default() += 1;
+        Some(ConnectionSlot(self.clone(), ip))
+    }
+}
+
+struct ConnectionSlot(Arc<Slots>, IpAddr);
+struct VisitorSlot(Arc<Slots>, IpAddr);
+struct MeshSlot(Arc<Slots>, Option<IpAddr>);
+
+fn give_back(per: &mut std::collections::HashMap<IpAddr, usize>, ip: IpAddr) {
+    if let Some(n) = per.get_mut(&ip) {
+        *n -= 1;
+        if *n == 0 { per.remove(&ip); }
+    }
+}
+
+impl Drop for VisitorSlot {
+    fn drop(&mut self) {
+        give_back(&mut self.0.open.lock().unwrap_or_else(|e| e.into_inner()).1, self.1);
+    }
+}
+
+impl Drop for MeshSlot {
+    fn drop(&mut self) {
+        let mut mesh = self.0.mesh.lock().unwrap_or_else(|e| e.into_inner());
+        mesh.0 -= 1;
+        if let Some(ip) = self.1 {
+            give_back(&mut mesh.1, ip);
+        }
+    }
+}
 
 impl Drop for ConnectionSlot {
     fn drop(&mut self) {
-        self.0.fetch_sub(1, Ordering::Relaxed);
+        let mut open = self.0.open.lock().unwrap_or_else(|e| e.into_inner());
+        open.0 -= 1;
+        give_back(&mut open.1, self.1);
     }
 }
 
@@ -60,16 +162,18 @@ pub fn spawn(addr: SocketAddr, token: String, data_dir: PathBuf, tx: Sender<In>)
     let token = Arc::new(token);
     crate::clients::init(&data_dir);
     let data_dir = Arc::new(data_dir);
-    let active = Arc::new(AtomicUsize::new(0));
+    let slots = Arc::new(Slots::default());
     thread::spawn(move || {
         for stream in listener.incoming().flatten() {
-            if active.load(Ordering::Relaxed) >= MAX_WEB_CONNECTIONS { continue; }
-            active.fetch_add(1, Ordering::Relaxed);
-            let slot = ConnectionSlot(active.clone());
-            let (tx, token, data_dir) = (tx.clone(), token.clone(), data_dir.clone());
+            let Ok(peer) = stream.peer_addr() else { continue };
+            let Some(slot) = slots.take_from(peer.ip(), crate::accounts::proxy_in_use()) else { continue };
+            let (tx, token, data_dir, slots) = (tx.clone(), token.clone(), data_dir.clone(), slots.clone());
             let _ = thread::Builder::new().name("web-client".into()).spawn(move || {
                 let _slot = slot;
-                handle(stream, &token, &data_dir, tx);
+                if stream.set_write_timeout(Some(HTTP_TIMEOUT)).is_err() { return; }
+                // HTTPS and plain HTTP share the port (dashboard_tls.rs); the place above is held for both.
+                let Some(conn) = dashboard_tls::accept(stream, HEAD_TIMEOUT) else { return };
+                handle(conn, &token, &data_dir, tx, &slots);
             });
         }
     });
@@ -82,17 +186,11 @@ fn local_ip(stream: &TcpStream) -> Option<IpAddr> {
     (peer.is_loopback() || peer == local).then_some(local)
 }
 
-fn set_deadline(stream: &TcpStream, deadline: Instant) -> io::Result<()> {
-    let remaining = deadline.saturating_duration_since(Instant::now());
-    if remaining.is_zero() { return Err(io::ErrorKind::TimedOut.into()); }
-    stream.set_read_timeout(Some(remaining))
-}
-
-fn read_head(stream: &mut TcpStream, deadline: Instant) -> io::Result<(Vec<u8>, usize)> {
+fn read_head(stream: &mut impl Wire, deadline: Instant) -> io::Result<(Vec<u8>, usize)> {
     let mut request = Vec::with_capacity(1024);
     let mut buffer = [0; 1024];
     while request.len() < MAX_HTTP_HEAD {
-        set_deadline(stream, deadline)?;
+        stream.wait_until(deadline)?;
         let limit = (MAX_HTTP_HEAD - request.len()).min(buffer.len());
         let n = stream.read(&mut buffer[..limit])?;
         if n == 0 { return Err(io::ErrorKind::UnexpectedEof.into()); }
@@ -107,19 +205,19 @@ fn read_head(stream: &mut TcpStream, deadline: Instant) -> io::Result<(Vec<u8>, 
 
 // Hand the already-read bytes to tungstenite, including any frame bytes read
 // together with the handshake. HTTP handlers reuse the same request buffer.
-struct UpgradeStream {
-    socket: TcpStream,
+struct UpgradeStream<S = TcpStream> {
+    socket: S,
     prefix: Cursor<Vec<u8>>,
 }
 
-impl Read for UpgradeStream {
+impl<S: Read> Read for UpgradeStream<S> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         let count = self.prefix.read(buffer)?;
         if count > 0 { Ok(count) } else { self.socket.read(buffer) }
     }
 }
 
-impl Write for UpgradeStream {
+impl<S: Write> Write for UpgradeStream<S> {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> { self.socket.write(bytes) }
     fn flush(&mut self) -> io::Result<()> { self.socket.flush() }
 }
@@ -127,10 +225,36 @@ impl Write for UpgradeStream {
 /// CORS for the public feeds. A page on the open internet (the Real network view) that reads this server by its LAN address needs the private-network answer too, or the browser blocks the call.
 const PUBLIC_CORS: &str = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\n";
 
-fn handle(mut stream: TcpStream, token: &str, data_dir: &Path, tx: Sender<In>) {
-    if stream.set_write_timeout(Some(HTTP_TIMEOUT)).is_err() { return; }
-    let Ok((request, end)) = read_head(&mut stream, Instant::now() + HTTP_TIMEOUT) else { return };
+/// A stream whose reads all end at one moment, however slowly the bytes come.
+struct Until<S: Wire>(S, Instant);
+
+impl<S: Wire> Read for Until<S> {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        self.0.wait_until(self.1)?;
+        self.0.read(buffer)
+    }
+}
+
+impl<S: Wire> Write for Until<S> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> { self.0.write(bytes) }
+    fn flush(&mut self) -> io::Result<()> { self.0.flush() }
+}
+
+fn handle(mut stream: Conn, token: &str, data_dir: &Path, tx: Sender<In>, slots: &Arc<Slots>) {
+    let Ok((request, end)) = read_head(&mut stream, Instant::now() + HEAD_TIMEOUT) else { return };
     let Ok(head) = std::str::from_utf8(&request[..end]) else { return };
+    // Behind the reverse proxy the places are counted per visitor, now that the request says who that is.
+    let peer = stream.peer_addr().map(|a| a.ip()).unwrap_or(IpAddr::from([0, 0, 0, 0]));
+    let front = crate::accounts::https_front();
+    let visitor = crate::accounts::client_ip(peer, head, front);
+    let _visitor_slot = if visitor != peer && !visitor.to_canonical().is_loopback() {
+        match slots.take_visitor(visitor) {
+            Some(slot) => Some(slot),
+            None => return send(&mut stream, "429 Too Many Requests", "text/plain; charset=utf-8", "Retry-After: 5\r\n", b"Too many connections at once."),
+        }
+    } else {
+        None
+    };
     let mut request_line = head.lines().next().unwrap_or("").split_whitespace();
     let (Some(method), Some(target)) = (request_line.next(), request_line.next()) else { return };
     let path = target.split('?').next().unwrap_or("");
@@ -177,11 +301,16 @@ fn handle(mut stream: TcpStream, token: &str, data_dir: &Path, tx: Sender<In>) {
     let upgrade = method == "GET" && header(head, "upgrade").is_some_and(|value| value.eq_ignore_ascii_case("websocket"));
     if crate::server_mode() {
         if upgrade && path == "/meshcore/session" {
-            let _ = stream.set_read_timeout(Some(HTTP_TIMEOUT));
-            return crate::meshcore_access::session(UpgradeStream { socket: stream, prefix: Cursor::new(request) }, data_dir);
+            let known = (!crate::accounts::proxy_without_client(peer, head, front)).then_some(visitor);
+            let Some(_mesh) = slots.take_mesh(known) else {
+                return send(&mut stream, "429 Too Many Requests", "text/plain; charset=utf-8", "Retry-After: 5\r\n", b"Too many MeshCore sessions at once.");
+            };
+            return mesh_session(stream, request, data_dir, MESH_DEADLINE);
         }
         return server_http(stream, request, end, data_dir, &tx);
     }
+    // Everything below is the client's web server, which has no HTTPS of its own.
+    let Conn::Plain(mut stream) = stream else { return };
     if upgrade {
         if path != "/ws" {
             return reply(&mut stream, "404 Not Found", "text/plain; charset=utf-8", "Not found.");
@@ -189,6 +318,11 @@ fn handle(mut stream: TcpStream, token: &str, data_dir: &Path, tx: Sender<In>) {
         return websocket(UpgradeStream { socket: stream, prefix: Cursor::new(request) }, token, tx);
     }
     http(stream, request, end, token, data_dir);
+}
+
+fn mesh_session<S: Wire>(stream: S, request: Vec<u8>, data_dir: &Path, within: Duration) {
+    let socket = Until(stream, Instant::now() + within);
+    crate::meshcore_access::session(UpgradeStream { socket, prefix: Cursor::new(request) }, data_dir);
 }
 
 fn http(mut stream: TcpStream, req: Vec<u8>, head_end: usize, token: &str, data_dir: &Path) {
@@ -235,7 +369,7 @@ const WARDRIVING_CORS: &str = "Access-Control-Allow-Origin: *\r\nAccess-Control-
 const WARDRIVING_BODY_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// A request below `/api/public/wardriving/`: no login, any origin.
-fn wardriving_http(mut stream: TcpStream, mut request: Vec<u8>, head_end: usize, method: &str, target: &str) {
+fn wardriving_http(mut stream: Conn, mut request: Vec<u8>, head_end: usize, method: &str, target: &str) {
     use crate::wardriving::api;
     if method == "OPTIONS" {
         let headers = format!("{WARDRIVING_CORS}Access-Control-Max-Age: 86400\r\n");
@@ -265,12 +399,12 @@ fn wardriving_http(mut stream: TcpStream, mut request: Vec<u8>, head_end: usize,
 
 /// Reads away what a refused sender is still sending (a little, for a short while): closing with unread data
 /// resets the connection, and then the sender may never see why it was refused.
-fn discard_rest(mut stream: TcpStream) {
-    let _ = stream.shutdown(std::net::Shutdown::Write);
+fn discard_rest(mut stream: impl Wire) {
+    stream.end_writing();
     let deadline = Instant::now() + Duration::from_secs(1);
     let mut buffer = [0; 4096];
     let mut left = 1usize << 20;
-    while left > 0 && set_deadline(&stream, deadline).is_ok() {
+    while left > 0 && stream.wait_until(deadline).is_ok() {
         match stream.read(&mut buffer) {
             Ok(0) | Err(_) => break,
             Ok(count) => left = left.saturating_sub(count),
@@ -282,6 +416,9 @@ fn discard_rest(mut stream: TcpStream) {
 
 /// The wardriving page of the dashboard and its settings fields, added to the dashboard's own page.
 const WARDRIVING_JS: &str = include_str!("wardriving/dashboard.js");
+
+/// What the dashboard page may load: itself, the map library and tiles. No plugins, no framing, no other forms.
+const DASHBOARD_CSP: &str = "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\r\n";
 
 fn server_page() -> String {
     SERVER_HTML.replacen("</body>", &format!("<script>\n{WARDRIVING_JS}</script>\n</body>"), 1)
@@ -310,7 +447,7 @@ pub(crate) fn url_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn send(stream: &mut TcpStream, status: &str, ctype: &str, extra: &str, body: &[u8]) {
+fn send(stream: &mut impl Write, status: &str, ctype: &str, extra: &str, body: &[u8]) {
     let head = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: strict-origin-when-cross-origin\r\n{extra}Connection: close\r\n\r\n",
         body.len()
@@ -324,7 +461,7 @@ const BODY_TOO_LARGE: &str = "Request body is too large";
 /// Answers an upload that is over `max` bytes with a clear 413. The rest of the body is read and thrown away first: a
 /// server that answers and closes with unread data makes the connection reset, and a reverse proxy in front then shows
 /// "502 Bad Gateway" instead of this message.
-fn refuse_large_body(stream: &mut TcpStream, request: &[u8], head_end: usize, max: usize) {
+fn refuse_large_body(stream: &mut impl Wire, request: &[u8], head_end: usize, max: usize) {
     const DRAIN_AT_MOST: usize = 64 * 1024 * 1024;
     let len = std::str::from_utf8(&request[..head_end]).ok()
         .and_then(|h| h.lines().skip(1).find_map(|l| {
@@ -335,7 +472,7 @@ fn refuse_large_body(stream: &mut TcpStream, request: &[u8], head_end: usize, ma
     let mut left = len.saturating_sub(request.len().saturating_sub(head_end)).min(DRAIN_AT_MOST);
     let deadline = Instant::now() + Duration::from_secs(30);
     let mut buffer = [0; 16384];
-    while left > 0 && set_deadline(stream, deadline).is_ok() {
+    while left > 0 && stream.wait_until(deadline).is_ok() {
         match stream.read(&mut buffer[..left.min(16384)]) {
             Ok(0) | Err(_) => break,
             Ok(n) => left -= n,
@@ -346,7 +483,7 @@ fn refuse_large_body(stream: &mut TcpStream, request: &[u8], head_end: usize, ma
 }
 
 /// The gateway a pairing or token request is for: `{"id":"g2"}` in the body, the first gateway when there is none.
-fn optional_gateway_id(stream: &mut TcpStream, request: &mut Vec<u8>, head_end: usize) -> String {
+fn optional_gateway_id(stream: &mut impl Wire, request: &mut Vec<u8>, head_end: usize) -> String {
     request_body(stream, request, head_end, 1024, HTTP_TIMEOUT)
         .ok()
         .and_then(|body| serde_json::from_slice::<serde_json::Value>(body).ok())
@@ -354,7 +491,25 @@ fn optional_gateway_id(stream: &mut TcpStream, request: &mut Vec<u8>, head_end: 
         .unwrap_or_else(|| "g1".to_string())
 }
 
-fn request_body<'a>(stream: &mut TcpStream, request: &'a mut Vec<u8>, head_end: usize, max: usize, timeout: Duration) -> Result<&'a [u8], &'static str> {
+fn status_line(status: u16) -> &'static str {
+    match status {
+        200 => "200 OK",
+        400 => "400 Bad Request",
+        403 => "403 Forbidden",
+        404 => "404 Not Found",
+        405 => "405 Method Not Allowed",
+        409 => "409 Conflict",
+        413 => "413 Payload Too Large",
+        429 => "429 Too Many Requests",
+        500 => "500 Internal Server Error",
+        501 => "501 Not Implemented",
+        503 => "503 Service Unavailable",
+        504 => "504 Gateway Timeout",
+        _ => "502 Bad Gateway",
+    }
+}
+
+fn request_body<'a>(stream: &mut impl Wire, request: &'a mut Vec<u8>, head_end: usize, max: usize, timeout: Duration) -> Result<&'a [u8], &'static str> {
     let head = std::str::from_utf8(&request[..head_end]).map_err(|_| "Invalid headers")?;
     let mut lengths = head.lines().skip(1).filter_map(|line| {
         let (name, value) = line.split_once(':')?;
@@ -367,7 +522,7 @@ fn request_body<'a>(stream: &mut TcpStream, request: &'a mut Vec<u8>, head_end: 
     let deadline = Instant::now() + timeout;
     let mut buffer = [0; 4096];
     while request.len() < end {
-        set_deadline(stream, deadline).map_err(|_| "Incomplete request body")?;
+        stream.wait_until(deadline).map_err(|_| "Incomplete request body")?;
         let limit = (end - request.len()).min(buffer.len());
         let count = stream.read(&mut buffer[..limit]).map_err(|_| "Incomplete request body")?;
         if count == 0 { return Err("Incomplete request body"); }
@@ -388,83 +543,86 @@ fn readonly_note(ip: std::net::IpAddr) {
     }
 }
 
-fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_dir: &Path, node_tx: &Sender<In>) {
+fn server_http(mut stream: Conn, mut req: Vec<u8>, head_end: usize, data_dir: &Path, node_tx: &Sender<In>) {
     let head = String::from_utf8_lossy(&req[..head_end]).into_owned();
     let mut words = head.split_whitespace();
     let method = words.next().unwrap_or("GET").to_string();
     let target = words.next().unwrap_or("/").to_string();
     let (path, query) = target.split_once('?').unwrap_or((target.as_str(), ""));
-    let ip = stream.peer_addr().map(|a| a.ip()).unwrap_or(std::net::IpAddr::from([0, 0, 0, 0]));
+    let peer = stream.peer_addr().map(|a| a.ip()).unwrap_or(std::net::IpAddr::from([0, 0, 0, 0]));
+    // Encrypted by this server itself; nothing the client sends can make this true.
+    let tls = stream.is_tls();
+    // The client's address: the one the trusted proxy names, otherwise the connection's. Used for the audit
+    // log, the event log and the lockout; `peer` only where the connection itself matters.
+    let ip = crate::accounts::client_ip(peer, &head, crate::accounts::https_front());
+    // Did the browser use HTTPS? Then only the https:// origin may change anything.
+    let https = crate::accounts::browser_used_https(tls, peer, &head, crate::accounts::https_front());
     let html = "text/html; charset=utf-8";
     let jsn = "application/json; charset=utf-8";
-    if path == "/login" && method == "POST" {
-        let body = match request_body(&mut stream, &mut req, head_end, 4096, HTTP_TIMEOUT) {
-            Ok(body) => body,
-            Err(error) => return reply(&mut stream, "400 Bad Request", "text/plain; charset=utf-8", error),
+    // Login, 2FA and the person's own account: /api/auth/* and /api/account/* (accounts_http.rs). They do their own
+    // session checks (a session that may only set up 2FA is accepted there and nowhere else).
+    if crate::accounts_http::is_auth_path(path) {
+        let body = if method == "POST" {
+            match request_body(&mut stream, &mut req, head_end, 16 * 1024, HTTP_TIMEOUT) {
+                Ok(body) => body.to_vec(),
+                Err(error) => return reply(&mut stream, "400 Bad Request", "text/plain; charset=utf-8", error),
+            }
+        } else {
+            Vec::new()
         };
-        let text = String::from_utf8_lossy(body);
-        let pw = text.split('&').find_map(|kv| kv.strip_prefix("password=")).map(url_decode).unwrap_or_default();
-        return match crate::admin::login(data_dir, ip, &pw) {
-            Some(tok) => {
-                crate::debug::push("admin", serde_json::json!({"op": "login", "ip": ip.to_string()}));
-                send(&mut stream, "303 See Other", html, &format!("Location: /\r\nSet-Cookie: {}\r\n", crate::admin::cookie(&tok)), b"")
-            }
-            None => {
-                crate::debug::push("admin", serde_json::json!({"op": "failed login", "ip": ip.to_string()}));
-                let msg = if crate::admin::locked(ip) { "Too many wrong passwords: locked for 15 minutes." } else { "Wrong password." };
-                let page = crate::admin::LOGIN_HTML.replace("<!--ERR-->", &format!("<div class=\"err\">{msg}</div>"));
-                send(&mut stream, "401 Unauthorized", html, "", page.as_bytes())
-            }
+        let r = crate::accounts_http::handle(data_dir, &method, path, &head, &body, peer, tls);
+        return send(&mut stream, r.status, r.ctype, &r.headers, &r.body);
+    }
+    // The authority certificate is public: it is what a person installs to trust the server's HTTPS.
+    if method == "GET" && path == dashboard_tls::CA_PATH {
+        return match dashboard_tls::authority_certificate() {
+            Some(pem) => send(&mut stream, "200 OK", "application/x-x509-ca-cert", "Content-Disposition: attachment; filename=\"maarse-server-ca.crt\"\r\n", &pem),
+            None => reply(&mut stream, "404 Not Found", "text/plain; charset=utf-8", "HTTPS is switched off on this server."),
         };
     }
+    // The login page is part of the dashboard page (maarse-client/server.html): it asks /api/auth/state and shows the login view itself.
     if path == "/login" {
-        return send(&mut stream, "200 OK", html, "", crate::admin::LOGIN_HTML.as_bytes());
+        return send(&mut stream, "200 OK", html, DASHBOARD_CSP, server_page().as_bytes());
     }
     if method == "GET" {
         if let Some((ctype, body)) = crate::i18n::route(path, data_dir) {
             return send(&mut stream, "200 OK", ctype, "", &body);
         }
     }
-    let Some(session) = crate::admin::session(&head) else {
-        // A read-only token (Authorization: Bearer ...) may GET the listed paths and nothing else: no login, no
-        // writing, no settings. Used by the MCP; see docs/guides/mcp-server.md.
-        if let Some(token) = header(&head, "authorization").and_then(|v| v.strip_prefix("Bearer ")) {
-            if !crate::admin::readonly_token_ok(data_dir, token.trim()) {
-                return send(&mut stream, "401 Unauthorized", jsn, "", b"{\"error\":\"bad token\"}");
-            }
-            if method != "GET" || !crate::admin::READONLY_PATHS.contains(&path) {
-                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"a read-only token cannot do that\"}");
-            }
-            readonly_note(ip);
-            let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
-            return match path {
-                "/api/telemetry" => send(&mut stream, "200 OK", jsn, "", crate::debug::telemetry().as_bytes()),
-                "/api/debug/snapshot" => send(&mut stream, "200 OK", jsn, "", crate::debug::snapshot().as_bytes()),
-                "/api/debug/events" => send(&mut stream, "200 OK", jsn, "", crate::debug::events_json(since).as_bytes()),
-                "/api/debug/log" => send(&mut stream, "200 OK", "application/x-ndjson", "", &crate::debug::journal_bytes()),
-                "/api/service/status" => send(&mut stream, "200 OK", jsn, "", crate::service::status_json(data_dir).as_bytes()),
-                _ => send(&mut stream, "200 OK", jsn, "", crate::service::log_json(since).as_bytes()),
-            };
-        }
-        if path.starts_with("/api/") {
-            return send(&mut stream, "401 Unauthorized", jsn, "", b"{\"error\":\"login required\"}");
-        }
-        return send(&mut stream, "303 See Other", html, "Location: /login\r\n", b"");
+    // The one gate (access.rs): login or API token, the permission table (deny by default), a fresh second factor
+    // for dangerous rows, and the audit entry. Every route below has been let through for its row and level.
+    // The trail holds personal data and its token is a secret: the same connection rule as for a password.
+    // Asked before the gate, so that a refused request is not logged as a use.
+    if matches!(path, "/api/trail/agent/search" | "/api/trail/agent/summary") && !crate::accounts::password_ok_on(tls, peer, &head, crate::accounts::https_front()) {
+        return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"The trail is not sent over plain HTTP to another computer. Use https://, or an SSH tunnel.\",\"code\":\"https_required\"}");
+    }
+    let admitted = match crate::access::gate(data_dir, &head, &method, path, query, ip, https) {
+        Ok(admitted) => admitted,
+        Err(refusal) if refusal.login_redirect => return send(&mut stream, "303 See Other", html, "Location: /login\r\n", b""),
+        Err(refusal) => return send(&mut stream, refusal.status_line(), jsn, "", refusal.body().as_bytes()),
     };
+    if admitted.caller.as_ref().is_some_and(|c| c.kind == crate::access::Kind::Token) {
+        readonly_note(ip);
+    }
+    let session = crate::accounts::cookie_value(&head, "maarse_session").unwrap_or_default();
+    // Full addresses only with "Personal data" and a fresh code; admin events only with the audit log.
+    let sees = |row: crate::access::rows::Row| admitted.caller.as_ref().is_some_and(|c| c.levels.get(row) >= crate::access::rows::Level::View);
+    let full_ip = sees(crate::access::rows::Row::PersonalData) && admitted.caller.as_ref().is_some_and(|c| c.code_is_fresh(crate::accounts::unix_now()));
+    let audit_view = sees(crate::access::rows::Row::Audit);
+    let private = |text: String| if full_ip { text } else { crate::audit::redact_addresses(&text) };
     match (method.as_str(), path) {
         ("GET", "/logout") => {
             crate::admin::logout(&session);
             send(&mut stream, "303 See Other", html, "Location: /login\r\nSet-Cookie: maarse_session=; Max-Age=0; Path=/\r\n", b"")
         }
-        ("GET", "/") | ("GET", "/index.html") => send(&mut stream, "200 OK", html, "", server_page().as_bytes()),
+        ("GET", "/") | ("GET", "/index.html") => send(&mut stream, "200 OK", html, DASHBOARD_CSP, server_page().as_bytes()),
         // The wardriving contributors (the dashboard's Wardriving tab).
         ("GET", "/api/wardriving/contributors") => {
             let (status, content, body) = crate::wardriving::api::admin("GET", path, b"");
-            send(&mut stream, status, content, "", &body)
+            send(&mut stream, status, content, "", private(String::from_utf8_lossy(&body).into_owned()).as_bytes())
         }
         ("POST", "/api/wardriving/contributor") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
             }
             let body = match request_body(&mut stream, &mut req, head_end, 4096, HTTP_TIMEOUT) {
@@ -485,8 +643,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             send(&mut stream, "200 OK", jsn, "", body.as_bytes())
         }
         ("POST", "/api/readonly-token") | ("POST", "/api/readonly-token/revoke") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"wrong origin\"}");
             }
             if path.ends_with("/revoke") {
@@ -494,7 +651,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
                 crate::debug::push("admin", serde_json::json!({"op": "read-only token removed", "ip": ip.to_string()}));
                 return send(&mut stream, "200 OK", jsn, "", b"{\"exists\":false}");
             }
-            match crate::admin::create_readonly_token(data_dir) {
+            match crate::admin::create_readonly_token_by(data_dir, admitted.caller.as_ref().map_or("", |c| c.account.as_str())) {
                 Ok(token) => {
                     crate::debug::push("admin", serde_json::json!({"op": "read-only token made", "ip": ip.to_string()}));
                     send(&mut stream, "200 OK", jsn, "", serde_json::json!({"exists": true, "token": token}).to_string().as_bytes())
@@ -503,19 +660,24 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             }
         }
         ("GET", "/icon.svg") => send(&mut stream, "200 OK", "image/svg+xml", "", ICON_SVG.as_bytes()),
-        ("GET", "/api/debug/snapshot") => send(&mut stream, "200 OK", jsn, "", crate::debug::snapshot().as_bytes()),
-        ("GET", "/api/debug/log") => send(&mut stream, "200 OK", "application/x-ndjson", "Content-Disposition: attachment; filename=\"maarse-traffic.jsonl\"
-", &crate::debug::journal_bytes()),
-        ("GET", "/api/telemetry") => send(&mut stream, "200 OK", jsn, "", crate::debug::telemetry().as_bytes()),
+        ("GET", "/api/debug/snapshot") => send(&mut stream, "200 OK", jsn, "", private(crate::debug::snapshot()).as_bytes()),
+        ("GET", "/api/debug/log") => {
+            let mut text = String::from_utf8_lossy(&crate::debug::journal_bytes()).into_owned();
+            if !audit_view {
+                text = text.lines().filter(|l| !l.contains("\"kind\":\"admin\"")).map(|l| format!("{l}\n")).collect();
+            }
+            send(&mut stream, "200 OK", "application/x-ndjson", "Content-Disposition: attachment; filename=\"maarse-traffic.jsonl\"\r\n", private(text).as_bytes())
+        }
+        ("GET", "/api/telemetry") => send(&mut stream, "200 OK", jsn, "", private(crate::debug::telemetry()).as_bytes()),
         ("GET", "/api/debug/events") => {
             let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
-            send(&mut stream, "200 OK", jsn, "", crate::debug::events_json(since).as_bytes())
+            send(&mut stream, "200 OK", jsn, "", private(crate::debug::events_json_for(since, audit_view)).as_bytes())
         }
         ("GET", "/api/service/log") => {
             let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
-            send(&mut stream, "200 OK", jsn, "", crate::service::log_json(since).as_bytes())
+            send(&mut stream, "200 OK", jsn, "", private(crate::service::log_json(since)).as_bytes())
         }
-        ("GET", "/api/service/status") => send(&mut stream, "200 OK", jsn, "", crate::service::status_json(data_dir).as_bytes()),
+        ("GET", "/api/service/status") => send(&mut stream, "200 OK", jsn, "", private(crate::service::status_json(data_dir)).as_bytes()),
         // Replaced by the Connections page of the dashboard.
         ("GET", "/meshcore-access") => send(&mut stream, "303 See Other", html, "Location: /\r\n", b""),
         ("GET", "/api/meshcore") => {
@@ -529,8 +691,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
         }
         // A person's MeshCore key or export, uploaded by the operator.
         ("POST", "/api/meshcore/import") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|origin| origin != format!("http://{host}") && origin != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return reply(&mut stream, "403 Forbidden", jsn, "{\"error\":\"Wrong origin.\"}");
             }
             let body = match request_body(&mut stream, &mut req, head_end, 2 * crate::meshcore_import::MAX_BYTES, HTTP_TIMEOUT) {
@@ -552,8 +713,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             }
         }
         ("POST", "/api/meshcore/grant") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|origin| origin != format!("http://{host}") && origin != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return reply(&mut stream, "403 Forbidden", "application/json; charset=utf-8", "{\"error\":\"Wrong origin.\"}");
             }
             let body = match request_body(&mut stream, &mut req, head_end, 512, HTTP_TIMEOUT) {
@@ -595,8 +755,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             }
         }
         ("PUT", "/api/pages/file") | ("DELETE", "/api/pages/file") | ("POST", "/api/pages/mkdir") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", "text/plain; charset=utf-8", "", b"wrong origin");
             }
             let rel = url_decode(query.split('&').find_map(|kv| kv.strip_prefix("path=")).unwrap_or(""));
@@ -622,8 +781,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
         }
         // Force a fresh announce on every link (the dashboard's Backbone tab), e.g. after a change or to test reach.
         ("POST", "/api/announce") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", "text/plain; charset=utf-8", "", b"wrong origin");
             }
             let _ = node_tx.send(In::AnnounceNow);
@@ -631,8 +789,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             send(&mut stream, "200 OK", "text/plain; charset=utf-8", "", b"Announce sent on every link")
         }
         ("POST", "/api/forget-node") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", "text/plain; charset=utf-8", "", b"wrong origin");
             }
             let body = match request_body(&mut stream, &mut req, head_end, 4096, HTTP_TIMEOUT) {
@@ -648,14 +805,75 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             crate::debug::push("admin", serde_json::json!({"op": format!("node removed: {addr}"), "ip": ip.to_string()}));
             send(&mut stream, "200 OK", "text/plain; charset=utf-8", "", b"Removed")
         }
+        // The gate has checked the "erase" row, the fresh 2FA code, the origin and that the audit log can be written.
+        ("POST", "/api/post-office/erase") => {
+            let Some(caller) = admitted.caller.as_ref() else {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Not allowed.\"}");
+            };
+            let (reply, answer) = std::sync::mpsc::channel();
+            let _ = node_tx.send(In::EraseWaitingMail { reply });
+            let result = answer.recv_timeout(Duration::from_secs(10)).unwrap_or_else(|_| {
+                Err("The server did not answer in time. Look at the waiting mail before you try again.".into())
+            });
+            let (outcome, before, note) = match &result {
+                Ok(e) => ("ok", serde_json::json!({"people": e.people, "letters": e.letters, "bytes": e.bytes}), String::new()),
+                Err(error) => ("failed", serde_json::Value::Null, error.clone()),
+            };
+            crate::audit::record(data_dir, crate::audit::Entry {
+                actor: caller.login.clone(),
+                via: "session".into(),
+                ip: caller.ip.clone(),
+                action: "post_office.erase".into(),
+                row: Some("erase".into()),
+                target: "waiting mail".into(),
+                before: before.clone(),
+                outcome: outcome.into(),
+                note,
+                ..Default::default()
+            });
+            match result {
+                Ok(_) => send(&mut stream, "200 OK", jsn, "Cache-Control: no-store\r\n", before.to_string().as_bytes()),
+                Err(error) => send(&mut stream, "500 Internal Server Error", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+            }
+        }
+        // The same gate as erasing the waiting mail: "erase" row, fresh 2FA code, origin, a writable audit log.
+        ("POST", "/api/trail/clear") => {
+            let Some(caller) = admitted.caller.as_ref() else {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Not allowed.\"}");
+            };
+            let result = crate::trail::clear_global();
+            let (outcome, before, note) = match &result {
+                Ok(c) => ("ok", serde_json::json!({"days": c.days, "events": c.events, "bytes": c.bytes}), String::new()),
+                Err(error) => ("failed", serde_json::Value::Null, error.clone()),
+            };
+            crate::audit::record(data_dir, crate::audit::Entry {
+                actor: caller.login.clone(),
+                via: "session".into(),
+                ip: caller.ip.clone(),
+                action: "trail.clear".into(),
+                row: Some("erase".into()),
+                target: "trail".into(),
+                before: before.clone(),
+                outcome: outcome.into(),
+                note,
+                ..Default::default()
+            });
+            match result {
+                Ok(_) => send(&mut stream, "200 OK", jsn, "Cache-Control: no-store\r\n", before.to_string().as_bytes()),
+                Err(error) => send(&mut stream, "500 Internal Server Error", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+            }
+        }
         ("GET", "/api/guard") => {
             let devices: serde_json::Value = serde_json::from_str(&crate::links::devices_json()).unwrap_or_default();
-            let body = serde_json::json!({"guard": crate::guard::json(), "links": devices["devices"]});
-            send(&mut stream, "200 OK", jsn, "", body.to_string().as_bytes())
+            let mut body = serde_json::json!({"guard": crate::guard::json(), "links": devices["devices"]});
+            if !full_ip {
+                let refs: Vec<String> = body["guard"]["blocked"].as_array().into_iter().flatten().filter_map(|v| v.as_str()).map(crate::guard::entry_ref).collect();
+                body["guard"]["blockedRefs"] = serde_json::json!(refs);
+            }
+            send(&mut stream, "200 OK", jsn, "", private(body.to_string()).as_bytes())
         }
         ("POST", "/api/guard") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", "text/plain; charset=utf-8", "", b"wrong origin");
             }
             let body = match request_body(&mut stream, &mut req, head_end, 4096, HTTP_TIMEOUT) {
@@ -677,15 +895,16 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             match result {
                 Ok(m) => {
                     crate::debug::push("admin", serde_json::json!({"op": m, "ip": ip.to_string()}));
+                    // The answer to "close this link" names an address the caller did not type.
+                    let m = if v["id"].is_u64() { private(m) } else { m };
                     send(&mut stream, "200 OK", "text/plain; charset=utf-8", "", m.as_bytes())
                 }
                 Err(e) => send(&mut stream, "400 Bad Request", "text/plain; charset=utf-8", "", e.as_bytes()),
             }
         }
-        ("POST", "/api/settings") | ("POST", "/api/admin/password") => {
+        ("POST", "/api/settings") => {
             // Same-origin only (the session cookie is SameSite=Strict too).
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", "text/plain; charset=utf-8", "", b"wrong origin");
             }
             let body = match request_body(&mut stream, &mut req, head_end, 64 * 1024, HTTP_TIMEOUT) {
@@ -693,25 +912,6 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
                 Err(error) => return reply(&mut stream, "400 Bad Request", "text/plain; charset=utf-8", error),
             };
             let text = String::from_utf8_lossy(body);
-            if path == "/api/admin/password" {
-                let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
-                let (old, new) = (v["old"].as_str().unwrap_or(""), v["new"].as_str().unwrap_or(""));
-                if !crate::admin::check_password(data_dir, old) {
-                    std::thread::sleep(Duration::from_secs(1));
-                    return send(&mut stream, "403 Forbidden", "text/plain; charset=utf-8", "", b"The current password is wrong.");
-                }
-                if new.chars().count() < 10 {
-                    return send(&mut stream, "400 Bad Request", "text/plain; charset=utf-8", "", b"The new password needs at least 10 characters.");
-                }
-                return match crate::admin::set_password(data_dir, new) {
-                    Ok(()) => {
-                        let _ = std::fs::remove_file(data_dir.join("admin-password.txt"));
-                        crate::debug::push("admin", serde_json::json!({"op": "password changed", "ip": ip.to_string()}));
-                        send(&mut stream, "200 OK", "text/plain; charset=utf-8", "", b"Password changed.")
-                    }
-                    Err(e) => send(&mut stream, "500 Internal Server Error", "text/plain; charset=utf-8", "", e.to_string().as_bytes()),
-                };
-            }
             match crate::settings::save(data_dir, &text) {
                 Ok(()) => {
                     crate::debug::push("admin", serde_json::json!({"op": "settings saved, restarting", "ip": ip.to_string()}));
@@ -727,8 +927,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             send(&mut stream, "200 OK", jsn, "", crate::meshcore_gateway::config_json(data_dir).to_string().as_bytes())
         }
         ("POST", "/api/meshcore/gateway/pairing") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
             }
             let gateway = optional_gateway_id(&mut stream, &mut req, head_end);
@@ -741,8 +940,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             }
         }
         ("POST", "/api/meshcore/gateway/token") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
             }
             let gateway = optional_gateway_id(&mut stream, &mut req, head_end);
@@ -751,12 +949,50 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
                 Err(error) => send(&mut stream, "500 Internal Server Error", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
             }
         }
+        // A firmware file for a hybrid gateway: a raw body (manifest or image), up to 4 MB.
+        ("POST", path) if crate::gateway_manage::upload_route(path).is_some() => {
+            if !crate::accounts::same_origin(&head, https) {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
+            }
+            let id = crate::gateway_manage::upload_route(path).unwrap_or("g1").to_string();
+            let bytes = match request_body(&mut stream, &mut req, head_end, crate::gateway_firmware::MAX_UPLOAD + 1024, HTTP_TIMEOUT) {
+                Ok(bytes) => bytes.to_vec(),
+                Err(error) if error == BODY_TOO_LARGE => return send(&mut stream, "413 Payload Too Large", jsn, "", b"{\"error\":\"The file is too large.\",\"code\":\"too_large\"}"),
+                Err(error) => return send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+            };
+            let ip_text = ip.to_string();
+            let (status, answer) = crate::gateway_firmware::upload(data_dir, &id, query, &bytes, &crate::gateway_manage::Caller { ip: &ip_text });
+            send(&mut stream, status_line(status), jsn, "Cache-Control: no-store\r\n", answer.to_string().as_bytes())
+        }
+        // Search of the traffic trail: who delivered traffic for an address, from which link, how often (trail.rs).
+        // Admin login only (a read-only token does not reach this route); never cached.
+        ("GET", "/api/trail/search") => {
+            if !crate::accounts::same_origin(&head, https) {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
+            }
+            match crate::trail::handle_search(data_dir, query, &crate::debug::snapshot()) {
+                Ok(answer) => send(&mut stream, "200 OK", jsn, "Cache-Control: no-store\r\n", answer.to_string().as_bytes()),
+                Err(error) => send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+            }
+        }
+        // The trail for a program with its own trail permission (the MCP tools); IP addresses always shortened.
+        ("GET", "/api/trail/agent/search") | ("GET", "/api/trail/agent/summary") => {
+            // One search at a time and a limited number a minute per token: a search reads the whole trail.
+            let token = admitted.caller.as_ref().map_or("", |c| c.account.as_str());
+            let _turn = match crate::trail::token_turn(token, crate::trail::now_ms()) {
+                Ok(turn) => turn,
+                Err(error) => return send(&mut stream, "429 Too Many Requests", jsn, "Retry-After: 5\r\n", serde_json::json!({"error": error}).to_string().as_bytes()),
+            };
+            match crate::trail::handle_agent(data_dir, path.ends_with("/summary"), query, &crate::debug::snapshot()) {
+                Ok(answer) => send(&mut stream, "200 OK", jsn, "Cache-Control: no-store\r\n", answer.to_string().as_bytes()),
+                Err(error) => send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": crate::trail::shorten_all_ips(&error)}).to_string().as_bytes()),
+            }
+        }
         // Managing a hybrid gateway: its settings, status, command terminal and audit log (gateway_manage.rs).
         (_, path) if crate::gateway_manage::is_route(path) => {
             let mut body = serde_json::Value::Null;
             if crate::gateway_manage::changes(&method) {
-                let host = header(&head, "host").unwrap_or("");
-                if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+                if !crate::accounts::same_origin(&head, https) {
                     return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
                 }
                 match request_body(&mut stream, &mut req, head_end, 8 * 1024, HTTP_TIMEOUT) {
@@ -769,25 +1005,13 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             }
             let ip_text = ip.to_string();
             let (status, answer) = crate::gateway_manage::handle(data_dir, &method, path, query, &body, &crate::gateway_manage::Caller { ip: &ip_text });
-            let line = match status {
-                200 => "200 OK",
-                400 => "400 Bad Request",
-                403 => "403 Forbidden",
-                404 => "404 Not Found",
-                405 => "405 Method Not Allowed",
-                429 => "429 Too Many Requests",
-                500 => "500 Internal Server Error",
-                501 => "501 Not Implemented",
-                503 => "503 Service Unavailable",
-                504 => "504 Gateway Timeout",
-                _ => "502 Bad Gateway",
-            };
-            send(&mut stream, line, jsn, "Cache-Control: no-store\r\n", answer.to_string().as_bytes())
+            let line = status_line(status);
+            let answer = if path.ends_with("/audit") { private(answer.to_string()) } else { answer.to_string() };
+            send(&mut stream, line, jsn, "Cache-Control: no-store\r\n", answer.as_bytes())
         }
         // Gateways, their radio settings and restart command, and which gateway a person uses; the radio workers apply them.
         ("POST", path) if crate::meshcore_gateway::is_admin_path(path) => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
             }
             let body = match request_body(&mut stream, &mut req, head_end, 4 * 1024, HTTP_TIMEOUT) {
@@ -806,8 +1030,7 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
             }
         }
         ("POST", "/api/meshcore/gateway") => {
-            let host = header(&head, "host").unwrap_or("");
-            if header(&head, "origin").is_some_and(|o| o != format!("http://{host}") && o != format!("https://{host}")) {
+            if !crate::accounts::same_origin(&head, https) {
                 return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Wrong origin.\"}");
             }
             let body = match request_body(&mut stream, &mut req, head_end, 64 * 1024, HTTP_TIMEOUT) {
@@ -827,6 +1050,58 @@ fn server_http(mut stream: TcpStream, mut req: Vec<u8>, head_end: usize, data_di
                 }
                 Err(error) => send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
             }
+        }
+        // Access: the matrix, people, API tokens and the audit log (access.rs). The gate has checked the row.
+        (_, p) if crate::access::is_api_path(p) => {
+            let body: Vec<u8> = if method == "POST" {
+                match request_body(&mut stream, &mut req, head_end, 16 * 1024, HTTP_TIMEOUT) {
+                    Ok(body) => body.to_vec(),
+                    Err(error) => return send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+                }
+            } else {
+                Vec::new()
+            };
+            let Some(caller) = admitted.caller.as_ref() else {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Not allowed.\"}");
+            };
+            // A password for another person travels like the sign-in password: not over plain HTTP from another computer.
+            if matches!(p, "/api/access/people/create" | "/api/access/people/password") && !crate::accounts::password_ok_on(tls, peer, &head, crate::accounts::https_front()) {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Passwords are not accepted over plain HTTP from another computer. Use HTTPS, or open the dashboard on the server itself.\",\"code\":\"https_required\"}");
+            }
+            let (status, answer) = crate::access::api(data_dir, &method, p, query, &body, caller);
+            send(&mut stream, status_line(status), jsn, "Cache-Control: no-store\r\n", answer.to_string().as_bytes())
+        }
+        // Hubs that see this backbone: pairing code, ceilings, revoking (hubs/api.rs). The gate has checked the row.
+        (_, p) if crate::hubs::api::is_api_path(p) => {
+            let body: Vec<u8> = if method == "POST" {
+                match request_body(&mut stream, &mut req, head_end, 16 * 1024, HTTP_TIMEOUT) {
+                    Ok(body) => body.to_vec(),
+                    Err(error) => return send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+                }
+            } else {
+                Vec::new()
+            };
+            let Some(caller) = admitted.caller.as_ref() else {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Not allowed.\"}");
+            };
+            let (status, answer) = crate::hubs::api::api(data_dir, &method, p, &body, caller);
+            send(&mut stream, status_line(status), jsn, "Cache-Control: no-store\r\n", answer.to_string().as_bytes())
+        }
+        // Backbones this one shows as a hub (hub/api.rs). The gate has checked the row.
+        (_, p) if crate::hub::api::is_api_path(p) => {
+            let body: Vec<u8> = if method == "POST" {
+                match request_body(&mut stream, &mut req, head_end, if p == "/api/connected/command" { 128 * 1024 } else { 16 * 1024 }, HTTP_TIMEOUT) {
+                    Ok(body) => body.to_vec(),
+                    Err(error) => return send(&mut stream, "400 Bad Request", jsn, "", serde_json::json!({"error": error}).to_string().as_bytes()),
+                }
+            } else {
+                Vec::new()
+            };
+            let Some(caller) = admitted.caller.as_ref() else {
+                return send(&mut stream, "403 Forbidden", jsn, "", b"{\"error\":\"Not allowed.\"}");
+            };
+            let (status, answer) = crate::hub::api::api(&method, p, query, &body, caller);
+            send(&mut stream, status_line(status), jsn, "Cache-Control: no-store\r\n", answer.to_string().as_bytes())
         }
         (_, p) if p.starts_with("/api/firmware") => {
             let body: Vec<u8> = if method == "POST" {
@@ -868,7 +1143,7 @@ fn header_list(head: &str, name: &str) -> Option<String> {
     (!values.is_empty()).then(|| values.join(","))
 }
 
-fn reply(stream: &mut TcpStream, status: &str, ctype: &str, body: &str) {
+fn reply(stream: &mut impl Write, status: &str, ctype: &str, body: &str) {
     send(stream, status, ctype,
         "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Authorization, Content-Type\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\n",
         body.as_bytes());
@@ -1353,6 +1628,16 @@ fn websocket(stream: UpgradeStream, token: &str, tx: Sender<In>) {
 }
 
 
+/// One dashboard connection from `listener`, taken as the server takes it (TLS or plain), for the tests.
+#[cfg(test)]
+pub(crate) fn serve_one_for_test(listener: &std::net::TcpListener, data_dir: &Path) {
+    let (stream, _) = listener.accept().unwrap();
+    let Some(mut conn) = dashboard_tls::accept(stream, HEAD_TIMEOUT) else { return };
+    let Ok((request, end)) = read_head(&mut conn, Instant::now() + HEAD_TIMEOUT) else { return };
+    let (tx, _rx) = std::sync::mpsc::channel();
+    server_http(conn, request, end, data_dir, &tx);
+}
+
 #[cfg(test)]
 mod tests {
     /// Only the Home Assistant Supervisor, and only when asked for, is let in without the key.
@@ -1439,6 +1724,66 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    /// The trail search is for the admin login only: not anonymous, not with a read-only token, and the
+    /// same origin when the browser sends one.
+    #[test]
+    fn the_trail_search_route_needs_the_admin_login() {
+        let dir = std::env::temp_dir().join(format!("maarse-web-trail-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let _alone = crate::admin::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        crate::admin::set_password(&dir, "a long test password").unwrap();
+        let session = crate::admin::login(&dir, IpAddr::from([127, 0, 0, 1]), "a long test password").unwrap();
+        let cookie = format!("Cookie: maarse_session={session}\r\n");
+        let none = dashboard_request(&dir, "GET /api/trail/search?q=7a1e HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        assert!(none.starts_with("HTTP/1.1 401"), "{none}");
+        let token = crate::admin::create_readonly_token(&dir).unwrap();
+        let readonly = dashboard_request(&dir, &format!("GET /api/trail/search?q=7a1e HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {token}\r\n\r\n"));
+        assert!(readonly.starts_with("HTTP/1.1 403"), "{readonly}");
+        let evil = dashboard_request(&dir, &format!("GET /api/trail/search?q=7a1e HTTP/1.1\r\nHost: localhost\r\nOrigin: http://evil.example\r\n{cookie}\r\n"));
+        assert!(evil.starts_with("HTTP/1.1 403"), "{evil}");
+        // Logged in, the answer is JSON; a host without a running trail says so plainly.
+        let ok = dashboard_request(&dir, &format!("GET /api/trail/search?q=7a1e&since=24h&limit=5 HTTP/1.1\r\nHost: localhost\r\nOrigin: http://localhost\r\n{cookie}\r\n"));
+        assert!(ok.starts_with("HTTP/1.1 200") || (ok.starts_with("HTTP/1.1 400") && ok.contains("trail is not running")), "{ok}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// What leaves through the token routes of the trail holds no whole IP address, through the real handler.
+    #[test]
+    fn the_token_trail_routes_give_no_whole_address() {
+        let dir = std::env::temp_dir().join(format!("maarse-web-agent-trail-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let _alone = crate::admin::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        crate::admin::set_password(&dir, "a long test password").unwrap();
+        let session = crate::admin::login(&dir, IpAddr::from([127, 0, 0, 1]), "a long test password").unwrap();
+        crate::trail::init(&dir);
+        let now = crate::trail::now_ms();
+        let line = serde_json::json!({"w": now - 1000, "k": "mail", "op": "stored", "r": "7a1e5c02aabbccddeeff001122334455", "l": "copy from 92.43.75.48:50123", "lk": "other", "v": "[2001:db8:1:2:3:4:5:6]:4242"});
+        std::fs::write(dir.join(crate::trail::file_name(now / 86_400_000)), format!("{line}\n")).unwrap();
+        let token = crate::admin::create_readonly_token(&dir).unwrap();
+        let auth = crate::accounts::instance(&dir);
+        let ask = |path: &str, credential: &str| dashboard_request(&dir, &format!("GET {path} HTTP/1.1\r\nHost: localhost\r\n{credential}\r\n\r\n"));
+        let bearer = format!("Authorization: Bearer {token}");
+        let paths = ["/api/trail/agent/search?q=7a1e&since=24h", "/api/trail/agent/search?q=92.43.75.48", "/api/trail/agent/summary?address=7a1e5c02"];
+        for path in paths {
+            assert!(ask(path, &bearer).starts_with("HTTP/1.1 403"), "off by default: {path}");
+        }
+        assert!(auth.set_token_trail(crate::accounts::MCP_TOKEN_ID, "owner").unwrap());
+        let owner = auth.account_by_login("owner").unwrap().id;
+        auth.set_token_trail(crate::accounts::MCP_TOKEN_ID, &owner).unwrap();
+        for path in paths {
+            let answer = ask(path, &bearer);
+            assert!(answer.starts_with("HTTP/1.1 200") && answer.contains("\"ipShortened\":true"), "{path}: {answer}");
+            assert!(!answer.contains("92.43.75.48") && !answer.contains("3:4:5:6"), "{path}: {answer}");
+        }
+        assert!(ask(paths[0], &bearer).contains("copy from 92.43.75.x:50123"), "control: the event is in the answer");
+        // Control: the admin search of the same file has the whole address.
+        let admin = ask("/api/trail/search?q=7a1e&since=24h", &format!("Cookie: maarse_session={session}"));
+        assert!(admin.contains("92.43.75.48"), "{admin}");
+        // And the token still cannot use it.
+        assert!(ask("/api/trail/search?q=7a1e", &bearer).starts_with("HTTP/1.1 403"));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
     /// The management routes of a hybrid gateway need the admin login, the same origin for changes, and
     /// give a plain modem a clear "not supported".
     #[test]
@@ -1468,6 +1813,33 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    /// The firmware routes of a gateway: the admin login, the same origin for every change, and the 4 MB upload limit.
+    #[test]
+    fn gateway_firmware_routes_need_the_admin_login_and_the_same_origin() {
+        let dir = std::env::temp_dir().join(format!("maarse-web-gwfw-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("meshcore-nodes")).unwrap();
+        let _alone = crate::admin::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        crate::admin::set_password(&dir, "a long test password").unwrap();
+        let session = crate::admin::login(&dir, IpAddr::from([127, 0, 0, 1]), "a long test password").unwrap();
+        let cookie = format!("Cookie: maarse_session={session}\r\n");
+        for (method, part) in [("GET", ""), ("POST", "/check"), ("POST", "/update"), ("POST", "/keep"), ("POST", "/revert"), ("POST", "/stop"), ("POST", "/upload")] {
+            let anonymous = dashboard_request(&dir, &format!("{method} /api/meshcore/gateway/g1/firmware{part} HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\n{{}}"));
+            assert!(anonymous.starts_with("HTTP/1.1 401"), "{method} {part}: {anonymous}");
+            if method == "POST" {
+                let evil = dashboard_request(&dir, &format!("POST /api/meshcore/gateway/g1/firmware{part} HTTP/1.1\r\nHost: localhost\r\nOrigin: http://evil.example\r\n{cookie}Content-Length: 2\r\n\r\n{{}}"));
+                assert!(evil.starts_with("HTTP/1.1 403"), "{part}: {evil}");
+            }
+        }
+        let state = dashboard_request(&dir, &format!("GET /api/meshcore/gateway/g1/firmware HTTP/1.1\r\nHost: localhost\r\n{cookie}\r\n"));
+        assert!(state.starts_with("HTTP/1.1 200") && state.contains("\"available\""), "{state}");
+        let update = dashboard_request(&dir, &format!("POST /api/meshcore/gateway/g1/firmware/update HTTP/1.1\r\nHost: localhost\r\nOrigin: http://localhost\r\n{cookie}Content-Length: 2\r\n\r\n{{}}"));
+        assert!(update.contains("\"code\""), "a refusal carries a plain code: {update}");
+        // A file over 4 MB is refused with 413 before it is read.
+        let big = dashboard_request(&dir, &format!("POST /api/meshcore/gateway/g1/firmware/upload HTTP/1.1\r\nHost: localhost\r\nOrigin: http://localhost\r\n{cookie}Content-Length: 5000000\r\n\r\nxx"));
+        assert!(big.starts_with("HTTP/1.1 413") || big.starts_with("HTTP/1.1 400"), "{}", &big[..big.len().min(200)]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
     fn dashboard_request(dir: &Path, request: &str) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
@@ -1482,7 +1854,7 @@ mod tests {
         let (mut stream, _) = listener.accept().unwrap();
         let (request, head_end) = read_head(&mut stream, Instant::now() + HTTP_TIMEOUT).unwrap();
         let (tx, _rx) = std::sync::mpsc::channel();
-        server_http(stream, request, head_end, dir, &tx);
+        server_http(Conn::Plain(stream), request, head_end, dir, &tx);
         client.join().unwrap()
     }
 
@@ -1551,7 +1923,7 @@ mod tests {
             let (request, head_end) = read_head(&mut stream, Instant::now() + HTTP_TIMEOUT).unwrap();
             let mut words = std::str::from_utf8(&request[..head_end]).unwrap().split_whitespace();
             let (method, target) = (words.next().unwrap().to_string(), words.next().unwrap().to_string());
-            wardriving_http(stream, request, head_end, &method, &target);
+            wardriving_http(Conn::Plain(stream), request, head_end, &method, &target);
             client.join().unwrap()
         };
         let preflight = ask("OPTIONS /api/public/wardriving/mine HTTP/1.1\r\nOrigin: https://example.org\r\n\r\n");
@@ -1635,5 +2007,268 @@ mod tests {
         let answer = client.join().unwrap();
         assert!(answer.starts_with("HTTP/1.1 413 Payload Too Large"), "{answer}");
         assert!(answer.contains("most this server accepts is 2 MB"));
+    }
+}
+
+/// Regression tests of the access control review that need the server's own request handling
+/// (`docs/maybe/dashboard-1r-review.md`; the rest are in `security_tests.rs`).
+#[cfg(test)]
+mod security_tests {
+    use super::*;
+    use std::net::TcpListener;
+
+    const PW: &str = "a long test password";
+
+    fn request(dir: &Path, request: &str) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let request = request.to_string();
+        let client = thread::spawn(move || {
+            let mut stream = TcpStream::connect(address).unwrap();
+            stream.write_all(request.as_bytes()).unwrap();
+            let mut response = Vec::new();
+            stream.read_to_end(&mut response).unwrap();
+            String::from_utf8_lossy(&response).into_owned()
+        });
+        let (mut stream, _) = listener.accept().unwrap();
+        let (request, head_end) = read_head(&mut stream, Instant::now() + HTTP_TIMEOUT).unwrap();
+        let (tx, _rx) = std::sync::mpsc::channel();
+        server_http(Conn::Plain(stream), request, head_end, dir, &tx);
+        client.join().unwrap()
+    }
+
+    fn setup(name: &str) -> (PathBuf, std::sync::MutexGuard<'static, ()>) {
+        let guard = crate::admin::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("maarse-web-security-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        crate::access::install(&dir);
+        crate::accounts::instance(&dir).set_owner_password(PW).unwrap();
+        (dir, guard)
+    }
+
+    fn session(dir: &Path, login: &str, group: Option<&str>) -> String {
+        let auth = crate::accounts::instance(dir);
+        if let Some(group) = group {
+            auth.create_account(login, login, PW, vec![crate::accounts::GroupAssignment { backbone: "*".into(), group: group.into() }]).unwrap();
+        }
+        format!("Cookie: maarse_session={}\r\n", auth.test_session(login))
+    }
+
+    fn get(dir: &Path, path: &str, cookie: &str) -> String {
+        request(dir, &format!("GET {path} HTTP/1.1\r\nHost: localhost\r\n{cookie}\r\n"))
+    }
+
+    /// H1: a Viewer asking for the gateway settings gets no token.
+    #[test]
+    fn h1_a_viewer_cannot_read_a_gateway_token() {
+        let (dir, _guard) = setup("h1");
+        let token = crate::meshcore_gateway::create_token(&dir).unwrap();
+        let viewer = session(&dir, "vera", Some("viewer"));
+        let answer = get(&dir, "/api/meshcore/gateway", &viewer);
+        assert!(answer.starts_with("HTTP/1.1 200") && answer.contains("tokenSet"), "{answer}");
+        assert!(!answer.contains(&token), "{answer}");
+    }
+
+    /// M6: behind the proxy the audit log holds the client's address, not the proxy's.
+    #[test]
+    fn m6_changes_are_logged_with_the_client_address() {
+        let (dir, _guard) = setup("m6");
+        let owner = session(&dir, "owner", None);
+        let change = |n: u8| {
+            let body = r#"{"op":"unblock","target":"198.51.100.1"}"#;
+            request(&dir, &format!("POST /api/guard HTTP/1.1\r\nHost: localhost\r\n{owner}X-Forwarded-For: 203.0.113.{n}\r\nContent-Length: {}\r\n\r\n{body}", body.len()))
+        };
+        let log = || std::fs::read_to_string(dir.join(crate::audit::FILE)).unwrap_or_default();
+        // Negative control: without `--dashboard-https` nobody may name their own address.
+        assert!(change(5).starts_with("HTTP/1.1 200"));
+        assert!(!log().contains("203.0.113.5"));
+        crate::accounts::set_https_front(true);
+        let answer = change(90);
+        crate::accounts::set_https_front(false);
+        assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+        assert!(log().contains("\"ip\":\"203.0.113.90\""), "{}", log());
+    }
+
+    /// M8: full addresses and admin events only for those who may see them.
+    #[test]
+    fn m8_view_rights_show_shortened_addresses_and_no_admin_events() {
+        let (dir, _guard) = setup("m8");
+        crate::debug::enable();
+        // Other tests fill the same event ring: read from where it stands now.
+        let mark: serde_json::Value = serde_json::from_str(&crate::debug::events_json_for(u64::MAX, false)).unwrap();
+        let events_path = format!("/api/debug/events?since={}", mark["next"]);
+        crate::debug::push("admin", serde_json::json!({"op": "m8 admin act", "ip": "92.43.75.12"}));
+        crate::debug::push("link", serde_json::json!({"op": "m8 link", "peer": "92.43.75.13:4242"}));
+        crate::guard::block("92.43.75.99").unwrap();
+        let viewer = session(&dir, "vera", Some("viewer"));
+        let owner = session(&dir, "owner", None);
+        let events = get(&dir, &events_path, &viewer);
+        assert!(events.contains("92.43.75.x:4242") && !events.contains("92.43.75.13"), "{events}");
+        assert!(!events.contains("m8 admin act"), "{events}");
+        let journal = get(&dir, "/api/debug/log", &session(&dir, "olav", Some("operator")));
+        assert!(!journal.contains("92.43.75.1") && !journal.contains("m8 admin act"), "{journal}");
+        let guard = get(&dir, "/api/guard", &viewer);
+        assert!(!guard.contains("92.43.75.99") && guard.contains("blockedRefs"), "{guard}");
+        // Negative control: the Owner with a fresh code sees it all.
+        let events = get(&dir, &events_path, &owner);
+        assert!(events.contains("92.43.75.13:4242") && events.contains("m8 admin act"), "{events}");
+        assert!(get(&dir, "/api/guard", &owner).contains("92.43.75.99"));
+        // A shortened entry can still be taken off the list.
+        assert!(crate::guard::unblock(&crate::guard::entry_ref("92.43.75.99")));
+        assert!(!crate::guard::unblock("ref:0000000000000000"));
+    }
+
+    /// M9: one computer cannot take all the places.
+    #[test]
+    fn m9_one_address_cannot_fill_the_server() {
+        let slots = Arc::new(Slots::default());
+        let far: IpAddr = "198.51.100.1".parse().unwrap();
+        let held: Vec<_> = (0..MAX_WEB_CONNECTIONS).filter_map(|_| slots.take(far)).collect();
+        assert_eq!(held.len(), MAX_PER_ADDRESS);
+        let others: Vec<_> = (0..200u8).filter_map(|n| slots.take(IpAddr::from([203, 0, 113, n]))).collect();
+        assert_eq!(held.len() + others.len(), MAX_WEB_CONNECTIONS - LOOPBACK_RESERVE);
+        let local: Vec<_> = (0..MAX_WEB_CONNECTIONS).filter_map(|_| slots.take(IpAddr::from([127, 0, 0, 1]))).collect();
+        assert_eq!(local.len(), LOOPBACK_RESERVE, "this machine still gets in");
+        // Negative control: places come back.
+        drop(held);
+        assert!(slots.take(far).is_some());
+        assert!(HEAD_TIMEOUT < HTTP_TIMEOUT);
+    }
+
+    /// L9: the dashboard page forbids plugins, framing and foreign scripts.
+    #[test]
+    fn l9_the_dashboard_page_has_a_content_security_policy() {
+        let (dir, _guard) = setup("l9");
+        for path in ["/", "/login"] {
+            let answer = get(&dir, path, &session(&dir, "owner", None));
+            let head = answer.split("\r\n\r\n").next().unwrap();
+            assert!(head.contains("Content-Security-Policy: default-src 'self'") && head.contains("object-src 'none'"), "{head}");
+        }
+        // Negative control: an API answer is not a page.
+        assert!(!get(&dir, "/api/access/me", &session(&dir, "owner", None)).contains("Content-Security-Policy"));
+    }
+
+    /// F2: the reverse proxy's connections carry many visitors, who are counted one by one.
+    #[test]
+    fn f2_visitors_behind_the_proxy_are_counted_each_for_themselves() {
+        let slots = Arc::new(Slots::default());
+        let proxy: IpAddr = "192.168.1.245".parse().unwrap();
+        let held: Vec<_> = (0..30).filter_map(|_| slots.take_from(proxy, Some(proxy))).collect();
+        assert_eq!(held.len(), 30);
+        let stranger: IpAddr = "198.51.100.1".parse().unwrap();
+        let others: Vec<_> = (0..30).filter_map(|_| slots.take_from(stranger, Some(proxy))).collect();
+        assert_eq!(others.len(), MAX_PER_ADDRESS, "control: anybody else is held to the limit");
+        let one: IpAddr = "203.0.113.1".parse().unwrap();
+        let mut visits: Vec<_> = (0..30).filter_map(|_| slots.take_visitor(one)).collect();
+        assert_eq!(visits.len(), MAX_PER_ADDRESS);
+        assert!(slots.take_visitor("203.0.113.2".parse().unwrap()).is_some());
+        visits.pop();
+        assert!(slots.take_visitor(one).is_some(), "places come back");
+
+        // MeshCore sessions have their own, smaller limit.
+        let mine: Vec<_> = (0..10).filter_map(|_| slots.take_mesh(Some(one))).collect();
+        assert_eq!(mine.len(), MESH_PER_ADDRESS);
+        let rest: Vec<_> = (0..40).filter_map(|_| slots.take_mesh(None)).collect();
+        assert_eq!(mine.len() + rest.len(), MAX_MESH_SESSIONS);
+        assert!(slots.take_mesh(Some("203.0.113.3".parse().unwrap())).is_none());
+        drop(mine);
+        assert!(slots.take_mesh(Some(one)).is_some());
+    }
+
+    /// F2 through `handle`: a visitor at the limit is refused, another one behind the same proxy is not.
+    #[test]
+    fn f2_one_visitor_behind_the_proxy_cannot_take_every_place() {
+        let (dir, _guard) = setup("f2");
+        crate::accounts::set_https_front(true);
+        let slots = Arc::new(Slots::default());
+        let held: Vec<_> = (0..MAX_PER_ADDRESS).filter_map(|_| slots.take_visitor("203.0.113.50".parse().unwrap())).collect();
+        let ask = |visitor: &str| {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let address = listener.local_addr().unwrap();
+            let request = format!("GET /nothing HTTP/1.1\r\nHost: localhost\r\nX-Forwarded-For: {visitor}\r\n\r\n");
+            let client = thread::spawn(move || {
+                let mut stream = TcpStream::connect(address).unwrap();
+                stream.write_all(request.as_bytes()).unwrap();
+                let mut response = Vec::new();
+                stream.read_to_end(&mut response).unwrap();
+                String::from_utf8_lossy(&response).into_owned()
+            });
+            let (stream, _) = listener.accept().unwrap();
+            let (tx, _rx) = std::sync::mpsc::channel();
+            handle(Conn::Plain(stream), "key", &dir, tx, &slots);
+            client.join().unwrap()
+        };
+        let (full, other) = (ask("203.0.113.50"), ask("203.0.113.51"));
+        crate::accounts::set_https_front(false);
+        assert!(full.starts_with("HTTP/1.1 429"), "{full}");
+        assert!(other.starts_with("HTTP/1.1 404"), "{other}");
+        drop(held);
+    }
+
+    /// F2: the MeshCore handshake and proof have one time for the whole, however slowly the bytes come.
+    #[test]
+    fn f2_a_trickling_meshcore_session_ends_at_its_deadline() {
+        let dir = std::env::temp_dir().join(format!("maarse-web-mesh-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let client = thread::spawn(move || {
+            let mut stream = TcpStream::connect(address).unwrap();
+            stream.write_all(b"GET /meshcore/session HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n").unwrap();
+            // A masked text frame of 125 bytes, sent a byte at a time.
+            let frame = [&[0x81u8, 0xfd, 0, 0, 0, 0][..], &[b'x'; 125]].concat();
+            for byte in frame.iter().take(60) {
+                if stream.write_all(&[*byte]).is_err() {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(100));
+            }
+        });
+        let (mut stream, _) = listener.accept().unwrap();
+        let (request, _) = read_head(&mut stream, Instant::now() + HEAD_TIMEOUT).unwrap();
+        stream.set_write_timeout(Some(HTTP_TIMEOUT)).unwrap();
+        let started = Instant::now();
+        mesh_session(stream, request, &dir, Duration::from_millis(700));
+        assert!(started.elapsed() < Duration::from_secs(3), "{:?}", started.elapsed());
+        client.join().unwrap();
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// F7a: a trail token is not taken over plain HTTP from another computer. F6: a second search waits.
+    #[test]
+    fn f7a_the_trail_needs_the_same_connection_as_a_password_and_searches_take_turns() {
+        let (dir, _guard) = setup("f7a");
+        let auth = crate::accounts::instance(&dir);
+        let (id, token) = auth.create_api_token("MCP", "read", vec![], "local", None, "owner", crate::accounts::unix_now()).unwrap();
+        let ask = |extra: &str| request(&dir, &format!("GET /api/trail/agent/search?q=ab HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {token}\r\n{extra}\r\n"));
+        let owner = session(&dir, "owner", None);
+        let body = format!("{{\"id\":\"{id}\",\"on\":true}}");
+        let on = request(&dir, &format!("POST /api/access/tokens/trail HTTP/1.1\r\nHost: localhost\r\n{owner}Content-Length: {}\r\n\r\n{body}", body.len()));
+        assert!(on.starts_with("HTTP/1.1 200"), "{on}");
+        // Something that forwarded for another computer: the same rule as for a password.
+        let far = ask("X-Forwarded-For: 198.51.100.9\r\n");
+        assert!(far.starts_with("HTTP/1.1 403") && far.contains("https_required"), "{far}");
+        let near = ask("");
+        assert!(!near.starts_with("HTTP/1.1 403") && !near.starts_with("HTTP/1.1 429"), "control: {near}");
+        let turn = crate::trail::token_turn("token:another", crate::trail::now_ms()).unwrap();
+        let busy = ask("");
+        drop(turn);
+        assert!(busy.starts_with("HTTP/1.1 429"), "{busy}");
+    }
+
+    /// F5 in the web server's own handlers: behind HTTPS the plain origin of the same host changes nothing.
+    #[test]
+    fn f5_the_plain_origin_changes_nothing_behind_https() {
+        let (dir, _guard) = setup("f5");
+        let owner = session(&dir, "owner", None);
+        let post = |origin: &str, extra: &str| request(&dir, &format!("POST /api/announce HTTP/1.1\r\nHost: localhost\r\nOrigin: {origin}\r\n{owner}{extra}Content-Length: 0\r\n\r\n"));
+        assert!(post("http://localhost", "").starts_with("HTTP/1.1 200"), "control: plain HTTP on this machine");
+        crate::accounts::set_https_front(true);
+        let extra = "X-Forwarded-Proto: https\r\nX-Forwarded-For: 203.0.113.9\r\n";
+        let (plain, secure) = (post("http://localhost", extra), post("https://localhost", extra));
+        crate::accounts::set_https_front(false);
+        assert!(plain.starts_with("HTTP/1.1 403"), "{plain}");
+        assert!(secure.starts_with("HTTP/1.1 200"), "{secure}");
     }
 }

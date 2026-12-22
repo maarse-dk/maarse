@@ -73,7 +73,10 @@ impl Node {
             m.next_deposit = Some(Instant::now() + wait);
         }
         if !held {
+            // Our own user's letter came in on no link, also when a packet is being handled right now.
+            let before = self.mail_from.replace(super::OWN_LETTER.into());
             held = self.store_mail_local(dest, sealed.clone(), true, false);
+            self.mail_from = before;
             if held {
                 if let Some(m) = self.outbox.get_mut(&msg_id) {
                     m.held = true;
@@ -490,7 +493,7 @@ mod tests {
         let to = n.identity.public();
         let len = maarse_crypto::seal::seal_direct(&friend, &to, &mut OsRng, b"\x00while you were away", &mut sealed).unwrap();
         for _ in 0..2 {
-            n.handle(In::MailFetched { recipient: n.addr, items: vec![sealed[..len].to_vec()] });
+            n.handle(In::MailFetched { recipient: n.addr, items: vec![sealed[..len].to_vec()], from: Vec::new() });
         }
         let shown = events(&rx).iter().filter(|e| matches!(e, Event::DirectReceived { .. })).count();
         assert_eq!(shown, 1);

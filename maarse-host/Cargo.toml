@@ -50,6 +50,8 @@ rcgen = "0.14"
 time = "0.3"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 subtle = "2"
+# Signatures of the feed and the commands between backbones (hubs/).
+ed25519-dalek = { version = "2", default-features = false }
 
 [features]
 # The IP tunnel (VPN) is switched off for now (2026-12-12): not part of releases.

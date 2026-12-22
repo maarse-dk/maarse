@@ -88,6 +88,8 @@ object Cmd {
     fun sweepRecStart(startKhz: Long, stepKhz: Int, durationS: Int, intervalDs: Int, thrDb: Int) = frame(0x3e) { u32(startKhz); u16(stepKhz); u16(durationS); u8(intervalDs); u8(thrDb) }
     fun sweepRecStop() = frame(0x3f) { }
     fun sweepRecStatus() = frame(0x43) { }
+    /** Which frequencies the radio can scan, and the band it is made for. */
+    fun spectrumInfo() = frame(0x54) { }
     fun setRadio(c: RadioCfg) = frame(0x0a) {
         u32(c.freq); u32(c.bw); u8(c.sf); u8(c.cr); u8(c.power); u16(c.duty); u16(c.preamble); u8(c.announce)
     }
@@ -185,7 +187,7 @@ object Cmd {
 }
 
 /** `PersonSetup` operations and `Person` states (maarse-core companion.rs). */
-object PersonOp { const val REFUSE_LINK = 11; const val CREATE = 1; const val RESTORE = 2; const val AWAIT_LINK = 3; const val LEAVE = 4; const val CANCEL = 5; const val REMOVE = 6; const val BACKUP = 7; const val RESTORE_BACKUP = 8; const val SYNC = 9 }
+object PersonOp { const val REFUSE_LINK = 11; const val CREATE = 1; const val RESTORE = 2; const val AWAIT_LINK = 3; const val LEAVE = 4; const val CANCEL = 5; const val REMOVE = 6; const val BACKUP = 7; const val RESTORE_BACKUP = 8; const val SYNC = 9; const val DEVICE_NAME = 12 }
 object PersonState { const val NONE = 0; const val AWAITING = 1; const val MEMBER = 2; const val RELINK = 3 }
 
 data class RadioCfg(val freq: Long, val bw: Long, val sf: Int, val cr: Int, val power: Int, val duty: Int, val preamble: Int, val announce: Int)
@@ -230,6 +232,8 @@ sealed class Ev {
     /** One spectrum sweep: `rssi` is -dBm x 2 for each step (255 = not measured). */
     data class Sweep(val seq: Int, val startKhz: Long, val stepKhz: Int, val rssi: IntArray) : Ev()
     /** How a spectrum recording on a radio goes: state 0 idle, 1 recording, 2 ready, 3 sending, 4 failed. */
+    /** What the radio can tune to and the band its matching and antenna are made for, in kHz. */
+    data class SpectrumInfo(val min: Long, val max: Long, val designLo: Long, val designHi: Long) : Ev()
     data class SweepRecState(val state: Int, val elapsedS: Int, val durationS: Int, val sweeps: Int, val bytes: Int) : Ev()
     data class Radio(val cfg: RadioCfg) : Ev()
     data class Regions(val strict: Boolean, val names: String) : Ev()
@@ -281,6 +285,11 @@ sealed class Ev {
         val state: Int, val master: Boolean, val person: String, val index: Int, val version: Long,
         val devices: List<Pair<String, Boolean>>, val words: String,
     ) : Ev()
+    /**
+     * The account's name (empty and version 0 = none chosen yet) and the own devices with their names, this one
+     * included. [ask]: the person should be asked for a name.
+     */
+    data class Names(val version: Long, val ask: Boolean, val account: String, val devices: List<Pair<String, String>>) : Ev()
     data class DeviceLinked(val device: String, val index: Int, val words: String) : Ev()
     /** On the master device: a removed device asks to be linked again. */
     data class RelinkRequest(val device: String, val words: String) : Ev()
@@ -342,6 +351,7 @@ fun decodeEvent(f: ByteArray): Ev {
         0xc0 -> Ev.DhtLine(r.u16(1), r.u8(3), r.u8(4) != 0, r.txt(5))
         0xbe -> GpsInfo.parse(f.copyOfRange(1, f.size))?.let { Ev.Gps(it) } ?: Ev.Unknown(t)
         0xbf -> Ev.Sweep(r.u16(1), r.u32(3), r.u16(7), IntArray(maxOf(0, f.size - 9)) { r.u8(9 + it) })
+        0xa8 -> Ev.SpectrumInfo(r.u32(1), r.u32(5), r.u32(9), r.u32(13))
         0xb9 -> Ev.SweepRecState(r.u8(1), r.u16(2), r.u16(4), r.u16(6), r.u16(8))
         0x91 -> Ev.Stats((1 until f.size - 4 step 5).map { r.u8(it) to r.i32(it + 1) })
         0x9b -> Ev.Board(r.u16(1))
@@ -383,11 +393,7 @@ fun decodeEvent(f: ByteArray): Ev {
         0x8c -> Ev.FileDone(r.u64(1), r.u8(9) != 0, r.u8(10) != 0, r.txt(11))
         0x8d -> Ev.FileStarted(r.u16(1), r.u64(3), r.u16(11))
         0x96 -> Ev.FileLimit(r.addr(1), r.u32(17), r.u8(21) and 1 != 0, r.u8(21) and 2 != 0)
-        0xc8 -> {
-            val vl = r.u8(24); val nl = r.u8(25 + vl)
-            fun s(o: Int, n: Int) = if (o + n <= f.size) String(f, o, n) else ""
-            Ev.Backbone(r.u16(1), r.u8(3), r.u32(4), r.addr(8), s(25, vl), s(26 + vl, nl), r.u8(26 + vl + nl))
-        }
+        0xc8 -> names(f) ?: Ev.Unknown(t)
         0xad -> Ev.Deleted(r.addr(1), r.u8(17), r.u32(18), f.copyOfRange(minOf(22, f.size), f.size))
         0xa5 -> Ev.Call(r.addr(1), f.copyOfRange(minOf(17, f.size), f.size))
         0xb5 -> Ev.DeviceLinked(r.addr(1), r.u8(17), r.txt(18))
@@ -408,6 +414,29 @@ fun decodeEvent(f: ByteArray): Ev {
         0xb3 -> Ev.HistoryInfo(r.u16(2), r.u32(4))
         else -> Ev.Unknown(t)
     }
+}
+
+/** `Names` (0xc8): version (u32), flags, account name, then each own device and its name. Null if cut short. */
+private fun names(f: ByteArray): Ev.Names? {
+    if (f.size < 8) return null
+    val r = Rd(f)
+    var o = 6
+    fun text(): String? {
+        if (o >= f.size) return null
+        val n = r.u8(o)
+        if (o + 1 + n > f.size) return null
+        return String(f, o + 1, n).also { o += 1 + n }
+    }
+    val account = text() ?: return null
+    if (o >= f.size) return null
+    val count = r.u8(o++)
+    val devices = (0 until count).map {
+        if (o + 16 > f.size) return null
+        val addr = r.addr(o)
+        o += 16
+        addr to (text() ?: return null)
+    }
+    return Ev.Names(r.u32(1), r.u8(5) and 1 != 0, account, devices)
 }
 
 /** App data fields as in maarse-core::appdata (0x03 position, 0x04 telemetry, 0x05 name). */

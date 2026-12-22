@@ -64,6 +64,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -85,12 +86,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dk.maarse.app.Node
 import dk.maarse.app.hex
+import dk.maarse.app.tr
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Admin screen for a logged-in repeater, room or sensor: Status, Command Line and Settings, as in the MeshCore app. */
+/** Admin screen for a logged-in MeshCore repeater, room or sensor: status hero and the segments Overview, Radio, Neighbours, Advanced. */
 /** The look of the main app: the green accent for actions, red for errors. MeshCore is only marked with its small violet tag. */
 private val RAmber: Color @Composable get() = MaterialTheme.colorScheme.primary
 private val RAmberDark: Color @Composable get() = MaterialTheme.colorScheme.secondaryContainer
@@ -173,54 +175,100 @@ private fun duration(seconds: Long): String {
 
 // ------------------------------------------------------------------ The screen
 
+/** The segments of a logged-in MeshCore repeater, the same words and order as a Må:rse repeater and the PC client. */
+private val SEGMENTS = listOf("Overview", "Radio", "Neighbours", "Advanced")
+
+/** Which segment each tool lives in (docs/design/repeater-admin.md). Reboot and Log out are red buttons, not rows. */
+private val TOOL_SEGMENT = mapOf(
+    "owner" to 0, "advert" to 0, "position" to 0, "clock" to 0, "telemetry" to 0, "version" to 0,
+    "repeat" to 1, "network" to 1, "intervals" to 1, "regions" to 1,
+    "access" to 3, "adminpw" to 3, "guestpw" to 3, "identity" to 3, "console" to 3,
+)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RepeaterAdminScreen(n: dk.maarse.app.Node.McNode, name: String, mc: Node.MeshCoreAccess, admin: Boolean, onLogout: () -> Unit) {
-    val title = when (n.type) { 3 -> "Room Admin"; 4 -> "Sensor"; else -> "Repeater Admin" }
     val tool = Rep.tool
+    val scope = rememberCoroutineScope()
+    var ask by remember { mutableStateOf<String?>(null) }   // "logout" or "reboot"
     BackHandler { if (tool != null) Rep.tool = null else onLogout() }
     LaunchedEffect(n.key) { Rep.reset() }
-    val imeUp = WindowInsets.isImeVisible
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { if (tool != null) Rep.tool = null else onLogout() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    NetworkTag()
-                }
-                Text(name, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            OutlinedButton(onClick = onLogout, shape = RoundedCornerShape(18.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("Log out") }
-        }
-        Box(Modifier.fillMaxWidth().background(if (admin) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(if (admin) "You are logged in as an Admin" else "Logged in as a guest: status and sensor readings only", fontSize = 13.sp,
-                color = if (admin) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer)
-        }
+        SubTopBar(if (tool != null) (tools.firstOrNull { it.id == tool }?.title ?: if (tool == "console") "Console" else "Telemetry") else name,
+            { if (tool != null) Rep.tool = null else onLogout() }, raw = tool == null) { NetworkTag() }
         if (Rep.busy > 0) LinearProgressIndicator(Modifier.fillMaxWidth())
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
+                tool == "console" -> TerminalTab(n.key)
                 tool != null -> ToolScreen(tool, n, name, mc)
-                Rep.tab == 0 -> StatusTab(n.key, admin)
-                Rep.tab == 1 -> TerminalTab(n.key)
-                else -> SettingsTab(n.key, mc)
+                else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
+                    val mv = Rep.status["battery_mv"]?.toIntOrNull()
+                    StatusHero(
+                        tr(if (admin) "You control it" else "Guest access: status only"), if (admin) Dot.OK else Dot.WARN,
+                        value = mv?.let { "${Math.round((it - 3000) / 12.0).toInt().coerceIn(0, 100)} %" }, unit = mv?.let { "battery" },
+                    )
+                    SegmentedControl(SEGMENTS.map { tr(it) }, Rep.tab.coerceIn(0, 3), { Rep.tab = it },
+                        disabled = if (admin) emptySet() else setOf(1, 2, 3),
+                        whyDisabled = { "Log in with the administrator password to change this repeater." })
+                    when (Rep.tab) {
+                        0 -> {
+                            dk.maarse.app.RepeaterAccess.records.collectAsState().value
+                            val rec = dk.maarse.app.RepeaterAccess.record(dk.maarse.app.RepeaterAccess.mcKey(n.key))
+                            SignalCard(rec?.noise, rec?.rssi, rec?.snr, rec?.sigAt ?: 0)
+                            StatusTab(n.key, admin); ToolRows(0, admin)
+                        }
+                        1 -> { GroupTitle("Radio"); RadioCard(n.key); ToolRows(1, admin) }
+                        2 -> Column(Modifier.padding(horizontal = 16.dp)) { NeighboursPanel(n.key, mc) }
+                        else -> AdvancedTab(n.key, mc, admin) { ask = "reboot" }
+                    }
+                    Spacer(Modifier.height(20.dp))
+                    DestructiveButton(tr("Log out"), { ask = "logout" })
+                }
             }
-        }
-        // The keyboard hides the tab bar, so the command field is never pushed off the screen.
-        if (tool == null && !imeUp) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-            val tabs = buildList {
-                add(Triple(0, "Status", Icons.Default.Info))
-                if (admin) add(Triple(2, "Settings", Icons.Default.Settings))
-                if (admin) add(Triple(1, "Console", Icons.Default.Terminal))
-                if (!admin) add(Triple(3, "Telemetry", Icons.Default.BarChart))
-            }
-            for ((index, label, icon) in tabs) NavigationBarItem(
-                selected = Rep.tab == index || (index == 3 && Rep.tab == 3), onClick = { Rep.tab = index },
-                icon = { Icon(icon, label) }, label = { Text(label, fontSize = 11.sp, maxLines = 1) },
-            )
         }
     }
-    if (Rep.tab == 3 && tool == null) { Rep.tool = "telemetry"; Rep.tab = 0 }
+    when (ask) {
+        "logout" -> ConfirmDialog(tr("Log out of {0}?", name), tr("You need the password again to manage it. The repeater keeps running."), tr("Log out"), rawTitle = true,
+            onConfirm = { ask = null; onLogout() }, onDismiss = { ask = null }, icon = Icons.Default.Lock)
+        "reboot" -> ConfirmDialog(tr("Restart {0}?", name), tr("The repeater is off the air for a moment and you are logged out."), tr("Restart"), rawTitle = true,
+            onConfirm = { ask = null; scope.launch { val r = Rep.command(n.key, "reboot"); UndoBar.show(reply(r).removePrefix("ERROR ").ifEmpty { "Restarting…" }) } },
+            onDismiss = { ask = null }, icon = Icons.Default.RestartAlt)
+    }
+}
+
+/** The tools of one segment as rows; a guest sees only Telemetry. */
+@Composable
+private fun ToolRows(segment: Int, admin: Boolean) {
+    val list = tools.filter { TOOL_SEGMENT[it.id] == segment && (admin || it.id == "telemetry") }
+    if (list.isEmpty()) return
+    GroupTitle(if (segment == 0) "Tools" else "More settings")
+    Group {
+        list.forEachIndexed { i, t ->
+            ListRow(t.title, sub = t.subtitle, leading = { Tile(t.icon) }, onClick = { Rep.tool = t.id })
+            if (i < list.lastIndex) RowDivider(60.dp)
+        }
+    }
+}
+
+/** Advanced: the name and public key, the console, passwords, access list and identity, and the restart. */
+@Composable
+private fun AdvancedTab(key: String, mc: Node.MeshCoreAccess, admin: Boolean, onReboot: () -> Unit) {
+    GroupTitle("Public info")
+    Card { FieldRow(key, RField("Name", "get name", { "set name $it" })) }
+    Card {
+        Text("Public key", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(mc.repeaterKey.ifEmpty { key }, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+    }
+    GroupTitle("Console and access")
+    Group {
+        ListRow("Console", sub = "Type MeshCore commands; replies take a few seconds", leading = { Tile(Icons.Default.Terminal) }, onClick = { Rep.tool = "console" })
+        val list = tools.filter { TOOL_SEGMENT[it.id] == 3 }
+        list.forEach { t -> RowDivider(60.dp); ListRow(t.title, sub = t.subtitle, leading = { Tile(t.icon) }, onClick = { Rep.tool = t.id }) }
+    }
+    if (admin) {
+        Spacer(Modifier.height(20.dp))
+        DestructiveButton(tr("Restart the repeater"), onReboot)
+    }
 }
 
 // ------------------------------------------------------------------ Status
@@ -234,44 +282,39 @@ private fun StatusTab(key: String, admin: Boolean) {
         if (failed(text)) { Rep.statusNote = text.removePrefix("ERROR ").trim(); return@launch }
         Rep.status.clear()
         for (line in text.lines()) line.split(' ', limit = 2).takeIf { it.size == 2 }?.let { Rep.status[it[0]] = it[1] }
+        dk.maarse.app.RepeaterAccess.onSignal(dk.maarse.app.RepeaterAccess.mcKey(key), Rep.status["noise_floor"]?.toDoubleOrNull()?.toInt(),
+            Rep.status["last_rssi"]?.toDoubleOrNull()?.toInt(), Rep.status["last_snr"]?.toDoubleOrNull()?.toInt())
         if (admin) { val clock = Rep.command(key, "clock"); if (!failed(clock)) Rep.clockText = reply(clock) }
     }
-    LaunchedEffect(key) { refresh() }
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            if (Rep.statusNote.isNotEmpty()) Text(Rep.statusNote, color = RDanger)
-            val s = Rep.status
-            if (s.isEmpty() && Rep.statusNote.isEmpty()) Text("Asking the node for its status…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            // Status tiles first: the numbers you look at most, two to a row.
-            val tiles = buildList {
-                s["battery_mv"]?.toIntOrNull()?.let { mv ->
-                    val pct = Math.round((mv - 3000) / 12.0).toInt().coerceIn(0, 100)
-                    add(Triple("Battery", "$pct %", "${"%.2f".format(mv / 1000.0)} V"))
-                }
-                s["uptime"]?.toLongOrNull()?.let { add(Triple("Uptime", "${it / 86400} d ${it % 86400 / 3600} h", duration(it))) }
-                if (Rep.clockText.isNotEmpty()) add(Triple("Clock", Rep.clockText, ""))
-                s["last_rssi"]?.let { add(Triple("Last RSSI", it, "")) }
-                s["last_snr"]?.let { add(Triple("Last SNR", it, "")) }
-                s["noise_floor"]?.let { add(Triple("Noise floor", "$it dB", "")) }
+    LaunchedEffect(key) { if (Rep.status.isEmpty()) refresh() }
+    GroupTitle("Status")
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (Rep.statusNote.isNotEmpty()) Text(Rep.statusNote, color = RDanger)
+        val s = Rep.status
+        if (s.isEmpty() && Rep.statusNote.isEmpty()) Text("Asking the node for its status…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Status tiles first: the numbers you look at most, two to a row.
+        val tiles = buildList {
+            s["battery_mv"]?.toIntOrNull()?.let { mv ->
+                val pct = Math.round((mv - 3000) / 12.0).toInt().coerceIn(0, 100)
+                add(Triple("Battery", "$pct %", "${"%.2f".format(mv / 1000.0)} V"))
             }
-            tiles.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { (l, v, sub) -> StatTile(l, v, sub, Modifier.weight(1f)) }
-                    if (row.size == 1) Box(Modifier.weight(1f))
-                }
-            }
-            if (s["tx_airtime"] != null) Item("Total airtime", "TX: ${duration(s["tx_airtime"]!!.toLongOrNull() ?: 0)}\nRX: ${duration(s["rx_airtime"]?.toLongOrNull() ?: 0)}")
-            if (s["sent"] != null) Item("Packets sent", "${s["sent"]}  (flood ${s["sent_flood"]}, direct ${s["sent_direct"]})")
-            if (s["recv"] != null) Item("Packets received", "${s["recv"]}  (flood ${s["recv_flood"]}, direct ${s["recv_direct"]})")
-            if (s["dups_flood"] != null) Item("Duplicates", "flood ${s["dups_flood"]}, direct ${s["dups_direct"]}")
-            if (s["errors"] != null) Item("Errors", "events ${s["errors"]}, receive errors ${s["recv_errors"]}  ·  queue ${s["queue"]}")
-            Spacer(Modifier.height(64.dp))   // room for the refresh button
+            s["uptime"]?.toLongOrNull()?.let { add(Triple("Uptime", "${it / 86400} d ${it % 86400 / 3600} h", duration(it))) }
+            if (Rep.clockText.isNotEmpty()) add(Triple("Clock", Rep.clockText, ""))
+            // Last RSSI, SNR and the noise floor are in the Signal card above.
         }
-        Box(
-            Modifier.align(Alignment.BottomEnd).padding(20.dp).size(56.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable { refresh() }, contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Default.Refresh, "Refresh") }
+        tiles.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { (l, v, sub) -> StatTile(l, v, sub, Modifier.weight(1f)) }
+                if (row.size == 1) Box(Modifier.weight(1f))
+            }
+        }
+        if (s["tx_airtime"] != null) Item("Total airtime", "TX: ${duration(s["tx_airtime"]!!.toLongOrNull() ?: 0)}\nRX: ${duration(s["rx_airtime"]?.toLongOrNull() ?: 0)}")
+        if (s["sent"] != null) Item("Packets sent", "${s["sent"]}  (flood ${s["sent_flood"]}, direct ${s["sent_direct"]})")
+        if (s["recv"] != null) Item("Packets received", "${s["recv"]}  (flood ${s["recv_flood"]}, direct ${s["recv_direct"]})")
+        if (s["dups_flood"] != null) Item("Duplicates", "flood ${s["dups_flood"]}, direct ${s["dups_direct"]}")
+        if (s["errors"] != null) Item("Errors", "events ${s["errors"]}, receive errors ${s["recv_errors"]}  ·  queue ${s["queue"]}")
     }
+    SecondaryButton(tr("Ask again"), { refresh() }, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), enabled = Rep.busy == 0)
 }
 
 @Composable
@@ -376,30 +419,6 @@ private val tools = listOf(
     RToolDef("version", "Version", "Get repeater firmware version.", Icons.Default.Info,
         actions = listOf(RAction("Show firmware version", "ver"))),
 )
-
-@Composable
-private fun SettingsTab(key: String, mc: Node.MeshCoreAccess) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-        Section("Public Info")
-        Card { FieldRow(key, RField("Name", "get name", { "set name $it" })) }
-        Card {
-            Text("Public key", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(mc.repeaterKey.ifEmpty { key }, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-        }
-        Section("Radio Settings")
-        RadioCard(key)
-        Section("Extra Tools")
-        for (t in tools) Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable { Rep.tool = t.id }.padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Icon(t.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(Modifier.weight(1f)) { Text(t.title, fontSize = 17.sp); Text(t.subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
 
 @Composable
 private fun Section(title: String) {
@@ -511,15 +530,11 @@ private fun ToolScreen(id: String, n: dk.maarse.app.Node.McNode, name: String, m
     var result by remember(id) { mutableStateOf("") }
     var confirm by remember(id) { mutableStateOf<RAction?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(def?.title ?: "Telemetry", Modifier.padding(horizontal = 8.dp), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         if (def != null) Text(def.subtitle, Modifier.padding(horizontal = 8.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         def?.fields?.forEach { f -> Card { FieldRow(key, f) } }
         def?.actions?.forEach { a ->
-            Button(
-                onClick = { if (a.confirm != null) confirm = a else scope.launch { result = reply(Rep.command(key, a.command)).removePrefix("ERROR ") } },
-                Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (a.danger) Color(0xFF6B3A33) else RAmber, contentColor = if (a.danger) RDanger else RAmberText),
-            ) { Text(a.label, fontWeight = FontWeight.SemiBold) }
+            val run = { if (a.confirm != null) confirm = a else scope.launch { result = reply(Rep.command(key, a.command)).removePrefix("ERROR ") } }
+            if (a.danger) DestructiveButton(tr(a.label), { run() }, Modifier.padding(horizontal = 0.dp)) else PrimaryButton(tr(a.label), { run() })
         }
         if (result.isNotEmpty()) Text(result, fontFamily = FontFamily.Monospace, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF0A100D)).padding(12.dp))
         when (id) {
@@ -531,12 +546,9 @@ private fun ToolScreen(id: String, n: dk.maarse.app.Node.McNode, name: String, m
         }
     }
     confirm?.let { a ->
-        AlertDialog(
-            onDismissRequest = { confirm = null },
-            title = { Text("${a.label}?") }, text = { Text(a.confirm.orEmpty()) },
-            confirmButton = { TextButton(onClick = { confirm = null; scope.launch { result = reply(Rep.command(key, a.command)).removePrefix("ERROR ") } }) { Text(a.label, color = RDanger) } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
-        )
+        ConfirmDialog(tr("{0}?", tr(a.label)), tr(a.confirm.orEmpty()), tr(a.label), rawTitle = true,
+            onConfirm = { confirm = null; scope.launch { result = reply(Rep.command(key, a.command)).removePrefix("ERROR ") } },
+            onDismiss = { confirm = null }, icon = Icons.Default.RestartAlt)
     }
 }
 

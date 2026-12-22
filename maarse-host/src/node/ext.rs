@@ -88,7 +88,8 @@ impl Node {
             uptime_s: self.start.elapsed().as_secs() as u32,
             temp_dc: None,
         });
-        let name = (!self.ext.name.is_empty()).then_some(self.ext.name.as_bytes());
+        let visible = self.visible_name();
+        let name = (!visible.is_empty()).then_some(visible.as_bytes());
         let mut v = appdata::build(self.my_postbox.as_ref(), true, s.position(), tel.as_ref(), name);
         let flags = if self.router.hears_repeater(self.now_ms()) { appdata::ROLE_HEARS_REPEATER } else { 0 };
         appdata::push_role(&mut v, self.router.role.as_u8(), flags);
@@ -210,7 +211,7 @@ impl Node {
                     self.moved_to(s.lat_e7, s.lon_e7);
                 }
             }
-            Command::GetName => self.send_client(id, &Event::Name { name: text(self.ext.name.as_bytes()) }),
+            Command::GetName => self.send_client(id, &Event::Name { name: text(self.visible_name().as_bytes()) }),
             Command::GetSite => self.send_client(id, &Event::Site(self.ext.site.clone())),
             Command::SetSite(site) => {
                 self.ext.site = site;
@@ -224,12 +225,9 @@ impl Node {
                 self.announce();
             }
             Command::SetName { name } => {
-                self.ext.name = appdata::clean_name(&name)
-                    .map(|n| String::from_utf8_lossy(&n).into_owned())
-                    .unwrap_or_default();
-                super::datafiles::write(&self.data_dir, "name.txt", &format!("{}\n", self.ext.name));
-                self.broadcast(&Event::Name { name: text(self.ext.name.as_bytes()) });
-                self.announce();
+                if let Err(e) = self.set_visible_name(&name) {
+                    self.send_client(id, &super::err_ev(0, error_code::BAD_FRAME, e));
+                }
             }
             other => return Some(other),
         }

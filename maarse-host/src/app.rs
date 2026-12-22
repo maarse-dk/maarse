@@ -12,13 +12,23 @@ macro_rules! eprintln {
     ($($t:tt)*) => {{ let s = format!($($t)*); std::eprintln!("{s}"); crate::service::push(&s, true); }};
 }
 
+mod access;
+mod dashboard_tls;
+mod hub;
+mod hubs;
+mod audit;
 mod admin;
+mod accounts;
+mod accounts_http;
+mod totp;
 mod sensors;
 mod meshcore_access;
 mod meshcore_gateway;
+mod gateway_firmware;
 mod gateway_manage;
 mod meshcore_import;
 mod debug;
+mod trail;
 mod telemetry;
 mod dht;
 mod guard;
@@ -54,6 +64,8 @@ mod shareapp;
 mod tunnel;
 mod wardriving;
 mod web;
+#[cfg(test)]
+mod security_tests;
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -61,6 +73,14 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{Sender, SyncSender};
 
 pub type LinkId = u32;
+
+/// An account name version is the time of the change. One more than a day
+/// ahead of `now` is refused: it would outlive every later rename. A clock
+/// from before 2025 is wrong itself, so it cannot judge.
+pub(crate) fn name_version_plausible(version: u32, now: u32) -> bool {
+    const CLOCK_SET: u32 = 1_735_689_600;
+    now < CLOCK_SET || version <= now.saturating_add(86_400)
+}
 
 /// Writes to a link without blocking the node's routing loop.
 #[derive(Clone)]
@@ -107,6 +127,14 @@ static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 
 pub fn next_id() -> u32 {
     NEXT_ID.fetch_add(1, Ordering::Relaxed)
+}
+
+/// What "Erase waiting mail" threw away. Counts only, never contents.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct MailErased {
+    pub people: u64,
+    pub letters: u64,
+    pub bytes: u64,
 }
 
 /// Messages for the node's main loop.
@@ -165,6 +193,8 @@ pub enum In {
     /// Take a node out of the dashboard, the public map and the history
     /// (the dashboard's Nodes tab). It comes back if it is heard again.
     ForgetNode(String),
+    /// The dashboard's "Erase waiting mail": the post office's letters are thrown away and counted.
+    EraseWaitingMail { reply: Sender<Result<MailErased, String>> },
     /// A DHT node's capabilities (answer to `Req::Caps`).
     DhtCaps {
         id: maarse_core::Address,
@@ -185,9 +215,13 @@ pub enum In {
     MailFetched {
         recipient: maarse_core::Address,
         items: Vec<Vec<u8>>,
+        /// The endpoint of the post office each item came from, in step with `items` (for the trail).
+        from: Vec<String>,
     },
     /// A DHT request from another backbone host; the answer is sent on `reply`.
     DhtRequest {
+        /// The address the request came from (for the trail).
+        peer: Option<std::net::SocketAddr>,
         data: Vec<u8>,
         challenge: Option<[u8; 32]>,
         reply: Sender<Vec<u8>>,
@@ -246,6 +280,12 @@ pub struct Config {
     pub observe_allow: Vec<maarse_crypto::PublicIdentity>,
     /// `--observe-open`: a collector that also takes reports from nodes it has seen announced (marked unverified).
     pub observe_open: bool,
+    /// `--dashboard-https`: the dashboard is reached through HTTPS (a reverse proxy on this machine), so passwords may be sent to it.
+    pub dashboard_https: bool,
+    /// `--dashboard-tls on|off` (maarse-server): answer HTTPS on the dashboard port too, with the server's own certificate.
+    pub dashboard_tls: bool,
+    /// `--dashboard-proxy <ip>`: the reverse proxy when it runs on another machine.
+    pub dashboard_proxy: Option<std::net::IpAddr>,
     /// Sharing anonymous statistics with the default collector (on unless `--no-observe`): radio reception only.
     pub observe_default: bool,
     /// `--no-observe`: do not share anonymous statistics.
@@ -327,6 +367,10 @@ pub struct Config {
     /// (`--send-every`; `None`: 6 h for a node that forwards, 12 h otherwise).
     pub send_every_s: Option<u32>,
     pub meshcore_gateway: Option<SocketAddr>,
+    /// `--hub-feed`: where other backbones (hubs) connect to see this one (default 0.0.0.0:4344; `off` switches it off).
+    pub hub_feed: Option<SocketAddr>,
+    /// `--hub-feed-host`: the address pairing codes tell hubs to use.
+    pub hub_feed_host: Option<String>,
     pub meshcore_worker: SocketAddr,
     /// MQTT bridge (`--mqtt`).
     pub mqtt: Option<mqtt::MqttConfig>,
@@ -496,9 +540,22 @@ Usage: maarse-host [options]
                         a DNS name with several backbone nodes behind it;
                         all of them become peers (can be repeated)
   --set-admin-password <password>
-                        maarse-server: set the dashboard's admin password and exit
+                        maarse-server: set the password of the dashboard account
+                        'owner' (at least 10 characters) and exit; it shows in the
+                        process list, so prefer --set-admin-password-stdin
   --set-admin-password-stdin
-                        set the dashboard password from one line on stdin and exit
+                        the same, read from one line on stdin (recommended)
+  --recover-owner [login]
+                        maarse-server: at this machine, turn off the Owner's two-step
+                        login once and force a new setup at the next login, then exit
+  --dashboard-https     the dashboard is reached through HTTPS (a reverse proxy on
+                        this machine): passwords are accepted from other computers
+  --dashboard-tls <on|off>
+                        maarse-server: the dashboard port also answers https://, with a
+                        certificate from the server's own authority (default on)
+  --dashboard-proxy <ip>
+                        the reverse proxy when it runs on another machine (with
+                        --dashboard-https)
   --no-post-office      do not keep mail for others (told to the backbone,
                         so no one picks this host as a replica)
   --modem-key <passphrase>
@@ -545,6 +602,11 @@ Usage: maarse-host [options]
                         only for nodes heard over our own radio, or on a retry)
   --meshcore-gateway <addr:port>  accept outbound MeshCore gateways over TLS
   --meshcore-worker <addr:port>  loopback KISS listener for the radio worker (default: 127.0.0.1:5057)
+  --hub-feed <addr:port>
+                        maarse-server: where other backbones (hubs) connect to see this
+                        one, over TLS with a pairing code (default: 0.0.0.0:4344;
+                        the word off switches it off)
+  --hub-feed-host <name>  the address pairing codes tell hubs to use for this backbone
   --mqtt <host:port>    MQTT bridge: publish received telemetry, positions and
                         channel messages as JSON, with Home Assistant discovery
   --mqtt-prefix <topic> topic prefix (default: maarse)
@@ -717,6 +779,14 @@ pub fn phone_mode() -> bool {
     PHONE_MODE.load(Ordering::Relaxed)
 }
 
+/// The system's name of this machine, where the program embedding the host knows it (the phone model).
+pub(crate) static SYSTEM_NAME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// Sets the name a device nobody has named goes by (library use).
+pub fn set_system_name(name: String) {
+    let _ = SYSTEM_NAME.set(name);
+}
+
 /// Marks the host as the phone app's own node (library use).
 pub fn set_phone_mode(on: bool) {
     PHONE_MODE.store(on, Ordering::Relaxed);
@@ -774,6 +844,9 @@ pub fn parse_from(argv: Vec<String>) -> Result<Config, String> {
         observe_to: None,
         observe_allow: Vec::new(),
         observe_open: false,
+        dashboard_https: false,
+        dashboard_tls: true,
+        dashboard_proxy: None,
         observe_default: false,
         no_observe: false,
         public_channels: Vec::new(),
@@ -811,6 +884,8 @@ pub fn parse_from(argv: Vec<String>) -> Result<Config, String> {
         no_bordercast: false,
         send_every_s: None,
         meshcore_gateway: None,
+        hub_feed: Some(SocketAddr::from(([0, 0, 0, 0], 4344))),
+        hub_feed_host: None,
         meshcore_worker: SocketAddr::from(([127, 0, 0, 1], 5057)),
         mqtt: None,
         aprs: None,
@@ -895,6 +970,15 @@ pub fn parse_from(argv: Vec<String>) -> Result<Config, String> {
             }
             "--share-open-channels" => c.share_open_channels = true,
             "--observe-open" => c.observe_open = true,
+            "--dashboard-https" => c.dashboard_https = true,
+            "--dashboard-tls" => {
+                c.dashboard_tls = match val("--dashboard-tls")?.as_str() {
+                    "on" => true,
+                    "off" => false,
+                    _ => return Err("--dashboard-tls: on or off".into()),
+                }
+            }
+            "--dashboard-proxy" => c.dashboard_proxy = Some(val("--dashboard-proxy")?.trim().parse().map_err(|_| "--dashboard-proxy: expected an IP address".to_string())?),
             "--no-observe" => c.no_observe = true,
             "--observe-to" => c.observe_to = Some(observe::Target::parse(&val("--observe-to")?)?),
             "--observe-allow" => {
@@ -995,6 +1079,11 @@ pub fn parse_from(argv: Vec<String>) -> Result<Config, String> {
             "--meshcore-gateway" => {
                 c.meshcore_gateway = Some(val("--meshcore-gateway")?.parse().map_err(|_| "invalid MeshCore gateway address")?);
             }
+            "--hub-feed" => {
+                let v = val("--hub-feed")?;
+                c.hub_feed = if v == "off" { None } else { Some(v.parse().map_err(|_| "--hub-feed: expected addr:port or off")?) };
+            }
+            "--hub-feed-host" => c.hub_feed_host = Some(val("--hub-feed-host")?),
             "--meshcore-worker" => {
                 c.meshcore_worker = val("--meshcore-worker")?.parse().map_err(|_| "invalid MeshCore worker address")?;
             }
@@ -1150,6 +1239,14 @@ fn open_browser(url: &str) {
 /// arguments are the Java runtime's, so they cannot be read back from std.
 static CLI: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
 
+/// The rule for a password set at the machine: the same length as everywhere else.
+fn check_owner_password(password: &str) -> Result<(), String> {
+    if password.chars().count() < accounts::MIN_PASSWORD || password.contains(['\r', '\n', '\0']) {
+        return Err(format!("The password must be a single line of at least {} characters", accounts::MIN_PASSWORD));
+    }
+    Ok(())
+}
+
 pub fn cli_args() -> Vec<String> {
     CLI.get().cloned().unwrap_or_else(|| std::env::args().skip(1).collect())
 }
@@ -1171,6 +1268,21 @@ pub fn run(cli: Vec<String>) {
         std::process::exit(code);
     }
     let first = cli.first().map(String::as_str);
+    if server_mode() && first == Some("--recover-owner") {
+        // The last Owner lost the phone and the recovery codes (decision 7): only someone at the machine can help.
+        let dir = cli.iter().position(|a| a == "--data").and_then(|i| cli.get(i + 1)).map(PathBuf::from).unwrap_or_else(default_data_dir);
+        let login = cli.get(1).filter(|a| !a.starts_with("--")).map(String::as_str);
+        match accounts::Auth::open(&dir).recover_owner_locally(login) {
+            Ok(name) => {
+                println!("Two-step login of '{name}' is turned off. At the next login a new setup is forced and all its sessions have ended.");
+                std::process::exit(0);
+            }
+            Err(e) => {
+                eprintln!("Could not recover the Owner: {e:?}");
+                std::process::exit(1);
+            }
+        }
+    }
     if server_mode() && matches!(first, Some("--set-admin-password" | "--set-admin-password-stdin")) {
         use std::io::Read;
         let dir = cli.iter().position(|a| a == "--data").and_then(|i| cli.get(i + 1)).map(PathBuf::from).unwrap_or_else(default_data_dir);
@@ -1184,14 +1296,17 @@ pub fn run(cli: Vec<String>) {
         } else {
             cli.get(1).filter(|p| !p.starts_with("--")).map(String::as_str).unwrap_or("")
         };
-        if pw.len() < 8 || pw.contains(['\r', '\n', '\0']) {
-            eprintln!("The admin password must be a single line of at least 8 characters");
+        if let Err(e) = check_owner_password(pw) {
+            eprintln!("{e}");
             std::process::exit(2);
+        }
+        if !from_stdin {
+            eprintln!("Note: a password on the command line shows in the process list and the shell history. Use --set-admin-password-stdin.");
         }
         match admin::set_password(&dir, pw) {
             Ok(()) => {
                 let _ = std::fs::remove_file(dir.join("admin-password.txt"));
-                println!("Admin password set in {}", dir.join("admin.hash").display());
+                println!("The password of the account owner is set in {}", dir.join("accounts.json").display());
                 std::process::exit(0);
             }
             Err(e) => {
@@ -1245,7 +1360,13 @@ pub fn run(cli: Vec<String>) {
     settings::SERVICE.store(cfg.service, std::sync::atomic::Ordering::Relaxed);
     if cfg.backbone {
         debug::enable();
+        accounts::set_https_front(cfg.dashboard_https);
+        accounts::set_trusted_proxy(cfg.dashboard_proxy);
+        if let Some(warning) = proxy_warning(cfg.dashboard_https, cfg.dashboard_proxy) {
+            settings::report(warning, true);
+        }
         admin::load_sessions(&cfg.data_dir);
+        access::install(&cfg.data_dir);
         match admin::ensure_password(&cfg.data_dir) {
             Ok(Some(_)) => println!("  Initial admin password is in {}", cfg.data_dir.join("admin-password.txt").display()),
             Ok(None) => {}
@@ -1271,6 +1392,16 @@ pub fn run(cli: Vec<String>) {
     settings::report(format!("  Data:     {}", cfg.data_dir.display()), false);
     // The traffic journal (debug.rs): every host records, the clients choose whether to show it.
     debug::set_journal(&cfg.data_dir);
+    // The compact searchable trail of interesting events (trail.rs), 14 days: on a server only, where the
+    // administrator searches it. Phones and PCs keep just the ring and the journal.
+    if cfg.backbone {
+        trail::init(&cfg.data_dir);
+        // Other backbones that see this one (hubs/): the feed port starts when a pairing code is made or a hub is paired.
+        hubs::start_from_identity(&cfg.data_dir, cfg.hub_feed, cfg.hub_feed_host.clone(), &node.address().0);
+        // Backbones this one shows as a hub (hub/): pulls their feeds and keeps the history.
+        let public_host = cfg.public_addr.as_deref().and_then(|a| a.rsplit_once(':')).map(|(host, _)| host.trim_matches(['[', ']']));
+        hub::start(&cfg.data_dir, &node.address().0, public_host);
+    }
     let key: String = node.public_identity().to_bytes().iter().map(|b| format!("{b:02x}")).collect();
     settings::report(format!("  Bulletin key (for --bulletin-key on receivers): {key}"), false);
     if !cfg.bulletin_keys.is_empty() {
@@ -1411,6 +1542,16 @@ pub fn run(cli: Vec<String>) {
     }
     if let Some(addr) = cfg.http {
         let token = web::access_token(&cfg.data_dir);
+        if server_mode() && cfg.dashboard_tls {
+            let host_of = |a: &String| a.rsplit_once(':').map_or(a.as_str(), |(host, _)| host).to_string();
+            let mut names: Vec<String> = cfg.public_addr.iter().map(host_of).collect();
+            names.extend(cfg.hub_feed_host.clone());
+            names.push(addr.ip().to_string());
+            match dashboard_tls::start(&cfg.data_dir, names) {
+                Ok(()) => settings::report(format!("  Dashboard HTTPS: on the same port (https://). Certificate authority fingerprint (SHA-256): {}", dashboard_tls::authority_fingerprint().unwrap_or_default()), false),
+                Err(e) => settings::report(format!("  Dashboard HTTPS: not available: {e}"), true),
+            }
+        }
         match web::spawn(addr, token.clone(), cfg.data_dir.clone(), tx.clone()) {
             Ok(()) => {
                 let url = format!("http://{addr}/");
@@ -1495,5 +1636,31 @@ mod send_every_tests {
         assert!(parse_send_every("0").is_err());
         assert!(parse_send_every("100").is_err());
         assert!(parse_send_every("often").is_err());
+    }
+}
+
+/// `--dashboard-proxy` names the proxy that `--dashboard-https` is about: alone it does nothing.
+fn proxy_warning(https: bool, proxy: Option<std::net::IpAddr>) -> Option<String> {
+    let proxy = proxy.filter(|_| !https)?;
+    Some(format!("  --dashboard-proxy {proxy} does nothing without --dashboard-https: add that line to settings.txt too, or nobody can sign in through the proxy."))
+}
+
+#[cfg(test)]
+mod owner_password_tests {
+    /// L8: a password set at the machine follows the same length rule as everywhere else.
+    #[test]
+    fn l8_the_command_line_wants_ten_characters() {
+        assert!(super::check_owner_password("123456789").is_err());
+        assert!(super::check_owner_password("two\nlines here").is_err());
+        assert!(super::check_owner_password("1234567890").is_ok());
+    }
+
+    /// F1: `--dashboard-proxy` alone is reported at start.
+    #[test]
+    fn f1_a_proxy_without_dashboard_https_is_warned_about() {
+        let proxy = Some(std::net::IpAddr::from([192, 168, 1, 245]));
+        assert!(super::proxy_warning(false, proxy).unwrap().contains("--dashboard-https"));
+        assert_eq!(super::proxy_warning(true, proxy), None);
+        assert_eq!(super::proxy_warning(false, None), None);
     }
 }

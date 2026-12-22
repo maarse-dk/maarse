@@ -1,0 +1,25 @@
+configuration:
+  public_network:
+    name: "Deltag i det offentlige net"
+    description: "Forbind til Må:rse-rygraden (nj01 og de servere, den peger på), så beskeder kan nå folk langt væk."
+  radio_serial:
+    name: "USB-radio (seriel port)"
+    description: "En Må:rse-radio på USB, for eksempel /dev/ttyACM0. Lad feltet være tomt, hvis du ikke har en."
+  radio_wifi:
+    name: "Wi-Fi-modem (vært:port)"
+    description: "Adressen på en Må:rse-radio på dit netværk, som vært:port. Lad feltet være tomt, hvis du ikke har en."
+  modem_key:
+    name: "Nøgle til Wi-Fi-modem"
+    description: "Nøglen til Wi-Fi-modemmen, hvis den har en."
+  mqtt_broker:
+    name: "MQTT-broker (vært:port)"
+    description: "Kun hvis du ikke bruger Mosquitto-tilføjelsen. Ikke localhost: brug adressen på den anden maskine eller tilføjelse."
+  mqtt_user:
+    name: "MQTT-bruger"
+    description: "Brugernavn til din egen MQTT-broker."
+  mqtt_password:
+    name: "MQTT-adgangskode"
+    description: "Adgangskode til din egen MQTT-broker."
+network:
+  8080/tcp: "Må:rse-webklienten (kræver adgangsnøglen fra tilføjelsens log)"
+  4242/tcp: "Backbone-forbindelser fra andre Må:rse-værter (valgfrit)"

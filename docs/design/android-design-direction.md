@@ -530,6 +530,15 @@ Rule 21 is checked on the dev phone with `adb shell wm size`, `wm density` and `
 
 A control is reachable when, at some scroll position, it lies completely inside the window and not under the status bar or the navigation bar. Results per screen and case are in [review-responsive-audit.md](review-responsive-audit.md).
 
+## Map markers in a crowd
+
+The Map never moves a pin away from its place. The same rules hold in the PC web client (`MapCluster.kt`, the `<map-cluster>` block of `index.html`).
+
+- Pins that would cover each other become one **bubble**: the count, in the middle of its members, 48 dp to hit. The ring round the count shows the share of each kind; an alarm inside makes the bubble the alarm colour. Bubbles carry no name.
+- **You** and the chosen point always stand alone. A bubble they would hide is drawn beside them with a line to its true place. APRS stations are a layer of their own and are not gathered.
+- A tap on a bubble zooms until its members stand apart. Members of one place (still on top of each other at the deepest zoom) open as a **ring** with thin lines to the true point (up to 8), or as a **list** sheet. On a map that cannot zoom that far (the plain grid on the phone) the list opens.
+- What a filter hides is a faint dot on the phone and not drawn on the PC.
+
 ## Zoomable boards
 
 A board with many small squares (Tilewords, 13 x 13) sits in a zoomable viewport instead of being scaled to the width, so every screen size works. Zoom 1 is "fit" and the limit is 3 x. It opens at fit when squares are at least 28 dp and otherwise zoomed in (squares of about 34 dp) on the last played word. Pinch, drag with inertia and clamping, and double tap to toggle; a tap on a square that is too small zooms in to it first.

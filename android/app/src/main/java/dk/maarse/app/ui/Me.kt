@@ -353,8 +353,12 @@ private fun MeshCoreMore(onNode: () -> Unit) {
         GroupRow("Sending settings",
             tr("{0} byte path hash", meshcore.radio.hashSize) + (if (meshcore.radio.scope.isEmpty()) " · " + tr("no region") else " · " + meshcore.radio.scope.split(",").joinToString(", ") { "#$it" }),
             leading = { RowIcon(Icons.Outlined.Tune, meshcore = true) }) { sending = true }
-        GroupRow("Repeater admin", "Status and settings of a repeater you can log in to", last = true,
-            leading = { RowIcon(Icons.Outlined.Router, meshcore = true) }) { repeaters = true }
+        // Repeaters and rooms have one home: You › Network › Repeaters (docs/design/repeater-admin.md). Sensors are logged in to here.
+        val sensors = meshcore.nodes.any { it.type == 4 }
+        ListRow("Repeaters", sub = "Shortcut · You › Network › Repeaters", leading = { RowIcon(Icons.Outlined.Router, meshcore = true) },
+            trailing = Trailing.Shortcut, onClick = { PageNav.open(MePage.REPEATERS) })
+        if (sensors) { RowDivider(); GroupRow("MeshCore sensors", "Log in to a sensor with its own password", last = true,
+            leading = { RowIcon(Icons.Outlined.Router, meshcore = true) }) { repeaters = true } }
     }
     if (sending) SendingSheet(meshcore.radio) { sending = false }
     if (repeaters) RepeaterSheet(onNode, meshcore.nodes) { repeaters = false }
@@ -405,19 +409,18 @@ private fun SendingSheet(radio: Node.McRadio, onDismiss: () -> Unit) {
     }
 }
 
-/** The repeaters (and rooms and sensors) your MeshCore radio hears. Opening one shows its page; logging in happens there. */
+/** The MeshCore sensors your radio hears (repeaters and rooms are in You › Network › Repeaters). Logging in happens on its page. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RepeaterSheet(onNode: () -> Unit, nodes: List<Node.McNode>, onDismiss: () -> Unit) {
-    val list = nodes.filter { it.type in 2..4 }.sortedWith(compareBy({ it.hops }, { it.name }))
+    val list = nodes.filter { it.type == 4 }.sortedWith(compareBy({ it.hops }, { it.name }))
     BareSheet(onDismiss) {
         Column {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Repeater admin", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("MeshCore sensors", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 NetworkTag()
             }
-            Hint("Choose a repeater, room or sensor. You log in on its page with its own password; nothing is sent until you do.")
-            if (list.isEmpty()) Hint("None heard yet. Repeaters your MeshCore radio hears show up here.")
+            Hint("Choose a sensor. You log in on its page with its own password; nothing is sent until you do.")
             Group {
                 list.forEachIndexed { i, n ->
                     GroupRow(mcName(n.name, n.key, n.type),

@@ -110,7 +110,8 @@ fun FlashSection(onClose: () -> Unit) {
                         } else LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp).clip(Radius.pill), color = p.accent, trackColor = p.surface2)
                     }
                 }
-                state.done && !failed -> GuideResult(true, tr("Må:rse is on the radio"), tr("Set it up now: purpose, name, place and code."))
+                state.done && !failed -> if (board.gateway) GuideResult(true, tr("The firmware is on the radio"), tr(state.step))
+                    else GuideResult(true, tr("Må:rse is on the radio"), tr("Set it up now: purpose, name, place and code."))
                 failed -> {
                     GuideResult(false, tr(if (readError) "Could not read the file." else "The radio does not answer"), tr(if (readError) "Choose the file again." else state.error))
                     GroupTitle("Try this")
@@ -125,7 +126,7 @@ fun FlashSection(onClose: () -> Unit) {
                     GuideNote("Tip: the name is printed on the board or on its box.")
                     Group {
                         shown.forEachIndexed { i, b ->
-                            ListRow(boardName(b), sub = if (b.gateway) tr("MeshCore gateway") else null, trailing = Trailing.Radio(b == board),
+                            ListRow(boardName(b), sub = boardSub(b), trailing = Trailing.Radio(b == board),
                                 onClick = { board = b; own = null; erase = false; Flasher.reset() })
                             if (i < shown.lastIndex) RowDivider(16.dp)
                         }
@@ -142,6 +143,14 @@ fun FlashSection(onClose: () -> Unit) {
                 }
                 else -> {
                     GuideQuestion(null, "Ready to install")
+                    if (board.untested) GuideNote("This screen version has not been tested on a board yet. If it does not work, flash another firmware over USB again.", bad = true)
+                    if (board.hybrid) {
+                        GuideNote("Settings do not carry over from the plain MeshCore gateway to the hybrid repeater. Set up Wi-Fi and pairing again, and check the radio settings.", bad = true)
+                        GuideNote("A board that already ran a MeshCore repeater keeps its name, identity, radio settings and passwords. The plain gateway settings stay on the board and come back if you flash the plain gateway again. Erase everything removes the identity and the settings of both.")
+                    } else if (board.gateway) {
+                        GuideNote("Settings do not carry over from the hybrid repeater to the plain MeshCore gateway. Its MQTT and remote management stop, and you set up Wi-Fi and pairing again unless the board was a plain gateway before.", bad = true)
+                        GuideNote("The MeshCore identity stays. The hybrid settings stay on the board and come back if you flash the hybrid again. Erase everything removes the identity and the settings of both.")
+                    }
                     Group {
                         ListRow("Radio", trailing = Trailing.Value(boardName(board))); RowDivider(16.dp)
                         ListRow("Version", trailing = Trailing.Value(tr(if (own != null) "Your own file" else "Newest, from this phone or the internet"))); RowDivider(16.dp)
@@ -166,7 +175,18 @@ private fun boardName(b: FlashBoard): String = when (b.id) {
     "xiao-nrf52840" -> "Seeed XIAO nRF52840"
     "heltec-v4-gateway" -> "Heltec V4 (OLED)"
     "heltec-v4-tft-gateway" -> "Heltec V4 (TFT)"
+    "heltec-v4-hybrid" -> "Heltec V4 (OLED)"
+    "heltec-v4-hybrid-tft" -> "Heltec V4 (TFT)"
     else -> b.name
+}
+
+/** What a technical variant is; the two gateway kinds share their board names. */
+@Composable
+private fun boardSub(b: FlashBoard): String? = when {
+    b.untested -> tr("Hybrid repeater, not tested on a board yet")
+    b.hybrid -> tr("Hybrid repeater")
+    b.gateway -> tr("MeshCore gateway")
+    else -> null
 }
 
 @Composable

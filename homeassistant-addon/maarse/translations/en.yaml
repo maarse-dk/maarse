@@ -1,0 +1,25 @@
+configuration:
+  public_network:
+    name: "Join the public network"
+    description: "Connect to the public Må:rse backbone (nj01 and the servers it points to) so messages reach people far away."
+  radio_serial:
+    name: "USB radio (serial port)"
+    description: "A Må:rse radio on USB, for example /dev/ttyACM0. Leave empty if you have none."
+  radio_wifi:
+    name: "Wi-Fi modem (host:port)"
+    description: "Address of a Må:rse radio on your network, as host:port. Leave empty if you have none."
+  modem_key:
+    name: "Wi-Fi modem key"
+    description: "The key of the Wi-Fi modem, if it has one."
+  mqtt_broker:
+    name: "MQTT broker (host:port)"
+    description: "Only if you do not use the Mosquitto broker add-on. Not localhost: use the address of the other machine or add-on."
+  mqtt_user:
+    name: "MQTT user"
+    description: "User name for your own MQTT broker."
+  mqtt_password:
+    name: "MQTT password"
+    description: "Password for your own MQTT broker."
+network:
+  8080/tcp: "The Må:rse web client (needs the access key from the add-on log)"
+  4242/tcp: "Backbone connections from other Må:rse hosts (optional)"

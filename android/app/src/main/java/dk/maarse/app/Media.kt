@@ -110,6 +110,39 @@ object VoicePlayer {
 }
 
 object Images {
+    /**
+     * A picture ready to leave the phone: upright and without hidden data (EXIF with the place it was taken, XMP, thumbnails).
+     * JPEG, PNG, WebP and GIF are cleaned without touching the pixels; a photo that only looks upright through its
+     * orientation tag, and formats such as HEIC, are redrawn and saved as JPEG. Returns the data with its MIME type, or null
+     * when the picture cannot be read (it is then not sent: better nothing than a picture with a position in it).
+     */
+    fun clean(data: ByteArray, mime: String): Pair<ByteArray, String>? {
+        val o = ImageMeta.orientation(data)
+        if (o == 1) ImageMeta.strip(data)?.let { return it to when (ImageMeta.kind(it)) {
+            ImageMeta.Kind.JPEG -> "image/jpeg"; ImageMeta.Kind.PNG -> "image/png"; ImageMeta.Kind.WEBP -> "image/webp"; else -> "image/gif"
+        } }
+        val src = BitmapFactory.decodeByteArray(data, 0, data.size) ?: return null
+        val out = ByteArrayOutputStream()
+        upright(src, o).compress(Bitmap.CompressFormat.JPEG, 92, out)
+        return out.toByteArray() to "image/jpeg"
+    }
+
+    /** The bitmap turned as the EXIF orientation (1..8) says. */
+    fun upright(src: Bitmap, orientation: Int): Bitmap {
+        val m = android.graphics.Matrix()
+        when (orientation) {
+            2 -> m.postScale(-1f, 1f)
+            3 -> m.postRotate(180f)
+            4 -> m.postScale(1f, -1f)
+            5 -> { m.postRotate(90f); m.postScale(-1f, 1f) }
+            6 -> m.postRotate(90f)
+            7 -> { m.postRotate(270f); m.postScale(-1f, 1f) }
+            8 -> m.postRotate(270f)
+            else -> return src
+        }
+        return Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
+    }
+
     /** A picture made small enough: smaller sides and lower quality until it fits `limit`. */
     fun shrink(data: ByteArray, limit: Int): ByteArray? {
         val src = BitmapFactory.decodeByteArray(data, 0, data.size) ?: return null

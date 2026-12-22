@@ -23,6 +23,7 @@ public:
   bool write(const uint8_t* data, size_t n) override;
   bool end() override;
   bool setBootPartition() override;
+  bool revertBootPartition() override;  // unbootable staged image + boot the running slot again, confirmed
   void abort() override;
 private:
   const esp_partition_t* _part = nullptr;
@@ -53,6 +54,7 @@ public:
   bool markValid() override;  // esp_ota_mark_app_valid_cancel_rollback()
   void rollbackAndReboot() override;
   ResetKind lastReset() override;
+  bool rolledBack() override;  // esp_ota_get_last_invalid_partition() != null
 };
 
 }  // namespace ota

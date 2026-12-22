@@ -12,14 +12,13 @@ use crate::bus::{REC_REQ, REC_ROWS, REC_START_DELAY_MS, RecReq, wake_radio_loop}
 use embassy_time::{Duration, Instant};
 use maarse_core::Address;
 use maarse_core::companion::{Event, error_code, sweep_rec_state as st, text};
+use maarse_core::spectrum::{Plan, SX1262_868 as SPECTRUM_LIMITS};
 use maarse_core::sweeprec::{Config, MAX_DURATION_S, Recorder};
 use rand_core::{CryptoRng, RngCore};
 
 const MIME: &[u8] = b"application/x-maarse-msr";
 const NAME: &[u8] = b"Spectrum.msr";
 /// The radio chips cover roughly this range.
-const FIRST_KHZ_MIN: u32 = 150_000;
-const LAST_KHZ_MAX: u32 = 960_000;
 /// Default time between two sweeps, in tenths of a second: back to back, 10 sweeps a second. The radio hears nothing (and
 /// sends nothing) while it records; with a sweep now and then the strongest value of a cell is mostly noise.
 const DEFAULT_INTERVAL_DS: u8 = 1;
@@ -116,8 +115,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         if !self.files_idle() {
             return refuse("A file is being transferred; try again when it is done");
         }
-        let last = start_khz.saturating_add(step_khz as u32 * (maarse_core::sweeprec::BINS as u32 - 1));
-        if step_khz == 0 || start_khz < FIRST_KHZ_MIN || last > LAST_KHZ_MAX {
+        if Plan::new(SPECTRUM_LIMITS, start_khz, step_khz, maarse_core::sweeprec::BINS as u8).is_none() {
             return refuse("The frequencies do not fit the radio");
         }
         if duration_s == 0 || duration_s > MAX_RECORDING_S.min(MAX_DURATION_S) {

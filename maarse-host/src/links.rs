@@ -390,7 +390,7 @@ fn serve_dht(mut s: TcpStream, tx: &Sender<In>, deadline: Instant, protocol: [u8
         }
     }
     let (rtx, rrx) = channel();
-    if tx.send(In::DhtRequest { data, challenge, reply: rtx }).is_err() {
+    if tx.send(In::DhtRequest { peer: s.peer_addr().ok(), data, challenge, reply: rtx }).is_err() {
         return;
     }
     if let Ok(resp) = rrx.recv_timeout(crate::dht::RPC_TIMEOUT) {
@@ -1054,7 +1054,7 @@ fn run_modem<P: std::io::Read + std::io::Write>(mut port: P, name: String, kind:
                             snr,
                             open_channel: None,
                         });
-                    } else if matches!(f.first(), Some(0x91 | 0x92 | 0xbe | 0xbf | 0xb9 | 0x89 | 0x8a | 0x8c | 0xc6 | 0xc7)) {
+                    } else if f.first().is_some_and(|k| is_modem_frame_kind(*k)) {
                         if let Ok(maarse_core::companion::Event::Stats { items }) = maarse_core::companion::Event::decode(&f) {
                             let items: Vec<(u8, i32)> = items.iter().map(|(k, v)| (*k, *v)).collect();
                             note_modem_stats(id, &items);
@@ -1128,5 +1128,26 @@ fn run_modem<P: std::io::Read + std::io::Write>(mut port: P, name: String, kind:
         crate::fwupdate::link_down(id);
         unregister(id);
         let _ = tx.send(In::LinkDown { id });
+    }
+}
+
+
+/// Events from a radio on a serial link that go to the node as modem frames (statistics, radio settings, GPS details,
+/// spectrum rows and the radio's spectrum limits, recording state ...).
+fn is_modem_frame_kind(kind: u8) -> bool {
+    matches!(kind, 0x91 | 0x92 | 0xbe | 0xbf | 0xb9 | 0xa8 | 0x89 | 0x8a | 0x8c | 0xc6 | 0xc7)
+}
+
+#[cfg(test)]
+mod modem_frame_kind_tests {
+    use super::is_modem_frame_kind;
+
+    /// Found on hardware: the radio answered "what can you scan" but the host dropped the answer, so the web client
+    /// never showed the range controls.
+    #[test]
+    fn the_spectrum_limits_reach_the_clients() {
+        assert!(is_modem_frame_kind(0xa8));
+        assert!(is_modem_frame_kind(0xbf));
+        assert!(!is_modem_frame_kind(0x81));
     }
 }

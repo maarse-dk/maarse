@@ -71,12 +71,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.viewinterop.AndroidView
 import dk.maarse.app.CarMap
 import dk.maarse.app.Coverage
 import dk.maarse.app.WarDrive
 import dk.maarse.app.Mapping
 import dk.maarse.app.History
+import dk.maarse.app.MapCluster
 import dk.maarse.app.JourneyRules
 import dk.maarse.app.OfflineMap
 import dk.maarse.app.SharedMap
@@ -475,14 +477,40 @@ internal fun MapArea(all: List<MapPoint>, shown: List<MapPoint>, selected: Strin
         return
     }
     val reach = with(LocalDensity.current) { 40.dp.toPx() }
+    // The members of a bubble that could not be zoomed apart: spread in a ring round their place, or listed.
+    var ring by remember { mutableStateOf<List<String>>(emptyList()) }
+    var listed by remember { mutableStateOf<List<String>>(emptyList()) }
+    val selectedNow by rememberUpdatedState(selected)
     val shownNow by rememberUpdatedState(shown)
     val allNow by rememberUpdatedState(all)
     val density = LocalDensity.current
     val select by rememberUpdatedState(onSelect)
-    val tiles = rememberPhoneTiles { view, x, y ->
-        with(density) { select(pinAt(allNow, shownNow, placement(view), Offset(x, y), 28.dp.toPx(), 28.dp.toPx(), reach)) }
-    }
     var box by remember { mutableStateOf(IntSize.Zero) }
+    var tapped by remember { mutableStateOf<List<String>?>(null) }
+    val tiles = rememberPhoneTiles { view, x, y ->
+        with(density) {
+            val hit = markerAt(allNow, shownNow, selectedNow, ring, placement(view), Offset(x, y), reach)
+            if (hit.bubble != null) tapped = hit.bubble else { ring = emptyList(); select(hit.id) }
+        }
+    }
+    // A tap on a bubble zooms until its members stand apart; members of one place open as a ring or a list.
+    LaunchedEffect(tapped) {
+        val ids = tapped ?: return@LaunchedEffect
+        val places = all.filter { it.id in ids }.map { CarMap.Geo(it.lat, it.lon) }
+        val gap = with(density) { PIN_GAP.toPx() }
+        if (places.isNotEmpty() && MapCluster.inseparable(places, gap)) {
+            if (ids.size <= MapCluster.RING_MAX) ring = ids else listed = ids
+        } else if (places.isNotEmpty()) {
+            val (centre, mpp) = MapCluster.fit(places, box.width.toFloat(), box.height.toFloat(), with(density) { 56.dp.toPx() }, with(density) { 130.dp.toPx() })
+            tiles.moved = true
+            ring = emptyList()
+            tiles.map.look(CarMap.View(centre, mpp, box.width / 2f, box.height / 2f), 0f, 0f, 0f, 0f)
+        }
+        tapped = null
+    }
+    // Zooming changes who stands where: an open ring is closed.
+    LaunchedEffect(tiles.camera?.metresPerPixel, selected) { ring = emptyList() }
+    BubbleList(all, listed, { listed = emptyList() }) { listed = emptyList(); select(it) }
     // Until the person moves the map, it holds all the points (the whole of Denmark without any).
     // During a trip the map follows the car, like a navigation map, until the person moves it.
     val here = if (follow) trail.lastOrNull() else null
@@ -519,28 +547,74 @@ internal fun MapArea(all: List<MapPoint>, shown: List<MapPoint>, selected: Strin
     Box(frame.onSizeChanged { box = it }) {
         AndroidView({ tiles.map.view.keepGesturesFromScrollingParents() }, Modifier.fillMaxSize())
         val camera = tiles.camera
-        if (showing && camera != null) MapCanvas(all, shown, selected, onSelect, Modifier.fillMaxSize(), spots, camera, tiles.map.credit(), trail = trail, cells = cells, showRoute = showRoute, dots = dots, legs = legs, shared = shared)
+        if (showing && camera != null) MapCanvas(all, shown, selected, onSelect, Modifier.fillMaxSize(), spots, camera, tiles.map.credit(), trail = trail, cells = cells, showRoute = showRoute, dots = dots, legs = legs, shared = shared, ring = ring)
         // No tiles (yet): the plain grid covers the empty map view.
         else MapCanvas(all, shown, selected, onSelect, Modifier.fillMaxSize(), spots, inBox = true, trail = trail, cells = cells, showRoute = showRoute, dots = dots, legs = legs, shared = shared)
     }
 }
 
-/** Where each pin is drawn: pins that would cover each other are moved sideways, one [gap] at a time. */
-private fun fanOut(points: List<MapPoint>, place: Placement, gap: Float): Map<String, Offset> {
-    val at = LinkedHashMap<String, Offset>()
-    for (p in points.sortedBy { it.id }) {
-        var o = Offset(place.x(p.lon), place.y(p.lat))
-        if (p.id != "me" && p.kind != PKind.APRS) while (at.values.any { kotlin.math.abs(it.x - o.x) < gap * 0.95f && kotlin.math.abs(it.y - o.y) < gap * 0.95f }) o = Offset(o.x + gap, o.y)
-        at[p.id] = o
+/** The width of a pin: pins closer than this are gathered into one bubble. */
+private val PIN_GAP = 28.dp
+
+/** A bubble: its members, the middle of their places, and where it is drawn (aside only when a pin would hide it). */
+private class Bubble(val ids: List<String>, val at: Offset, val draw: Offset)
+
+/** Where each pin stands, which pins are gathered into bubbles, and which are only faint dots (filtered away). */
+private class Layout(val spots: Map<String, Offset>, val bubbles: List<Bubble>)
+
+private fun Density.layout(all: List<MapPoint>, shown: List<MapPoint>, selected: String?, ring: List<String>, place: Placement): Layout {
+    val gap = PIN_GAP.toPx()
+    val spots = all.associate { it.id to Offset(place.x(it.lon), place.y(it.lat)) }.toMutableMap()
+    // You, the chosen point and APRS stations always stand on their own, at their own place.
+    val gathered = shown.filter { it.id != "me" && it.id != selected && it.id !in ring && it.kind != PKind.APRS }
+    val markers = MapCluster.cluster(gathered.map { MapCluster.Pin(it.id, spots.getValue(it.id).x, spots.getValue(it.id).y) }, gap)
+    val own = all.filter { (it.id == "me" || it.id == selected) && it in shown }.map { spots.getValue(it.id) }
+    val bubbles = markers.filter { it.ids.size > 1 }.map { m ->
+        val at = Offset(m.x, m.y)
+        val hidden = own.firstOrNull { abs(it.x - at.x) < gap && at.y - it.y > -gap * 1.7f && at.y - it.y < gap }
+        Bubble(m.ids, at, if (hidden == null) at else Offset(hidden.x + gap * 1.3f, at.y))
     }
-    return at
+    if (ring.isNotEmpty()) {
+        val members = ring.filter { it in spots }
+        val mid = Offset(members.map { spots.getValue(it).x }.average().toFloat(), members.map { spots.getValue(it).y }.average().toFloat())
+        // The tip of a pin stands on the ring, its head above: the whole ring hangs a little lower.
+        members.zip(MapCluster.ring(members.size, gap * 1.4f)).forEach { (id, o) -> spots[id] = Offset(mid.x + o.first, mid.y + o.second + gap) }
+    }
+    return Layout(spots, bubbles)
 }
 
-/** The shown pin at a tap, or null. A pin's head stands [up] pixels above its place. */
-private fun pinAt(all: List<MapPoint>, shown: List<MapPoint>, place: Placement, tap: Offset, gap: Float, up: Float, reach: Float): String? {
-    val spots = fanOut(all, place, gap)
-    fun dist(p: MapPoint) = (spots[p.id] ?: Offset(place.x(p.lon), place.y(p.lat))).let { hypot(it.x - tap.x, it.y - up / 2 - tap.y) }
-    return shown.minByOrNull { dist(it) }?.takeIf { dist(it) < reach }?.id
+/** What a tap hit: a pin's id, a bubble's members, or nothing. */
+private class Hit(val id: String? = null, val bubble: List<String>? = null)
+
+/** A pin's head stands above its place; a bubble is hit where it is drawn (48 dp across). */
+private fun Density.markerAt(all: List<MapPoint>, shown: List<MapPoint>, selected: String?, ring: List<String>, place: Placement, tap: Offset, reach: Float): Hit {
+    val l = layout(all, shown, selected, ring, place)
+    val up = PIN_GAP.toPx()
+    val inBubble = l.bubbles.flatMap { it.ids }.toSet()
+    fun dist(p: MapPoint) = l.spots.getValue(p.id).let { hypot(it.x - tap.x, it.y - (if (p.id == "me") 0f else up) - tap.y) }
+    val pin = shown.filter { it.id !in inBubble }.minByOrNull { dist(it) }?.takeIf { dist(it) < reach }
+    fun dist(b: Bubble) = hypot(b.draw.x - tap.x, b.draw.y - tap.y)
+    val bubble = l.bubbles.minByOrNull { dist(it) }?.takeIf { dist(it) < 28.dp.toPx() }
+    return if (bubble != null && (pin == null || dist(bubble) <= dist(pin))) Hit(bubble = bubble.ids) else Hit(id = pin?.id)
+}
+
+/** The members of one place, when there are too many for a ring. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun BubbleList(all: List<MapPoint>, ids: List<String>, onClose: () -> Unit, onPick: (String) -> Unit) {
+    if (ids.isEmpty()) return
+    val members = all.filter { it.id in ids }.sortedBy { it.name.lowercase() }
+    Sheet(tr("{0} devices here", members.size), onClose, rawTitle = true) {
+        Group {
+            members.forEachIndexed { i, pt ->
+                ListRow(pt.name, raw = true, sub = tr(when (pt.kind) { PKind.PERSON -> "Person"; PKind.REPEATER -> "Repeater"; PKind.SENSOR -> "Sensor"; PKind.NODE -> "Device"; PKind.APRS -> "APRS station" }),
+                    leading = { Box(Modifier.size(36.dp).clip(Radius.field).background(pinColor(pt.kind)), contentAlignment = Alignment.Center) { RawText(pt.name.trimStart('~').take(1).uppercase(), style = Type.rowTitle, color = Color.White) } },
+                    onClick = { onPick(pt.id) })
+                if (i < members.lastIndex) RowDivider(64.dp)
+            }
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 16.dp))
+    }
 }
 
 private fun makeView(points: List<MapPoint>, w: Float, h: Float): View {
@@ -589,6 +663,8 @@ private fun MapCanvas(
     legs: List<Triple<CarMap.Geo, CarMap.Geo, JourneyRules.Line>> = emptyList(),
     /** Draw everybody's fields from the server under one's own. */
     shared: Boolean = false,
+    /** The members of a bubble that stand in a ring round their place. */
+    ring: List<String> = emptyList(),
 ) {
     val measurer = rememberTextMeasurer()
     val cs = MaterialTheme.colorScheme
@@ -603,6 +679,12 @@ private fun MapCanvas(
     val small = TextStyle(fontSize = 10.sp, color = muted)
     val colours = all.filter { it.kind == PKind.PERSON }.associate { it.id to avatarColor(it.id) }
     var box by remember { mutableStateOf(Size.Zero) }
+    // The plain grid cannot be zoomed: a bubble opens as a ring (members of one place) or as a list.
+    var ownRing by remember { mutableStateOf<List<String>>(emptyList()) }
+    var listed by remember { mutableStateOf<List<String>>(emptyList()) }
+    val open = if (tiles != null) ring else ownRing
+    LaunchedEffect(selected) { ownRing = emptyList() }
+    BubbleList(all, listed, { listed = emptyList() }) { listed = emptyList(); onSelect(it) }
     // The saved points say which repeater and how well it heard us; the spots also hold what was heard without a trip.
     val context = androidx.compose.ui.platform.LocalContext.current
     val measured = remember(spots) {
@@ -619,10 +701,13 @@ private fun MapCanvas(
     val frame = if (tiles != null) modifier
     else (if (inBox) modifier else modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)))
         .background(cs.surfaceContainerHigh)
-        .pointerInput(shown, view) {
+        .pointerInput(shown, view, selected, ownRing) {
             detectTapGestures { tap ->
-                // The pin's head stands about 28 dp above its place.
-                onSelect(pinAt(all, shown, view, tap, 28.dp.toPx(), 28.dp.toPx(), 40.dp.toPx()))
+                val hit = markerAt(all, shown, selected, ownRing, view, tap, 40.dp.toPx())
+                val members = hit.bubble
+                if (members == null) { ownRing = emptyList(); onSelect(hit.id) }
+                else if (members.size <= MapCluster.RING_MAX && MapCluster.inseparable(all.filter { it.id in members }.map { CarMap.Geo(it.lat, it.lon) }, PIN_GAP.toPx())) ownRing = members
+                else listed = members
             }
         }
     val place: Placement = if (tiles != null) placement(tiles) else view
@@ -739,7 +824,40 @@ private fun MapCanvas(
         val zoomedIn = labelMpp < 40.0
         val maxLabels = if (zoomedIn) 14 else 4
         var labels = 0
-        val spots = fanOut(all, place, 28.dp.toPx())
+        val layout = layout(all, shown, selected, open, place)
+        val spots = layout.spots
+        val inBubble = layout.bubbles.flatMapTo(HashSet()) { it.ids }
+        // Bubbles first: names keep clear of them, and pins that stand on their own lie on top.
+        for (b in layout.bubbles) {
+            val members = all.filter { it.id in b.ids }
+            val c = b.draw
+            if (c.x < -40.dp.toPx() || c.x > size.width + 40.dp.toPx() || c.y < -40.dp.toPx() || c.y > size.height + 40.dp.toPx()) continue
+            val r = (if (b.ids.size > 99) 20 else 17).dp.toPx()
+            val alarm = members.any { it.kind == PKind.SENSOR && it.state == 2 }
+            val quiet = !alarm && members.any { it.kind == PKind.SENSOR && it.state == 1 }
+            if (b.draw != b.at) { drawLine(Color.White, b.at, c, 3.dp.toPx()); drawLine(ink, b.at, c, 1.dp.toPx()); drawCircle(ink, 2.5.dp.toPx(), b.at) }
+            drawCircle(Color.Black.copy(alpha = 0.25f), r + 2.dp.toPx(), c + Offset(0f, 1.5.dp.toPx()))
+            drawCircle(if (alarm) red else cs.surface, r, c)
+            // The ring shows the kinds inside, each with its share.
+            var from = -90f
+            for ((kind, of) in members.groupBy { it.kind }.entries.sortedBy { it.key }) {
+                val sweep = 360f * of.size / members.size
+                val inner = r - 2.dp.toPx()
+                drawArc(pinColor(kind), from, sweep, false, Offset(c.x - inner, c.y - inner), Size(inner * 2, inner * 2), style = Stroke(4.dp.toPx()))
+                from += sweep
+            }
+            if (alarm || quiet) drawCircle(if (alarm) red else amber, r + 3.dp.toPx(), c, style = Stroke(2.5.dp.toPx()))
+            val count = measurer.measure(b.ids.size.toString(), label.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (alarm) cs.onError else ink))
+            drawText(count, topLeft = Offset(c.x - count.size.width / 2f, c.y - count.size.height / 2f))
+            taken += androidx.compose.ui.geometry.Rect(c, r + 3.dp.toPx())
+        }
+        // An opened ring: thin lines from the place its members share.
+        if (open.isNotEmpty()) {
+            val members = all.filter { it.id in open }
+            val mid = Offset(members.map { place.x(it.lon) }.average().toFloat(), members.map { place.y(it.lat) }.average().toFloat())
+            for (m in members) { val to = spots.getValue(m.id); drawLine(Color.White, mid, to, 3.dp.toPx()); drawLine(ink, mid, to, 1.dp.toPx()) }
+            drawCircle(Color.White, 5.dp.toPx(), mid); drawCircle(ink, 3.dp.toPx(), mid)
+        }
         // The chosen pin keeps its name: its boxes are reserved first, so the names of the others give way to it.
         all.firstOrNull { it.id == selected && it.id != "me" && it.kind != PKind.APRS && it in shown }?.let { sp ->
             val c = spots[sp.id] ?: Offset(place.x(sp.lon), place.y(sp.lat))
@@ -753,7 +871,10 @@ private fun MapCanvas(
         }
         for (p in order) {
             val on = p in shown
+            if (p.id in inBubble) continue
             val c = spots[p.id] ?: Offset(place.x(p.lon), place.y(p.lat))
+            // What the filter hides is only a faint dot at its place, so it adds no clutter.
+            if (!on && p.kind != PKind.APRS && p.id != "me") { drawCircle(pinColor(p.kind).copy(alpha = 0.3f), 3.5.dp.toPx(), c); continue }
             val a = if (on) 1f else 0.18f
             val big = p.id == selected
             // You: a blue dot with a white ring. APRS: a violet diamond. Everything else: a drop pin in its category colour.

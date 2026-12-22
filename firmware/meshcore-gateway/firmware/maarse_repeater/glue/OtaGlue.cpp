@@ -1,9 +1,11 @@
 #include "OtaGlue.h"
+#include "Glue.h"
 
 #include <Arduino.h>
 #include <atomic>
 #include <esp_ota_ops.h>
 #include <esp_system.h>
+#include <esp_timer.h>
 #include <string.h>
 
 #include "../ota/OtaEsp32.h"
@@ -69,7 +71,8 @@ Host_ g_host;
 OtaReceiver* g_rx = nullptr;
 Validator* g_val = nullptr;
 std::atomic<uint8_t> g_allowReq{255};  // 255 = no change pending
-std::atomic<uint8_t> g_adminReq{0};    // 1 = apply now, 2 = abort
+std::atomic<uint8_t> g_adminReq{0};    // 1 = apply now, 2 = abort, 3 = keep (trial), 4 = revert (trial)
+std::atomic<uint8_t> g_keepResult{255};  // answer of the last local keep, for the console
 std::atomic<uint8_t> g_allowShown{1};  // what the receiver was told last (0 off, 1 paired, 2 any)
 std::atomic<bool> g_initOk{false};
 bool g_initMarked = false;
@@ -125,6 +128,7 @@ const char* valPhaseText() {
     case Validator::NotPending: return "not-pending";
     case Validator::Waiting: return "waiting";
     case Validator::Validated: return "validated";
+    case Validator::Keeping: return "keeping";
     default: return "rolled-back";
   }
 }
@@ -135,11 +139,32 @@ const char* rxStateText() {
     case OtaReceiver::Idle: return "idle";
     case OtaReceiver::Receiving: return "receiving";
     case OtaReceiver::Staged: return "staged";
+    case OtaReceiver::Reverting: return "reverting";
     default: return "rebooting";
   }
 }
 
+// The validator's deadline runs in the main loop. A new image whose setup() or loop() hangs would never reach it
+// (the Arduino loop task has no watchdog), so this independent timer restarts a still unconfirmed image shortly
+// after the trial window. A restart of a pending image makes the bootloader boot the previous slot.
+void trialBackstop(void*) {
+  if (!g_val || g_val->pending()) esp_restart();
+}
+
 }  // namespace
+
+void armTrialBackstop() {
+  const esp_partition_t* run = esp_ota_get_running_partition();
+  esp_ota_img_states_t st;
+  if (!run || esp_ota_get_state_partition(run, &st) != ESP_OK || st != ESP_OTA_IMG_PENDING_VERIFY) return;
+  esp_timer_create_args_t args = {};
+  args.callback = &trialBackstop;
+  args.name = "ota_trial";
+  esp_timer_handle_t timer = nullptr;
+  const uint64_t us = ((uint64_t)MAARSE_OTA_VALIDATE_MIN * 60ULL + 30ULL) * 1000000ULL;
+  // No backstop means no safe trial: go straight back to the previous firmware.
+  if (esp_timer_create(&args, &timer) != ESP_OK || esp_timer_start_once(timer, us) != ESP_OK) esp_restart();
+}
 
 void otaBegin(MaarseMesh& mesh, net::NetTask& nt) {
   g_host.nt = &nt;
@@ -153,10 +178,11 @@ void otaBegin(MaarseMesh& mesh, net::NetTask& nt) {
 #endif
   g_rx = new OtaReceiver(rc, g_flash, g_clock, g_sha, g_ed, g_rep, g_host);
   ValidatorConfig vc;
-  vc.validateAfterMs = (uint32_t)MAARSE_OTA_VALIDATE_MIN * 60UL * 1000UL;
+  vc.trialMs = (uint32_t)MAARSE_OTA_VALIDATE_MIN * 60UL * 1000UL;  // the host must confirm within this window
   vc.maxLoopGapMs = 45000;  // upstream power saving sleeps 30 s per pass; a longer stall restarts the count
   g_val = new Validator(vc, g_img, g_clock, g_rep);
   g_val->begin();  // a pending image after a panic/watchdog reset rolls back right here
+  g_rx->setTrial(g_val);
   nt.setOtaHooks(
       [](const uint8_t* p, size_t n, void*) {
         if (g_rx) g_rx->onMessage(p, n, true);  // frames only arrive on the authenticated tunnel = the paired server
@@ -186,7 +212,8 @@ void otaNetTick(uint32_t) {
   const uint8_t cmd = g_adminReq.exchange(0);
   if (cmd == 1) g_rx->applyNow();
   else if (cmd == 2) g_rx->abort();
-  g_rx->setPending(g_val && g_val->pending());
+  else if (cmd == 3) g_keepResult.store(g_rx->keepNow());
+  else if (cmd == 4) g_keepResult.store(g_rx->revertNow() ? 0 : ERR_NO_TRIAL);
   g_rx->tick();
 }
 
@@ -221,7 +248,17 @@ std::string otaCommand(const std::string& arg) {
     g_adminReq.store(2);
     return "OK";
   }
-  return "usage: maarse.ota status | allow on|off|paired|any | apply | abort";
+  if (arg == "keep" || arg == "revert") {  // local console only: the tunnel's console frames deny these (CtlPolicy)
+    if (!g_val || !g_val->pending()) return "no firmware trial is running";
+    g_keepResult.store(255);
+    g_adminReq.store(arg == "keep" ? 3 : 4);
+    for (int i = 0; i < 40 && g_keepResult.load() == 255; i++) delay(50);  // the network task answers within one pass
+    const uint8_t r = g_keepResult.load();
+    if (r == 255) return "queued";
+    if (r != 0) return std::string("refused, error ") + std::to_string((int)r);
+    return arg == "keep" ? "OK - firmware confirmed" : "OK - rolling back to the previous firmware";
+  }
+  return "usage: maarse.ota status | allow on|off|paired|any | apply | abort | keep | revert";
 }
 
 std::string otaStatusJson() {
@@ -234,6 +271,7 @@ std::string otaStatusJson() {
   j.str("slot", run ? run->label : "?").str("next_slot", next ? next->label : "?")
       .str("image_state", imageStateText(run)).boolean("pending_verify", pending)
       .str("validator", valPhaseText()).num("validate_min", MAARSE_OTA_VALIDATE_MIN)
+      .num("trial_left_s", g_val ? g_val->secondsLeft() : 0).boolean("rolled_back", g_val && g_val->rolledBack())
       .str("version", MAARSE_OTA_VERSION_TEXT).num("version_u32", MAARSE_OTA_VERSION_U32)
       .str("board", MAARSE_OTA_BOARD_NAME).num("board_id", MAARSE_OTA_BOARD_ID)
       .str("allow", allow).str("key", keyKindText())

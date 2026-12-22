@@ -161,7 +161,7 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
         Group {
             NavRow("Neighbours and routes", Icons.Outlined.People) { onPage(NetPage.NEIGHBOURS) }
             NavRow("Nearby", Icons.Outlined.SettingsInputAntenna) { onPage(NetPage.ANNOUNCES) }
-            NavRow("Repeaters", Icons.Outlined.Router, sub = tr("The ones you manage, and the ones you see")) { go(MePage.REPEATERS) }
+            NavRow("Repeaters", Icons.Outlined.Router, sub = tr("My repeaters first, then the others nearby")) { go(MePage.REPEATERS) }
             if (adv) NavRow("Signal per neighbour", Icons.Outlined.ShowChart) { go(MePage.X_NEIGHBOURS) }
             if (bbs.isNotEmpty()) NavRow("Internet servers", Icons.Outlined.Public, value = bbs.size.toString()) { onPage(NetPage.BACKBONES) }
             NavRow("Alerts", Icons.Outlined.WarningAmber, value = if (alerts.isEmpty()) null else tr("{0} active", alerts.size), dot = if (alerts.isEmpty()) null else Dot.BAD, last = true) { onPage(NetPage.ALERTS) }

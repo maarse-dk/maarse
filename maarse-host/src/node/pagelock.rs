@@ -182,7 +182,7 @@ impl Node {
         }
         let text = clean_note(text).ok_or("empty note")?;
         let name = self.ext.names.get(&from).map(|(n, _)| String::from_utf8_lossy(n).replace(['\t', '\n'], " ")).unwrap_or_default();
-        let name = if from == self.addr && name.is_empty() { self.ext.name.replace(['\t', '\n'], " ") } else { name };
+        let name = if from == self.addr && name.is_empty() { self.visible_name().replace(['\t', '\n'], " ") } else { name };
         let file = board_file(&page);
         crate::pagefiles::checked_path(&root, &file).map_err(|_| "unsafe board path")?;
         let mut notes = read_notes(&root, &file);

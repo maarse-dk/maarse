@@ -50,11 +50,24 @@ size_t encodeDone(uint8_t* buf, size_t cap, uint32_t version) {
   return 5;
 }
 size_t encodeStatus(uint8_t* buf, size_t cap, const StatusMsg& s) {
-  if (cap < 21) return 0;
+  if (cap < STATUS_LEN) return 0;
   buf[0] = SUB_STATUS; buf[1] = s.state; buf[2] = s.lastError; buf[3] = s.pending; buf[4] = s.allow;
   put32(buf + 5, s.runningVersion); put32(buf + 9, s.offeredVersion);
   put32(buf + 13, s.offset); put32(buf + 17, s.size);
-  return 21;
+  buf[21] = (uint8_t)s.trialLeftS; buf[22] = (uint8_t)(s.trialLeftS >> 8);
+  buf[23] = (uint8_t)s.board; buf[24] = (uint8_t)(s.board >> 8);
+  buf[25] = s.rolledBack;
+  return STATUS_LEN;
+}
+size_t encodeKeep(uint8_t* buf, size_t cap) {
+  if (cap < 1) return 0;
+  buf[0] = SUB_KEEP;
+  return 1;
+}
+size_t encodeRevert(uint8_t* buf, size_t cap) {
+  if (cap < 1) return 0;
+  buf[0] = SUB_REVERT;
+  return 1;
 }
 size_t encodeStatusQuery(uint8_t* buf, size_t cap) {
   if (cap < 1) return 0;
@@ -85,10 +98,14 @@ bool decodeDone(const uint8_t* p, size_t len, uint32_t& version) {
   return true;
 }
 bool decodeStatus(const uint8_t* p, size_t len, StatusMsg& s) {
-  if (len != 21 || p[0] != SUB_STATUS) return false;
+  if (len < STATUS_LEN_MIN || p[0] != SUB_STATUS) return false;
   s.state = p[1]; s.lastError = p[2]; s.pending = p[3]; s.allow = p[4];
   s.runningVersion = get32(p + 5); s.offeredVersion = get32(p + 9);
   s.offset = get32(p + 13); s.size = get32(p + 17);
+  s.trialLeftS = 0; s.board = 0; s.rolledBack = 0;
+  if (len >= STATUS_LEN) {
+    s.trialLeftS = (uint16_t)(p[21] | p[22] << 8); s.board = (uint16_t)(p[23] | p[24] << 8); s.rolledBack = p[25];
+  }
   return true;
 }
 bool decodeError(const uint8_t* p, size_t len, uint8_t& code, uint32_t& detail, bool& hasDetail) {

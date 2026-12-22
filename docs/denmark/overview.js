@@ -272,7 +272,7 @@
     const r = await fetch(url + path, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(ms) });
     if (r.status === 404) throw new Error("not shared");
     if (!r.ok) throw new Error("answered " + r.status);
-    return r.json();
+    return window.DKPublicJson(await r.text());
   }
   const setStatus = (url, patch) => S.status.set(url, { ...(S.status.get(url) || {}), ...patch });
   const notShared = 'turn on "Share the public map" and "Share live traffic" in its Settings';

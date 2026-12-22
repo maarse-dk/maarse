@@ -28,7 +28,9 @@ const KEEP: usize = 5000;
 
 struct Ring {
     next: u64,
-    events: VecDeque<(u64, String)>,
+    /// Number, kind and the event as one JSON line. The kind is kept apart so that a reader can choose by kind
+    /// without parsing the ring.
+    events: VecDeque<(u64, Box<str>, String)>,
 }
 
 static RING: Mutex<Ring> = Mutex::new(Ring { next: 1, events: VecDeque::new() });
@@ -212,7 +214,8 @@ pub fn push(kind: &str, mut fields: Value) {
     }
     let line = fields.to_string();
     journal_line(&line);
-    r.events.push_back((seq, line));
+    crate::trail::record(&fields);
+    r.events.push_back((seq, kind.into(), line));
     while r.events.len() > KEEP {
         r.events.pop_front();
     }
@@ -222,17 +225,67 @@ pub fn push(kind: &str, mut fields: Value) {
 /// last event handed out, or of the newest event when there is nothing new;
 /// it is lower than `since` when the host has restarted.
 pub fn events_json(since: u64) -> String {
+    events_json_for(since, true)
+}
+
+/// The same for a reader who may not see what the administrators did (`with_admin` false). `next` still
+/// counts the events left out, so the reader does not ask for them again.
+pub fn events_json_for(since: u64, with_admin: bool) -> String {
     let r = RING.lock().unwrap_or_else(|e| e.into_inner());
-    let items: Vec<&str> = r.events.iter().filter(|(s, _)| *s > since).take(1500).map(|(_, j)| j.as_str()).collect();
-    let next = r.events.iter().filter(|(s, _)| *s > since).take(1500).last().map_or(r.next - 1, |(s, _)| *s);
+    let items: Vec<&str> = r.events.iter().filter(|(s, ..)| *s > since).take(1500).map(|(.., j)| j.as_str()).filter(|j| with_admin || !j.contains("\"kind\":\"admin\"")).collect();
+    let next = r.events.iter().filter(|(s, ..)| *s > since).take(1500).last().map_or(r.next - 1, |(s, ..)| *s);
     format!("{{\"next\":{next},\"events\":[{}]}}", items.join(","))
+}
+
+/// The newest events of some kinds after a point, for a hub's read (`hubs/read.rs`).
+#[derive(Default)]
+pub struct EventPage {
+    /// Changes when the host restarts.
+    pub session: String,
+    /// The number to ask after next time: the newest event of any kind.
+    pub next: u64,
+    /// Events of the wanted kinds in the ring.
+    pub total: usize,
+    /// Those after the point asked from.
+    pub matched: usize,
+    /// Events after that point that are not in `lines`: over the limit, or already dropped from the ring (those
+    /// are counted whatever their kind). 0 when there was no point to ask from.
+    pub skipped: u64,
+    /// The newest of the matched, oldest first.
+    pub lines: Vec<String>,
+}
+
+/// `session` and `since` come from the last answer; another session counts as `since` 0, and then at most
+/// `first` events are given instead of `limit`.
+pub fn events_after(session: &str, since: u64, kinds: &[&str], limit: usize, first: usize) -> EventPage {
+    let r = RING.lock().unwrap_or_else(|e| e.into_inner());
+    select(&r, &TRAFFIC_SESSION.to_string(), session, since, kinds, limit, first)
+}
+
+fn select(r: &Ring, current: &str, session: &str, since: u64, kinds: &[&str], limit: usize, first: usize) -> EventPage {
+    let since = if session == current { since } else { 0 };
+    let wanted = |kind: &str| kinds.contains(&kind);
+    let total = r.events.iter().filter(|(_, k, _)| wanted(k)).count();
+    let matched = r.events.iter().filter(|(s, k, _)| *s > since && wanted(k)).count();
+    let limit = if since == 0 { limit.min(first) } else { limit };
+    let mut lines: Vec<String> = r.events.iter().rev().filter(|(s, k, _)| *s > since && wanted(k)).take(limit).map(|(.., j)| j.clone()).collect();
+    lines.reverse();
+    let dropped = r.events.front().map_or(0, |(s, ..)| s.saturating_sub(since.saturating_add(1)));
+    let skipped = if since == 0 { 0 } else { (matched - lines.len()) as u64 + dropped };
+    EventPage { session: current.to_string(), next: r.next - 1, total, matched, skipped, lines }
+}
+
+/// The events in the ring, parsed, oldest first (the trail search reads what is newer than its files).
+pub fn ring_events() -> Vec<Value> {
+    let r = RING.lock().unwrap_or_else(|e| e.into_inner());
+    r.events.iter().filter_map(|(.., s)| serde_json::from_str(s).ok()).collect()
 }
 
 /// Every event in the ring, parsed (tests).
 #[cfg(test)]
 pub fn all_events() -> Vec<Value> {
     let r = RING.lock().unwrap_or_else(|e| e.into_inner());
-    r.events.iter().filter_map(|(_, s)| serde_json::from_str(s).ok()).collect()
+    r.events.iter().filter_map(|(.., s)| serde_json::from_str(s).ok()).collect()
 }
 
 pub fn set_snapshot(s: String) {
@@ -276,5 +329,28 @@ pub fn packet_fields(data: &[u8]) -> Value {
             fields
         }
         Err(e) => json!({ "ptype": "invalid", "size": data.len(), "error": format!("{e:?}") }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn events_are_chosen_by_kind_and_nothing_is_lost_silently() {
+        // Events 11 to 20: the ring has dropped what came before.
+        let events = (11..=20u64).map(|n| (n, Box::<str>::from(if n % 2 == 0 { "rx" } else { "log" }), n.to_string())).collect();
+        let r = Ring { next: 21, events };
+        let first = select(&r, "s1", "", 0, &["rx"], 4, 3);
+        assert_eq!((first.total, first.matched, first.skipped, first.next), (5, 5, 0, 20));
+        assert_eq!(first.lines, ["16", "18", "20"], "the newest, oldest first");
+        let more = select(&r, "s1", "s1", 14, &["rx"], 2, 3);
+        assert_eq!((more.matched, more.skipped, more.lines.clone()), (3, 1, vec!["18".to_string(), "20".to_string()]));
+        // Asked from before what the ring still holds: the dropped ones are counted.
+        assert_eq!(select(&r, "s1", "s1", 4, &["rx"], 300, 200).skipped, 6);
+        // Another session (a restart) starts over instead of trusting the number.
+        let restarted = select(&r, "s2", "s1", 20, &["rx"], 300, 200);
+        assert_eq!((restarted.session.as_str(), restarted.lines.len()), ("s2", 5));
+        assert!(select(&r, "s2", "s2", 20, &["rx"], 300, 200).lines.is_empty(), "control: the same session does use it");
     }
 }

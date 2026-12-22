@@ -131,11 +131,11 @@ fn now() -> i64 {
 }
 
 /// The public release key built into this program, if there is a valid one.
-fn release_key() -> Option<[u8; 32]> {
+pub(crate) fn release_key() -> Option<[u8; 32]> {
     ota::parse_hex32(option_env!("MAARSE_RELEASE_PUBKEY")?).filter(ota::valid_release_key)
 }
 
-fn hex(b: &[u8]) -> String {
+pub(crate) fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
@@ -315,7 +315,7 @@ fn save_image(source: &str, bytes: &[u8]) -> Result<String, String> {
     Ok(sha)
 }
 
-fn curl(url: &str, secs: &str) -> Result<Vec<u8>, String> {
+pub(crate) fn curl(url: &str, secs: &str) -> Result<Vec<u8>, String> {
     let program = if cfg!(windows) { "curl.exe" } else { "curl" };
     let out = std::process::Command::new(program)
         .args(["-sSL", "--fail", "--max-time", secs, "-H", "User-Agent: maarse-host", url])

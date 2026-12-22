@@ -18,6 +18,7 @@ struct ReceiverConfig {
   uint32_t requestTimeoutMs = 10000;  // no progress after a GET -> ask again
   uint8_t maxRetries = 6;             // consecutive timeouts while the link is up -> give up
   uint32_t stallAbortMs = 30UL * 60 * 1000;  // link down this long mid-transfer -> drop the session
+  uint32_t revertDelayMs = 3000;      // REVERT: time for the answer to leave before the rollback restarts the radio
   uint32_t quietHoldMs = 5000;        // radio must be quiet this long before an automatic reboot
   uint32_t windowPauseMs = 0;         // G: minimum pause between the end of one window and the next GET (yield to the mesh)
   uint32_t gateAbortMs = 10UL * 60 * 1000;   // G: flash window closed this long without a single GET -> give up (ERR_TIMEOUT)
@@ -26,13 +27,14 @@ struct ReceiverConfig {
 
 class OtaReceiver {
 public:
-  enum State : uint8_t { Idle = 0, Receiving = 1, Staged = 2, Rebooting = 3 };
+  enum State : uint8_t { Idle = 0, Receiving = 1, Staged = 2, Rebooting = 3, Reverting = 4 };
 
   OtaReceiver(const ReceiverConfig& cfg, FlashWriter& flash, Clock& clock, Sha256& sha,
               Ed25519Verifier& verifier, Reporter& reporter, Host& host);
 
   void setAllowRemote(AllowRemote a) { _allow = a; }
-  void setPending(bool p) { _pendingVerify = p; }  // for STATUS only
+  // The trial of the running image (Validator): KEEP / REVERT and the status fields. nullptr = no trial support.
+  void setTrial(TrialControl* t) { _trial = t; }
 
   // Tunnel connection state (resume after reconnect).
   void onLinkUp();
@@ -46,9 +48,12 @@ public:
 
   // Admin command: reboot into the staged image now. False if nothing is staged.
   bool applyNow();
-  // Admin command: drop a running or staged-but-not-rebooted session (staged image stays only if
-  // already set as boot partition; see report). Returns true if a session was dropped.
+  // Admin command: drop a running or a staged-but-not-restarted session. A staged image is un-staged
+  // (the boot partition goes back to the running slot). Returns true if a session was dropped.
   bool abort();
+  // Local admin commands (serial / portal): same as the tunnel frames KEEP and REVERT, without the allow check.
+  uint8_t keepNow();      // 0 = confirmed, else ErrCode
+  bool revertNow();       // starts the rollback (delayed by revertDelayMs)
 
   State state() const { return _state; }
   ErrCode lastError() const { return _lastError; }
@@ -61,9 +66,13 @@ private:
   void fail(ErrCode e, bool tellServer, uint32_t detail = 0, bool withDetail = false);
   void reject(ErrCode e);
   void sendError(ErrCode e, uint32_t detail, bool withDetail);
-  void sendStatus();
+  bool sendStatus();
+  void onKeep(bool fromPaired);
+  void onRevert(bool fromPaired);
+  bool allowed(bool fromPaired, ErrCode& why) const;
+  void cancelStaged(ErrCode why);
   void onOffer(const uint8_t* p, size_t len, bool fromPaired);
-  void onChunk(const uint8_t* p, size_t len);
+  void onChunk(const uint8_t* p, size_t len, bool fromPaired);
   void trySendGet();
   void finish();
   void doReboot();
@@ -71,7 +80,9 @@ private:
   ReceiverConfig _cfg;
   FlashWriter& _flash; Clock& _clock; Sha256& _sha; Ed25519Verifier& _ver; Reporter& _rep; Host& _host;
   AllowRemote _allow = AllowRemote::Paired;
-  bool _pendingVerify = false;
+  TrialControl* _trial = nullptr;
+  bool _announce = false, _rolledBackShown = false;
+  uint32_t _revertAt = 0;
   State _state = Idle;
   ErrCode _lastError = ERR_NONE;
   bool _link = false;

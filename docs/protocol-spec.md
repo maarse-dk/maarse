@@ -396,6 +396,9 @@ the grid cell before sending (`Position::quantised`); latitude must be within
 Telemetry flags: bit 0 external power/USB, bit 1 temperature valid. Energy is
 0 critical, 1 low, 2 ok, 3 full (`Energy` in `router.rs`). Battery 0 = unknown.
 
+A device of an account that has a name sends the account name here, never its
+own device name (see "The account's name" under linked devices).
+
 Display names are not authenticated beyond the announce signature; they are
 for display only. `clean_name` removes control characters and characters that
 only change how a name looks (soft hyphen, direction marks, overrides and
@@ -1967,7 +1970,7 @@ client) have type >= 0x80. `req` is a client-chosen u16 echoed in replies.
 | 0x21 | GetNeighbors | – | reply one or more `Neighbors` |
 | 0x22 | SetSharing | sharing (10) | reply `Sharing` |
 | 0x23 | GetSharing | – | |
-| 0x24 | SetName | name (text, at most 24 bytes used) | reply `Name` |
+| 0x24 | SetName | name (text, at most 24 bytes used) | the name others see: the account name in an account (empty is refused), else the node's name; reply `Name` |
 | 0x25 | GetName | – | |
 | 0x26 | RequestPage | req (2) \| dest (16) \| path (text) | reply `Sent` |
 | 0x27 | SendCall | dest (16) \| data (text) | TCP only, else `Error` code 9 |
@@ -1984,7 +1987,7 @@ client) have type >= 0x80. `req` is a client-chosen u16 echoed in replies.
 | 0x34 | SetIdentity | flags (1: bit 0 confirm) \| secret (64) | local only; reply `IdentityChanged` |
 | 0x35 | LinkDevice | req (2) \| device (16) | on the master device: link `device` (which must be waiting): sign its certificate, add it to the device list and send both to it. Local only. Replies `Person`, and `DeviceLinked` on every device of the person |
 | 0x36 | GetPerson | – | the person this device belongs to; reply `Person` |
-| 0x37 | PersonSetup | req (2) \| op (1) \| text | set up linked devices on this device (`person_op`). Local only. Replies `Person` (and `PersonPhrase` after `CREATE`) |
+| 0x37 | PersonSetup | req (2) \| op (1) \| text | set up linked devices on this device (`person_op`; 12 `DEVICE_NAME`: the name of this device, empty for the system's; refused in an account that has no name yet). Local only. Replies `Person` (and `PersonPhrase` after `CREATE`) |
 | 0x38 | CancelFile | file_id (u64) | stop sending a file, or decline one offered by `FileAsk`; the reply is `FileDone` with ok = 0 |
 | 0x3a | SetSite | site (`Site`, section 4.2 field `0x09`) | set the site of a fixed node (antenna height, gain, owner); stored and sent in announces while the height is set, height 0 clears it; the node fills in its own transmit power. Reply `Site` |
 | 0x3b | GetSite | – | reply `Site` |
@@ -1993,6 +1996,7 @@ client) have type >= 0x80. `req` is a client-chosen u16 echoed in replies.
 | 0x3e | SweepRecStart | start (kHz, u32) \| step (kHz, u16) \| duration (s, u16) \| interval (0.1 s, 1) \| threshold (dB, 1) | record the spectrum on the radio (experimental, below); reply `SweepRecState` |
 | 0x3f | SweepRecStop | – | stop a recording and drop what it has |
 | 0x43 | SweepRecStatus | – | reply `SweepRecState` |
+| 0x54 | GetSpectrumInfo | – | which frequencies the radio can scan; reply `SpectrumInfo` (experimental, below) |
 | 0x50 | GetTones | – | the radio's tones (`tones`); local only, like 0x51–0x53; replies one `Tone` per built-in and own tone, then `ToneKinds` |
 | 0x51 | SetTone | slot (1) \| name length (1) \| name \| notes | store own tone `slot` (no notes = delete it); reply as `GetTones` |
 | 0x52 | SetToneKinds | kinds (one tone id per kind of notification) | reply `ToneKinds` |
@@ -2055,7 +2059,7 @@ client queue is full, as before.
 | 0xc0 | DhtLine | req (2) \| level (1: 0 info, 1 good, 2 check, 3 problem) \| last (1) \| text (UTF-8, rest of the frame) |
 | 0xa2 | Sharing | sharing (10) |
 | 0xa3 | NodeInfo | addr (16) \| hops (1) \| app-data TLVs `0x03`/`0x04`/`0x05`, `0x06` role, `0x07` capabilities and `0x08` person claim (section 4.2). Role and person are forwarded since 2026-11-27; older hosts and radios leave them out, so a client shows such nodes as unknown kind. The role flags are sent as 0 |
-| 0xa4 | Name | name (text) |
+| 0xa4 | Name | name (text): the name others see |
 | 0xa5 | Call | from (16) \| data |
 | 0xa6 | Wifi | flags (1: bit 0 enabled, bit 1 modem) \| state (1: 0 off, 1 joining, 2 online, 3 linked, 10 skipped after crash, 11 bad settings, 12 driver failed) \| ip (4) \| ssid (str8) \| peer (text) |
 | 0x99 | Group | group (16) \| state (0 waiting, 1 in, 2 out, 3 gone) \| our role (0 member, 2 owner) \| owner (16) \| name. `ChannelMessage` and `SendChannel` use the group ID, never the channel address of its key; the `GroupMember` events follow |
@@ -2075,6 +2079,7 @@ client queue is full, as before.
 | 0xb6 | Person | state (1) \| flags (1, bit 0 master) \| person (16) \| index (1) \| version (u32) \| count (1) \| count × (device (16) \| revoked (1)) \| words | the person this device belongs to; reply to `GetPerson` and sent on every change |
 | 0xb7 | PersonPhrase | the 24 words of a new person, sent once after `PersonSetup` CREATE; the node does not keep them |
 | 0xb8 | PersonBackup | the 6-word code of a backup written (`account-backup.maarse`), sent once; the node does not keep it |
+| 0xa8 | SpectrumInfo | lowest, highest, design band low, design band high (each kHz, u32; experimental, below) |
 | 0xb9 | SweepRecState | see "Experimental" below: state (1) \| seconds recorded (u16) \| seconds asked for (u16) \| sweeps (u16) \| file size (u16, 0 until made) |
 | 0xbb | Site | the node's site (`Site`, section 4.2 field `0x09`; height 0 = not set); reply to `SetSite` and `GetSite` |
 | 0xbc | MeshCoreProof | req (2) \| offset (u16) \| total (u16) \| data | one chunk of a linked-device proof for the MeshCore service; node to client like all events |
@@ -2082,6 +2087,7 @@ client queue is full, as before.
 | 0xbf | Sweep | seq (u16) \| start (kHz, u32) \| step (kHz, u16) \| strength of each step as −dBm × 2 (one byte each; 255 = not measured) |
 | 0xc6 | Tone | id (1) \| name length (1) \| name \| notes | one of the radio's tones; reply to `GetTones` |
 | 0xc7 | ToneKinds | the tone of each kind of notification; ends the list of `GetTones` |
+| 0xc8 | Names | version (u32, 0 = no account name) \| flags (1, bit 0: ask the person for a name) \| account name (str8) \| count (1) \| count × (device (16) \| device name (str8)), this device included; host only, sent after `Person` and on every change |
 | 0xba | RelinkRequest | device (16) \| words (text): on the master device, a removed device asks to be linked again. Answer with `LinkDevice`, or `PersonSetup` operation 11 (refuse, address as 32 hex characters) |
 | 0xbd | Sensor | node (16) \| op (1) \| data: an answer or a push about a sensor node (recipe pieces, status, owners, a reading or alarm message); see `docs/sensors.md` |
 
@@ -2232,6 +2238,24 @@ Both are answered in modem mode without leaving it; maarse-host passes them to i
 and Bluetooth radios and the events back to its clients. While it sweeps, the radio does
 not receive packets.
 
+**Frequency range** (working copy, 2026-12-21; not yet tried on a radio; `maarse-core/src/spectrum.rs`). `0x54`
+`GetSpectrumInfo` is answered with `0xA8` `SpectrumInfo`: what the radio can tune to and the band its matching and
+antenna are made for. All current boards answer 150000, 960000, 863000, 928000 kHz (SX1262). The apps take the limits
+from this event only; without it they offer the normal band (863 MHz, 64 steps of 110 kHz). It is also accepted through
+`Remote`. A sweep or recording whose first or last step lies outside the limits is ignored or refused. Two kinds of sweep:
+
+- *Plain* (inside the design band, step at most 250 kHz): as before, one reading per step with the LoRa bandwidth and
+  image calibration in force.
+- *Any other*: each step is read at several frequencies at most 500 kHz apart and the strongest counts; the receiver
+  bandwidth is 125, 250 or 500 kHz by the distance between readings (125 kHz below 400 MHz, where readings therefore
+  leave gaps in wide steps); the image rejection is calibrated per part of the range; the synthesiser is set up again
+  every 4 MHz. Afterwards (end, stop, replacement by another request) the chip is reset and initialised as at start-up,
+  so bandwidth, calibration and settings are what they were. Nothing is transmitted on a swept frequency.
+
+Estimated time per sweep: 0.1 s for the normal band, 0.5 s for 863-928 MHz, 0.13 s for 430-440 MHz, 0.5 s for
+400-470 MHz, 5 s for 150-960 MHz (from the measured step times, not measured for these ranges). Outside the design band
+the readings are much weaker than the real signal and only comparable with each other.
+
 **Radio tones** (boards with a buzzer; others ignore these commands; `maarse-core/src/tones.rs`). Local only (USB or
 Bluetooth, not through `Remote`), answered without leaving modem mode. A note is 2 bytes (little endian): bits 0-6 the
 MIDI note (0 = pause, otherwise 48 or more), bits 7-15 the length in 10 ms steps (at least 1); at most 64 notes and
@@ -2363,7 +2387,7 @@ are set again locally (`SetAdmins`), which starts the counters afresh.
 `SetAdmins`, `SetWifi` and `SetIdentity` are refused when they
 arrive through `Remote`. Through `Remote`, firmware accepts `GetStats` (with or without a key list),
 `GetRadio`, `SetRadio`, `ConfirmRadio`, `GetNeighbors` (the first 8 neighbours in one frame), `SetRole`, the OTA commands (downgrade flag
-ignored) and the three spectrum recording commands (`SweepRecStart`, `SweepRecStop`, `SweepRecStatus`),
+ignored) the three spectrum recording commands (`SweepRecStart`, `SweepRecStop`, `SweepRecStatus`) and `GetSpectrumInfo`,
 and `SetBlePin` and `GetBlePin` (section 9.8). Since 2026-12-04 everything about a node except its radio can be
 managed from afar too: `SetName`/`GetName`, `SetRegions`/`GetRegions`, `SetSharing`/`GetSharing`, `SetSite`/`GetSite`
 and `SetBleName`/`GetBleName`. The setters count as state-changing (they reserve a persistent counter like `SetRole`).
@@ -2520,6 +2544,34 @@ asks its user with the device's check words (`RelinkRequest`) and never links by
 itself; requests from devices it removed or refused are ignored. This covers
 devices linked after the backup an account was restored from. `Person` state 3
 is "removed, has asked".
+
+#### The account's name
+
+One person content message, `NAMES` (15), only between own devices: end-to-end
+encrypted, sent as a message (a post office keeps it for a device that is off)
+and accepted only from a sender on the signed device list.
+
+```text
+version (u32 LE) | account name length (1) | account name (0-24) | device name length (1) | device name (0-24)
+```
+
+The account part is taken if `(version, name bytes)` is greater than ours; a
+new name gets `max(now, old + 1)`. A version more than 86,400 seconds ahead of
+the receiver's clock is refused, in messages, backups and stored files (a
+receiver whose clock is before 2025 cannot judge and skips the check). The
+device part is the sender's own name. A sender with an older pair, or one that
+has not acknowledged ours, is answered; equal pairs are silent. It is sent when
+the account or device name changes, by a newly linked device (version 0), and to
+a device that has not acknowledged it when it is next heard. Only one unsent
+`NAMES` per device is kept: a newer one replaces it. `SYNC_REQUEST` carries,
+after the time, our version (u32 LE) and one byte that is 1 when we have no name
+for that device; a different version or a 1 is answered with `NAMES`. The
+account backup holds `version | length | name` after the device list. A device
+that creates an account moves its own name to the account and empties its own; a
+device that leaves or is removed forgets the account name and empties its own.
+A newly linked device announces once more when the account name arrives.
+`DEVICE_NAME` is refused in an account that has no name yet, since the device
+name is what others see until then.
 
 ### MeshCore service enrollment
 

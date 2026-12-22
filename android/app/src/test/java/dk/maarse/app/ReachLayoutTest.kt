@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -21,6 +22,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
@@ -140,6 +143,57 @@ class ReachLayoutTest {
             SheetContent("Sheet title", {}, rawTitle = false, scroll = true, trailing = {}) {
                 repeat(16) { SecondaryButton("Row $it", {}) }
             }
+        }
+    }
+
+    /**
+     * A page that is one LazyColumn: index-by-index scrolling does not work there (items leave the tree while it scrolls).
+     * So, per window and font: every control wholly on screen is at least 48 dp, and the list scrolls to its last item
+     * and shows it inside the window. A tall window then places every item, so each control's size is checked.
+     */
+    private fun lazyMatrix(name: String, content: @Composable () -> Unit) {
+        for ((label, size) in windows) for (f in fonts) runComposeUiTest {
+            val (w, h) = size
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f, f)) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Box(Modifier.requiredSize(w.dp, h.dp).testTag("win")) { content() } }
+                }
+            }
+            waitForIdle()
+            val win = onNodeWithTag("win").fetchSemanticsNode().boundsInRoot
+            fun sizes() = onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { inside(it.boundsInRoot, win) && it.boundsInRoot.height >= it.size.height - 0.5f }
+                .forEach { assertTrue("$name $label font $f: a control is smaller than 48 dp: ${it.size}", it.size.width >= 47.5f && it.size.height >= 47.5f) }
+            sizes()
+            // Scroll by far more than the page is long, a few times (a lazy list learns its length while it scrolls).
+            repeat(4) { onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }; waitForIdle() }
+            sizes()
+            val bottom = onAllNodes(hasClickAction()).fetchSemanticsNodes().maxByOrNull { it.boundsInRoot.bottom }!!.boundsInRoot
+            assertTrue("$name $label font $f: the last control ($bottom) is not inside the window $win after scrolling to the end", inside(bottom, win))
+        }
+        for (f in fonts) check("$name tall", 412, 4000, f, true, content)
+    }
+
+    @Test fun repeatersPageIsReachable() = lazyMatrix("Repeaters") {
+        // You › Network › Repeaters with no repeater of yours yet: search, the empty state's button, the tool rows, Why.
+        // The page reads the app's settings (Simple or Advanced view), so they must exist on the JVM too.
+        Node::class.java.getDeclaredField("prefs").apply { isAccessible = true }.set(null, Prefs(org.robolectric.RuntimeEnvironment.getApplication()))
+        // The page is its own LazyColumn, as the shell hosts it.
+        dk.maarse.app.ui.RepeatersPage(onRepeater = {}, onMcRepeater = {})
+    }
+
+    @Test fun signalCardIsReachable() = matrix("Signal card") {
+        // The Radio page's signal card with a value, the refresh button and the folded Why card, in a scrolling column.
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            dk.maarse.app.ui.SignalCard(-112, -96, 6, System.currentTimeMillis() - 60_000, listOf(0L to -114, 60_000L to -110), onRefresh = {})
+            dk.maarse.app.ui.SignalCard(null, null, null, 0)
+        }
+    }
+
+    @Test fun spectrumRangeControlsAreReachableAndBigEnough() = matrix("Spectrum range") {
+        ReachScaffold(topBar = { SubTopBar("Spectrum", {}) }) { _ ->
+            dk.maarse.app.ui.SpectrumRangeControls(
+                SpectrumRange.Limits(150_000, 960_000, 863_000, 928_000), SpectrumRange.Range(430_000, 440_000), enabled = true, onChange = {},
+            )
         }
     }
 

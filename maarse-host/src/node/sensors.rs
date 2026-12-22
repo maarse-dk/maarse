@@ -21,6 +21,8 @@ const CHUNK: usize = 180;
 
 impl Node {
     pub(super) fn sensors_open(&mut self) {
+        #[cfg(test)]
+        let _shared = crate::sensors::TEST_STORE_GUARD.read().unwrap_or_else(|e| e.into_inner());
         crate::sensors::STORE.lock().unwrap_or_else(|e| e.into_inner()).open(&self.data_dir);
         crate::sensors::open_catalog(&self.data_dir);
     }

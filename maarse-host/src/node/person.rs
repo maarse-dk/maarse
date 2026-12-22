@@ -106,6 +106,8 @@ struct Waiting {
 
 pub(super) struct Persons {
     dir: PathBuf,
+    /// The account's name and the devices' names (node/names.rs).
+    pub(super) names: super::names::AccountNames,
     pub(super) me: Option<Member>,
     /// Waiting to be linked until then.
     awaiting: Option<Instant>,
@@ -256,6 +258,7 @@ impl Persons {
     pub(super) fn load(dir: &Path, me: &Address) -> Self {
         let mut p = Persons {
             dir: dir.to_path_buf(),
+            names: super::names::AccountNames::load(dir),
             me: None,
             awaiting: None,
             granted: None,
@@ -443,6 +446,12 @@ impl Node {
     fn person_changed(&mut self) {
         let ev = Event::Person(self.person_info());
         self.broadcast(&ev);
+        self.names_changed();
+    }
+
+    /// The account's devices, this one included (empty without an account).
+    pub(super) fn own_devices(&self) -> Vec<Address> {
+        self.persons.me.as_ref().map(|m| m.list.active().collect()).unwrap_or_default()
     }
 
     /// Our announce field: "device i of M".
@@ -457,6 +466,10 @@ impl Node {
     pub(super) fn person_on_announce(&mut self, device: Address, app: &[u8]) {
         let Some((person, _)) = appdata::parse(app).person else { return };
         self.persons.claims.insert(device, (person, Instant::now()));
+        // Only a device that says it is linked: one still waiting cannot read them.
+        if self.is_own_person(&person) {
+            self.names_heard(device);
+        }
         // A device that says it is ours but is not listed (linked after the
         // backup, or removed while away): showing it our certificate makes it
         // answer with its own, and then it gets the list.
@@ -497,6 +510,8 @@ impl Node {
         match cmd {
             Command::GetPerson => {
                 self.send_client(id, &Event::Person(self.person_info()));
+                let names = self.names_event();
+                self.send_client(id, &names);
                 for d in self.persons.requests.clone() {
                     if let Some(ev) = self.relink_event(&d) {
                         self.send_client(id, &ev);
@@ -598,6 +613,7 @@ impl Node {
                 self.persons.forget_relink();
                 self.persons.awaiting = None;
                 self.persons.save_member();
+                self.names_on_create();
                 if let Some(p) = phrase {
                     self.send_client(id, &Event::PersonPhrase { phrase: text(p.as_bytes()) });
                 }
@@ -624,6 +640,9 @@ impl Node {
                 self.person_changed();
             }
             person_op::LEAVE => {
+                if self.persons.me.is_some() {
+                    self.names_on_leave();
+                }
                 self.persons.me = None;
                 self.persons.save_member();
                 self.log("this device no longer belongs to a person");
@@ -631,6 +650,11 @@ impl Node {
                 self.announce();
             }
             person_op::BACKUP => self.person_backup(id, req),
+            person_op::DEVICE_NAME => {
+                if let Err(e) = self.set_device_name(t) {
+                    return fail(self, e);
+                }
+            }
             person_op::SYNC => {
                 if self.persons.me.is_none() {
                     return fail(self, "This device does not belong to a person");
@@ -802,6 +826,11 @@ impl Node {
         let l = m.list.to_bytes();
         plain.extend_from_slice(&(l.len() as u16).to_le_bytes());
         plain.extend_from_slice(&l);
+        // Then the account name: version (u32) | length | name.
+        let names = &self.persons.names;
+        plain.extend_from_slice(&names.version().to_le_bytes());
+        plain.push(names.name().len() as u8);
+        plain.extend_from_slice(names.name().as_bytes());
         let code = pc::backup_code(&mut OsRng);
         let mut out = vec![0u8; plain.len() + pc::BACKUP_OVERHEAD];
         let Some(n) = pc::backup_seal(&code, &mut OsRng, &plain, &mut out) else { return fail(self, "Could not encrypt the backup") };
@@ -837,6 +866,11 @@ impl Node {
         let Some(old_list) = p.get(o + 2..o + 2 + ln).and_then(|b| DeviceList::verify(&master.public(), b).ok()) else {
             return fail(self, "The device list in the backup is not valid");
         };
+        let account_name = p.get(o + 2 + ln..).and_then(|b| {
+            let version = u32::from_le_bytes(b.get(..4)?.try_into().ok()?);
+            let name = b.get(5..5 + *b.get(4)? as usize)?;
+            Some((version, String::from_utf8_lossy(&maarse_core::appdata::clean_name(name)?).into_owned()))
+        });
         let _ = fs::remove_file(&path);
         // The old master device is removed (it may be lost or stolen); the
         // other devices stay. Devices linked after the backup are not named:
@@ -858,6 +892,7 @@ impl Node {
         let chain = old_inbox.as_ref().map_or(1, |c| c.chain.wrapping_add(1));
         let fresh = InboxChain::new(&mut OsRng, chain, week_now());
         let person = master.address();
+        let same_account = self.persons.me.as_ref().is_some_and(|m| m.person() == person);
         self.persons.lists.insert(person, list.clone());
         let history_key = Some(history_key_of(&master, fresh.chain));
         self.persons.me = Some(Member {
@@ -871,6 +906,17 @@ impl Node {
         self.persons.forget_relink();
         self.persons.awaiting = None;
         self.persons.save_member();
+        // The names of another account do not come along.
+        if !same_account {
+            self.names_reset();
+        }
+        if let Some((version, name)) = account_name {
+            self.persons.names.take(version, &name);
+            if self.persons.names.name() == self.ext.name {
+                self.ext.name.clear();
+                self.write_device_name();
+            }
+        }
         if old_master != me {
             self.persons.refused.insert(old_master);
             self.persons.save_refused();
@@ -886,6 +932,7 @@ impl Node {
             let _ = self.send_sealed(old_master, &l, Pending::Control);
         }
         self.persons.introduced.clear();
+        self.names_on_join();
         self.log(format!("restored {} from a backup; this is the master device now", short(&person)));
         self.person_changed();
         self.announce();
@@ -1027,6 +1074,7 @@ impl Node {
     /// Housekeeping: messages waiting for a certificate time out, old inbox
     /// weeks are forgotten, and our person's mail is fetched now and then.
     pub(super) fn person_maintain(&mut self) {
+        self.names_maintain();
         if !self.persons.waiting.is_empty() {
             self.person_flush();
         }
@@ -1235,6 +1283,10 @@ impl Node {
         for s in siblings {
             let mut c = vec![content::PERSON, op::SYNC_REQUEST];
             c.extend_from_slice(&since.to_le_bytes());
+            // And our version of the account name: a different one is answered.
+            c.extend_from_slice(&self.persons.names.version().to_le_bytes());
+            // 1: we have no name for that device, please send it.
+            c.push(self.names_missing(&s) as u8);
             let _ = self.send_sealed(s, &c, Pending::Control);
         }
     }
@@ -1385,6 +1437,7 @@ impl Node {
                 }
             }
             op::LIST => self.on_list(from, data),
+            op::NAMES => self.on_names(from, data),
             op::RELINK => self.on_relink(from, data),
             op::SIBLING => self.on_sibling(from, data),
             op::SIBLING_FILE if data.len() >= 24 => {
@@ -1403,6 +1456,9 @@ impl Node {
             op::SYNC_REQUEST if data.len() >= 4 => {
                 if self.persons.me.as_ref().is_some_and(|m| m.list.active().any(|a| a == from) && from != self.addr) {
                     self.on_sync_request(from, u32::from_le_bytes([data[0], data[1], data[2], data[3]]));
+                    if let Some(v) = data.get(4..8).and_then(|v| v.try_into().ok()) {
+                        self.names_sync_request(from, u32::from_le_bytes(v), data.get(8) == Some(&1));
+                    }
                 }
             }
             op::SYNC_DONE if data.len() >= 5 => {
@@ -1506,6 +1562,8 @@ impl Node {
             self.persons.me = Some(Member { master: None, cert: g, list: list.clone(), inbox, old_inbox: None, history_key });
             self.persons.lists.insert(person, list);
             self.persons.save_member();
+            self.names_reset();
+            self.names_on_join();
             self.log(format!("linked to {} as device {}", short(&person), g.index));
             let words = link_words(&self.identity.public()).join(" ");
             self.broadcast(&Event::DeviceLinked { device: self.addr, index: g.index, words: heapless::Vec::from_slice(words.as_bytes()).unwrap_or_default() });
@@ -1541,6 +1599,7 @@ impl Node {
         self.persons.lists.insert(person, list);
         if removed {
             self.log("this device was removed from the person");
+            self.names_on_leave();
             self.persons.me = None;
         }
         self.persons.save_member();

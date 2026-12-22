@@ -340,6 +340,13 @@ where
         }
     }
 
+    /// Calibrates the image rejection for a part of the band during a spectrum sweep; call it in standby. The
+    /// radio's own calibration comes back with [`LoRa::init`] (Må:rse patch).
+    pub async fn sweep_calibrate(&mut self, freq1: u8, freq2: u8) -> Result<(), RadioError> {
+        self.radio_kind.set_standby().await?;
+        self.radio_kind.calibrate_image_band(freq1, freq2).await
+    }
+
     /// Prepare the Semtech chip for a channel activity detection operation
     pub async fn prepare_for_cad(&mut self, mdltn_params: &ModulationParams) -> Result<(), RadioError> {
         self.prepare_modem(mdltn_params).await?;

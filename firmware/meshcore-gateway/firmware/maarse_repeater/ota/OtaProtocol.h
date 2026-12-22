@@ -22,6 +22,8 @@ static const uint8_t SUB_GET = 0x11;     // radio -> server: offset u32, len u16
 static const uint8_t SUB_CHUNK = 0x12;   // server -> radio: offset u32, data[]
 static const uint8_t SUB_DONE = 0x13;    // radio -> server: version u32 (image verified and staged)
 static const uint8_t SUB_STATUS = 0x14;  // server -> radio: empty = query; radio -> server: StatusMsg
+static const uint8_t SUB_KEEP = 0x15;    // server -> radio: empty; confirms the image on trial
+static const uint8_t SUB_REVERT = 0x16;  // server -> radio: empty; back to the previous firmware
 static const uint8_t SUB_ERROR = 0x1F;   // both ways: code u8 [, detail u32]
 
 enum ErrCode : uint8_t {
@@ -41,6 +43,9 @@ enum ErrCode : uint8_t {
   ERR_SERVER_ABORT = 13,
   ERR_NO_KEY = 14,      // no release key built in: remote update is impossible
   ERR_BAD_MESSAGE = 15,
+  ERR_TRIAL = 16,       // offer while an image is still on trial: keep or revert it first
+  ERR_NO_TRIAL = 17,    // KEEP / REVERT while nothing is on trial
+  ERR_NOT_READY = 18,   // KEEP before the repeater finished starting or while its main loop is stalled
 };
 
 // Board IDs. 1..4 are the Må:rse firmware boards of maarse-crypto/src/ota.rs (never valid here).
@@ -49,8 +54,10 @@ static const uint16_t BOARD_HELTEC_V4_HYBRID_TFT = 6;  // heltec_v4_tft_maarse_r
 
 static const size_t MANIFEST_LEN = 112;
 static const size_t SIGNED_LEN = 48;
-static const uint8_t FLAG_DOWNGRADE = 0x01;  // inside the signed part: this image may replace a newer one
-static const uint8_t FLAGS_KNOWN = FLAG_DOWNGRADE;
+// The Rust side (Manifest::parse) only knows flags = 0, and the Må:rse firmware ignores a downgrade request that
+// arrives over the radio. The tunnel is always remote, so no flag bit is accepted: an update never goes back.
+static const uint8_t FLAG_DOWNGRADE = 0x01;  // reserved, always refused (ERR_BAD_MANIFEST)
+static const uint8_t FLAGS_KNOWN = 0;
 static const size_t MSG_MAX_CHUNK = 400;     // data bytes per CHUNK (KISS frame limit is 512)
 
 struct Manifest {
@@ -70,13 +77,18 @@ size_t signedMessage(const uint8_t manifest[MANIFEST_LEN], uint8_t out[66]);
 struct StatusMsg {
   uint8_t state;     // OtaReceiver::State
   uint8_t lastError; // ErrCode
-  uint8_t pending;   // 1 = the running image is still pending verify
+  uint8_t pending;   // 1 = the running image is on trial (pending verify) and must be kept
   uint8_t allow;     // 0 off, 1 paired, 2 any
   uint32_t runningVersion;
   uint32_t offeredVersion;
   uint32_t offset;   // bytes received so far
   uint32_t size;
+  uint16_t trialLeftS = 0;   // seconds until the trial ends by itself with a rollback
+  uint16_t board = 0;        // board id of this radio
+  uint8_t rolledBack = 0;    // 1 = the previous update was rolled back
 };
+static const size_t STATUS_LEN = 26;      // current format; decoders accept >= STATUS_LEN_MIN
+static const size_t STATUS_LEN_MIN = 21;  // first build
 
 // Encoders write the full payload (subtype byte first) and return its length, 0 if cap too small.
 size_t encodeOffer(uint8_t* buf, size_t cap, const uint8_t manifest[MANIFEST_LEN]);
@@ -85,6 +97,8 @@ size_t encodeChunk(uint8_t* buf, size_t cap, uint32_t offset, const uint8_t* dat
 size_t encodeDone(uint8_t* buf, size_t cap, uint32_t version);
 size_t encodeStatus(uint8_t* buf, size_t cap, const StatusMsg& s);
 size_t encodeStatusQuery(uint8_t* buf, size_t cap);
+size_t encodeKeep(uint8_t* buf, size_t cap);
+size_t encodeRevert(uint8_t* buf, size_t cap);
 size_t encodeError(uint8_t* buf, size_t cap, uint8_t code, uint32_t detail, bool withDetail);
 
 // Decoders take the full payload (subtype byte first). False = wrong subtype or length.

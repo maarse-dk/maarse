@@ -19,5 +19,7 @@ Everything else (account, sensors, roles) is set in the web client. It opens fro
 Home Assistant (no key needed: you are logged in to Home Assistant), or on port 8765 from **Open web UI**, which asks
 for an access key: it is in the add-on's **Log** tab right after the start.
 
+Name: in an account, Home Assistant shows others your account name, like your other devices; 'Home Assistant' is its device name, which only you see.
+
 Updating: Home Assistant shows an Update button when a new version is published. Your account, sensors and
 settings are kept in the add-on's data folder and are part of Home Assistant's backups.

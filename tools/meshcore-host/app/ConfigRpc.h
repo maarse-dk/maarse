@@ -13,6 +13,7 @@
 // Request file: line 1 = operation (schema get set status cli confirm revert), line 2 = flags
 // (space separated: "trial", "auto"), the rest = the data (a key, a JSON object or one command line).
 #include "ConfigClient.h"
+#include <functional>
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
@@ -78,6 +79,10 @@ public:
       : _c(client), _folder(std::move(folder)), _gateway(std::move(gateway)) {
     _rpc = _folder / ("gateway-" + _gateway + "-rpc");
   }
+
+  // Firmware update requests ("ota-start", "ota-keep", "ota-revert", "ota-stop"): the answer is a complete reply JSON.
+  using OtaHandler = std::function<std::string(const std::string& op, const std::string& data, bool link, uint64_t now, uint64_t unixNow)>;
+  void setOtaHandler(OtaHandler handler) { _ota = std::move(handler); }
 
   Hybrid hybrid() const { return _hybrid; }
   bool trialActive() const { return _trial.active; }
@@ -231,6 +236,10 @@ private:
     const bool trial = (" " + flags + " ").find(" trial ") != std::string::npos;
     const bool autoConfirm = (" " + flags + " ").find(" auto ") != std::string::npos;
 
+    if (op.rfind("ota-", 0) == 0) {
+      if (!_ota) return answer(stem, replyError("The worker cannot update firmware.", "unsupported"));
+      return answer(stem, _ota(op, data, _link, now, unixNow));
+    }
     uint8_t sub = 0; uint32_t timeout = 4000; int attempts = 2;
     if (op == "schema") { sub = SCHEMA; timeout = 6000; }
     else if (op == "get") sub = GET;
@@ -277,6 +286,7 @@ private:
   Client& _c;
   std::filesystem::path _folder, _rpc;
   std::string _gateway, _status, _lastError;
+  OtaHandler _ota;
   Hybrid _hybrid = UNKNOWN;
   bool _link = false, _schemaPending = false;
   uint32_t _connects = 0;

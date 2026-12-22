@@ -22,8 +22,10 @@
 #include <memory>
 #include "KissHub.h"
 #include "ConfigRpc.h"
+#include "OtaSender.h"
 #include "RadioSettings.h"
 #include "VirtualRadio.h"
+#include "NameFile.h"
 #include "VirtualNode.h"
 
 // ---- Arduino shim implementations
@@ -243,11 +245,21 @@ int main(int argc, char** argv) {
   const auto unixNow = [] { return (uint64_t)std::time(nullptr); };
   std::unique_ptr<cfg::Client> configClient;
   std::unique_ptr<cfg::Manager> configManager;
+  std::unique_ptr<otax::Sender> otaSender;  // firmware update of the gateway over the tunnel (OtaSender.h)
   if (service) {
     configClient = std::make_unique<cfg::Client>([&hub](const std::vector<uint8_t>& payload) { hub.sendControl(payload); });
     configManager = std::make_unique<cfg::Manager>(*configClient, data, g_gateway);
-    hub.onControl = [&](const uint8_t* bytes, size_t length) { configClient->feed(bytes, length, nowMs()); };
+    otaSender = std::make_unique<otax::Sender>([&hub](const std::vector<uint8_t>& payload) { hub.sendControl(payload); },
+                                               std::filesystem::path(data) / ("gateway-" + g_gateway + "-ota.json"));
+    configManager->setOtaHandler([&](const std::string& op, const std::string& body, bool link, uint64_t now, uint64_t unixNow) {
+      return otax::handleRpc(*otaSender, op, body, link, now, unixNow);
+    });
+    hub.onControl = [&](const uint8_t* bytes, size_t length) {
+      if (length > 0 && bytes[0] >= 0x10 && bytes[0] <= 0x1F) otaSender->feed(bytes, length, nowMs(), unixNow());
+      else configClient->feed(bytes, length, nowMs());
+    };
     hub.onLink = [&](bool up) {
+      otaSender->onLink(up, nowMs(), unixNow());
       if (up) configManager->onConnected(nowMs(), unixNow());
       else configManager->onLost(nowMs(), unixNow());
     };
@@ -386,15 +398,8 @@ int main(int argc, char** argv) {
           std::filesystem::remove(request, itemError);
         }
         // The person's Maarse name becomes the node's name: name.txt holds it as plain text.
-        const auto rename = folder / "name.txt";
-        if (std::filesystem::is_regular_file(rename, itemError)) {
-          std::ifstream input(rename, std::ios::binary);
-          std::string wanted;
-          std::getline(input, wanted);
-          input.close();
-          std::filesystem::remove(rename, itemError);
-          if (!wanted.empty()) node.renameTo(wanted.c_str());
-        }
+        const auto wanted = takeNameFile(folder / "name.txt");
+        if (!wanted.empty()) node.renameTo(wanted.c_str());
         if (std::filesystem::remove(folder / "announce", itemError)) node.sendSelfAdvert(false);        // zero hop: only direct neighbours hear it
         if (std::filesystem::remove(folder / "announce-flood", itemError)) node.sendSelfAdvert(true);   // flood: repeaters pass it on
         if (std::filesystem::is_regular_file(folder / "scan", itemError)) node.startServiceScan();
@@ -422,6 +427,7 @@ int main(int argc, char** argv) {
     hub.loop();
     for (auto& n : nodes) n->loop();
     if (configManager) configManager->tick(nowMs(), unixNow(), hub.modem.have_version);
+    if (otaSender) otaSender->tick(nowMs(), unixNow());
     if (service && std::chrono::steady_clock::now() >= nextFileCheck) {
       nextFileCheck += std::chrono::seconds(2);
       checkGatewayFiles(data, hub, lastRadioFile);

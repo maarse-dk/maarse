@@ -200,11 +200,7 @@ private fun Color.toArgb(): Int = android.graphics.Color.argb((alpha * 255).toIn
 
 // ---------- spectrum ----------
 
-private class Band(val label: String, val startKhz: Long, val stepKhz: Int, val count: Int)
-// Only the band the radio is built for (the tag's matching network and antenna are for 863-928 MHz).
-private val BANDS = listOf(
-    Band("EU 863–870", 863_000, 110, 64),
-)
+private typealias Band = dk.maarse.app.SpectrumRange.Band
 
 /** dBm of a raw value (-dBm x 2), null when it was not measured (248 and up are failure codes). */
 private fun dbm(raw: Int): Float? = if (raw >= 248) null else -raw / 2f
@@ -255,7 +251,8 @@ private val SPEEDS = listOf(0.25, 0.5, 1.0, 2.0)
 fun SpectrumPage(go: (MePage) -> Unit) {
     val rows by Node.sweeps.collectAsState()
     val dropped = Node.sweepDropped
-    val band = 0
+    val limits by dk.maarse.app.SpectrumRange.limits.collectAsState()
+    val range by dk.maarse.app.SpectrumRange.range.collectAsState()
     var live by remember { mutableStateOf(false) }
     var probe by remember { mutableStateOf<Probe?>(null) }
     // Playback: `cursor` is the absolute number of the sweep sliding in at the top (the fraction is the slide).
@@ -265,16 +262,29 @@ fun SpectrumPage(go: (MePage) -> Unit) {
     var following by remember { mutableStateOf(true) }
     var rate by remember { mutableStateOf(8.0) }
     var lastArrival by remember { mutableStateOf(0L) }
-    val b = BANDS[band]
+    val b = dk.maarse.app.SpectrumRange.band(limits[""], range)
+    val recording = SweepRecording.active.collectAsState().value != null
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    Node.conn.collectAsState().value
+    val conn = Node.conn.collectAsState().value
     val noRadio = dk.maarse.app.SignalTools.noRadio(ctx)
     if (noRadio) PrerequisiteLine(tr("The radio is not connected"), tr("Connect radio"), { PageNav.open(MePage.RADIOHOME) })
+    // With the factory Bluetooth code the radio sends no spectrum at all (by design): say why and where to fix it.
+    val blePin by Node.blePin.collectAsState()
+    val bluetooth = Node.prefs.mode == dk.maarse.app.Mode.BLE && !dk.maarse.app.UsbRadio.isUsb(Node.prefs.bleAddress)
+    if (!noRadio && bluetooth && blePin == false) PrerequisiteLine(tr("This radio sends no spectrum while it has the factory Bluetooth code. Set your own Bluetooth code in Radio, then come back here."), tr("Set code"), { PageNav.open(MePage.BLUETOOTH) })
     // The sweep belongs to this page: stop it when leaving.
     DisposableEffect(Unit) { onDispose { SweepRecording.cancel(); Node.send(Cmd.sweep(0, 0, 0, 0)) } }
-    LaunchedEffect(live, band) {
-        if (live) { Node.clearSweeps(); following = true; paused = false; Node.send(Cmd.sweep(b.startKhz, b.stepKhz, b.count, 255)) }
-        else Node.send(Cmd.sweep(0, 0, 0, 0))
+    // A new range starts with an empty picture.
+    LaunchedEffect(b) { if (!recording) { probe = null; Node.clearSweeps() } }
+    // The radio forgets a sweep when the link drops: send it again when the link is back (SweepResume decides).
+    val resume = remember { dk.maarse.app.SweepResume() }
+    val linkUp = !noRadio && (Node.prefs.mode == dk.maarse.app.Mode.PHONE || conn.state == dk.maarse.app.Conn.State.ONLINE)
+    LaunchedEffect(live, b, linkUp) {
+        val s = resume.step(live, linkUp, b)
+        if (s.send) {
+            if (s.clear) { Node.clearSweeps(); following = true; paused = false }
+            Node.send(Cmd.sweep(b.startKhz, b.stepKhz, b.count, 255))
+        } else if (s.stop) Node.send(Cmd.sweep(0, 0, 0, 0))
     }
     // Live ends by itself at the radio after 2 minutes: show it.
     LaunchedEffect(live) { if (live) { delay(121_000); live = false } }
@@ -284,7 +294,7 @@ fun SpectrumPage(go: (MePage) -> Unit) {
         if (rows.isEmpty()) { lastArrival = 0L; return@LaunchedEffect }
         if (lastArrival != 0L) {
             val inst = 1000.0 / (now - lastArrival).coerceAtLeast(20)
-            rate = (rate * 0.85 + inst * 0.15).coerceIn(0.5, 30.0)
+            rate = (rate * 0.85 + inst * 0.15).coerceIn(0.1, 30.0)
         }
         lastArrival = now
     }
@@ -315,13 +325,13 @@ fun SpectrumPage(go: (MePage) -> Unit) {
     }
     // One quiet row on top: the band and the Live switch.
     Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("${b.label} MHz", Modifier.weight(1f).padding(start = 24.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Button({ live = !live }, Modifier.height(40.dp), enabled = !noRadio && SweepRecording.active.collectAsState().value == null, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp)) { Text(if (live) "Stop" else "Live") }
+        Text("${dk.maarse.app.SpectrumRange.mhz(b.startKhz)}–${"%.1f".format(b.endKhz / 1000.0)} MHz", Modifier.weight(1f).padding(start = 24.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Button({ live = !live }, Modifier.height(48.dp), enabled = !noRadio && !recording, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp)) { Text(if (live) "Stop" else "Live") }
     }
-    val shown = rows.filter { it.startKhz == b.startKhz }
+    val shown = rows.filter { it.startKhz == b.startKhz && it.stepKhz == b.stepKhz }
     val top = (cursor.toLong() - dropped).toInt().coerceIn(0, (rows.size - 1).coerceAtLeast(0))
     // The sweep to draw as a line and to put in the numbers: the newest one that is on screen and not overloaded.
-    val current = if (rows.isEmpty()) null else (top downTo maxOf(0, top - LINES)).map { rows[it] }.firstOrNull { it.startKhz == b.startKhz && !isOverload(it) }
+    val current = if (rows.isEmpty()) null else (top downTo maxOf(0, top - LINES)).map { rows[it] }.firstOrNull { it.startKhz == b.startKhz && it.stepKhz == b.stepKhz && !isOverload(it) }
     val behind = if (rows.isEmpty()) 0.0 else ((dropped + rows.size - 1) - cursor).coerceAtLeast(0.0) / rate
     val pr = probe
     val busy = live || rows.isNotEmpty()
@@ -348,9 +358,10 @@ fun SpectrumPage(go: (MePage) -> Unit) {
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
                 )
             } else {
-                if (!noRadio) Text("Press Live to start", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                if (!noRadio) Text(if (live && !linkUp) tr("Reconnecting…") else if (live) "Measuring…" else "Press Live to start", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             }
-            if (busy) Text("%.0f/s".format(rate), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (live && !linkUp && current != null) Text(tr("Reconnecting…"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+            else if (busy) Text((if (rate < 1) "%.1f/s" else "%.0f/s").format(rate), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (pr != null && row != null && isOverload(row)) Text("A transmitter close by overloaded the radio in this line.", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE08A78))
         if (current != null) SpectrumLine(shown.filter { !isOverload(it) }, current, b, pr?.bin) { probe = it?.let { bin -> Probe(bin, null) } ?: probe }
@@ -388,6 +399,7 @@ fun SpectrumPage(go: (MePage) -> Unit) {
             ListRow("Bandwidth", trailing = Trailing.Value("%.0f kHz".format(r.bw / 1e3)))
         }
     }
+    SpectrumRangeEditor("", enabled = !recording)
     RecordBar(go, enabled = !noRadio)
     Text(
         "The radio hears no messages while it sweeps. Live stops after 2 minutes, or when you leave. Drag over the picture to read a frequency.",

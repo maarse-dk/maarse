@@ -277,6 +277,8 @@ class Prefs(ctx: Context) {
         set(v) = p.edit().putString("mode", v.name).apply()
     var bleAddress: String? get() = p.getString("ble", null); set(v) = p.edit().putString("ble", v).apply()
     var bleName: String? get() = p.getString("bleName", null); set(v) = p.edit().putString("bleName", v).apply()
+    /** Which repeaters answered this device as administrator (JSON, see RepeaterAccess). */
+    var repeaterAccess: String? get() = p.getString("repeaterAccess", null); set(v) = p.edit().putString("repeaterAccess", v).apply()
     /** The account (person) whose backup the user has made or confirmed; only the main device is asked. */
     fun backupDone(person: String): Boolean = p.getBoolean("backupOk:$person", false)
     fun setBackupDone(person: String) = p.edit().putBoolean("backupOk:$person", true).apply()
@@ -338,6 +340,13 @@ class Prefs(ctx: Context) {
         get() = p.getString("ownDevices", null)?.let { s -> runCatching { val j = org.json.JSONObject(s); OwnDevices(j.getString("me"), j.getJSONArray("devices").let { a -> (0 until a.length()).map { a.getString(it) } }, j.optString("name")) }.getOrNull() }
         set(v) = p.edit().putString("ownDevices", v?.let { org.json.JSONObject().put("me", it.me).put("devices", org.json.JSONArray(it.devices)).put("name", it.name).toString() }).apply()
     /** The person's own name as typed in the first start (the owner "me" of a radio). */
+    /** The own devices' names by address, for the lists shown while a radio is the node. */
+    var deviceNames: Map<String, String>
+        get() = runCatching { val j = org.json.JSONObject(p.getString("deviceNames", "{}")!!); j.keys().asSequence().associateWith { j.getString(it) } }.getOrDefault(emptyMap())
+        set(v) = p.edit().putString("deviceNames", org.json.JSONObject(v).toString()).apply()
+    /** The node that was last part of an account: when it no longer is, it has no name and the person is asked. */
+    var memberNode: String get() = p.getString("memberNode", "") ?: ""; set(v) = p.edit().putString("memberNode", v).apply()
+    var askName: Boolean get() = p.getBoolean("askName", false); set(v) = p.edit().putBoolean("askName", v).apply()
     var personName: String get() = p.getString("personName", "") ?: ""; set(v) = p.edit().putString("personName", v).apply()
     /** The first-start guide has been through. */
     var onboarded: Boolean get() = p.getBoolean("onboarded", false); set(v) = p.edit().putBoolean("onboarded", v).apply()

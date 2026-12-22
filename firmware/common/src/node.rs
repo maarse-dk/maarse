@@ -463,6 +463,12 @@ pub(crate) fn log(msg: &str) {
     });
 }
 
+/// What this radio can scan. Every board Må:rse runs on has an SX1262 made for 868/915 MHz.
+fn spectrum_info() -> Event {
+    let l = maarse_core::spectrum::SX1262_868;
+    Event::SpectrumInfo { min_khz: l.min_khz, max_khz: l.max_khz, design_lo_khz: l.design_lo_khz, design_hi_khz: l.design_hi_khz }
+}
+
 fn err(req: u16, code: u8, msg: &str) {
     emit(&Event::Error {
         req,
@@ -1647,6 +1653,10 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                 emit(&self.rec_status());
                 return;
             }
+            Command::GetSpectrumInfo => {
+                emit(&spectrum_info());
+                return;
+            }
             // Radios without a buzzer stay silent about tones.
             Command::GetTones | Command::SetTone { .. } | Command::SetToneKinds { .. } | Command::PlayTone { .. } => {
                 #[cfg(feature = "tones")]
@@ -1826,7 +1836,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                         | Command::Sensor { .. }
                         | Command::SweepRecStart { .. }
                         | Command::SweepRecStop
-                        | Command::SweepRecStatus)
+                        | Command::SweepRecStatus
+                        | Command::GetSpectrumInfo)
                 ) {
                     return err(req, error_code::BAD_FRAME, "Only status, radio, neighbours, role, Bluetooth code, firmware, sensors and spectrum recordings can be controlled remotely");
                 }
@@ -1955,6 +1966,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             | Command::SweepRecStart { .. }
             | Command::SweepRecStop
             | Command::SweepRecStatus
+            | Command::GetSpectrumInfo
             | Command::GetTones
             | Command::SetTone { .. }
             | Command::SetToneKinds { .. }
@@ -2409,6 +2421,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                 let ev = self.rec_stop();
                 reply(self, ev);
             }
+            Ok(Command::GetSpectrumInfo) => reply(self, spectrum_info()),
             Ok(Command::SweepRecStatus) => {
                 let ev = self.rec_status();
                 reply(self, ev);

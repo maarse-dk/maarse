@@ -111,7 +111,7 @@ fun ToolsPage(onGo: (MePage) -> Unit, troubleFirst: Boolean = false) {
         }
     }
     Group(Modifier.padding(top = 16.dp)) {
-        NavRow("Repeaters you look after", Icons.Outlined.Router, sub = tr("Shortcut · Network › Repeaters"), shortcut = true, last = true) { onGo(MePage.REPEATERS) }
+        NavRow("My repeaters", Icons.Outlined.Router, sub = tr("Shortcut · You › Network › Repeaters"), shortcut = true, last = true) { onGo(MePage.REPEATERS) }
     }
     GroupTitle("Options")
     Group {

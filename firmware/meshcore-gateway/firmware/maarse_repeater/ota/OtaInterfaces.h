@@ -22,6 +22,8 @@ public:
   virtual bool end() = 0;                   // finalise; the platform validates the image header
   virtual bool setBootPartition() = 0;      // only called after the SHA-256 matched (signature checked at the offer)
   virtual void abort() = 0;                 // drop a half-written image; the running slot is untouched
+  // Undo setBootPartition() before the restart (the update was cancelled): boot the running slot again.
+  virtual bool revertBootPartition() = 0;
 };
 
 class Sha256 {
@@ -69,6 +71,21 @@ public:
   virtual bool markValid() = 0;          // esp_ota_mark_app_valid_cancel_rollback
   virtual void rollbackAndReboot() = 0;  // esp_ota_mark_app_invalid_rollback_and_reboot
   virtual ResetKind lastReset() = 0;
+  virtual bool rolledBack() = 0;         // the bootloader fell back to this image after a failed trial
+};
+
+// What the receiver needs from the boot validation (implemented by Validator). The tunnel commands KEEP and
+// REVERT end the trial of a freshly installed image; with no answer the trial ends by itself with a rollback.
+class TrialControl {
+public:
+  virtual ~TrialControl() {}
+  virtual bool onTrial() = 0;                 // the running image has not been confirmed yet
+  virtual uint32_t secondsLeft() = 0;         // until the trial ends with a rollback (0 = no trial)
+  virtual bool rolledBack() = 0;              // the previous update was rolled back to this image
+  // 0 = confirmed; else an ErrCode value (ERR_NO_TRIAL, ERR_NOT_READY, ERR_FLASH).
+  virtual uint8_t keep() = 0;
+  // Roll back to the previous firmware now (restarts; returns only if that failed). False = no trial.
+  virtual bool revert() = 0;
 };
 
 }  // namespace ota

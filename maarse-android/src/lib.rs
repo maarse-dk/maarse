@@ -32,7 +32,18 @@ pub extern "system" fn Java_dk_maarse_app_HostService_runHost(
     maarse_host::set_server_mode(server != 0);
     // The phone app's own node (not the server mode) is a client unless its owner chooses another role.
     maarse_host::set_phone_mode(server == 0);
+    // The phone's model: what this device is called among the account's own devices until it is named.
+    if let Some(model) = phone_model(&mut env) {
+        maarse_host::set_system_name(model);
+    }
     maarse_host::run(argv);
+}
+
+/// `android.os.Build.MODEL`.
+fn phone_model(env: &mut JNIEnv) -> Option<String> {
+    let model = env.get_static_field("android/os/Build", "MODEL", "Ljava/lang/String;").ok()?.l().ok()?;
+    let model = JString::from(model);
+    env.get_string(&model).ok().map(String::from)
 }
 
 /// `Voice.encode(short[] pcm, int mode)`: 8 kHz PCM to a Codec2 voice

@@ -306,6 +306,15 @@ try {
   await turnOf(a, "words");
   await a.closeDialogs(); await a.ev(`fsClose()`); await openWords(a);
   await a.until(`document.querySelector(".gm-words")`, "the word board");
+  // The board must be really there, in a PC window as well as in the phone-sized one (it collapsed to 0x0 on a wide window).
+  await a.cdp("Page.bringToFront"); // a background page gets no resize callbacks
+  for (const [w, h, mobile] of [[1280, 800, false], process.env.GAMES_WIDE ? [1280, 800, false] : [390, 844, true]]) {
+    await a.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile });
+    await sleep(800);
+    const size = await a.ev(`(() => { const g = document.querySelector(".gm-zoom .gm-words"), z = g.parentElement; const a = g.getBoundingClientRect(), b = z.getBoundingClientRect(), l = a.left - b.left, r = b.right - a.right; return { board: Math.min(g.offsetWidth, g.offsetHeight), view: z.clientHeight, left: Math.round(l), right: Math.round(r), placed: a.width <= b.width ? Math.abs(l - r) <= 2 : l <= 1 && r <= 1 }; })()`);
+    if (!(size.board >= 300 && size.view >= 300 && size.placed)) { await a.shot("fail-words-layout"); throw new Error(`Tilewords board not shown, or off centre, at ${w}x${h}: ` + JSON.stringify(size)); }
+  }
+  ok("Tilewords board is shown at PC size (1280x800) and at the test's own size");
   const known = "AT AN AS IN IS IT NO ON OF OR OX SO TO HE EN ER ES RE WE HI TA EAT EAR SEA SET SIT ART ARE NOT ONE TOE TOO YES YET WET CAT DOG RAT HEN HIT FOX TAR ZOO THE STAR SEAT NOTE TONE ONES TARS HENS DOGS CATS".split(" ");
   const fitting = (rack) => known.filter((w) => { const r = [...rack]; return [...w].every((c) => { const i = r.indexOf(c); if (i < 0) return false; r.splice(i, 1); return true; }); }).sort((x, y) => y.length - x.length)[0];
   // The rack is random. With no word that fits, A swaps all seven tiles and B passes, then A looks again.

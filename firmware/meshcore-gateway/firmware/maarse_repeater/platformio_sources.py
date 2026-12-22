@@ -28,8 +28,10 @@ env.AddBuildMiddleware(relocate_overlay_source)
 #   MAARSE_OTA_DEV_KEY=1         explicit test build: embeds the PUBLIC development key that
 #                                `maarse-sign --dev-key` signs with. Never for a release.
 #   neither                      no key: the radio refuses every remote update offer (ERR_NO_KEY)
-#   MAARSE_HYBRID_VERSION=x.y.z  version of this image for the anti-downgrade check (default 0.2.0)
-#   MAARSE_OTA_VALIDATE_MIN=n    minutes the loop must run before the image is marked valid (default 3)
+#   MAARSE_HYBRID_VERSION=x.y.z  version of this image for the anti-downgrade check (default: the file
+#                                firmware/meshcore-gateway/HYBRID_VERSION, the single source of the hybrid version)
+#   MAARSE_OTA_VALIDATE_MIN=n    minutes the host has to confirm (KEEP) a new image before the radio goes back to the
+#                                previous firmware by itself (default 15, like the Må:rse firmware)
 #
 # Both key variables together, a malformed key, or the dev key given as a release key stop the build.
 import os
@@ -58,12 +60,17 @@ def _gen_ota_config():
         if pubkey == DEV_PUBKEY_HEX:
             _fail("MAARSE_OTA_PUBKEY is the development key; use MAARSE_OTA_DEV_KEY=1 for a test build")
         kind, key = 2, pubkey
-    version = os.environ.get("MAARSE_HYBRID_VERSION", "0.2.0").strip()
+    version = os.environ.get("MAARSE_HYBRID_VERSION", "").strip()
+    if not version:
+        vfile = source_dir.parent.parent / "HYBRID_VERSION"
+        if not vfile.exists():
+            _fail("HYBRID_VERSION is missing and MAARSE_HYBRID_VERSION is not set")
+        version = vfile.read_text(encoding="utf-8-sig").strip()
     parts = version.split(".")
     if len(parts) != 3 or not all(p.isdigit() and int(p) < 256 for p in parts):
         _fail("MAARSE_HYBRID_VERSION must be x.y.z with parts 0..255")
     vnum = (int(parts[0]) << 16) | (int(parts[1]) << 8) | int(parts[2])
-    minutes = os.environ.get("MAARSE_OTA_VALIDATE_MIN", "3").strip()
+    minutes = os.environ.get("MAARSE_OTA_VALIDATE_MIN", "15").strip()
     if not minutes.isdigit() or not 1 <= int(minutes) <= 60:
         _fail("MAARSE_OTA_VALIDATE_MIN must be 1..60")
     tft = "tft" in env.subst("$PIOENV")

@@ -8,6 +8,9 @@
 | Every host and server option (`settings.txt`) | [settings.md](settings.md) (generated) | `maarse-host --help` |
 | Wardriving: a server's upload, map, open data and admin requests, checks and limits | [war-driving-api.md](war-driving-api.md) | `maarse-host/src/wardriving/` |
 | Traffic log: debug events, snapshot and journal of every host | [traffic-log.md](traffic-log.md) | `maarse-host/src/debug.rs`, `maarse-host/src/node/traffic.rs` |
+| Trail: 14 days of compact events on a server, and the admin search | [trail.md](trail.md) | `maarse-host/src/trail.rs` |
+| Dashboard access: permission rows, groups and matrix, the gate, API tokens, `/api/access` and `/api/audit`, the audit log | [dashboard-access.md](dashboard-access.md) | `maarse-host/src/access.rs`, `maarse-host/src/access/`, `maarse-host/src/audit.rs` |
+| Hub feed: pairing code, feed port 4344, signed feed, ceilings, signed remote commands, and the hub that pulls it (states, history) | [hub-feed.md](hub-feed.md) | `maarse-host/src/hubs/`, `maarse-host/src/hub/` |
 | Companion commands, events, error codes and stats keys | [spec section 9](../protocol-spec.md#9-companion-protocol) | `maarse-core/src/companion.rs` |
 | Sensor catalog and kinds | [sensors.md](../sensors.md) and `sensors/catalog.json` | `sensors/` |
 | Games between contacts: message format, what cheating is stopped, dice and hidden letters (from 0.9.23) | [games.md](games.md) | `maarse-hostrules/src/games/` |

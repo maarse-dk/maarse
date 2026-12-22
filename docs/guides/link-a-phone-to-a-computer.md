@@ -15,6 +15,10 @@
 
 The phone or browser now has a key of its own. Nobody typed an address or a key.
 
+This is following the computer, not linking a device to your account. Devices that are linked to one account
+share one name, the one others see; each also has a device name that only you see (**You › Profile and account ›
+Devices**).
+
 ## Remove a device
 
 On the computer, in the same list, choose **Remove** next to the device. It is shut out at once; the other devices

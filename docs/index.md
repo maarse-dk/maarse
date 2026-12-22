@@ -60,6 +60,9 @@ Each page says which type it is.
 | What is verified, and how | [verification/](verification/README.md) | Reference | maintained |
 | Interactive manual | [manual/index.html](manual/index.html) | Mixed | released |
 | Android design direction and migration plan | [design/android-design-direction.md](design/android-design-direction.md), [design/android-migration-plan.md](design/android-migration-plan.md) | Reference + how-to | stages 1-6 working copy (Android) |
+| MeshCore gateways page: design and rules | [design/meshcore-gateway-page.md](design/meshcore-gateway-page.md) | Reference | approved, preview on nj01 |
+| Server dashboard shell: menu, top bar, shared parts, login and 2FA | [design/server-dashboard-shell.md](design/server-dashboard-shell.md) | Reference | working copy (stage 1C) |
+| Repeaters and repeater administration: design and rules | [design/repeater-admin.md](design/repeater-admin.md) | Reference | working copy (Android + PC) |
 
 ## Status labels
 

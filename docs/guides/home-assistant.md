@@ -87,6 +87,12 @@ sensors and settings (they are in the add-on's data folder and in HA's backups).
 web client's own page, as on a PC. Turn on automatic updates for the add-on in HA only if you want Må:rse to change
 without you; the default is manual.
 
+The web client in the side menu is the same page as the PC client (Chats, Map, Explore, You), not a separate one. It
+differs in three small ways: the colours follow the Home Assistant theme (dark or light) when the theme setting is
+"Follows Home Assistant", this device is named **Home Assistant**, and the service worker (offline copy) is off. If it
+still looks like the old design, the add-on image is old: the add-on's **Info** tab shows its version, and the Log
+prints `Må:rse-host v...` at the start. Use **Add-on store › ⋮ › Check for updates**, then **Update**.
+
 ## Without the add-on
 
 Run `maarse-host` anywhere on your network (the PC client, a Linux box, the server package) and set
@@ -100,6 +106,7 @@ Run `maarse-host` anywhere on your network (the PC client, a Linux box, the serv
 
 ## Problems
 
+- **The add-on looks different from the PC client:** it is an old version, see "Updates" above.
 - **The side menu entry or Open web UI shows nothing:** the access key is in the Log tab; the port is 8765 by default.
 - **No sensor device in HA:** the host must have heard the sensor and have its setup. Open the sensor in the web
   client first; if it is there, MQTT is the problem, not Må:rse.

@@ -11,6 +11,7 @@
 | Ring of the latest 5000 events | memory of every host | client API (see below); server dashboard after login |
 | Journal | `traffic.jsonl` and `traffic.1.jsonl` in the data folder, at most 8 MB each | whoever can read the data folder |
 | Snapshot of the tables | memory, rebuilt every 2 s | as the ring |
+| Trail (a server only): 14 days of compact events, searchable | `trail-YYYYMMDD.jsonl` | dashboard login, see [trail.md](trail.md) |
 
 Every host records from the start (before, only a server did). Nothing is sent anywhere.
 

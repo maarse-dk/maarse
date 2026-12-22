@@ -1,6 +1,6 @@
 #pragma once
 // Må:rse repeater overlay: device glue. Wires the Arduino-free libraries (config/, net/, observer/)
-// into the upstream repeater firmware. main.cpp calls only these four functions.
+// into the upstream repeater firmware. main.cpp calls only these functions.
 
 #include <Arduino.h>
 
@@ -12,6 +12,10 @@
 
 namespace maarse {
 namespace glue {
+
+// First thing in setup(): if this boot is the trial of a freshly installed image, arms a timer that restarts the
+// radio (the bootloader then boots the previous firmware) even if setup() or loop() hangs. See OtaGlue.cpp.
+void armTrialBackstop();
 
 // After MaarseMesh::begin(): loads /maarse.json, starts NetTask (core 0) with the setup portal, the
 // settings API and the MQTT observer. Without Wi-Fi settings the board stays a plain repeater.

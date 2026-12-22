@@ -292,6 +292,7 @@ private fun Member(slots: ProfileSlots? = null) {
     val ctx = LocalContext.current
     val p by Node.person.collectAsState()
     val me by Node.me.collectAsState()
+    val deviceNames by Node.deviceNames.collectAsState()
     val pp = p ?: return
     var adding by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
@@ -317,7 +318,7 @@ private fun Member(slots: ProfileSlots? = null) {
         GroupTitle("A device asks to be linked again")
         Card2 {
             Text("A device asks to be linked to your account again. It was removed, or linked after your backup.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text((Node.nodes.value[device]?.name ?: shortAddr(device)) + " · " + tr("Check words:") + " " + words, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+            Text((Node.ownDeviceName(device) ?: Node.nodes.value[device]?.name ?: shortAddr(device)) + " · " + tr("Check words:") + " " + words, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
             Text("Only say yes if you have it with you and it shows the same words. It may be a device you removed earlier.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { Node.linkDevice(device) }) { Text("Link it again") }
@@ -329,12 +330,12 @@ private fun Member(slots: ProfileSlots? = null) {
     GroupTitle("Devices")
     Group {
         pp.devices.forEachIndexed { i, (d, revoked) ->
-            val name = if (d == me?.addr) tr("This phone") else Node.nodes.value[d]?.name?.let { "~$it" } ?: shortAddr(d)
+            val name = deviceNames[d] ?: if (d == me?.addr) tr("This phone") else Node.nodes.value[d]?.name?.let { "~$it" } ?: shortAddr(d)
             val heard = Node.nodes.value[d]?.lastHeard ?: 0L
             val sub = when {
                 revoked -> tr("removed")
+                d == me?.addr -> tr("This device")
                 i == 0 -> tr("Main device")
-                d == me?.addr -> tr("this device")
                 heard > 0 -> tr("Last used {0}", time(heard))
                 else -> shortAddr(d)
             }
@@ -347,13 +348,13 @@ private fun Member(slots: ProfileSlots? = null) {
     deviceSheet?.let { d ->
         val idx = pp.devices.indexOfFirst { it.first == d }
         if (idx >= 0) DeviceSheet(
-            name = if (d == me?.addr) tr("This phone") else Node.nodes.value[d]?.name?.let { "~$it" } ?: shortAddr(d), device = d, main = idx == 0,
+            name = deviceNames[d] ?: if (d == me?.addr) tr("This phone") else Node.nodes.value[d]?.name?.let { "~$it" } ?: shortAddr(d), device = d, main = idx == 0,
             self = d == me?.addr, revoked = pp.devices[idx].second, canRemove = pp.master && !pp.devices[idx].second && d != me?.addr, account = shortAddr(pp.person) + "…",
             onRemove = { removing = d; deviceSheet = null }, onDismiss = { deviceSheet = null },
         )
     }
     removing?.let { d ->
-        ConfirmDialog(tr("Remove {0} from the account?", Node.nodes.value[d]?.name ?: shortAddr(d)),
+        ConfirmDialog(tr("Remove {0} from the account?", Node.ownDeviceName(d) ?: Node.nodes.value[d]?.name ?: shortAddr(d)),
             "Messages to the account will no longer reach it, and the account gets a new inbox key it does not know. Use this for a lost or stolen device.",
             "Remove", onConfirm = { Node.personSetup(PersonOp.REMOVE, d); removing = null }, onDismiss = { removing = null }, rawTitle = true)
     }
@@ -401,8 +402,15 @@ private fun DeviceSheet(
     val ctx = LocalContext.current
     var copied by remember { mutableStateOf(false) }
     val heard = Node.nodes.value[device]?.lastHeard ?: 0L
+    var editName by remember { mutableStateOf(false) }
+    val deviceNames by Node.deviceNames.collectAsState()
     Sheet(name, onDismiss, rawTitle = true) {
         Group {
+            // Only the device itself can change its device name.
+            if (self) {
+                NavRow("Name of this device", value = deviceNames[device].orEmpty()) { editName = true }
+                RowDivider()
+            }
             ListRow("Role", trailing = Trailing.Value(tr(if (revoked) "removed" else if (main) "Main device" else "Follows the account")))
             RowDivider()
             ListRow("The device's own address", trailing = Trailing.Value(if (copied) tr("Copied") else shortAddr(device) + "…"), onClick = { copy(ctx, "Device address", device); copied = true })
@@ -413,6 +421,24 @@ private fun DeviceSheet(
         if (canRemove) Group(Modifier.padding(top = 12.dp)) {
             ListRow("Remove from the account", titleColor = Palette.c.bad, trailing = Trailing.None, onClick = onRemove)
         }
+    }
+    val accountNames by Node.accountNames.collectAsState()
+    if (editName) {
+        // Until the account has a name this one would be what others see: ask for that name first.
+        if ((accountNames?.version ?: 0) <= 0) NameQuestionSheet(force = true) { editName = false }
+        else DeviceNameSheet(deviceNames[device].orEmpty()) { editName = false }
+    }
+}
+
+/** The name only the owner sees, to tell the own devices apart. */
+@Composable
+private fun DeviceNameSheet(current: String, onDismiss: () -> Unit) {
+    var draft by remember { mutableStateOf(current) }
+    EditSheet("Name of this device", onDismiss) {
+        ComposerField(draft, { draft = dk.maarse.app.AccountName.fit(it) }, Modifier.fillMaxWidth(), placeholder = tr("Name of this device"), maxLines = 1)
+        if (draft.isBlank()) Text("Write a name.", style = Type.rowSub, color = Palette.c.bad)
+        Text("Only you see this name. It helps you tell your devices apart.", style = Type.rowSub, color = Palette.c.textSub)
+        PrimaryButton("Save", { Node.personSetup(PersonOp.DEVICE_NAME, draft.trim()); onDismiss() }, enabled = draft.isNotBlank() && draft.trim() != current)
     }
 }
 
@@ -441,17 +467,23 @@ internal fun BackupHubPage() {
 private fun AddDeviceGuide(onClose: () -> Unit) {
     var step by remember { mutableStateOf(0) }
     var addr by remember { mutableStateOf("") }
-    val linked by Node.linked.collectAsState()
+    val news by Node.linked.collectAsState()
+    // The guide keeps the result itself and takes it off the node, so the "Device linked" dialog does not cover it
+    // and closing that dialog cannot turn a successful link into the failure text.
+    var linked by remember { mutableStateOf(Node.linked.value) }
     val err by Node.lastError.collectAsState()
     val ok = addr.length == 32 && addr.all { it in "0123456789abcdef" }
     fun link(a: String) { Node.lastError.value = null; Node.linkDevice(a); step = 1 }
     val scan = rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { r ->
         r.contents?.let { val s = linkAddr(it); addr = s; if (s.length == 32 && s.all { c -> c in "0123456789abcdef" }) link(s) }
     }
-    LaunchedEffect(linked, err) { if (step == 1 && (linked != null || err != null)) step = 2 }
+    LaunchedEffect(news, err) {
+        news?.let { linked = it; Node.linked.value = null }
+        if (step == 1 && (linked != null || err != null)) step = 2
+    }
     GuideScaffold("Add a device", step, 3, onBack = { if (step == 0) onClose() else step = 0 }, onClose = onClose,
         primary = when (step) { 0 -> "Link device"; 1 -> null; else -> if (linked != null) "Done" else "Try again" }, primaryEnabled = step != 0 || ok,
-        onPrimary = { when (step) { 0 -> link(addr); 2 -> if (linked != null) { Node.linked.value = null; onClose() } else step = 0 } }) {
+        onPrimary = { when (step) { 0 -> link(addr); 2 -> if (linked != null) onClose() else step = 0 } }) {
         when (step) {
             0 -> {
                 GuideQuestion(Scene.PAIR, "Add a device", "On the new device: You › Profile and account › Link this device. Scan its QR code.")

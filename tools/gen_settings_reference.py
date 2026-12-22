@@ -91,7 +91,7 @@ def render(opts):
 def main():
     args = sys.argv[1:]
     exe = host_binary(args)
-    help_text = subprocess.run([exe, "--help"], capture_output=True, text=True).stdout
+    help_text = subprocess.run([exe, "--help"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
     opts = parse(help_text)
     if len(opts) < 20:
         sys.exit(f"parsed only {len(opts)} options; the help format changed?")

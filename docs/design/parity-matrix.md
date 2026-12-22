@@ -24,6 +24,7 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | Private group page: members, ask to join, let in or refuse, remove, invite link and QR, leave or delete, "not confirmed" note | found (`MembersDialog`) | found (`groupPage`) | level in code; the web leave confirmation was added 2026-12-19|
 | Disappearing messages | found | found | check |
 | Voice messages, files, pictures | found | found (browser test passes) | level |
+| Attach choices in a person chat: "Add a picture or file" and "Take a picture" (the phone's camera app; the computer's webcam in a dialog), sent through the same picture flow; every picture is cleaned of EXIF/GPS before it leaves (built 2026-12-21) | found (`Chats.kt`, `ImageMeta.kt`; JVM test `ImageMetaTest`) | found (`attachChoice`, `cameraDialog`, `cleanPicture`; `tools/client_camera_test.mjs`) | level in code; real camera capture on the phone: see docs/maybe/camera-chat-notes.md |
 | Calls | found | found (browser test passes) | level |
 | Linked devices | found | found | check |
 | Pictures with dithering | found | found | check |
@@ -36,6 +37,7 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | Feature | Android | PC | Verdict |
 | --- | --- | --- | --- |
 | Map with layers and filters | found | found | check look |
+| Map with many devices: pins that would cover each other become a bubble with a count at their middle; tap zooms in, members of one place open as a ring (up to 8) or a list | built 2026-12-22 (`MapCluster.kt`, seen on the phone with 100 synthetic devices) | built 2026-12-22 (`<map-cluster>` in index.html, plain grid and MapLibre, headless Edge) | level. Android Auto and the server dashboard draw true places without moving pins, no bubbles |
 | Offline map (download, installed file) | found (`OfflineMap*.kt`) | found (download panel, PMTiles) | check |
 | Wardriving on the map and found-on-trip | found | found | check |
 | Explore: Pages search, Favourites, Announced now | found | found (seen in Chrome) | level |
@@ -46,12 +48,13 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | Feature | Android | PC | Verdict |
 | --- | --- | --- | --- |
 | Profile and account, QR | found | found | level |
+| One name per account: name dialog, question and banner ("What should others call you?"), device names in the Devices list and administrator rows, MeshCore name with version ([design](../maybe/account-name-design.md), 2026-12-22) | built (Android part of the same job; not checked from the PC side) | built (`index.html`; event decoding and host events tested, screens not looked at) | check |
 | You front page: the same groups (Your equipment, The network, Account and app, Share and help) | found (seen on the phone) | found (seen in Chrome) | level |
 | Radio, role and regions | found | found | check |
 | New radio by cable (flash) | found | found (`renderFirmware`) | check |
 | Firmware update | found | found | level |
 | Bluetooth, Administrators, Backup | found | found | level |
-| Repeaters, repeater admin, change several (batch) | found | found | check |
+| Repeaters, repeater admin, change several (batch), signal card | found | found | level (2026-12-21, [repeater-admin.md](repeater-admin.md); seen on both with test data) |
 | Sensors: start, designer, rules, send | found | found (`renderSensors`, `renderSensorDesigner`) | check |
 | Sensors: outputs and relays, owners, alarm history | found | found (`snDetail` has all three sub pages; read in code 2026-12-19) | check |
 | Network, backbones, alerts, neighbours, numbers, log | found | found | check |

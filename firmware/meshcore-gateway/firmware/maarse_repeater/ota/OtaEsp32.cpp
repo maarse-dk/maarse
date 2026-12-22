@@ -31,6 +31,17 @@ bool EspFlashWriter::end() {
   return esp_ota_end(_handle) == ESP_OK;  // also checks the image header and checksum
 }
 bool EspFlashWriter::setBootPartition() { return _part && esp_ota_set_boot_partition(_part) == ESP_OK; }
+bool EspFlashWriter::revertBootPartition() {
+  const esp_partition_t* run = esp_ota_get_running_partition();
+  if (!run) return false;
+  // 1. Destroy the header of the cancelled image. esp_ota_set_boot_partition() leaves its otadata entry behind, and
+  //    a later rollback must never start an image that was cancelled.
+  if (_part && _part != run) (void)esp_partition_erase_range(_part, 0, 4096);
+  if (esp_ota_set_boot_partition(run) != ESP_OK) return false;
+  // 2. That call marks the running (already confirmed) image as NEW, which would put it on trial at the next
+  //    restart. Mark it valid again. (Offers are refused during a trial, so it was confirmed before the update.)
+  return esp_ota_mark_app_valid_cancel_rollback() == ESP_OK;
+}
 void EspFlashWriter::abort() {
   if (_open) { esp_ota_abort(_handle); _open = false; }
 }
@@ -58,7 +69,13 @@ bool EspImageState::pendingVerify() {
   return run && esp_ota_get_state_partition(run, &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY;
 }
 bool EspImageState::markValid() { return esp_ota_mark_app_valid_cancel_rollback() == ESP_OK; }
-void EspImageState::rollbackAndReboot() { esp_ota_mark_app_invalid_rollback_and_reboot(); }
+void EspImageState::rollbackAndReboot() {
+  esp_ota_mark_app_invalid_rollback_and_reboot();  // does not return when a previous valid slot exists
+  // No previous slot to go back to (or the call failed): a plain restart of a pending image is aborted by the
+  // bootloader anyway, which then picks the other slot.
+  esp_restart();
+}
+bool EspImageState::rolledBack() { return esp_ota_get_last_invalid_partition() != nullptr; }
 ResetKind EspImageState::lastReset() {
   switch (esp_reset_reason()) {
     case ESP_RST_PANIC: case ESP_RST_INT_WDT: case ESP_RST_TASK_WDT: case ESP_RST_WDT: case ESP_RST_BROWNOUT:

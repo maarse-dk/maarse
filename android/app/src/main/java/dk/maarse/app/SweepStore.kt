@@ -28,6 +28,7 @@ object SweepStore {
 
     fun init(ctx: Context) {
         dir = File(ctx.applicationContext.filesDir, "recordings").also { it.mkdirs() }
+        SpectrumRange.init(ctx)
         refresh()
     }
 
@@ -61,11 +62,9 @@ object SweepStore {
  * Leaving the Spectrum page cancels it. The radio hears no messages while it sweeps.
  */
 object SweepRecording {
-    private const val START_KHZ = 863_000L
-    private const val STEP_KHZ = 110
     private const val RESTART_MS = 105_000L
 
-    class Active(val rec: SweepRec.Recorder, val t0: Long, val durationS: Int) { @Volatile var masked = 0 }
+    class Active(val rec: SweepRec.Recorder, val t0: Long, val durationS: Int, val band: SpectrumRange.Band) { @Volatile var masked = 0 }
 
     val active = MutableStateFlow<Active?>(null)
     val elapsedMs = MutableStateFlow(0L)
@@ -75,7 +74,7 @@ object SweepRecording {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
 
-    private fun startSweeps() = Node.send(Cmd.sweep(START_KHZ, STEP_KHZ, SweepRec.BINS, 255))
+    private fun startSweeps(b: SpectrumRange.Band) = Node.send(Cmd.sweep(b.startKhz, b.stepKhz, b.count, 255))
     private fun stopSweeps() = Node.send(Cmd.sweep(0, 0, 0, 0))
 
     fun start(durationS: Int) {
@@ -83,10 +82,11 @@ object SweepRecording {
         message.value = ""; saved.value = null
         Node.send(Cmd.sweep(0, 0, 0, 0))
         Node.clearSweeps()
-        val a = Active(SweepRec.Recorder(SweepRec.Config(START_KHZ, STEP_KHZ, durationS, 100, 6)), System.currentTimeMillis(), durationS)
+        val b = SpectrumRange.current()
+        val a = Active(SweepRec.Recorder(SweepRec.Config(b.startKhz, b.stepKhz, durationS, 100, 6)), System.currentTimeMillis(), durationS, b)
         active.value = a
         elapsedMs.value = 0
-        startSweeps()
+        startSweeps(b)
         job = scope.launch {
             var nextRestart = RESTART_MS
             while (active.value === a) {
@@ -97,7 +97,7 @@ object SweepRecording {
                 if (el >= nextRestart) {
                     nextRestart += RESTART_MS
                     stopSweeps(); delay(300)
-                    if (active.value === a) startSweeps()
+                    if (active.value === a) startSweeps(b)
                 }
             }
         }
@@ -106,7 +106,7 @@ object SweepRecording {
     /** Called for every sweep event. */
     fun onSweep(ev: Ev.Sweep) {
         val a = active.value ?: return
-        if (ev.startKhz != START_KHZ) return
+        if (ev.startKhz != a.band.startKhz || ev.stepKhz != a.band.stepKhz) return
         val over = SweepRec.isOverload(ev.rssi)
         if (over) a.masked++
         a.rec.push(System.currentTimeMillis() - a.t0, ev.rssi, over)
@@ -139,8 +139,6 @@ object SweepRecording {
  */
 object RadioRec {
     const val MIME = "application/x-maarse-msr"
-    private const val START_KHZ = 863_000L
-    private const val STEP_KHZ = 110
 
     /** "" = the radio connected to this phone, else the address of a node (it must have us as an administrator). */
     val target = MutableStateFlow("")
@@ -166,7 +164,8 @@ object RadioRec {
         state.value = null
         waiting = true
         message.value = if (target.value.isEmpty()) "Asked the radio…" else "Asked ${Node.label(target.value)}. Waiting for its reply over LoRa…"
-        send(Cmd.sweepRecStart(START_KHZ, STEP_KHZ, durationS, 0, 6))
+        val b = SpectrumRange.current(target.value)
+        send(Cmd.sweepRecStart(b.startKhz, b.stepKhz, durationS, 0, 6))
         watch()
     }
 

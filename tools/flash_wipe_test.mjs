@@ -79,4 +79,18 @@ check(uf2(true), "made file");
 assert.equal(uf2Wipe(uf2(false)), null, "a guard that cannot erase was accepted");
 assert.equal(uf2Wipe(uf2(true).subarray(0, 512 * 8)), null, "a file without the state page was accepted");
 if (process.argv[2]) check(new Uint8Array(readFileSync(process.argv[2])), process.argv[2]);
-console.log("OK  erase request: flash map, web flasher and Android agree");
+// Boards: the web flasher and Android list the same ones with the same flags, and the release builds every gateway and hybrid image under that name.
+const flags = text => ["gateway", "hybrid", "untested"].filter(f => new RegExp(f + "(: true| = true)").test(text)).join(" ");
+const webBoards = [...html.slice(html.indexOf("const BOARDS = ["), html.indexOf("const ESPTOOL")).matchAll(/\{ id: "([\w-]+)"[^\n]*/g)].map(m => [m[1], flags(m[0])]);
+const appBoards = [...read("android/app/src/main/java/dk/maarse/app/FlashProtocol.kt").matchAll(/FlashBoard\("([\w-]+)"[^\n]*/g)].map(m => [m[1], flags(m[0])]);
+assert.deepEqual(webBoards.slice().sort(), appBoards.slice().sort(), "web flasher and Android list different boards");
+const release = read(".github/workflows/release.yml");
+for (const [id, f] of webBoards) {
+  const line = new RegExp("\\{ board: " + id + ", kind: (\\w+)").exec(release);
+  assert.ok(line, id + " is not built by the release");
+  assert.equal(line[1] === "hybrid", f.includes("hybrid"), id + ": wrong kind in the release");
+  assert.ok(html.includes(`file: "maarse-${id}.${line[1] === "nrf" ? "uf2" : "bin"}"`), id + ": file name");
+}
+assert.equal(webBoards.filter(([, f]) => f === "gateway hybrid untested").map(([id]) => id).join(), "heltec-v4-hybrid-tft");
+
+console.log("OK  erase request: flash map, web flasher and Android agree; board lists and release names match");

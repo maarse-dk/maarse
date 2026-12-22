@@ -25,3 +25,4 @@ Format of every page: **Context**, **Options**, **Decision**, **Consequences**, 
 | [0016](0016-every-host-records-traffic.md) | Every host records its traffic with reasons; the clients choose to show it | accepted (working copy) | 2026-12-04 |
 | [0017](0017-each-device-gets-its-own-key.md) | Each phone and browser gets its own key from the host (pairing code, mDNS) | accepted (working copy) | 2026-12-04 |
 | [0018](0018-anonymous-statistics-on-by-default.md) | Hosts share anonymous radio statistics by default; a moving device's address is a daily hash | accepted (working copy, not on nj01) | 2026-12-04 |
+| [0019](0019-one-name-per-account.md) | One name per account; device names stay between own devices | accepted (working copy) | 2026-12-22 |

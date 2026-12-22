@@ -10,7 +10,8 @@ Sources, none of them typed twice:
   - the Android app (Settings.kt)
 
 Output: docs/reference/settings-register.json. For each flag: where it is shown (web, android, server page) and
-whether a person can reach it without editing settings.txt by hand. `check` exits 1 if the file is out of date or a
+whether a person can reach it without editing settings.txt by hand (a one-off action such as --recover-owner is marked
+command_line_only instead). `check` exits 1 if the file is out of date or a
 flag that is shown in a client does not exist in the host (a typo or a removed flag).
 """
 import json
@@ -51,8 +52,12 @@ def android_fields():
     return {m.group(1): m.group(2) for m in re.finditer(r'Field\("(--[a-z0-9-]+)", Kind\.[A-Z_]+, "((?:[^"\\]|\\.)*)"', text)}
 
 
+# One-off actions at the machine, not settings: they do something and exit, and settings.txt cannot hold them.
+COMMANDS = {"--new-alert-key", "--recover-owner", "--set-admin-password", "--set-admin-password-stdin"}
+
+
 def build(host):
-    help_text = subprocess.run([host, "--help"], capture_output=True, text=True).stdout
+    help_text = subprocess.run([host, "--help"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
     opts = g.parse(help_text)
     web, server, android = web_fields(), server_fields(), android_fields()
     flags = {}
@@ -65,7 +70,8 @@ def build(host):
             "web": {"group": w["group"], "label": w["label"], "kind": w["kind"]} if w else None,
             "server_page": server.get(flag),
             "android": android.get(flag),
-            "settings_txt_only": not (w or flag in server or flag in android),
+            "settings_txt_only": flag not in COMMANDS and not (w or flag in server or flag in android),
+            **({"command_line_only": True} if flag in COMMANDS else {}),
         }
     unknown = sorted((set(web) | set(server) | set(android)) - set(flags))
     return {"flags": flags, "shown_but_unknown": unknown}

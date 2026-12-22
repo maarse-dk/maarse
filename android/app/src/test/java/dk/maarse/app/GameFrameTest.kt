@@ -146,6 +146,44 @@ class GameFrameTest {
         }
     }
 
+    // ---- a game that is over without a count ----
+
+    /** After "Give up" the shared rules never count the tiles: the view says `"left": null`, and the screen must still open. */
+    @Test fun aGivenUpTilewordsGameOpensWithoutCrashing() {
+        val given = game().copy(status = "lost", yourTurn = false, finished = true, gaveUp = true, board = board().apply {
+            put("left", JSONObject.NULL)
+            put("last", JSONObject.NULL)
+        })
+        runComposeUiTest {
+            Node::class.java.getDeclaredField("prefs").apply { isAccessible = true }.set(null, Prefs(org.robolectric.RuntimeEnvironment.getApplication()))
+            setContent { GameContent(given, null, {}, { _, _ -> }, {}, {}, {}, {}, {}) }
+            waitForIdle()
+            onNode(hasText("Play again")).assertExists()
+            onNode(hasText("Tiles left over", substring = true)).assertDoesNotExist()
+        }
+    }
+
+    /** games_given_up.json: what the shared rules really answered both players after a "Give up" in each of the five games. */
+    @Test fun everyGivenUpGameOpensForBothPlayers() {
+        val all = JSONArray(javaClass.classLoader!!.getResource("games_given_up.json")!!.readText())
+        val views = (0 until all.length()).map { all.getJSONObject(it) }
+        val games = GameReply.parse(JSONObject().put("ok", true).put("games", JSONArray(views.map { it.getJSONObject("view") })).toString()).games!!
+        assertEquals(setOf("four", "rps", "chess", "backgammon", "words"), games.map { it.game }.toSet())
+        games.forEachIndexed { i, g ->
+            val label = "${g.game}, ${views[i].getString("side")}"
+            assertTrue("$label: the fixture is not a given-up game", g.finished && g.gaveUp)
+            val failure = runCatching {
+                runComposeUiTest {
+                    Node::class.java.getDeclaredField("prefs").apply { isAccessible = true }.set(null, Prefs(org.robolectric.RuntimeEnvironment.getApplication()))
+                    setContent { GameContent(g, null, {}, { _, _ -> }, {}, {}, {}, {}, {}) }
+                    waitForIdle()
+                    onNode(hasText("Play again")).assertExists()
+                }
+            }.exceptionOrNull()
+            assertEquals("$label does not open", null, failure)
+        }
+    }
+
     // ---- negative control: the check must be able to fail, or a green run proves nothing ----
 
     @Test fun controlAWindowThatIgnoresTheNavigationBarIsCaught() {

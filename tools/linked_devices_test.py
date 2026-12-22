@@ -7,6 +7,8 @@
 #      other gets a sibling copy; both show it as from C.
 #   3. A answers C; C sees the answer as from the person (not from A), and B
 #      gets the sent copy in its history.
+#   Names: the account has one name that all devices announce; device names stay
+#   between the account's own devices; a rename reaches a device that was off.
 #   pip install websocket-client
 #   python tools/linked_devices_test.py [target/debug]
 import os, struct, subprocess, sys, tempfile, time
@@ -92,6 +94,44 @@ def person(f):
     return {"state": f[1], "master": bool(f[2] & 1), "person": f[3:19], "index": f[19], "devices": devs, "words": f[25 + 17 * n:].decode()}
 
 
+ACCOUNT = "M\u00e5arse Turtle"
+DEVICE_NAMES = (b"DeskBox", b"PocketBox", b"ShedBox")
+
+
+def names(f):
+    # 0xc8: version (4) | flags | name (len) | count | [device (16) | name (len)]...
+    n = f[6]
+    o = 7 + n
+    devices = {}
+    for _ in range(f[o]):
+        addr = f[o + 1:o + 17]
+        length = f[o + 17]
+        devices[addr] = f[o + 18:o + 18 + length].decode()
+        o += 17 + length
+    return {"version": struct.unpack("<I", f[1:5])[0], "ask": bool(f[5] & 1), "name": f[7:7 + n].decode(), "devices": devices}
+
+
+def names_are(cl, name, devices=(), secs=30, what="names"):
+    want = dict(devices)
+    f = cl.wait(lambda f: f[0] == 0xc8 and names(f)["name"] == name and all(names(f)["devices"].get(a) == n for a, n in want.items()), secs=secs, what=what)
+    return names(f)
+
+
+def friend_sees(friend, senders, name):
+    """The friend hears announces of `senders`; each must carry `name` and no device name."""
+    friend.pump(1)
+    friend.events.clear()
+    for cl, _ in senders:
+        cl.send(frame(0x05))
+    for _, addr in senders:
+        f = friend.wait(lambda f: f[0] == 0xa3 and f[1:17] == addr, what="announce of " + addr.hex()[:8])
+        assert name.encode() in f[18:], f"announce of {addr.hex()[:8]} has not the name {name}: {f[18:]}"
+        friend.events.append(f)
+    friend.pump(1)
+    leaked = [f for f in friend.events if any(d in f for d in DEVICE_NAMES)]
+    assert not leaked, f"a device name reached the friend: {leaked}"
+
+
 def direct(f, text):
     return f[0] == 0x83 and f[18:].decode(errors="replace") == text
 
@@ -107,6 +147,8 @@ try:
     print("A", A.hex()[:8], "B", B.hex()[:8], "C", C.hex()[:8])
 
     # 1. A makes the person, B waits, A links B.
+    a.send(frame(0x24, ACCOUNT.encode()))
+    b.send(frame(0x24, b"PocketBox"))
     a.send(frame(0x37, struct.pack("<H", 1), bytes([1])))
     phrase = a.wait(lambda f: f[0] == 0xb7, what="PersonPhrase")[1:].decode()
     assert len(phrase.split()) == 24, phrase
@@ -138,6 +180,13 @@ try:
 
     assert history_key("A") == history_key("B"), "the devices have different history keys"
     print("   same history key on both")
+    a.send(frame(0x37, struct.pack("<H", 30), bytes([12]), b"DeskBox"))
+    nb = names_are(b, ACCOUNT, {A: "DeskBox", B: "PocketBox"}, what="B got the account name")
+    names_are(a, ACCOUNT, {A: "DeskBox", B: "PocketBox"}, what="A got B's device name")
+    assert nb["version"] > 0 and not nb["ask"]
+    b.send(frame(0x25))
+    b.wait(lambda f: f[0] == 0xa4 and f[1:] == ACCOUNT.encode(), what="B's name is the account's")
+    print("   both have the account name; each knows the other's device name")
 
     # Announces so C hears both devices' claims.
     time.sleep(1)
@@ -209,6 +258,8 @@ try:
     a.wait(lambda f: f[0] == 0xb0 and f[59:].decode(errors="replace") == "From the phone", what="A shows it as its own")
     assert not any(f[0] == 0x84 and f[36:] == b"From the phone" for f in a.events), "A shows the phone's message as from another"
     print("3a. channel: C sees the person; A shows the phone's message as its own")
+    friend_sees(c, [(a, A), (b, B)], ACCOUNT)
+    print("    C sees the same name from A and B, and no device name")
 
     # 3b. A new device E (with history) is linked and syncs: it gets the
     #     earlier messages from A's history, without notifications.
@@ -341,6 +392,36 @@ try:
     pb = person(b.wait(lambda f: f[0] == 0xb6 and f[1] == 2, secs=60, what="B member of the restored account"))
     assert pb["person"] == M and B in pb["devices"] and D in pb["devices"] and A not in pb["devices"], pb
     print("7. B, linked after the backup, asked and was linked again")
+
+    # 8. The restored account kept its name. B renames it while D is off.
+    nd = names_are(d, ACCOUNT, what="D has the name from the backup")
+    names_are(b, ACCOUNT, what="B got the name again after being linked again")
+    d.send(frame(0x37, struct.pack("<H", 31), bytes([12]), b"ShedBox"))
+    b.send(frame(0x37, struct.pack("<H", 32), bytes([12]), b"PocketBox"))
+    names_are(b, ACCOUNT, {D: "ShedBox"}, secs=60, what="B got D's device name")
+    friend_sees(c, [(b, B), (d, D)], ACCOUNT)
+    stop("D")
+    d.ws.close()
+    time.sleep(1)
+    renamed = "Turtle on the move"
+    b.send(frame(0x24, renamed.encode()))
+    names_are(b, renamed, what="B renamed the account")
+    start("D", 8194, ["--listen", "off", "--peer", "127.0.0.1:4391"])
+    d = Client(8194)
+    got = names_are(d, renamed, secs=90, what="D got the new name after being off")
+    assert got["version"] > nd["version"]
+    friend_sees(c, [(b, B), (d, D)], renamed)
+    print("8. renamed on B while D was off: D has it, C sees it from both")
+
+    # 9. A device that leaves stops using the name; its device name stays private.
+    c.pump(1)
+    c.events.clear()
+    b.send(frame(0x37, struct.pack("<H", 33), bytes([4])))
+    b.wait(lambda f: f[0] == 0xa4 and f[1:] == b"", what="B has no name any more")
+    c.pump(3)
+    assert not any(n in f for f in c.events for n in DEVICE_NAMES), "a device name reached C after leaving"
+    assert not os.path.exists(os.path.join(TMP, "B", "account-name.txt"))
+    print("9. B left: no name, account-name.txt is gone")
     print("PASSED")
 except AssertionError as e:
     ok = False

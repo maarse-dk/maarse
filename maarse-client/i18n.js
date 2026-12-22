@@ -8,7 +8,9 @@
 //
 // Entries may contain {0}, {1} ... for the variable parts ("Sent {0} messages");
 // the variable parts are translated too, so "Status: {0}" works with a translated state.
-// Elements marked translate="no" (and scripts, inputs, text areas) are never touched.
+// Elements marked translate="no" (and scripts, inputs, text areas) are never touched. Everything a
+// person typed or chose as a name (nodes, people, messages, gateways, groups, tokens, files) must be in
+// such an element, or be passed to t() as an argument: what t() has filled in is not translated again.
 // English as language: nothing is done at all.
 "use strict";
 (function () {
@@ -22,7 +24,7 @@
   // Language files are fetched next to this script (the host serves /i18n.js and /i18n/..., the
   // flasher site keeps them in its own folder).
   const BASE = (() => { try { return new URL(".", document.currentScript.src).href; } catch { return "/"; } })();
-  const st = { lang: "en", dict: null, pats: [], cache: new Map(), list: [], listeners: [] };
+  const st = { lang: "en", dict: null, pats: [], cache: new Map(), filled: new Set(), names: new Set(), list: [], listeners: [] };
   const nodeRec = new WeakMap();   // text node -> { o: original text, s: shown text }
   const attrRec = new WeakMap();   // element -> { attr: { o, s } }
   const titleRec = { o: null, s: null };   // the page title: original and shown
@@ -69,13 +71,14 @@
   }
 
   function core(c) {
+    if (st.filled.has(c)) return c;          // already translated by t(), with names filled in
     if (st.cache.has(c)) return st.cache.get(c);
     let r = st.dict.get(c);
     if (r === undefined) {
       for (const p of st.pats) {
         if (c.length < p.min || (p.pre && !c.startsWith(p.pre)) || (p.suf && !c.endsWith(p.suf))) continue;
         const m = p.re.exec(c);
-        if (m && (!p.generic || m.slice(1).every(isValue))) { r = p.out.replace(/\{(\d+)\}/g, (_, i) => (m[+i + 1] === undefined ? "" : core(m[+i + 1]))); break; }
+        if (m && (!p.generic || m.slice(1).every(isValue))) { r = p.out.replace(/\{(\d+)\}/g, (_, i) => (m[+i + 1] === undefined ? "" : st.names.has(m[+i + 1]) ? m[+i + 1] : core(m[+i + 1]))); break; }
       }
     }
     if (r === undefined && /[.!?] \S/.test(c)) {
@@ -100,7 +103,13 @@
       const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
       if (m[2]) { const r = core(norm(m[2])); if (r !== norm(m[2])) s = m[1] + r + m[3]; }
     }
-    if (args.length) s = s.replace(/\{(\d+)\}/g, (_, i) => (args[+i] === undefined ? "" : args[+i]));
+    if (args.length) {
+      s = s.replace(/\{(\d+)\}/g, (_, i) => (args[+i] === undefined ? "" : args[+i]));
+      if (st.dict) {
+        if (st.filled.size >= 3000) st.filled.delete(st.filled.values().next().value);
+        st.filled.add(norm(s));
+      }
+    }
     return s;
   }
 
@@ -128,7 +137,8 @@
       const cur = elm.getAttribute(a);
       let orig = cur;
       if (recs && recs[a] && recs[a].s === cur) orig = recs[a].o;
-      if (!/[A-Za-z]/.test(orig) || skipped(elm, SKIP_ATTR)) continue;
+      // data-usertext: the attributes of this element hold a name; what is inside it is translated as usual.
+      if (!/[A-Za-z]/.test(orig) || skipped(elm, SKIP_ATTR) || elm.hasAttribute("data-usertext")) continue;
       const out = st.dict ? t(orig) : orig;
       if (out !== cur) elm.setAttribute(a, out);
       if (out !== orig) { if (!recs) { recs = {}; attrRec.set(elm, recs); } recs[a] = { o: orig, s: out }; }
@@ -176,6 +186,7 @@
   function useDict(code, texts) {
     st.lang = code;
     st.cache.clear();
+    st.filled.clear();
     if (code === "en" || !texts) { st.dict = null; st.pats = []; }
     else { const c = compile(texts); st.dict = c.dict; st.pats = c.pats; }
   }
@@ -242,9 +253,19 @@
   }
 
   const ready = init();
+  // A name a person chose: where it is the variable part of a sentence ("Message {0}") it stays as it is.
+  // Where it stands alone, the element must say translate="no": the same word can be a word of the page.
+  function keep(name) {
+    const n = norm(String(name || ""));
+    if (!n || st.names.has(n)) return name;
+    st.names.add(n);
+    st.cache.clear();
+    return name;
+  }
+
   window.t = t;
   window.I18N = {
-    t, ready, setLanguage,
+    t, ready, setLanguage, keep,
     choice: () => lsGet(CHOICE_KEY) || "auto",
     current: () => st.lang,
     languages: () => st.list.slice(),

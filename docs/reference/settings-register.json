@@ -31,7 +31,7 @@
   "--aprs-channel": {
    "android": "Channel for APRS messages",
    "argument": "<name>",
-   "description": "the MÃ¥:rse channel that APRS messages for the callsign go into; text in it that starts with '@CALL ' goes to that APRS station",
+   "description": "the Må:rse channel that APRS messages for the callsign go into; text in it that starts with '@CALL ' goes to that APRS station",
    "server_page": null,
    "settings_txt_only": false,
    "web": {
@@ -128,6 +128,30 @@
    "settings_txt_only": false,
    "web": null
   },
+  "--dashboard-https": {
+   "android": null,
+   "argument": "",
+   "description": "the dashboard is reached through HTTPS (a reverse proxy on this machine): passwords are accepted from other computers",
+   "server_page": "Dashboard behind HTTPS",
+   "settings_txt_only": false,
+   "web": null
+  },
+  "--dashboard-proxy": {
+   "android": null,
+   "argument": "<ip>",
+   "description": "the reverse proxy when it runs on another machine (with --dashboard-https)",
+   "server_page": "HTTPS proxy on another computer",
+   "settings_txt_only": false,
+   "web": null
+  },
+  "--dashboard-tls": {
+   "android": null,
+   "argument": "<on|off>",
+   "description": "maarse-server: the dashboard port also answers https://, with a certificate from the server's own authority (default on)",
+   "server_page": "HTTPS on the dashboard",
+   "settings_txt_only": false,
+   "web": null
+  },
   "--data": {
    "android": null,
    "argument": "<folder>",
@@ -143,7 +167,7 @@
    "server_page": "Directory seeds",
    "settings_txt_only": false,
    "web": {
-    "group": "Backbone (TCP)",
+    "group": "Internet backbone",
     "kind": "list",
     "label": "DHT seeds"
    }
@@ -211,6 +235,22 @@
     "kind": "text",
     "label": "Web address"
    }
+  },
+  "--hub-feed": {
+   "android": null,
+   "argument": "<addr:port>",
+   "description": "maarse-server: where other backbones (hubs) connect to see this one, over TLS with a pairing code (default: 0.0.0.0:4344; the word off switches it off)",
+   "server_page": "Hub feed address",
+   "settings_txt_only": false,
+   "web": null
+  },
+  "--hub-feed-host": {
+   "android": null,
+   "argument": "<name>",
+   "description": "the address pairing codes tell hubs to use for this backbone",
+   "server_page": "Hub feed name",
+   "settings_txt_only": false,
+   "web": null
   },
   "--issuer-cert": {
    "android": null,
@@ -283,7 +323,7 @@
    "server_page": "Backbone port",
    "settings_txt_only": false,
    "web": {
-    "group": "Backbone (TCP)",
+    "group": "Internet backbone",
     "kind": "text",
     "label": "Listen on"
    }
@@ -435,9 +475,10 @@
   "--new-alert-key": {
    "android": null,
    "argument": "<file>",
+   "command_line_only": true,
    "description": "create an alert root or issuer key and exit",
    "server_page": null,
-   "settings_txt_only": true,
+   "settings_txt_only": false,
    "web": null
   },
   "--no-bordercast": {
@@ -456,8 +497,8 @@
    "settings_txt_only": false,
    "web": {
     "group": "Web client",
-    "kind": "bool",
-    "label": "Do not open the browser at startup"
+    "kind": "boolinv",
+    "label": "Open the browser at startup"
    }
   },
   "--no-history": {
@@ -468,32 +509,32 @@
    "settings_txt_only": false,
    "web": {
     "group": "Storage and mailbox",
-    "kind": "bool",
-    "label": "Keep no history"
+    "kind": "boolinv",
+    "label": "Keep history"
    }
   },
   "--no-lan-announce": {
    "android": null,
    "argument": "",
-   "description": "do not tell the local network that this computer runs MÃ¥:rse (a phone then cannot find it by itself)",
+   "description": "do not tell the local network that this computer runs Må:rse (a phone then cannot find it by itself)",
    "server_page": null,
    "settings_txt_only": false,
    "web": {
     "group": "Web client",
-    "kind": "bool",
-    "label": "Do not let phones find this computer"
+    "kind": "boolinv",
+    "label": "Let phones find this computer"
    }
   },
   "--no-observe": {
-   "android": "Share anonymous statistics",
+   "android": "Share anonymous numbers",
    "argument": "",
    "description": "do not share anonymous statistics (by default what the radio hears goes to the shared collector, nj01)",
    "server_page": null,
    "settings_txt_only": false,
    "web": {
-    "group": "Backbone (TCP)",
-    "kind": "bool",
-    "label": "Do not share anonymous statistics"
+    "group": "Internet backbone",
+    "kind": "boolinv",
+    "label": "Share anonymous numbers"
    }
   },
   "--no-post-office": {
@@ -543,7 +584,7 @@
    "server_page": "Peers",
    "settings_txt_only": false,
    "web": {
-    "group": "Backbone (TCP)",
+    "group": "Internet backbone",
     "kind": "list",
     "label": "Connect to"
    }
@@ -555,9 +596,9 @@
    "server_page": "Join the public backbone",
    "settings_txt_only": false,
    "web": {
-    "group": "Backbone (TCP)",
+    "group": "Internet backbone",
     "kind": "bool",
-    "label": "Public backbone nodes"
+    "label": "Public backbone servers"
    }
   },
   "--public-addr": {
@@ -567,7 +608,7 @@
    "server_page": "Public address",
    "settings_txt_only": false,
    "web": {
-    "group": "Backbone (TCP)",
+    "group": "Internet backbone",
     "kind": "text",
     "label": "My public address"
    }
@@ -616,6 +657,15 @@
     "label": "Silence the radio's beeper"
    }
   },
+  "--recover-owner": {
+   "android": null,
+   "argument": "[login]",
+   "command_line_only": true,
+   "description": "maarse-server: at this machine, turn off the Owner's two-step login once and force a new setup at the next login, then exit",
+   "server_page": null,
+   "settings_txt_only": false,
+   "web": null
+  },
   "--region": {
    "android": null,
    "argument": "<name>",
@@ -646,8 +696,8 @@
   },
   "--role": {
    "android": null,
-   "argument": "<client|repeater|anchor>",
-   "description": "routing role of this host. A client forwards nothing, a repeater forwards, an anchor also splits long routes at the host (12 hops per side). Default: anchor; a phone node: client",
+   "argument": "<client|repeater|relay|anchor|auto>",
+   "description": "routing role of this host. A client forwards nothing, a repeater forwards, a relay forwards a few hops and carries messages where no repeater is around, auto is a client until no repeater has been heard for 2 minutes and then a relay, an anchor also splits long routes at the host (12 hops per side). Default: anchor; a phone node: client",
    "server_page": "Routing role",
    "settings_txt_only": false,
    "web": {
@@ -727,17 +777,19 @@
   "--set-admin-password": {
    "android": null,
    "argument": "<password>",
-   "description": "maarse-server: set the dashboard's admin password and exit",
+   "command_line_only": true,
+   "description": "maarse-server: set the password of the dashboard account 'owner' (at least 10 characters) and exit; it shows in the process list, so prefer --set-admin-password-stdin",
    "server_page": null,
-   "settings_txt_only": true,
+   "settings_txt_only": false,
    "web": null
   },
   "--set-admin-password-stdin": {
    "android": null,
    "argument": "",
-   "description": "set the dashboard password from one line on stdin and exit",
+   "command_line_only": true,
+   "description": "the same, read from one line on stdin (recommended)",
    "server_page": null,
-   "settings_txt_only": true,
+   "settings_txt_only": false,
    "web": null
   },
   "--share-open-channels": {
@@ -811,7 +863,7 @@
   "--wardriving-delay-min": {
    "android": null,
    "argument": "<n>",
-   "description": "maarse-server: minutes before others see an uploaded wardriving point (default 60); the sender sees it at once",
+   "description": "maarse-server: minutes before others see an uploaded war driving point (default 60); the sender sees it at once",
    "server_page": null,
    "settings_txt_only": true,
    "web": null

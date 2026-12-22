@@ -43,15 +43,62 @@ pub fn to_args(text: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+/// Options whose value is a password or key. It never leaves the server: a reader gets [`MASK`], and a save
+/// that sends the mask back keeps the stored value.
+const SECRET: &[&str] = &["--mqtt-pass", "--modem-key", "--aprs-passcode"];
+pub const MASK: &str = "********";
+
+/// The flag and value of one settings line.
+pub(crate) fn split_line(line: &str) -> (&str, &str) {
+    line.trim().split_once(char::is_whitespace).map_or((line.trim(), ""), |(f, v)| (f, v.trim()))
+}
+
+fn mask_text(text: &str) -> String {
+    text.lines()
+        .map(|line| {
+            let (flag, value) = split_line(line);
+            if SECRET.contains(&flag) && !value.is_empty() { format!("{flag} {MASK}\n") } else { format!("{line}\n") }
+        })
+        .collect()
+}
+
+pub(crate) fn mask_args(args: &[String]) -> Vec<String> {
+    let mut secret = false;
+    args.iter()
+        .map(|a| {
+            let out = if secret { MASK.to_string() } else { a.clone() };
+            secret = !secret && SECRET.contains(&a.as_str());
+            out
+        })
+        .collect()
+}
+
+/// Puts the stored values back where the mask came back. A masked line with nothing stored is dropped (the
+/// value comes from the command line, which applies anyway).
+pub(crate) fn unmask_text(new: &str, stored: &str) -> String {
+    new.lines()
+        .filter_map(|line| {
+            let (flag, value) = split_line(line);
+            if !SECRET.contains(&flag) || value != MASK {
+                return Some(format!("{line}\n"));
+            }
+            stored.lines().find(|l| split_line(l).0 == flag).map(|l| format!("{l}\n"))
+        })
+        .collect()
+}
+
 pub fn load(data_dir: &Path) -> String {
     std::fs::read_to_string(file(data_dir)).unwrap_or_default()
 }
 
 /// Saves new text if it can be parsed as options.
 pub fn save(data_dir: &Path, text: &str) -> Result<(), String> {
+    let text = &unmask_text(text, &load(data_dir));
     let mut args = to_args(text)?;
     // Checked together with the command line, which also applies (e.g. a
     // server's --public-addr given in its start script).
+    // (Not in unit tests: their command line is the test runner's.)
+    #[cfg(not(test))]
     args.extend(crate::cli_args().into_iter().filter(|a| !a.starts_with("--set-")));
     crate::parse_from(args)?;
     let body: String = text.lines().map(|l| format!("{}\n", l.trim_end())).collect();
@@ -164,8 +211,8 @@ pub fn status_json(data_dir: &Path) -> String {
     let startup = STARTUP.lock().map(|v| v.clone()).unwrap_or_default();
     format!(
         "{{\"settings\":{},\"cli\":{},\"ports\":{},\"startup\":{},\"tun_feature\":{},\"tun_up\":{},\"aprs\":{},\"satellite\":{}}}",
-        json_str(&load(data_dir)),
-        json_list(crate::cli_args().iter().map(|s| s.as_str())),
+        json_str(&mask_text(&load(data_dir))),
+        json_list(mask_args(&crate::cli_args()).iter().map(|s| s.as_str())),
         json_list(ports.iter().map(|s| s.as_str())),
         json_list(startup.iter().map(|s| s.as_str())),
         cfg!(feature = "tun"),

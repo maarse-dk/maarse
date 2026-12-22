@@ -42,6 +42,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
+import dk.maarse.app.AccountName
 import dk.maarse.app.Cmd
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Apps
@@ -280,7 +281,7 @@ fun YouScreen(nav: Nav) {
             p("Bluetooth", MePage.BLUETOOTH, radio, "code pin name"),
             p("Firmware", MePage.FIRMWARE, radio, "update version"),
             p("New radio by cable", MePage.FLASH, radio, "flash usb install"),
-            p("Repeaters", MePage.REPEATERS, net, "repeater nodes manage"),
+            p("Repeaters", MePage.REPEATERS, net, "repeater nodes manage my repeaters admin control"),
             p("Role and regions", MePage.RADIO, net, "role regions client repeater site"),
             p("Administrators", MePage.ADMINS, net, "admin keys", adv = true),
             p("Internet and sharing", MePage.HOST, net, "host internet backbone peers", adv = true),
@@ -461,6 +462,10 @@ internal fun ProfilePage(go: (MePage) -> Unit) {
     val addr = shownAddress()
     val shortA = shortAddr(addr ?: "") + "…"
     val startAccount = remember { mutableStateOf(false) }
+    val radioIsNode = profileConn.mode == Mode.BLE
+    val names by Node.accountNames.collectAsState()
+    val nameQuestion = AccountName.question(names, person?.state, profileConn.mode, person?.devices?.firstOrNull()?.first)
+    var questionSheet by remember { mutableStateOf(false) }
 
     // The groups under the top: the address explained, You and Position.
     val body: @Composable () -> Unit = {
@@ -469,7 +474,8 @@ internal fun ProfilePage(go: (MePage) -> Unit) {
             title = "What is my address?")
         GroupTitle("You")
         Group {
-            NavRow("Your name", Icons.Outlined.Person, sub = me?.name?.takeIf { it.isNotBlank() } ?: tr("Add your name"), category = Category.ACCOUNT) { nameSheet = true }
+            if (nameQuestion != null) NavRow("What should others call you?", Icons.Outlined.Person, sub = tr(questionText(nameQuestion)), category = Category.ACCOUNT) { questionSheet = true }
+            NavRow(if (radioIsNode) "The radio's name" else "Your name", Icons.Outlined.Person, sub = me?.name?.takeIf { it.isNotBlank() } ?: tr("Add your name"), category = Category.ACCOUNT) { nameSheet = true }
             NavRow("Your address", Icons.Outlined.Key, sub = if (copied) tr("Copied") else tr("{0} · tap to copy", shortA), category = Category.ACCOUNT) {
                 addr?.let { copy(ctx, "Address", it); copied = true }
             }
@@ -506,7 +512,8 @@ internal fun ProfilePage(go: (MePage) -> Unit) {
             NavRow("Announce now", Icons.Outlined.Campaign, sub = tr("Tell others who you are right away"), category = Category.ACCOUNT, last = true) { Node.send(dk.maarse.app.Cmd.announce()) }
         }
     }
-    if (nameSheet) NameSheet(me?.name ?: "") { nameSheet = false }
+    if (nameSheet) NameSheet(me?.name ?: "", radioIsNode, account = member && !radioIsNode, unchosen = names?.version == 0L) { nameSheet = false }
+    if (questionSheet) NameQuestionSheet { questionSheet = false }
     if (posSheet && sh != null) PositionSheet(sh.prec) { posSheet = false }
 }
 
@@ -519,6 +526,7 @@ private fun ProfileHero(member: Boolean, backedUp: Boolean, onTap: () -> Unit) {
     val me by Node.me.collectAsState()
     val person by Node.person.collectAsState()
     val nodes by Node.nodes.collectAsState()
+    val deviceNames by Node.deviceNames.collectAsState()
     val live = if (member) person?.devices?.filter { !it.second }?.map { it.first }.orEmpty() else emptyList()
     val others = live.filter { it != me?.addr }
     val main = person?.devices?.firstOrNull()?.first
@@ -534,7 +542,7 @@ private fun ProfileHero(member: Boolean, backedUp: Boolean, onTap: () -> Unit) {
                 if (others.isNotEmpty()) {
                     ProfileLink(line)
                     val first = others.first()
-                    HeroNode(Icons.Outlined.Devices, (nodes[first]?.name ?: shortAddr(first)) + "\n" + (if (others.size > 1) "+${others.size - 1}" else tr("device")), dim = false, size = 44.dp, width = 84.dp)
+                    HeroNode(Icons.Outlined.Devices, (deviceNames[first] ?: nodes[first]?.name ?: shortAddr(first)) + "\n" + (if (others.size > 1) "+${others.size - 1}" else tr("device")), dim = false, size = 44.dp, width = 84.dp)
                 }
             } else {
                 HeroNode(Icons.Outlined.Smartphone, tr("This phone") + "\n" + tr("and your address"), dim = false, filled = true)
@@ -556,18 +564,66 @@ private fun ProfileLink(color: Color) {
     }
 }
 
-/** Your name: tap the row, change it here, Save. Others see it next to your address (at most 24 bytes). */
+/**
+ * The name others see: tap the row, change it here, Save (at most 24 bytes). With an account it is the account's
+ * name; with a radio as the node it is the radio's. [unchosen]: no account name yet, so saving the same one counts.
+ */
 @Composable
-private fun NameSheet(current: String, onDismiss: () -> Unit) {
+private fun NameSheet(current: String, radio: Boolean, account: Boolean, unchosen: Boolean, onDismiss: () -> Unit) {
     var draft by remember { mutableStateOf(current) }
-    val ok = draft.isNotBlank() && draft.trim() != current && draft.trim().toByteArray().size <= 24
-    EditSheet("Your name", onDismiss) {
-        ComposerField(draft, { draft = it.take(24) }, Modifier.fillMaxWidth(), placeholder = tr("Your name"), maxLines = 1)
-        Text("Others see the name next to your address. It is a hint, not a proof. At most 24 characters.", style = Type.rowSub, color = Palette.c.textSub)
+    val ok = draft.isNotBlank() && (draft.trim() != current || (account && unchosen))
+    val title = if (radio) "The radio's name" else "Your name"
+    EditSheet(title, onDismiss) {
+        ComposerField(draft, { draft = AccountName.fit(it) }, Modifier.fillMaxWidth(), placeholder = tr(title), maxLines = 1)
+        if (draft.isBlank()) Text("Write a name.", style = Type.rowSub, color = Palette.c.bad)
+        Text(when {
+            radio -> "Others see this name on what you write through the radio."
+            account -> "This is the name others see on everything you write, from all your devices. Anyone can choose any name, so it does not prove who you are."
+            else -> "Others see the name next to your address. It is a hint, not a proof. At most 24 characters."
+        }, style = Type.rowSub, color = Palette.c.textSub)
         PrimaryButton("Save", {
-            Node.send(dk.maarse.app.Cmd.setName(draft.trim())); Node.send(dk.maarse.app.Cmd.getName()); Node.send(dk.maarse.app.Cmd.announce())
+            Node.saveName(draft)
+            if (account) UndoBar.show("Name saved. Your other devices get it when they are online.")
             onDismiss()
         }, enabled = ok)
+    }
+}
+
+internal fun questionText(q: AccountName.Question) =
+    if (q.differ) "Your devices have different names. Choose the one others should see. It will be used on all your devices, also on MeshCore."
+    else "Choose the name others should see. It will be used on all your devices, also on MeshCore."
+
+/** "What should others call you?". It closes by itself when the name has been chosen on any device. */
+@Composable
+internal fun NameQuestionSheet(force: Boolean = false, onDismiss: () -> Unit) {
+    val names by Node.accountNames.collectAsState()
+    val person by Node.person.collectAsState()
+    val conn by Node.conn.collectAsState()
+    val q = AccountName.question(names, person?.state, conn.mode, person?.devices?.firstOrNull()?.first, force)
+    if (q == null) { LaunchedEffect(Unit) { onDismiss() }; return }
+    var draft by remember { mutableStateOf(q.suggestion) }
+    EditSheet("What should others call you?", onDismiss) {
+        Text(questionText(q), style = Type.body, color = Palette.c.text)
+        ComposerField(draft, { draft = AccountName.fit(it) }, Modifier.fillMaxWidth(), placeholder = tr("Your name"), maxLines = 1)
+        q.others.forEach { other -> SecondaryButton(other, { draft = other }) }
+        if (draft.isBlank()) Text("Write a name.", style = Type.rowSub, color = Palette.c.bad)
+        PrimaryButton("Use this name", {
+            Node.saveName(draft)
+            UndoBar.show("Name saved. Your other devices get it when they are online.")
+            onDismiss()
+        }, enabled = draft.isNotBlank())
+        SecondaryButton("Later", { Node.nameLater.value = true; onDismiss() })
+    }
+}
+
+/** After leaving the account the device has no name: asked as on first start. */
+@Composable
+internal fun OwnNameSheet() {
+    var draft by remember { mutableStateOf("") }
+    EditSheet("What should we call you?", { Node.answeredOwnName() }) {
+        ComposerField(draft, { draft = AccountName.fit(it) }, Modifier.fillMaxWidth(), placeholder = tr("Your name"), maxLines = 1)
+        Text("Anyone can pick a name, so it is a hint, not a proof.", style = Type.rowSub, color = Palette.c.textSub)
+        PrimaryButton("Save", { Node.saveName(draft) }, enabled = draft.isNotBlank())
     }
 }
 
@@ -646,6 +702,12 @@ internal fun RadioPage(go: (MePage) -> Unit, onConnect: () -> Unit) {
         else -> tr("Looking for the radio")
     }
     Text(facts, Modifier.fillMaxWidth().padding(bottom = 8.dp), style = Type.rowSub, color = if (radioOn) Palette.c.ok else Palette.c.textSub, textAlign = TextAlign.Center)
+    // Signal of your own radio: noise floor, last RSSI and SNR (docs/design/repeater-admin.md, the same card as a repeater's).
+    if (radioOn) {
+        val at by Node.signalAt.collectAsState()
+        val hist by dk.maarse.app.History.power.collectAsState()
+        SignalCard(stats[80], stats[34], stats[35], at, hist.mapNotNull { h -> h.noise?.let { h.t to it } }, onRefresh = { Node.send(dk.maarse.app.Cmd.getStats()) })
+    }
     WhyCard("The radio sends over LoRa, which reaches several kilometres without a mobile network. The phone does the rest.", title = "Why a radio?")
     var hidden = 0
     // Without a radio there is nothing to show about it: only the setting up (mockup).

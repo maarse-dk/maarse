@@ -5,6 +5,14 @@
 // (GET /api/public/map). The Real network view (overview.js) shows the nodes,
 // packets, channels and history, and owns the server list shown here.
 // Server addresses are kept in this browser only.
+// Everything a server sends is put into markup somewhere, numbers and addresses
+// too, and a person may point the page at any server. Characters that could
+// leave the text or an attribute are removed from every string except the ones
+// people write (those are escaped where they are shown).
+window.DKPublicJson = (text) => {
+  const WRITTEN = new Set(["name", "text", "owner", "channel", "sender"]);
+  return JSON.parse(text, (key, v) => (typeof v === "string" && !WRITTEN.has(key) ? v.replace(/[<>"'`]/g, "") : v));
+};
 (function () {
   const dk = window.DKSim, C = window.DKCoverage;
   if (!dk || !dk.map) return;
@@ -73,7 +81,7 @@
       try {
         const r = await fetch(url + "/api/public/map", { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(4500) });
         if (!r.ok) throw new Error(r.status === 404 ? "does not share its map (turn on Share the public map in its Settings)" : "answered " + r.status);
-        const j = await r.json();
+        const j = window.DKPublicJson(await r.text());
         const h = j.host || {};
         hosts.set(url, h);
         for (const n of j.nodes || []) nodes.set(n.addr, Object.assign({}, nodes.get(n.addr), n));

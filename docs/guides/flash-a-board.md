@@ -23,6 +23,36 @@ Supported boards: `wismesh-tag`, `xiao-nrf52840`, `heltec-t114`, `heltec-v3`, `h
 
 **Check:** the board reconnects and shows up in the web client (USB or Bluetooth).
 
+## MeshCore gateway and hybrid repeater (Heltec V4)
+
+The web flasher and the Android app (**You > Radio > New radio by cable > Advanced: show technical variants**) also list
+four images for a gateway of a Må:rse backbone server. They are listed from the first release after 0.9.51.
+
+| Choice | File | Notes |
+| --- | --- | --- |
+| MeshCore gateway (OLED / TFT) | `maarse-heltec-v4-gateway.bin`, `maarse-heltec-v4-tft-gateway.bin` | Plain radio modem |
+| Hybrid repeater (OLED) | `maarse-heltec-v4-hybrid.bin` | MeshCore repeater, MQTT observer, tunnel to the server |
+| Hybrid repeater (TFT) | `maarse-heltec-v4-hybrid-tft.bin` | **Not tested on a board** |
+
+After flashing, a board without settings opens the Wi-Fi `maarse-gate`; open `192.168.4.1` and enter the code on its
+display. On a hybrid repeater the setup Wi-Fi closes after a while (five presses of the button open it again), and the
+repeater's admin password is `password` until you choose your own.
+
+What happens to what is already on the board, with *erase everything* off:
+
+| From, to | MeshCore identity | Settings |
+| --- | --- | --- |
+| Plain gateway to hybrid | kept | Wi-Fi and pairing are set up again (unless the board was a hybrid before); check the radio settings. The plain gateway's settings stay on the board. |
+| Hybrid to plain gateway | kept | Set up again unless the board was a plain gateway before. MQTT and remote management stop. The hybrid's settings stay on the board. |
+| MeshCore repeater to hybrid | kept | Name, radio settings and passwords are kept. |
+| Same firmware again | kept | kept |
+| Må:rse node firmware in between | kept | The plain gateway's Wi-Fi and pairing are lost. The hybrid's settings stay. |
+
+*Erase everything* removes the identity and the settings of both. This table follows from the flash layout and the
+firmware source; switching between these firmwares has not been tried on a board.
+
+The phone's *Keep the newest firmware on this phone* does not keep the two hybrid images; they are downloaded when chosen.
+
 ## Option B: build and flash yourself
 
 Windows:

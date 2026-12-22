@@ -5,7 +5,10 @@ Speaks the Model Context Protocol over stdio (newline-delimited JSON-RPC 2.0) an
 library. It only ever sends GET requests to the host's read endpoints:
 
     /api/telemetry  /api/debug/snapshot  /api/debug/events  /api/debug/log
-    /api/service/status  /api/service/log
+    /api/service/status  /api/service/log  /api/trail/agent/search  /api/trail/agent/summary
+
+The two trail paths answer only for a token that was given the separate trail permission on the dashboard's
+API tokens page (off by default); the server shortens every IP address in them.
 
 and it authenticates with a read-only token (see the server dashboard, Settings, "Read-only token"), so it cannot
 log in, change settings, send messages or restart anything, even by mistake.
@@ -18,12 +21,17 @@ Settings (environment variables, set by `claude mcp add`):
     MAARSE_MCP_SSH         optional "user@host": opens an SSH tunnel from the port in MAARSE_MCP_URL to
                            127.0.0.1:MAARSE_MCP_REMOTE_PORT (default 8080) on that machine
     MAARSE_MCP_SSH_KEY     optional private key for that tunnel
+    MAARSE_MCP_CA_FILE     optional: the server's certificate authority (/dashboard-ca.crt, saved after you compared
+                           its fingerprint), so an https:// URL works with the server's own certificate
+
+Redirects are refused: the token must not follow one to another address.
 """
 import atexit
 import json
 import os
 import re
 import socket
+import ssl
 import subprocess
 import sys
 import time
@@ -90,6 +98,22 @@ def ensure_tunnel():
 _last = 0.0
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib would send the Authorization header on to wherever the answer points."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def opener():
+    ca = os.environ.get("MAARSE_MCP_CA_FILE")
+    handlers = [_NoRedirect()]
+    if ca:
+        context = ssl.create_default_context(cafile=os.path.expanduser(ca))
+        handlers.append(urllib.request.HTTPSHandler(context=context))
+    return urllib.request.build_opener(*handlers)
+
+
 def get(path, query=None, raw=False):
     """GET one of the read endpoints. At most about 5 requests a second."""
     global _last
@@ -101,7 +125,7 @@ def get(path, query=None, raw=False):
     url = BASE + path + ("?" + urllib.parse.urlencode(query) if query else "")
     req = urllib.request.Request(url, method="GET", headers={"Authorization": "Bearer " + token()})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with opener().open(req, timeout=20) as r:
             data = r.read()
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"{path}: HTTP {e.code} {e.read()[:200].decode('utf-8', 'replace')}")
@@ -337,6 +361,23 @@ def t_time_series(a):
     return scrub({"minutes_returned": len(rows), "series": rows})
 
 
+def _trail(path, query):
+    # The server shortens every IP address and checks the permission; nothing is added here.
+    return scrub(get(path, {k: v for k, v in query.items() if v not in (None, "")}))
+
+
+def t_trail_search(a):
+    return _trail("/api/trail/agent/search", {"q": str(a.get("query", "")).strip(), "since": a.get("since"),
+                                              "limit": max(1, min(int(a.get("limit", 50) or 50), MAX_ROWS))})
+
+
+def t_trail_summary(a):
+    address = str(a.get("address", "")).strip().lower()
+    if not address:
+        raise ValueError("address is required (4 to 32 hex digits)")
+    return _trail("/api/trail/agent/summary", {"address": address})
+
+
 # ---------------------------------------------------------------- tool table
 
 def S(props=None, required=None):
@@ -360,6 +401,10 @@ TOOLS = {
     "search_activity": (t_search_activity, "Route searches, DHT lookups, sends and acks that mention a destination (address prefix or name), and what is waiting for it now.",
                         S({"dest": {"type": "string"}, "limit": {"type": "integer"}}, ["dest"])),
     "server_health": (t_server_health, "Version, uptime, links up, recent warnings and the log tail of the server.", S()),
+    "trail_search": (t_trail_search, "The stored traffic history (14 days): who delivered traffic for an address, name, packet id or link text, from which link, how often and when. since: 90m, 24h (default) or 7d. IP addresses are shortened. Needs the trail permission on the token.",
+                     S({"query": {"type": "string"}, "since": {"type": "string"}, "limit": {"type": "integer"}}, ["query"])),
+    "trail_summary": (t_trail_summary, "14 days of one Må:rse address (hex prefix) without the single events: delivering links with count, first and last time, per hour and per day. IP addresses are shortened. Needs the trail permission on the token.",
+                      S({"address": {"type": "string"}}, ["address"])),
     "time_series": (t_time_series, "Per-minute traffic series for the last N minutes (max 1440). Optionally one metric.",
                     S({"minutes": {"type": "integer"}, "metric": {"type": "string"}})),
 }

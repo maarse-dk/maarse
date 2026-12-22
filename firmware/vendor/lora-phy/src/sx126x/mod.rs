@@ -634,6 +634,11 @@ where
         self.intf.write(&op_code_and_cal_freq, false).await
     }
 
+    async fn calibrate_image_band(&mut self, freq1: u8, freq2: u8) -> Result<(), RadioError> {
+        let op = [OpCode::CalibrateImage.value(), freq1, freq2];
+        self.intf.write(&op, false).await
+    }
+
     async fn set_channel(&mut self, frequency_in_hz: u32) -> Result<(), RadioError> {
         debug!("channel = {}", frequency_in_hz);
         let freq_in_pll_steps = Self::convert_freq_in_hz_to_pll_step(frequency_in_hz);

@@ -109,7 +109,23 @@ pub fn block(entry: &str) -> Result<(), String> {
     })
 }
 
+/// Stands for a block list entry towards somebody who only sees it shortened, so that it can still be removed.
+/// Keyed with a value of this run: an address cannot be found by trying them all.
+pub fn entry_ref(entry: &str) -> String {
+    static KEY: std::sync::OnceLock<std::hash::RandomState> = std::sync::OnceLock::new();
+    use std::hash::BuildHasher;
+    format!("ref:{:016x}", KEY.get_or_init(std::hash::RandomState::new).hash_one(entry))
+}
+
 pub fn unblock(entry: &str) -> bool {
+    let found = entry.starts_with("ref:").then(|| {
+        json()["blocked"].as_array().into_iter().flatten().filter_map(|v| v.as_str()).find(|e| entry_ref(e) == entry).map(str::to_string)
+    });
+    let entry = match &found {
+        Some(Some(e)) => e.as_str(),
+        Some(None) => return false,
+        None => entry,
+    };
     with(|s| {
         let before = s.blocked_nets.len() + s.blocked_nodes.len();
         if let Some(n) = Net::parse(entry) {

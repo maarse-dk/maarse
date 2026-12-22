@@ -45,8 +45,12 @@ Back to the [documentation index](../index.md) · How-to: [run a host or server]
 | `--dht <host:port>` | DHT seed (lookups only, can be repeated). --peer and --public are also used as seeds |
 | `--dht-allow-private <host:port>` | allow a private DHT-discovered endpoint without using it as a seed (can be repeated) |
 | `--seed-dns <name[:port]>` | a DNS name with several backbone nodes behind it; all of them become peers (can be repeated) |
-| `--set-admin-password <password>` | maarse-server: set the dashboard's admin password and exit |
-| `--set-admin-password-stdin` | set the dashboard password from one line on stdin and exit |
+| `--set-admin-password <password>` | maarse-server: set the password of the dashboard account 'owner' (at least 10 characters) and exit; it shows in the process list, so prefer --set-admin-password-stdin |
+| `--set-admin-password-stdin` | the same, read from one line on stdin (recommended) |
+| `--recover-owner [login]` | maarse-server: at this machine, turn off the Owner's two-step login once and force a new setup at the next login, then exit |
+| `--dashboard-https` | the dashboard is reached through HTTPS (a reverse proxy on this machine): passwords are accepted from other computers |
+| `--dashboard-tls <on|off>` | maarse-server: the dashboard port also answers https://, with a certificate from the server's own authority (default on) |
+| `--dashboard-proxy <ip>` | the reverse proxy when it runs on another machine (with --dashboard-https) |
 | `--no-post-office` | do not keep mail for others (told to the backbone, so no one picks this host as a replica) |
 | `--modem-key <passphrase>` | Wi-Fi LoRa modems must prove this key (set the same passphrase in the modem); maarse-server accepts no Wi-Fi modem without it (at least 12 characters) |
 | `--modem-tcp <host:port> a LoRa modem as a plain byte stream over TCP (the` | serial modem protocol; the Android app bridges it to a radio over Bluetooth). Key in modem-tcp-key.txt. |
@@ -66,6 +70,8 @@ Back to the [documentation index](../index.md) · How-to: [run a host or server]
 | `--no-bordercast` | put every path request from TCP on the radio (default: only for nodes heard over our own radio, or on a retry) |
 | `--meshcore-gateway <addr:port>` | accept outbound MeshCore gateways over TLS |
 | `--meshcore-worker <addr:port>` | loopback KISS listener for the radio worker (default: 127.0.0.1:5057) |
+| `--hub-feed <addr:port>` | maarse-server: where other backbones (hubs) connect to see this one, over TLS with a pairing code (default: 0.0.0.0:4344; the word off switches it off) |
+| `--hub-feed-host <name>` | the address pairing codes tell hubs to use for this backbone |
 | `--mqtt <host:port>` | MQTT bridge: publish received telemetry, positions and channel messages as JSON, with Home Assistant discovery |
 | `--mqtt-prefix <topic> topic prefix (default: maarse)` |  |
 | `--mqtt-user <name>` | user name for the broker |
@@ -75,7 +81,7 @@ Back to the [documentation index](../index.md) · How-to: [run a host or server]
 | `--aprs-passcode <N>` | APRS-IS passcode for that callsign; without it the gateway only receives |
 | `--aprs-filter <filter>` | APRS-IS server filter for what is received (e.g. m/50) |
 | `--aprs-finest <precise|1km|10km>` | the finest position that may go out (default: 1km) |
-| `--aprs-channel <name>` | the MÃ¥:rse channel that APRS messages for the callsign go into; text in it that starts with '@CALL ' goes to that APRS station |
+| `--aprs-channel <name>` | the Må:rse channel that APRS messages for the callsign go into; text in it that starts with '@CALL ' goes to that APRS station |
 | `--aprs-kiss` | also use the attached KISS TNC (--kiss, --kiss-tcp) as an APRS port |
 | `--satellite <driver>[:args]` | satellite link: a slow, delayed link that is never backbone and carries only priority traffic. Drivers: sim:<key=value,...> (a test satellite), trillium (not available yet) |
 | `--bulletin-key <hex>` | trust signed bulletins from this identity (128 hex digits, printed by the sender's host at start-up; can be repeated). Joins the #bulletin channel, where only verified bulletins are shown |
@@ -90,10 +96,10 @@ Back to the [documentation index](../index.md) · How-to: [run a host or server]
 | `--map-url <url>` | where the offline map of Denmark is downloaded from (the address of its map-manifest.json; default: the project's release on GitHub) |
 | `--public-traffic` | with --public-map, publish packet counts and recent observations of verified announces |
 | `--public-history-hours <n>` | with --public-traffic, keep this many hours of public traffic history so the website can step back (default 24, 0 = none) |
-| `--wardriving-uploads` | maarse-server: accept war driving uploads and publish them as open data at /api/public/wardriving/ (default off; deleting one's own data always works) |
-| `--wardriving-limit-mb <n>` | maarse-server: most room for war driving data in MB (default 500); when it is full, uploads are refused |
+| `--wardriving-uploads` | maarse-server: accept wardriving uploads and publish them as open data at /api/public/wardriving/ (default off; deleting one's own data always works) |
+| `--wardriving-limit-mb <n>` | maarse-server: most room for wardriving data in MB (default 500); when it is full, uploads are refused |
 | `--wardriving-delay-min <n>` | maarse-server: minutes before others see an uploaded war driving point (default 60); the sender sees it at once |
-| `--wardriving-proxy <ip>` | maarse-server: address of the reverse proxy in front of the server; only from it is X-Forwarded-For believed, for the war driving limits per client address |
+| `--wardriving-proxy <ip>` | maarse-server: address of the reverse proxy in front of the server; only from it is X-Forwarded-For believed, for the wardriving limits per client address |
 | `--observe-to <peer@key>` | report packet observations over an existing TCP peer link (host:port@128-hex collector identity) |
 | `--observe-allow <key> accept observations from this public identity` | (128 hex digits, repeatable) |
 | `--observe-open` | also accept observations from nodes this collector has seen announced; they are marked unverified and limited |
@@ -103,6 +109,6 @@ Back to the [documentation index](../index.md) · How-to: [run a host or server]
 | `--allow-legacy-web-token` | allow deprecated URL query keys during upgrades |
 | `--trust-ingress` | let the Home Assistant Supervisor (172.30.32.2) in without the access key: for the Home Assistant add-on's side menu |
 | `--require-key` | ask for the access key from this machine too (for phones and shared computers, where other programs can reach 127.0.0.1) |
-| `--no-lan-announce` | do not tell the local network that this computer runs MÃ¥:rse (a phone then cannot find it by itself) |
+| `--no-lan-announce` | do not tell the local network that this computer runs Må:rse (a phone then cannot find it by itself) |
 | `--service` | run under a service manager (systemd, Task Scheduler): implies --no-browser; a settings restart exits with code 75 and leaves the restart to the supervisor |
 | `--help` | show this text |

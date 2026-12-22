@@ -638,6 +638,7 @@ private fun McNodeScreen(n: Node.McNode, mc: Node.MeshCoreAccess, onChat: () -> 
     BackHandler { if (loggedIn) McNav.loggedIn = null else McNav.node = null }
     if (loggedIn) { LoggedIn(n, name, mc); return }
     var sheet by remember { mutableStateOf(false) }
+    var forget by remember { mutableStateOf(false) }
     val admin = n.type in 2..4   // repeaters, rooms and sensors are logged in to
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -668,7 +669,15 @@ private fun McNodeScreen(n: Node.McNode, mc: Node.MeshCoreAccess, onChat: () -> 
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) { Text(label, style = MaterialTheme.typography.labelMedium, color = muted, maxLines = 1); Text(value, fontWeight = FontWeight.SemiBold, maxLines = 1) }
             }
-            if (admin) Text("Administration needs the repeater's own password. Log in to see its status and run commands.", style = MaterialTheme.typography.bodySmall, color = muted)
+            if (admin) {
+                // The access this device had at the last login (RepeaterAccess); the password itself is never saved.
+                dk.maarse.app.RepeaterAccess.records.collectAsState().value
+                val access = dk.maarse.app.RepeaterAccess.state(dk.maarse.app.RepeaterAccess.mcKey(n.key))
+                val (words, dot) = accessWords(access, mc = true)
+                StatusHero(words, dot)
+                Text("Administration needs the repeater's own password. Log in to see its status and run commands.", style = MaterialTheme.typography.bodySmall, color = muted)
+                if (access != dk.maarse.app.RepeaterAccess.State.UNKNOWN) DestructiveButton(tr("Remove from My repeaters"), { forget = true }, Modifier.padding(horizontal = 0.dp))
+            }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
             Button(
@@ -684,6 +693,18 @@ private fun McNodeScreen(n: Node.McNode, mc: Node.MeshCoreAccess, onChat: () -> 
         }
     }
     if (sheet) LoginSheet(n, name) { sheet = false }
+    if (forget) ConfirmDialog(
+        tr("Remove {0} from My repeaters?", name), tr("Only this device forgets it. The repeater keeps its settings and its passwords. It comes back the next time you log in as administrator."),
+        tr("Remove"), rawTitle = true,
+        onConfirm = {
+            forget = false
+            val key = dk.maarse.app.RepeaterAccess.mcKey(n.key)
+            val old = dk.maarse.app.RepeaterAccess.record(key)
+            dk.maarse.app.RepeaterAccess.forget(key)
+            if (old != null) UndoBar.show("Removed from My repeaters") { dk.maarse.app.RepeaterAccess.restore(key, old) }
+        },
+        onDismiss = { forget = false },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -736,6 +757,8 @@ private fun LoggedIn(n: Node.McNode, name: String, mc: Node.MeshCoreAccess) {
                 status.startsWith("Guest login accepted") -> McNav.loginKind = 2
                 else -> { McNav.loginKind = 3; McNav.loginNote = status }
             }
+            // Remembered for My repeaters (You › Network › Repeaters): administrator, guest or refused.
+            dk.maarse.app.RepeaterAccess.onMcLogin(n.key, McNav.loginKind)
         }
     }
     LaunchedEffect(n.key, McNav.loginKind) { while (McNav.loginKind == 0) { Node.mcAsk("repeater-status:${n.key}"); delay(1_500) } }

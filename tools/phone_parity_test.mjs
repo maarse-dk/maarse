@@ -47,6 +47,7 @@ const APP_ONLY = {
   0x3e: "spectrum recordings are not in the simulated phone yet",
   0x3f: "spectrum recordings are not in the simulated phone yet",
   0x43: "spectrum recordings are not in the simulated phone yet",
+  0x54: "spectrum limits are not in the simulated phone yet",
   0x45: "the DHT check is not in the simulated phone yet",
   0x48: "\"Scan nearby\" has no button in the simulated phone yet (the simulated radio answers the command)",
 };
@@ -109,9 +110,12 @@ const WORDS = [
   "Connected, nobody in reach yet", "Announce now", "Airtime, last hour", "Neighbours and routes", "All numbers",
   "Account and devices", "Appearance and language",
   "Internet and sharing", "APRS (amateur radio)", "Satellite link", "Traffic and debugging",
-  "No device shares a position yet", "Tap a point to see who it is and how well you hear it.", "Nodes and repeaters announcing themselves, live",
-  "Heard recently", "No conversations yet", "Came directly", "Role and regions",
+  "No device shares a position yet", "Tap a point to see who it is and how well you hear it.",
+  "No conversations yet", "Came directly", "Role and regions",
 ];
+// "Nodes and repeaters announcing themselves, live" and "Heard recently" were dropped on 2026-12-21: on Android they were
+// only in the unused people branch of the old list in Nodes.kt, removed with the repeater redesign
+// (docs/design/repeater-admin.md). Nearby is the Announces page on Android.
 for (const w of WORDS) {
   check(ktUi.includes(w), `Android has "${w}"`);
   check(jsSrc.includes(w), `phone copy has "${w}"`);

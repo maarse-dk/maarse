@@ -7,12 +7,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.outlined.CellTower
+import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -21,9 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,78 +67,143 @@ private val PRESETS = listOf(
 )
 
 /**
- * Manage another node you are an administrator of: status (short or full), neighbours and radio settings. The same
- * page as Nodes > Manage on the PC client.
+ * The page of one Må:rse repeater (docs/design/repeater-admin.md): a status hero with the access state, Write and Trace
+ * (messaging stays), then the segments Overview · Radio · Neighbours · Advanced. Changing parts are dimmed with an
+ * explanation when the repeater has refused this device. The same words and order as the PC client (renderRepeater).
  */
 @Composable
-fun ManageNodeScreen(addr: String, onBack: () -> Unit) {
+fun RepeaterScreen(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onJourney: () -> Unit = {}) {
     LaunchedEffect(addr) { RemoteAdmin.open(addr) }
+    val nodes by Node.nodes.collectAsState()
+    dk.maarse.app.RepeaterAccess.records.collectAsState().value
     val stats by RemoteAdmin.stats.collectAsState()
-    val full by RemoteAdmin.full.collectAsState()
-    val neighbors by RemoteAdmin.neighbors.collectAsState()
     val message by RemoteAdmin.message.collectAsState()
     val statsAsked by RemoteAdmin.statsAsked.collectAsState()
-    val neighborsAsked by RemoteAdmin.neighborsAsked.collectAsState()
-    var details by remember(addr) { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        val target = Node.nodes.collectAsState().value[addr]
-        val repeater = target != null && kindOf(target) == NodeKind.REPEATER
-        SubTopBar(if (repeater) "Manage repeater" else "Manage radio", onBack)
-        PageNote(friendlyName(Node.label(addr)))
-        Hint("You must be an administrator of it.")
-        if (SettingsView.advanced) Hint("Over LoRa every byte costs airtime, so the short status asks for a few numbers in one reply.")
-        if (message.isNotEmpty()) Hint(message)
-
-        GroupTitle("Status")
-        if (stats.isNotEmpty()) {
-            BatteryCard(stats, StatusSource.REMOTE)
-            InShortCard(stats)
+    val traces by Node.traces.collectAsState()
+    var seg by rememberSaveable(addr) { mutableIntStateOf(0) }
+    var forget by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val n = nodes[addr]
+    val title = friendlyName(Node.label(addr))
+    val access = dk.maarse.app.RepeaterAccess.state(addr)
+    val refused = access == dk.maarse.app.RepeaterAccess.State.REFUSED
+    val (words, dot) = accessWords(access, mc = false)
+    val trace = traces.firstOrNull { it.dest == addr }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
+        SubTopBar(if (n == null || kindOf(n) == NodeKind.REPEATER) "Repeater" else "Manage radio", onBack) { FavStar('u', addr) }
+        ContactHeader(
+            avatar = { Tile(androidx.compose.material.icons.Icons.Outlined.CellTower, category = Category.NETWORK, size = 72.dp) },
+            title = title, snr = snrOf(addr),
+            sub = listOfNotNull(n?.let { hopsText(it.hops) }, n?.lastHeard?.takeIf { it > 0 }?.let { tr("heard {0}", heardAgo(it)) }).joinToString(" · "),
+        ) {
+            // Messaging stays on every page that shows a node.
+            ActionTile(Icons.AutoMirrored.Filled.Chat, "Write", Modifier.width(88.dp)) { onChat("dm:$addr") }
+            ActionTile(androidx.compose.material.icons.Icons.Outlined.Route, "Trace", Modifier.width(88.dp)) { Node.trace(addr) }
         }
-        Card2 {
-            if (SettingsView.advanced) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (if (!full) FilledTonalButton(onClick = { RemoteAdmin.setFull(false) }) { Text("Short status") }
-                else OutlinedButton(onClick = { RemoteAdmin.setFull(false) }) { Text("Short status") })
-                (if (full) FilledTonalButton(onClick = { RemoteAdmin.setFull(true) }) { Text("Full status") }
-                else OutlinedButton(onClick = { RemoteAdmin.setFull(true) }) { Text("Full status") })
+        StatusHero(
+            words, dot,
+            action = when { statsAsked != null -> null; access == dk.maarse.app.RepeaterAccess.State.CONTROL -> tr("Ask for status"); refused -> tr("Check again"); else -> tr("Check my access") },
+            onAction = { RemoteAdmin.fetch() },
+        )
+        if (statsAsked != null) Hint("Asked. Waiting for an answer; over LoRa this can take a while…")
+        if (message.isNotEmpty()) Hint(message)
+        SegmentedControl(
+            listOf(tr("Overview"), tr("Radio"), tr("Neighbours"), tr("Advanced")), seg, { seg = it },
+            disabled = if (refused) setOf(1, 2) else emptySet(),
+            whyDisabled = { "This repeater does not take orders from this device. Ask its owner to add this device to its administrator list." },
+        )
+        when (seg) {
+            0 -> {
+                // The last values it reported, with their age. Not fetched by itself: each fetch costs airtime (Ask for status).
+                val rec = dk.maarse.app.RepeaterAccess.record(addr)
+                SignalCard(rec?.noise, rec?.rssi, rec?.snr, rec?.sigAt ?: 0)
+                GroupTitle("Status")
+                if (stats.isNotEmpty()) { BatteryCard(stats, StatusSource.REMOTE); InShortCard(stats) }
+                Group {
+                    // The access state is in the hero; here only when it was last confirmed.
+                    dk.maarse.app.RepeaterAccess.record(addr)?.ok?.takeIf { it > 0 }?.let { ListRow("Last answered you as administrator", trailing = Trailing.Value(time(it))); RowDivider() }
+                    n?.takeIf { it.lastHeard > 0 }?.let { ListRow("Last heard", trailing = Trailing.Value(time(it.lastHeard))) }
+                    n?.mv?.takeIf { it > 0 }?.let { RowDivider(); ListRow("Battery", trailing = Trailing.Value("%.1f V".format(it / 1000.0))) }
+                    n?.takeIf { it.prec > 0 }?.let { RowDivider(); ListRow("Shares", trailing = Trailing.Value(tr(when (it.prec) { 3 -> "Exact position"; 2 -> "About 1 km"; else -> "About 10 km" }))) }
+                    trace?.let { RowDivider(); ListRow("Route", sub = plural(it.path.size, "hop") + "\n" + tr("Signal out: {0}", it.out.joinToString(" · ") { d -> "$d dB" }) + "\n" + tr("Signal back: {0}", it.back.joinToString(" · ") { d -> "$d dB" }), trailing = Trailing.None) }
+                    RowDivider()
+                    ListRow("A message's journey", sub = "Shortcut · You › Tools", leading = { Tile(androidx.compose.material.icons.Icons.Outlined.Route) }, trailing = Trailing.Shortcut, onClick = onJourney)
+                }
+                Spacer(Modifier.height(12.dp))
+                WhyCard("A Må:rse repeater has no owner record. It takes orders from the devices on its administrator list (up to four), " +
+                    "set at the repeater itself. When it answers this device's request, the app marks it \"You control\". " +
+                    "When it answers \"not an administrator\", this device is not on its list.", title = "How is access known?")
             }
-            if (stats.isEmpty()) AskState(asked = statsAsked, idle = "Nothing asked yet. Press Ask for status.", waiting = "Status requested. Waiting for an answer; this can take a while…")
-            else {
-                // Everything technical is folded away.
-                TextButton(onClick = { details = !details }) { Text(if (details) "Hide details" else "Details") }
-                if (details) stats.toSortedMap().forEach { (k, v) ->
-                    val (name, show) = STAT_NAMES[k] ?: ("Key $k" to Int::toString)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        Text(show(v), fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
-                    }
+            1 -> {
+                GroupTitle("Radio")
+                RadioPart(addr)
+            }
+            2 -> NeighboursPart()
+            else -> {
+                AdvancedStatusPart(stats, statsAsked)
+                NodeSettingsPart()
+                val blePin by RemoteAdmin.blePin.collectAsState()
+                GroupTitle("Bluetooth")
+                BleCodeCard(blePin) { RemoteAdmin.setBlePin(it) }
+                GroupTitle("Address")
+                Group {
+                    ListRow("Copy full address", sub = addr, raw = false, onClick = {
+                        ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Address", addr))
+                        UndoBar.show("Copied")
+                    })
                 }
             }
-            Button(onClick = { RemoteAdmin.fetch() }, Modifier.heightIn(min = 48.dp), enabled = statsAsked == null) { Text(if (stats.isEmpty()) "Ask for status" else "Ask again") }
         }
-
-        GroupTitle("Neighbours")
-        Card2 {
-            Text("Who it hears, with signal strength (the 8 heard most recently).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            neighbors?.let { list ->
-                if (list.isEmpty()) Text("None heard yet.")
-                list.forEach { n -> Text(neighbourLine(n)) }
-            }
-            if (neighbors == null) AskState(asked = neighborsAsked, idle = "Nothing asked yet.", waiting = "Neighbours requested. Waiting for an answer…")
-            OutlinedButton(onClick = { RemoteAdmin.askNeighbors() }, Modifier.heightIn(min = 48.dp), enabled = neighborsAsked == null) { Text("Ask for the neighbours") }
+        if (dk.maarse.app.RepeaterAccess.record(addr) != null) {
+            Spacer(Modifier.height(20.dp))
+            DestructiveButton(tr("Remove from My repeaters"), { forget = true })
         }
-
-        NodeSettingsPart()
-
-        val blePin by RemoteAdmin.blePin.collectAsState()
-        val technical = @Composable {
-            GroupTitle("Radio")
-            RadioPart(addr)
-            BleCodeCard(blePin) { RemoteAdmin.setBlePin(it) }
-        }
-        // Radio settings and the Bluetooth code are technical: folded in the simple view. A trial stays in sight.
-        val trial by RemoteAdmin.trial.collectAsState()
-        if (SettingsView.advanced || trial?.target == addr) technical() else Fold2("Details") { technical() }
     }
+    if (forget) ConfirmDialog(
+        tr("Remove {0} from My repeaters?", title), tr("Only this device forgets it. The repeater keeps its settings and its administrator list. It comes back the next time it answers you as administrator."),
+        tr("Remove"), rawTitle = true,
+        onConfirm = {
+            forget = false
+            val old = dk.maarse.app.RepeaterAccess.record(addr)
+            dk.maarse.app.RepeaterAccess.forget(addr)
+            if (old != null) UndoBar.show("Removed from My repeaters") { dk.maarse.app.RepeaterAccess.restore(addr, old) }
+        },
+        onDismiss = { forget = false },
+    )
+}
+
+/** Neighbours of the repeater: who it hears, with signal. Asked only when the person presses the button. */
+@Composable
+private fun NeighboursPart() {
+    val neighbors by RemoteAdmin.neighbors.collectAsState()
+    val neighborsAsked by RemoteAdmin.neighborsAsked.collectAsState()
+    GroupTitle("Neighbours")
+    Hint("Who it hears, with signal strength (the 8 heard most recently).")
+    neighbors?.let { list ->
+        if (list.isEmpty()) Hint("None heard yet.")
+        else Group { list.forEachIndexed { i, nb -> ListRow(neighbourWho(nb), raw = true, sub = neighbourLine(nb), trailing = Trailing.Custom { SignalBadge(nb.snr) }); if (i < list.lastIndex) RowDivider() } }
+    }
+    if (neighbors == null) Column(Modifier.padding(horizontal = 4.dp)) { AskState(asked = neighborsAsked, idle = "Nothing asked yet.", waiting = "Neighbours requested. Waiting for an answer…") }
+    SecondaryButton(tr(if (neighbors == null) "Ask for the neighbours" else "Ask again"), { RemoteAdmin.askNeighbors() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = neighborsAsked == null)
+}
+
+/** Every number the repeater reports, short or full status (technical, so under Advanced). */
+@Composable
+private fun AdvancedStatusPart(stats: Map<Int, Int>, statsAsked: Long?) {
+    val full by RemoteAdmin.full.collectAsState()
+    GroupTitle("All numbers")
+    Hint("Over LoRa every byte costs airtime, so the short status asks for a few numbers in one reply.")
+    SegmentedControl(listOf(tr("Short status"), tr("Full status")), if (full) 1 else 0, { RemoteAdmin.setFull(it == 1) })
+    if (stats.isEmpty()) Column(Modifier.padding(horizontal = 20.dp)) { AskState(asked = statsAsked, idle = "Nothing asked yet. Press Ask for status.", waiting = "Status requested. Waiting for an answer; this can take a while…") }
+    else Group {
+        val rows = stats.toSortedMap().entries.toList()
+        rows.forEachIndexed { i, (k, v) ->
+            val (name, show) = STAT_NAMES[k] ?: ("Key $k" to Int::toString)
+            ListRow(name, trailing = Trailing.Value(show(v)))
+            if (i < rows.lastIndex) RowDivider()
+        }
+    }
+    // Asking is the hero's one action (it uses the short or full choice above).
 }
 
 /** What we have asked a node and not had an answer to yet: when, or that nothing was asked. */
@@ -142,10 +213,11 @@ internal fun AskState(asked: Long?, idle: String, waiting: String) {
     else Text(dk.maarse.app.tr(waiting) + " (" + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(asked)) + ")", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
 }
 
+private fun neighbourWho(n: Neighbor): String = Node.nodes.value.entries.firstOrNull { it.key.startsWith(n.prefix) }?.key?.let { friendlyName(Node.label(it)) } ?: n.prefix
+
 private fun neighbourLine(n: Neighbor): String {
-    val ago = when { n.ageS < 60 -> "${n.ageS} s ago"; n.ageS < 3600 -> "${n.ageS / 60} min ago"; else -> "${n.ageS / 3600} h ago" }
-    val who = Node.nodes.value.entries.firstOrNull { it.key.startsWith(n.prefix) }?.key?.let { Node.label(it) } ?: n.prefix
-    return "$who · SNR ${if (n.snr > 0) "+" else ""}${n.snr} dB" + (if (n.rssi != 0) " · ${n.rssi} dBm" else "") + " · $ago · ${n.count} packets"
+    val ago = when { n.ageS < 60 -> tr("{0} s ago", n.ageS); n.ageS < 3600 -> tr("{0} min ago", n.ageS / 60); else -> tr("{0} h ago", n.ageS / 3600) }
+    return "SNR ${if (n.snr > 0) "+" else ""}${n.snr} dB" + (if (n.rssi != 0) " · ${n.rssi} dBm" else "") + " · $ago · " + plural(n.count, "packet")
 }
 
 @Composable
@@ -164,14 +236,13 @@ private fun RadioPart(addr: String) {
     val t = trial?.takeIf { it.target == addr }
 
     if (t != null) TrialCard(t)
+    Hint("All Må:rse radios in a network must use the same frequency, bandwidth and spreading factor, or they cannot hear each other. A change here is only a trial until you confirm it.")
     Card2 {
         if (c == null) {
             AskState(asked = radioAsked, idle = "The radio settings have not been asked for yet.", waiting = "Radio settings requested. Waiting for the node to answer…")
             OutlinedButton(onClick = { RemoteAdmin.askRadio() }, Modifier.heightIn(min = 48.dp), enabled = radioAsked == null) { Text("Ask for the radio settings") }
             return@Card2
         }
-        Text("All Må:rse radios in a network must use the same frequency, bandwidth and spreading factor, or they cannot hear each other. " +
-            "A change here is only a trial until you confirm it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         GroupRow("Radio settings", "%.3f MHz · SF%d · %.1f kHz · %d dBm".format(c.freq / 1e6, c.sf, c.bw / 1e3, c.power), last = true) { editing = true }
     }
     if (editing && c != null) EditSheet(

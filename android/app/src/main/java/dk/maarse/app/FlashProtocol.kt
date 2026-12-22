@@ -9,7 +9,13 @@ import java.util.zip.Deflater
  * ESP32-S3 boards are written through the chip's ROM loader, nRF52840 boards through their UF2 bootloader.
  * The same boards and files as the web flasher (maarse-client/flash.html).
  */
-class FlashBoard(val id: String, val name: String, val esp: Boolean, val gateway: Boolean = false, val flashMb: Int = 16) {
+class FlashBoard(
+    val id: String, val name: String, val esp: Boolean, val gateway: Boolean = false, val flashMb: Int = 16,
+    /** MeshCore repeater with MQTT observer and backbone tunnel; a gateway board as far as flashing goes. */
+    val hybrid: Boolean = false,
+    /** The image has not run on a real board; the person is told. */
+    val untested: Boolean = false,
+) {
     val file = "maarse-$id." + if (esp) "bin" else "uf2"
 
     companion object {
@@ -19,6 +25,8 @@ class FlashBoard(val id: String, val name: String, val esp: Boolean, val gateway
             FlashBoard("xiao-esp32s3", "Seeed XIAO ESP32-S3 + Wio-SX1262", true, flashMb = 8),
             FlashBoard("heltec-v4-gateway", "Heltec V4 MeshCore gateway (OLED)", true, gateway = true),
             FlashBoard("heltec-v4-tft-gateway", "Heltec V4 MeshCore gateway (TFT)", true, gateway = true),
+            FlashBoard("heltec-v4-hybrid", "Heltec V4 hybrid repeater (OLED)", true, gateway = true, hybrid = true),
+            FlashBoard("heltec-v4-hybrid-tft", "Heltec V4 hybrid repeater (TFT)", true, gateway = true, hybrid = true, untested = true),
             FlashBoard("xiao-nrf52840", "Seeed XIAO nRF52840 + Wio-SX1262", false),
             FlashBoard("wismesh-tag", "RAK WisMesh Tag", false),
             FlashBoard("heltec-t114", "Heltec Mesh Node T114", false),

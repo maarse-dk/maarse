@@ -48,6 +48,8 @@ object Node : LinkListener {
     /** Verified contacts: address -> the key that was verified. */
     val verified = MutableStateFlow<Map<String, String>>(emptyMap())
     val stats = MutableStateFlow<Map<Int, Int>>(emptyMap())
+    /** When the radio last reported its signal values (noise floor 80, RSSI 34, SNR 35), for their age on the Radio page. */
+    val signalAt = MutableStateFlow(0L)
     /** GPS details from the radio (Experimental > GPS) and the latest spectrum sweeps (newest last). */
     val gps = MutableStateFlow<GpsInfo?>(null)
     val sweeps = MutableStateFlow<List<Ev.Sweep>>(emptyList())
@@ -93,6 +95,24 @@ object Node : LinkListener {
     val log = MutableStateFlow<List<String>>(emptyList())
     /** Linked devices: the person this node belongs to (hosts only). */
     val person = MutableStateFlow<Ev.Person?>(null)
+    /** The account's name and the own devices' names, as the host last told them. */
+    val accountNames = MutableStateFlow<Ev.Names?>(null)
+    /** Own device address to the name only its owner sees. Kept while a radio is the node. */
+    val deviceNames = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** "Later" on the name question: the banner stays away until the next start. */
+    val nameLater = MutableStateFlow(false)
+    /** This device has left the account and has no name: "What should we call you?". */
+    val askOwnName = MutableStateFlow(false)
+
+    fun ownDeviceName(addr: String): String? = deviceNames.value[addr]?.takeIf { it.isNotBlank() }
+
+    /** Sets the name others see (the account's name with an account) and tells them. */
+    fun saveName(name: String) {
+        send(Cmd.setName(name.trim())); send(Cmd.getName()); send(Cmd.announce())
+        answeredOwnName()
+    }
+
+    fun answeredOwnName() { prefs.askName = false; askOwnName.value = false }
     /** Shown once in a dialog: the 24 words of a new person. */
     val phrase = MutableStateFlow<String?>(null)
     /** Shown once in a dialog: the 6-word code of a backup just made. */
@@ -147,6 +167,7 @@ object Node : LinkListener {
         OfflineMap.init(app)
         SweepStore.init(app)
         nicknames.value = prefs.nicknames
+        deviceNames.value = prefs.deviceNames
         keys.value = prefs.keys
         verified.value = prefs.verified
         dismissed.value = prefs.dismissedAlerts
@@ -176,7 +197,7 @@ object Node : LinkListener {
 
     fun label(addr: String): String =
         if (prefs.mode == Mode.PHONE && addr.isNotEmpty() && addr == me.value?.addr) tr("This phone")
-        else if (addr == person.value?.person) tr("My other device") else nicknames.value[addr] ?: (nodes.value[addr]?.name ?: nameViaDevice(addr))?.let { "~$it" } ?: dk.maarse.app.ui.unnamedName(kindOfPrefix(addr), addr.take(4))
+        else if (addr == person.value?.person) tr("My other device") else nicknames.value[addr] ?: ownDeviceName(addr) ?: (nodes.value[addr]?.name ?: nameViaDevice(addr))?.let { "~$it" } ?: dk.maarse.app.ui.unnamedName(kindOfPrefix(addr), addr.take(4))
 
     /** What is known about the node whose address starts with [prefix]: decides what an unnamed one is called. */
     fun kindOfPrefix(prefix: String): dk.maarse.app.ui.NodeKind {
@@ -269,6 +290,7 @@ object Node : LinkListener {
         radio.value = null
         board.value = null
         me.value = null
+        accountNames.value = null
         Tones.reset()
         admins.value = null
         blePin.value = null; bleName.value = null
@@ -394,6 +416,7 @@ object Node : LinkListener {
         // A radio says whether it still has the factory Bluetooth code.
         if (prefs.mode == Mode.BLE && !UsbRadio.isUsb(prefs.bleAddress)) { link.send(Cmd.getBlePin()); link.send(Cmd.getBleName()) }
         person.value = null
+        accountNames.value = null
         if (prefs.mode != Mode.BLE) link.send(Cmd.getPerson())
         // The radio bridge may have stopped (e.g. app process restarted): bring it back.
         val radio = prefs.bleAddress
@@ -413,6 +436,7 @@ object Node : LinkListener {
         radio.value = null
         board.value = null
         me.value = null
+        accountNames.value = null
         Tones.reset()
         admins.value = null
         blePin.value = null; bleName.value = null
@@ -644,6 +668,12 @@ object Node : LinkListener {
         if (name.endsWith(".msr", ignoreCase = true)) mime = RadioRec.MIME
         // Pictures are made smaller like in other messengers: at most about
         // 150 KB (and the node's limit, 8 KB over LoRa), so they go quickly.
+        // Every picture leaves the phone clean: no EXIF position, no phone model, upright (also pictures from the camera).
+        if (mime.startsWith("image/")) {
+            val c = Images.clean(data, mime) ?: return "The picture could not be read"
+            if (c.second != mime) name = name.substringBeforeLast('.') + (if (c.second == "image/jpeg") ".jpg" else if (c.second == "image/png") ".png" else if (c.second == "image/webp") ".webp" else ".gif")
+            data = c.first; mime = c.second
+        }
         val picMax = minOf(max, 150_000)
         if (data.size > picMax && mime.startsWith("image/")) {
             data = Images.shrink(data, picMax) ?: return "The picture could not be made small enough (${max / 1024} KB)"
@@ -1152,12 +1182,12 @@ object Node : LinkListener {
         if (mcMentionSeen.size > 500) mcMentionSeen.clear()
     }
 
-    /** The Maarse name is also the MeshCore node's name. */
+    /** The account's name, once chosen, is also the MeshCore identity's name. */
     private fun syncMeshcoreName() {
-        val name = me.value?.name?.trim().orEmpty().take(31)
-        if (name.isNotEmpty() && name != mcSentName && name.toByteArray().size <= 31) {
-            mcSentName = name
-            mcAsk("set-name:${name.toByteArray().hex()}")
+        val op = AccountName.meshcoreOp(accountNames.value) ?: return
+        if (op != mcSentName) {
+            mcSentName = op
+            mcAsk(op)
         }
     }
 
@@ -1512,7 +1542,20 @@ object Node : LinkListener {
                 rejoinPrivate()
                 note(when (prefs.mode) { Mode.PHONE -> "Connected to this phone's node ${shortAddr(ev.addr)}."; Mode.BLE -> "Connected to radio ${shortAddr(ev.addr)}."; else -> "Connected to the node ${shortAddr(ev.addr)}." })
             }
-            is Ev.Name -> me.update { it?.copy(name = ev.name) }
+            is Ev.Name -> {
+                me.update { it?.copy(name = ev.name) }
+                if (ev.name.isBlank() && prefs.askName) askOwnName.value = true
+            }
+            is Ev.Names -> {
+                accountNames.value = ev
+                val own = ev.devices.filter { it.second.isNotBlank() }.toMap()
+                deviceNames.value = own
+                prefs.deviceNames = own
+                if (ev.version > 0 && ev.account.isNotBlank()) prefs.personName = ev.account
+                // Another device may have renamed the account: ask for the name others now see.
+                send(Cmd.getName())
+                if (mcLink.value.state == 2) syncMeshcoreName()
+            }
             is Ev.Tone -> Tones.onTone(ev.id, ev.name, ev.notes)
             is Ev.ToneKinds -> Tones.onKinds(ev.kinds)
             is Ev.Group -> onGroup(ev)
@@ -1600,9 +1643,22 @@ object Node : LinkListener {
                     meshcoreAttempt = null
                     meshcoreDenied = false
                     meshcoreAccess.value = MeshCoreAccess()
+                    mcSentName = ""
                     if (ev.state == PersonState.MEMBER) mcCacheLoad(ev.person)
                 }
                 person.value = ev
+                val node = me.value?.addr.orEmpty()
+                if (ev.state == PersonState.MEMBER) {
+                    prefs.memberNode = node
+                    answeredOwnName()
+                } else if (ev.state != PersonState.AWAITING && node.isNotEmpty() && prefs.memberNode == node) {
+                    prefs.memberNode = ""
+                    prefs.askName = true
+                    accountNames.value = null
+                    deviceNames.value = emptyMap()
+                    prefs.deviceNames = emptyMap()
+                    send(Cmd.getName())
+                }
                 if (ev.state == PersonState.MEMBER) prefs.ownDevices = OwnDevices(me.value?.addr.orEmpty(), ev.devices.filter { !it.second }.map { it.first }, me.value?.name.orEmpty())
             }
             is Ev.PersonPhrase -> phrase.value = ev.phrase
@@ -1625,12 +1681,16 @@ object Node : LinkListener {
             }
             is Ev.Channel -> incoming("ch:${ev.channel}", ev.from, ev.text, ev.hops,
                 "${channelTitle(ev.channel)} · ${label(ev.from)}", ev.region, info)
-            is Ev.Stats -> stats.update { PositionSource.mergeStats(it, ev.items) }.also { updateOffline(); History.onStats(stats.value) }
+            is Ev.Stats -> stats.update { PositionSource.mergeStats(it, ev.items) }.also {
+                updateOffline(); History.onStats(stats.value)
+                if (ev.items.any { it.first == 80 || it.first == 34 || it.first == 35 }) signalAt.value = System.currentTimeMillis()
+            }
             is Ev.Gps -> gps.value = ev.info
             is Ev.Sweep -> addSweep(ev)
             is Ev.SweepRecState -> RadioRec.onState("", ev)
+            is Ev.SpectrumInfo -> SpectrumRange.onLimits("", ev)
             is Ev.DhtLine -> DhtCheck.onLine(ev)
-            is Ev.RemoteReply -> (ev.inner as? Ev.SweepRecState)?.let { RadioRec.onState(ev.from, it) } ?: run { if (!Crawl.onReply(ev.from, ev.inner) && !Firmware.onReply(ev.from, ev.inner)) RemoteAdmin.onReply(ev.from, ev.inner) }
+            is Ev.RemoteReply -> { RepeaterAccess.onReply(ev.from, ev.inner); (ev.inner as? Ev.SpectrumInfo)?.let { SpectrumRange.onLimits(ev.from, it) } ?: (ev.inner as? Ev.SweepRecState)?.let { RadioRec.onState(ev.from, it) } ?: run { if (!Crawl.onReply(ev.from, ev.inner) && !Firmware.onReply(ev.from, ev.inner)) RemoteAdmin.onReply(ev.from, ev.inner) } }
             is Ev.Radio -> radio.value = ev.cfg
             is Ev.Board -> board.value = ev.board
             is Ev.Regions -> regions.value = ev

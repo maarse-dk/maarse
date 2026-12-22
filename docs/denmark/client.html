@@ -47,7 +47,7 @@ if (window.INGRESS) {
   for (const k of ["CONNECTING", "OPEN", "CLOSING", "CLOSED"]) window.WebSocket[k] = NativeWebSocket[k];
 }
 </script>
-<script>if (!window.I18N) { /* i18n.js missing (copied page): everything stays English */ window.t = x => x; window.I18N = { t: x => x, ready: Promise.resolve(), setLanguage() {}, choice: () => "auto", current: () => "en", languages: () => [], onChange() {}, untranslated: () => [] }; }</script>
+<script>if (!window.I18N) { /* i18n.js missing (copied page): everything stays English */ window.t = x => x; window.I18N = { keep: x => x, t: x => x, ready: Promise.resolve(), setLanguage() {}, choice: () => "auto", current: () => "en", languages: () => [], onChange() {}, untranslated: () => [] }; }</script>
 <meta name="theme-color" content="#2f7d5b">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1000,6 +1000,17 @@ if (window.INGRESS) {
   .mapwrap .mgl { position: absolute; inset: 0; display: none; }
   .mapwrap.gl .mgl { display: block; }
   .mapwrap.gl .mapc { display: none; }
+  /* A bubble: several devices too close to draw one by one. 48 px to hit, 34 px drawn, a ring showing the kinds. */
+  .mapwrap .mbub.maplibregl-marker { width: 48px; height: 48px; min-height: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .mbub i { position: absolute; left: 7px; top: 7px; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+  .mbub b { position: relative; width: 26px; height: 26px; border-radius: 50%; background: var(--panel); color: var(--ink); font-size: 12.5px; line-height: 26px; text-align: center; font-style: normal; }
+  .mbub s { display: none; }
+  .mbub.alarm b { background: var(--warn); color: var(--panel); }
+  .mbub.alarm i { outline: 3px solid var(--warn); outline-offset: 2px; }
+  .mbub.quiet i { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .mbub.aside s { display: block; position: absolute; left: 41px; top: 23px; width: calc(var(--aside) - 17px); height: 2px; background: var(--ink); }
+  .mbub:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }
+  .mlisted-rows { max-height: 40vh; overflow: auto; }
   .mapwrap.gl .legend { bottom: 36px; }
   .mapwrap .maplibregl-ctrl.maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--muted); font: 11.5px/1.5 var(--font); border-radius: 8px 0 0 0; padding: 1px 8px; }
   .mapwrap .maplibregl-ctrl-attrib a, .mapwrap .maplibregl-ctrl-attrib a:hover { color: var(--muted); }
@@ -1104,6 +1115,16 @@ if (window.INGRESS) {
   .ctx hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
   .dlg { margin-top: 90px; width: 520px; max-width: calc(100vw - 24px); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px - var(--kb, 0px)); overflow-y: auto; background: var(--raised); border-radius: 18px; padding: 18px 18px 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); display: grid; gap: 12px; }
   .dlg h3 { margin: 0; }
+  /* Attach choices and the webcam dialog (chat composer). The preview is mirrored like a mirror; the picture that is sent is not. */
+  .dlg .attach-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; text-align: left; }
+  .dlg .attach-opt svg { flex: none; }
+  .dlg .attach-opt small { display: block; opacity: .7; }
+  .dlg.cam-dlg { width: 560px; }
+  .dlg.attach-dlg .foot button, .dlg.cam-dlg .foot button { min-height: 48px; }
+  .cam-stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; max-height: 50vh; max-height: 50dvh; display: grid; place-items: center; }
+  .cam-stage video, .cam-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .cam-stage video.mirror { transform: scaleX(-1); }
+  .cam-msg { margin: 0; }
   .dlg .opt { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; background: var(--bg); }
   .dlg .opt h4 { margin: 0; font-size: 14px; display: flex; gap: 8px; align-items: center; }
   .dlg .opt h4 svg { color: var(--accent); }
@@ -1300,10 +1321,11 @@ if (window.INGRESS) {
      board never scrolls it (touch-action: none, overscroll-behavior: contain, preventDefault while a finger or two are on the board). */
   .dlg.gm-dlg.gm-fill { display: flex; flex-direction: column; height: min(calc(100dvh - 24px - var(--kb, 0px)), 920px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
   .gm-fill .gm-game { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
-  .gm-fill .gm-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 6px; align-content: normal; }
+  /* Both classes on purpose: ".gm-dlg .gm-body" (a grid, further down) would win over one class and the viewport would collapse to nothing on a PC window. */
+  .gm-dlg.gm-fill .gm-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 6px; align-content: normal; }
   .gm-fill .gm-zoom { aspect-ratio: auto; flex: 1 1 0; min-height: 160px; max-width: none; width: 100%; }
   .gm-fill .gm-dock { position: static; align-self: center; }
-  .gm-zoom > .gm-words { transform-origin: 0 0; will-change: transform; }
+  .gm-zoom > .gm-words { transform-origin: 0 0; will-change: transform; justify-self: start; } /* the translate alone places the board: any centring here would add to it */
   .gm-zoom .gm-words { max-width: none; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); box-sizing: border-box; border-radius: 0; border-width: 0; grid-template-rows: repeat(var(--n), 1fr); }
   .gm-zhint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 14px; border-radius: 22px; background: rgba(20, 32, 27, .92); color: #fff; font-size: 13px; white-space: nowrap; touch-action: manipulation; }
   .gm-zhint button { min-height: 44px; min-width: 44px; padding: 0 10px; background: transparent; border: 0; color: #9fe0c0; font-weight: 700; }
@@ -1717,6 +1739,9 @@ if (window.INGRESS) {
   .tr-row.k-remote, .tr-step.k-remote { border-left-color: #ec4899; }
   button.tr-route { margin-left: 6px; padding: 0 6px; font-size: 11px; }
   @media (max-width: 640px) { .tr-why { margin-left: 0; } .tr-kind { min-width: 0; } }
+  .xp-owncode { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; margin: 8px 0; border-radius: 12px; }
+  .xp-owncode p { margin: 0; }
+  .xp-owncode button { min-height: 48px; }
   .xp-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
   .xp-bar input[type=range] { flex: 1 1 220px; min-width: 0; accent-color: var(--accent); }
   .xp-bar progress { width: 220px; accent-color: var(--accent); }
@@ -1768,6 +1793,23 @@ if (window.INGRESS) {
   .sg-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
   .xp-read { font-family: var(--mono); font-size: 12.5px; min-height: 1.4em; margin: 6px 0; }
   .xp-ax { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--muted); margin-top: 3px; }
+  .xp-range { min-width: 0; }
+  .xp-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .xp-presets .xp-chip { min-height: 48px; }
+  .xp-presets .xp-chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .xp-dual { position: relative; height: 48px; margin: 8px 0; }
+  .xp-rail { position: absolute; left: 24px; right: 24px; top: 21px; height: 6px; border-radius: 3px; background: var(--line); }
+  .xp-fill { position: absolute; top: 0; bottom: 0; background: var(--accent); }
+  .xp-dual input[type=range] { position: absolute; top: 0; left: 0; width: calc(100% - 48px); height: 48px; margin: 0; padding: 0; border: 0; background: none; -webkit-appearance: none; appearance: none; pointer-events: none; }
+  .xp-dual input[type=range].xp-hi { left: 48px; }
+  .xp-dual input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 48px; height: 48px; border: 12px solid transparent; border-radius: 50%; background: var(--accent); background-clip: padding-box; pointer-events: auto; cursor: grab; }
+  .xp-dual input[type=range]::-moz-range-thumb { box-sizing: border-box; width: 48px; height: 48px; border: 12px solid transparent; border-radius: 50%; background: var(--accent); background-clip: padding-box; pointer-events: auto; cursor: grab; }
+  .xp-dual input[type=range]:focus-visible::-webkit-slider-thumb { border-width: 8px; }
+  .xp-dual input[type=range]:focus-visible::-moz-range-thumb { border-width: 8px; }
+  .xp-dual input[type=range]:disabled::-webkit-slider-thumb { background-color: var(--muted); }
+  .xp-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+  .xp-fields label { display: grid; gap: 2px; flex: 1 1 130px; min-width: 0; font-size: 13px; color: var(--muted); }
+  .xp-fields input { min-height: 48px; width: 100%; box-sizing: border-box; }
   .xp-clock { font: 600 18px var(--mono); font-variant-numeric: tabular-nums; min-width: 11ch; }
   .xp-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .xp-row { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--raised); }
@@ -1911,6 +1953,38 @@ ol.words3 li { height: 1.5em; }
   .pf-meta { margin: 0; font-size: 13px; color: var(--muted); }
   .card.hubs .si > svg { box-sizing: content-box; width: 20px; height: 20px; padding: 7px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); flex: none; }
   .card.hubs .si.dng, .card.hubs .si.dng svg { color: var(--warn); }
+  /* Repeaters and a repeater page (docs/design/repeater-admin.md); scoped to .rpx */
+  .rpx .rp-search input { width: 100%; min-height: 48px; }
+  .rpx .card.hubs .si { min-height: 56px; }
+  .rpx .card.hubs .si .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .rpx .card.hubs .si small { white-space: normal; }
+  .rpx .rp-name { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .rpx .si span.rp-name { display: flex; flex: none; }
+  .rpx .si span.rp-tag, .rpx .si span.sigbars { display: inline-flex; flex: none; }
+  .rpx .si span.sigbars { margin: 0 4px 0 8px; }
+  .rpx .rp-tag { font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .rpx .card.hubs .si > svg.rp-mc, .rpx .rp-art.mc svg { background: rgba(124, 92, 214, .16); color: #7c5cd6; }
+  .rpx .rp-hero, .rpx .rp-empty { justify-items: center; text-align: center; }
+  .rpx .rp-art svg { box-sizing: content-box; width: 32px; height: 32px; padding: 16px; border-radius: 18px; background: var(--accent-soft); color: var(--accent); }
+  .rpx .rp-title { font-size: 20px; overflow-wrap: anywhere; }
+  .rpx .rp-val { font-size: 26px; }
+  .rpx .rp-val:empty { display: none; }
+  .rp-chip { justify-self: center; display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-weight: 600; }
+  .rpx .rp-acts { justify-content: center; }
+  .rpx .rp-acts button, .rpx .btnrow button { min-height: 44px; }
+  .rpx .rp-seg { display: flex; width: 100%; margin: 12px 0 4px; border-radius: 12px; padding: 3px; }
+  .rpx .rp-seg button { flex: 1; text-align: center; justify-content: center; min-height: 48px; border-radius: 9px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 8px; }
+  .rpx .rp-seg button.off { opacity: .45; }
+  .card.rp-why, .card.rp-signal { margin: 8px 0; }
+  .card.rp-why { padding-top: 4px; padding-bottom: 4px; }
+  .rp-why summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .rp-signal .rp-sigrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 2px 0 4px; }
+  .rp-signal .rp-sigbig { font-size: 30px; font-weight: 700; line-height: 1.2; }
+  .rp-signal .rp-spark svg { width: 100%; height: 40px; display: block; }
+  .rp-signal button { min-height: 48px; margin-top: 8px; width: auto; padding: 0 20px; justify-content: center; }
+  .rp-danger { display: block; width: 100%; min-height: 52px; margin: 18px 0 6px; border: 1.5px solid var(--warn); color: var(--warn); background: transparent; border-radius: 12px; font-weight: 650; font-size: 15px; }
+  .rp-danger:hover { background: var(--warn-soft); }
+  @media (max-width: 420px) { .rpx .rp-seg button { font-size: 12.5px; padding: 6px 4px; } }
   .card.hubs .si.dng svg { background: var(--warn-soft); }
   .si .sw { position: relative; flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--line); transition: background .15s; }
   .si .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--panel, #fff); transition: transform .15s; }
@@ -2081,6 +2155,8 @@ ol.words3 li { height: 1.5em; }
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h2M6 9v6M10 6v12M14 9v6M18 11v2M22 12h-2"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.3 17a1.7 1.7 0 0 1-2.3-2.3L15 7"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
@@ -2176,6 +2252,7 @@ ol.words3 li { height: 1.5em; }
       <div class="filters" id="chat-filters"><button data-f="all" class="on">All</button><button data-f="unread">Unread</button><button data-f="dm">Direct</button><button data-f="ch">Channels</button><button data-f="mc" id="btn-f-mc" hidden>MeshCore</button></div>
       <div id="mc-linknote" class="mc-linknote" hidden></div>
       <div id="alerts-bar" class="alert-bar" hidden></div>
+      <button id="name-ask" class="conn-banner" type="button" hidden><i class="dot amber" aria-hidden="true"></i><b>What should others call you?</b></button>
       <button id="conn-banner" class="conn-banner" type="button" hidden><i class="dot amber" aria-hidden="true"></i><b>Not connected</b><span>Click to connect</span></button>
       <div id="channels"></div>
       <div id="contacts"></div>
@@ -2386,6 +2463,8 @@ const Cmd = {
   sweepRecStart: (startKhz, stepKhz, durationS, intervalDs, thrDb) => frame(0x3e, u32(startKhz), u16(stepKhz), u16(durationS), [intervalDs, thrDb]),
   sweepRecStop: () => frame(0x3f),
   sweepRecStatus: () => frame(0x43),
+  // Which frequencies the radio can scan, and the band it is made for.
+  getSpectrumInfo: () => frame(0x54),
   // Checks the backbone DHT from the host's point of view; answered with 0xC0 lines (hosts only)
   dhtCheck: req => frame(0x45, u16(req)),
   setRadio: c => frame(0x0a, u32(c.freq), u32(c.bw), [c.sf, c.cr, c.power & 0xff], u16(c.duty), u16(c.preamble), [c.announce & 0xff]),
@@ -2500,6 +2579,7 @@ function decodeEvent(f) {
     case 0xbf: return { type: "sweep", seq: f[1] | f[2] << 8, startKhz: rd32(f, 3), stepKhz: f[7] | f[8] << 8, rssi: f.slice(9) };
     // How a spectrum recording on a radio goes: 0 idle, 1 recording, 2 ready, 3 sending, 4 failed.
     case 0xc0: return { type: "dhtLine", req: f[1] | f[2] << 8, level: f[3], last: !!f[4], text: dec.decode(f.slice(5)) };
+    case 0xa8: return { type: "spectrumInfo", minKhz: rd32(f, 1), maxKhz: rd32(f, 5), designLoKhz: rd32(f, 9), designHiKhz: rd32(f, 13) };
     case 0xb9: return { type: "sweepRecState", state: f[1], elapsedS: f[2] | f[3] << 8, durationS: f[4] | f[5] << 8, sweeps: f[6] | f[7] << 8, bytes: f[8] | f[9] << 8 };
     case 0xc1: return { type: "blePin", own: !!f[1] };
     case 0xc4: return { type: "bleName", name: txt(1) };
@@ -2561,6 +2641,13 @@ function decodeEvent(f) {
       return { type: "person", state: f[1], master: !!(f[2] & 1), person: a(3), index: f[19], devices, words: txt(25 + 17 * n) };
     }
     case 0xb7: return { type: "personPhrase", phrase: txt(1) };
+    case 0xc8: {
+      const str = at => dec.decode(f.slice(at + 1, at + 1 + f[at]));
+      const devices = [];
+      let o = 7 + f[6];
+      for (let n = f[o++]; n > 0; n--) { devices.push({ addr: a(o), name: str(o + 16) }); o += 17 + f[o + 16]; }
+      return { type: "names", version: rd32(f, 1), ask: !!(f[5] & 1), name: str(6), devices };
+    }
     case 0xbd: return { type: "sensor", node: a(1), op: f[17], data: f.slice(18) };
     case 0xb8: return { type: "personBackup", code: txt(1) };
     case 0xbc: return { type: "meshcoreProof", req: f[1] | f[2] << 8, offset: f[3] | f[4] << 8, total: f[5] | f[6] << 8, data: f.slice(7) };
@@ -2857,7 +2944,7 @@ function unnamedKindOf(prefix) {
 }
 const unnamedName = (prefix, kind = unnamedKindOf(prefix)) => t(UNNAMED[kind]) + " · " + prefix.slice(0, 4);
 // A MeshCore node's own name, or what it is (types: 1 chat, 2 repeater) and the start of its key.
-const mcLabel = n => n.name || unnamedName(n.key, n.type === 1 ? 2 : n.type === 2 ? 1 : 0);
+const mcLabel = n => I18N.keep(n.name) || unnamedName(n.key, n.type === 1 ? 2 : n.type === 2 ? 1 : 0);
 const isUnnamedName = s => UNNAMED.some(w => String(s).startsWith(t(w) + " · ") || String(s).startsWith(w + " · "));
 // For a list row with a subtitle: the title, and the code for the subtitle ("" when the node has a name).
 function listName(name) {
@@ -2921,7 +3008,20 @@ const ownAccount = a => { try { return !!a && acct.p?.person === a; } catch { re
 const OWN_ACCOUNT_NOTE = "This is your own account: it shows messages written on your other devices. To answer, use the device you want to write on.";
 // Radio tools (spectrum, crawl) need a radio: a node that reports no radio frequency has none connected.
 function radioMissing() { return !!transport && statVal(46) == null; }
-function label(addr) { return ownAccount(addr) ? t("My other device") : (transport instanceof WsTransport && state.me && addr === state.me) ? t("This computer") : nicknames[addr] || announcedName(addr) || unnamedName(addr); }
+// The account's one name and the names of its devices (event 0xc8). Only a host in an account has them: a radio
+// that is the node keeps its own name.
+function acctNames() { try { return transport instanceof WsTransport && acct.p?.state === 2 ? state.names || null : null; } catch { return null; } }
+// Another of our own devices goes by its device name: they all announce the same account name.
+const deviceName = addr => acctNames()?.devices.find(d => d.addr === addr)?.name || "";
+const ownName = addr => addr !== state.me && deviceName(addr) || "";
+// The name an "@" mention of this device gets. Another of our own devices is mentioned by the account's name:
+// its device name is private, and a mention goes into the channel.
+function mentionName(addr) {
+  const n = acctNames();
+  if (n?.devices.some(d => d.addr === addr)) return n.name || announcedName(addr) || "";
+  return announcedName(addr) || label(addr);
+}
+function label(addr) { if (ownName(addr)) return I18N.keep(ownName(addr)); return ownAccount(addr) ? t("My other device") : (transport instanceof WsTransport && state.me && addr === state.me) ? (window.INGRESS ? "Home Assistant" : t("This computer")) : I18N.keep(nicknames[addr] || announcedName(addr)) || unnamedName(addr); }
 
 // ---------- mentions ----------
 // "@name" or "@[name]" in a message mentions that person (same rule as the Android app). Whole word, any case.
@@ -3468,7 +3568,7 @@ const initialOf = name => isUnnamedName(name) ? "?" : ((String(name).replace(/^~
 // One row of the chat list. Må:rse chats and MeshCore conversations look the same;
 // MeshCore carries a small violet tag and a violet unread badge.
 function listRow({ glyph, title, sub, time, badge, mc, tag, active, onClick, ctx, actions, titleAttr, mark, lock, pinned, muted }) {
-  const d = el("div", { className: "conv" + (active ? " active" : ""), title: titleAttr || title, tabIndex: 0 });
+  const d = el("div", { className: "conv" + (active ? " active" : ""), title: titleAttr || title, tabIndex: 0, "data-usertext": "" });
   if (ctx) d.dataset.ctx = ctx;
   const l1 = el("div", { className: "l1" }, el("span", { className: "name", textContent: title, translate: false }));
   for (const [on, icon, tip] of [[muted, "i-bellslash", "Muted"], [pinned, "i-pushpin", "Pinned"]]) {
@@ -3747,7 +3847,7 @@ function renderChat() {
   restoreLegacy();
   $("chat-tools").replaceChildren();
   $("messages").classList.remove("flush");
-  $("chat-title").removeAttribute("translate");   // only a chat name keeps it (set again below)
+  $("chat-title").removeAttribute("translate"); $("chat-sub").removeAttribute("translate");   // only a chat name keeps it (set again below)
   const keep = guardBegin();
   try { renderChatInner(); } catch (e) { GHOST = null; throw e; }
   guardEnd(keep);
@@ -3757,7 +3857,7 @@ function renderChat() {
 // Pages that a timer or an incoming message redraws: the page is built again, but when it comes out the same as what is on
 // screen the old elements are put back (so nothing blinks, scrolls or loses focus); and a page whose text field is being
 // typed in is not replaced at all until the field is left.
-const GUARDED_VIEWS = new Set(["status", "network", "diag", "sharepages", "shareapp", "batch", "node", "announces", "activity", "connections", "computer", "radio", "mcgateway", "profile"]);
+const GUARDED_VIEWS = new Set(["status", "network", "diag", "sharepages", "shareapp", "batch", "repeaters", "repeater", "node", "announces", "activity", "connections", "computer", "radio", "mcgateway", "profile"]);
 const guardTextField = e => !!e && (e.tagName === "TEXTAREA" || e.tagName === "SELECT" || e.isContentEditable || (e.tagName === "INPUT" && !/^(checkbox|radio|button|submit|file|range|color)$/.test(e.type)));
 var guardLast = "";
 function guardBegin() {
@@ -3777,7 +3877,7 @@ function ghostShown(ghost) {
     const w = document.createTreeWalker(c, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       if (n.nodeType === 3) { const p = n.parentElement; if (/[A-Za-z]/.test(n.nodeValue) && p && !p.closest("script,style,textarea,input,[contenteditable=true],[translate=no]")) n.nodeValue = t(n.nodeValue); }
-      else if (!n.closest("[translate=no]")) for (const a of ["title", "placeholder", "aria-label", "alt"]) { const v = n.getAttribute(a); if (v && /[A-Za-z]/.test(v)) n.setAttribute(a, t(v)); }
+      else if (!n.closest("[translate=no]") && !n.hasAttribute("data-usertext")) for (const a of ["title", "placeholder", "aria-label", "alt"]) { const v = n.getAttribute(a); if (v && /[A-Za-z]/.test(v)) n.setAttribute(a, t(v)); }
     }
   }
   return c.innerHTML;
@@ -3844,6 +3944,8 @@ function renderChatInner() {
   if (state.view === "service") return renderService(box);
   if (state.view === "traffic") return renderTraffic(box);
   if (state.view === "batch") return renderBatch(box);
+  if (state.view === "repeaters") return renderRepeaters(box);
+  if (state.view === "repeater") return renderRepeater(box);
   if (state.view === "sharepages") return renderSharePages(box);
   if (state.view === "shareapp") return renderShareApp(box);
   if (state.view === "mcgateway") return renderMcGateway(box);
@@ -3918,7 +4020,7 @@ function renderChatInner() {
       // Tap the name to mention them (@name); writing to them directly is under the message details.
       const who = el("a", { href: "#", textContent: label(m.from), title: "Mention " + label(m.from) });
       who.setAttribute("translate", "no");
-      who.onclick = (e) => { e.preventDefault(); insertMention($("text"), announcedName(m.from) || label(m.from)); };
+      who.onclick = (e) => { e.preventDefault(); const name = mentionName(m.from); if (name) insertMention($("text"), name); };
       if (ownAccount(m.from)) f.append(el("span", { textContent: label(m.from), translate: false })); else f.append(who);
       d.appendChild(f);
     }
@@ -3938,7 +4040,7 @@ function renderChatInner() {
         v.onclick = () => xpOpenFromUrl(m.url, (m.name || "Spectrum").replace(/\.msr$/i, ""));
         d.appendChild(v);
       }
-      const l = document.createElement("a"); l.href = m.url; l.download = m.name || "file"; l.textContent = "⬇ " + (m.name || "file");
+      const l = document.createElement("a"); l.href = m.url; l.download = m.name || "file"; l.textContent = "⬇ " + (m.name || "file"); if (m.name) l.translate = false;
       d.appendChild(l);
     }
     const invite = m.text && !m.url ? invitationIn(m.text) : null;
@@ -4129,7 +4231,7 @@ function updateComposer() {
 
 // What a person reads for the connection: "maarse-host" is the program's name, not a name for a person.
 function shownConnName(tr) {
-  if (tr instanceof WsTransport) { const a = remoteHost.get()?.addr; return a ? t("The computer at {0}", a) : t("This computer"); }
+  if (tr instanceof WsTransport) { const a = remoteHost.get()?.addr; return a ? t("The computer at {0}", a) : window.INGRESS ? "Home Assistant" : t("This computer"); }
   return tr?.name || t("your device");
 }
 function setConnected(on, name) {
@@ -4137,7 +4239,7 @@ function setConnected(on, name) {
   const status = $("status");
   if (on) {
     const label = document.createElement("b");
-    label.textContent = name;
+    label.textContent = name; label.translate = false;
     status.replaceChildren(label);
   } else {
     status.textContent = "Not connected";
@@ -4256,6 +4358,7 @@ function onEvent(ev) {
       if (fresh && state.stats) for (const [k, v] of state.stats) if (k >= 60 && k <= 70 || k >= 93 && k !== 116 && k !== 117) m.set(k, v);
       for (const [k, v] of ev.items) m.set(k, v);
       state.stats = [...m.entries()].sort((a, b) => a[0] - b[0]);
+      if (ev.items.some(([k]) => k === 80 || k === 34 || k === 35)) state.signalAt = Date.now();
     }
     noteStats(); updateStrip(); if (["status", "radio", "diag", "network", "radiohome"].includes(state.view) || (state.view === "experimental" && xp.tab === "battery")) renderChat(); break;
     case "radio": state.radio = wd.radio = ev.cfg; if (state.view === "radio") renderChat(); else wdRefresh(); break;
@@ -4283,10 +4386,13 @@ function onEvent(ev) {
       break;
     case "ota": if (!ota.target) otaOnState(ev); break;
     case "sweepRecState": xpRecState("", ev); break;
+    case "spectrumInfo": xpLimits("", ev); break;
     case "dhtLine": dhtOnLine(ev); break;
     case "remoteReply": {
       const i = ev.inner;
+      repAccessOnReply(ev.from, i);   // My repeaters: who answered this device as administrator
       if (i.type === "sweepRecState") { xpRecState(ev.from, i); break; }
+      if (i.type === "spectrumInfo") { xpLimits(ev.from, i); break; }
       if (crawlOnReply(ev.from, i)) break;
       if (batchOnReply(ev.from, i)) break;
       if (fnOnReply(ev.from, i)) break;
@@ -4329,6 +4435,9 @@ function onEvent(ev) {
         updateMeshcoreUnread();
       }
       acct.p = ev;
+      if (ev.state !== 2) { state.names = null; mc.sentName = ""; }
+      renderNameAsk();
+      if (state.nameKnown) nameGate();
       updateMe();
       wzNoteAccount(ev);
       state.canSync = !!(transport && ev.state === 2);
@@ -4484,7 +4593,7 @@ function onEvent(ev) {
       const dest = state.traceReq.get(ev.req) || ev.dest; state.traceReq.delete(ev.req);
       if (state.traceAt?.[dest]) { (state.bbRtt ||= {})[dest] = Date.now() - state.traceAt[dest]; delete state.traceAt[dest]; if (state.view === "network") renderChat(); }
       state.traces.unshift({ ...ev, dest, at: new Date() }); state.traces.length = Math.min(state.traces.length, 10);
-      if (state.view === "diag") renderChat();
+      if (state.view === "diag" || state.view === "repeater") renderChat();
       break;
     }
     case "scanStarted": scanOnStarted(ev.sent); wdOnScanStarted(ev.sent, ev.radio); sigOnScanStarted(ev.sent, ev.radio); break;
@@ -4498,6 +4607,7 @@ function onEvent(ev) {
     case "sharing": state.sharing = ev; devGpsShare(); if (state.view === "profile") renderChat(); break;
     case "call": onCallData(ev.from, ev.data); break;
     case "tone": case "toneKinds": tnOnEvent(ev); break;
+    case "names": state.names = ev; if (ev.version > 0 || !acctNames()) { state.nameAskClose?.(); state.nameAskClose = null; } renderNameAsk(); mcSyncName(); updateMe(); if (state.view === "profile") renderChat(); break;
     case "name": state.myName = ev.name; state.nameKnown = true; if (ev.name && transport instanceof WsTransport) store.set("person-name", ev.name); updateMe(); updateComposer(); nameGate(); if (state.view === "profile") renderChat(); break;
     case "site": state.site = ev; if (state.view === "profile") renderChat(); break;
     case "wifi": state.wifi = ev; if (state.view === "radio") renderChat(); break;
@@ -5917,6 +6027,12 @@ async function sendFile(file, voice = null) {
   if (!transport || !state.active?.startsWith("dm:")) return;
   const dest = state.active.slice(3);
   const image = file.type.startsWith("image/");
+  // No picture leaves with hidden data (EXIF position, phone model): picked, dragged in or from the camera.
+  if (image) {
+    const clean = await cleanPicture(file);
+    if (!clean) { log("The picture could not be read"); return; }
+    file = clean;
+  }
   const l = await queryFileLimit(dest);
   // Pictures are made smaller like in other messengers (about 150 KB at most).
   let limit0 = l ? Math.min(l.max, state.maxFile || l.max) : fileLimit();
@@ -5969,6 +6085,221 @@ Compress the picture to 8 KB and send it over LoRa now?`)) {
   await transport.send(Cmd.fileBegin(req, dest, data.length, blob.type || "application/octet-stream", name.slice(0, 60)));
   for (let o = 0; o < data.length; o += 240) await transport.send(Cmd.fileData(req, o, data.slice(o, o + 240)));
   await transport.send(Cmd.fileEnd(req));
+}
+
+// ---------- pictures without hidden data ----------
+// A picture from a camera usually carries EXIF with the place it was taken and the phone model. Every picture is
+// cleaned before it is sent (same rules as the Android app, ImageMeta.kt): JPEG, PNG, WebP and GIF are cleaned without
+// touching the pixels; a photo that is only upright through its orientation tag, and other formats, are redrawn as JPEG.
+function pictureKind(d) {
+  const s = (a, n) => String.fromCharCode(...d.subarray(a, a + n));
+  if (d.length >= 3 && d[0] === 0xff && d[1] === 0xd8 && d[2] === 0xff) return "jpeg";
+  if (d.length >= 8 && d[0] === 0x89 && s(1, 3) === "PNG") return "png";
+  if (d.length >= 12 && s(0, 4) === "RIFF" && s(8, 4) === "WEBP") return "webp";
+  if (d.length >= 6 && s(0, 3) === "GIF") return "gif";
+  return null;
+}
+// The picture without hidden data (a Uint8Array), or null when this cannot clean the format.
+function stripPictureMeta(d) {
+  const kind = pictureKind(d), s = (a, n) => String.fromCharCode(...d.subarray(a, a + n));
+  const join = parts => { const o = new Uint8Array(parts.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of parts) { o.set(x, p); p += x.length; } return o; };
+  if (kind === "gif") return d.slice();
+  if (kind === "jpeg") {
+    const out = [d.subarray(0, 2)];
+    let p = 2;
+    while (p + 1 < d.length) {
+      if (d[p] !== 0xff) return null;
+      const m = d[p + 1];
+      if (m === 0xff) { p++; continue; }
+      if (m === 0xd9) { out.push(d.subarray(p, p + 2)); return join(out); }
+      if (m === 0x01 || (m >= 0xd0 && m <= 0xd8)) { out.push(d.subarray(p, p + 2)); p += 2; continue; }
+      if (p + 3 >= d.length) return null;
+      const len = (d[p + 2] << 8) | d[p + 3], end = p + 2 + len;
+      if (len < 2 || end > d.length) return null;
+      const keep = m === 0xe0 ? true : m === 0xe2 ? s(p + 4, 11) === "ICC_PROFILE" : m === 0xee ? true : m >= 0xe1 && m <= 0xef ? false : m === 0xfe ? false : true;
+      if (keep) out.push(d.subarray(p, end));
+      p = end;
+      if (m === 0xda) {
+        const from = p;
+        while (p + 1 < d.length) {
+          if (d[p] === 0xff) { const n = d[p + 1]; if (n !== 0 && !(n >= 0xd0 && n <= 0xd7) && n !== 0xff) break; if (n === 0xff) { p++; continue; } p += 2; continue; }
+          p++;
+        }
+        out.push(d.subarray(from, p));
+      }
+    }
+    return null;
+  }
+  if (kind === "png") {
+    const out = [d.subarray(0, 8)], dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+    let p = 8;
+    while (p + 12 <= d.length) {
+      const len = dv.getUint32(p), type = s(p + 4, 4), end = p + 12 + len;
+      if (end > d.length) return null;
+      if (!["eXIf", "tEXt", "zTXt", "iTXt", "tIME"].includes(type)) out.push(d.subarray(p, end));
+      p = end;
+      if (type === "IEND") return join(out);
+    }
+    return null;
+  }
+  if (kind === "webp") {
+    const body = [], dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+    let p = 12;
+    while (p + 8 <= d.length) {
+      const tag = s(p, 4), len = dv.getUint32(p + 4, true), end = p + 8 + len + (len & 1);
+      if (p + 8 + len > d.length) return null;
+      const chunk = d.slice(p, Math.min(end, d.length));
+      if (tag === "VP8X") { chunk[8] &= ~0x0c; body.push(chunk); }   // clear the EXIF and XMP flags
+      else if (tag !== "EXIF" && tag !== "XMP ") body.push(chunk);
+      p = end;
+    }
+    const b = join(body), o = new Uint8Array(12 + b.length);
+    o.set([0x52, 0x49, 0x46, 0x46]); new DataView(o.buffer).setUint32(4, 4 + b.length, true); o.set([0x57, 0x45, 0x42, 0x50], 8); o.set(b, 12);
+    return o;
+  }
+  return null;
+}
+// EXIF orientation of a JPEG (1 = upright; 1 when there is none).
+function pictureOrientation(d) {
+  if (pictureKind(d) !== "jpeg") return 1;
+  let p = 2;
+  while (p + 4 < d.length && d[p] === 0xff) {
+    const m = d[p + 1];
+    if (m === 0xda || m === 0xd9) return 1;
+    const len = (d[p + 2] << 8) | d[p + 3];
+    if (m === 0xe1 && String.fromCharCode(...d.subarray(p + 4, p + 8)) === "Exif") {
+      const t = p + 10, end = Math.min(d.length, p + 2 + len), le = d[t] === 0x49;
+      const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+      const r16 = q => dv.getUint16(q, le), r32 = q => dv.getUint32(q, le);
+      if (t + 8 > end) return 1;
+      const ifd = t + r32(t + 4);
+      if (ifd < t || ifd + 2 > end) return 1;
+      for (let i = 0, n = r16(ifd); i < n; i++) {
+        const e = ifd + 2 + 12 * i;
+        if (e + 12 > end) return 1;
+        if (r16(e) === 0x0112) { const v = r16(e + 8); return v >= 1 && v <= 8 ? v : 1; }
+      }
+      return 1;
+    }
+    p += 2 + len;
+  }
+  return 1;
+}
+// A picture file ready to leave this computer: upright and without hidden data. null when it cannot be read.
+async function cleanPicture(file) {
+  try {
+    const d = new Uint8Array(await file.arrayBuffer());
+    if (pictureOrientation(d) === 1) {
+      const c = stripPictureMeta(d);
+      if (c) return new File([c], file.name, { type: { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" }[pictureKind(c)] });
+    }
+    // Redrawn: the browser turns the picture upright when it decodes it, and a canvas carries no metadata.
+    const bmp = await createImageBitmap(file);
+    const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
+    c.getContext("2d").drawImage(bmp, 0, 0);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+    return blob ? new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : null;
+  } catch { return null; }
+}
+
+// ---------- attach choices and the camera ----------
+// The paperclip asks: add a picture or file (the file chooser), or take a picture with the computer's camera.
+function attachChoice() {
+  const o = el("div", { className: "scrim", role: "presentation", style: "z-index:1000;align-items:center" });
+  const box = el("div", { className: "dlg attach-dlg", role: "dialog", "aria-modal": "true", "aria-label": "Attach" });
+  const done = fn => { o.remove(); document.removeEventListener("keydown", esc); if (fn) fn(); };
+  const esc = e => { if (e.key === "Escape") done(); };
+  const opt = (id, icon, title, sub, fn) => {
+    const b = el("button", { type: "button", id, className: "areaopt attach-opt" });
+    b.innerHTML = `<svg class="i"><use href="#${icon}"/></svg>`;
+    b.append(el("span", {}, el("b", { textContent: title }), el("small", { textContent: sub })));
+    b.onclick = () => done(fn);
+    return b;
+  };
+  const close = el("button", { type: "button", textContent: "Close" });
+  close.onclick = () => done();
+  box.append(el("h3", { textContent: "Attach" }),
+    opt("attach-file", "i-image", "Add a picture or file", "From this computer", () => $("file").click()),
+    opt("attach-camera", "i-camera", "Take a picture", "With the camera", () => takePicture()),
+    el("div", { className: "foot" }, close));
+  o.append(box);
+  o.onclick = e => { if (e.target === o) done(); };
+  document.addEventListener("keydown", esc);
+  document.body.append(o);
+  $("attach-file").focus();
+}
+// The webcam in a small dialog: live preview (mirrored like a mirror), Take picture, Retake, Use this picture, Cancel.
+// Resolves to a File (the picture is not mirrored) or null. Every camera track is stopped when the dialog closes.
+function cameraDialog() {
+  return new Promise(resolve => {
+    let stream = null, closed = false, shot = null;
+    const o = el("div", { className: "scrim", role: "presentation", style: "z-index:1000;align-items:center" });
+    const box = el("div", { className: "dlg cam-dlg", role: "dialog", "aria-modal": "true", "aria-label": "Take a picture" });
+    const video = el("video", { className: "mirror", autoplay: true, muted: true, playsInline: true });
+    video.setAttribute("aria-label", "Camera preview");
+    const still = el("img", { alt: "The picture you took" }); still.hidden = true;
+    const stage = el("div", { className: "cam-stage" }, video, still);
+    const msg = el("p", { className: "cam-msg hint", role: "status" });
+    const bShot = el("button", { type: "button", id: "cam-shot", className: "primary", textContent: "Take picture" });
+    const bRetake = el("button", { type: "button", id: "cam-retake", textContent: "Retake" });
+    const bUse = el("button", { type: "button", id: "cam-use", className: "primary", textContent: "Use this picture" });
+    const bTry = el("button", { type: "button", id: "cam-retry", textContent: "Try again" });
+    const bCancel = el("button", { type: "button", id: "cam-cancel", textContent: "Cancel" });
+    const foot = el("div", { className: "foot", style: "gap:8px;flex-wrap:wrap" }, bCancel, bTry, bRetake, bShot, bUse);
+    const stop = () => { stream?.getTracks().forEach(tr => tr.stop()); stream = null; video.srcObject = null; };
+    const done = v => { if (closed) return; closed = true; stop(); if (still.src) URL.revokeObjectURL(still.src); o.remove(); document.removeEventListener("keydown", esc); resolve(v); };
+    const esc = e => { if (e.key === "Escape") done(null); };
+    const mode = m => {   // "live" | "review" | "error"
+      video.hidden = m !== "live"; still.hidden = m !== "review";
+      bShot.hidden = m !== "live"; bRetake.hidden = bUse.hidden = m !== "review"; bTry.hidden = m !== "error";
+      if (m !== "error") msg.textContent = m === "review" ? "Use this picture, or take it again." : "";
+    };
+    const fail = text => { stop(); mode("error"); video.hidden = true; msg.textContent = text; };
+    const start = async () => {
+      mode("live"); bShot.disabled = true; msg.textContent = "Starting the camera…";
+      if (!navigator.mediaDevices?.getUserMedia) return fail("This browser cannot use the camera on this page. Open Må:rse in Chrome or Edge, on this computer or over https.");
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        if (closed) { st.getTracks().forEach(tr => tr.stop()); return; }
+        stream = st; video.srcObject = st; await video.play().catch(() => {});
+        mode("live"); bShot.disabled = false; bShot.focus();
+      } catch (e) {
+        if (closed) return;
+        const n = e && e.name;
+        if (n === "NotAllowedError" || n === "SecurityError") fail("The camera is blocked. Click the camera or lock icon next to the address, allow the camera for this page, and press Try again.");
+        else if (n === "NotFoundError" || n === "OverconstrainedError") fail("No camera was found on this computer. Connect one and press Try again, or use Add a picture or file.");
+        else if (n === "NotReadableError" || n === "AbortError") fail("The camera is in use by another program. Close that program and press Try again.");
+        else fail("The camera could not be started. Press Try again.");
+      }
+    };
+    bShot.onclick = async () => {
+      if (!video.videoWidth) return;
+      // Drawn straight from the video: only the preview is mirrored, the picture is the way the camera saw it.
+      const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
+      c.getContext("2d").drawImage(video, 0, 0);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+      if (!blob || closed) return;
+      shot = new File([blob], "photo.jpg", { type: "image/jpeg" });
+      stop();   // the camera light goes out while the picture is looked at
+      if (still.src) URL.revokeObjectURL(still.src);
+      still.src = URL.createObjectURL(blob);
+      mode("review"); bUse.focus();
+    };
+    bRetake.onclick = () => { shot = null; start(); };
+    bUse.onclick = () => done(shot);
+    bTry.onclick = () => start();
+    bCancel.onclick = () => done(null);
+    box.append(el("h3", { textContent: "Take a picture" }), stage, msg, foot);
+    o.append(box);
+    o.onclick = e => { if (e.target === o) done(null); };
+    document.addEventListener("keydown", esc);
+    document.body.append(o);
+    start();
+  });
+}
+async function takePicture() {
+  const f = await cameraDialog();
+  if (f) await sendFile(f);
 }
 
 // ---------- status and radio ----------
@@ -6040,7 +6371,7 @@ function targetPicker(box) {
   sel.style.flex = "1"; sel.setAttribute("aria-label", "Show radio");
   row.append(el("span", { className: "muted", textContent: "Show radio:" }));
   sel.append(new Option("This radio", ""));
-  for (const a of state.contacts.keys()) sel.append(new Option("Remote: " + label(a), a));
+  for (const a of state.contacts.keys()) sel.append(userOption("Remote: " + label(a), a));
   sel.value = state.target || "";
   sel.onchange = () => { state.target = sel.value || null; setView(state.view); };
   row.appendChild(sel);
@@ -6844,7 +7175,7 @@ function crawlPanel(w, table) {
   const busy = !!(run && !run.finished);
   const row = el("div", { className: "btnrow xp-form" });
   const sel = el("select"); sel.style.flex = "1";
-  for (const a of [...state.contacts.keys()].sort((x, y) => namedFirst(label(x), label(y)))) sel.append(new Option(label(a), a));
+  for (const a of [...state.contacts.keys()].sort((x, y) => namedFirst(label(x), label(y)))) sel.append(userOption(label(a), a));
   if (!f.start) f.start = sel.value || ""; else if ([...state.contacts.keys()].includes(f.start)) sel.value = f.start;
   sel.onchange = () => { f.start = sel.value; };
   const mx = el("input", { type: "number", min: 1, max: 40, value: f.max, title: "Most devices to ask" }); mx.style.width = "70px";
@@ -7047,7 +7378,7 @@ function pingPanel(w, table) {
   const busy = !!(run && !run.finished);
   const row = el("div", { className: "btnrow xp-form" });
   const sel = el("select"); sel.style.flex = "1";
-  for (const a of [...state.contacts.keys()].sort((x, y) => namedFirst(label(x), label(y)))) sel.append(new Option(label(a), a));
+  for (const a of [...state.contacts.keys()].sort((x, y) => namedFirst(label(x), label(y)))) sel.append(userOption(label(a), a));
   const inp = el("input", { placeholder: advancedView() ? "or address (32 hex characters)" : "or paste an address", value: f.dest }); inp.style.flex = "1";
   const cnt = el("input", { type: "number", min: 1, max: 100, value: f.count, title: advancedView() ? "Number of pings" : "How many test messages" }); cnt.style.width = "70px";
   const iv = el("input", { type: "number", min: 5, max: 600, value: f.interval, title: advancedView() ? "Seconds between pings (at least 5: every ping uses airtime)" : "Seconds between tests (at least 5: every test uses the radio)" }); iv.style.width = "70px";
@@ -7133,7 +7464,7 @@ function renderDiag(box) {
   const tw = diagSec(page, "Can I reach someone?", "Shows which radios a message goes through, and how well each of them hears. If there is no route yet, one is searched for first (uses some airtime).");
   const row = el("div", { className: "btnrow" });
   const sel = el("select", { ariaLabel: "Contact" }); sel.style.flex = "1";
-  for (const a of [...state.contacts.keys()].sort((x, y) => namedFirst(label(x), label(y)))) sel.append(new Option(label(a), a));
+  for (const a of [...state.contacts.keys()].sort((x, y) => namedFirst(label(x), label(y)))) sel.append(userOption(label(a), a));
   const inp = el("input", { placeholder: "Address (32 hex characters)", ariaLabel: "Address" }); inp.style.flex = "1";
   const go = el("button", { textContent: "Test the connection", className: "primary" });
   go.onclick = () => {
@@ -7229,7 +7560,7 @@ function renderProfile(box) {
       : "Without an account the address belongs to this device only. If you change device without a backup, you get a new address and your friends have to find you again." }))));
 
   // You: name, address, contact card.
-  const nameRow = hubRow("user", "Your name", state.myName || "Not set", () => profileNameDialog());
+  const nameRow = hubRow("user", radioIsNode() ? "The radio's name" : "Your name", acctNames()?.ask ? "What should others call you?" : state.myName || "Not set", () => acctNames()?.ask ? nameAskDialog() : profileNameDialog());
   const addrRow = hubRow("key", "Your address", pfShort(adr) + " · " + t("click to copy"), () => pfCopy(adr));
   const cardRow = hubRow("qr", "My contact card", "A QR code, so others can add you", () => setView("myqr"), { disabled: !state.meKey });
   kids.push(hubGroup("You", [nameRow, addrRow, cardRow]));
@@ -7288,7 +7619,7 @@ function profileHero(p, member, host, adr, devs, send, r) {
   if (member) {
     const others = devs.filter(d => d.addr !== state.me);
     dg.append(tile("user", "You", state.myName || ""), link(), tile("host", "This device", p.master ? t("main device") : ""));
-    if (others.length) dg.append(link(), tile("net", others.length === 1 ? state.nodeInfo.get(others[0].addr)?.name || short(others[0].addr) : t("{0} other devices", others.length), ""));
+    if (others.length) dg.append(link(), tile("net", others.length === 1 ? deviceName(others[0].addr) || state.nodeInfo.get(others[0].addr)?.name || short(others[0].addr) : t("{0} other devices", others.length), ""));
   } else dg.append(tile("host", "This device", "and your address"), link(), tile("plus", "Create an account", "", true));
   const waiting = !member && p && p.state !== 0;
   const [cls, text, act] = member ? (due ? ["amber", "Not backed up", () => send(Cmd.personSetup(r(), 7))] : ["on", "Backed up", () => setView("backup")])
@@ -7298,19 +7629,47 @@ function profileHero(p, member, host, adr, devs, send, r) {
   const meta = el("p", { className: "pf-meta", textContent: member ? (devs.length === 1 ? t("1 device") : t("{0} devices", devs.length)) : t("Only this device") });
   return el("div", { className: "pf-hero" }, dg, pill, meta);
 }
+// The radio itself is the node (Bluetooth or USB, no host): its name is the radio's, not the account's.
+const radioIsNode = () => !!transport && !(transport instanceof WsTransport);
+// Sends the name others see; false when it cannot be used.
+function sendName(value) {
+  const v = value.trim(), account = !!acctNames();
+  if (account && !v) { toast(t("Write a name.")); return false; }
+  if (enc.encode(v).length > 24) { toast(t("The name is too long (at most 24 bytes)")); return false; }
+  transport?.send(Cmd.setName(v));
+  if (account) toast(t("Name saved. Your other devices get it when they are online."));
+  return true;
+}
 function profileNameDialog() {
+  const account = !!acctNames(), radio = radioIsNode();
   const inp = el("input", { placeholder: "E.g. Kasper", value: state.myName || "", maxLength: 24 });
+  const save = el("button", { textContent: "Save name", className: "primary" });
+  let close = () => {};
+  save.onclick = () => { if (sendName(inp.value)) close(); };
+  inp.onkeydown = e => { if (e.key === "Enter") save.click(); };
+  close = editDialog(radio ? "The radio's name" : "Your name", inp,
+    el("p", { className: "fine", textContent: account ? "This is the name others see on everything you write, from all your devices. Anyone can choose any name, so it does not prove who you are."
+      : radio ? "Others see this name on what you write through the radio."
+      : "This is the name others see instead of your address. Anyone can choose any name, so it does not prove who you are: use the safety number for that. Up to 24 letters; leave it empty for no name." }),
+    el("div", { className: "row" }, save));
+  inp.focus();
+}
+// The name of this device, seen by the account's own devices only.
+function deviceNameDialog(send, r) {
+  // Until the account has a name this one would be what others see: ask for that name first.
+  if (!acctNames()?.version) { nameAskDialog(); return; }
+  const inp = el("input", { value: deviceName(state.me), maxLength: 24, "aria-label": "Name of this device" });
   const save = el("button", { textContent: "Save name", className: "primary" });
   let close = () => {};
   save.onclick = () => {
     const v = inp.value.trim();
-    if (enc.encode(v).length > 24) { log("The name is too long (at most 24 bytes)"); return; }
-    transport?.send(Cmd.setName(v));
+    if (enc.encode(v).length > 24) { toast(t("The name is too long (at most 24 bytes)")); return; }
+    send(Cmd.personSetup(r(), 12, v));
     close();
   };
   inp.onkeydown = e => { if (e.key === "Enter") save.click(); };
-  close = editDialog("Your name", inp,
-    el("p", { className: "fine", textContent: "This is the name others see instead of your address. Anyone can choose any name, so it does not prove who you are: use the safety number for that. Up to 24 letters; leave it empty for no name." }),
+  close = editDialog("Name of this device", inp,
+    el("p", { className: "fine", textContent: "Only you see this name. It helps you tell your devices apart." }),
     el("div", { className: "row" }, save));
   inp.focus();
 }
@@ -7480,9 +7839,11 @@ function profileDevices(p, devs, adv, send, r) {
   const kv = (k, v) => el("div", { className: "wz-r" }, el("span", { className: "wz-k", style: "width:auto;max-width:45%", textContent: k }), el("span", { className: "wz-v", textContent: v, translate: false }));
   const devRows = devs.map(d => {
     const here = d.addr === state.me, at = state.nodeInfo.get(d.addr)?.at;
-    const name = here ? t("This device") : state.nodeInfo.get(d.addr)?.name || short(d.addr);
+    const named = deviceName(d.addr) || (here ? "" : state.nodeInfo.get(d.addr)?.name || short(d.addr));
+    const name = named ? I18N.keep(named) : t("This device");
     const used = here ? t("now") : at ? ago(at) : "–";
-    return hubRow(here ? "host" : "net", name, here && p.master ? "Main device" : t("Last used {0}", used), () => {
+    const sub = here ? (p.master ? t("This device") + " · " + t("Main device") : t("This device")) : t("Last used {0}", used);
+    return hubRow(here ? "host" : "net", name, sub, () => {
       let close = () => {};
       const parts = [el("div", { className: "wz-sum" },
         kv(t("Role"), here && p.master ? t("Main device") : t("Follows the account")),
@@ -7490,6 +7851,7 @@ function profileDevices(p, devs, adv, send, r) {
           el("span", { className: "wz-k", style: "width:auto;max-width:45%", textContent: t("The device's own address") }), el("span", { className: "wz-v mono", textContent: pfShort(d.addr) + " · " + t("click to copy"), translate: false })),
         kv(t("Last used"), used)),
         el("p", { className: "fine", textContent: t("The device address is only used technically between your devices. Do not give it out: others need your address ({0}).", pfShort(giveAddr())) })];
+      if (here && acctNames()) parts.unshift(el("div", { className: "row" }, el("button", { type: "button", textContent: "Name of this device", onclick: () => { close(); deviceNameDialog(send, r); } })));
       if (p.master && !here) {
         const rm = el("button", { className: "danger outline", textContent: "Remove from the account" });
         rm.onclick = async () => { if (await askConfirm("Remove " + short(d.addr) + "? It no longer gets the account's messages, and the account gets a new inbox key.")) { send(Cmd.personSetup(r(), 6, d.addr)); close(); } };
@@ -8162,12 +8524,12 @@ function wzGo(step) { WZ.step = step; wzDraw(); }
 const wzKnown = () => store.get("own-devices", null);
 function wzNoteAccount(ev) {
   if (!(transport instanceof WsTransport) || ev.state !== 2) return;
-  store.set("own-devices", { me: state.me, local: !remoteHost.get()?.addr, devices: ev.devices.filter(d => !d.revoked).map(d => d.addr), name: state.myName || store.get("person-name", "") });
+  store.set("own-devices", { me: state.me, local: !remoteHost.get()?.addr, devices: ev.devices.filter(d => !d.revoked).map(d => d.addr), name: state.myName || store.get("person-name", ""), names: Object.fromEntries((state.names?.devices || []).map(d => [d.addr, d.name])) });
 }
 function wzAdminRows() {
   const k = wzKnown(), rows = [], seen = new Set();
   const own = state.me;   // the radio's own address is never its own administrator
-  for (const a of (k?.devices || [])) if (a !== own && !seen.has(a)) { seen.add(a); rows.push({ addr: a, title: k.local && a === k.me ? "This computer" : (state.nodeInfo.get(a)?.name || "Another device"), sub: k.local && a === k.me ? (WZ.meName || "") : "Linked to your account" }); }
+  for (const a of (k?.devices || [])) if (a !== own && !seen.has(a)) { seen.add(a); rows.push({ addr: a, title: k.local && a === k.me ? "This computer" : (deviceName(a) || k.names?.[a] || state.nodeInfo.get(a)?.name || "Another device"), sub: k.local && a === k.me ? (WZ.meName || "") : "Linked to your account" }); }
   for (const a of state.admins || []) if (a !== own && !seen.has(a)) { seen.add(a); rows.push({ addr: a, title: "Another administrator", sub: short(a) + "…" }); }
   return rows;
 }
@@ -8603,7 +8965,8 @@ function wzAdminText() {
 const wzWifiOff = () => WZ.link !== "wifi" && !!(state.wifi && state.wifi.enabled);
 // A name is required: until this node has one, a dialog without a close button asks for it (first start: see fsDraw).
 function nameGate() {
-  const need = !!transport && state.nameKnown && !state.myName && !WZ.open && !FS.open;
+  // In an account the name comes from the account (and is asked for by its own question), never from this gate.
+  const need = !!transport && state.nameKnown && !state.myName && !WZ.open && !FS.open && !(transport instanceof WsTransport && accountNow()?.state === 2);
   if (need && !store.get("first-start-done", false)) { fsOpen(); return; }
   let ov = $("name-ov");
   if (!need) { ov?.remove(); return; }
@@ -10821,10 +11184,61 @@ function sightRender(wrap) {
 
 // ---------- experimental tools: spectrum, recordings (maarse-core/src/sweeprec.rs, docs/protocol-spec.md) ----------
 // You > Tools. These tools only read from the radio. The radio hears no messages while it sweeps.
-const XP_BAND = { label: "EU 863–870", startKhz: 863000, stepKhz: 110, count: 64 };
+// <xprange>
+// The range of a spectrum scan. The radio says what it can tune to (`spectrumInfo`); a sweep is always 64 steps.
+// Port of maarse-core/src/spectrum.rs (sweep times) and of the same rules in SpectrumRange.kt.
+const XR = (() => {
+  const BINS = 64, MIN_SPAN = 1000;  // kHz
+  const DEFAULT = { startKhz: 863000, stepKhz: 110, count: BINS };
+  // The range to ask for, in kHz, inside the radio's limits and at least 1 MHz wide.
+  function clamp(lim, lo, hi, moved) {
+    lo = Math.round(Math.min(lim.maxKhz - MIN_SPAN, Math.max(lim.minKhz, lo)));
+    hi = Math.round(Math.min(lim.maxKhz, Math.max(lim.minKhz + MIN_SPAN, hi)));
+    if (hi - lo < MIN_SPAN) { if (moved === "hi") lo = Math.max(lim.minKhz, hi - MIN_SPAN); hi = Math.max(hi, lo + MIN_SPAN); lo = Math.min(lo, hi - MIN_SPAN); }
+    return { lo, hi };
+  }
+  // No range chosen (or a radio that has not said its limits) = the normal band, exactly as before.
+  function band(lim, range) {
+    if (!lim || !range) return DEFAULT;
+    const { lo, hi } = clamp(lim, range.lo, range.hi);
+    const stepKhz = Math.max(1, Math.ceil((hi - lo) / BINS));
+    return { startKhz: Math.min(lo, lim.maxKhz - stepKhz * (BINS - 1)), stepKhz, count: BINS };
+  }
+  const endKhz = b => b.startKhz + b.stepKhz * b.count;
+  const outside = (lim, b) => b.startKhz < lim.designLoKhz || b.startKhz + b.stepKhz * (b.count - 1) > lim.designHiKhz;
+  function imageCal(khz) {
+    if (khz >= 430000 && khz <= 440000) return 0x6b6f;
+    if (khz >= 470000 && khz <= 510000) return 0x7581;
+    if (khz >= 779000 && khz <= 787000) return 0xc1c5;
+    if (khz >= 863000 && khz <= 870000) return 0xd7db;
+    if (khz >= 902000 && khz <= 928000) return 0xe1e9;
+    return Math.min(47, Math.floor(khz / 20000)) * 1285 + 5;  // both bytes of the block
+  }
+  // About how long one sweep takes, in milliseconds.
+  function estimateMs(lim, b) {
+    const max = lim ? lim.maxKhz : 960000, lo = lim ? lim.designLoKhz : 863000, hi = lim ? lim.designHiKhz : 928000;
+    const plain = b.stepKhz <= 250 && b.startKhz >= lo && b.startKhz + b.stepKhz * (b.count - 1) <= hi;
+    const per = plain ? 1 : Math.max(1, Math.ceil(b.stepKhz / 500));
+    let arms = 0, moves = 0, cals = 0, armed = 0, cal = null;
+    for (let i = 0; i < b.count * per; i++) {
+      const khz = Math.min(max, b.startKhz + Math.floor(i / per) * b.stepKhz + Math.floor((i % per) * b.stepKhz / per));
+      let arm = i === 0;
+      if (!plain) {
+        const want = imageCal(khz);
+        if (want !== cal) { cal = want; cals++; arm = true; }
+        if (khz - armed >= 4000) arm = true;
+      }
+      if (arm) { armed = khz; arms++; } else moves++;
+    }
+    return arms * 13 + Math.floor(moves * 1500 / 1000) + cals * 4;
+  }
+  return { BINS, MIN_SPAN, DEFAULT, clamp, band, endKhz, outside, estimateMs };
+})();
+// </xprange>
 const XP_MARSE_KHZ = 869525;
 const xp = { tab: "aim", rows: [], live: false, rec: null, recs: store.get("xpRecs", []), openId: null, dom: {}, msg: "",
-             remote: { target: "", dur: store.get("xpRemDur", 300), st: null, msg: "", timer: null } };
+             remote: { target: "", dur: store.get("xpRemDur", 300), st: null, msg: "", timer: null },
+             range: store.get("xpRange", null), limits: {}, asked: {} };
 const XP_MSR_MIME = "application/x-maarse-msr";
 const xpDbm = raw => raw >= 248 ? null : -raw / 2;
 const XP_STOPS = [[0, [10, 18, 32]], [.25, [27, 74, 107]], [.5, [47, 163, 154]], [.75, [232, 197, 71]], [1, [255, 90, 54]]];
@@ -10844,8 +11258,78 @@ function xpB64(u) { let s = ""; for (const b of u) s += String.fromCharCode(b); 
 function xpUnB64(t) { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
 function xpSaveRecs() { xp.recs = xp.recs.slice(0, 40); store.set("xpRecs", xp.recs); }
 
+// ----- the frequency range -----
+const xpBand = (who = "") => XR.band(xp.limits[who], xp.range);
+const xpMhzShort = khz => String(+(khz / 1000).toFixed(3));
+function xpLimits(who, ev) {
+  xp.limits[who] = ev;
+  if (state.view === "experimental" && (xp.tab === "spectrum" || xp.tab === "remote")) renderChat();
+}
+function xpAskLimits(who) {
+  // One question; again only after a while (an old or silent radio never answers).
+  if (!transport || xp.limits[who] || (xp.asked[who] && Date.now() - xp.asked[who] < 30000)) return;
+  xp.asked[who] = Date.now();
+  transport.send(who ? Cmd.remote(state.nextReq++ & 0xffff, who, Cmd.getSpectrumInfo()) : Cmd.getSpectrumInfo());
+}
+function xpSetRange(range) {
+  xp.range = range; store.set("xpRange", range); xp.rows = [];
+  if (xp.live && !xp.rec) xpSweepCmd(true);
+}
+function xpSweepTime(ms) { return ms < 1000 ? window.t("less than a second") : window.t("about {0} s", Math.round(ms / 1000)); }
+// The slider with a lower and an upper handle, exact number fields and ready-made ranges. `who` = the radio ("" = ours).
+function xpRangeEditor(who, locked, changed) {
+  const box = el("div", { className: "xp-range" });
+  const lim = xp.limits[who];
+  box.append(el("h3", { className: "grp", textContent: "Frequencies" }));
+  if (!lim) {
+    xpAskLimits(who);
+    const ask = who ? el("button", { type: "button", textContent: "Ask the radio again", onclick: () => { delete xp.asked[who]; xpAskLimits(who); } }) : "";
+    box.append(el("p", { className: "cardnote", textContent: "The normal band, 863–870 MHz. You can choose other frequencies when the radio has told what it can scan." }), ask);
+    return box;
+  }
+  const now = () => XR.clamp(lim, xp.range ? xp.range.lo : XR.DEFAULT.startKhz, xp.range ? xp.range.hi : 870000);
+  const presets = [["Normal (863–870 MHz)", null], ["863–928 MHz", { lo: 863000, hi: 928000 }], ["430–440 MHz", { lo: 430000, hi: 440000 }], ["Everything the radio can", { lo: lim.minKhz, hi: lim.maxKhz }]];
+  const chips = el("div", { className: "xp-presets" });
+  const handle = (label, cls) => el("input", { type: "range", min: lim.minKhz, max: lim.maxKhz, step: 100, className: cls, "aria-label": label, disabled: locked });
+  const loS = handle("Lowest frequency (slider)", "xp-lo"), hiS = handle("Highest frequency (slider)", "xp-hi");
+  const fill = el("span", { className: "xp-fill" });
+  const field = () => el("input", { type: "number", min: lim.minKhz / 1000, max: lim.maxKhz / 1000, step: "any", inputMode: "decimal", disabled: locked });
+  const loN = field(), hiN = field();
+  const info = el("p", { className: "cardnote", translate: false }), weak = el("p", { className: "warn", translate: false });
+  const show = () => {
+    const { lo, hi } = now(), b = XR.band(lim, xp.range), span = lim.maxKhz - lim.minKhz;
+    loS.value = lo; hiS.value = hi;
+    loS.setAttribute("aria-valuetext", xpMhzShort(lo) + " MHz"); hiS.setAttribute("aria-valuetext", xpMhzShort(hi) + " MHz");
+    // Each handle has its own lane, one handle width apart, so both can always be seen and taken.
+    fill.style.left = `calc(${(lo - lim.minKhz) / span} * (100% - 48px))`;
+    fill.style.right = `calc(${(lim.maxKhz - hi) / span} * (100% - 48px))`;
+    if (document.activeElement !== loN) loN.value = xpMhzShort(lo);
+    if (document.activeElement !== hiN) hiN.value = xpMhzShort(hi);
+    [...chips.children].forEach((c, i) => c.setAttribute("aria-pressed", String(JSON.stringify(presets[i][1]) === JSON.stringify(xp.range))));
+    const wide = b.stepKhz > 500;
+    info.textContent = window.t("One sweep of {0}–{1} MHz takes {2}. One value every {3} kHz.", xpMhzShort(lo), xpMhzShort(hi), xpSweepTime(XR.estimateMs(lim, b)), b.stepKhz) +
+      (wide ? " " + window.t("Each value is the strongest of several readings, so short signals can be missed.") : "");
+    weak.hidden = !XR.outside(lim, b);
+    weak.textContent = window.t("Outside {0}–{1} MHz the radio and its antenna are not made for the frequency: signals read much weaker than they are, and the numbers can only be compared with each other.", xpMhzShort(lim.designLoKhz), xpMhzShort(lim.designHiKhz));
+  };
+  const set = (range, moved, done) => { xpSetRange(range && XR.clamp(lim, range.lo, range.hi, moved)); show(); if (done) changed?.(); };
+  presets.forEach(([label, r]) => chips.append(el("button", { type: "button", className: "xp-chip", textContent: label, translate: !/^\d/.test(label), disabled: locked, onclick: () => set(r, "lo", true) })));
+  // A handle stops at the other one instead of pushing it.
+  loS.oninput = () => set({ lo: Math.min(+loS.value, now().hi - XR.MIN_SPAN), hi: now().hi }, "lo");
+  hiS.oninput = () => set({ lo: now().lo, hi: Math.max(+hiS.value, now().lo + XR.MIN_SPAN) }, "hi");
+  loS.onchange = hiS.onchange = () => changed?.();
+  loN.onchange = () => { const v = Math.round(parseFloat(loN.value) * 1000); if (v) set({ lo: v, hi: now().hi }, "lo", true); loN.value = xpMhzShort(now().lo); };
+  hiN.onchange = () => { const v = Math.round(parseFloat(hiN.value) * 1000); if (v) set({ lo: now().lo, hi: v }, "hi", true); hiN.value = xpMhzShort(now().hi); };
+  box.append(chips, el("div", { className: "xp-dual" }, el("span", { className: "xp-rail" }, fill), loS, hiS),
+    el("div", { className: "xp-fields" }, el("label", {}, el("span", { textContent: "From, MHz" }), loN), el("label", {}, el("span", { textContent: "To, MHz" }), hiN)),
+    info, weak,
+    el("p", { className: "cardnote", translate: false, textContent: window.t("This radio can scan {0}–{1} MHz. It only listens while it scans.", xpMhzShort(lim.minKhz), xpMhzShort(lim.maxKhz)) }));
+  show();
+  return box;
+}
+
 // ----- live sweeps and recording -----
-function xpSweepCmd(on) { transport?.send(on ? Cmd.sweep(XP_BAND.startKhz, XP_BAND.stepKhz, XP_BAND.count, 255) : Cmd.sweep(0, 0, 0, 0)); }
+function xpSweepCmd(on) { const b = xpBand(); transport?.send(on ? Cmd.sweep(b.startKhz, b.stepKhz, b.count, 255) : Cmd.sweep(0, 0, 0, 0)); }
 function xpStartLive() {
   xp.rows = []; xp.live = true; xp.msg = ""; xpSweepCmd(true);
   clearTimeout(xp.liveTimer); xp.liveTimer = setTimeout(() => { if (!xp.rec) xpStopLive(); }, 121000);  // the radio ends a run after 2 minutes
@@ -10854,14 +11338,15 @@ function xpStartLive() {
 function xpStopLive() { clearTimeout(xp.liveTimer); if (xp.live || xp.rec) xpSweepCmd(false); xp.live = false; xpRefreshBar(); }
 function xpStartRec(durationS) {
   xpStopLive();
-  const r = new SR.Recorder({ startKhz: XP_BAND.startKhz, stepKhz: XP_BAND.stepKhz, durationS, intervalMs: 100, thrDb: 6 });
+  const b = xpBand();
+  const r = new SR.Recorder({ startKhz: b.startKhz, stepKhz: b.stepKhz, durationS, intervalMs: 100, thrDb: 6 });
   const rec = xp.rec = { r, t0: Date.now(), durationS, masked: 0 };
   xp.rows = []; xp.live = true; xp.msg = ""; xpSweepCmd(true);
   // The radio ends a run after 2 minutes by itself: stop and start again a little before, so a long recording goes on.
   rec.restart = setInterval(() => { xpSweepCmd(false); setTimeout(() => { if (xp.rec === rec) xpSweepCmd(true); }, 300); }, 105000);
   rec.end = setTimeout(() => xpFinishRec(), durationS * 1000);
   rec.tick = setInterval(xpRefreshBar, 500);
-  xpRefreshBar();
+  renderChat();  // the frequencies are fixed while it records
 }
 function xpCancelRec() {
   const rec = xp.rec; if (!rec) return;
@@ -10881,6 +11366,16 @@ function xpFinishRec() {
   renderChat();
 }
 function xpLeave() { sigReset(); xpCancelRec(); xpStopLive(); xp.rows = []; clearTimeout(xp.remote.timer); }
+// Closing or leaving the page must not leave the radio sweeping until its 2 minute limit. Closing or reloading the page
+// ends a recording too; hiding the tab only ends a live view (a recording goes on in the background).
+function xpLeavePage(closing) {
+  if (closing) { xpCancelRec(); xpStopLive(); return; }
+  if (xp.live && !xp.rec) xpStopLive();
+}
+addEventListener("pagehide", () => xpLeavePage(true));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") xpLeavePage(false); });
+// With the factory Bluetooth code the radio sends no spectrum events at all (by design), so the page would look dead.
+const xpNeedsOwnCode = () => !!transport && transport instanceof BleTransport && !!state.ble && !state.ble.own;
 
 // ---- A recording made by a radio (this one, or a repeater reached over LoRa) ----
 function xpRecSend(inner) {
@@ -10893,7 +11388,8 @@ function xpRecStart() {
   store.set("xpRemDur", rm.dur);
   rm.waiting = true;
   rm.st = null; rm.msg = rm.target ? "Asked " + label(rm.target) + ". Waiting for its reply over LoRa…" : "Asked the radio…";
-  xpRecSend(Cmd.sweepRecStart(XP_BAND.startKhz, XP_BAND.stepKhz, rm.dur, 0, 6));
+  const b = xpBand(rm.target);
+  xpRecSend(Cmd.sweepRecStart(b.startKhz, b.stepKhz, rm.dur, 0, 6));
   xpRecPoll();
   renderChat();
 }
@@ -10950,7 +11446,7 @@ function xpRemoteTab(wrap) {
   const names = ["Idle", "Recording", "Done, about to send", "Sending the file by radio", "Failed"];
   const running = rm.st && (rm.st.state === 1 || rm.st.state === 2 || rm.st.state === 3);
   const sel = el("select", {}, el("option", { value: "", textContent: "This radio (connected to this computer)" }),
-    ...[...state.contacts.keys()].map(a => el("option", { value: a, textContent: label(a) })));
+    ...[...state.contacts.keys()].map(a => el("option", { value: a, textContent: label(a), translate: false })));
   sel.value = rm.target; sel.onchange = () => { rm.target = sel.value; rm.st = null; rm.msg = ""; clearTimeout(rm.timer); renderChat(); };
   const dur = el("select", {}, ...[1, 2, 5, 10].map(mn => el("option", { value: mn * 60, textContent: mn + (mn === 1 ? " minute" : " minutes") })));
   dur.value = rm.dur; dur.onchange = () => { rm.dur = +dur.value; };
@@ -10959,6 +11455,7 @@ function xpRemoteTab(wrap) {
   const noRadio = !radioState().ok;
   go.disabled = noRadio || !!(rm.st && rm.st.state === 1); stop.hidden = !running;
   if (noRadio) wrap.append(radioMissingLine());
+  wrap.append(xpRangeEditor(rm.target, !!(rm.st && rm.st.state === 1)));
   wrap.append(el("div", { className: "xp-bar" }, el("span", { className: "muted", textContent: "Radio" }), sel),
               el("div", { className: "xp-bar" }, el("span", { className: "muted", textContent: "Record for" }), dur, go, stop));
   // A recording on the radio next to this computer takes the radio, as on the phone (note under the button).
@@ -10973,7 +11470,8 @@ function xpRemoteTab(wrap) {
   wrap.append(el("p", { className: "cardnote", textContent: "The radio records on its own and sends a small file back when it is done; by radio that takes a minute or two. While it records it hears and sends nothing, so a repeater is out of the network for that time (at most 10 minutes). The result appears under Recordings." }));
 }
 function xpOnSweep(ev) {
-  if (ev.startKhz !== XP_BAND.startKhz) return;
+  const b = xpBand();
+  if (ev.startKhz !== b.startKhz || ev.stepKhz !== b.stepKhz) return;  // a row from the range before
   xp.rows.push(ev.rssi); if (xp.rows.length > 120) xp.rows.shift();
   if (xp.rec) { const over = SR.isOverload(ev.rssi); if (over) xp.rec.masked++; xp.rec.r.push(Date.now() - xp.rec.t0, ev.rssi, over); }
   if (state.view === "experimental" && xp.tab === "spectrum") xpDrawLive();
@@ -10981,7 +11479,7 @@ function xpOnSweep(ev) {
 function xpRefreshBar() {
   const d = xp.dom; if (!d.live || !d.live.isConnected) return;
   d.live.textContent = xp.live && !xp.rec ? "Stop" : "Live";
-  d.live.disabled = !!xp.rec;
+  d.live.disabled = !!xp.rec || !!d.blocked;
   d.rec.textContent = xp.rec ? "Stop and save" : "Record";
   d.dur.disabled = !!xp.rec;
   if (xp.rec) {
@@ -10992,7 +11490,8 @@ function xpRefreshBar() {
 }
 function xpDrawLive() {
   const d = xp.dom; if (!d.line || !d.line.isConnected) return;
-  const rows = xp.rows, n = XP_BAND.count;
+  const band = xpBand(), rows = xp.rows, n = band.count;
+  const ax = d.ax.children; for (let i = 0; i < ax.length; i++) ax[i].textContent = ((band.startKhz + band.stepKhz * n * i / 4) / 1000).toFixed(1);
   const good = rows.filter(r => !SR.isOverload(r));
   const floor = xpMedian(good.slice(-10).flatMap(r => Array.from(r).map(xpDbm).filter(v => v !== null))) ?? -105;
   // Waterfall: newest at the top, 2 px a row.
@@ -11013,7 +11512,7 @@ function xpDrawLive() {
   const y = v => LH - ((Math.min(-60, Math.max(-120, v)) + 120) / 60) * LH, x = i => i / (n - 1) * LW;
   lx.strokeStyle = "rgba(255,255,255,.12)"; lx.lineWidth = 1;
   for (const g of [-60, -80, -100, -120]) { lx.beginPath(); lx.moveTo(0, y(g)); lx.lineTo(LW, y(g)); lx.stroke(); }
-  const mx = (XP_MARSE_KHZ - XP_BAND.startKhz) / XP_BAND.stepKhz / (n - 1) * LW;
+  const mx = (XP_MARSE_KHZ - band.startKhz) / band.stepKhz / (n - 1) * LW;
   lx.setLineDash([4, 6]); lx.strokeStyle = "rgba(92,192,160,.7)"; lx.beginPath(); lx.moveTo(mx, 0); lx.lineTo(mx, LH); lx.stroke();
   if (good.length) {
     const near = good.slice(-3), peakRows = good.slice(-60);
@@ -11022,8 +11521,8 @@ function xpDrawLive() {
     lx.setLineDash([8, 8]); lx.strokeStyle = "#7fd1a5"; lx.beginPath(); pk.forEach((v, i) => i ? lx.lineTo(x(i), y(v)) : lx.moveTo(x(i), y(v))); lx.stroke();
     lx.setLineDash([]); lx.strokeStyle = "#5cc0a0"; lx.lineWidth = 2; lx.beginPath(); sm.forEach((v, i) => i ? lx.lineTo(x(i), y(v)) : lx.moveTo(x(i), y(v))); lx.stroke();
     let hi = 0; sm.forEach((v, i) => { if (v > sm[hi]) hi = i; });
-    d.read.textContent = `noise ${floor.toFixed(0)} dBm · strongest ${xpMhz(XP_BAND.startKhz + XP_BAND.stepKhz * hi)} MHz at ${sm[hi].toFixed(0)} dBm`;
-  } else d.read.textContent = rows.length ? "A transmitter close by overloads the radio." : "Press Live to start.";
+    d.read.textContent = `noise ${floor.toFixed(0)} dBm · strongest ${xpMhz(band.startKhz + band.stepKhz * hi)} MHz at ${sm[hi].toFixed(0)} dBm`;
+  } else d.read.textContent = rows.length ? "A transmitter close by overloads the radio." : xp.live ? "Measuring…" : "Press Live to start.";
   lx.setLineDash([]);
 }
 
@@ -11135,7 +11634,7 @@ function hxNeighboursTab(wrap) {
     const first = v.slice(0, 3).reduce((a, x) => a + x[2], 0) / Math.min(3, v.length), end = v.slice(-3).reduce((a, x) => a + x[2], 0) / Math.min(3, v.length);
     const trend = v.length < 6 ? "new" : end - first <= -3 ? "dropping" : end - first >= 3 ? "improving" : "steady";
     wrap.append(el("div", { className: "sn-mrow" },
-      el("span", { style: `border-left:10px solid ${HX_COLOURS[i % 5]};padding-left:8px` }, el("b", { textContent: name || unnamedName(prefix) }), el("br"), el("small", { className: "muted", textContent: t("{0} readings · last {1} ago", v.length, ago(now - last[0])) })),
+      el("span", { style: `border-left:10px solid ${HX_COLOURS[i % 5]};padding-left:8px` }, el("b", { textContent: name || unnamedName(prefix), translate: !name }), el("br"), el("small", { className: "muted", textContent: t("{0} readings · last {1} ago", v.length, ago(now - last[0])) })),
       el("span", { style: "text-align:right" }, el("b", { textContent: (last[2] > 0 ? "+" : "") + last[2] + " dB" }), el("br"), el("small", { className: "muted", textContent: (last[3] ? last[3] + " dBm · " : "") + t(trend) }))));
   });
   hxKeepRow(wrap);
@@ -11171,7 +11670,7 @@ function renderExperimental(box) {
     outer.append(el("p", { className: "cardnote", textContent: "These tools are new. They never change how messages are sent. Numbers can be rough." }));
     const tabs = el("div", { className: "seg xp-seg xp-tabs" });
     for (const [k, label] of [["ok", "Are you OK?"], ["journey", "A message's journey"], ["sight", "Sight"], ["aim", "Antenna aiming"], ["walk", "Range walk"], ["fox", "Fox hunt"], ["spectrum", "Spectrum"], ["remote", "Record on a radio"], ["recordings", `Recordings (${xp.recs.length})`], ["battery", "Battery"], ["neighbours", "Signal per neighbour"]]) {
-      tabs.append(el("button", { type: "button", className: xp.tab === k ? "on" : "", "aria-pressed": String(xp.tab === k), textContent: label, onclick: () => { if (k !== xp.tab) sigReset(); xp.tab = k; xp.msg = ""; if (k === "battery") askBattery(); renderChat(); } }));
+      tabs.append(el("button", { type: "button", className: xp.tab === k ? "on" : "", "aria-pressed": String(xp.tab === k), textContent: label, onclick: () => { if (k !== xp.tab) { sigReset(); if (xp.tab === "spectrum" && xp.live && !xp.rec) xpStopLive(); } xp.tab = k; xp.msg = ""; if (k === "battery") askBattery(); renderChat(); } }));
     }
     outer.append(tabs);
   }
@@ -11216,12 +11715,19 @@ function xpSpectrumTab(wrap) {
   d.rec = el("button", { textContent: "Record", onclick: () => { xp.rec ? xpFinishRec() : xpStartRec(+d.dur.value); } });
   if (radioMissing()) { d.live.disabled = true; d.rec.disabled = true; wrap.append(el("p", { className: "cardnote", style: "color:var(--signal)", textContent: t("The radio is not connected") })); }
   d.state = el("span", { className: "muted" }); d.prog = el("progress", { value: 0, max: 1 }); d.prog.hidden = true;
-  wrap.append(el("div", { className: "xp-bar" }, el("b", { textContent: XP_BAND.label + " MHz" }), d.live, el("span", { className: "muted", textContent: "Record for" }), d.dur, d.rec), el("div", { className: "xp-bar" }, d.prog, d.state));
+  if (xpNeedsOwnCode()) {
+    d.live.disabled = true; d.rec.disabled = true; d.blocked = true;
+    wrap.append(el("div", { className: "xp-owncode", role: "status" },
+      el("p", { className: "warn", textContent: "This radio sends no spectrum while it has the factory Bluetooth code. Set your own Bluetooth code in Radio, then come back here." }),
+      el("button", { type: "button", className: "primary", textContent: "Open Radio", onclick: () => { state.target = null; setView("radio"); } })));
+  }
+  wrap.append(xpRangeEditor("", !!xp.rec, () => xpDrawLive()));
+  wrap.append(el("div", { className: "xp-bar" }, d.live, el("span", { className: "muted", textContent: "Record for" }), d.dur, d.rec), el("div", { className: "xp-bar" }, d.prog, d.state));
   d.read = el("div", { className: "xp-read", textContent: "Press Live to start." }); wrap.append(d.read);
   d.line = el("canvas", { width: 640, height: 110 }); d.water = el("canvas", { width: 640, height: 240 });
   wrap.append(d.line, d.water);
-  const ax = el("div", { className: "xp-ax" }); for (let i = 0; i <= 4; i++) ax.append(el("span", { textContent: ((XP_BAND.startKhz + XP_BAND.stepKhz * XP_BAND.count * i / 4) / 1000).toFixed(1) }));
-  wrap.append(ax);
+  d.ax = el("div", { className: "xp-ax" }); for (let i = 0; i <= 4; i++) d.ax.append(el("span"));
+  wrap.append(d.ax);
   wrap.append(el("p", { className: "cardnote", textContent: "The radio hears no messages while it scans. Live stops after 2 minutes. A recording goes on for as long as you choose and ends in a small file of about 1 KB with a summary of what stands out. The dashed vertical line is the Må:rse channel." }));
   if (!transport) wrap.append(el("p", { className: "warn", textContent: "Connect to your device first." }));
   else if (!direct && radioMissing()) wrap.append(el("p", { className: "cardnote", textContent: "This needs a radio connected to this computer by USB or Bluetooth." }));
@@ -11247,7 +11753,7 @@ function xpRecordingsTab(wrap) {
     let info = "";
     try { const r = SR.parse(xpUnB64(rc.b64)); info = `${xpClock(r.lengthMs / 1000)} · ${xpSize(r.size)} · ${r.groups().filter(g => g.severity !== "Low").length} things stand out`; } catch { info = "damaged"; }
     const row = el("div", { className: "xp-row" + (rc.id === xp.openId ? " on" : "") },
-      el("div", { className: "grow" }, el("b", { textContent: rc.name }), el("div", { className: "muted", textContent: new Date(rc.at).toLocaleString() + " · " + info })),
+      el("div", { className: "grow" }, el("b", { textContent: rc.name, translate: false }), el("div", { className: "muted", textContent: new Date(rc.at).toLocaleString() + " · " + info })),
       el("button", { className: "sm", textContent: "Open", onclick: () => { xp.openId = rc.id; renderChat(); } }),
       el("button", { className: "sm", textContent: "Save file", onclick: () => {
         const a = el("a", { href: URL.createObjectURL(new Blob([xpUnB64(rc.b64)], { type: "application/octet-stream" })), download: rc.name.replace(/[^\w.-]+/g, "-") + ".msr" });
@@ -13113,9 +13619,9 @@ function muBoard(line, lines, i, base) {
   const when = (t) => { const d = new Date(t * 1000), s = (Date.now() - d) / 1000; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : s < 86400 ? d.toTimeString().slice(0, 5) : d.toLocaleDateString([], { day: "numeric", month: "short" }); };
   if (style === "table") {
     const tb = el("table");
-    for (const n of notes) tb.append(el("tr", {}, el("td", {}, el("b", {}, n.name)), el("td", { className: "muted" }, when(n.at)), el("td", {}, n.text)));
+    for (const n of notes) tb.append(el("tr", {}, el("td", {}, el("b", { translate: false }, n.name)), el("td", { className: "muted" }, when(n.at)), el("td", { translate: false }, n.text)));
     box.append(el("div", { className: "tbl" }, tb));
-  } else for (const n of notes) box.append(el("div", { className: "mu-note" }, el("b", {}, n.name), el("span", {}, n.text), el("small", {}, when(n.at))));
+  } else for (const n of notes) box.append(el("div", { className: "mu-note" }, el("b", { translate: false }, n.name), el("span", { translate: false }, n.text), el("small", {}, when(n.at))));
   if (!notes.length) box.append(el("div", { className: "muted" }, "No notes yet. Be the first."));
   if (path && base) {
     const form = el("form", { className: "mu-write" });
@@ -13176,7 +13682,7 @@ function renderPages(box) {
   input.inputMode = "url";
   const shown = el("div", { className: "bshown" });
   if (cur && title) {
-    shown.append(el("b", {}, title), el("small", {}, [label(cur.addr) + (cur.path === "index" ? "" : " / " + cur.path), pages.lora.get(cur.addr) !== false ? t("over LoRa") : t("direct"), cached ? t("fetched {0}", new Date(cached.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""].filter(Boolean).join(" · ")));
+    shown.append(el("b", { translate: false }, title), el("small", { translate: false }, [label(cur.addr) + (cur.path === "index" ? "" : " / " + cur.path), pages.lora.get(cur.addr) !== false ? t("over LoRa") : t("direct"), cached ? t("fetched {0}", new Date(cached.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""].filter(Boolean).join(" · ")));
     shown.onclick = () => { shown.remove(); pill.append(input); input.focus(); input.select(); };
     pill.append(shown);
   } else pill.append(input);
@@ -13880,6 +14386,10 @@ function el(tag, props = {}, ...kids) {
   for (const k of kids) e.append(k);
   return e;
 }
+// Names, messages and file names that a person chose are never translated.
+function userText(elm, text, isUser = true) { elm.translate = !isUser; elm.textContent = text; }
+const userCell = text => el("span", { textContent: text, translate: false });
+const userOption = (text, value) => Object.assign(new Option(text, value), { translate: false });
 function qrBox(text) {
   const w = el("div", { className: "qr" });
   try { w.innerHTML = QR.svg(text); } catch (e) { w.textContent = "(The QR code could not be made: " + e.message + ")"; }
@@ -13982,7 +14492,7 @@ function renderSecurityView(box) {
 
   if (v === "verify" && kind === "dm") {
     title("Safety number");
-    $("chat-sub").textContent = label(addr);
+    userText($("chat-sub"), label(addr));
     const theirs = contactKeys[addr];
     if (!state.meKey || !theirs) {
       wrap.append(el("div", { className: "card warnc" }, el("p", { className: "cardnote", textContent: !state.meKey
@@ -14172,7 +14682,7 @@ function renderBackup(box) {
   // 4. Import.
   const file = el("input", { type: "file", accept: ".maarse-backup,application/json", hidden: true });
   const fname = el("span", { textContent: "No file chosen" });
-  file.onchange = () => { fname.textContent = file.files[0] ? file.files[0].name : t("No file chosen"); };
+  file.onchange = () => { userText(fname, file.files[0] ? file.files[0].name : t("No file chosen"), !!file.files[0]); };
   const pick = dbtn("Choose a file …", () => file.click(), "ghost");
   const paste = el("textarea", { rows: 2, placeholder: "… or paste the content here", style: "width:100%" });
   const ip = pass("Password");
@@ -14459,10 +14969,13 @@ function mcCheckMentions(rows) {
   if (mcMentionSeen.size > 500) mcMentionSeen.clear();
 }
 
-// The Maarse name is also the MeshCore node's name.
+// The account name is also the MeshCore node's name. Only a name the person has confirmed is sent, with its
+// version: the backbone keeps the newest, so a device that has been away cannot bring an old name back.
 function mcSyncName() {
-  const name = (state.myName || "").trim().slice(0, 31);
-  if (name && name !== mc.sentName && enc.encode(name).length <= 31) { mc.sentName = name; mcAsk("set-name:" + hex(enc.encode(name))); }
+  const n = acctNames();
+  if (mc.link.state !== 2 || !n || !n.version || !n.name) return;
+  const change = hex(enc.encode(n.name)) + ":" + n.version;
+  if (change !== mc.sentName) { mc.sentName = change; mcAsk("set-name:" + change); }
 }
 
 // The backbone takes one request at a time (a new session closes the last), so they wait in line.
@@ -14840,7 +15353,7 @@ function mcNodeRow(n) {
   star.onclick = e => { e.stopPropagation(); mcAsk("favorite:" + n.key + ":" + (n.favorite ? 0 : 1), () => mcAsk("nodes")); };
   const row = el("div", { className: "mc-row", title: n.key },
     el("span", { className: "mc-ico " + (MC_CLASS[n.type] || "chat"), textContent: glyph }),
-    el("div", { className: "t" }, el("b", { textContent: name }), el("small", { textContent: (MC_TYPES[n.type] || "Node") + " · " + mcHops(n.hops) })),
+    el("div", { className: "t" }, el("b", { textContent: name, translate: false }), el("small", { textContent: (MC_TYPES[n.type] || "Node") + " · " + mcHops(n.hops) })),
     el("div", { className: "r" }, el("span", { textContent: n.seen ? mcSnr(n) : "" }), el("small", { textContent: mcAgo(n.seen) })), star);
   row.onclick = () => { mc.node = n.key; mc.sig = ""; renderChat(); };
   return row;
@@ -14849,10 +15362,12 @@ function mcNodeRow(n) {
 function renderMeshcoreNode(panel, n) {
   const name = mcLabel(n);
   const kind = (MC_TYPES[n.type] || "Node").toLowerCase();
-  $("chat-title").textContent = name;
+  userText($("chat-title"), name);
   $("chat-sub").textContent = t("MeshCore " + kind);
   const back = el("button", { type: "button", className: "mc-scan", textContent: "← All nodes" });
-  back.onclick = () => { mc.node = null; mc.loggedIn = null; mc.sig = ""; setView("node"); };
+  const fromRepeaters = state.mcBack === "repeaters";
+  if (fromRepeaters) back.hidden = true;   // the header's Back leads to Repeaters
+  back.onclick = () => { mc.node = null; mc.loggedIn = null; mc.sig = ""; setView(fromRepeaters ? "repeaters" : "node"); };
   const star = el("button", { type: "button", className: "mc-star" + (n.favorite ? " on" : ""), textContent: n.favorite ? "★ Favourite" : "☆ Add to favourites" });
   star.onclick = () => mcAsk("favorite:" + n.key + ":" + (n.favorite ? 0 : 1), () => mcAsk("nodes"));
   const admin = n.type >= 2 && n.type <= 4;   // repeaters, rooms and sensors are logged in to
@@ -14860,7 +15375,7 @@ function renderMeshcoreNode(panel, n) {
   panel.append(el("div", { className: "btnrow" }, back, star),
     el("div", { className: "card", style: "text-align:center;display:grid;gap:8px;justify-items:center" },
       el("span", { className: "mc-ico " + (MC_CLASS[n.type] || "chat"), textContent: admin ? (n.type === 2 ? "R" : "⌂") : ((name.match(/[\p{L}\p{N}]/u) || ["?"])[0]).toUpperCase(), style: "width:72px;height:72px;font-size:28px" }),
-      el("b", { textContent: name, style: "font-size:20px" }),
+      el("b", { textContent: name, translate: false, style: "font-size:20px" }),
       el("div", {}, el("span", { className: "mc-tag", textContent: t("MeshCore " + kind + (n.type === 1 ? " node" : "")) }), " ", el("code", { textContent: n.key.slice(0, 4) + "…" + n.key.slice(-4) }))),
     el("div", { className: "mc-facts" },
       ...[["Last heard", mcAgo(n.seen)], ["Hops", String(n.hops)], ["SNR / RSSI", n.seen ? (n.snr > 0 ? "+" : "") + Math.round(n.snr) + " dB / " + Math.round(n.rssi) : "-"], ["Times heard", String(n.count)]]
@@ -14871,10 +15386,22 @@ function renderMeshcoreNode(panel, n) {
     panel.append(write);
     return;
   }
-  panel.append(el("div", { className: "card" }, el("p", { className: "cardnote", textContent: "Administration needs the repeater's own password. Log in to see its status and run commands." })));
+  // The access this device had at the last login (My repeaters); the password itself is never saved.
+  const access = repAccessState(repMcKey(n.key)), [words, dot] = repAccessWords(access, true);
+  panel.append(el("div", { className: "card rpx" }, el("div", { className: "rp-chip", role: "status", style: "justify-self:start" }, el("i", { className: "dot " + dot, "aria-hidden": "true" }), t(words)),
+    el("p", { className: "cardnote", textContent: "Administration needs the repeater's own password. Log in to see its status and run commands." })));
   const login = el("button", { type: "button", className: "mc-big", textContent: "Log in" });
   login.onclick = () => mcLoginSheet(n, name);
   panel.append(login);
+  if (access !== "unknown") {
+    const rm = el("button", { type: "button", className: "rp-danger", textContent: t("Remove from My repeaters") });
+    rm.onclick = async () => {
+      if (!await askConfirm(t("Remove {0} from My repeaters?", name) + "\n\n" + t("Only this device forgets it. The repeater keeps its settings and its passwords. It comes back the next time you log in as administrator."), t("Remove"), true)) return;
+      const old = repAccessForget(repMcKey(n.key)); mc.sig = ""; renderChat();
+      toast(t("Removed from My repeaters"), () => { repAccessRestore(repMcKey(n.key), old); mc.sig = ""; renderChat(); });
+    };
+    panel.append(el("div", { className: "rpx" }, rm));
+  }
 }
 
 // The login sheet: the password is not saved and only used for this session.
@@ -14976,6 +15503,8 @@ function repStart(n) {
       else { rep.loginKind = 3; rep.loginNote = s; }
     }
     if (rep.loginKind === 0) { rep.loginKind = 3; rep.loginNote = "No answer from the repeater."; }
+    // My repeaters: administrator, guest, or refused (no answer is not a refusal).
+    if (rep.key === n.key && rep.loginNote !== "No answer from the repeater.") repAccessMark(repMcKey(n.key), rep.loginKind === 1 ? "ok" : rep.loginKind === 2 ? "guest" : "no");
     if (rep.key === n.key) { mc.sig = ""; if (state.view === "mcnodes") renderChat(); }
   })();
 }
@@ -15061,6 +15590,8 @@ function repStatusTab(key, admin) {
     if (repFailed(text)) { rep.statusNote = text.replace(/^ERROR /, ""); paint(); return; }
     rep.status = {};
     for (const line of text.split("\n")) { const i = line.indexOf(" "); if (i > 0) rep.status[line.slice(0, i)] = line.slice(i + 1); }
+    repSignalMark(repMcKey(key), repNum(rep.status.noise_floor), repNum(rep.status.last_rssi), repNum(rep.status.last_snr));
+    if (rep.sigBox) { const r = repAccessGet(repMcKey(key)) || {}; rep.sigBox.replaceChildren(...signalCard(r.noise ?? null, r.rssi ?? null, r.snr ?? null, r.sigAt || 0)); }
     paint();
     if (admin) { const c = await repCommand(key, "clock"); if (!repFailed(c)) { rep.clock = repReply(c); paint(); } }
   };
@@ -15068,22 +15599,21 @@ function repStatusTab(key, admin) {
   function paint() {
     box.replaceChildren();
     const s = rep.status;
+    if (rep.heroVal) { const mv = +s.battery_mv; rep.heroVal.textContent = mv ? Math.max(0, Math.min(100, Math.round((mv - 3000) / 12))) + " % " + t("battery") : ""; }
     if (rep.statusNote) box.append(repEl("p", "mc-msg err", rep.statusNote));
     else if (!Object.keys(s).length) box.append(repEl("p", "hint", "Asking the node for its status…"));
     if (s.battery_mv) { const mv = +s.battery_mv; box.append(item("Battery", Math.max(0, Math.min(100, Math.round((mv - 3000) / 12))) + "% / " + (mv / 1000).toFixed(2) + "v")); }
     if (rep.clock) box.append(item("Clock", rep.clock));
     if (s.uptime) box.append(item("Uptime", repDuration(+s.uptime)));
     if (s.tx_airtime) box.append(item("Total Airtime", "TX: " + repDuration(+s.tx_airtime) + "\nRX: " + repDuration(+s.rx_airtime)));
-    if (s.last_rssi) box.append(item("Last RSSI", s.last_rssi));
-    if (s.last_snr) box.append(item("Last SNR", s.last_snr));
-    if (s.noise_floor) box.append(item("Noise Floor", s.noise_floor + "dB"));
+    // Last RSSI, SNR and the noise floor are in the Signal card above (repSignalMark).
     if (s.sent) box.append(item("Packets Sent", s.sent + "  (flood " + s.sent_flood + ", direct " + s.sent_direct + ")"));
     if (s.recv) box.append(item("Packets Received", s.recv + "  (flood " + s.recv_flood + ", direct " + s.recv_direct + ")"));
     if (s.dups_flood) box.append(item("Duplicates", "flood " + s.dups_flood + ", direct " + s.dups_direct));
     if (s.errors) box.append(item("Errors", "events " + s.errors + ", receive errors " + s.recv_errors + "  ·  queue " + s.queue));
-    box.append(repButton("⟳ Refresh", load, "mc-scan"));
+    box.append(repButton(t("Ask again"), load, "mc-scan"));
   }
-  paint(); load();
+  paint(); if (!Object.keys(rep.status).length) load();
   return box;
 }
 
@@ -15140,22 +15670,29 @@ function repRadioCard(key) {
   return wrap;
 }
 
-function repSettingsTab(key) {
+// The segments of a logged-in MeshCore repeater: the same words and order as a Må:rse repeater and the Android app.
+// Which segment each tool lives in (docs/design/repeater-admin.md); Restart and Log out are red buttons, not rows.
+const REP_SEGMENTS = ["Overview", "Radio", "Neighbours", "Advanced"];
+const REP_TOOL_SEG = { owner: 0, advert: 0, position: 0, clock: 0, telemetry: 0, version: 0, repeat: 1, network: 1, intervals: 1, regions: 1, access: 3, adminpw: 3, guestpw: 3, identity: 3 };
+function repToolRows(seg, admin) {
+  const list = REP_TOOLS.filter(x => REP_TOOL_SEG[x.id] === seg && (admin || x.id === "telemetry"));
+  if (!list.length) return "";
+  return hubGroup(seg === 0 ? "Tools" : seg === 3 ? "Console and access" : "More settings", [
+    seg === 3 ? hubRow("diag", "Console", "Type MeshCore commands; replies take a few seconds", () => { rep.tool = "console"; repPaint(); }) : null,
+    ...list.map(x => hubRow(x.id === "telemetry" ? "status" : x.id === "position" ? "pin" : /pw|access|identity/.test(x.id) ? "key" : x.id === "clock" ? "clock" : "radio", x.title, x.sub, () => { rep.tool = x.id; repPaint(); }))]);
+}
+function repAdvancedTab(key, admin) {
   const box = repEl("div", "mc-tab");
-  const section = title => box.append(repEl("h3", "grp", title));
-  section("Public Info");
-  box.append(repField(key, { label: "Name", get: "get name", set: v => "set name " + v }));
+  box.append(repEl("h3", "grp", "Public info"), repField(key, { label: "Name", get: "get name", set: v => "set name " + v }));
   const pk = repEl("div", "mc-field"); pk.append(el("small", { textContent: "Public key" }), el("code", { textContent: key, style: "word-break:break-all;font-size:12px" }));
-  box.append(pk);
-  section("Radio Settings");
-  box.append(repRadioCard(key));
-  section("Extra Tools");
-  for (const tool of REP_TOOLS) {
-    const row = repEl("div", "mc-row");
-    row.append(repEl("div", "t")); row.firstChild.append(el("b", { textContent: tool.title }), el("small", { textContent: tool.sub }));
-    row.append(el("span", { textContent: "›", style: "font-size:22px;color:var(--muted)" }));
-    row.onclick = () => { rep.tool = tool.id; repPaint(); };
-    box.append(row);
+  box.append(pk, repToolRows(3, admin));
+  if (admin) {
+    const rb = el("button", { type: "button", className: "rp-danger", textContent: t("Restart the repeater") });
+    rb.onclick = async () => {
+      if (!await askConfirm(t("Restart {0}?", rep.name) + "\n\n" + t("The repeater is off the air for a moment and you are logged out."), t("Restart"), true)) return;
+      toast(repReply((await repCommand(key, "reboot")).replace(/^ERROR /, "")) || t("Restarting…"));
+    };
+    box.append(rb);
   }
   return box;
 }
@@ -15163,12 +15700,12 @@ function repSettingsTab(key) {
 function repToolScreen(key, id) {
   const tool = REP_TOOLS.find(x => x.id === id);
   const box = repEl("div", "mc-tab");
-  box.append(el("h3", { textContent: tool.title }), el("small", { textContent: tool.sub, className: "mc-note" }));
+  box.append(el("small", { textContent: tool.sub, className: "mc-note" }));
   const result = repEl("div", "mc-console"); result.hidden = true; result.style.minHeight = "0";
   const show = text => { result.hidden = false; result.textContent = repReply(String(text).replace(/^ERROR /, "")); };
   for (const f of tool.fields || []) box.append(repField(key, f));
   for (const [label, cmd, warn, danger] of tool.actions || []) {
-    const b = repButton(label, async () => { if (warn && !await askConfirm(label + "?\n\n" + warn)) return; show(await repCommand(key, cmd)); }, "mc-big" + (danger ? " danger" : ""));
+    const b = repButton(label, async () => { if (warn && !await askConfirm(t(label) + "?\n\n" + t(warn), t(label), !!danger)) return; show(await repCommand(key, cmd)); }, danger ? "rp-danger" : "mc-big");
     box.append(b);
   }
   box.append(result);
@@ -15259,23 +15796,33 @@ function repNeighboursPanel(key) {
   return box;
 }
 
-// Redraws the body (tab or tool); the header and tab bar stay.
+// Redraws the body (segment or tool); the header stays.
 function repPaint() {
   if (!rep.root) return;
   const admin = rep.loginKind === 1;
   rep.body.replaceChildren();
-  for (const b of rep.tabs.querySelectorAll("button")) b.classList.toggle("on", +b.dataset.tab === rep.tab && !rep.tool);
-  rep.tabs.hidden = !!rep.tool;
-  rep.back.onclick = () => { if (rep.tool) { rep.tool = null; repPaint(); } else { mc.loggedIn = null; rep.key = null; mc.sig = ""; renderChat(); } };
-  if (rep.tool) rep.body.append(repToolScreen(rep.key, rep.tool));
-  else if (rep.tab === 0) rep.body.append(repStatusTab(rep.key, admin));
-  else if (rep.tab === 1) rep.body.append(repTerminalTab(rep.key));
-  else rep.body.append(repSettingsTab(rep.key));
+  for (const b of rep.tabs.querySelectorAll("button")) { const on = +b.dataset.tab === rep.tab && !rep.tool; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.setAttribute("aria-pressed", String(on)); }
+  rep.tabs.hidden = !!rep.tool; rep.hero.hidden = !!rep.tool; rep.out.hidden = !!rep.tool;
+  // The header's Back leads out of the page; this one only closes a tool.
+  userText(rep.back, "← " + rep.name); rep.back.hidden = !rep.tool;
+  rep.back.onclick = () => { if (rep.tool) { rep.tool = null; repPaint(); } else { mc.loggedIn = null; rep.key = null; mc.sig = ""; if (state.mcBack === "repeaters") { mc.node = null; setView("repeaters"); } else renderChat(); } };
+  const mv = +rep.status.battery_mv;
+  rep.heroVal.textContent = mv ? Math.max(0, Math.min(100, Math.round((mv - 3000) / 12))) + " % " + t("battery") : "";
+  if (rep.tool === "console") { rep.body.append(repEl("h3", "grp", "Console"), repTerminalTab(rep.key)); return; }
+  if (rep.tool) { const tool = REP_TOOLS.find(x => x.id === rep.tool); rep.body.append(repEl("h3", "grp", tool ? tool.title : ""), repToolScreen(rep.key, rep.tool)); return; }
+  if (rep.tab === 0) {
+    const r = repAccessGet(repMcKey(rep.key)) || {};
+    rep.sigBox = el("div"); rep.sigBox.append(...signalCard(r.noise ?? null, r.rssi ?? null, r.snr ?? null, r.sigAt || 0));
+    rep.body.append(rep.sigBox, repEl("h3", "grp", "Status"), el("div", { className: "card" }, repStatusTab(rep.key, admin)), repToolRows(0, admin));
+  }
+  else if (rep.tab === 1) rep.body.append(repEl("h3", "grp", "Radio"), repRadioCard(rep.key), repToolRows(1, admin));
+  else if (rep.tab === 2) rep.body.append(repEl("h3", "grp", "Neighbours"), repNeighboursPanel(rep.key));
+  else rep.body.append(repAdvancedTab(rep.key, admin));
 }
 
 function renderRepeaterAdmin(panel, n, name) {
   const key = n.key;
-  $("chat-title").textContent = name;
+  userText($("chat-title"), name);
   $("chat-sub").textContent = t("MeshCore " + (MC_TYPES[n.type] || "node").toLowerCase());
   if (rep.key !== key) repStart(n);
   if (rep.loginKind === 0) {
@@ -15290,17 +15837,30 @@ function renderRepeaterAdmin(panel, n, name) {
   }
   const admin = rep.loginKind === 1;
   if (!rep.root) {
-    rep.root = repEl("div", "mc-admin");
-    rep.back = repButton("← " + (admin ? "Repeater Admin" : "Sensor"), () => {}, "mc-scan");
-    const head = repEl("div", "row"); head.append(rep.back, repButton("Log out", () => { mc.loggedIn = null; rep.key = null; mc.sig = ""; renderChat(); }, "mc-scan"));
-    const banner = repEl("div", "mc-banner" + (admin ? "" : " guest"), admin ? "You are logged in as an Admin" : "Logged in as a guest: status and sensor readings only");
+    rep.root = repEl("div", "mc-admin rpx");
+    rep.back = repButton("← " + t("Repeaters"), () => {}, "mc-scan");
+    const head = repEl("div", "row"); head.append(rep.back);
     rep.bar = repEl("div", "mc-bar"); rep.bar.append(el("i")); rep.bar.hidden = true;
-    rep.tabs = repEl("div", "mc-pills");
-    const tabs = admin ? [["Status", 0], ["Command Line", 1], ["Settings", 2]] : [["Status", 0]];
-    for (const [label, i] of tabs) { const b = repButton(label, () => { rep.tab = i; rep.tool = null; repPaint(); }); b.dataset.tab = i; rep.tabs.append(b); }
-    if (!admin) { const b = repButton("Telemetry", () => { rep.tool = "telemetry"; repPaint(); }); rep.tabs.append(b); }
+    const [words, dot] = admin ? ["You control it", "on"] : ["Guest access: status only", "amber"];
+    rep.heroVal = el("b", { className: "rp-val" });
+    rep.hero = el("div", { className: "card rp-hero" }, el("div", { className: "rp-art mc", "aria-hidden": "true" }, hubIcon("radio")),
+      el("b", { className: "rp-title", textContent: name, translate: false }), el("span", { className: "tagmc", textContent: "MeshCore" }), rep.heroVal,
+      el("div", { className: "rp-chip", role: "status" }, el("i", { className: "dot " + dot, "aria-hidden": "true" }), t(words)));
+    rep.tabs = el("div", { className: "seg rp-seg", role: "tablist", "aria-label": t("Parts of the repeater page") });
+    REP_SEGMENTS.forEach((label, i) => {
+      const off = !admin && i > 0;
+      const b = repButton(t(label), () => { if (off) { toast(b.title); return; } rep.tab = i; rep.tool = null; repPaint(); });
+      b.setAttribute("role", "tab"); b.dataset.tab = i;
+      if (off) { b.classList.add("off"); b.title = t("Log in with the administrator password to change this repeater."); }
+      rep.tabs.append(b);
+    });
     rep.body = repEl("div");
-    rep.root.append(head, banner, rep.bar, rep.tabs, rep.body);
+    rep.out = el("button", { type: "button", className: "rp-danger", textContent: t("Log out") });
+    rep.out.onclick = async () => {
+      if (!await askConfirm(t("Log out of {0}?", name) + "\n\n" + t("You need the password again to manage it. The repeater keeps running."), t("Log out"), true)) return;
+      mc.loggedIn = null; rep.key = null; mc.sig = ""; renderChat();
+    };
+    rep.root.append(head, rep.bar, rep.hero, rep.tabs, rep.body, rep.out);
     repPaint();
   }
   panel.append(rep.root);
@@ -16147,7 +16707,7 @@ const TR_FILTERS = [["all", "Everything"], ["packets", "Packets in and out"], ["
 const trHex = id => { try { return BigInt(id).toString(16).padStart(16, "0"); } catch { return ""; } };
 const trMs = ms => ms == null ? "" : ms < 1000 ? ms + " ms" : (ms / 1000).toFixed(ms < 10000 ? 1 : 0) + " s";
 // A name for an address: a channel we are in by its name, else the contact's name.
-const trWho = h => { if (!h) return ""; const a = String(h).toLowerCase(); return state.channels.has(a) ? "#" + state.channels.get(a) : label(a); };
+const trWho = h => { if (!h) return ""; const a = String(h).toLowerCase(); return state.channels.has(a) ? I18N.keep("#" + state.channels.get(a)) : label(a); };
 // An acknowledgement or a route reply is addressed to a one-time token, not to a node.
 const trDest = e => ["Ack", "PathResponse"].includes(e.ptype) ? "token " + String(e.dest || "").slice(0, 4) : trWho(e.dest);
 const trTime = e => e.wall ? new Date(e.wall).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + "." + String(e.wall % 1000).padStart(3, "0") : "";
@@ -16348,11 +16908,11 @@ function trWaiting(wrap) {
   const journeyBtn = id => id ? el("button", { className: "sm", textContent: "Journey", onclick: () => { TR.journey = id; TR.tab = "live"; renderChat(); } }) : "";
   wrap.append(el("h4", { textContent: "Messages and route searches" }));
   if (!w.router.length) wrap.append(el("p", { className: "hint", textContent: "Nothing is waiting: every message has been acknowledged or given up." }));
-  else wrap.append(table(["Waiting for", "To", "For", "Tries", ""], w.router.map(r => [r.what + (r.kind ? ` (${r.kind})` : ""), r.name || trWho(r.dest), r.for_s != null ? r.for_s + " s" : r.retry_in_s != null ? `next try in ${r.retry_in_s} s` : "", r.tries ?? "", journeyBtn(r.msg)])));
+  else wrap.append(table(["Waiting for", "To", "For", "Tries", ""], w.router.map(r => [r.what + (r.kind ? ` (${r.kind})` : ""), userCell(r.name || trWho(r.dest)), r.for_s != null ? r.for_s + " s" : r.retry_in_s != null ? `next try in ${r.retry_in_s} s` : "", r.tries ?? "", journeyBtn(r.msg)])));
   wrap.append(el("h4", { textContent: "DHT lookups on their way" }));
-  wrap.append(w.dht.length ? table(["Looking for", "For"], w.dht.map(d => [d.name || trWho(d.dest), d.for_s + " s"])) : el("p", { className: "hint", textContent: "None." }));
+  wrap.append(w.dht.length ? table(["Looking for", "For"], w.dht.map(d => [userCell(d.name || trWho(d.dest)), d.for_s + " s"])) : el("p", { className: "hint", textContent: "None." }));
   wrap.append(el("h4", { textContent: "Remote radios: waiting for a reply" }));
-  wrap.append(w.remote.length ? table(["Radio", "Command", "For", ""], w.remote.map(d => [d.name || trWho(d.dest), d.op, d.for_s + " s", journeyBtn(d.msg)])) : el("p", { className: "hint", textContent: "None." }));
+  wrap.append(w.remote.length ? table(["Radio", "Command", "For", ""], w.remote.map(d => [userCell(d.name || trWho(d.dest)), d.op, d.for_s + " s", journeyBtn(d.msg)])) : el("p", { className: "hint", textContent: "None." }));
   wrap.append(el("h4", { textContent: "Your radios" }));
   wrap.append(el("p", { className: "hint", textContent: "What the radio itself counts (asked every 10 seconds): packets waiting in its send queue, airtime used of the allowed share, how often it had to wait because the channel was busy or the airtime budget was used up. The state of each single packet in the radio comes with a later firmware." }));
   if (!w.radios.length) wrap.append(el("p", { className: "hint", textContent: "No radio is attached to this host (or it has not answered yet)." }));
@@ -16660,18 +17220,19 @@ function renderBatch(box) {
   wrap.append(el("p", { className: "cardnote", textContent: "You must be an administrator of each one. A repeater that does not answer is marked and nothing is queued for it." }));
   const q = el("input", { type: "search", value: BATCH.query, placeholder: "Search repeaters", "aria-label": "Search repeaters" });
   q.oninput = () => { BATCH.query = q.value; renderChat(); setTimeout(() => $("chat")?.querySelector('input[type="search"]')?.focus(), 0); };
-  const reps = [...state.nodeInfo.values()].filter(n => n.role >= 1 && n.role <= 3 && !n.person && (!BATCH.query || label(n.addr).toLowerCase().includes(BATCH.query.toLowerCase())))
+  // This changes repeaters, so only the ones you control are listed (design rule 3): the same list as My repeaters.
+  const reps = [...state.nodeInfo.values()].filter(n => n.role >= 1 && n.role <= 3 && !n.person && repAccessState(n.addr) === "control" && (!BATCH.query || label(n.addr).toLowerCase().includes(BATCH.query.toLowerCase())))
     .sort((a, b) => namedFirst(label(a.addr), label(b.addr)));
   const list = el("div", { className: "picklist" });
   const fold = BATCH.query ? { shown: reps, capped: false } : foldUnnamed(reps, n => !isUnnamedName(label(n.addr)) || BATCH.picked.has(n.addr), BATCH.all);
   for (const n of fold.shown) {
     const cb = el("input", { type: "checkbox", checked: BATCH.picked.has(n.addr), disabled: BATCH.running });
     cb.onchange = () => { if (cb.checked && BATCH.picked.size >= BATCH.max) { cb.checked = false; return; } cb.checked ? BATCH.picked.add(n.addr) : BATCH.picked.delete(n.addr); renderChat(); };
-    list.append(el("label", {}, cb, el("span", { textContent: label(n.addr) })));
+    list.append(el("label", {}, cb, el("span", { textContent: label(n.addr), translate: false })));
   }
   if (fold.capped) list.append(el("button", { type: "button", className: "sm ghost", textContent: BATCH.all ? t("Show fewer") : t("Show all {0}", reps.length), onclick: () => { BATCH.all = !BATCH.all; renderChat(); } }));
-  wrap.append(el("div", { className: "card" }, el("h4", { textContent: t("Repeaters ({0} of {1} chosen)", BATCH.picked.size, BATCH.max) }), ...(reps.length > 5 || BATCH.query ? [q] : []),
-    reps.length ? list : el("p", { className: "cardnote", textContent: "No repeater has been heard yet." })));
+  wrap.append(el("div", { className: "card" }, el("h4", { textContent: t("My repeaters ({0} of {1} chosen)", BATCH.picked.size, BATCH.max) }), ...(reps.length > 5 || BATCH.query ? [q] : []),
+    reps.length ? list : el("p", { className: "cardnote", textContent: "None of your repeaters has answered you as administrator yet. Open a repeater under Repeaters and ask for its status; then it appears here." })));
   const names = el("input", { value: BATCH.names, placeholder: "Areas, separated by commas, e.g. dk, nordjylland", "aria-label": "Areas" });
   names.oninput = () => { BATCH.names = names.value; };
   const strict = el("input", { type: "checkbox", checked: BATCH.strict, onchange: () => { BATCH.strict = strict.checked; } });
@@ -16683,7 +17244,277 @@ function renderBatch(box) {
   if (BATCH.rows.length) {
     const words = { waiting: "Waiting", sending: "Sending…" };
     wrap.append(el("div", { className: "card" }, el("h4", { textContent: t("Status") }), el("div", { className: "dgroup" },
-      ...BATCH.rows.map(r => el("div", { className: "drow" }, el("span", { textContent: r.name }), el("b", { textContent: words[r.status] || r.note }))))));
+      ...BATCH.rows.map(r => el("div", { className: "drow" }, el("span", { textContent: r.name, translate: false }), el("b", { textContent: words[r.status] || r.note }))))));
+  }
+}
+
+// ---- Repeaters: the one home of repeater administration (docs/design/repeater-admin.md) ----
+// "My repeaters" are the ones that answered this device as administrator. Må:rse has no owner record: a repeater takes
+// orders from the devices on its administrator list (up to four) and answers others "not an administrator". A MeshCore
+// repeater uses passwords: an administrator login gives control, a guest login only shows its status. Remembered in this
+// browser only. The same rules and words as the Android app (RepeaterAccess.kt, RepeatersUi.kt).
+const RP = { query: "", all: false, seg: 0 };
+const repAccessAll = () => store.get("repeater-access", {});
+const repAccessGet = k => repAccessAll()[k] || null;
+function repAccessState(k) {
+  const r = repAccessGet(k);
+  if (!r) return "unknown";
+  if (r.ok && r.ok >= (r.no || 0) && r.ok >= (r.guest || 0)) return "control";
+  if (r.guest && r.guest >= (r.no || 0)) return "guest";
+  return r.no ? "refused" : "unknown";
+}
+function repAccessMark(k, what) {
+  const all = repAccessAll(), r = all[k] || { ok: 0, no: 0, guest: 0 };
+  r[what] = Date.now(); all[k] = r;
+  // Its name when last seen, so My repeaters can list it while it is not heard.
+  const nm = k.startsWith("mc:") ? (meshcoreAccess.nodes || []).find(x => x.key === k.slice(3))?.name : state.nodeInfo.get(k)?.name;
+  if (nm) r.name = nm;
+  store.set("repeater-access", all);
+}
+// Signal values a repeater reported (Må:rse stats 80, 34, 35; MeshCore noise_floor, last_rssi, last_snr), kept with their time
+// so the page shows the last known values and their age. Nothing is fetched by itself: each fetch costs airtime.
+function repSignalMark(k, noise, rssi, snr) {
+  if (noise == null && rssi == null && snr == null) return;
+  const all = repAccessAll(), r = all[k] || { ok: 0, no: 0, guest: 0 };
+  if (noise != null) r.noise = noise; if (rssi != null) r.rssi = rssi; if (snr != null) r.snr = snr;
+  r.sigAt = Date.now(); all[k] = r; store.set("repeater-access", all);
+}
+const repNum = v => { const n = parseFloat(v); return isFinite(n) ? Math.round(n) : null; };
+// The noise floor it reported in the last 24 hours, or null (the My repeaters list shows its word).
+const repRecentNoise = k => { const r = repAccessGet(k); return r && r.noise != null && Date.now() - (r.sigAt || 0) < 86400000 ? r.noise : null; };
+// The plain word and dot of a noise floor in dBm. The same thresholds as the Android app (SignalUi.kt noiseWord).
+const noiseWord = n => n < -110 ? ["Quiet", "on"] : n < -100 ? ["Some noise", "amber"] : ["Noisy", "bad"];
+// The signal card: the estimated noise floor big with its word, the last packet's RSSI and SNR, the age, and a small line of
+// the noise floor over 24 hours where history is kept. The same on the Radio page and a repeater's Overview (Android SignalCard).
+function signalCard(noise, rssi, snr, at, history, onRefresh, refreshText) {
+  const c = el("div", { className: "card rp-signal" });
+  c.append(el("div", { className: "cardnote", textContent: "Noise floor (estimated)" }));
+  if (noise == null) c.append(el("div", { className: "rp-sigbig", style: "font-size:22px", textContent: "No packets yet" }),
+    el("p", { className: "cardnote", textContent: "The noise floor is estimated from received packets. It shows up once the radio has heard one." }));
+  else {
+    const [w, d] = noiseWord(noise);
+    c.append(el("div", { className: "rp-sigrow" }, el("span", { className: "rp-sigbig", textContent: noise + " dBm", translate: false }),
+      el("span", { className: "rp-chip" }, el("span", { className: "dot " + d }), t(w))));
+  }
+  if (rssi != null || snr != null) c.append(el("div", { textContent: t("Last packet received: {0}", [rssi != null ? rssi + " dBm" : "", snr != null ? "SNR " + (snr > 0 ? "+" : "") + snr + " dB" : ""].filter(Boolean).join(" · ")) }));
+  c.append(el("div", { className: "cardnote", textContent: at ? t("Measured {0}", ago(at)) : t("Not measured yet") }));
+  const since = Date.now() / 1000 - 86400, pts = (history || []).filter(p => p[0] >= since);
+  if (pts.length >= 2) {
+    const lo = Math.min(...pts.map(p => p[1])) - 2, hi = Math.max(...pts.map(p => p[1])) + 2, t0 = pts[0][0], t1 = Math.max(t0 + 1, pts[pts.length - 1][0]);
+    const d = el("div", { className: "rp-spark" });
+    d.innerHTML = `<svg viewBox="0 0 300 40" preserveAspectRatio="none" role="img" aria-label="${t("Noise floor, last 24 h")}"><polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts.map(p => ((p[0] - t0) / (t1 - t0) * 300).toFixed(1) + "," + ((1 - (p[1] - lo) / (hi - lo)) * 40).toFixed(1)).join(" ")}"/></svg>`;
+    c.append(el("div", { className: "cardnote", textContent: "Noise floor, last 24 h" }), d);
+  }
+  if (onRefresh) c.append(dbtn(refreshText || "Measure again", onRefresh));
+  const why = el("details", { className: "card rp-why" }, el("summary", { textContent: "What is the noise floor?" }),
+    el("p", { textContent: "The radio estimates the noise floor from the packets it receives: the background it hears between them. With no packets yet there is no estimate. Below -110 dBm is quiet, -110 to -100 dBm some noise, above -100 dBm noisy; noise makes weak signals harder to hear. RSSI is how strong the last packet was, SNR how far it stood above the noise." }));
+  return [el("h3", { className: "grp", textContent: "Signal" }), c, why];
+}
+function repAccessForget(k) { const all = repAccessAll(), old = all[k]; delete all[k]; store.set("repeater-access", all); return old; }
+function repAccessRestore(k, r) { const all = repAccessAll(); all[k] = r; store.set("repeater-access", all); }
+// Every reply that comes back from another node over remote control (onEvent, case "remoteReply").
+function repAccessOnReply(from, i) {
+  if (!i) return;
+  if (i.type === "error") { if (/not an administrator/i.test(i.text || "")) repAccessMark(from, "no"); }
+  else if (["stats", "neighbors", "radio", "name", "regions", "sharing", "site", "bleName", "blePin"].includes(i.type)) repAccessMark(from, "ok");
+  if (i.type === "stats" && i.items) { const m = new Map(i.items); repSignalMark(from, m.get(80) ?? null, m.get(34) ?? null, m.get(35) ?? null); }
+}
+const repMcKey = k => "mc:" + k;
+// The plain words and dot of an access state, for the status hero.
+function repAccessWords(s, mcNode) {
+  return { control: ["You control it", "on"], guest: ["Guest access: status only", "amber"],
+    refused: [mcNode ? "Your login was not accepted" : "Does not take orders from this device", "bad"],
+    unknown: [mcNode ? "Not logged in" : "Not checked yet", "amber"] }[s];
+}
+// Every repeater heard: Må:rse repeaters and backbones, MeshCore repeaters and rooms.
+function repItems() {
+  const out = [];
+  for (const k of state.nodeInfo.values()) {
+    if (!(k.role >= 1 && k.role <= 3) || k.person || k.addr === state.me) continue;
+    if (SN.list?.some(x => x.node === k.addr)) continue;
+    const nb = state.neighbors.find(x => k.addr.startsWith(x.prefix));
+    const ln = listName(label(k.addr));
+    out.push({ key: k.addr, mc: false, name: ln.title, code: ln.code, state: repAccessState(k.addr), snr: nb ? nb.snr : null,
+      at: k.at ? +k.at : 0, hops: k.hops ?? null, mv: k.telemetry?.mv || 0, fav: isFav("u", k.addr), kind: 2, noise: repRecentNoise(k.addr) });
+  }
+  if (mc.ready) for (const n of meshcoreAccess.nodes || []) {
+    if (n.type !== 2 && n.type !== 3) continue;
+    out.push({ key: n.key, mc: true, name: mcLabel(n), code: n.name ? "" : n.key.slice(0, 4), state: repAccessState(repMcKey(n.key)),
+      snr: n.seen ? Math.round(n.snr) : null, at: n.seen ? n.seen * 1000 : 0, hops: n.hops, mv: 0, fav: !!n.favorite, kind: n.type, noise: repRecentNoise(repMcKey(n.key)) });
+  }
+  // Repeaters you control that are not heard right now stay in My repeaters (by their stored name), so they are never lost
+  // because the page was reloaded or the radio is away. The same as the Android app.
+  const shown = new Set(out.map(r => r.mc ? repMcKey(r.key) : r.key));
+  for (const [k, r] of Object.entries(repAccessAll())) {
+    if (shown.has(k) || repAccessState(k) !== "control") continue;
+    const mcRep = k.startsWith("mc:"), key = mcRep ? k.slice(3) : k, ln = r.name ? { title: r.name, code: "" } : listName(mcRep ? key.slice(0, 8) : label(key));
+    out.push({ key, mc: mcRep, name: ln.title, code: ln.code, state: "control", snr: null, at: 0, hops: null, mv: 0, fav: mcRep ? false : isFav("u", key), kind: 2, noise: repRecentNoise(k) });
+  }
+  return out;
+}
+const repOrder = (a, b) => (b.fav - a.fav) || ((a.code ? 1 : 0) - (b.code ? 1 : 0)) || (b.at - a.at);
+function repSub(r) {
+  return [r.state === "refused" ? t("Does not take orders from this device") : r.state === "guest" ? t("Guest access: status only") : "",
+    r.mc ? t(r.kind === 3 ? "MeshCore room" : "MeshCore") : "",
+    r.mv ? (r.mv / 1000).toFixed(1) + " V" : "",
+    r.noise != null ? t("Noise: {0}", t(noiseWord(r.noise)[0])) : "",
+    r.hops != null ? hopPlain(Math.max(0, r.hops)) : "",
+    r.at ? t("heard {0}", ago(r.at)) : t("Not heard right now"), r.code].filter(Boolean).join(" · ");
+}
+function repRow(r) {
+  const title = el("span", { className: "rp-name" }, el("b", { textContent: (r.fav ? "★ " : "") + r.name, translate: false }));
+  if (r.state === "control") title.append(el("span", { className: "rp-tag", textContent: t("You control") }));
+  const b = el("button", { type: "button", className: "si rp-row" }, hubIcon("radio"), el("span", { className: "grow" }, title, el("small", { textContent: repSub(r) })));
+  if (r.mc) b.firstChild.classList.add("rp-mc");
+  if (r.state === "refused" || r.state === "guest") b.append(el("i", { className: "dot " + (r.state === "refused" ? "bad" : "amber"), "aria-hidden": "true" }));
+  if (r.snr != null) b.append(sigBars(r.snr));   // only a measured signal
+  b.onclick = () => repOpen(r);
+  return b;
+}
+function repOpen(r) {
+  if (r.mc) { mc.node = r.key; mc.sig = ""; state.mcBack = "repeaters"; setView("mcnodes"); return; }
+  state.target = r.key; RP.seg = 0; setView("repeater");
+}
+function renderRepeaters(box) {
+  const wrap = setPage(box, "Repeaters", "My repeaters first, then the others nearby");
+  wrap.classList.add("rpx");
+  const q = el("input", { type: "search", value: RP.query, placeholder: t("Search repeaters"), "aria-label": t("Search repeaters") });
+  q.oninput = () => { RP.query = q.value; renderChat(); setTimeout(() => { const f = $("messages").querySelector(".rpx input[type=search]"); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }, 0); };
+  wrap.append(el("div", { className: "rp-search" }, q));
+  const query = RP.query.trim().toLowerCase();
+  const all = repItems().filter(r => !query || r.name.toLowerCase().includes(query) || r.key.startsWith(query));
+  const mine = all.filter(r => r.state === "control").sort(repOrder), others = all.filter(r => r.state !== "control").sort(repOrder);
+  wrap.append(el("h3", { className: "grp", textContent: t("My repeaters ({0})", mine.length) }));
+  if (mine.length) wrap.append(el("div", { className: "card hubs" }, ...mine.map(repRow)));
+  else if (query) wrap.append(el("p", { className: "hint", textContent: "None of your repeaters matches." }));
+  else {
+    const setup = dbtn("Set up a repeater", () => $("btn-setup").click(), "primary");
+    setup.disabled = $("btn-setup").disabled;
+    wrap.append(el("div", { className: "card rp-empty" }, el("div", { className: "rp-art", "aria-hidden": "true" }, hubIcon("radio")),
+      el("h4", { textContent: t("No repeaters of yours yet") }),
+      el("p", { className: "cardnote", textContent: "A repeater shows up here when it answers you as its administrator. Open one below and ask for its status." }),
+      el("div", { className: "btnrow" }, setup), setup.disabled ? el("p", { className: "hint", textContent: "Connect a radio to this browser over USB or Bluetooth first." }) : ""));
+  }
+  wrap.append(el("h3", { className: "grp", textContent: t("Other repeaters nearby ({0})", others.length) }));
+  if (!others.length) wrap.append(el("p", { className: "hint", textContent: query ? "Nobody matches." : "No other repeater heard yet." }));
+  else {
+    const fold = query ? { shown: others, capped: false } : foldUnnamed(others, r => !r.code || r.fav, RP.all);
+    const card = el("div", { className: "card hubs" }, ...fold.shown.map(repRow));
+    wrap.append(card);
+    if (fold.capped) wrap.append(el("button", { type: "button", className: "sm ghost", textContent: RP.all ? t("Show fewer") : t("Show all {0}", others.length), onclick: () => { RP.all = !RP.all; renderChat(); } }));
+  }
+  const adv = advancedView();
+  wrap.append(hubGroup("More", [
+    adv ? hubRow("status", "Change several repeaters", "Regions on up to 10 of yours, one at a time", () => $("btn-batch").click(), { adv: true, disabled: $("btn-batch").disabled }) : null,
+    hubRow("chip", "Update a repeater", "Shortcut · You › Radio › Firmware", () => { state.target = null; setView("firmware"); }),
+    adv ? hubRow("nodes", "Network crawl", "Shortcut · You › Tools", () => { state.target = null; setView("diag"); }, { adv: true }) : null,
+    adv ? hubRow("key", "Administrators of your radio", "Shortcut · You › Network", () => { state.target = null; setView("radio"); }, { adv: true }) : null,
+  ]));
+  wrap.append(el("details", { className: "card rp-why" }, el("summary", { textContent: "How does the app know which ones are mine?" }),
+    el("p", { className: "cardnote", textContent: "Må:rse has no owner for a repeater. A repeater takes orders from the devices on its administrator list (up to four), set at the repeater itself. It shows up under My repeaters once it has answered this device as an administrator. A MeshCore repeater uses passwords instead: an administrator login gives control, a guest login only shows its status. This is remembered on this device only." })));
+}
+// One Må:rse repeater: status hero, Message and Trace, then Overview · Radio · Neighbours · Advanced.
+function renderRepeater(box) {
+  const a = state.target;
+  if (!a) { setView("repeaters"); return; }
+  const k = state.nodeInfo.get(a) || {}, name = label(a), st = repAccessState(a), [words, dot] = repAccessWords(st, false);
+  const wrap = setPage(box, name, nodeKindOf(a) === "Repeater" || nodeKindOf(a) === "Backbone" ? t("Repeater") : t("Manage radio"));
+  $("chat-title").setAttribute("translate", "no");
+  wrap.classList.add("rpx");
+  const nb = state.neighbors.find(x => a.startsWith(x.prefix));
+  const hero = el("div", { className: "card rp-hero" }, el("div", { className: "rp-art", "aria-hidden": "true" }, hubIcon("radio")),
+    el("b", { className: "rp-title", textContent: name, translate: false }),
+    el("div", { className: "muted" }, nb ? sigBars(nb.snr) : "", " ", [k.hops != null ? hopPlain(Math.max(0, k.hops)) : "", k.at ? t("heard {0}", ago(+k.at)) : ""].filter(Boolean).join(" · ")),
+    el("div", { className: "rp-chip", role: "status" }, el("i", { className: "dot " + dot, "aria-hidden": "true" }), t(words)));
+  const acts = el("div", { className: "btnrow rp-acts" });
+  const asked = askedAt("status");
+  if (!asked) acts.append(dbtn(st === "control" ? "Ask for status" : st === "refused" ? "Check again" : "Check my access", () => remoteAsk("status"), "primary"));
+  acts.append(dbtn("Message", () => messageNode({ net: "m", id: a, name })),
+    dbtn("Trace route", () => { const req = state.nextReq++ & 0xffff; state.traceReq.set(req, a); transport?.send(Cmd.traceRoute(req, a)); toast(t("Trace route sent")); }),
+    dbtn(isFav("u", a) ? "★ Favourite" : "☆ Favourite", () => { toggleFav("u", a); renderChat(); }));
+  for (const b of acts.children) if (b.textContent !== "Message" && !/Favourite/.test(b.textContent)) b.disabled = b.disabled || !transport;
+  hero.append(acts);
+  if (asked) hero.append(el("p", { className: "hint", textContent: t("Asked at {0}. Waiting for an answer; this can take a while…", new Date(asked).toLocaleTimeString()) }));
+  wrap.append(hero);
+  const segs = ["Overview", "Radio", "Neighbours", "Advanced"], off = st === "refused" ? [1, 2] : [];
+  const seg = el("div", { className: "seg rp-seg", role: "tablist", "aria-label": t("Parts of the repeater page") });
+  segs.forEach((s, i) => {
+    const b = el("button", { type: "button", role: "tab", textContent: t(s), "aria-selected": String(RP.seg === i), "aria-pressed": String(RP.seg === i) });
+    if (off.includes(i)) { b.classList.add("off"); b.title = t("This repeater does not take orders from this device. Ask its owner to add this device to its administrator list."); }
+    b.onclick = () => { if (off.includes(i)) { toast(b.title); return; } RP.seg = i; renderChat(); };
+    seg.append(b);
+  });
+  wrap.append(seg);
+  const body = el("div", { className: "rp-body" });
+  wrap.append(body);
+  const segNow = off.includes(RP.seg) ? 0 : RP.seg;
+  if (segNow === 0) {
+    // The last signal values it reported, with their age; the hero's Ask for status fetches (airtime), nothing polls.
+    { const r = repAccessGet(a) || {}; body.append(...signalCard(r.noise ?? null, r.rssi ?? null, r.snr ?? null, r.sigAt || 0)); }
+    const items = state.remoteStats || [], get = key => items.find(([x]) => x === key)?.[1];
+    if (items.length) plainStatus(body, get, "remote");
+    else if (state.remoteNote?.from === a) remoteWaiting(body, "status");
+    const tr = state.traces.find(x => x.dest === a);
+    const rec = repAccessGet(a);
+    body.append(el("h3", { className: "grp", textContent: t("Status") }), el("div", { className: "card" }, dgroup([
+      rec?.ok ? ["Last answered you as administrator", new Date(rec.ok).toLocaleString()] : null,
+      ["Last heard", k.at ? ago(+k.at) : t("not yet")],
+      k.telemetry?.mv ? ["Battery", (k.telemetry.mv / 1000).toFixed(1) + " V"] : null,
+      k.position ? ["Shares", PRECISION[k.position.prec]] : null,
+      tr ? ["Route", plural(tr.path.length, "hop") + (tr.out?.length ? " · " + t("Signal out: {0}", tr.out.map(d => d + " dB").join(" · ")) : "")] : null,
+    ])));
+    body.append(hubGroup("", [hubRow("nodes", "A message's journey", "Shortcut · You › Tools", toolGo("journey"))]));
+    body.append(el("details", { className: "card rp-why" }, el("summary", { textContent: "How is access known?" }),
+      el("p", { className: "cardnote", textContent: "A Må:rse repeater has no owner record. It takes orders from the devices on its administrator list (up to four), set at the repeater itself. When it answers this device's request, the app marks it \"You control\". When it answers \"not an administrator\", this device is not on its list." })));
+  } else if (segNow === 1) {
+    body.append(el("h3", { className: "grp", textContent: t("Radio") }));
+    rtBanner(body);
+    body.append(el("p", { className: "hint", textContent: "All Må:rse radios in a network must use the same frequency, bandwidth and spreading factor, or they cannot hear each other. A change here is only a trial until you confirm it." }));
+    if (state.remoteRadio) renderRadioCards(body, state.remoteRadio, true, false);
+    else { const c = el("div", { className: "card" }, el("h4", { textContent: t("Radio settings") })); remoteWaiting(c, "radio"); body.append(c); }
+  } else if (segNow === 2) {
+    body.append(el("h3", { className: "grp", textContent: t("Neighbours") }), el("p", { className: "hint", textContent: "Who it hears, with signal strength (the 8 heard most recently)." }));
+    const list = state.remoteNeighbors;
+    if (list && !list.length) body.append(el("p", { className: "hint", textContent: "None heard yet." }));
+    if (list && list.length) body.append(el("div", { className: "card hubs" }, ...list.map(n => {
+      const who = nodeName(n.prefix) || idName(n.id);
+      const age = n.age < 60 ? t("{0} s ago", n.age) : n.age < 3600 ? t("{0} min ago", Math.floor(n.age / 60)) : t("{0} h ago", Math.floor(n.age / 3600));
+      return el("div", { className: "si static" }, hubIcon("radio"), el("span", { className: "grow" }, el("b", { textContent: who, translate: false }),
+        el("small", { textContent: ["SNR " + (n.snr > 0 ? "+" : "") + n.snr + " dB", n.rssi ? n.rssi + " dBm" : "", age, plural(n.count, "packet")].filter(Boolean).join(" · ") })), sigBars(n.snr));
+    })));
+    const wait = askedAt("neighbors");
+    if (!list && wait) body.append(el("p", { className: "hint", textContent: t("Asked at {0}. Waiting for an answer; this can take a while…", new Date(wait).toLocaleTimeString()) }));
+    else if (!list) body.append(el("p", { className: "hint", textContent: "Nothing asked yet." }));
+    const ask = dbtn(list ? "Ask again" : "Ask for the neighbours", () => remoteAsk("neighbors")); ask.disabled = !transport || !!wait;
+    body.append(el("div", { className: "btnrow" }, ask));
+  } else {
+    const items = state.remoteStats || [];
+    body.append(el("h3", { className: "grp", textContent: t("All numbers") }),
+      el("p", { className: "hint", textContent: "Over LoRa every byte costs airtime, so the short status asks for a few numbers in one reply." }));
+    const mode = el("div", { className: "seg" });
+    for (const [text, m] of [["Short status", "short"], ["Full status", "full"]]) { const b = el("button", { type: "button", textContent: t(text), "aria-pressed": String((state.statusMode || "short") === m) }); b.onclick = () => { state.statusMode = m; renderChat(); }; mode.append(b); }
+    // Asking is the hero's one action (it uses the short or full choice here).
+    body.append(el("div", { className: "btnrow" }, mode));
+    if (!items.length) body.append(el("p", { className: "hint", textContent: "Nothing asked yet. Press Ask for status." }));
+    if (items.length) {
+      const tb = el("table", { className: "stats" });
+      for (const [key, v] of items) { const meta = STAT[key] || ["Other", "Key " + key]; const r = tb.insertRow(); r.insertCell().textContent = t(meta[1]); const c = r.insertCell(); c.className = "v"; c.textContent = fmt(v, meta[2]); }
+      body.append(el("div", { className: "card xp-scroll" }, tb));
+    }
+    renderRemoteSettings(body);
+    renderBleCode(body);
+    body.append(hubGroup("", [hubRow("chip", "Update the firmware", "Over the network or nearby", () => setView("firmware"))]));
+    body.append(el("h3", { className: "grp", textContent: t("Address") }), el("div", { className: "card" }, el("div", { className: "mono", textContent: a, style: "overflow-wrap:anywhere", translate: false }),
+      el("div", { className: "btnrow" }, dbtn("Copy full address", () => copyText(a)))));
+  }
+  if (repAccessGet(a)) {
+    const rm = el("button", { type: "button", className: "rp-danger", textContent: t("Remove from My repeaters") });
+    rm.onclick = async () => {
+      if (!await askConfirm(t("Remove {0} from My repeaters?", name) + "\n\n" + t("Only this device forgets it. The repeater keeps its settings and its administrator list. It comes back the next time it answers you as administrator."), t("Remove"), true)) return;
+      const old = repAccessForget(a); renderChat();
+      toast(t("Removed from My repeaters"), () => { repAccessRestore(a, old); renderChat(); });
+    };
+    wrap.append(rm);
   }
 }
 
@@ -16729,7 +17560,7 @@ $("btn-firmware").onclick = () => setView("firmware");
 $("btn-tones").onclick = () => setView("tones");
 $("btn-wardriving").onclick = () => { state.target = null; setView("wardriving"); };
 $("st-wd").onclick = () => { state.target = null; openSettings("wardriving"); };
-$("btn-file").onclick = () => $("file").click();
+$("btn-file").onclick = attachChoice;
 $("btn-voice").onclick = () => rec.on ? voiceStop() : voiceStart();
 $("btn-game").onclick = () => { if (state.active?.startsWith("dm:")) gmPick(state.active.slice(3)); };
 $("file").onchange = async () => {
@@ -16792,11 +17623,6 @@ function histDecode(f, t) {
     case 0xb1: return { type: "historyEnd", req: f[1] | f[2] << 8, conv: a(3), count: f[19], more: !!f[20], oldest: readU64(f, 21) };
     case 0xb2: return { type: "readMark", conv: a(1), upTo: readU64(f, 17), unread: f[25] | f[26] << 8 };
     case 0xb3: return { type: "historyInfo", days: f[2] | f[3] << 8, count: rd32(f, 4) };
-    case 0xc8: {
-      const vl = f[24], nl = f[25 + vl];
-      return { type: "backbone", link: f[1] | f[2] << 8, flags: f[3], up: rd32(f, 4), addr: a(8),
-        version: dec.decode(f.slice(25, 25 + vl)), name: dec.decode(f.slice(26 + vl, 26 + vl + nl)), regions: f[26 + vl + nl] || 0 };
-    }
     case 0xad: return { type: "deleted", conv: a(1), flags: f[17], ts: rd32(f, 18), text: dec.decode(f.slice(22)) };
   }
   return null;
@@ -16942,10 +17768,6 @@ function histOnEvent(ev) {
       state.convs.clear(); state.unread.clear(); state.byMsgId.clear();
       log(`History on this computer: ${ev.count} messages (kept for ${ev.days} days)`);
       histSend(histCmd.get(++hist.req & 0xffff, null, "0", 200));
-      return true;
-    case "backbone":
-      if (ev.link) (state.bbNext ||= []).push(ev);
-      else { state.backbones = state.bbNext || []; state.bbNext = []; if (state.view === "network") renderChat(); }
       return true;
     case "deleted": {
       for (const key of ["dm:" + ev.conv, "ch:" + ev.conv]) {
@@ -17320,7 +18142,7 @@ function gmOpen(g) {
 const GM_RPS = [["r", "Rock"], ["p", "Paper"], ["s", "Scissors"]];
 const gmRpsName = c => (GM_RPS.find(x => x[0] === c) || ["", ""])[1];
 function gmChoices(onPick, list) {
-  if (list) return el("div", { className: "gm-choices", style: "grid-template-columns:1fr" }, ...list.map(c => el("button", { type: "button", style: "min-height:56px", textContent: c.name, onclick: () => onPick(c.key) })));
+  if (list) return el("div", { className: "gm-choices", style: "grid-template-columns:1fr" }, ...list.map(c => el("button", { type: "button", style: "min-height:56px", textContent: c.name, translate: false, onclick: () => onPick(c.key) })));
   return el("div", { className: "gm-choices" }, ...GM_RPS.map(([c, n]) => el("button", { type: "button", onclick: () => onPick(c) }, gmRpsIcon(c), el("span", { textContent: n }))));
 }
 
@@ -17916,7 +18738,7 @@ async function gmPick(peer, only) {
       else {
         let pick = shown[0].key;
         const seg = el("div", { className: "seg gm-seg", role: "group", ariaLabel: "Language" });
-        const paint = () => seg.replaceChildren(...shown.map(c => el("button", { type: "button", textContent: c.name, "aria-pressed": String(c.key === pick), onclick: () => { pick = c.key; paint(); } })));
+        const paint = () => seg.replaceChildren(...shown.map(c => el("button", { type: "button", textContent: c.name, translate: false, "aria-pressed": String(c.key === pick), onclick: () => { pick = c.key; paint(); } })));
         paint();
         kids.push(el("p", { className: "muted", textContent: "Choose the language of the words." }), seg, el("button", { type: "button", className: "primary", style: "min-height:52px", textContent: "Challenge", onclick: () => start(kind, pick) }));
       }
@@ -17951,7 +18773,7 @@ Object.assign(state, { tab: "chats", activity: [], airHist: [], nodeSel: null, c
 var VIEW_TAB = { chat: "chats", meshcore: "chats", verify: "chats", invite: "chats",
   map: "map", node: "settings", announces: "settings", mcnodes: "settings", sensors: "settings", pages: "explore",
   network: "settings", activity: "settings", status: "settings", alerts: "settings", diag: "settings", traffic: "settings",
-  experimental: "settings", radio: "settings", firmware: "settings", tones: "settings", settings: "settings", connections: "settings", computer: "settings", service: "settings", batch: "settings", sharepages: "explore", shareapp: "settings", mcgateway: "settings",
+  experimental: "settings", radio: "settings", firmware: "settings", tones: "settings", settings: "settings", connections: "settings", computer: "settings", service: "settings", batch: "settings", repeaters: "settings", repeater: "settings", sharepages: "explore", shareapp: "settings", mcgateway: "settings",
   backup: "settings", myqr: "settings", "meshcore-setup": "settings", overview: "settings", connect: "settings", remote: "settings",
   notifs: "settings", appearance: "settings", shortcuts: "settings", wardriving: "settings", profile: "settings",
   radiohome: "settings", bluetooth: "settings", toolshome: "settings", emergency: "settings", help: "settings", pagesettings: "explore", soundkind: "settings" };
@@ -18149,14 +18971,21 @@ $("btn-bk-now").onclick = () => { markTab("settings"); setView("profile"); };
 $("btn-bk-dismiss").onclick = backupDone;
 
 // ---------- theme ----------
+// Inside Home Assistant the page is an iframe on the same origin as Home Assistant: its theme (dark or light) is not the
+// system one, so "Follows the system" follows Home Assistant there. null = cannot be read (then the system decides).
+function haDark() {
+  if (!window.INGRESS) return null;
+  try { const d = parent.document.querySelector("home-assistant")?.hass?.themes?.darkMode; return typeof d === "boolean" ? d : null; } catch { return null; }
+}
 function applyTheme() {
-  const t = store.get("theme", "system");
-  if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-  $("theme-sub").textContent = { system: "Follows the system", light: "Light", dark: "Dark" }[t];
+  const t = store.get("theme", "system"), ha = t === "system" ? haDark() : null;
+  if (t === "system" && ha === null) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t === "system" ? (ha ? "dark" : "light") : t;
+  $("theme-sub").textContent = { system: window.INGRESS ? "Follows Home Assistant" : "Follows the system", light: "Light", dark: "Dark" }[t];
   mapThemeChanged();
 }
 $("btn-theme").onclick = () => { const order = ["system", "light", "dark"]; store.set("theme", order[(order.indexOf(store.get("theme", "system")) + 1) % 3]); applyTheme(); };
 applyTheme();
+if (window.INGRESS) { let lastHa = haDark(); setInterval(() => { const d = haDark(); if (d !== lastHa) { lastHa = d; applyTheme(); } }, 2000); }
 
 // ---------- language (see i18n.js) ----------
 // Automatic follows the device; the choice is kept in this browser. English is the fallback.
@@ -18802,7 +19631,7 @@ function nodeDetailEl(a) {
     root.append(headBlock(initialOf(name), name, el("div", {}, el("span", { className: "tagmc", textContent: t("MeshCore " + kind.toLowerCase()) }), " ", el("span", { className: "muted", textContent: mcHops(n.hops) })), true));
     const acts = el("div", { className: "acts" });
     if (!admin) acts.append(dbtn("Message", () => messageNode({ net: "c", id: a, name }), "primary"));
-    else acts.append(dbtn("Log in…", () => { mc.node = a; mc.sig = ""; markTab("nodes"); setView("mcnodes"); }, "primary", "Administer this repeater or room with its own password"));
+    else acts.append(dbtn("Log in…", () => { mc.node = a; mc.sig = ""; state.mcBack = null; markTab("nodes"); setView("mcnodes"); }, "primary", "Administer this repeater or room with its own password"));
     acts.append(dbtn(n.favorite ? "★ Favourite" : "☆ Favourite", () => mcAsk("favorite:" + a + ":" + (n.favorite ? 0 : 1), () => mcAsk("nodes"))));
     root.firstChild.append(acts);
     root.append(dsec("Signal", dgroup([["Last heard", mcAgo(n.seen)], ["SNR / RSSI", n.seen ? (n.snr > 0 ? "+" : "") + Math.round(n.snr) + " dB / " + Math.round(n.rssi) : "–"], ["Times heard", String(n.count)]])));
@@ -18815,6 +19644,7 @@ function nodeDetailEl(a) {
   root.append(headBlock(initialOf(name), name, el("div", {}, isUnnamedName(name) ? "" : pill, " ", el("span", { className: "muted", textContent: reachText(a) }))));
   const acts = el("div", { className: "acts" });
   acts.append(dbtn("Message", () => messageNode({ net: "m", id: a, name }), "primary"));
+  I18N.keep(name);
   if (callSupported()) acts.append(dbtn("Call", () => callStart(a)));
   if (k.position) acts.append(dbtn("Show on map", () => { state.mapSel = a; markTab("map"); setView("map"); }));
   acts.append(dbtn(k.pages ? "Open their pages" : "Pages", () => openPage("maarse://" + a + "/")));
@@ -18832,9 +19662,8 @@ function nodeDetailEl(a) {
     ["Confirmed", isVerified(a) ? "yes ✓" : "no"]])));
   root.append(dsec("Address", advancedView() ? el("div", { className: "mono", textContent: shortAddr(a), title: a }) : "", el("div", { className: "acts" }, dbtn("Copy full address", () => copyText(a)))));
   const mg = el("div", { className: "acts" });
-  for (const [t, v] of [["Status and counters", "status"], ["Radio, role and regions", "radio"], ["Firmware", "firmware"]]) {
-    const x = dbtn(t, () => { state.target = a; markTab("nodes"); setView(v); }); x.disabled = !transport; mg.append(x);
-  }
+  // One home: the repeater page (status, radio, neighbours, settings, firmware) for any node you administer.
+  { const x = dbtn(nodeKindOf(a) === "Repeater" || nodeKindOf(a) === "Backbone" ? "Open the repeater page" : "Manage this radio", () => { state.target = a; RP.seg = 0; setView("repeater"); }, "primary"); x.disabled = !transport; mg.append(x); }
   root.append(dsec("Manage", el("div", { className: "muted", style: "font-size:12.5px", textContent: advancedView() ? "For nodes you administer. Each fetch or change goes over LoRa and costs a little airtime, so nothing is fetched until you press a button." : "For its administrators" }), mg));
   return root;
 }
@@ -18856,25 +19685,26 @@ function renderDetail() {
 // What the Back button in the content header does, for views that open from another view.
 // The menu row a sub-page belongs to (it is highlighted), and where its Back button leads.
 var PARENT_VIEW = { radio: "radiohome", bluetooth: "radiohome", tones: "radiohome", firmware: "radiohome", mcgateway: "radiohome",
-  experimental: "toolshome", diag: "toolshome", traffic: "toolshome", emergency: "toolshome", wardriving: "toolshome", batch: "toolshome",
+  experimental: "toolshome", diag: "toolshome", traffic: "toolshome", emergency: "toolshome", wardriving: "toolshome", batch: "repeaters", repeaters: "network", repeater: "repeaters",
   soundkind: "notifs", backup: "profile", myqr: "profile", "meshcore-setup": "profile", alerts: "network", activity: "network", status: "network" };
-var PARENT_LABEL = { radiohome: "Radio", toolshome: "Tools", notifs: "Notifications and sounds", profile: "Profile and account", network: "Network" };
+var PARENT_LABEL = { repeaters: "Repeaters", radiohome: "Radio", toolshome: "Tools", notifs: "Notifications and sounds", profile: "Profile and account", network: "Network" };
 function backFor(v) {
-  if (state.target && ["status", "radio", "firmware"].includes(v)) return { tab: "settings", view: "node", label: "Nearby" };
+  if (state.target && ["status", "radio", "firmware"].includes(v)) return { tab: "settings", view: "repeater", label: "Repeater" };
+  if (v === "repeater") return { tab: "settings", view: "repeaters", label: "Repeaters" };
   if (v === "announces") return { tab: "settings", view: "node", label: "Nearby" };
   if (v === "pagesettings" || v === "sharepages") { pages.url = ""; return { tab: "explore", view: "pages", label: "Explore" }; }
   if (v === "tones" && state.prevView === "notifs") return { tab: "settings", view: "notifs", label: t(PARENT_LABEL.notifs) };
   if (state.tab === "settings" && PARENT_VIEW[v]) return { tab: "settings", view: PARENT_VIEW[v], label: t(PARENT_LABEL[PARENT_VIEW[v]]) };
   if (state.tab === "settings" && ["connections", "computer", "service"].includes(v)) return { tab: "settings", view: "overview", label: t("You") };
-  if (v === "mcnodes") return { tab: "settings", view: "node", label: "Nearby" };
+  if (v === "mcnodes") return state.mcBack === "repeaters" ? { tab: "settings", view: "repeaters", label: "Repeaters" } : { tab: "settings", view: "node", label: "Nearby" };
   return null;
 }
 function decorateHead() {
   const v = state.view;
   if (v === "node") $("chat-tools").prepend(segControl());
   // Advanced view: "Change several repeaters" is one tap away from the Repeaters list (as on Android).
-  if (v === "node" && state.nodeKindSeg === "repeaters" && advancedView() && !$("btn-batch").disabled) {
-    $("chat-tools").append(el("button", { type: "button", className: "sm", textContent: t("Change several repeaters"), onclick: () => $("btn-batch").click() }));
+  if (v === "node" && state.nodeKindSeg === "repeaters") {
+    $("chat-tools").append(el("button", { type: "button", className: "sm", textContent: t("My repeaters"), onclick: () => { state.target = null; setView("repeaters"); } }));
   }
   const back = backFor(v);
   $("btn-back-view").hidden = !back;
@@ -19044,7 +19874,7 @@ function mapBuild() {
   MAPG.wrap = wrap;
   covMain();
   let drag = null;
-  mapc.onpointerdown = e => { if (e.target.closest("[data-pt]")) return; drag = { x: e.clientX, y: e.clientY }; mapc.classList.add("drag"); mapc.setPointerCapture(e.pointerId); };
+  mapc.onpointerdown = e => { if (e.target.closest("[data-pt],[data-cl]")) return; drag = { x: e.clientX, y: e.clientY }; mapc.classList.add("drag"); mapc.setPointerCapture(e.pointerId); };
   mapc.onpointermove = e => { if (!drag) return; MAPV.cx -= (e.clientX - drag.x) / MAPV.s; MAPV.cy -= (e.clientY - drag.y) / MAPV.s; drag = { x: e.clientX, y: e.clientY }; paintMap(); };
   mapc.onpointerup = mapc.onpointercancel = () => { drag = null; mapc.classList.remove("drag"); };
   mapc.onwheel = e => { e.preventDefault(); mapZoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e); };
@@ -19070,15 +19900,30 @@ function paintMap() {
   let g = "";
   for (let x = Math.ceil(wx(0) / step) * step; x <= wx(W); x += step) { const p = (x - MAPV.cx) * S + W / 2; g += `<line class="gl" x1="${p}" y1="0" x2="${p}" y2="${H}"/>`; }
   for (let y = Math.ceil(wy(0) / step) * step; y <= wy(H); y += step) { const p = (y - MAPV.cy) * S + H / 2; g += `<line class="gl" x1="0" y1="${p}" x2="${W}" y2="${p}"/>`; }
-  const pts = mapPoints(), placed = [];
+  const pts = mapPoints().filter(mapShown);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of devices">${g}`;
-  for (const p of pts) {
-    if (!mapShown(p)) continue;
-    let X = (p.x - MAPV.cx) * S + W / 2;
-    const Y = (p.y - MAPV.cy) * S + H / 2;
-    if (X < -40 || X > W + 40 || Y < -40 || Y > H + 40) continue;
-    while (placed.some(([x, y]) => Math.abs(x - X) < 12 && Math.abs(y - Y) < 12)) X += 16;
-    placed.push([X, Y]);
+  const scr = new Map(pts.map(p => [p.id, { x: (p.x - MAPV.cx) * S + W / 2, y: (p.y - MAPV.cy) * S + H / 2 }]));
+  const byId = new Map(pts.map(p => [p.id, p]));
+  if (MAPG.ringAt !== S) { MAPG.ring = []; MAPG.ringAt = S; }   // zooming closes an opened ring
+  const lay = mclLayout(pts, scr, MAP_GAP, state.mapSel, MAPG.ring || []);
+  const seen = (x, y) => x > -40 && x < W + 40 && y > -40 && y < H + 40;
+  lay.bubbles.forEach((b, i) => {
+    const X = b.x + b.dx, Y = b.y;
+    if (!seen(X, Y)) return;
+    const sum = mclSummary(b.ids, byId), r = b.ids.length > 99 ? 18 : 16, C = 2 * Math.PI * (r - 2);
+    let shape = b.dx ? `<line x1="${b.x}" y1="${b.y}" x2="${X}" y2="${Y}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${b.x}" cy="${b.y}" r="2.5" fill="var(--ink)"/>` : "";
+    shape += `<circle cx="${X}" cy="${Y}" r="24" fill="transparent"/><circle cx="${X}" cy="${Y}" r="${r}" fill="${sum.alarm ? "var(--warn)" : "var(--panel)"}"/>`;
+    for (const k of sum.shares) shape += `<circle cx="${X}" cy="${Y}" r="${r - 2}" fill="none" stroke="${k.colour}" stroke-width="4" stroke-dasharray="${(k.to - k.from) * C} ${C}" stroke-dashoffset="${-k.from * C}" transform="rotate(-90 ${X} ${Y})"/>`;
+    if (sum.alarm || sum.quiet) shape += `<circle cx="${X}" cy="${Y}" r="${r + 3}" fill="none" stroke="var(--${sum.alarm ? "warn" : "signal"})" stroke-width="2"/>`;
+    s += `<g data-cl="${i}" role="button" tabindex="0" aria-label="${esc(mclLabel(b.ids.length))}" style="cursor:pointer">${shape}<text x="${X}" y="${Y + 4.5}" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:${sum.alarm ? "var(--panel)" : "var(--ink)"}">${b.ids.length}</text></g>`;
+  });
+  if (lay.mid) for (const [id, to] of lay.spots) s += `<line class="ringline" x1="${lay.mid.x}" y1="${lay.mid.y}" x2="${to.x}" y2="${to.y}" stroke="var(--ink)" stroke-width="1"/>`;
+  // The chosen point and "me" lie on top.
+  const top = p => (p.id === state.mapSel) + 2 * (p.id === "me");
+  for (const p of [...pts].sort((a, b) => top(a) - top(b))) {
+    if (lay.cl.has(p.id)) continue;
+    const { x: X, y: Y } = lay.spots.get(p.id) || scr.get(p.id);
+    if (!seen(X, Y)) continue;
     const sel = state.mapSel === p.id, r = sel ? 8 : 6;
     const rad = p.prec === 1 ? 10 : p.prec === 2 ? 1 : 0;
     if (rad * S > 8) s += `<circle class="acc" cx="${X}" cy="${Y}" r="${rad * S}"/>`;
@@ -19099,8 +19944,19 @@ function paintMap() {
     s += `<g data-ap="${esc(p.name)}" style="cursor:pointer"><polygon points="${X},${Y - r - 2} ${X + r + 2},${Y} ${X},${Y + r + 2} ${X - r - 2},${Y}" fill="#7c3aed" stroke="#fff" stroke-width="2"/><text x="${X + 11}" y="${Y + 4}" class="lb">${esc(p.name)}</text></g>`;
   }
   c.innerHTML = s + "</svg>";
+  for (const g2 of c.querySelectorAll("[data-cl]")) {
+    g2.onclick = () => {
+      const b = lay.bubbles[+g2.dataset.cl], m = b.ids.map(id => byId.get(id));
+      mclOpen(b.ids, mclSpread(b.ids.map(id => scr.get(id))), 400 / S, () => {
+        const xs = m.map(p => p.x), ys = m.map(p => p.y), span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        MAPV.cx = (Math.max(...xs) + Math.min(...xs)) / 2; MAPV.cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+        MAPV.s = Math.min(400, Math.max(S * 1.5, Math.min(W, H) * 0.6 / Math.max(span, 0.001)));
+      });
+    };
+    g2.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); g2.onclick(); } };
+  }
   for (const g2 of c.querySelectorAll("[data-ap]")) g2.onclick = () => { state.aprsSel = g2.dataset.ap; state.mapSel = null; paintMap(); paintMapList(); paintMapCard(); };
-  for (const g2 of c.querySelectorAll("[data-pt]")) { g2.onclick = () => { state.mapSel = g2.dataset.pt; paintMap(); paintMapList(); paintMapCard(); }; g2.ondblclick = () => { const id = g2.dataset.pt; if (id !== "me") messageNode({ net: "m", id, name: label(id) }); }; }
+  for (const g2 of c.querySelectorAll("[data-pt]")) { g2.onclick = () => { MAPG.ring = []; MAPG.listed = null; state.mapSel = g2.dataset.pt; paintMap(); paintMapList(); paintMapCard(); }; g2.ondblclick = () => { const id = g2.dataset.pt; if (id !== "me") messageNode({ net: "m", id, name: label(id) }); }; }
   const sc = $("mapscale"); if (sc) sc.textContent = "Offline grid · 1 square ≈ " + step + " km";
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
@@ -19123,6 +19979,13 @@ function paintMapList() {
 function paintMapCard() {
   const slot = $("mcardslot"); if (!slot) return;
   slot.replaceChildren();
+  if (MAPG.listed && !state.mapSel) {
+    const here = mapPoints().filter(p => MAPG.listed.includes(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+    const x = el("button", { className: "ghost icon", title: "Close", type: "button" }); x.innerHTML = '<svg class="i"><use href="#i-x"/></svg>'; x.onclick = () => { MAPG.listed = null; paintMapCard(); };
+    slot.append(el("div", { className: "mcard mlisted" }, el("div", { style: "display:flex;gap:10px;align-items:center" }, el("b", { className: "grow", textContent: mclLabel(here.length), translate: false }), x),
+      el("div", { className: "mlisted-rows" }, ...here.map(p => listRow({ glyph: mapInit(p), title: p.name, sub: t(p.kind), onClick: () => { MAPG.listed = null; state.mapSel = p.id; mapFocus(p); paintMap(); paintMapList(); paintMapCard(); } })))));
+    return;
+  }
   const ap = state.aprsSel && !state.mapSel && aprsPoints().find(x => x.name === state.aprsSel);
   if (ap) {
     const a = ap.a, x = el("button", { className: "ghost icon", title: "Close", type: "button" }); x.innerHTML = '<svg class="i"><use href="#i-x"/></svg>'; x.onclick = () => { state.aprsSel = null; paintMap(); paintMapCard(); };
@@ -19169,6 +20032,88 @@ function mapShown(p) {
   if (q && !p.name.toLowerCase().includes(q)) return false;
   const f = state.mapFilter || "all", c = mapCat(p);
   return f === "all" || c === f || c === "me";
+}
+// <map-cluster>
+// Pins that would cover each other become one marker with a count, at the real centre of its members. No pin is ever
+// moved aside. The same rules as MapCluster.kt in the Android app.
+const MCL_REACH = 1.5, MCL_RING_MAX = 8;
+// pins: [{id, x, y}] in screen pixels; gap: the width of a pin. Returns [{x, y, ids}].
+function mclCluster(pins, gap) {
+  const near = gap * 0.95;
+  const covers = (a, b) => Math.abs(a.x - b.x) < near && Math.abs(a.y - b.y) < near;
+  const crowd = new Map(pins.map(p => [p.id, pins.reduce((n, q) => n + covers(p, q), 0)]));
+  let left = [...pins].sort((a, b) => crowd.get(b.id) - crowd.get(a.id) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const middle = m => ({ x: m.reduce((n, p) => n + p.x, 0) / m.length, y: m.reduce((n, p) => n + p.y, 0) / m.length, ids: m.map(p => p.id) });
+  const groups = [];
+  while (left.length) {
+    const seed = left[0];
+    groups.push(left.filter(p => covers(seed, p)));
+    left = left.filter(p => !covers(seed, p));
+  }
+  // A bubble's middle can end up on top of a neighbour: join the two while every member stays close to the result.
+  const marks = groups.map(middle);
+  for (;;) {
+    let best = null, at = Infinity;
+    for (let i = 0; i < marks.length; i++) for (let j = i + 1; j < marks.length; j++) {
+      const d = Math.hypot(marks[i].x - marks[j].x, marks[i].y - marks[j].y);
+      if (d >= near || d >= at) continue;
+      const joined = groups[i].concat(groups[j]), m = middle(joined);
+      if (joined.some(p => Math.hypot(p.x - m.x, p.y - m.y) > gap * MCL_REACH)) continue;
+      best = { i, j, joined }; at = d;
+    }
+    if (!best) return marks;
+    groups[best.i] = best.joined; marks[best.i] = middle(best.joined);
+    groups.splice(best.j, 1); marks.splice(best.j, 1);
+  }
+}
+// Offsets for n pins in a ring round one place; the first is at the top.
+function mclRing(n, gap) {
+  const r = Math.max(gap * 1.5, n * gap * 1.25 / (2 * Math.PI));
+  return Array.from({ length: n }, (_, i) => { const a = 2 * Math.PI * i / n - Math.PI / 2; return { x: r * Math.cos(a), y: r * Math.sin(a) }; });
+}
+// How far apart, in pixels, the two members farthest from each other are (the longer side of the box round them).
+const mclSpread = pts => Math.max(Math.max(...pts.map(p => p.x)) - Math.min(...pts.map(p => p.x)), Math.max(...pts.map(p => p.y)) - Math.min(...pts.map(p => p.y)));
+// pts: the points drawn; scr: Map id -> {x, y}. "me" and the chosen point stand on their own; a bubble they would hide
+// is drawn beside them, with a line to its true place.
+function mclLayout(pts, scr, gap, selected, ring) {
+  const open = ring.filter(id => scr.has(id));
+  const gathered = pts.filter(p => p.id !== "me" && p.id !== selected && !open.includes(p.id));
+  const bubbles = mclCluster(gathered.map(p => ({ id: p.id, x: scr.get(p.id).x, y: scr.get(p.id).y })), gap).filter(m => m.ids.length > 1);
+  const own = pts.filter(p => p.id === "me" || p.id === selected).map(p => scr.get(p.id));
+  for (const b of bubbles) {
+    const o = own.find(o => Math.abs(o.x - b.x) < gap && Math.abs(o.y - b.y) < gap);
+    b.dx = o ? o.x - gap * 1.7 - b.x : 0;   // to the left: the chosen point's name stands on the right
+  }
+  const spots = new Map(); let mid = null;
+  if (open.length) {
+    mid = { x: open.reduce((n, id) => n + scr.get(id).x, 0) / open.length, y: open.reduce((n, id) => n + scr.get(id).y, 0) / open.length };
+    mclRing(open.length, gap * 1.4).forEach((o, i) => spots.set(open[i], { x: mid.x + o.x, y: mid.y + o.y }));
+  }
+  return { bubbles, spots, mid, cl: new Set(bubbles.flatMap(b => b.ids)) };
+}
+// </map-cluster>
+const MAP_GAP = 24;
+const MCL_COLOURS = { person: "#db2777", repeater: "var(--accent)", sensor: "#17a2a2", unknown: "var(--muted)", mc: "var(--mc)" };
+// What a bubble holds: the share of each kind, and whether a sensor inside has an alarm or is quiet.
+function mclSummary(ids, byId) {
+  const n = {}; let alarm = false, quiet = false;
+  for (const id of ids) {
+    const p = byId.get(id), c = mapCat(p), sn = c === "sensor" ? SN.list?.find(x => x.node === id) : null;
+    n[c] = (n[c] || 0) + 1;
+    if (sn?.alarm) alarm = true; else if (sn && snQuiet(sn)) quiet = true;
+  }
+  let at = 0;
+  const shares = Object.keys(MCL_COLOURS).filter(k => n[k]).map(k => { const from = at; at += n[k] / ids.length; return { colour: MCL_COLOURS[k], from, to: at }; });
+  return { shares, alarm, quiet: quiet && !alarm };
+}
+const mclLabel = n => t("{0} devices here").replace("{0}", n);
+// A tap on a bubble. spread: its members' spread on screen now; most: how much closer the map can still zoom.
+function mclOpen(ids, spread, most, zoomTo) {
+  state.aprsSel = null; MAPG.ring = []; MAPG.listed = null;
+  if (spread * most >= MAP_GAP * 0.95) zoomTo();
+  else if (ids.length <= MCL_RING_MAX) MAPG.ring = ids;
+  else MAPG.listed = ids;
+  paintMap(); paintMapCard();
 }
 function paintMapChips() {
   const lg = $("lg-aprs"); if (lg) lg.hidden = !aprsOn();
@@ -19227,6 +20172,9 @@ async function mapGlStart(src) {
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
     map.on("style.load", () => mapAddOverlay(map));
+    let frame = 0;
+    const regroup = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (MAPG.map === map) mapGlNodes(map); }); };
+    map.on("zoom", regroup); map.on("moveend", regroup);
     map.on("moveend", covMain);
     MAPG.styleOk = false;
     map.on("load", () => { MAPG.styleOk = true; });
@@ -19240,7 +20188,7 @@ async function mapGlStart(src) {
   mapSetGl(!!MAPG.map);
 }
 function mapGlStop() {
-  if (MAPG.map) { MAPG.map.remove(); MAPG.map = null; try { maplibregl.removeProtocol("pmtiles"); } catch {} MAPG.proto = null; MAPG.fitDone = false; MAPG.src = ""; }
+  if (MAPG.map) { MAPG.map.remove(); MAPG.map = null; MAPG.bubbles = null; try { maplibregl.removeProtocol("pmtiles"); } catch {} MAPG.proto = null; MAPG.fitDone = false; MAPG.src = ""; }
   mapSetGl(false);
 }
 function mapSetGl(on) {
@@ -19302,31 +20250,37 @@ function mapAddOverlay(map) {
   const add = (n, img) => { if (!map.hasImage(n)) map.addImage(n, img, { pixelRatio: 2 }); };
   add("sq-repeater", mapSquare(accent, panel)); add("sq-sensor", mapSquare("#17a2a2", panel));
   add("ring-alarm", mapRing(cssVar("--warn"))); add("ring-quiet", mapRing(cssVar("--signal")));
+  const alone = f => ["all", ["!=", ["get", "cl"], 1], f];
   covAddLayers(map, "cov");
   map.addSource("nodes", { type: "geojson", data: mapFeatures() });
   covMain();
+  map.addSource("n-ring", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  map.addLayer({ id: "n-ring-lines", type: "line", source: "n-ring", paint: { "line-color": ink, "line-width": 1 } });
   const isDot = ["in", ["get", "cat"], ["literal", ["person", "unknown", "mc", "me"]]];
   map.addLayer({ id: "n-acc", type: "circle", source: "nodes", filter: [">", ["get", "r0"], 0], paint: {
     "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 0, ["get", "r0"], 20, ["*", ["get", "r0"], 1048576]],
     "circle-color": accent, "circle-opacity": .1, "circle-stroke-color": accent, "circle-stroke-opacity": .5, "circle-stroke-width": 1 } });
-  map.addLayer({ id: "n-ring-me", type: "circle", source: "nodes", filter: ["==", ["get", "cat"], "me"], paint: { "circle-radius": 11, "circle-color": accent, "circle-opacity": 0, "circle-stroke-color": accent, "circle-stroke-opacity": .5, "circle-stroke-width": 2 } });
-  map.addLayer({ id: "n-dot", type: "circle", source: "nodes", filter: isDot, paint: { "circle-radius": ["case", ["==", ["get", "cat"], "me"], 5, 7], "circle-color": ["get", "col"], "circle-stroke-color": panel, "circle-stroke-width": 2 } });
-  map.addLayer({ id: "n-sq", type: "symbol", source: "nodes", filter: ["!", isDot], layout: { "icon-image": ["get", "icon"], "icon-size": 1, "icon-allow-overlap": true, "icon-ignore-placement": true } });
-  map.addLayer({ id: "n-flag", type: "symbol", source: "nodes", filter: ["!=", ["get", "flag"], ""], layout: { "icon-image": ["get", "flag"], "icon-size": 1.15, "icon-allow-overlap": true, "icon-ignore-placement": true } });
-  map.addLayer({ id: "n-sel", type: "circle", source: "nodes", filter: ["==", ["get", "sel"], 1], paint: { "circle-radius": 14, "circle-color": accent, "circle-opacity": 0, "circle-stroke-color": accent, "circle-stroke-width": 2 } });
+  map.addLayer({ id: "n-ring-me", type: "circle", source: "nodes", filter: alone(["==", ["get", "cat"], "me"]), paint: { "circle-radius": 11, "circle-color": accent, "circle-opacity": 0, "circle-stroke-color": accent, "circle-stroke-opacity": .5, "circle-stroke-width": 2 } });
+  map.addLayer({ id: "n-dot", type: "circle", source: "nodes", filter: alone(isDot), paint: { "circle-radius": ["case", ["==", ["get", "cat"], "me"], 5, 7], "circle-color": ["get", "col"], "circle-stroke-color": panel, "circle-stroke-width": 2 } });
+  map.addLayer({ id: "n-sq", type: "symbol", source: "nodes", filter: alone(["!", isDot]), layout: { "icon-image": ["get", "icon"], "icon-size": 1, "icon-allow-overlap": true, "icon-ignore-placement": true } });
+  map.addLayer({ id: "n-flag", type: "symbol", source: "nodes", filter: alone(["!=", ["get", "flag"], ""]), layout: { "icon-image": ["get", "flag"], "icon-size": 1.15, "icon-allow-overlap": true, "icon-ignore-placement": true } });
+  map.addLayer({ id: "n-sel", type: "circle", source: "nodes", filter: alone(["==", ["get", "sel"], 1]), paint: { "circle-radius": 14, "circle-color": accent, "circle-opacity": 0, "circle-stroke-color": accent, "circle-stroke-width": 2 } });
   // Few names when zoomed out: a guessed name (starts with ~) waits for zoom 11; the chosen point always has its name.
   const labLay = { "text-field": ["get", "lab"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-anchor": "left", "text-offset": [1.1, 0], "text-optional": true, "text-padding": 6, "text-max-width": 9, "symbol-sort-key": ["case", ["==", ["get", "sel"], 1], 0, ["==", ["get", "cat"], "me"], 1, ["==", ["get", "guess"], 1], 3, 2] };
   const labPaint = { "text-color": ink, "text-halo-color": bg, "text-halo-width": 1.6 };
-  map.addLayer({ id: "n-lab", type: "symbol", source: "nodes", filter: ["any", ["==", ["get", "guess"], 0], ["==", ["get", "sel"], 1]], layout: labLay, paint: labPaint });
-  map.addLayer({ id: "n-lab-g", type: "symbol", source: "nodes", minzoom: 11, filter: ["all", ["==", ["get", "guess"], 1], ["!=", ["get", "sel"], 1]], layout: labLay, paint: labPaint });
+  map.addLayer({ id: "n-lab", type: "symbol", source: "nodes", filter: alone(["any", ["==", ["get", "guess"], 0], ["==", ["get", "sel"], 1]]), layout: labLay, paint: labPaint });
+  map.addLayer({ id: "n-lab-g", type: "symbol", source: "nodes", minzoom: 11, filter: alone(["all", ["==", ["get", "guess"], 1], ["!=", ["get", "sel"], 1]]), layout: labLay, paint: labPaint });
   if (!map.hasImage("dm-aprs")) map.addImage("dm-aprs", mapDiamond(), { pixelRatio: 2 });
   map.addSource("aprs", { type: "geojson", data: aprsFeatures() });
   map.addLayer({ id: "aprs-d", type: "symbol", source: "aprs", layout: { "icon-image": "dm-aprs", "icon-size": ["case", ["==", ["get", "sel"], 1], 1.3, 1], "icon-allow-overlap": true, "icon-ignore-placement": true } });
   map.addLayer({ id: "aprs-lab", type: "symbol", source: "aprs", minzoom: 8, layout: { "text-field": ["get", "call"], "text-font": ["Noto Sans Regular"], "text-size": 11, "text-anchor": "left", "text-offset": [1, 0], "text-optional": true },
     paint: { "text-color": ink, "text-halo-color": bg, "text-halo-width": 1.6 } });
+  mapGlNodes(map);
   if (!MAPG.bound) {
     MAPG.bound = true;
     const hit = ["n-dot", "n-sq", "n-flag", "n-ring-me"];
+    // A tap elsewhere closes an opened ring or list (bubbles stop their own clicks).
+    map.on("click", () => { if (MAPG.ring?.length || MAPG.listed) { MAPG.listed = null; setTimeout(() => { MAPG.ring = []; paintMap(); paintMapCard(); }, 0); } });
     map.on("click", e => {
       const f = map.queryRenderedFeatures(e.point, { layers: ["aprs-d"].filter(l => map.getLayer(l)) })[0];
       if (f) { state.aprsSel = f.properties.call; state.mapSel = null; paintMap(); paintMapList(); paintMapCard(); }
@@ -19345,6 +20299,57 @@ function mapAddOverlay(map) {
     map.on("mousemove", e => { map.getCanvas().style.cursor = map.queryRenderedFeatures(e.point, { layers: hit.concat(["aprs-d"]).filter(l => map.getLayer(l)) }).length ? "pointer" : ""; });
   }
 }
+// The device pins and the bubbles on the map tiles. The pins stay in the map's own layers ("cl" hides those gathered
+// into a bubble); a bubble is a button of its own on top, so it works with the keyboard too.
+function mapGlNodes(map) {
+  const src = map.getSource("nodes"); if (!src) return;
+  const data = mapFeatures(), pts = mapPoints().filter(mapShown), byId = new Map(pts.map(p => [p.id, p]));
+  const scr = new Map(pts.map(p => [p.id, map.project([p.lon, p.lat])]));
+  if (MAPG.ringAt !== map.getZoom()) { MAPG.ring = []; MAPG.ringAt = map.getZoom(); }
+  const lay = mclLayout(pts, scr, MAP_GAP, state.mapSel, MAPG.ring || []);
+  const lines = [];
+  for (const f of data.features) {
+    const id = f.properties.id;
+    f.properties.cl = lay.cl.has(id) ? 1 : 0;
+    const to = lay.spots.get(id);
+    if (!to) continue;
+    const at = map.unproject([to.x, to.y]);
+    lines.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [map.unproject([lay.mid.x, lay.mid.y]).toArray(), at.toArray()] } });
+    f.geometry = { type: "Point", coordinates: at.toArray() };
+  }
+  src.setData(data);
+  map.getSource("n-ring")?.setData({ type: "FeatureCollection", features: lines });
+  const old = MAPG.bubbles || new Map();
+  MAPG.bubbles = new Map();
+  for (const b of lay.bubbles) {
+    const key = b.ids.join(), sum = mclSummary(b.ids, byId), dx = Math.round(b.dx);
+    let mark = old.get(key);
+    if (mark) old.delete(key);
+    else {
+      const e = el("button", { type: "button" });
+      e.append(el("i"), el("s"), el("b", { textContent: String(b.ids.length), translate: false }));
+      mark = new maplibregl.Marker({ element: e }).setLngLat([0, 0]);
+      e.addEventListener("dblclick", ev => ev.stopPropagation());
+    }
+    const e = mark.getElement();
+    e.classList.add("mbub");
+    e.classList.toggle("alarm", sum.alarm); e.classList.toggle("quiet", sum.quiet); e.classList.toggle("aside", !!dx);
+    e.style.setProperty("--aside", -dx + "px");
+    e.setAttribute("aria-label", mclLabel(b.ids.length));
+    e.firstChild.style.background = "conic-gradient(" + sum.shares.map(k => `${k.colour} ${k.from}turn ${k.to}turn`).join(", ") + ")";
+    e.onclick = ev => {
+      ev.stopPropagation();
+      const m = b.ids.map(id => byId.get(id));
+      mclOpen(b.ids, mclSpread(b.ids.map(id => map.project([byId.get(id).lon, byId.get(id).lat]))), 2 ** (map.getMaxZoom() - map.getZoom()), () => {
+        const box = new maplibregl.LngLatBounds(); for (const p of m) box.extend([p.lon, p.lat]);
+        map.fitBounds(box, { padding: mapPad(), maxZoom: map.getMaxZoom(), duration: 600 });
+      });
+    };
+    mark.setLngLat(map.unproject([b.x, b.y])).setOffset([dx, 0]).addTo(map);
+    MAPG.bubbles.set(key, mark);
+  }
+  for (const m of old.values()) m.remove();
+}
 // The coverage layer of the main map (the map tiles only, not the plain offline grid).
 function covMain() {
   const map = MAPG.map, layer = localStorage.mapCov || "";
@@ -19358,7 +20363,7 @@ function covMain() {
 function mapGlUpdate() {
   covMain();
   const map = MAPG.map, src = map && map.getSource && map.getSource("nodes");
-  if (src) src.setData(mapFeatures());
+  if (src) mapGlNodes(map);
   const as = map && map.getSource && map.getSource("aprs");
   if (as) as.setData(aprsFeatures());
   const sc = $("mapscale"); if (sc) sc.textContent = "";
@@ -19596,7 +20601,7 @@ function renderNetwork(box) {
     if (statVal(2) != null) tile("Known devices", String(statVal(2)), statVal(3) != null ? `${statVal(3)} routes` : "");
     if (pct != null || mv) tile("Battery", pct != null ? pct + " %" : (mv / 1000).toFixed(2) + " V", [mv ? (mv / 1000).toFixed(2) + " V" : "", statVal(81) != null ? ENERGY[statVal(81)] : ""].filter(Boolean).join(" · "));
     if (statVal(46) != null) tile("Radio", `SF${statVal(46)} <small>${statVal(47) ?? ""} kHz</small>`, [statVal(45) ? fmt(statVal(45), "MHz") : "", statVal(48) != null ? statVal(48) + " dBm" : ""].filter(Boolean).join(" · "));
-    if (noise != null) tile("Noise floor", `${noise} <small>dBm</small>`, noise < -110 ? "Quiet" : noise < -100 ? "Some noise" : "Noisy");
+    if (noise != null) tile("Noise floor", `${noise} <small>dBm</small>`, noiseWord(noise)[0]);
     if (statVal(1) != null) tile("Uptime", fmt(statVal(1), "time"), statVal(7) != null ? fmt(statVal(7), "role") : "");
     inner.append(tiles);
   }
@@ -19628,7 +20633,7 @@ function renderNetwork(box) {
       for (const x of [...state.neighbors].sort((p, q) => nbUnnamed(p) - nbUnnamed(q) || q.snr - p.snr).slice(0, 6)) {
         const addr = [...state.nodeInfo.keys(), ...state.contacts.keys()].find(a => a.startsWith(x.prefix));
         const w = Math.max(4, Math.min(100, (x.snr + 12) / 22 * 100)), weakx = x.snr < -7;
-        const nm = el("span", { textContent: addr ? label(addr) : unnamedName(x.prefix), style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" + (addr ? ";cursor:pointer" : "") });
+        const nm = el("span", { textContent: addr ? label(addr) : unnamedName(x.prefix), translate: !addr, style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" + (addr ? ";cursor:pointer" : "") });
         if (addr) nm.onclick = () => openNode(addr);
         g.append(nm, el("span", { className: "snrbar" + (weakx ? " weak" : "") }, el("i", { style: `width:${w}%` })),
           el("span", { className: "snr" + (weakx ? " weak" : ""), textContent: snrText(x.snr) }),
@@ -19651,11 +20656,10 @@ function renderNetwork(box) {
   dash.append(el("div", { className: "wide" }, hubGroup("Nearby and more", [
     hubRow("people", "Nearby", "People and repeaters this node has heard", () => { state.target = null; state.nodeKindSeg = "people"; setView("node"); }),
     hubRow("pages", "Pages that are announced", "Open Explore", () => setTab("explore")),
-    hubRow("radio", "Repeaters", "Repeaters you can see and look after", () => { state.target = null; state.nodeKindSeg = "repeaters"; setView("node"); }),
+    hubRow("radio", "Repeaters", "My repeaters first, then the others nearby", () => { state.target = null; setView("repeaters"); }),
     radioState().ok ? legacyRow("radio", "Role and regions", "Role, regions, site and administrators", "btn-radio") : null,
     adv ? legacyRow("globe", "Internet and sharing", "Internet link and MQTT on maarse-host", "btn-settings", { adv: true }) : null,
     legacyRow("globe", "MeshCore", "The other network: identity, access and sending", "btn-meshcore"),
-    adv ? legacyRow("status", "Change several repeaters", "One setting on up to 10 repeaters, one at a time", "btn-batch", { adv: true }) : null,
   ])));
   inner.append(det);
   pad.append(fold);
@@ -19900,6 +20904,8 @@ function renderRadioHome(box) {
     el("div", { className: "cardnote", textContent: facts }),
     el("div", { className: "cardnote", textContent: "The radio sends over LoRa, which reaches several kilometres without a mobile network. The computer does the rest." }));
   const kids = [hero];
+  // Signal of the radio: noise floor, last RSSI and SNR (docs/design/repeater-admin.md; the same card as a repeater's).
+  if (rs.ok) kids.push(...signalCard(statVal(80), statVal(34), statVal(35), state.signalAt || 0, HX.power.filter(x => x[4] != null).map(x => [x[0], x[4]]), () => { if (transport) transport.send(Cmd.getStats()); }));
   let hidden = 0;
   const radioRows = [];
   if (rs.ok) {
@@ -19951,8 +20957,7 @@ function renderToolsHome(box) {
       tool("wave", "Recordings", xp.recs.length ? plural(xp.recs.length, "saved scan") : "Saved scans", toolGo("recordings"), { adv: true }),
     ]),
     hubGroup("", [
-      hubRow("radio", "Repeaters you look after", "Shortcut · Network › Repeaters", () => { state.nodeKindSeg = "repeaters"; setView("node"); }),
-      adv ? hubRow("status", "Change several repeaters", "One setting on up to 10 repeaters, one at a time", () => $("btn-batch").click(), { adv: true, disabled: $("btn-batch").disabled }) : null,
+      hubRow("radio", "My repeaters", "Shortcut · You › Network › Repeaters", () => { state.target = null; setView("repeaters"); }),
     ]),
   ];
   hubAdvNote(kids, hidden);
@@ -20098,7 +21103,7 @@ function openNewChat() {
     .sort((a, b) => (isUnnamedName(a.name) - isUnnamedName(b.name)) || ((a.hops ?? 99) - (b.hops ?? 99)) || (b.contact - a.contact) || (b.at - a.at)).slice(0, 10);
   // Two people with the same visible name get the first four characters of the address.
   const same = r => ppl.filter(x => x.name.toLowerCase() === r.name.toLowerCase()).length > 1;
-  for (const r of ppl) list.append(dbtn(same(r) ? r.name + " · " + r.id.slice(0, 4) : r.name, () => { $("dlg-new").hidden = true; messageNode(r); }));
+  for (const r of ppl) list.append(Object.assign(dbtn(same(r) ? r.name + " · " + r.id.slice(0, 4) : r.name, () => { $("dlg-new").hidden = true; messageNode(r); }), { translate: false }));
   $("new-people").hidden = !ppl.length;
   $("dlg-new").hidden = false;
 }
@@ -20163,7 +21168,7 @@ function openChannelGuide() {
         note.className = "hint"; note.style.margin = "0"; note.style.color = "";
         if (g.kind === "invitation" && g.inv.trim() && !l) { note.textContent = t("This is not a valid invitation."); note.style.color = "var(--err, #e5736b)"; }
         else if (l?.kind === "group" && !hasGroups()) { note.textContent = t("Groups with members need the phone or maarse-host as the node."); note.style.color = "var(--warn, #d9a441)"; }
-        else if (l) note.textContent = l.name || "";
+        else if (l) userText(note, l.name || "");
         else note.textContent = "";
       };
       inp.oninput = upd; inp.onkeydown = e => { if (e.key === "Enter" && !go.disabled) { e.preventDefault(); go.click(); } };
@@ -20458,6 +21463,32 @@ function renderConnBanner() {
   $("conn-banner").hidden = !off || !$("alerts-bar").hidden;
 }
 $("conn-banner").onclick = () => $("btn-conn").click();
+// The account has no name yet (the host says when to ask). "Later" hides the line until the next start.
+function renderNameAsk() { $("name-ask").hidden = !acctNames()?.ask || !!state.nameAskLater; }
+function nameAskDialog() {
+  const n = acctNames();
+  if (!n) return;
+  // The main device (first in the list) is only a suggestion; nothing is sent before Save.
+  const inp = el("input", { value: n.devices[0]?.name || state.myName || "", maxLength: 24, "aria-label": "Your name" });
+  const picks = el("div", { className: "row", style: "flex-wrap:wrap;margin-top:8px" });
+  for (const name of new Set(n.devices.map(d => d.name).filter(Boolean))) {
+    const b = el("button", { type: "button", textContent: name, translate: false });
+    b.onclick = () => { inp.value = name; };
+    picks.append(b);
+  }
+  const later = el("button", { type: "button", textContent: "Later" }), save = el("button", { type: "button", className: "primary", textContent: "Use this name" });
+  let close = () => {};
+  later.onclick = () => { state.nameAskLater = true; close(); renderNameAsk(); };
+  save.onclick = () => { if (sendName(inp.value)) close(); };
+  inp.onkeydown = e => { if (e.key === "Enter") save.click(); };
+  close = state.nameAskClose = editDialog("What should others call you?",
+    el("p", { className: "fine", textContent: n.devices.length > 1
+      ? "Your devices have different names. Choose the one others should see. It will be used on all your devices, also on MeshCore."
+      : "Choose the name others should see. It will be used on all your devices, also on MeshCore." }),
+    inp, picks, el("div", { className: "row" }, later, save));
+  inp.focus();
+}
+$("name-ask").onclick = nameAskDialog;
 renderConnBanner();
 setInterval(() => { if (alerts.list.length) renderAlertBar(); }, 60000);
 
@@ -20643,7 +21674,7 @@ const snLoc = () => { const c = window.I18N?.current?.() || "en"; return c === "
 const snFmt = (v, d = 1) => v == null ? "–" : (Math.abs(v) >= 1000 ? Math.round(v) : Number(v.toFixed(d))).toLocaleString(snLoc(), { maximumFractionDigits: 20, useGrouping: false });
 const snNever = s => s == null || s > 3e8;
 const snAgo = s => s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago";
-const snName = n => n.name || ("Sensor " + n.node.slice(0, 4));
+const snName = n => I18N.keep(n.name) || ("Sensor " + n.node.slice(0, 4));
 // Quiet: the host says so (its "Device went quiet" rule); an older host does not, then two hours.
 const snQuiet = n => n.quiet != null ? n.quiet : n.age_s > 7200;
 
@@ -20925,7 +21956,7 @@ function snDetail(wrap, n) {
   const toggleFav = async () => { await snApi("POST", "/api/sensors/meta", { node: n.node, favourite: !n.favourite }); refresh(); };
   const forget = async () => { if (await askConfirm("Forget " + snName(n) + " and its history on this host? The sensor itself is not changed.", "Forget", true)) { await snApi("POST", "/api/sensors/forget", { node: n.node }); SN.sel = null; SN.sub = null; refresh(); } };
   const noData = !n.channels.some(c => c.value != null && !(n.outputs || []).some(o => o.chan === c.chan));
-  $("chat-title").textContent = snName(n); $("chat-sub").textContent = noData ? t("No reading yet") : snNever(n.age_s) ? t("Not heard yet") : t("Heard {0}", t(snAgo(n.age_s)));
+  userText($("chat-title"), snName(n)); $("chat-sub").textContent = noData ? t("No reading yet") : snNever(n.age_s) ? t("Not heard yet") : t("Heard {0}", t(snAgo(n.age_s)));
   const head = el("div", { className: "sn-head" });
   const close = el("button", { className: "ghost icon", title: "Close", type: "button" }); close.innerHTML = '<svg class="i"><use href="#i-x"/></svg>';
   close.onclick = () => { SN.sel = null; SN.sub = null; renderChat(); };
@@ -20954,7 +21985,7 @@ function snDetail(wrap, n) {
     return;
   }
 
-  head.append(el("h2", { textContent: snName(n) }), close); wrap.append(head);
+  head.append(el("h2", { textContent: snName(n), translate: false }), close); wrap.append(head);
   // The big measuring card: icon, name, type, the current value in the colour of its state, the alarm line.
   const outs = n.outputs || [];
   const main = n.channels.filter(c => !outs.some(o => o.chan === c.chan)).sort((a, b) => (b.value != null) - (a.value != null) || (b.t || 0) - (a.t || 0))[0];
@@ -20962,7 +21993,7 @@ function snDetail(wrap, n) {
   const star = el("button", { className: "ghost icon sn-star" + (n.favourite ? " on" : ""), type: "button", title: n.favourite ? "Remove from favourites" : "Add to favourites", "aria-pressed": String(!!n.favourite) });
   star.innerHTML = '<svg class="i"><use href="#i-star"/></svg>'; star.onclick = toggleFav;
   const hero = el("div", { className: "sn-hero " + st },
-    el("div", { className: "sn-hero-top" }, el("span", { className: "sn-hero-k", textContent: snName(n) + (main?.name ? " · " + t(main.name) : "") }), star));
+    el("div", { className: "sn-hero-top" }, el("span", { className: "sn-hero-k", textContent: snName(n) + (main?.name ? " · " + t(main.name) : ""), translate: false }), star));
   if (main && main.value != null) hero.append(el("div", { className: "sn-hero-v" }, snFmt(main.value), el("small", { textContent: main.unit ? " " + main.unit : "" })));
   else hero.append(el("div", { className: "sn-hero-empty" }, el("b", { textContent: "No reading yet" }), el("span", { textContent: "The first reading shows up here when the sensor has reported." })));
   if (n.alarm) hero.append(el("div", { className: "sn-hero-al" }, "⚠ " + n.alarm.text + (n.alarm.t ? " · " + t("since {0}", new Date(n.alarm.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : "")));
@@ -21047,7 +22078,7 @@ function snOutputsCard(wrap, n, refresh) {
     };
     const on = el("button", { className: "primary sm", textContent: "Switch on", type: "button" }), off = el("button", { className: "sm", textContent: "Switch off", type: "button" });
     on.onclick = () => send(true); off.onclick = () => send(false);
-    card.append(el("div", { className: "sn-line" }, el("b", { textContent: o.name, style: "min-width:120px" }), el("span", { className: o.on ? "sn-ok" : "hint", textContent: state }), el("span", { className: "grow" }), time, on, off));
+    card.append(el("div", { className: "sn-line" }, el("b", { textContent: o.name, translate: false, style: "min-width:120px" }), el("span", { className: o.on ? "sn-ok" : "hint", textContent: state }), el("span", { className: "grow" }), time, on, off));
     if (o.waiting && n.sleeps) card.append(el("small", { className: "hint", textContent: "The sensor hears it when it wakes up, about every " + snMin(n.interval_s) + " minutes. A switch-on that waits too long is dropped." }));
   }
   wrap.append(card);
@@ -21292,7 +22323,7 @@ function snPasteDialog() {
 function snCopyDialog() {
   const list = el("div", { className: "sn-row" }); let done;
   for (const n of (SN.list || []).filter(x => x.has_setup)) {
-    const b = el("button", { textContent: snName(n) });
+    const b = el("button", { textContent: snName(n), translate: false });
     b.onclick = async () => {
       try { const s = await snApi("GET", "/api/sensors/setup?node=" + n.node); if (!s?.sources) throw new Error("This sensor has no saved setup."); s.name = (s.name || snName(n)) + " copy"; done(); snOpenImported(s); }
       catch (e) { tell(e.message); }
@@ -21736,7 +22767,7 @@ function snRecipients(d) {
     for (const o of owners) {
       const cb = el("input", { type: "checkbox", checked: r.owners.includes(o.slot) });
       cb.onchange = () => { r.owners = cb.checked ? [...new Set([...r.owners, o.slot])] : r.owners.filter(x => x !== o.slot); snRecompile(); };
-      line.append(el("label", { className: "sn-line" }, cb, el("span", { textContent: o.name })));
+      line.append(el("label", { className: "sn-line" }, cb, el("span", { textContent: o.name, translate: false })));
     }
     return line;
   };

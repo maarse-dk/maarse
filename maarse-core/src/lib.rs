@@ -36,6 +36,7 @@ pub mod routes;
 pub mod scan;
 pub mod sensor;
 pub mod stamp;
+pub mod spectrum;
 pub mod sweeprec;
 pub mod textz;
 pub mod tones;

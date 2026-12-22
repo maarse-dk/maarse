@@ -413,6 +413,9 @@ mod round_trip {
         let c = cfg(dir.join("owner"));
         std::fs::create_dir_all(&c.data_dir).unwrap();
         let mut owner = Node::new(&c).unwrap();
+        // No other test may reload the shared store from here on; the owner's screens read it.
+        let _own = crate::sensors::TEST_STORE_GUARD.write().unwrap_or_else(|e| e.into_inner());
+        crate::sensors::STORE.lock().unwrap_or_else(|e| e.into_inner()).open(&c.data_dir);
 
         let key = [7u8; 32];
         let public = group_public(&key);

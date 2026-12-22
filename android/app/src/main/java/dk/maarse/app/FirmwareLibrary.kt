@@ -127,7 +127,8 @@ object FirmwareLibrary {
                 val version = newestVersion()
                 val newest = sums(String(fetch("SHA256SUMS"), Charsets.US_ASCII))
                 val have = index(ctx).optJSONObject("files")
-                for (board in FlashBoard.ALL) {
+                // The hybrid repeater images are not kept: they need a network to be of use, and are fetched when chosen.
+                for (board in FlashBoard.ALL.filter { !it.hybrid }) {
                     val want = newest[board.file] ?: continue
                     if (have?.optString(board.file) == want && File(dir(ctx), board.file).isFile) continue
                     fresh(ctx, board.file, want)

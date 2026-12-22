@@ -108,7 +108,7 @@ sealed interface Screen {
     data object ChatSearch : Screen
     data class Chat(val conv: String) : Screen
     data class Contact(val addr: String) : Screen
-    /** Manage another node you administer: status, neighbours, radio change on trial. */
+    /** A repeater (or another node you administer): status hero and the segments Overview, Radio, Neighbours, Advanced. */
     data class Manage(val addr: String) : Screen
     /** A guide (stepper), full screen. */
     data class Flow(val guide: GuideId) : Screen
@@ -294,6 +294,8 @@ fun AppShell(nav: Nav) {
     if (nav.welcome == null) OwnCodeDialog()
     PairingFailedDialog()
     CheckInDialog()
+    val ownName by Node.askOwnName.collectAsState()
+    if (ownName && nav.welcome == null) OwnNameSheet()
     val relink by Node.relinkAsked.collectAsState()
     if (relink != null) AlertDialog(
         onDismissRequest = { Node.relinkAsked.value = null },
@@ -413,7 +415,9 @@ private fun ScreenContent(nav: Nav, s: Screen, mcChat: Boolean) {
             ContactPage(s.addr, onBack = nav::back, onChat = { c -> nav.home(Tab.CHATS); nav.go(Screen.Chat(c)) },
                 onManage = { nav.go(Screen.Manage(it)) }, onJourney = { nav.go(Screen.Page(MePage.X_JOURNEY)) })
         }
-        is Screen.Manage -> Box(Modifier.statusBarsPadding()) { ManageNodeScreen(s.addr, onBack = nav::back) }
+        is Screen.Manage -> Box(Modifier.statusBarsPadding()) {
+            RepeaterScreen(s.addr, onBack = nav::back, onChat = { c -> nav.home(Tab.CHATS); nav.go(Screen.Chat(c)) }, onJourney = { nav.go(Screen.Page(MePage.X_JOURNEY)) })
+        }
         Screen.ChatSearch -> Box(Modifier.statusBarsPadding()) {
             ChatSearchScreen(onBack = nav::back, onOpen = { nav.go(Screen.Chat(it)) }, onMcNode = { nav.go(Screen.McNodes(it)) })
         }
@@ -427,7 +431,7 @@ private fun ScreenContent(nav: Nav, s: Screen, mcChat: Boolean) {
             when (s.page) {
                 MePage.PAGES_SETTINGS -> PagesSettingsPage()
                 MePage.SENSORS -> SensorsPanel(onOpen = { nav.go(Screen.Sensor(it)) }, onNew = { nav.go(Screen.SensorStart) })
-                MePage.REPEATERS -> RepeatersPage(onContact = { nav.go(Screen.Contact(it)) }, onAnnounces = { nav.go(Screen.Net(NetPage.ANNOUNCES)) }, onMcNode = { nav.go(Screen.McNodes(it)) })
+                MePage.REPEATERS -> RepeatersPage(onRepeater = { nav.go(Screen.Manage(it)) }, onMcRepeater = { nav.go(Screen.McNodes(it)) }, onConnect = { nav.sheet = true })
                 else -> MePageContent(s.page, onNet = { nav.go(Screen.Net(it)) }, onConnect = { nav.sheet = true }, onRepeaterNode = { nav.go(Screen.McNodes(McNav.node)) },
                     onWelcome = { nav.go(Screen.Welcome) }, onBack = { nav.back() }) { nav.go(Screen.Page(it)) }
             }

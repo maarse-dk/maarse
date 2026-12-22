@@ -2,6 +2,7 @@
 //! web clients.
 
 mod ext;
+mod names;
 mod pages;
 mod pagelock;
 mod calltest;
@@ -20,6 +21,7 @@ mod seq;
 mod seen;
 mod identity;
 mod datafiles;
+mod erase_mail;
 mod alerts;
 mod debugview;
 mod announce_freshness;
@@ -154,7 +156,7 @@ const DHT_LOOKUP_EVERY: Duration = Duration::from_millis(RULES.dht_lookup_every_
 /// At most this many gateways are connected to via DHT lookups.
 const DHT_MAX_DYNAMIC: usize = 32;
 /// A link's kind for telemetry: "radio", "trunk" or "backbone".
-fn link_kind(name: &str) -> &'static str {
+pub(crate) fn link_kind(name: &str) -> &'static str {
     if name.starts_with("trunk ") {
         "trunk"
     } else if crate::extra_links::is_backbone(name) {
@@ -421,7 +423,54 @@ impl OutMsg {
 struct Mail {
     sealed: Vec<u8>,
     stored: SystemTime,
+    /// The link the letter arrived on (None: stored before this was recorded, or not known).
+    via: Option<Via>,
 }
+
+/// Where a stored letter came in: a link kind and a stable label, for the trail (see trail.rs).
+/// In `mailbox.bin` it is an optional trailer of the record (see `save_mailbox`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Via {
+    /// 1 radio, 2 internet, 3 trunk, 4 other (a copy from another post office).
+    kind: u8,
+    /// The host address and version for an internet peer; "radio" with SNR and hops for the modem.
+    label: String,
+}
+
+impl Via {
+    const MAX_LABEL: usize = 120;
+
+    fn kind_name(&self) -> &'static str {
+        match self.kind {
+            1 => "radio",
+            2 => "internet",
+            3 => "trunk",
+            _ => "other",
+        }
+    }
+
+    fn encode(&self) -> Vec<u8> {
+        let label = self.label.as_bytes();
+        let mut end = label.len().min(Self::MAX_LABEL);
+        while !self.label.is_char_boundary(end) {
+            end -= 1;
+        }
+        let mut out = vec![self.kind];
+        out.extend_from_slice(&label[..end]);
+        out
+    }
+
+    fn decode(b: &[u8]) -> Option<Via> {
+        let (kind, label) = b.split_first()?;
+        Some(Via { kind: *kind, label: String::from_utf8(label.to_vec()).ok()? })
+    }
+}
+
+/// The trail's name for a letter written by this server's own user.
+const OWN_LETTER: &str = "this server";
+
+/// Set in the length field of a `mailbox.bin` record: a `Via` trailer follows the message.
+const MAIL_HAS_VIA: u16 = 0x8000;
 
 #[derive(Default)]
 struct Counters {
@@ -500,6 +549,11 @@ pub struct Node {
     // ---------- file limits and file mailbox (see filebox.rs) ----------
     /// The link the packet we are processing came in on.
     rx_link: Option<LinkId>,
+    /// The deposit being handled: its packet id and hops (to tie a stored letter to the packet that carried it).
+    deposit_ctx: Option<(u64, u8)>,
+    /// Where the letter being stored came from when no packet link carried it: "this server", or "copy from" /
+    /// "fetched from" another post office. It goes before `rx_link`.
+    mail_from: Option<String>,
     /// SNR of the packet being handled (for the telemetry census).
     rx_snr: Option<i8>,
     /// maarse-server's telemetry (None on an ordinary host).
@@ -830,6 +884,8 @@ impl Node {
             receipt_wanted: std::collections::HashSet::new(),
             max_file: cfg.max_file,
             rx_link: None,
+            deposit_ctx: None,
+            mail_from: None,
             rx_snr: None,
             tele: (cfg.backbone || cfg.public_map).then(|| Box::new(crate::telemetry::Telemetry::load(&cfg.data_dir.join("telemetry.json")))),
             observers: crate::observe::Observers::new(cfg.observe_to.clone(), &cfg.observe_allow, cfg.observe_open, matches!(cfg.role, Some(crate::HostRole::Repeater) | Some(crate::HostRole::Relay) | Some(crate::HostRole::Auto) | Some(crate::HostRole::Anchor)) || cfg.repeater_role, cfg.observe_default),
@@ -1168,6 +1224,9 @@ impl Node {
             }
             In::ObservationReport(report) => self.observers.receive(&self.identity, &report, &self.known),
             In::ForgetNode(addr) => self.forget_node(&addr),
+            In::EraseWaitingMail { reply } => {
+                let _ = reply.send(self.erase_waiting_mail());
+            }
             In::AnnounceNow => {
                 self.announce();
                 self.broadcast_log("Announce sent (asked for in the dashboard)".to_string());
@@ -1290,8 +1349,10 @@ impl Node {
                 self.clients.remove(&id);
                 self.uploads.retain(|(c, _), _| *c != id);
             }
-            In::DhtRequest { data, challenge, reply } => {
+            In::DhtRequest { peer, data, challenge, reply } => {
+                self.mail_from = Some(peer.map_or_else(|| "copy from another server".into(), |p| format!("copy from {p}")));
                 let response = self.dht_serve(&data);
+                self.mail_from = None;
                 let response = match challenge {
                     Some(challenge) => dht::sign_reply(&self.identity, &challenge, &data, response),
                     None => response,
@@ -1332,7 +1393,7 @@ impl Node {
                     // GPS details, spectrum rows and a spectrum recording (state, and the file the radio hands over) go to
                     // the clients as they are. A radio in modem mode does not receive files from the air, so a file
                     // event from it can only be its own recording.
-                    Ok(ev @ (Event::Gps { .. } | Event::Sweep { .. } | Event::SweepRecState { .. } | Event::Tone { .. } | Event::ToneKinds { .. } | Event::FileIncoming { .. } | Event::FileChunk { .. } | Event::FileDone { .. })) => {
+                    Ok(ev @ (Event::Gps { .. } | Event::Sweep { .. } | Event::SweepRecState { .. } | Event::SpectrumInfo { .. } | Event::Tone { .. } | Event::ToneKinds { .. } | Event::FileIncoming { .. } | Event::FileChunk { .. } | Event::FileDone { .. })) => {
                         let f = ev.encode().to_vec();
                         for tx in self.clients.values() {
                             let _ = tx.send(f.clone());
@@ -1352,14 +1413,17 @@ impl Node {
             In::HistorySent { sent, registered } => self.history_sent(sent, registered),
             In::HistoryFetched { server, slot, after, key, items } => self.history_fetched(server, slot, after, key, items),
             In::GroupFetched { id, replica, key, items } => self.group_fetched(id, replica, key, items),
-            In::MailFetched { recipient, items } if self.person_mail_fetched(recipient, &items) => {}
-            In::MailFetched { recipient, items } if recipient == self.addr => self.open_own_mail(items),
-            In::MailFetched { recipient, items } => {
+            In::MailFetched { recipient, items, .. } if self.person_mail_fetched(recipient, &items) => {}
+            In::MailFetched { recipient, items, .. } if recipient == self.addr => self.open_own_mail(items),
+            In::MailFetched { recipient, items, from } => {
                 let n = items.len();
+                let mut from = from.into_iter();
                 for sealed in items {
+                    self.mail_from = Some(from.next().map_or_else(|| "fetched from another server".into(), |ep| format!("fetched from {ep}")));
                     // Fetched to hand over to a recipient on our radio: kept
                     // for delivery even without a post office here.
                     self.store_mail_local(recipient, sealed, false, true);
+                    self.mail_from = None;
                 }
                 if n > 0 {
                     self.log(format!("post office: fetched {n} message(s) for {} from the replicas", short(&recipient)));
@@ -2217,6 +2281,7 @@ impl Node {
     fn on_carry_acked(&mut self, msg_id: u64) {
         match self.awaiting.get(&msg_id) {
             Some(Pending::Message) | None => {
+                self.names_acked(msg_id);
                 self.awaiting.remove(&msg_id);
                 self.forget_outgoing(msg_id);
                 self.broadcast(&Event::CarryAcked { msg_id });
@@ -2248,6 +2313,7 @@ impl Node {
                 }
             }
             Some(Pending::Message) | None => {
+                self.names_acked(msg_id);
                 self.forget_outgoing(msg_id);
                 self.broadcast_info();
                 self.broadcast(&Event::Acked { msg_id });
@@ -2265,6 +2331,7 @@ impl Node {
             // make it. The mail is kept and sent again later.
             Some(Pending::MailBundle(b)) if b.signed && !b.checked => {}
             Some(Pending::MailBundle(Bundle { kept_for: recipient, ids, .. })) => {
+                crate::debug::push("mail", serde_json::json!({"op": "delivered", "recipient": crate::debug::hex(&recipient.0), "waiting": ids.len()}));
                 let mut done = Vec::new();
                 if let Some(m) = self.mailbox.get_mut(&recipient) {
                     for id in &ids {
@@ -2284,6 +2351,7 @@ impl Node {
             Some(Pending::MailDelivery(recipient)) => {
                 // Mail for a person was sent to one of its devices under another ID.
                 let msg_id = self.mail_alias.remove(&msg_id).unwrap_or(msg_id);
+                crate::debug::push("mail", serde_json::json!({"op": "delivered", "recipient": crate::debug::hex(&recipient.0), "mail": format!("{msg_id:016x}")}));
                 if let Some(mail) = self.mailbox.get_mut(&recipient).and_then(|m| m.remove(&msg_id))
                     && let Some(t) = self.tele.as_mut()
                 {
@@ -2318,7 +2386,11 @@ impl Node {
                 self.open_direct(payload.to_vec(), hops, true);
             }
             PacketType::Fragment => self.on_chunk(payload),
-            PacketType::Deposit => self.on_deposit(payload, hops),
+            PacketType::Deposit => {
+                self.deposit_ctx = Some((maarse_core::dedup::packet_id(PacketType::Deposit, &dest, payload), hops));
+                self.on_deposit(payload, hops);
+                self.deposit_ctx = None;
+            }
             // Call audio: opened like a direct message, but never acknowledged.
             PacketType::Datagram if payload.starts_with(&maarse_core::appdata::CALL_DATAGRAM) => {
                 self.open_direct(payload[8..].to_vec(), hops, true);
@@ -3902,6 +3974,54 @@ impl Node {
         });
     }
 
+    /// The link the packet being handled came in on, for the stored letter and the trail.
+    fn arrival_via(&self) -> Option<Via> {
+        if let Some(from) = &self.mail_from {
+            // The port says nothing about who it was.
+            let label = from.rsplit_once(':').map_or(from.as_str(), |(head, _)| head);
+            return Some(Via { kind: 4, label: label.to_string() });
+        }
+        let link = self.rx_link?;
+        let (name, _) = self.links.get(&link)?;
+        let (snr, hops) = (self.rx_snr.unwrap_or(0), self.deposit_ctx.map_or(0, |c| c.1));
+        match link_kind(name) {
+            "backbone" => {
+                let peer = name.rsplit_once(':').map_or(name.as_str(), |(host, _)| host);
+                let peer = peer.rsplit(' ').next().unwrap_or(peer);
+                let version = self.link_caps.get(&link).map(|c| c.version.as_str()).filter(|v| !v.is_empty());
+                let label = version.map_or_else(|| peer.to_string(), |v| format!("{peer} v{v}"));
+                Some(Via { kind: 2, label })
+            }
+            "trunk" => Some(Via { kind: 3, label: format!("trunk snr={snr} hops={hops}") }),
+            _ => Some(Via { kind: 1, label: format!("radio snr={snr} hops={hops}") }),
+        }
+    }
+
+    /// The debug event (and so the trail) that ties a stored letter to the link it came in on.
+    fn push_stored_event(&self, op: &str, recipient: Address, id: u64, via: Option<&Via>, fetched: bool) {
+        let radio = via.is_some_and(|v| v.kind == 1 || v.kind == 3);
+        // A letter that no packet carried has no link, packet id, hops or version of one.
+        let link = self.rx_link.filter(|_| self.mail_from.is_none());
+        let deposit = self.deposit_ctx.filter(|_| self.mail_from.is_none());
+        let version = link.and_then(|l| self.link_caps.get(&l)).map(|c| c.version.clone()).filter(|v| !v.is_empty());
+        let pid = deposit.map_or(id, |c| c.0);
+        crate::debug::push(
+            "mail",
+            serde_json::json!({
+                "op": op,
+                "recipient": crate::debug::hex(&recipient.0),
+                "pid": format!("{pid:016x}"),
+                "mail": format!("{id:016x}"),
+                "from_link": self.mail_from.clone().or_else(|| self.link_name(link)),
+                "link_kind": via.map_or("unknown", Via::kind_name),
+                "snr": if radio { self.rx_snr.into() } else { serde_json::Value::Null },
+                "hops": deposit.map(|c| c.1),
+                "version": version,
+                "fetched": fetched,
+            }),
+        );
+    }
+
     fn valid_mail_size(sealed: &[u8]) -> bool {
         !sealed.is_empty() && sealed.len() <= MAX_DIRECT_PAYLOAD
     }
@@ -3918,6 +4038,10 @@ impl Node {
         let id = maarse_core::dedup::packet_id(PacketType::Data, &recipient, &sealed);
         let existing = self.mailbox.get(&recipient);
         if existing.is_some_and(|box_| box_.contains_key(&id)) {
+            // A letter handed in again is what the trail is for. One we fetched ourselves is not.
+            if !fetched && self.mail_from.as_deref() != Some(OWN_LETTER) {
+                self.push_stored_event("stored again", recipient, id, self.arrival_via().as_ref(), false);
+            }
             return true;
         }
         if existing.is_some_and(|box_| box_.len() >= MAILBOX_PER_RECIPIENT) {
@@ -3936,8 +4060,9 @@ impl Node {
             return false;
         }
 
+        let via = self.arrival_via();
         let box_ = self.mailbox.entry(recipient).or_default();
-        box_.insert(id, Mail { sealed, stored: SystemTime::now() });
+        box_.insert(id, Mail { sealed, stored: SystemTime::now(), via: via.clone() });
         let count = box_.len();
         if !self.save_mailbox() {
             let box_ = self.mailbox.get_mut(&recipient).unwrap();
@@ -3953,6 +4078,7 @@ impl Node {
             t.mail_stored(id, &recipient, !replicate);
         }
         self.log(format!("post office: stored message for {} ({count} in total)", short(&recipient)));
+        self.push_stored_event("stored", recipient, id, via.as_ref(), fetched);
         self.update_tim();
         self.mail_retry.entry(recipient).or_insert((Instant::now() + MAIL_RETRY_FIRST, 0));
         if !fetched {
@@ -4036,16 +4162,18 @@ impl Node {
         let allow_legacy = self.mail_replica_ids.is_empty();
         if self.start_mail_job(move || {
             let mut items: Vec<Vec<u8>> = Vec::new();
+            let mut from: Vec<String> = Vec::new();
             for c in replicas {
                 if let Some((_, dht::Resp::Mail(v))) = dht::rpc(&c, &configured, &identity, my_ep.as_deref(), &dht::Req::MailFetch { recipient, have: have.clone() }, allow_legacy) {
                     for m in v {
                         if !items.contains(&m) {
                             items.push(m);
+                            from.push(c.ep.clone());
                         }
                     }
                 }
             }
-            let _ = tx.send(In::MailFetched { recipient, items });
+            let _ = tx.send(In::MailFetched { recipient, items, from });
         }) {
             self.fetch_asked.insert(recipient, Instant::now());
         }
@@ -4177,14 +4305,22 @@ impl Node {
             use std::io::Write;
 
             let mut writer = std::io::BufWriter::new(fs::File::create(&temp)?);
-            // Format: recipient (16) | stored (u64 sec.) | length (u16) | message
+            // Format: recipient (16) | stored (u64 sec.) | length (u16) | message [| via length (u8) | via]
+            // Bit 15 of the length says a via trailer follows (the link the letter arrived on); records without
+            // it (from before it was recorded) load with the link unknown.
             for (recipient, mails) in &self.mailbox {
                 for mail in mails.values() {
                     let stored = mail.stored.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
                     writer.write_all(&recipient.0)?;
                     writer.write_all(&stored.to_le_bytes())?;
-                    writer.write_all(&(mail.sealed.len() as u16).to_le_bytes())?;
+                    let via = mail.via.as_ref().map(Via::encode).filter(|_| mail.sealed.len() < MAIL_HAS_VIA as usize);
+                    let flag = if via.is_some() { MAIL_HAS_VIA } else { 0 };
+                    writer.write_all(&(mail.sealed.len() as u16 | flag).to_le_bytes())?;
                     writer.write_all(&mail.sealed)?;
+                    if let Some(via) = via {
+                        writer.write_all(&[via.len() as u8])?;
+                        writer.write_all(&via)?;
+                    }
                 }
             }
             writer.flush()?;
@@ -4208,19 +4344,33 @@ impl Node {
         while i + 26 <= b.len() {
             let r = Address::from_slice(&b[i..i + 16]).unwrap_or_default();
             let t = u64::from_le_bytes(b[i + 16..i + 24].try_into().unwrap_or_default());
-            let n = u16::from_le_bytes([b[i + 24], b[i + 25]]) as usize;
+            let raw_len = u16::from_le_bytes([b[i + 24], b[i + 25]]);
+            let n = (raw_len & !MAIL_HAS_VIA) as usize;
             let Some(sealed) = b.get(i + 26..i + 26 + n) else {
                 break;
             };
+            let mut used = 26 + n;
+            let mut via = None;
+            if raw_len & MAIL_HAS_VIA != 0 {
+                let Some(&via_len) = b.get(i + used) else {
+                    break;
+                };
+                let Some(bytes) = b.get(i + used + 1..i + used + 1 + via_len as usize) else {
+                    break;
+                };
+                via = Via::decode(bytes);
+                used += 1 + via_len as usize;
+            }
             let id = maarse_core::dedup::packet_id(PacketType::Data, &r, sealed);
             self.mailbox.entry(r).or_default().insert(
                 id,
                 Mail {
                     sealed: sealed.to_vec(),
                     stored: UNIX_EPOCH + Duration::from_secs(t),
+                    via,
                 },
             );
-            i += 26 + n;
+            i += used;
         }
         if i != b.len() {
             datafiles::keep_copy(&self.data_dir, "mailbox.bin", &b);
@@ -4515,7 +4665,7 @@ impl Node {
         let k = match ev {
             Event::DirectReceived { .. } => kind::DIRECT,
             Event::ChannelReceived { channel, text, .. } => {
-                if mentions(text, &self.ext.name) {
+                if mentions(text, self.visible_name()) {
                     kind::MENTION
                 } else if self.groups.is_group(&channel.0) {
                     kind::GROUP
@@ -4888,7 +5038,8 @@ impl Node {
                         | Command::Sensor { .. }
                         | Command::SweepRecStart { .. }
                         | Command::SweepRecStop
-                        | Command::SweepRecStatus)
+                        | Command::SweepRecStatus
+                        | Command::GetSpectrumInfo)
                 );
                 if !ok {
                     return self.send_client(id, &err_ev(req, error_code::BAD_FRAME, "Only status, radio, neighbours, role, name, regions, position sharing, site, Bluetooth code and name, firmware, sensors and spectrum recordings can be controlled remotely"));
@@ -4969,7 +5120,7 @@ impl Node {
                 ),
             ),
             // Only the radio knows: passed on to the USB and Bluetooth radios.
-            Command::GetGps | Command::Sweep { .. } | Command::SweepRecStart { .. } | Command::SweepRecStop | Command::SweepRecStatus => crate::fwupdate::to_radios(&cmd.encode()),
+            Command::GetGps | Command::Sweep { .. } | Command::SweepRecStart { .. } | Command::SweepRecStop | Command::SweepRecStatus | Command::GetSpectrumInfo => crate::fwupdate::to_radios(&cmd.encode()),
             // Tones live on the radio with the buzzer. A request to ring for a notification
             // follows the same rules as the host's own.
             Command::PlayTone { kind, .. } if kind != maarse_core::tones::PLAY_NOTES => crate::fwupdate::ring_radios(kind),
@@ -5549,7 +5700,7 @@ impl Node {
         let nodes = self.tele.as_ref().map(|t| t.public_nodes()).unwrap_or_default();
         serde_json::json!({
             "version": 1,
-            "host": {"addr": crate::debug::hex(&self.addr.0), "name": self.ext.name, "lat": pos.map(|p| p.0), "lon": pos.map(|p| p.1),
+            "host": {"addr": crate::debug::hex(&self.addr.0), "name": self.visible_name(), "lat": pos.map(|p| p.0), "lon": pos.map(|p| p.1),
                 "height_m": site.is_set().then(|| site.height_dm as f32 / 10.0), "gain_dbi": site.is_set().then(|| site.gain_hdb as f32 / 2.0),
                 "tx_dbm": site.is_set().then_some(site.tx_dbm), "owner": (!site.owner.is_empty()).then(|| String::from_utf8_lossy(&site.owner).into_owned())},
             "nodes": nodes,
@@ -5742,6 +5893,145 @@ mod damaged_data_tests {
         let _ = fs::remove_dir_all(dir);
     }
 
+    /// A `mailbox.bin` written before the arrival link was recorded still loads; its letters read as unknown.
+    #[test]
+    fn an_old_format_mailbox_loads_with_the_link_unknown() {
+        let dir = folder("mailbox-old");
+        let mut bytes = Vec::new();
+        for (r, body) in [(3u8, &b"first letter"[..]), (4u8, &b"second"[..])] {
+            bytes.extend_from_slice(&[r; 16]);
+            bytes.extend_from_slice(&unix_now_for_test().to_le_bytes());
+            bytes.extend_from_slice(&(body.len() as u16).to_le_bytes());
+            bytes.extend_from_slice(body);
+        }
+        fs::write(dir.join("mailbox.bin"), &bytes).unwrap();
+        let mut n = start(&dir);
+        assert_eq!(n.mailbox.len(), 2);
+        assert!(n.mailbox.values().flat_map(|m| m.values()).all(|m| m.via.is_none()), "old records read as unknown");
+        assert!(!dir.join("mailbox.bin.damaged").exists(), "an old file is not damaged");
+        // A new letter with its link is written next to the old ones and all three load again.
+        let via = Via { kind: 1, label: "radio snr=7 hops=2".into() };
+        n.mailbox.entry(Address([5; 16])).or_default().insert(9, Mail { sealed: b"third".to_vec(), stored: SystemTime::now(), via: Some(via.clone()) });
+        assert!(n.save_mailbox());
+        drop(n);
+        let n = start(&dir);
+        let all: Vec<&Mail> = n.mailbox.values().flat_map(|m| m.values()).collect();
+        assert_eq!(all.len(), 3);
+        assert_eq!(all.iter().filter(|m| m.via.is_none()).count(), 2);
+        assert_eq!(n.mailbox[&Address([5; 16])].values().next().unwrap().via.as_ref(), Some(&via));
+        assert!(!dir.join("mailbox.bin.damaged").exists());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// A cut-off via trailer is a damaged file like any other cut-off record.
+    #[test]
+    fn a_cut_off_via_trailer_is_kept() {
+        let dir = folder("mailbox-via-cut");
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&[3; 16]);
+        bytes.extend_from_slice(&unix_now_for_test().to_le_bytes());
+        bytes.extend_from_slice(&(4u16 | MAIL_HAS_VIA).to_le_bytes());
+        bytes.extend_from_slice(b"mail");
+        bytes.extend_from_slice(&[40, 1, b'r']);
+        fs::write(dir.join("mailbox.bin"), &bytes).unwrap();
+        let n = start(&dir);
+        assert!(n.mailbox.is_empty());
+        assert_eq!(fs::read(dir.join("mailbox.bin.damaged")).unwrap(), bytes);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// A stored letter records which link it came in on and says so in a debug event (which the trail keeps).
+    #[test]
+    fn a_stored_letter_records_and_reports_the_link_it_came_in_on() {
+        use maarse_core::mail;
+        let dir = folder("mailbox-via");
+        let mut n = start(&dir);
+        let (tx, _rx) = std::sync::mpsc::channel();
+        n.links.insert(1, ("wifi-modem 192.168.1.145:62132".into(), tx.into()));
+        let (tx2, _rx2) = std::sync::mpsc::channel();
+        n.links.insert(2, ("tcp in 92.43.75.48:5131".into(), tx2.into()));
+        n.link_caps.insert(2, dht::Caps { version: "0.9.51".into(), ..Default::default() });
+        let recipient = Address([0x55; 16]);
+        let mut body = recipient.0.to_vec();
+        body.push(mail::OP_STORE);
+        body.extend_from_slice(b"letter one");
+        n.rx_link = Some(1);
+        n.rx_snr = Some(9);
+        n.on_deliver_in(PacketType::Deposit, n.addr, &body, 2, 0);
+        let radio = n.mailbox[&recipient].values().next().unwrap().via.clone().unwrap();
+        assert_eq!((radio.kind, radio.label.as_str()), (1, "radio snr=9 hops=2"));
+        let mut body2 = recipient.0.to_vec();
+        body2.push(mail::OP_STORE);
+        body2.extend_from_slice(b"letter two");
+        n.rx_link = Some(2);
+        n.on_deliver_in(PacketType::Deposit, n.addr, &body2, 1, 0);
+        let internet = n.mailbox[&recipient].values().find_map(|m| m.via.clone().filter(|v| v.kind == 2)).unwrap();
+        assert_eq!(internet.label, "92.43.75.48 v0.9.51");
+        let stored: Vec<serde_json::Value> = crate::debug::all_events()
+            .into_iter()
+            .filter(|e| e["kind"] == "mail" && e["op"] == "stored" && e["recipient"] == crate::debug::hex(&recipient.0))
+            .collect();
+        assert_eq!(stored.len(), 2, "{stored:?}");
+        let pid = format!("{:016x}", maarse_core::dedup::packet_id(PacketType::Deposit, &n.addr, &body));
+        let first = stored.iter().find(|e| e["pid"] == pid.as_str()).expect("the pid of the deposit packet");
+        assert_eq!((first["link_kind"].as_str(), first["snr"].as_i64(), first["hops"].as_u64()), (Some("radio"), Some(9), Some(2)));
+        assert_eq!(first["from_link"], "wifi-modem 192.168.1.145:62132");
+        let other = stored.iter().find(|e| e["link_kind"] == "internet").unwrap();
+        assert_eq!((other["snr"].is_null(), other["version"].as_str()), (true, Some("0.9.51")));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// Letters that no packet link carried (a copy pushed by another post office, one we fetched, one of our own
+    /// user) still say where they came from, and so does a letter that is handed in twice.
+    #[test]
+    fn a_letter_without_a_packet_link_still_says_where_it_came_from() {
+        let dir = folder("mailbox-from");
+        let mut n = start(&dir);
+        let stored = |who: Address| -> Vec<serde_json::Value> {
+            crate::debug::all_events().into_iter().filter(|e| e["kind"] == "mail" && e["recipient"] == crate::debug::hex(&who.0) && e["op"].as_str().is_some_and(|op| op.starts_with("stored"))).collect()
+        };
+        let via = |n: &Node, who: Address| n.mailbox[&who].values().next().unwrap().via.clone().unwrap();
+
+        // Pushed to us as a copy (DHT MailStore), twice.
+        let pushed = Address([0x61; 16]);
+        let data = dht::encode_req(&Address([9; 16]), None, &dht::Req::MailStore { recipient: pushed, sealed: vec![1; 40] });
+        for _ in 0..2 {
+            let (reply, _answer) = std::sync::mpsc::channel();
+            n.handle(In::DhtRequest { peer: Some("92.43.75.48:50123".parse().unwrap()), data: data.clone(), challenge: None, reply });
+        }
+        assert_eq!(via(&n, pushed), Via { kind: 4, label: "copy from 92.43.75.48".into() });
+        let events = stored(pushed);
+        assert_eq!(events.iter().map(|e| e["op"].as_str().unwrap()).collect::<Vec<_>>(), ["stored", "stored again"]);
+        assert!(events.iter().all(|e| e["from_link"] == "copy from 92.43.75.48:50123" && e["link_kind"] == "other"), "{events:?}");
+
+        // Fetched by us from another post office.
+        let fetched = Address([0x62; 16]);
+        n.handle(In::MailFetched { recipient: fetched, items: vec![vec![2; 40]], from: vec!["office.example:4242".into()] });
+        assert_eq!(via(&n, fetched).label, "fetched from office.example");
+        assert_eq!(stored(fetched)[0]["from_link"], "fetched from office.example:4242");
+
+        // Written by this server's own user, while a packet from a link happens to be handled.
+        let own = Address([0x63; 16]);
+        let (tx, _rx) = std::sync::mpsc::channel();
+        n.links.insert(1, ("tcp in 10.0.0.1:1".into(), tx.into()));
+        n.rx_link = Some(1);
+        n.outbox.insert(7, OutMsg::new(own, None, vec![3; 40]));
+        n.try_deposit(7);
+        n.rx_link = None;
+        assert_eq!(via(&n, own), Via { kind: 4, label: OWN_LETTER.into() });
+        assert_eq!(stored(own)[0]["from_link"], OWN_LETTER);
+
+        // A deposit from an old sender (no operation byte) is a packet like any other.
+        let old = Address([0x64; 16]);
+        let mut body = old.0.to_vec();
+        body.extend_from_slice(&[0xee; 40]);
+        n.rx_link = Some(1);
+        n.on_deliver_in(PacketType::Deposit, n.addr, &body, 1, 0);
+        assert_eq!(stored(old)[0]["from_link"], "tcp in 10.0.0.1:1");
+        assert!(n.mail_from.is_none());
+        let _ = fs::remove_dir_all(dir);
+    }
+
     fn unix_now_for_test() -> u64 {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs()
     }
@@ -5863,6 +6153,9 @@ pub(super) mod file_interop_tests {
             observe_to: None,
             observe_allow: Vec::new(),
             observe_open: false,
+            dashboard_https: false,
+            dashboard_tls: false,
+            dashboard_proxy: None,
             observe_default: false,
             no_observe: false,
             public_channels: Vec::new(),
@@ -5900,6 +6193,8 @@ pub(super) mod file_interop_tests {
             no_bordercast: false,
             send_every_s: None,
             meshcore_gateway: None,
+            hub_feed: None,
+            hub_feed_host: None,
             meshcore_worker: std::net::SocketAddr::from(([127, 0, 0, 1], 5057)),
             mqtt: None,
             aprs: None,
@@ -6743,7 +7038,7 @@ mod caps_tests {
         assert_eq!(ask(&mut n, dht::Req::MailStore { recipient: Address([3; 16]), sealed: msg(1) }), dht::Resp::Stored(true));
         assert_eq!(ask(&mut n, dht::Req::MailStore { recipient: Address([4; 16]), sealed: msg(2) }), dht::Resp::Stored(true));
         assert_eq!(ask(&mut n, dht::Req::MailStore { recipient: Address([5; 16]), sealed: msg(3) }), dht::Resp::Stored(false), "over the quota");
-        n.handle(In::MailFetched { recipient: Address([5; 16]), items: vec![msg(3)] });
+        n.handle(In::MailFetched { recipient: Address([5; 16]), items: vec![msg(3)], from: Vec::new() });
         assert!(!n.mailbox.contains_key(&Address([5; 16])), "fetched mail must honor the quota");
         let dht::Resp::Caps(c) = ask(&mut n, dht::Req::Caps) else { panic!() };
         assert!(c.post_office && c.mail_free_mb == 0, "still a post office, but full");
@@ -7958,7 +8253,7 @@ mod radio_file_e2e_tests {
         let (mut a, b) = conversation("po-rounds");
         let dest = b.n.addr;
         for i in 0..20u8 {
-            a.n.mailbox.entry(dest).or_default().insert(i as u64 + 1, Mail { sealed: vec![i; 40], stored: SystemTime::UNIX_EPOCH + Duration::from_secs(i as u64) });
+            a.n.mailbox.entry(dest).or_default().insert(i as u64 + 1, Mail { sealed: vec![i; 40], stored: SystemTime::UNIX_EPOCH + Duration::from_secs(i as u64), via: None });
         }
         let ids = |(all, single): (Vec<(u64, Vec<u8>)>, Vec<(u64, Vec<u8>)>)| all.iter().chain(&single).map(|(id, _)| *id).collect::<Vec<_>>();
         assert_eq!(ids(a.n.due_mail(dest, dest, true)), (1..=8).collect::<Vec<u64>>(), "oldest first, a few at a time");

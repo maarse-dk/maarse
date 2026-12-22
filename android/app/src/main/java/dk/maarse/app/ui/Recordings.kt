@@ -129,9 +129,12 @@ fun RadioRecordCard() {
         RowDivider()
         ListRow("A repeater over LoRa", sub = if (target.isNotEmpty() && running) Node.label(target) else tr("It sends the file back"), enabled = !running && !noRadio, onClick = { picking = true })
     }
+    SpectrumRangeEditor(target, enabled = !running)
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         DURATIONS.forEach { m -> FilterChip(selected = minutes == m, onClick = { minutes = m }, enabled = !running, label = { Text("$m min") }) }
     }
+    // A repeater is chosen first, so the frequencies can be chosen for it, and then started.
+    if (target.isNotEmpty() && !running) PrimaryButton(tr("Record on {0}", Node.label(target)), { RadioRec.start(minutes * 60) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), enabled = !noRadio)
     if (running) SecondaryButton("Stop", { RadioRec.stop() }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     st?.let { s ->
         LinearProgressIndicator(progress = { if (s.state == 1 && s.durationS > 0) (s.elapsedS / s.durationS.toFloat()).coerceIn(0f, 1f) else 1f }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
@@ -140,7 +143,7 @@ fun RadioRecordCard() {
     }
     if (message.isNotEmpty()) PageNote(message)
     PageNote("The radio records on its own, 10 sweeps a second, and sends a small file back when it is done (a few hundred bytes for 5 minutes). Over LoRa that takes a minute or two. While it records it hears and sends nothing, so a repeater is out of the network for up to 10 minutes. A repeater only obeys administrators.")
-    if (picking) NodePickerSheet(target, { picking = false }, repeatersOnly = true) { RadioRec.target.value = it; picking = false; RadioRec.start(minutes * 60) }
+    if (picking) NodePickerSheet(target, { picking = false }, repeatersOnly = true) { if (it != target) { RadioRec.state.value = null; RadioRec.message.value = "" }; RadioRec.target.value = it; picking = false }
 }
 
 /** Experimental > Recordings: the saved scans, with a player for the open one. */

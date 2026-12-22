@@ -7,7 +7,8 @@ name: Release firmware
 # Optional signing of the over-the-air packages: repository secret
 # MAARSE_SIGN_KEY_B64 (the key file from `maarse-sign keygen`, base64) and
 # repository variable MAARSE_RELEASE_PUBKEY (64 hex). Without them the release
-# has no -ota files; USB flashing does not need them.
+# has no -ota files; USB flashing does not need them. The hybrid repeater images (heltec-v4-hybrid, -tft) are
+# signed the same way; their version is firmware/meshcore-gateway/HYBRID_VERSION (not the tag).
 
 on:
   push:
@@ -54,6 +55,11 @@ jobs:
           # MeshCore gateway for the Må:rse backbone (firmware/meshcore-gateway).
           - { board: heltec-v4-gateway, kind: gateway, env: heltec_v4_kiss_backbone }
           - { board: heltec-v4-tft-gateway, kind: gateway, env: heltec_v4_kiss_backbone_tft }
+          # Hybrid repeater: MeshCore repeater + MQTT observer + Må:rse tunnel (firmware/meshcore-gateway, HYBRID_VERSION).
+          # Like every other board it ships a merged image for the first flashing and a SIGNED update package
+          # (maarse-<board>-ota.bin + .manifest) that the backbone server pushes over the tunnel.
+          - { board: heltec-v4-hybrid, kind: hybrid, env: heltec_v4_maarse_repeater }
+          - { board: heltec-v4-hybrid-tft, kind: hybrid, env: heltec_v4_tft_maarse_repeater }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,7 +71,7 @@ jobs:
         with:
           targets: thumbv7em-none-eabihf
       - name: libclang and ARM C headers for bindgen (nrf-sdc-sys)
-        if: matrix.kind != 'gateway'
+        if: matrix.kind != 'gateway' && matrix.kind != 'hybrid'
         # On Ubuntu 26.04 libnewlib-arm-none-eabi pulls in a full ARM gcc and a
         # 487 MB libstdc++, which made this step hang. bindgen only needs the
         # newlib C headers, so unpack those two packages without dependencies.
@@ -93,6 +99,8 @@ jobs:
         run: cargo install espflash espup --locked && espup install --targets esp32s3 --toolchain-version 1.97.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+        if: matrix.kind == 'hybrid'
       - name: Signing key
         if: matrix.kind != 'gateway'
         env:
@@ -109,9 +117,9 @@ jobs:
               --pubkey "$MAARSE_RELEASE_PUBKEY"
           fi
       - run: ./scripts/build-firmware.sh ${{ matrix.board }}
-        if: matrix.kind != 'gateway'
+        if: matrix.kind != 'gateway' && matrix.kind != 'hybrid'
       - uses: actions/setup-python@v5
-        if: matrix.kind == 'gateway'
+        if: matrix.kind == 'gateway' || matrix.kind == 'hybrid'
         with:
           python-version: "3.12"
       - name: Gateway firmware (MeshCore with the backbone link, merged image)
@@ -119,6 +127,21 @@ jobs:
         run: |
           pip install --quiet "platformio==6.2.0" "esptool==4.8.1"
           firmware/meshcore-gateway/build.sh "${{ matrix.env }}" "dist/maarse-${{ matrix.board }}.bin"
+      - name: Hybrid firmware (merged image + signed update package)
+        if: matrix.kind == 'hybrid'
+        # The release PUBLIC key (MAARSE_RELEASE_PUBKEY) is built into the image by build.sh; the private key
+        # (MAARSE_SIGN_KEY_B64, written by the step above) only signs the manifest here, exactly as for the other boards.
+        run: |
+          pip install --quiet "platformio==6.2.0" "esptool==4.8.1"
+          V="$(tr -d '[:space:]' < firmware/meshcore-gateway/HYBRID_VERSION)"
+          firmware/meshcore-gateway/build.sh "${{ matrix.env }}" "dist/maarse-${{ matrix.board }}.bin" "dist/maarse-${{ matrix.board }}-app.bin"
+          if [ -n "$MAARSE_SIGN_KEY" ]; then
+            cargo run --locked --release -q -p maarse-uf2 --bin maarse-sign -- sign --board "${{ matrix.board }}" \
+              --version "$V" --key "$MAARSE_SIGN_KEY" "dist/maarse-${{ matrix.board }}-app.bin" "dist/maarse-${{ matrix.board }}-ota"
+          else
+            echo "::warning::no MAARSE_SIGN_KEY_B64: ${{ matrix.board }} has no -ota package"
+          fi
+          rm -f "dist/maarse-${{ matrix.board }}-app.bin"
       - name: Trim the merged ESP image (padded with 0xFF to the full flash)
         if: matrix.kind == 'esp'
         run: |

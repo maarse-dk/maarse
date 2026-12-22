@@ -37,6 +37,7 @@ static unsigned long userBtnDownAt = 0;
 
 void setup() {
   Serial.begin(115200);
+  maarse::glue::armTrialBackstop();   // MAARSE
   delay(1000);
 
   board.begin();

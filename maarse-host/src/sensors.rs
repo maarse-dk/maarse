@@ -279,6 +279,11 @@ pub struct Store {
 
 pub static STORE: LazyLock<Mutex<Store>> = LazyLock::new(|| Mutex::new(Store::default()));
 
+/// Tests run side by side and every new node reloads [`STORE`] from its own folder. A test that
+/// reads the store takes this for writing; opening a node's sensors takes it for reading.
+#[cfg(test)]
+pub static TEST_STORE_GUARD: std::sync::RwLock<()> = std::sync::RwLock::new(());
+
 fn hex(a: &Address) -> String {
     a.0.iter().map(|b| format!("{b:02x}")).collect()
 }

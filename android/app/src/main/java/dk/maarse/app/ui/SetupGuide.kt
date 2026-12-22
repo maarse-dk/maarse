@@ -226,7 +226,7 @@ private fun adminRows(g: Guide): List<AdminRow> {
     val seen = mutableSetOf<String>()
     for (a in own?.devices.orEmpty()) if (a != radio && seen.add(a)) {
         val here = a == own?.me
-        rows += AdminRow(a, if (here) tr("This phone") else Node.nodes.value[a]?.name ?: tr("Another device"), if (here) g.meName else tr("Linked to your account"))
+        rows += AdminRow(a, if (here) tr("This phone") else Node.ownDeviceName(a) ?: Node.nodes.value[a]?.name ?: tr("Another device"), if (here) g.meName else tr("Linked to your account"))
     }
     for (a in Node.admins.value.orEmpty()) if (a != radio && seen.add(a)) rows += AdminRow(a, tr("Another administrator"), a.take(8) + "…")
     return rows

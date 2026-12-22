@@ -43,6 +43,12 @@ A 24-word recovery phrase (BIP39 word list) derives the master identity. Several
 devices can be linked to one person through a signed device list; a linked device
 counts as the person on that person's other devices.
 
+The account has **one name**, the one others see; each device also has a name that
+only the account's own devices see. Any linked device may change the account name
+(a linked device can already write as the account, so this gives a stolen one no
+new power), the newest change wins, and removing the device ends it. A name still
+proves nothing about who somebody is ([decision 0019](../decisions/0019-one-name-per-account.md)).
+
 An account saved by 0.9.22 or older is carried over at the next start, so the
 person keeps the same address. The master device signs its new certificate and
 list itself. A linked device asks its master with the old certificate, every two

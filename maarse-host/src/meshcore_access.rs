@@ -258,7 +258,8 @@ fn valid_operation(operation: &str) -> bool {
     }
     if let Some((verb, rest)) = operation.split_once(':') {
         if verb == "set-name" {
-            return valid_message(rest) && unhex(rest).is_some_and(|name| name.len() <= 31);
+            // set-name:<hex of the account name>:<its version>
+            return name_change(rest).is_some();
         }
         if verb == "set-radio" {
             // set-radio:<path hash size 1-3>:<hex of the region name, empty for none>
@@ -392,6 +393,37 @@ fn valid_message(value: &str) -> bool {
     unhex(value)
         .and_then(|bytes| String::from_utf8(bytes).ok())
         .is_some_and(|message| !message.trim().is_empty() && !message.chars().any(char::is_control))
+}
+
+/// `<hex>:<version>` of `set-name`: the version and the name's bytes.
+fn name_change(rest: &str) -> Option<(u32, Vec<u8>)> {
+    let (hex, version) = rest.split_once(':')?;
+    let version = version.parse().ok().filter(|v| *v > 0)?;
+    let name = unhex(hex).filter(|name| valid_message(hex) && name.len() <= 31)?;
+    Some((version, name))
+}
+
+/// Queues a rename if it is newer than the one last taken (version, then the
+/// name), so that a device that has been away cannot bring an old name back.
+/// A version far in the future is refused (and ignored if it is on disk).
+fn rename_node(node: &Path, version: u32, name: &[u8]) -> io::Result<bool> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as u32);
+    if !crate::name_version_plausible(version, now) {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "name version is in the future"));
+    }
+    let _guard = GRANTS.lock().unwrap_or_else(|error| error.into_inner());
+    let kept = node.join("name-version.txt");
+    let last = fs::read_to_string(&kept).unwrap_or_default();
+    let last = last.trim().split_once(' ').and_then(|(v, hex)| Some((v.parse::<u32>().ok()?, unhex(hex)?)));
+    let last = last.filter(|(v, _)| crate::name_version_plausible(*v, now));
+    if last.is_some_and(|(v, old)| (version, name) <= (v, &old[..])) {
+        return Ok(false);
+    }
+    let pending = node.join("name.tmp");
+    fs::write(&pending, name)?;
+    fs::rename(pending, node.join("name.txt"))?;
+    fs::write(kept, format!("{version} {}\n", crate::debug::hex(name)))?;
+    Ok(true)
 }
 
 /// The repeater hashes of a comma-separated path ("-" or "" = none).
@@ -632,11 +664,11 @@ fn radio_operation(dir: &Path, person: &str, operation: &str) -> io::Result<serd
             reply["scan"] = serde_json::json!({"waiting": queued && !active, "active": queued && active, "found": found});
         }
         operation if operation.starts_with("set-name:") => {
-            let name = unhex(&operation["set-name:".len()..]).unwrap_or_default();
-            let pending = node.join("name.tmp");
-            fs::write(&pending, &name)?;
-            fs::rename(pending, node.join("name.txt"))?;
-            reply["queued"] = "set-name".into();
+            let (version, name) = name_change(&operation["set-name:".len()..])
+                .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "invalid name"))?;
+            if rename_node(&node, version, &name)? {
+                reply["queued"] = "set-name".into();
+            }
         }
         operation if operation.starts_with("set-radio:") => {
             let mut fields = operation.split(':').skip(1);
@@ -1057,6 +1089,34 @@ mod tests {
         person::{DeviceCert, DeviceList},
     };
     use rand_core::{OsRng, RngCore};
+
+    #[test]
+    fn only_a_newer_name_is_queued() {
+        let hex = |text: &str| crate::debug::hex(text.as_bytes());
+        assert!(valid_operation(&format!("set-name:{}:5", hex("Måarse Turtle"))));
+        for bad in [hex("Turtle"), format!("{}:0", hex("Turtle")), format!("{}:x", hex("Turtle")), format!("{}:4294967296", hex("Turtle")), ":5".into(), format!("{}:5", hex("   "))] {
+            assert!(!valid_operation(&format!("set-name:{bad}")), "{bad}");
+        }
+        let node = std::env::temp_dir().join(format!("maarse-mc-name-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&node);
+        fs::create_dir_all(&node).unwrap();
+        let queued = |version, name: &str| {
+            let done = rename_node(&node, version, name.as_bytes()).unwrap();
+            let _ = fs::remove_file(node.join("name.txt"));
+            done
+        };
+        assert!(queued(10, "Bo"));
+        assert!(!queued(10, "Bo"), "unchanged: no new advert");
+        assert!(!queued(9, "Zed"), "an older version is ignored");
+        assert!(!queued(10, "Al"), "same version, smaller name");
+        assert!(queued(10, "Cy"), "same version, greater name");
+        assert!(queued(11, "Al"));
+        assert!(rename_node(&node, u32::MAX, b"zzz").is_err(), "a version far in the future is refused");
+        assert!(queued(12, "Da"), "and does not block later renames");
+        fs::write(node.join("name-version.txt"), format!("{} 7a\n", u32::MAX)).unwrap();
+        assert!(queued(10, "Ed"), "a stored one is ignored");
+        let _ = fs::remove_dir_all(&node);
+    }
 
     #[test]
     fn radio_settings_are_validated_and_stored() {

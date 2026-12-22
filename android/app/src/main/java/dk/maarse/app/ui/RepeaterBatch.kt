@@ -38,16 +38,17 @@ fun RepeaterBatchPage() {
     var strict by remember { mutableStateOf(false) }
     var names by remember { mutableStateOf("") }
     val picked = remember { mutableStateListOf<String>() }
-    // This changes repeaters, so only the ones you run are listed. The app has no record of administrator rights,
-    // so the repeaters you have given a name stand for them: an unnamed repeater heard in passing is not yours.
-    val repeaters = nodes.values.filter { kindOf(it) == NodeKind.REPEATER && !isUnnamed(Node.label(it.addr)) }
+    // This changes repeaters, so only the ones you control are listed (design rule 3): those that answered this device
+    // as administrator (RepeaterAccess, the same list as My repeaters).
+    dk.maarse.app.RepeaterAccess.records.collectAsState().value
+    val repeaters = nodes.values.filter { kindOf(it) == NodeKind.REPEATER && dk.maarse.app.RepeaterAccess.state(it.addr) == dk.maarse.app.RepeaterAccess.State.CONTROL }
         .filter { query.isBlank() || Node.label(it.addr).contains(query, ignoreCase = true) || it.addr.startsWith(query.lowercase()) }
         .sortedWith(compareBy({ isUnnamed(Node.label(it.addr)) }, { Node.label(it.addr).lowercase() }))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Hint(tr("Change the regions on several repeaters. Up to {0}, one at a time. You must be an administrator of each one. A repeater that does not answer is marked and nothing is queued for it.", RemoteBatch.MAX))
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true, label = { Text("Search repeaters") })
-        GroupTitle("Repeaters (${picked.size} of ${RemoteBatch.MAX} chosen)")
-        if (repeaters.isEmpty()) Hint("No repeater of yours is named yet. Name a repeater under Repeaters, and it appears here.")
+        SearchField(query, { query = it }, tr("Search repeaters"))
+        GroupTitle(tr("My repeaters ({0} of {1} chosen)", picked.size, RemoteBatch.MAX))
+        if (repeaters.isEmpty()) Hint("None of your repeaters has answered you as administrator yet. Open a repeater under Repeaters and ask for its status; then it appears here.")
         CappedGroup(repeaters, keep = { it.addr in picked || !isUnnamed(Node.label(it.addr)) }, stateKey = "batch-repeaters") { n, _ ->
                 val on = n.addr in picked
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = !running) {

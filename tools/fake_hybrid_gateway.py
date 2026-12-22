@@ -19,6 +19,7 @@ server counts the gateway as connected.
 This is only a test double. What the real firmware does on hardware has not been checked with it.
 """
 import argparse
+import hashlib
 import json
 import os
 import socket
@@ -29,6 +30,11 @@ import time
 from pathlib import Path
 
 CHUNK = 380
+SUB_OFFER, SUB_OGET, SUB_OCHUNK, SUB_ODONE, SUB_OSTATUS, SUB_OKEEP, SUB_OREVERT, SUB_OERROR = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1F
+OTA_ERR = {"bad_manifest": 1, "bad_signature": 2, "wrong_board": 3, "not_newer": 4, "too_large": 5, "disabled": 6, "busy": 7,
+           "trial": 16, "no_trial": 17,
+           "hash_mismatch": 10, "server_abort": 13}
+OTA_WINDOW = 1024
 PAYLOAD_MAX = 400
 
 SUB_SCHEMA, SUB_GET, SUB_SET, SUB_STATUS, SUB_CLI, SUB_CONFIRM, SUB_REVERT = 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26
@@ -96,8 +102,10 @@ def build_schema():
         entry("server_may_set_radio", "bool", "policy", "Server may change radio settings", False),
         entry("ota.allow_remote", "enum", "policy", "Remote firmware update", "paired", enum=["off", "paired", "any"],
               help="paired = only the server this radio is paired with"),
-        entry("api.enabled", "bool", "policy", "Settings API on the LAN", True),
-        entry("config.pin", "string", "policy", "Configuration PIN", None, minLen=4, maxLen=32, secret=True),
+        entry("api.enabled", "bool", "policy", "Settings API on the LAN", True,
+              help="off = no HTTP settings API at all; the API is never served on the setup Wi-Fi, and the PIN travels in clear text over HTTP"),
+        entry("config.pin", "string", "policy", "Configuration PIN", None, minLen=4, maxLen=32, secret=True,
+              help="4..32 characters; required for the HTTP API"),
         entry("name", "string", "repeater", "Repeater name", None, maxLen=31, help="no [ ] \\ : , ? *"),
         entry("radio", "radio", "repeater", "Radio (freq,bw,sf,cr)", None, reboot=True),
         entry("tx", "int", "repeater", "TX power (dBm)", None, min=-9, max=30),
@@ -108,6 +116,8 @@ def build_schema():
         entry("rxdelay", "float", "repeater", "RX delay base", None, min=0, max=20),
         entry("txdelay", "float", "repeater", "TX delay factor (flood)", None, min=0, max=2),
         entry("loop.detect", "enum", "repeater", "Loop detection", None, enum=["off", "minimal", "moderate", "strict"]),
+        entry("direct.txdelay", "float", "repeater", "TX delay factor (direct)", None, min=0, max=2),
+        entry("path.hash.mode", "int", "repeater", "Path hash mode", None, min=0, max=2, help="0 = 1 byte, 1 = 2 bytes, 2 = 3 bytes"),
         entry("lat", "float", "repeater", "Latitude", None, min=-90, max=90),
         entry("lon", "float", "repeater", "Longitude", None, min=-180, max=180),
         entry("owner.info", "string", "repeater", "Owner info", None, maxLen=119),
@@ -115,6 +125,10 @@ def build_schema():
         entry("guest.password", "string", "repeater", "Guest password", None, maxLen=15, secret=True),
         entry("dutycycle", "float", "repeater", "Duty cycle (%)", None, min=1, max=100),
         entry("radio.rxgain", "bool", "repeater", "RX boosted gain", None),
+        entry("radio.fem.rxgain", "bool", "repeater", "FEM RX gain", None),
+        entry("agc.reset.interval", "int", "repeater", "AGC reset interval (s)", None, min=0, max=1020),
+        entry("regions", "text", "repeater", "Regions (one upstream 'region ...' command per line)", None, maxLen=1200,
+              help="e.g. region def dk eu; applied line by line, then 'region save'"),
     ]
     return {"version": 1, "settings": s}
 
@@ -149,12 +163,26 @@ class FakeRadio:
         self.rx = 1200
         self.tx = 340
         self.lock = threading.Lock()
+        self.ota = None
+        self.drop_soon = False
 
     # ----- helpers
     def uptime(self):
         return int(time.time() - self.started)
 
+    def ota_json(self):
+        """The `ota` object of the real firmware's status (OtaGlue.cpp otaStatusJson)."""
+        o = self.ota
+        v = o.running if o else 0x000300
+        return {"slot": "ota_0", "pending_verify": bool(o and o.pending), "version": f"{v >> 16}.{(v >> 8) & 255}.{v & 255}",
+                "version_u32": v, "board_id": o.board if o else 5,
+                "trial_left_s": max(0, int(o.test_until - time.time())) if o and o.pending else 0,
+                "rolled_back": bool(o and o.rolled_back),
+                "state": ["idle", "receiving", "staged", "restarting"][o.state if o else 0]}
+
     def tick(self):
+        if self.ota and self.ota.tick():
+            self.drop_soon = True
         with self.lock:
             self.rx += 3
             self.tx += 1
@@ -173,13 +201,13 @@ class FakeRadio:
         t = self.trial
         up = self.uptime()
         return {
-            "name": self.values["name"], "role": "repeater", "id": "a1b2c3d4e5f6", "firmware": "0.3.0", "build": "21 Dec 2026",
+            "name": self.values["name"], "role": "repeater", "id": "a1b2c3d4e5f6", "firmware": "v1.19.0", "build": "21 Dec 2026",
             "board": "Heltec V4", "uptime_s": up, "battery_mv": 4012, "noise_floor": -112, "queue": 0,
             "tx_air_s": 12 + self.tx // 40, "rx_air_s": 340 + self.rx // 30,
             "mac": "AA:BB:CC:DD:EE:FF", "reset_reason": self.reset_reason,
-            "ota": {"state": "idle", "slot": "ota_0", "valid": True},
+            "ota": self.ota_json(),
             "net": {"wifi": "connected", "tunnel": "up", "ssid": self.values["wifi.ssid"], "channel": 6, "rssi": -58,
-                    "ip": "192.168.20.77", "wifi_attempts": 1, "tunnel_attempts": 1, "tunnel_sessions": 1,
+                    "ip": "192.168.1.77", "wifi_attempts": 1, "tunnel_attempts": 1, "tunnel_sessions": 1,
                     "tunnel_reconnects": 0, "tunnel_since_s": 4, "tunnel_frames_in": self.rx, "tunnel_frames_out": self.tx,
                     "clock_unix": int(time.time())},
             "mqtt": {"active": True, "slots": ["connected", "off", "off", "off"], "published": 88 + self.tx, "dropped": 0, "failures": 0,
@@ -301,6 +329,11 @@ class FakeRadio:
     def handle(self, payload):
         """One control payload in; the payloads to send back out."""
         self.ctl_in += 1
+        if getattr(self, "plain", False):
+            # a plain modem rejects the control subtype, so the worker marks the gateway "not a hybrid"
+            return [self.error(payload[0] if payload else 0, payload[1] if len(payload) > 1 else 0, ERR_UNSUPPORTED, "unsupported subtype")]
+        if payload and 0x10 <= payload[0] <= 0x1F and self.ota:
+            return self.ota.handle(bytes(payload))
         if len(payload) < 2:
             return [self.error(payload[0] if payload else 0, 0, ERR_BAD_LENGTH, "bad length")]
         sub, rid, data = payload[0], payload[1], bytes(payload[2:])
@@ -355,6 +388,154 @@ class FakeRadio:
     def error(self, sub, rid, code, text):
         self.ctl_errors += 1
         return bytes([0xFF, sub, rid, code]) + text.encode()[:60]
+
+
+class FakeOta:
+    """The receiver side of the firmware update over the tunnel (docs/maybe/hybrid-repeater/ota-over-tunnel.md):
+    offer, pulls of 1024 bytes, hash check, staging, restart ON TEST, keep or go back. The radio checks the
+    signature, the board and the version itself, like the real firmware."""
+
+    def __init__(self, pubkey_hex, board, version, test_secs, reboot_delay, drop_at, tamper):
+        self.key = bytes.fromhex(pubkey_hex) if pubkey_hex else None
+        self.board = board
+        self.running = version
+        self.previous = version
+        self.test_secs = test_secs
+        self.reboot_delay = reboot_delay
+        self.drop_at = drop_at          # drop the tunnel once after this many bytes
+        self.tamper = tamper            # damage one byte of the image once
+        self.state = 0                  # 0 idle, 1 receiving, 2 staged, 3 rebooting
+        self.pending = False
+        self.test_until = 0.0
+        self.reboot_at = 0.0
+        self.reboot_into = None         # "new" or "old"
+        self.last_error = 0
+        self.manifest = b""
+        self.size = 0
+        self.version = 0
+        self.sha = b""
+        self.image = bytearray()
+        self.window_end = 0
+        self.dropped_once = False
+        self.tampered_once = False
+        self.drop_link = False
+        self.log = []
+        self.rolled_back = False
+
+    def err(self, name):
+        self.last_error = OTA_ERR[name]
+        self.log.append(name)
+        return [bytes([SUB_OERROR, OTA_ERR[name]])]
+
+    def get_frame(self):
+        length = min(OTA_WINDOW, self.size - len(self.image))
+        self.window_end = len(self.image) + length
+        return bytes([SUB_OGET]) + len(self.image).to_bytes(4, "little") + length.to_bytes(2, "little")
+
+    def status_frame(self):
+        return (bytes([SUB_OSTATUS, self.state, self.last_error, 1 if self.pending else 0, 2]) + self.running.to_bytes(4, "little") +
+                (self.version if self.state else 0).to_bytes(4, "little") + len(self.image).to_bytes(4, "little") + self.size.to_bytes(4, "little") +
+                (max(0, int(self.test_until - time.time())) if self.pending else 0).to_bytes(2, "little") +
+                self.board.to_bytes(2, "little") + bytes([1 if self.rolled_back else 0]))
+
+    def verify(self, manifest):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from cryptography.exceptions import InvalidSignature
+        if self.key is None:
+            return False
+        try:
+            Ed25519PublicKey.from_public_bytes(self.key).verify(manifest[48:112], b"maarse/firmware/v1" + manifest[:48])
+            return True
+        except InvalidSignature:
+            return False
+
+    def handle(self, p):
+        sub = p[0]
+        if sub == SUB_OFFER:
+            m = bytes(p[1:])
+            if len(m) != 112 or m[:4] != b"MOTA" or m[4] != 1 or m[5] != 0:
+                return self.err("bad_manifest")
+            if self.state == 1 and m == self.manifest:
+                return [self.get_frame()]       # the same offer again: continue from our own offset
+            if self.state != 0:
+                return self.err("busy")
+            if self.pending:
+                return self.err("trial")
+            if not self.verify(m):
+                return self.err("bad_signature")
+            board, version, size = int.from_bytes(m[6:8], "little"), int.from_bytes(m[8:12], "little"), int.from_bytes(m[12:16], "little")
+            if board != self.board:
+                return self.err("wrong_board")
+            if version <= self.running:
+                return self.err("not_newer")
+            if size > 0x1F0000:
+                return self.err("too_large")
+            self.manifest, self.version, self.size, self.sha = m, version, size, m[16:48]
+            self.image = bytearray()
+            self.state = 1
+            self.last_error = 0
+            return [self.get_frame()]
+        if sub == SUB_OCHUNK and len(p) >= 5:
+            offset = int.from_bytes(p[1:5], "little")
+            if self.state != 1 or offset != len(self.image):
+                return []
+            data = bytearray(p[5:])
+            if self.tamper and not self.tampered_once and len(self.image) + len(data) > self.size // 2:
+                data[0] ^= 0xFF
+                self.tampered_once = True
+            self.image += data
+            if self.drop_at and not self.dropped_once and len(self.image) >= self.drop_at:
+                self.dropped_once = True
+                self.drop_link = True               # the tunnel dies mid-transfer
+                return []
+            if len(self.image) >= self.size:
+                if hashlib.sha256(bytes(self.image)).digest() != self.sha:
+                    self.state = 0
+                    self.image = bytearray()
+                    return self.err("hash_mismatch")
+                self.state = 2
+                self.reboot_at = time.time() + self.reboot_delay
+                self.reboot_into = "new"
+                return [bytes([SUB_ODONE]) + self.version.to_bytes(4, "little")]
+            if len(self.image) >= self.window_end:
+                return [self.get_frame()]
+            return []
+        if sub == SUB_OSTATUS and len(p) == 1:
+            return [self.status_frame()]
+        if sub == SUB_OKEEP:
+            if self.pending:
+                self.pending = False
+                self.log.append("kept")
+            return [self.status_frame()]
+        if sub == SUB_OREVERT:
+            if self.pending:
+                self.reboot_at = time.time() + 0.5
+                self.reboot_into = "old"
+            return []
+        if sub == SUB_OERROR and self.state == 1:
+            self.state = 0
+            self.image = bytearray()
+            return []
+        return [bytes([SUB_OERROR, 15])]
+
+    def tick(self):
+        """Time passes: the restart after staging, and the end of the test window. True when the tunnel dropped."""
+        now = time.time()
+        if self.reboot_into and now >= self.reboot_at:
+            if self.reboot_into == "new":
+                self.previous, self.running, self.pending = self.running, self.version, True
+                self.rolled_back = False
+                self.test_until = now + self.test_secs
+                self.log.append("booted_new")
+            else:
+                self.running, self.pending = self.previous, False
+                self.rolled_back = True
+                self.log.append("went_back")
+            self.state, self.image, self.reboot_into = 0, bytearray(), None
+            self.drop_link = True
+        if self.pending and now >= self.test_until:
+            self.reboot_into, self.reboot_at = "old", now
+        return self.drop_link
 
 
 class Worker:
@@ -477,8 +658,21 @@ def kiss_encode(kind, payload):
 def kiss_serve(tls, radio):
     """Answer the control frames (KISS command 0x0A) the real radio worker sends through the server."""
     frame, escaped = bytearray(), False
+    tls.settimeout(0.3)
+    if radio.ota:
+        radio.ota.drop_link = False
     while True:
-        chunk = tls.recv(4096)
+        if radio.ota:
+            radio.tick()
+            if radio.ota.drop_link:
+                radio.ota.drop_link = False
+                print("tunnel dropped (simulated restart or drop)", flush=True)
+                tls.close()
+                return
+        try:
+            chunk = tls.recv(4096)
+        except socket.timeout:
+            continue
         if not chunk:
             return
         for b in chunk:
@@ -540,9 +734,21 @@ def main():
     p.add_argument("--worker", default="127.0.0.1:5057", help="host:port of the server's worker listener")
     p.add_argument("--ca")
     p.add_argument("--token-file")
+    p.add_argument("--ota-key", help="hex public key the radio accepts for firmware updates (the throwaway test key)")
+    p.add_argument("--ota-board", type=int, default=5, help="board id of this radio (5 heltec-v4-hybrid, 6 heltec-v4-hybrid-tft)")
+    p.add_argument("--ota-version", default="0.3.0", help="the firmware version this radio runs")
+    p.add_argument("--ota-test-secs", type=float, default=60, help="how long the radio tests a new firmware before it goes back")
+    p.add_argument("--ota-reboot-delay", type=float, default=2, help="seconds from a staged image to the restart")
+    p.add_argument("--ota-drop-at", type=int, default=0, help="drop the tunnel once when this many bytes are received")
+    p.add_argument("--ota-tamper", action="store_true", help="damage one received byte once (the hash check must catch it)")
     p.add_argument("--status-every", type=float, default=3.0, help="seconds between status updates (the worker uses 10)")
     args = p.parse_args()
     radio = FakeRadio()
+    radio.plain = args.plain
+    if args.ota_key:
+        major, minor, patch = (int(x) for x in args.ota_version.split("."))
+        radio.ota = FakeOta(args.ota_key, args.ota_board, major << 16 | minor << 8 | patch, args.ota_test_secs, args.ota_reboot_delay,
+                            args.ota_drop_at, args.ota_tamper)
     if args.kiss_only:
         if not args.server:
             p.error("--kiss-only needs --server")

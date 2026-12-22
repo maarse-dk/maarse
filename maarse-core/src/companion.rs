@@ -170,6 +170,8 @@ pub enum Command {
     SweepRecStop,
     /// 0x43: ask how a recording is going. Answered with `SweepRecState`.
     SweepRecStatus,
+    /// 0x54: ask which frequencies the radio can scan (allowed through `Remote`). Answered with `SpectrumInfo`.
+    GetSpectrumInfo,
     /// 0x46: a new Bluetooth code for the node (see [`crate::blepair`]):
     /// u32 LE, 0..=999999 and not the factory code. Locally (USB, or
     /// Bluetooth once paired) or through `Remote` from an administrator.
@@ -358,6 +360,9 @@ pub mod person_op {
     /// On the master device: say no to a `RelinkRequest`; `text` is the
     /// device's address (32 hex characters). It is not asked about again.
     pub const REFUSE_LINK: u8 = 11;
+    /// Set the name of this device (`text`, empty = the system's name). Only
+    /// the account's own devices see it; `SetName` sets the name others see.
+    pub const DEVICE_NAME: u8 = 12;
 }
 
 /// States in `Event::Person`.
@@ -747,6 +752,9 @@ pub enum Event {
     /// 0xb9: how a spectrum recording on the radio is going: state (see [`sweep_rec_state`]), seconds
     /// recorded, seconds asked for, sweeps taken, size of the file once it is made (else 0).
     SweepRecState { state: u8, elapsed_s: u16, duration_s: u16, sweeps: u16, bytes: u16 },
+    /// 0xa8: what the radio can tune to in a spectrum scan and the band its matching and antenna are made for
+    /// (see [`crate::spectrum::Limits`]), in kHz.
+    SpectrumInfo { min_khz: u32, max_khz: u32, design_lo_khz: u32, design_hi_khz: u32 },
     /// 0xa2: sharing settings (see [`Sharing`]).
     Sharing(Sharing),
     /// 0xa4: the node's own display name (empty = none).
@@ -848,6 +856,17 @@ pub enum Event {
     Tone { id: u8, name: ToneName, notes: ToneNotes },
     /// 0xc7: the tone of each kind of notification; ends the list of `GetTones`.
     ToneKinds { kinds: [u8; crate::tones::KINDS] },
+    /// 0xc8: the account's name and the names of its devices, this one
+    /// included. Sent after `Person` and on every change. Format: version
+    /// (u32) | flags (bit 0: ask the person for a name) | account name (length,
+    /// text) | count | [device (16) | device name (length, text)]…
+    Names {
+        /// 0 = no name chosen yet.
+        version: u32,
+        ask: bool,
+        name: heapless::Vec<u8, 24>,
+        devices: heapless::Vec<(Address, heapless::Vec<u8, 24>), 4>,
+    },
 }
 
 pub type ToneName = heapless::Vec<u8, { crate::tones::MAX_NAME }>;
@@ -1402,6 +1421,7 @@ impl Command {
             }
             Command::SweepRecStop => w.start(0x3f),
             Command::SweepRecStatus => w.start(0x43),
+            Command::GetSpectrumInfo => w.start(0x54),
             Command::DhtCheck { req } => w.start(0x45).b(&req.to_le_bytes()),
             Command::SetSharing(s) => w.start(0x22).b(&s.to_bytes()),
             Command::GetSharing => w.start(0x23),
@@ -1533,6 +1553,7 @@ impl Command {
             0x3e => Command::SweepRecStart { start_khz: r.u32()?, step_khz: r.u16()?, duration_s: r.u16()?, interval_ds: r.u8()?, thr_db: r.u8()? },
             0x3f => Command::SweepRecStop,
             0x43 => Command::SweepRecStatus,
+            0x54 => Command::GetSpectrumInfo,
             0x45 => Command::DhtCheck { req: r.u16()? },
             0x46 => {
                 let pin = r.u32()?;
@@ -1808,6 +1829,11 @@ impl Event {
             Event::Sweep { seq, start_khz, step_khz, rssi } => {
                 w.start(0xbf).b(&seq.to_le_bytes()).b(&start_khz.to_le_bytes()).b(&step_khz.to_le_bytes()).b(rssi)
             }
+            Event::SpectrumInfo { min_khz, max_khz, design_lo_khz, design_hi_khz } => w.start(0xa8)
+                .b(&min_khz.to_le_bytes())
+                .b(&max_khz.to_le_bytes())
+                .b(&design_lo_khz.to_le_bytes())
+                .b(&design_hi_khz.to_le_bytes()),
             Event::SweepRecState { state, elapsed_s, duration_s, sweeps, bytes } => w.start(0xb9)
                 .b(&[*state])
                 .b(&elapsed_s.to_le_bytes())
@@ -1868,6 +1894,14 @@ impl Event {
                 w.b(&p.words)
             }
             Event::PersonPhrase { phrase } => w.start(0xb7).b(phrase),
+            Event::Names { version, ask, name, devices } => {
+                w.start(0xc8);
+                w.b(&version.to_le_bytes()).b(&[*ask as u8, name.len() as u8]).b(name).b(&[devices.len() as u8]);
+                for (d, n) in devices {
+                    w.b(&d.0).b(&[n.len() as u8]).b(n);
+                }
+                w
+            }
             Event::Sensor { node, op, data } => w.start(0xbd).b(&node.0).b(&[*op]).b(data),
             Event::PersonBackup { code } => w.start(0xb8).b(code),
             Event::MeshCoreProof { req, offset, total, data } => w.start(0xbc)
@@ -2057,6 +2091,7 @@ impl Event {
                 moving: r.u8()? != 0,
             },
             0xbf => Event::Sweep { seq: r.u16()?, start_khz: r.u32()?, step_khz: r.u16()?, rssi: r.text()? },
+            0xa8 => Event::SpectrumInfo { min_khz: r.u32()?, max_khz: r.u32()?, design_lo_khz: r.u32()?, design_hi_khz: r.u32()? },
             0xb9 => Event::SweepRecState { state: r.u8()?, elapsed_s: r.u16()?, duration_s: r.u16()?, sweeps: r.u16()?, bytes: r.u16()? },
             0xbb => Event::Site(crate::appdata::Site::from_bytes(r.text()?.as_slice()).ok_or(FrameError::TooShort)?),
             0xa2 => Event::Sharing(Sharing::from_bytes(r.take(Sharing::LEN)?).ok_or(FrameError::TooShort)?),
@@ -2102,6 +2137,17 @@ impl Event {
                 Event::Person(PersonInfo { state, master, person, index, version, devices, words })
             }
             0xb7 => Event::PersonPhrase { phrase: r.text()? },
+            0xc8 => {
+                let (version, ask) = (r.u32()?, r.u8()? & 1 != 0);
+                let name = r.short()?;
+                let n = r.u8()? as usize;
+                let mut devices = heapless::Vec::new();
+                for _ in 0..n {
+                    let d = (r.addr()?, r.short()?);
+                    devices.push(d).map_err(|_| FrameError::TooLong)?;
+                }
+                Event::Names { version, ask, name, devices }
+            }
             0xbd => Event::Sensor { node: r.addr()?, op: r.u8()?, data: r.text()? },
             0xb8 => Event::PersonBackup { code: r.text()? },
             0xbc => Event::MeshCoreProof { req: r.u16()?, offset: r.u16()?, total: r.u16()?, data: r.text()? },
@@ -2307,6 +2353,14 @@ mod tests {
             words: heapless::Vec::from_slice(b"apple brick cloud dune").unwrap(),
         }));
         roundtrip_ev(Event::Person(PersonInfo::default()));
+        let mut named = heapless::Vec::new();
+        for i in 0..4 {
+            named.push((Address([i; 16]), heapless::Vec::from_slice(&[b'x'; 24]).unwrap())).unwrap();
+        }
+        let full = Event::Names { version: u32::MAX, ask: true, name: heapless::Vec::from_slice("Måarse Turtle".as_bytes()).unwrap(), devices: named };
+        roundtrip_ev(full);
+        roundtrip_ev(Event::Names { version: 0, ask: false, name: heapless::Vec::new(), devices: heapless::Vec::new() });
+        roundtrip_cmd(Command::PersonSetup { req: 6, op: person_op::DEVICE_NAME, text: text(b"Phone") });
         roundtrip_ev(Event::PersonPhrase { phrase: text(b"abandon ability able") });
         roundtrip_ev(Event::RelinkRequest { device: Address([6; 16]), words: heapless::Vec::from_slice(b"a b c d").unwrap() });
         roundtrip_ev(Event::Sensor { node: Address([4; 16]), op: 2, data: text(&[1, 2, 3]) });
@@ -2514,6 +2568,7 @@ mod tests {
         roundtrip_cmd(Command::SweepRecStart { start_khz: 863_000, step_khz: 110, duration_s: 600, interval_ds: 20, thr_db: 6 });
         roundtrip_cmd(Command::SweepRecStop);
         roundtrip_cmd(Command::SweepRecStatus);
+        roundtrip_cmd(Command::GetSpectrumInfo);
         roundtrip_cmd(Command::DhtCheck { req: 12 });
         roundtrip_ev(Event::DhtLine { req: 12, level: 2, last: true, text: text(b"3 of 4 contacts answer") });
         roundtrip_ev(Event::SweepRecState { state: sweep_rec_state::RECORDING, elapsed_s: 42, duration_s: 600, sweeps: 21, bytes: 0 });

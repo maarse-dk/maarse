@@ -192,12 +192,14 @@ fun SearchField(
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (query.isEmpty()) Text(placeholder, style = Type.body.copy(fontSize = 16.sp), color = p.textSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
-                query, onChange, Modifier.fillMaxWidth().focusRequester(fr), singleLine = true,
+                // The whole 48 dp height takes the tap, not only the line of text (rule 21).
+                query, onChange, Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRequester(fr), singleLine = true,
                 textStyle = Type.body.copy(fontSize = 16.sp, color = p.text), cursorBrush = SolidColor(p.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                decorationBox = { inner -> Box(contentAlignment = Alignment.CenterStart) { inner() } },
             )
         }
-        if (query.isNotEmpty()) IconButton(onClick = { onChange("") }, Modifier.size(44.dp)) { Icon(Icons.Outlined.Close, "Clear the search", Modifier.size(18.dp), tint = p.textSub) }
+        if (query.isNotEmpty()) IconButton(onClick = { onChange("") }, Modifier.size(48.dp)) { Icon(Icons.Outlined.Close, "Clear the search", Modifier.size(18.dp), tint = p.textSub) }
         else Spacer(Modifier.width(10.dp))
     }
 }

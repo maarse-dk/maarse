@@ -1,6 +1,8 @@
 // The web flasher's "erase everything" in a real browser (headless Edge/Chrome),
 // with a pretend USB drive: what is written without the box, with it, after the
-// second yes, and with a firmware file that cannot erase. No hardware is used.
+// second yes, and with a firmware file that cannot erase; and for the gateway
+// and hybrid boards, with a pretend esptool-js: which flash areas are written,
+// what the page says, the warnings, and Danish. No hardware is used.
 //
 //   node tools/flash_wipe_browser_test.mjs [screenshot.png]
 //
@@ -20,7 +22,8 @@ if (!browser) { console.log("SKIPPED: no Edge/Chrome/Chromium found (set BROWSER
 const file = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const srv = http.createServer((q, r) => {
   const p = q.url.split("?")[0];
-  const found = { "/flash.html": ["text/html", "maarse-client/flash.html"], "/i18n.js": ["text/javascript", "maarse-client/i18n.js"] }[p];
+  if (p === "/i18n/index.json") { r.setHeader("content-type", "application/json"); return r.end('[{"code":"da","name":"Dansk"}]'); }
+  const found = { "/flash.html": ["text/html", "maarse-client/flash.html"], "/i18n.js": ["text/javascript", "maarse-client/i18n.js"], "/i18n/da.json": ["application/json", "i18n/da.json"] }[p];
   if (!found) { r.statusCode = 404; return r.end(); }
   r.setHeader("content-type", found[0] + "; charset=utf-8");
   r.end(file(found[1]));
@@ -58,6 +61,40 @@ window.marked = () => drive && new TextDecoder().decode(drive.subarray((0x2F00 -
 document.querySelector('input[value="xiao-nrf52840"]').click();
 "ok"`;
 
+// Stands in for esptool-js: records what would be written; window.onBoard is the board's partition table.
+const FAKE_ESPTOOL = `
+export class Transport { async disconnect() {} }
+export class ESPLoader {
+  async main() { return "ESP32-S3"; }
+  async eraseFlash() { window.erasedAll = true; }
+  async readFlash(at, length) { window.readAt = at; return window.onBoard.slice(0, length); }
+  async writeFlash(o) { window.written = o.fileArray.map(p => [p.address, p.address + p.data.length]); window.eraseAll = o.eraseAll; }
+  async hardReset() {}
+}`;
+
+// A merged image with the partition table of default_16MB.csv (nvs, otadata, spiffs).
+const HYBRID_SETUP = `
+Object.defineProperty(navigator, "serial", { configurable: true, value: { requestPort: async () => ({}) } });
+window.merged = () => {
+  const u = new Uint8Array(0x40000).fill(0xFF); u[0] = 0xE9; u[u.length - 1] = 0;
+  const v = new DataView(u.buffer);
+  [[1, 2, 0x9000, 0x5000], [1, 0, 0xE000, 0x2000], [1, 0x82, 0xC90000, 0x360000]].forEach(([type, sub, at, size], i) => {
+    const o = 0x8000 + i * 32; u.set([0xAA, 0x50, type, sub], o); v.setUint32(o + 4, at, true); v.setUint32(o + 8, size, true);
+  });
+  return u;
+};
+window.pick = async (id, sameTable) => {
+  document.querySelector('input[value="' + id + '"]').click();
+  window.onBoard = sameTable ? merged().slice(0x8000, 0x8C00) : new Uint8Array(0xC00);
+  window.written = null; window.erasedAll = false;
+  document.getElementById("log").textContent = "";
+  const t = new DataTransfer(); t.items.add(new File([merged()], "maarse-" + id + ".bin"));
+  const f = document.getElementById("file"); f.files = t.files; f.dispatchEvent(new Event("change"));
+};
+window.shown = id => !document.getElementById(id).classList.contains("hidden");
+window.said = () => document.getElementById("log").innerText;
+"ok"`;
+
 const errors = [];
 try {
   let target;
@@ -72,12 +109,15 @@ try {
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
     if (waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
+    if (m.method === "Fetch.requestPaused") ws.send(JSON.stringify({ id: ++id, method: "Fetch.fulfillRequest", params: { requestId: m.params.requestId, responseCode: 200,
+      responseHeaders: [{ name: "content-type", value: "text/javascript" }, { name: "access-control-allow-origin", value: "*" }], body: Buffer.from(FAKE_ESPTOOL).toString("base64") } }));
     if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
   };
   const cdp = (method, params = {}) => new Promise(r => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   const ev = async x => (await cdp("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true })).result?.result?.value;
   const click = async sel => { await ev(`document.querySelector('${sel}').click()`); await sleep(150); };
   await cdp("Runtime.enable");
+  await cdp("Fetch.enable", { patterns: [{ urlPattern: "*esptool-js*" }] });
   await cdp("Emulation.setDeviceMetricsOverride", { width: 900, height: 1200, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.navigate", { url: `http://127.0.0.1:${srv.address().port}/flash.html` });
   await sleep(1500);
@@ -122,8 +162,56 @@ try {
   assert.equal(await dialogOpen(), true);
   await click("#erase-yes");
   assert.equal(await ev(`asked`), 1);
+
+  // Gateway and hybrid boards.
+  await ev(HYBRID_SETUP);
+  const flash = async (id, sameTable, erase = false) => {
+    await ev(`pick("${id}", ${sameTable})`); await sleep(200);
+    if (erase) await click("#erase");
+    await click("#esp-go");
+    if (erase) await click("#erase-yes");
+    for (let i = 0; i < 40 && !/Done|Failed/.test(await ev(`said()`)); i++) await sleep(100);
+    return { written: await ev(`written`), said: await ev(`said()`), erased: await ev(`erasedAll`) };
+  };
+  const whole = [[0, 0x40000]], skipsNvs = [[0, 0x9000], [0xE000, 0x40000]];
+  for (const id of ["heltec-v4-hybrid", "heltec-v4-hybrid-tft"]) {
+    let r = await flash(id, true);
+    assert.deepEqual(r.written, skipsNvs, id + ": NVS must be left alone on the same layout");
+    assert.match(r.said, /had hybrid settings before keeps them.*maarse-gate/s);
+    assert.match(r.said, /admin password/);
+    assert.doesNotMatch(r.said, /gateway|123456/, id + ": a text of another board type");
+    r = await flash(id, false);
+    assert.deepEqual(r.written, whole);
+    r = await flash(id, true, true);
+    assert.equal(r.erased, true);
+    assert.deepEqual(r.written, whole);
+    assert.doesNotMatch(r.said, /keeps them|123456/);
+    assert.deepEqual(await ev(`[shown("note-hybrid"), shown("note-gateway"), shown("note-untested"), shown("esp-node-step"), shown("esp-gw-step")]`),
+      [true, false, id.endsWith("tft"), false, true]);
+  }
+  assert.match(await ev(`document.querySelector('input[value="heltec-v4-hybrid-tft"]').parentElement.innerText`), /Not tested on a board yet/);
+  assert.doesNotMatch(await ev(`document.querySelector('input[value="heltec-v4-hybrid"]').parentElement.innerText`), /Not tested/);
+  let r = await flash("heltec-v4-gateway", true);
+  assert.deepEqual(r.written, skipsNvs);
+  assert.match(r.said, /set up as a plain gateway before keeps its settings/);
+  assert.deepEqual(await ev(`[shown("note-hybrid"), shown("note-gateway"), shown("note-untested")]`), [false, true, false]);
+  r = await flash("heltec-v4", true);
+  assert.deepEqual(r.written, whole, "a node image is written whole");
+  assert.deepEqual(await ev(`[shown("note-hybrid"), shown("note-gateway"), shown("esp-node-step"), shown("esp-gw-step")]`), [false, false, true, false]);
+
+  // Danish.
+  await cdp("Page.navigate", { url: `http://127.0.0.1:${srv.address().port}/flash.html?lang=da` });
+  await sleep(1500);
+  await ev(HYBRID_SETUP);
+  r = await flash("heltec-v4-hybrid-tft", true);
+  assert.match(r.said, /Færdig\. Et kort, der har haft hybrid-indstillinger.*administratorkode/s);
+  assert.match(r.said, /gemte indstillinger overskrives ikke/);
+  const page = await ev(`document.body.innerText`);
+  for (const text of ["Ikke afprøvet på et rigtigt kort endnu", "Indstillingerne følger ikke med fra den almindelige", "Denne skærmversion er ikke afprøvet", "Sæt kortet op over dets eget Wi-Fi", "hybrid-repeater (TFT)", "styres fra en"])
+    assert.ok(page.includes(text), "not translated: " + text);
+  if (shot) writeFileSync(shot.replace(/\.png$/, "-hybrid-da.png"), Buffer.from((await cdp("Page.captureScreenshot", { captureBeyondViewport: true })).result.data, "base64"));
   assert.deepEqual(errors, []);
-  console.log("OK  web flasher: erase is off by default, asks twice, and only marks the file when chosen");
+  console.log("OK  web flasher: erase is off by default, asks twice, and only marks the file when chosen; gateway and hybrid boards write and say the right things");
 } finally {
   b.kill();
   srv.close();

@@ -130,6 +130,10 @@ pub mod person {
     /// From a device the newest list no longer holds: "link me again", with
     /// its old certificate (133 bytes). Only the master device's user decides.
     pub const RELINK: u8 = 14;
+    /// Between devices of one account (secret): the account's name and the
+    /// sender's device name: version (u32 LE) | length | account name (0-24) |
+    /// length | device name (0-24). The newest account name wins.
+    pub const NAMES: u8 = 15;
 }
 
 /// MIME for a `maarse://` page: Må:rse markup (UTF-8), compressed with

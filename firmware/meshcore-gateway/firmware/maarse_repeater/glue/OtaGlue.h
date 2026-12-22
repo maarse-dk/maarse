@@ -3,8 +3,9 @@
 // (ota/OtaReceiver, ota/OtaValidator) to the device:
 //   - tunnel control frames 0x10..0x1F -> OtaReceiver (NetTask thread, core 0); flash writes also run
 //     there, so the mesh loop never waits for a download (only for the flash cache stall, see report).
-//   - rollback validation runs in the main loop (OtaValidator): the image is marked valid only after
-//     init finished and the loop ran for MAARSE_OTA_VALIDATE_MIN minutes. No Wi-Fi, tunnel or internet needed.
+//   - a new image runs ON TRIAL (OtaValidator): it is marked valid only when the host sends KEEP through the
+//     tunnel (or `maarse.ota keep` on the console) within MAARSE_OTA_VALIDATE_MIN minutes (default 15) and init
+//     finished with the main loop running. No KEEP, REVERT, any reset or a fault: back to the previous firmware.
 //   - the release key comes from the generated OtaBuildConfig.h (see platformio_sources.py).
 
 #include <stdint.h>

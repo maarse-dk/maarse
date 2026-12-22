@@ -39,13 +39,13 @@ static TERMINAL_TIMES: Mutex<BTreeMap<String, VecDeque<Instant>>> = Mutex::new(B
 static TERMINAL_BUSY: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static AUDIT_LOCK: Mutex<()> = Mutex::new(());
 
-type Answer = (u16, Value);
+pub(crate) type Answer = (u16, Value);
 
-fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+pub(crate) fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
 
-fn fail(status: u16, message: &str) -> Answer {
+pub(crate) fn fail(status: u16, message: &str) -> Answer {
     (status, json!({"error": message}))
 }
 
@@ -54,7 +54,10 @@ pub struct Caller<'a> {
     pub ip: &'a str,
 }
 
-const PARTS: [&str; 7] = ["schema", "config", "status", "terminal", "audit", "confirm", "revert"];
+const PARTS: [&str; 14] = [
+    "schema", "config", "status", "terminal", "audit", "confirm", "revert", "firmware", "firmware/check", "firmware/upload", "firmware/update",
+    "firmware/keep", "firmware/revert", "firmware/stop",
+];
 
 /// `/api/meshcore/gateway/<g1..g99>/<part>`
 pub fn is_route(path: &str) -> bool {
@@ -66,6 +69,11 @@ fn split(path: &str) -> Option<(&str, &str)> {
     let (id, part) = rest.split_once('/')?;
     let number = id.strip_prefix('g')?.parse::<u32>().ok()?;
     ((1..=99).contains(&number) && id == format!("g{number}") && PARTS.contains(&part)).then_some((id, part))
+}
+
+/// The gateway of `POST /api/meshcore/gateway/<id>/firmware/upload` (the body is a raw file, not JSON).
+pub fn upload_route(path: &str) -> Option<&str> {
+    split(path).filter(|(_, part)| *part == "firmware/upload").map(|(id, _)| id)
 }
 
 /// Whether the method changes something (the web layer then checks the origin and reads a body).
@@ -88,29 +96,32 @@ pub fn handle(data: &Path, method: &str, path: &str, query: &str, body: &Value, 
         ("GET", "audit") => audit_read(data, id, query),
         ("POST", "confirm") => confirm_or_revert(data, id, "confirm", caller),
         ("POST", "revert") => confirm_or_revert(data, id, "revert", caller),
+        (_, part) if part == "firmware" || part.starts_with("firmware/") => {
+            crate::gateway_firmware::dispatch(data, id, method, part.strip_prefix("firmware/").unwrap_or(""), body, caller)
+        }
         _ => fail(405, "Not allowed."),
     }
 }
 
 // ---------- the worker's files ----------
 
-fn hybrid_file(data: &Path, id: &str) -> PathBuf {
+pub(crate) fn hybrid_file(data: &Path, id: &str) -> PathBuf {
     gateway::nodes_folder(data).join(format!("hybrid-{id}.json"))
 }
 fn schema_file(data: &Path, id: &str) -> PathBuf {
     gateway::nodes_folder(data).join(format!("gateway-{id}-schema.json"))
 }
-fn rpc_folder(data: &Path, id: &str) -> PathBuf {
+pub(crate) fn rpc_folder(data: &Path, id: &str) -> PathBuf {
     gateway::nodes_folder(data).join(format!("gateway-{id}-rpc"))
 }
 
-fn read_json(path: &Path) -> Option<Value> {
+pub(crate) fn read_json(path: &Path) -> Option<Value> {
     let bytes = fs::read(path).ok()?;
     serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()
 }
 
 /// "yes", "no" or "unknown": is there hybrid firmware behind this gateway?
-fn supported(data: &Path, id: &str) -> &'static str {
+pub(crate) fn supported(data: &Path, id: &str) -> &'static str {
     match read_json(&hybrid_file(data, id)).and_then(|file| file["hybrid"].as_str().map(str::to_string)).as_deref() {
         Some("yes") => "yes",
         Some("no") => "no",
@@ -121,7 +132,7 @@ fn supported(data: &Path, id: &str) -> &'static str {
 const NOT_HYBRID: &str = "This gateway is a plain radio modem. Settings, status and terminal need the Må:rse repeater firmware.";
 
 /// Sends one request to the worker and waits for the answer.
-fn rpc(data: &Path, id: &str, op: &str, flags: &str, payload: &str, wait: Duration) -> Result<Value, Answer> {
+pub(crate) fn rpc(data: &Path, id: &str, op: &str, flags: &str, payload: &str, wait: Duration) -> Result<Value, Answer> {
     if supported(data, id) == "no" {
         return Err((501, json!({"error": NOT_HYBRID, "supported": false})));
     }
@@ -164,6 +175,9 @@ fn rpc(data: &Path, id: &str, op: &str, flags: &str, payload: &str, wait: Durati
                     502
                 };
                 let mut body = json!({"error": message});
+                if let Some(reason) = reply["reason"].as_str() {
+                    body["reason"] = reason.into();
+                }
                 if status == 501 {
                     body["supported"] = false.into();
                     body["error"] = NOT_HYBRID.into();
@@ -536,7 +550,7 @@ fn terminal(data: &Path, id: &str, body: &Value, caller: &Caller) -> Answer {
 // ---------- audit log ----------
 
 /// Adds one line to the audit log. The log is only ever appended to; a full log is moved aside whole.
-fn audit(data: &Path, id: &str, caller: &Caller, kind: &str, command: &str, result: &str) {
+pub(crate) fn audit(data: &Path, id: &str, caller: &Caller, kind: &str, command: &str, result: &str) {
     let _guard = lock(&AUDIT_LOCK);
     let folder = gateway::nodes_folder(data);
     let _ = fs::create_dir_all(&folder);
@@ -644,14 +658,14 @@ mod tests {
         for line in ["erase", "ERASE all", "format fs", "factory reset", "get prv.key", "get wifi.pwd", "set prv.key abc", "set tunnel.pair MP1;x", "set config.pin 1234", "export", "start ota erase"] {
             assert!(denied(line).is_some(), "{line} should be refused");
         }
-        for line in ["ver", "get radio", "set mqtt1.server wss://mqtt.meshview.dk:443/mqtt", "reboot", "maarse.status", "set name Dennis"] {
+        for line in ["ver", "get radio", "set mqtt1.server wss://mqtt.meshview.dk:443/mqtt", "reboot", "maarse.status", "set name Morgan"] {
             assert!(denied(line).is_none(), "{line} should pass");
         }
         assert_eq!(mask_command("password hunter2", &[]), "password ***");
         assert_eq!(mask_command("set wifi.pwd  hunter2", &[]), "set wifi.pwd ***");
         assert_eq!(mask_command("set mqtt1.secretish x", &[]), "set mqtt1.secretish ***");
         assert_eq!(mask_command("set custom.thing abc", &["custom.thing".to_string()]), "set custom.thing ***");
-        assert_eq!(mask_command("set name  Dennis", &[]), "set name Dennis");
+        assert_eq!(mask_command("set name  Morgan", &[]), "set name Morgan");
         assert!(valid_command("a\nb").is_err() && valid_command(&"x".repeat(201)).is_err() && valid_command("  ").is_err());
     }
 

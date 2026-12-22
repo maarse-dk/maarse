@@ -1,6 +1,5 @@
 package dk.maarse.app.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,12 +30,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dk.maarse.app.CameraFollow
 import dk.maarse.app.CarMap
 import dk.maarse.app.MapBackground
 import dk.maarse.app.MapTiles
 import dk.maarse.app.OfflineMap
 import dk.maarse.app.tr
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
 
 /** The phone map's tiles: the map view, what it shows now, and whether the person has moved it. */
 class PhoneTiles(val map: MapBackground) {
@@ -64,16 +65,23 @@ fun rememberPhoneTiles(onTap: (CarMap.View, Float, Float) -> Unit): PhoneTiles {
         holder = tiles
         map.onReady = { library ->
             tiles.library = library
-            fun read() {
+            val follow = CameraFollow<CarMap.View>()
+            fun read(): CarMap.View? {
                 val position = library.cameraPosition
-                val target = position.target ?: return
-                tiles.camera = CarMap.View(
+                val target = position.target ?: return null
+                return CarMap.View(
                     CarMap.Geo(target.latitude, target.longitude), MapTiles.metresPerPixel(position.zoom, target.latitude, density),
                     map.view.width / 2f, map.view.height / 2f,
                 )
             }
-            library.addOnCameraMoveListener { read() }
-            library.addOnCameraIdleListener { read() }
+            // The drawing on top is placed with the camera of the last frame the map finished, not with the camera as
+            // it is asked for: the map draws on its own thread and can be several frames behind (see CameraFollow).
+            library.addOnCameraMoveListener { read()?.let { follow.ask(it) } }
+            map.view.addOnDidFinishRenderingFrameListener(MapView.OnDidFinishRenderingFrameListener { _, _, _ ->
+                follow.frameFinished()?.let { if (it != tiles.camera) tiles.camera = it }
+            })
+            library.addOnCameraIdleListener { read()?.let { tiles.camera = follow.settled(it) } }
+            read()?.let { tiles.camera = follow.settled(it) }
             library.addOnCameraMoveStartedListener { reason -> if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) tiles.moved = true }
             library.addOnMapClickListener { at ->
                 val view = tiles.camera
@@ -102,7 +110,7 @@ fun rememberPhoneTiles(onTap: (CarMap.View, Float, Float) -> Unit): PhoneTiles {
         }
     }
     val offline by OfflineMap.state.collectAsState()
-    val dark = isSystemInDarkTheme()
+    val dark = Palette.c.dark   // the person's theme choice, not only the phone's
     LaunchedEffect(offline.installed, offline.onlineOn, dark) {
         while (true) {
             tiles.map.style(OfflineMap.source(), dark)

@@ -6,6 +6,7 @@ use crate::fastradio::{self, FAST_JOB, FAST_UP, RawRadio, Up};
 use crate::health;
 use core::cell::Cell;
 use core::pin::pin;
+use maarse_core::spectrum::{Plan, SX1262_868 as SPECTRUM_LIMITS};
 use crate::bus::{Pkt, RADIO_ASLEEP, RADIO_CANCEL, RADIO_CFG, RADIO_RX, RADIO_SLEEP, RADIO_TX, REC_REQ, REC_ROWS, REC_START_DELAY_MS, RSTATS, RecReq, RecRow, SWEEP, SweepReq, TxReq};
 use core::sync::atomic::Ordering::Relaxed;
 use embassy_futures::select::{Either, Either6, select, select6};
@@ -421,39 +422,86 @@ const SWEEP_SETTLE_US: u32 = 1000;
 /// A run of sweeps ends by itself after this long, so messages are not missed by accident.
 const SWEEP_MAX: Duration = Duration::from_secs(120);
 
+/// Measures one sweep as `plan` says into `row` (one byte per step, `-dBm x 2`; the strongest reading of a step
+/// counts). `interrupted` is asked before every step; `false` = it was, and the row is not complete. A sweep that
+/// is not plain ([`Plan::plain`]) leaves the radio with another bandwidth and calibration: call [`restore`] after.
+async fn measure<RK: RadioKind, D: DelayNs>(lora: &mut LoRa<RK, D>, p: &Params, plan: Plan, row: &mut [u8], interrupted: fn() -> bool) -> bool {
+    let mut bandwidth_khz = 0;
+    for s in plan.samples() {
+        let first_of_bin = row.get(s.bin as usize) == Some(&255);
+        if first_of_bin {
+            health::RADIO.expect(health::now_s(), 0);
+            if interrupted() {
+                return false;
+            }
+        }
+        if !plan.plain {
+            let want = plan.bandwidth_khz(s.khz);
+            if want != bandwidth_khz {
+                bandwidth_khz = want;
+                // The frequency here only passes the driver's check; each reading tunes by itself.
+                let check_hz = if want == 125 { 150_000_000 } else { 868_000_000 };
+                if let Ok(m) = lora.create_modulation_params(spreading(p.cfg.sf), bandwidth(want * 1000), coding(p.cfg.cr), check_hz) {
+                    let _ = lora.prepare_for_rx(RxMode::Continuous, &m, &p.rx).await;
+                }
+            }
+            if let Some((f1, f2)) = s.cal {
+                let _ = lora.sweep_calibrate(f1, f2).await;
+            }
+        }
+        // Setting the receiver up needs a longer wait; moving the frequency a short one.
+        let settle = if s.arm { 2000 } else { SWEEP_SETTLE_US };
+        let v = lora.sweep_step_fast(s.khz.saturating_mul(1000), settle, s.arm).await.unwrap_or(255);
+        if let Some(cell) = row.get_mut(s.bin as usize) {
+            // A smaller byte is a stronger signal; 248 and up are failures, kept only if nothing was read.
+            *cell = (*cell).min(v);
+        }
+    }
+    true
+}
+
+/// After a sweep that was not plain: the chip is reset and set up again as at start-up, so its bandwidth, image
+/// calibration and everything else are what they were. The next listening applies the LoRa settings and calibrates
+/// for them.
+async fn restore<RK: RadioKind, D: DelayNs>(lora: &mut LoRa<RK, D>) {
+    let _ = lora.enter_standby().await;
+    while lora.init().await.is_err() {
+        health::RADIO.expect(health::now_s(), 0);
+        Timer::after_millis(100).await;
+    }
+}
+
 /// A spectrum sweep: measures the strength on `count` frequencies, `sweeps` times, and sends each row as a
-/// `Sweep` event. A new request while it runs replaces it (`sweeps` 0 stops it). The radio hears no packets meanwhile.
+/// `Sweep` event. A new request while it runs replaces it (`sweeps` 0 stops it). The radio hears no packets
+/// meanwhile and never transmits on the frequencies it sweeps.
 async fn sweep<RK: RadioKind, D: DelayNs>(lora: &mut LoRa<RK, D>, p: &Params, first: SweepReq) {
     let mut req = first;
     let began = Instant::now();
     let mut seq: u16 = 0;
-    'run: while req.sweeps > 0 && req.count > 0 && Instant::now() < began + SWEEP_MAX {
-        if lora.prepare_for_rx(RxMode::Continuous, &p.mdltn, &p.rx).await.is_err() {
+    'run: while req.sweeps > 0 && Instant::now() < began + SWEEP_MAX {
+        // Frequencies the radio cannot tune to are not swept at all.
+        let Some(plan) = Plan::new(SPECTRUM_LIMITS, req.start_khz, req.step_khz, req.count.min(128)) else {
+            break;
+        };
+        if plan.plain && lora.prepare_for_rx(RxMode::Continuous, &p.mdltn, &p.rx).await.is_err() {
             break;
         }
         let mut left = req.sweeps;
-        while left > 0 {
-            health::RADIO.expect(health::now_s(), 0);
+        let mut next = None;
+        while left > 0 && Instant::now() < began + SWEEP_MAX {
             let mut row: maarse_core::companion::Text = maarse_core::companion::Text::new();
-            for i in 0..req.count.min(128) as u32 {
-                let khz = req.start_khz.saturating_add(i * req.step_khz as u32);
-                // The first step sets the receiver up (longer wait); the others only move the frequency.
-                let settle = if i == 0 { 2000 } else { SWEEP_SETTLE_US };
-                let v = lora.sweep_step_fast(khz.saturating_mul(1000), settle, i == 0).await.unwrap_or(255);
-                let _ = row.push(v);
+            let _ = row.resize(plan.count as usize, 255);
+            if measure(lora, p, plan, &mut row, || SWEEP.signaled()).await {
+                crate::node::emit(&maarse_core::companion::Event::Sweep { seq, start_khz: req.start_khz, step_khz: req.step_khz, rssi: row });
+                seq = seq.wrapping_add(1);
+                if left != 255 {
+                    left -= 1;
+                }
             }
-            crate::node::emit(&maarse_core::companion::Event::Sweep { seq, start_khz: req.start_khz, step_khz: req.step_khz, rssi: row });
-            seq = seq.wrapping_add(1);
-            if left != 255 {
-                left -= 1;
-            }
-            // A new request replaces this one; time is up after SWEEP_MAX.
-            if let Some(next) = SWEEP.try_take() {
-                req = next;
-                continue 'run;
-            }
-            if Instant::now() >= began + SWEEP_MAX {
-                break 'run;
+            // A new request replaces this one.
+            next = SWEEP.try_take();
+            if next.is_some() {
+                break;
             }
             // Let the link carry the row before the next one, so rows are not dropped on the way
             // (Bluetooth may move as little as 20 bytes per notification); at most 150 ms.
@@ -469,7 +517,13 @@ async fn sweep<RK: RadioKind, D: DelayNs>(lora: &mut LoRa<RK, D>, p: &Params, fi
             }
             Timer::after_millis(1).await;
         }
-        break;
+        if !plan.plain {
+            restore(lora).await;
+        }
+        match next {
+            Some(n) => req = n,
+            None => break 'run,
+        }
     }
     let _ = lora.enter_standby().await;
 }
@@ -504,13 +558,15 @@ async fn rec_step<RK: RadioKind, D: DelayNs>(lora: &mut LoRa<RK, D>, p: &Params,
     }
     if now >= r.next {
         let mut row = [255u8; maarse_core::sweeprec::BINS];
-        if lora.prepare_for_rx(RxMode::Continuous, &p.mdltn, &p.rx).await.is_ok() {
-            for (i, v) in row.iter_mut().enumerate() {
-                let khz = r.start_khz.saturating_add(i as u32 * r.step_khz as u32);
-                let settle = if i == 0 { 2000 } else { SWEEP_SETTLE_US };
-                *v = lora.sweep_step_fast(khz.saturating_mul(1000), settle, i == 0).await.unwrap_or(255);
+        if let Some(plan) = Plan::new(SPECTRUM_LIMITS, r.start_khz, r.step_khz, maarse_core::sweeprec::BINS as u8)
+            && (!plan.plain || lora.prepare_for_rx(RxMode::Continuous, &p.mdltn, &p.rx).await.is_ok())
+        {
+            if measure(lora, p, plan, &mut row, || REC_REQ.signaled()).await {
+                REC_ROWS.signal(RecRow { t_ms: (now - r.began).as_millis() as u32, row });
             }
-            REC_ROWS.signal(RecRow { t_ms: (now - r.began).as_millis() as u32, row });
+            if !plan.plain {
+                restore(lora).await;
+            }
         }
         // Keep the rhythm, but never try to catch up with a burst of sweeps.
         r.next = (r.next + r.interval).max(Instant::now());

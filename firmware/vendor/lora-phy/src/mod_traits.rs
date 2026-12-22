@@ -78,6 +78,11 @@ pub trait RadioKind {
     async fn set_packet_params(&mut self, pkt_params: &PacketParams) -> Result<(), RadioError>;
     /// Set the LoRa chip to support a given communication channel frequency
     async fn calibrate_image(&mut self, frequency_in_hz: u32) -> Result<(), RadioError>;
+    /// Calibrates the image rejection for the band from 4 x `freq1` to 4 x `freq2` MHz (a spectrum sweep). Only
+    /// the SX126x has it (Må:rse patch).
+    async fn calibrate_image_band(&mut self, _freq1: u8, _freq2: u8) -> Result<(), RadioError> {
+        Ok(())
+    }
     /// Set the frequency for a communication channel
     async fn set_channel(&mut self, frequency_in_hz: u32) -> Result<(), RadioError>;
     /// Set a payload for a subsequent send operation

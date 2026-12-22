@@ -7,6 +7,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -307,7 +309,19 @@ private fun ChatsBanner(onAlerts: () -> Unit, onSensor: (String) -> Unit, onConn
             SlimBanner(BannerKind.ALARM, AlarmIcon, tr(dk.maarse.app.Names.ALERT_EVENTS.getOrElse(a.event) { "Alert" }), a.text.ifEmpty { tr("Official warning") } + moreText,
                 action = tr("Hide"), onAction = { Node.dismissAlert(a) }, onClick = onAlerts)
         }
-        else -> ConnectionBanner(onConnect)
+        else -> {
+            val names by Node.accountNames.collectAsState()
+            val person by Node.person.collectAsState()
+            val conn by Node.conn.collectAsState()
+            val later by Node.nameLater.collectAsState()
+            var asking by remember { mutableStateOf(false) }
+            val q = dk.maarse.app.AccountName.question(names, person?.state, conn.mode, person?.devices?.firstOrNull()?.first)
+            if (q != null && !later && conn.state == Conn.State.ONLINE) {
+                SlimBanner(BannerKind.INFO, Icons.Outlined.Person, tr("What should others call you?"), tr(questionText(q)),
+                    action = tr("Later"), onAction = { Node.nameLater.value = true }) { asking = true }
+            } else ConnectionBanner(onConnect)
+            if (asking) NameQuestionSheet { asking = false }
+        }
     }
 }
 
@@ -821,9 +835,9 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                     Bubble(m, isDm, shown == m.id, m.id == lastOwn, area = bubbleArea, onSender = onContact,
                         onMention = { addr ->
                             // The name the other person announced (the one they are mentioned by), else what we call them.
-                            val name = Node.nodes.value[addr]?.name?.takeIf { it.isNotBlank() } ?: Node.label(addr)
+                            val name = dk.maarse.app.AccountName.mentionName(Node.accountNames.value, addr, Node.nodes.value[addr]?.name) { Node.label(addr) }
                             val h = Mentions.handle(name)
-                            if (!text.contains(h)) text = (if (text.isEmpty() || text.endsWith(" ")) text else "$text ") + h
+                            if (name.isNotBlank() && !text.contains(h)) text = (if (text.isEmpty() || text.endsWith(" ")) text else "$text ") + h
                         },
                         onLong = { menu = m },
                         // The newest running game of that name, or the newest finished one.
@@ -841,6 +855,30 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
         val ctx = LocalContext.current
         var askLora by remember { mutableStateOf<Triple<ByteArray, String, String>?>(null) }
         var askPic by remember { mutableStateOf<Triple<ByteArray, String, String>?>(null) }
+        // One way in for a picked file, a dragged-in file and a camera picture: clean, ask the route, then the send choices.
+        val attach: (ByteArray, String, String) -> Unit = { bytes0, mime0, name0 ->
+            var bytes = bytes0; var mime = mime0; var name = name0
+            // A picture leaves clean: no EXIF position or phone model (a camera picture carries both), turned upright.
+            val cleaned = if (mime.startsWith("image/")) dk.maarse.app.Images.clean(bytes, mime) else null
+            if (mime.startsWith("image/") && cleaned == null) error = "The picture could not be read"
+            else {
+                if (cleaned != null) {
+                    if (cleaned.second != mime) name = name.substringBeforeLast('.') + (if (cleaned.second == "image/jpeg") ".jpg" else if (cleaned.second == "image/png") ".png" else if (cleaned.second == "image/webp") ".webp" else ".gif")
+                    bytes = cleaned.first; mime = cleaned.second
+                }
+                // Route not known to be internet all the way (the node answers
+                // mailbox = true, via LoRa = true): over 8 KB the file would only
+                // wait. Ask whether to compress it for LoRa.
+                Node.queryFileLimit(conv.substringAfter(":")) { l ->
+                    Node.note(if (l == null) "File route: no answer from the device" else "File route: up to ${l.max / 1024} KB, via LoRa ${l.viaLora}, post office ${l.mailbox}")
+                    // Over LoRa a picture goes as colour, grey or dots: the user picks.
+                    val lora = if (l != null) l.viaLora && !l.mailbox else Node.fileMax() <= LORA_FILE
+                    if (l != null && l.mailbox && bytes.size > LORA_FILE) askLora = Triple(bytes, mime, name)
+                    else if (mime.startsWith("image/") && lora) askPic = Triple(bytes, mime, name)
+                    else error = Node.sendFile(conv, bytes, mime, name)
+                }
+            }
+        }
         val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             val bytes = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
@@ -849,16 +887,44 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                 ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
             }.getOrNull() ?: "file"
             if (bytes == null) { error = "The file could not be read"; return@rememberLauncherForActivityResult }
-            // Route not known to be internet all the way (the node answers
-            // mailbox = true, via LoRa = true): over 8 KB the file would only
-            // wait. Ask whether to compress it for LoRa.
-            Node.queryFileLimit(conv.substringAfter(":")) { l ->
-                Node.note(if (l == null) "File route: no answer from the device" else "File route: up to ${l.max / 1024} KB, via LoRa ${l.viaLora}, post office ${l.mailbox}")
-                // Over LoRa a picture goes as colour, grey or dots: the user picks.
-                val lora = if (l != null) l.viaLora && !l.mailbox else Node.fileMax() <= LORA_FILE
-                if (l != null && l.mailbox && bytes.size > LORA_FILE) askLora = Triple(bytes, mime, name)
-                else if (mime.startsWith("image/") && lora) askPic = Triple(bytes, mime, name)
-                else error = Node.sendFile(conv, bytes, mime, name)
+            attach(bytes, mime, name)
+        }
+        // The phone's own camera app takes the picture into a file of ours (FileProvider). The path is kept across a restart of the
+        // process while the camera app is in front; the file is deleted as soon as it is read.
+        var shotPath by rememberSaveable { mutableStateOf<String?>(null) }
+        var attachOpen by rememberSaveable(conv) { mutableStateOf(false) }
+        val take = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+            val f = shotPath?.let { java.io.File(it) }
+            shotPath = null
+            val bytes = if (ok && f != null) runCatching { f.readBytes() }.getOrNull() else null
+            f?.delete()
+            if (ok) { if (bytes == null || bytes.isEmpty()) error = "The picture could not be read" else attach(bytes, "image/jpeg", "photo.jpg") }
+        }
+        val launchCamera = {
+            val dir = java.io.File(ctx.cacheDir, "camera").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+            val f = java.io.File(dir, "photo_${System.currentTimeMillis()}.jpg")
+            try {
+                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+                shotPath = f.path
+                take.launch(uri)
+            } catch (e: android.content.ActivityNotFoundException) {
+                shotPath = null; error = "There is no camera app on this phone"
+            } catch (e: Exception) {
+                shotPath = null; error = "The camera could not be opened"
+            }
+        }
+        val cameraPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+            if (ok) launchCamera() else error = "Allow the camera for Må:rse in the phone's settings to take a picture"
+        }
+        if (attachOpen) Sheet("Attach", { attachOpen = false }) {
+            Group {
+                ListRow("Add a picture or file", sub = "From this phone", leading = { Tile(Icons.Outlined.Image) }) { attachOpen = false; pick.launch("*/*") }
+                RowDivider(76.dp)
+                ListRow("Take a picture", sub = "With the camera", leading = { Tile(Icons.Outlined.PhotoCamera) }) {
+                    attachOpen = false
+                    if (ctx.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) launchCamera()
+                    else cameraPerm.launch(android.Manifest.permission.CAMERA)
+                }
             }
         }
         askLora?.let { (bytes, mime, name) ->
@@ -921,7 +987,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                     error = if (b == null) "Too short" else Node.sendFile(conv, b, Voice.MIME, "voice.c2")
                 }
             } else {
-                if (isDm) IconButton(onClick = { pick.launch("*/*") }, enabled = me != null, modifier = Modifier.size(48.dp)) { Icon(Icons.Outlined.Add, "Send a picture or file", tint = if (me != null) p.text else p.textMute) }
+                if (isDm) IconButton(onClick = { attachOpen = true }, enabled = me != null, modifier = Modifier.size(48.dp)) { Icon(Icons.Outlined.Add, "Send a picture or file", tint = if (me != null) p.text else p.textMute) }
                 else Spacer(Modifier.width(6.dp))
                 ComposerField(text, { text = it; error = null }, Modifier.weight(1f),
                     placeholder = if (conn.state == Conn.State.ONLINE) "Message" else "Not connected — the message waits",
@@ -1398,7 +1464,7 @@ private fun PictureChoice(bytes: ByteArray, mime: String, onCancel: () -> Unit, 
 // ---------------------------------------------------------------------------------------------------
 
 @Composable
-private fun ActionTile(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+internal fun ActionTile(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
         modifier.heightIn(min = 72.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick).padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1421,7 +1487,7 @@ private fun ValueChevron(text: String, dot: Dot? = null, chevron: Boolean = true
 
 /** The top of a contact or repeater page: a big avatar, the name, signal and how they are reached, then the action tiles. */
 @Composable
-private fun ContactHeader(avatar: @Composable () -> Unit, title: String, snr: Int?, sub: String, actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+internal fun ContactHeader(avatar: @Composable () -> Unit, title: String, snr: Int?, sub: String, actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     val p = Palette.c
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         avatar()
@@ -1439,12 +1505,15 @@ private fun ContactHeader(avatar: @Composable () -> Unit, title: String, snr: In
 fun ContactPage(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onManage: (String) -> Unit = {}, onJourney: () -> Unit = {}) {
     var safety by remember(addr) { mutableStateOf(false) }
     BackHandler(safety) { safety = false }
+    // A repeater has one page, wherever it is opened from: the repeater page (RepeatersUi.kt / ManageNode.kt).
+    val n = Node.nodes.collectAsState().value[addr]
+    if (n != null && kindOf(n) == NodeKind.REPEATER) { RepeaterScreen(addr, onBack, onChat, onJourney); return }
     if (safety) SafetyNumberPage(addr, onBack = { safety = false })
-    else ContactBody(addr, onBack, onChat, onManage, onJourney) { safety = true }
+    else ContactBody(addr, onBack, onChat, onJourney) { safety = true }
 }
 
 @Composable
-private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onManage: (String) -> Unit, onJourney: () -> Unit, onSafety: () -> Unit) {
+private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onJourney: () -> Unit, onSafety: () -> Unit) {
     val nodes by Node.nodes.collectAsState()
     val nicks by Node.nicknames.collectAsState()
     Node.keys.collectAsState().value
@@ -1478,21 +1547,8 @@ private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Un
             ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Address", addr))
             UndoBar.show("Copied")
         }
-        if (repeater) {
-            // Status of the repeater: what the app knows from its announces.
-            GroupTitle("Status")
-            Group {
-                n?.takeIf { it.lastHeard > 0 }?.let { ListRow("Last heard", trailing = Trailing.Value(time(it.lastHeard))); RowDivider() }
-                n?.mv?.takeIf { it > 0 }?.let { ListRow("Battery", trailing = Trailing.Value("%.1f V".format(it / 1000.0))); RowDivider() }
-                n?.takeIf { it.prec > 0 }?.let { ListRow("Shares", trailing = Trailing.Value(tr(when (it.prec) { 3 -> "Exact position"; 2 -> "About 1 km"; else -> "About 10 km" }))); RowDivider() }
-                trace?.let { ListRow("Route", sub = plural(it.path.size, "hop") + "\n" + tr("Signal out: {0}", it.out.joinToString(" · ") { d -> "$d dB" }) + "\n" + tr("Signal back: {0}", it.back.joinToString(" · ") { d -> "$d dB" }), trailing = Trailing.None); RowDivider() }
-                // Administering a node is for its administrators; a node that is not ours answers with an error.
-                // later: "You manage it" / "You do not manage this repeater" and "Add admin access" need the list of repeaters you administer.
-                ListRow("Manage this repeater", sub = "For its administrators", onClick = { onManage(addr) })
-            }
-            GroupTitle("Address")
-            Group { ListRow("Copy full address", trailing = if (SettingsView.advanced) Trailing.Custom { ValueChevron(shortAddr(addr) + "…") } else Trailing.None, onClick = copyAddress) }
-        } else {
+        // A repeater never gets here: ContactPage shows RepeaterScreen for it.
+        run {
             GroupTitle("About")
             Group {
                 val own = n?.name?.takeIf { it.isNotBlank() }

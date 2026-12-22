@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks and helps with the language files in i18n/.
 
-    python tools/i18n_check.py              check every language file (exit 1 on a problem)
+    python tools/i18n_check.py              check every language file, and that every text the web pages
+                                            ask to have translated has a Danish text (exit 1 on a problem)
     python tools/i18n_check.py --missing    also list texts in the web client, the server pages and the
                                             Android app that have no translation in a language
     python tools/i18n_check.py --new xx     start a new language: writes i18n/xx.json with every known
@@ -76,6 +77,150 @@ def check_files():
             if extra:
                 problems.append(f"{path.name}: {key[:50]!r} has {extra} in the translation that the English text does not have")
     return problems, files
+
+
+# ---------- texts the web pages translate by name (t, tx, etx, mcT) ----------
+
+# The calls that look a text up in the language file, per page.
+CALLS = {
+    "server.html": r"(?:DS\.tx|tx|etx|mcT|t)",
+    "index.html": r"(?:I18N\.t|tx|t)",
+}
+
+
+def js_split(expr, seps):
+    """Splits JavaScript source at the separators that are outside strings and brackets."""
+    parts, depth, quote, start, i = [], 0, "", 0, 0
+    while i < len(expr):
+        c = expr[i]
+        if quote:
+            if c == BS:
+                i += 1
+            elif c == quote:
+                quote = ""
+        elif c in "\"'`":
+            quote = c
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif not depth:
+            hit = next((x for x in seps if expr.startswith(x, i)), None)
+            if hit:
+                parts.append(expr[start:i])
+                i += len(hit)
+                start = i
+                continue
+        i += 1
+    parts.append(expr[start:])
+    return parts
+
+
+def first_argument(src, i):
+    """The source of the first argument of a call whose "(" ends just before i."""
+    depth, quote, j = 0, "", i
+    while j < len(src) and j - i < 2000:
+        c = src[j]
+        if quote:
+            if c == BS:
+                j += 1
+            elif c == quote:
+                quote = ""
+        elif c in "\"'`":
+            quote = c
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if not depth:
+                return src[i:j]
+            depth -= 1
+        elif c == "," and not depth:
+            return src[i:j]
+        j += 1
+    return ""
+
+
+def literals(expr):
+    """The fixed texts an argument can have: a literal, literals joined with +, or the branches of ?: and ||.
+    A text built from variables is not known before the page runs and is left out."""
+    expr = expr.strip()
+    if expr.startswith("(") and expr.endswith(")"):
+        return literals(expr[1:-1])
+    ternary = js_split(expr, (" ? ",))
+    if len(ternary) > 1:
+        branches = js_split(" ? ".join(ternary[1:]), (" : ",))
+        return [x for b in branches for x in literals(b)]
+    either = js_split(expr, ("||", "??"))
+    if len(either) > 1:
+        return [x for b in either for x in literals(b)]
+    out = []
+    for piece in js_split(expr, ("+",)):
+        m = JS_STRING.fullmatch(piece.strip())
+        if not m:
+            return []
+        s = next(g for g in m.groups() if g is not None)
+        if m.group(3) is not None and "${" in s:
+            return []
+        s = re.sub(BS * 2 + r"u([0-9a-fA-F]{4})", lambda u: chr(int(u.group(1), 16)), unescape(s))
+        out.append(s)
+    return [norm("".join(out))]
+
+
+def call_texts(name):
+    text = (ROOT / "maarse-client" / name).read_text(encoding="utf-8")
+    out = set()
+    for m in re.finditer(r"(?<![\w$.])" + CALLS[name] + r"\(", text):
+        out.update(x for x in literals(first_argument(text, m.end())) if re.search(r"[A-Za-z]", x))
+    return out
+
+
+def check_calls():
+    """Every fixed text a web page asks to have translated must have a Danish text."""
+    have = {norm(k) for k, v in load(I18N / "da.json").get("texts", {}).items() if v}
+
+    def known(t):
+        # As i18n.js does it: the whole text, or else each of its sentences.
+        return t in have or all(x in have for x in re.split(r"(?<=[.!?]) (?=\S)", t))
+    return [f"da.json: no Danish for {t!r} ({name})" for name in CALLS for t in sorted(call_texts(name)) if not known(t)]
+
+
+# ---------- the hybrid gateway's settings schema (drawn by server.html) ----------
+
+C_STRING = re.compile('"((?:[^"' + BS + BS + ']|' + BS + BS + '.)*)"')
+
+
+def check_schema():
+    """The MeshCore page shows the labels, help texts and choices of the gateway firmware's settings."""
+    src = (ROOT / "firmware" / "meshcore-gateway" / "firmware" / "maarse_repeater" / "config" / "Registry.cpp").read_text(encoding="utf-8")
+    src = src[src.index("Registry::Registry()"):src.index("const Registry& Registry::get")]
+    page = (ROOT / "maarse-client" / "server.html").read_text(encoding="utf-8")
+
+    def table(name):
+        body = page[page.index("const " + name + " = {"):]
+        return dict(re.findall(r'"?([\w.]+)"?: "([^"]*)"', body[:body.index("};")]))
+    groups, choices = table("GROUPS"), table("CHOICES")
+    texts = set(groups.values()) | set(choices.values())
+    for m in re.finditer(r"(?<![\w.])(?:str|num|flag|mc|mk)\(", src):
+        args = js_split(first_call(src, m.end()), (",",))
+        strings = [x.group(1) for x in (C_STRING.fullmatch(a.strip()) for a in args) if x]
+        if strings:
+            texts.add(unescape(strings[-1]))  # the label is the last quoted argument
+    texts |= {unescape(x) for x in re.findall(r"help = " + C_STRING.pattern, src)}
+    have = {norm(k) for k, v in load(I18N / "da.json").get("texts", {}).items() if v}
+    out = [f"da.json: no Danish for {t!r} (gateway settings)" for t in sorted(texts) if norm(t) not in have]
+    for values in re.findall(r'enumVals = "([^"]*)"', src):
+        out += [f"server.html: CHOICES has no text for the gateway choice {v!r}" for v in values.split("|") if v not in choices]
+    return out
+
+
+def first_call(src, i):
+    """All arguments of a call whose "(" ends just before i."""
+    end = i
+    while True:
+        end += len(first_argument(src, end))
+        if src[end:end + 1] != ",":
+            return src[i:end]
+        end += 1
 
 
 # ---------- what the code says (for --missing and --new) ----------
@@ -259,6 +404,8 @@ def sensor_texts():
 
 def main(argv):
     problems, files = check_files()
+    if "--new" not in argv and not problems:
+        problems += check_calls() + check_schema()
     for p in problems:
         print("PROBLEM:", p)
     if "--new" in argv:

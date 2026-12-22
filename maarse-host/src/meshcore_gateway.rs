@@ -1104,7 +1104,8 @@ pub fn config_json(data: &Path) -> serde_json::Value {
             serde_json::json!({
                 "id": id,
                 "name": gateway_name(data, id),
-                "token": read_trimmed(&token_path(data, id)),
+                // Never the token itself: whoever holds it can connect as the gateway.
+                "tokenSet": !read_trimmed(&token_path(data, id)).is_empty(),
                 "radioSettings": radio_settings(data, id),
             })
         })
@@ -1113,7 +1114,7 @@ pub fn config_json(data: &Path) -> serde_json::Value {
         "gateways": gateways,
         "listen": config_listen(data),
         "host": read_trimmed(&data.join(HOST_FILE)),
-        "token": read_trimmed(&data.join(TOKEN_FILE)),
+        "tokenSet": !read_trimmed(&data.join(TOKEN_FILE)).is_empty(),
         "authorityPem": read_trimmed(&data.join(AUTHORITY_CERT_FILE)),
         "certificateExpires": read_trimmed(&data.join(EXPIRES_FILE)).parse::<u64>().unwrap_or(0),
         "overriddenByCommandLine": crate::cli_args().iter().any(|arg| arg == "--meshcore-gateway"),

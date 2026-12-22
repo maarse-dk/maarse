@@ -344,6 +344,7 @@ internal fun PhoneTonesPage() {
     val mine by dk.maarse.app.PhoneTones.list.collectAsState()
     var edit by remember { mutableStateOf<Draft?>(null) }
     var bring by remember { mutableStateOf(false) }
+    var fromBuiltIn by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { dk.maarse.app.PhoneTones.load(); Tones.ask() }
     val radio = Tones.state.collectAsState().value.kinds != null
     val open = edit
@@ -354,10 +355,21 @@ internal fun PhoneTonesPage() {
         ToneEditor(open, onChange = { edit = it }, onDelete = { dk.maarse.app.PhoneTones.delete(ctx, it); close() }, phone = true)
         GroupTitle("More")
         Group {
-            NavRow("Start from a built-in one", sub = tr("The grid is replaced. The name is kept.")) { bring = true }
+            NavRow("Start from a built-in one", sub = tr("The grid is replaced. The name is kept.")) { fromBuiltIn = true }
             NavRow("Bring in a tune", sub = tr("Ringtone text or a MIDI file"), last = true) { bring = true }
         }
         if (bring) BringTune(onDone = { bring = false }) { tune -> bring = false; edit = draft(open.id, open.name, tune.notes); Tones.play(tune.notes, "draft") }
+        if (fromBuiltIn) Sheet(tr("Start from a built-in one"), { fromBuiltIn = false }) {
+            Group {
+                val all = dk.maarse.app.Sounds.BUILTIN
+                all.forEachIndexed { i, b ->
+                    ListRow(tr(b.name), sub = secs(ToneRules.total(b.notes)) + " s · " + tr(b.about), raw = true, onClick = {
+                        fromBuiltIn = false; edit = draft(open.id, open.name, b.notes); Tones.play(b.notes, "draft")
+                    })
+                    if (i < all.lastIndex) RowDivider()
+                }
+            }
+        }
         return
     }
     PlayOn(radio)

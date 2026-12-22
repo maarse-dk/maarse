@@ -68,7 +68,10 @@ object Flasher {
                     State(done = true, step = when {
                         erase && !board.gateway -> "The radio is erased and ready. It is a new radio now, with the Bluetooth code 123456. If a phone or computer was paired with it, remove the old pairing there first."
                         !board.gateway -> "The radio is ready. Connect to it under My radio."
-                        kept -> "The gateway kept its settings and connects to the backbone again."
+                        // Which firmware ran before is not known here, so the hybrid and "kept" texts cover both.
+                        board.hybrid && erase -> "Done. Join the Wi-Fi maarse-gate and open 192.168.4.1 to set up Wi-Fi and pairing. The setup code is on its display. If the setup Wi-Fi has closed, press the button five times. If the repeater's admin password is still \"password\", choose your own."
+                        board.hybrid -> "Done. A board that had hybrid settings before keeps them and connects again. Otherwise join the Wi-Fi maarse-gate and open 192.168.4.1 to set up Wi-Fi and pairing. The setup code is on its display. If the setup Wi-Fi has closed, press the button five times. If the repeater's admin password is still \"password\", choose your own."
+                        kept -> "Done. A board that was set up as a plain gateway before keeps its settings and connects to the backbone again. Otherwise join the Wi-Fi maarse-gate and open 192.168.4.1 to set up the gateway. The setup code is on its display."
                         else -> "Done. Join the Wi-Fi maarse-gate and open 192.168.4.1 to set up the gateway. The setup code is on its display."
                     })
                 },

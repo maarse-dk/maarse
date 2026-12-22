@@ -55,6 +55,7 @@
   ol li::before { content:counter(step); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font:700 14px/28px var(--head); text-align:center; }
   code { font:13px var(--mono); background:var(--bg); border-radius:6px; padding:1px 6px; }
   label.board code { background:transparent; padding:0; }
+  label.board small.bad { color:var(--red); }
   dialog { max-width:440px; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:24px; padding:24px 28px; }
   dialog::backdrop { background:rgba(4,8,7,.78); backdrop-filter:blur(4px); }
   dialog h2 { font:700 22px/1.2 var(--head); margin:0 0 10px; }
@@ -80,6 +81,15 @@
   <div class="card">
     <h2>1. Board</h2>
     <div id="boards"></div>
+    <div id="note-gateway" class="warn hidden">
+      <p>Settings do not carry over from the hybrid repeater to the plain MeshCore gateway. Its MQTT and remote management stop, and you set up Wi-Fi and pairing again unless the board was a plain gateway before.</p>
+      <p>The MeshCore identity stays. The hybrid settings stay on the board and come back if you flash the hybrid again. Erase everything removes the identity and the settings of both.</p>
+    </div>
+    <div id="note-hybrid" class="warn hidden">
+      <p>Settings do not carry over from the plain MeshCore gateway to the hybrid repeater. Set up Wi-Fi and pairing again, and check the radio settings.</p>
+      <p>A board that already ran a MeshCore repeater keeps its name, identity, radio settings and passwords. The plain gateway settings stay on the board and come back if you flash the plain gateway again. Erase everything removes the identity and the settings of both.</p>
+    </div>
+    <div id="note-untested" class="warn hidden">This screen version has not been tested on a board yet. If it does not work, flash another firmware over USB again.</div>
   </div>
 
   <div class="card">
@@ -110,7 +120,8 @@
       <li>Close the Må:rse host, the web client and any other program that uses the board's port.</li>
       <li>Plug in the board and press <b>Flash</b>. Pick its port in the list.</li>
       <li>No port, or it fails to connect: hold <b>BOOT</b> (PRG), press and release <b>RST</b>, release <b>BOOT</b>, and try again.</li>
-      <li>Connect with the web client over USB and choose your own Bluetooth code. Every new node has the code <b>123456</b>.</li>
+      <li id="esp-node-step">Connect with the web client over USB and choose your own Bluetooth code. Every new node has the code <b>123456</b>.</li>
+      <li id="esp-gw-step" class="hidden">Set the board up over its own Wi-Fi. The text under Progress says how when flashing is done.</li>
     </ol>
     <button id="esp-go">Flash</button>
   </div>
@@ -145,13 +156,17 @@
 // Boards. ESP32-S3 boards take the merged image (`dist/maarse-<board>.bin`,
 // flashed from 0x0); nRF52840 boards take the UF2 file. Gateway boards run
 // the MeshCore gateway (firmware/meshcore-gateway): a LoRa radio that
-// connects to a Må:rse backbone server over Wi-Fi.
+// connects to a Må:rse backbone server over Wi-Fi. Hybrid boards are gateway
+// boards too (same partition table): a MeshCore repeater with MQTT observer
+// that connects to the same server.
 const BOARDS = [
   { id: "heltec-v4", name: "Heltec WiFi LoRa 32 V4", chip: "ESP32-S3", kind: "esp", file: "maarse-heltec-v4.bin" },
   { id: "heltec-v3", name: "Heltec WiFi LoRa 32 V3", chip: "ESP32-S3", kind: "esp", file: "maarse-heltec-v3.bin" },
   { id: "xiao-esp32s3", name: "Seeed XIAO ESP32-S3 + Wio-SX1262", chip: "ESP32-S3", kind: "esp", file: "maarse-xiao-esp32s3.bin" },
   { id: "heltec-v4-gateway", name: "Heltec V4 MeshCore gateway (OLED)", chip: "ESP32-S3", kind: "esp", gateway: true, file: "maarse-heltec-v4-gateway.bin", note: "MeshCore radio for a Må:rse backbone server, over Wi-Fi" },
   { id: "heltec-v4-tft-gateway", name: "Heltec V4 MeshCore gateway (TFT)", chip: "ESP32-S3", kind: "esp", gateway: true, file: "maarse-heltec-v4-tft-gateway.bin", note: "MeshCore radio for a Må:rse backbone server, over Wi-Fi" },
+  { id: "heltec-v4-hybrid", name: "Heltec V4 hybrid repeater (OLED)", chip: "ESP32-S3", kind: "esp", gateway: true, hybrid: true, file: "maarse-heltec-v4-hybrid.bin", note: "MeshCore repeater with MQTT, managed from a Må:rse backbone server" },
+  { id: "heltec-v4-hybrid-tft", name: "Heltec V4 hybrid repeater (TFT)", chip: "ESP32-S3", kind: "esp", gateway: true, hybrid: true, untested: true, file: "maarse-heltec-v4-hybrid-tft.bin", note: "MeshCore repeater with MQTT, managed from a Må:rse backbone server" },
   { id: "xiao-nrf52840", name: "Seeed XIAO nRF52840 + Wio-SX1262", chip: "nRF52840", kind: "nrf", file: "maarse-xiao-nrf52840.uf2" },
   { id: "wismesh-tag", name: "RAK WisMesh Tag", chip: "nRF52840", kind: "nrf", file: "maarse-wismesh-tag.uf2" },
   { id: "heltec-t114", name: "Heltec Mesh Node T114", chip: "nRF52840", kind: "nrf", file: "maarse-heltec-t114.uf2" },
@@ -180,7 +195,7 @@ if (!("serial" in navigator)) $("nosupport").classList.remove("hidden");
 for (const b of BOARDS) {
   const l = document.createElement("label");
   l.className = "board";
-  l.innerHTML = `<input type="radio" name="board" value="${b.id}"${b === board ? " checked" : ""}><span>${b.name}<small>${b.note ? b.note + " · " : ""}${b.chip} · file <code>${b.file}</code></small></span>`;
+  l.innerHTML = `<input type="radio" name="board" value="${b.id}"${b === board ? " checked" : ""}><span><span>${b.name}</span><small>${b.note ? `<span>${b.note}</span> · ` : ""}${b.chip} · file <code>${b.file}</code></small>${b.untested ? `<small class="bad">Not tested on a board yet.</small>` : ""}</span>`;
   l.querySelector("input").onchange = () => { board = b; image = null; nrfSlots = false; $("erase").checked = false; $("file").value = ""; $("fileinfo").textContent = ""; refresh(); loadRelease(); };
   $("boards").append(l);
 }
@@ -189,6 +204,11 @@ function refresh() {
   const esp = board.kind === "esp";
   $("esp-card").classList.toggle("hidden", !esp);
   $("nrf-card").classList.toggle("hidden", esp);
+  $("note-gateway").classList.toggle("hidden", !board.gateway || !!board.hybrid);
+  $("note-hybrid").classList.toggle("hidden", !board.hybrid);
+  $("note-untested").classList.toggle("hidden", !board.untested);
+  $("esp-node-step").classList.toggle("hidden", !!board.gateway);
+  $("esp-gw-step").classList.toggle("hidden", !board.gateway);
   $("file").accept = esp ? ".bin" : ".uf2";
   $("filehint").innerHTML = esp
     ? `Choose the merged image <code>${board.file}</code> (from <code>dist/</code> or a release), not the <code>-app</code> or <code>-ota</code> file.`
@@ -434,11 +454,14 @@ $("esp-go").onclick = () => guarded(async wipe => {
     let keptSettings = false;
     const nvs = board.gateway && !wipe ? nvsArea(data) : null;
     if (nvs && await samePartitions(loader, data)) {
-      // The board already has this layout: skip its NVS, which holds the
-      // gateway's Wi-Fi and backbone settings.
+      // The board already has this layout: skip its NVS, which holds the plain
+      // gateway's Wi-Fi and backbone settings (also while a hybrid runs, so
+      // that they are there again after switching back). The hybrid's own
+      // settings and the MeshCore identity of both are in SPIFFS, far beyond
+      // the written part.
       parts = [{ data: data.subarray(0, nvs.start), address: 0 }, { data: data.subarray(nvs.end), address: nvs.end }];
       keptSettings = true;
-      log("The board already has this gateway layout: keeping its Wi-Fi and backbone settings.");
+      log("The board already has this layout: its stored settings are not overwritten.");
     }
     const total = parts.reduce((sum, part) => sum + part.data.length, 0);
     log(`Writing ${(total / 1024).toFixed(0)} KB ...`);
@@ -455,7 +478,12 @@ $("esp-go").onclick = () => guarded(async wipe => {
     await loader.hardReset();
     $("bar").value = 1;
     if (!board.gateway) log("Done. The board runs Må:rse now. Open the web client and connect.", "ok");
-    else if (keptSettings) log("Done. The gateway kept its settings and connects to the backbone again.", "ok");
+    else if (board.hybrid) {
+      // Which firmware ran before is not known here, so the text covers both.
+      log(wipe ? "Done. Join the Wi-Fi maarse-gate and open 192.168.4.1 to set up Wi-Fi and pairing. The setup code is on its display."
+        : "Done. A board that had hybrid settings before keeps them and connects again. Otherwise join the Wi-Fi maarse-gate and open 192.168.4.1 to set up Wi-Fi and pairing. The setup code is on its display.", "ok");
+      log("If the setup Wi-Fi has closed, press the button five times. If the repeater's admin password is still \"password\", choose your own.", "ok");
+    } else if (keptSettings) log("Done. A board that was set up as a plain gateway before keeps its settings and connects to the backbone again. Otherwise join the Wi-Fi maarse-gate and open 192.168.4.1 to set up the gateway. The setup code is on its display.", "ok");
     else log("Done. Join the Wi-Fi maarse-gate and open http://192.168.4.1/ to set up the gateway. The setup code is on its display.", "ok");
     if (wipe) {
       erased();

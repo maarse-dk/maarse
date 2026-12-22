@@ -87,6 +87,7 @@ struct FakeFlash : FlashWriter {
   bool write(const uint8_t* d, size_t n) override { calls.push_back("write"); if (!open || writeFail) return false; writes++; data.insert(data.end(), d, d + n); return true; }
   bool end() override { calls.push_back("end"); open = false; return endOk; }
   bool setBootPartition() override { calls.push_back("setboot"); bootSet = true; return true; }
+  bool revertBootPartition() override { calls.push_back("unboot"); bootSet = false; return true; }
   void abort() override { calls.push_back("abort"); aborts++; open = false; data.clear(); }
 };
 struct FakeHost : Host {
@@ -173,7 +174,15 @@ static void test_codec() {
   uint8_t big[401] = {0}; CHECK(encodeChunk(b, sizeof b, 0, big, 401) == 0);
   uint32_t v; n = encodeDone(b, sizeof b, 0x930); CHECK(n == 5 && decodeDone(b, n, v) && v == 0x930);
   StatusMsg s = {1, 2, 1, 2, 10, 20, 30, 40}, s2; n = encodeStatus(b, sizeof b, s);
-  CHECK(n == 21 && decodeStatus(b, n, s2) && s2.state == 1 && s2.lastError == 2 && s2.pending == 1 && s2.allow == 2 && s2.runningVersion == 10 && s2.offeredVersion == 20 && s2.offset == 30 && s2.size == 40);
+  s.trialLeftS = 900; s.board = 5; s.rolledBack = 1; n = encodeStatus(b, sizeof b, s);
+  CHECK(n == 26 && decodeStatus(b, n, s2) && s2.trialLeftS == 900 && s2.board == 5 && s2.rolledBack == 1);
+  CHECK(b[21] == 0x84 && b[22] == 0x03 && b[23] == 5 && b[24] == 0 && b[25] == 1);  // little endian
+  CHECK(decodeStatus(b, 21, s2) && s2.trialLeftS == 0 && s2.board == 0);            // the first build's 21 bytes still decode
+  CHECK(!decodeStatus(b, 20, s2));
+  CHECK(encodeStatus(b, 25, s) == 0);
+  CHECK(encodeKeep(b, sizeof b) == 1 && b[0] == 0x15 && encodeRevert(b, sizeof b) == 1 && b[0] == 0x16);
+  n = encodeStatus(b, sizeof b, s);
+  CHECK(n == 26 && decodeStatus(b, n, s2) && s2.state == 1 && s2.lastError == 2 && s2.pending == 1 && s2.allow == 2 && s2.runningVersion == 10 && s2.offeredVersion == 20 && s2.offset == 30 && s2.size == 40);
   uint8_t c; uint32_t dt; bool has;
   n = encodeError(b, sizeof b, ERR_FLASH, 9, true); CHECK(n == 6 && decodeError(b, n, c, dt, has) && c == ERR_FLASH && dt == 9 && has);
   n = encodeError(b, sizeof b, ERR_BUSY, 0, false); CHECK(n == 2 && decodeError(b, n, c, dt, has) && !has);
@@ -248,13 +257,14 @@ static void test_rejections() {
   { Rig r; auto m = r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img); m[20] ^= 1; expectReject(r, m, ERR_BAD_SIGNATURE); }  // tampered sha
   { Rig r; auto m = r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img); m[9] ^= 1; expectReject(r, m, ERR_BAD_SIGNATURE); }   // tampered version
   { Rig r; auto m = r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img); m[12] ^= 1; expectReject(r, m, ERR_BAD_SIGNATURE); }  // tampered size
-  { Rig r; auto m = r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img); m[5] = FLAG_DOWNGRADE; expectReject(r, m, ERR_BAD_SIGNATURE); }  // flag added afterwards
+  { Rig r; auto m = r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img); m[5] = FLAG_DOWNGRADE; expectReject(r, m, ERR_BAD_MANIFEST); }  // flag added afterwards: refused before any crypto
   { Rig r; expectReject(r, r.sg.manifest(3, 0x931, img), ERR_WRONG_BOARD); }  // a Må:rse heltec-v4 image is not the hybrid
   { Rig r; expectReject(r, r.sg.manifest(BOARD_HELTEC_V4_HYBRID_TFT, 0x931, img), ERR_WRONG_BOARD); }
   { Rig r; Signer other("some other key"); expectReject(r, other.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img), ERR_BAD_SIGNATURE); }
   { Rig r; expectReject(r, r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x930, img), ERR_NOT_NEWER); }  // equal
   { Rig r; expectReject(r, r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x92f, img), ERR_NOT_NEWER); }  // older
-  { Rig r; r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x92f, img, FLAG_DOWNGRADE)); CHECK(r.rx->state() == OtaReceiver::Receiving); }  // signed downgrade
+  { Rig r; expectReject(r, r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x92f, img, FLAG_DOWNGRADE), ERR_BAD_MANIFEST); }  // even a SIGNED downgrade flag: never over the tunnel
+  { Rig r; expectReject(r, r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img, 0x80), ERR_BAD_MANIFEST); }
   { Rig r; auto big = makeImage(70000); expectReject(r, r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, big), ERR_TOO_LARGE); }
   { Rig r; auto m = r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img); m[5] = 0x40; expectReject(r, m, ERR_BAD_MANIFEST); }
   { Rig r; auto m = r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img); m[0] = 'X'; expectReject(r, m, ERR_BAD_MANIFEST); }
@@ -436,52 +446,244 @@ static void test_power_loss() {
 }
 
 struct FakeImg : ImageState {
-  bool pending = true, validOk = true; ResetKind rk = ResetKind::Normal;
+  bool pending = true, validOk = true, wasRolledBack = false; ResetKind rk = ResetKind::Normal;
   int marked = 0, rolled = 0;
   bool pendingVerify() override { return pending; }
   bool markValid() override { if (validOk) { marked++; pending = false; } return validOk; }
   void rollbackAndReboot() override { rolled++; }
   ResetKind lastReset() override { return rk; }
+  bool rolledBack() override { return wasRolledBack; }
+};
+
+// A radio that has just booted a new image on trial: validator + receiver (running version 0.9.49 = 0x931).
+struct TrialRig {
+  Rig r; FakeImg img; Validator* v; ValidatorConfig vc;
+  explicit TrialRig(bool init = true, bool loop = true) {
+    r.cfg.runningVersion = 0x931; r.mk();
+    v = new Validator(vc, img, r.clk, r.rep); v->begin();
+    r.rx->setTrial(v);
+    if (init) v->markInitOk();
+    if (loop) v->loopAlive();
+    r.rx->onLinkUp(); r.rx->tick();
+  }
+  ~TrialRig() { delete v; }
+  void send(uint8_t sub, bool paired = true) { uint8_t b[1] = {sub}; r.rx->onMessage(b, 1, paired); }
+  bool lastStatus(StatusMsg& s) { for (size_t i = r.host.out.size(); i-- > 0;) if (r.host.out[i][0] == SUB_STATUS) return decodeStatus(r.host.out[i].data(), r.host.out[i].size(), s); return false; }
+  void run(uint32_t ms) { for (uint32_t t = 0; t < ms; t += 1000) { r.clk.t += 1000; v->loopAlive(); v->tick(); r.rx->tick(); } }
 };
 
 static void test_validator() {
-  section("validator (no network involved anywhere)");
-  { FakeClock c; FakeImg img; Rep rep; ValidatorConfig cfg; Validator v(cfg, img, c, rep);
-    v.begin(); CHECK(v.phase() == Validator::Waiting && v.pending());
+  section("trial of a new image: nothing but the host (or a timeout) decides");
+  { FakeClock c; FakeImg img; Rep rep; Validator v(ValidatorConfig(), img, c, rep);
+    v.begin(); CHECK(v.phase() == Validator::Waiting && v.pending() && v.onTrial());
     v.markInitOk();
-    for (uint32_t t = 0; t < 179000; t += 1000) { c.t += 1000; v.loopAlive(); v.tick(); }
-    CHECK(img.marked == 0 && v.pending());  // just under 3 minutes
-    c.t += 2000; v.loopAlive(); v.tick();
-    CHECK(img.marked == 1 && v.phase() == Validator::Validated && img.rolled == 0);
-    c.t += 5000; v.loopAlive(); v.tick(); CHECK(img.marked == 1); }
-  { FakeClock c; FakeImg img; img.pending = false; Rep rep; Validator v(ValidatorConfig(), img, c, rep);
-    v.begin(); v.markInitOk(); c.t += 600000; v.loopAlive(); v.tick(); CHECK(img.marked == 0 && img.rolled == 0 && v.phase() == Validator::NotPending); }
+    for (uint32_t t = 0; t < 600000; t += 1000) { c.t += 1000; v.loopAlive(); v.tick(); }
+    CHECK(img.marked == 0 && v.pending() && img.rolled == 0);  // a healthy loop does NOT validate by itself
+    CHECK(v.secondsLeft() == 300);                              // 15 min window, 10 min used
+    CHECK(v.keep() == 0 && img.marked == 1 && v.phase() == Validator::Validated && !v.pending());
+    CHECK(v.keep() == ERR_NO_TRIAL && img.marked == 1);
+    c.t += 3600000; v.loopAlive(); v.tick(); CHECK(img.rolled == 0 && img.marked == 1); }
+  { FakeClock c; FakeImg img; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // no KEEP: rollback exactly at 15 minutes
+    v.begin(); v.markInitOk();
+    for (uint32_t t = 0; t < 899000; t += 1000) { c.t += 1000; v.loopAlive(); v.tick(); }
+    CHECK(img.rolled == 0 && v.secondsLeft() == 1);
+    c.t += 1000; v.loopAlive(); v.tick(); CHECK(img.rolled == 1 && v.phase() == Validator::RolledBack && img.marked == 0);
+    CHECK(v.keep() == ERR_NO_TRIAL && img.marked == 0);  // too late
+    v.tick(); CHECK(img.rolled == 1); }                    // only once
+  { FakeClock c; FakeImg img; img.pending = false; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // USB-flashed or already kept
+    v.begin(); v.markInitOk(); c.t += 3600000; v.loopAlive(); v.tick();
+    CHECK(img.marked == 0 && img.rolled == 0 && v.phase() == Validator::NotPending && !v.revert() && v.keep() == ERR_NO_TRIAL && v.secondsLeft() == 0); }
   { FakeClock c; FakeImg img; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // init never finishes
     v.begin(); c.t += 60000; v.tick(); CHECK(img.rolled == 0);
+    CHECK(v.keep() == ERR_NOT_READY && img.marked == 0);
     c.t += 31000; v.tick(); CHECK(img.rolled == 1 && v.phase() == Validator::RolledBack && img.marked == 0); }
-  { FakeClock c; FakeImg img; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // init ok but loop never runs
-    v.begin(); v.markInitOk(); c.t += 3600000; v.tick(); CHECK(img.marked == 0); }
-  { FakeClock c; FakeImg img; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // loop stall restarts the count
-    v.begin(); v.markInitOk();
-    for (int i = 0; i < 150; i++) { c.t += 1000; v.loopAlive(); v.tick(); }
-    c.t += 30000; v.tick();
-    for (int i = 0; i < 100; i++) { c.t += 1000; v.loopAlive(); v.tick(); }
-    CHECK(img.marked == 0);
-    for (int i = 0; i < 90; i++) { c.t += 1000; v.loopAlive(); v.tick(); }
-    CHECK(img.marked == 1); }
-  { FakeClock c; FakeImg img; img.rk = ResetKind::Fault; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // pending after panic/watchdog
+  { FakeClock c; FakeImg img; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // init ok but the loop never runs / stalls
+    v.begin(); v.markInitOk(); c.t += 5000;
+    CHECK(v.keep() == ERR_NOT_READY && img.marked == 0);
+    v.loopAlive(); CHECK(v.keep() == 0 && img.marked == 1); }
+  { FakeClock c; FakeImg img; Rep rep; Validator v(ValidatorConfig(), img, c, rep);
+    v.begin(); v.markInitOk(); v.loopAlive(); c.t += 11000;  // loop silent for 11 s (> 10 s)
+    CHECK(v.keep() == ERR_NOT_READY && img.marked == 0); }
+  { FakeClock c; FakeImg img; img.rk = ResetKind::Fault; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // pending boot after panic/watchdog/brownout
     v.begin(); CHECK(img.rolled == 1 && v.phase() == Validator::RolledBack);
-    v.markInitOk(); c.t += 600000; v.loopAlive(); v.tick(); CHECK(img.marked == 0); }
+    v.markInitOk(); c.t += 600000; v.loopAlive(); v.tick(); CHECK(img.marked == 0 && v.keep() == ERR_NO_TRIAL); }
   { FakeClock c; FakeImg img; img.pending = false; img.rk = ResetKind::Fault; Rep rep; Validator v(ValidatorConfig(), img, c, rep);
-    v.begin(); CHECK(img.rolled == 0); }
-  { FakeClock c; FakeImg img; img.validOk = false; Rep rep; ValidatorConfig cfg; cfg.validateAfterMs = 5000; Validator v(cfg, img, c, rep);
-    v.begin(); v.markInitOk();
-    for (int i = 0; i < 7; i++) { c.t += 1000; v.loopAlive(); v.tick(); }
-    CHECK(img.marked == 0 && v.pending());
-    img.validOk = true; c.t += 1000; v.loopAlive(); v.tick(); CHECK(img.marked == 1); }
+    v.begin(); CHECK(img.rolled == 0); }  // a fault in a confirmed image is not a rollback case
+  { FakeClock c; FakeImg img; img.validOk = false; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // flash mark fails: stays on trial, can be retried
+    v.begin(); v.markInitOk(); v.loopAlive();
+    CHECK(v.keep() == ERR_FLASH && v.pending() && img.marked == 0);
+    img.validOk = true; CHECK(v.keep() == 0 && img.marked == 1); }
+  { FakeClock c; FakeImg img; Rep rep; Validator v(ValidatorConfig(), img, c, rep);  // REVERT
+    v.begin(); v.markInitOk(); v.loopAlive(); CHECK(v.revert() && img.rolled == 1 && v.phase() == Validator::RolledBack);
+    CHECK(!v.revert() && img.rolled == 1 && v.keep() == ERR_NO_TRIAL); }
+  { FakeClock c; FakeImg img; img.wasRolledBack = true; img.pending = false; Rep rep; Validator v(ValidatorConfig(), img, c, rep);
+    v.begin(); CHECK(v.rolledBack() && !v.onTrial()); }
+  { FakeClock c; FakeImg img; Rep rep; ValidatorConfig vc; vc.trialMs = 60000; Validator v(vc, img, c, rep);  // the window is a setting
+    v.begin(); v.markInitOk(); c.t += 59000; v.tick(); CHECK(img.rolled == 0); c.t += 1000; v.tick(); CHECK(img.rolled == 1); }
 }
 
-int main() {
+static void test_trial_flow() {
+  section("trial flow through the tunnel: announce, KEEP, REVERT, timeout, offers refused during the trial");
+  auto img = makeImage(900);
+  { // update ends in a restart; the new image comes up on trial and announces itself when the tunnel is up
+    Rig up; up.offer(up.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img)); up.serve(img);
+    CHECK(up.rx->state() == OtaReceiver::Staged);
+    TrialRig t;
+    StatusMsg s; CHECK(t.lastStatus(s) && s.pending == 1 && s.trialLeftS == 900 && s.board == BOARD_HELTEC_V4_HYBRID && s.runningVersion == 0x931 && s.rolledBack == 0);
+    t.run(60000); t.send(SUB_STATUS);
+    CHECK(t.lastStatus(s) && s.trialLeftS == 840);
+    t.send(SUB_KEEP);
+    CHECK(t.img.marked == 1 && t.lastStatus(s) && s.pending == 0 && s.trialLeftS == 0 && t.r.host.lastError() == -1);
+    t.send(SUB_KEEP); CHECK(t.r.host.lastError() == ERR_NO_TRIAL && t.img.marked == 1);
+    t.run(3600000); CHECK(t.img.rolled == 0 && t.img.marked == 1);
+    t.send(SUB_REVERT); CHECK(t.r.host.lastError() == ERR_NO_TRIAL && t.img.rolled == 0);
+    t.r.offer(t.r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x932, img)); CHECK(t.r.rx->state() == OtaReceiver::Receiving);  // next update is welcome
+  }
+  { TrialRig t; t.r.host.out.clear();  // an offer while the new image is still on trial
+    t.r.offer(t.r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x932, img)); CHECK(t.r.host.lastError() == ERR_TRIAL && t.r.rx->state() == OtaReceiver::Idle && t.r.flash->begins == 0); }
+  { TrialRig t;  // REVERT: answered first, rollback a moment later, never twice
+    t.run(5000); t.r.host.out.clear(); t.send(SUB_REVERT);
+    StatusMsg s; CHECK(t.lastStatus(s) && s.state == OtaReceiver::Reverting && t.img.rolled == 0);
+    t.r.clk.t += 2000; t.r.rx->tick(); CHECK(t.img.rolled == 0);
+    t.r.clk.t += 1500; t.r.rx->tick(); CHECK(t.img.rolled == 1 && t.v->phase() == Validator::RolledBack);
+    t.send(SUB_KEEP); CHECK(t.img.marked == 0);  // a rolled-back image can no longer be kept
+    t.r.offer(t.r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x932, img)); CHECK(t.r.host.lastError() == ERR_BUSY || t.r.host.lastError() == ERR_TRIAL); }
+  { TrialRig t;  // KEEP after an accepted REVERT (in the delay before the restart) is refused
+    t.send(SUB_REVERT); t.send(SUB_KEEP);
+    CHECK(t.r.host.lastError() == ERR_NO_TRIAL && t.img.marked == 0);
+    CHECK(t.r.rx->keepNow() == ERR_NO_TRIAL && t.img.marked == 0);
+    t.r.clk.t += 3500; t.r.rx->tick(); CHECK(t.img.rolled == 1); }
+  { TrialRig t;  // nobody says KEEP: the radio goes back by itself, also with the tunnel up
+    t.run(14 * 60 * 1000); CHECK(t.img.rolled == 0 && t.img.marked == 0);
+    t.run(61 * 1000); CHECK(t.img.rolled == 1 && t.img.marked == 0); }
+  { TrialRig t(false, false);  // KEEP before the repeater is up
+    t.send(SUB_KEEP); CHECK(t.r.host.lastError() == ERR_NOT_READY && t.img.marked == 0);
+    t.v->markInitOk(); t.v->loopAlive(); t.send(SUB_KEEP); CHECK(t.img.marked == 1); }
+  { TrialRig t;  // the tunnel was down while the radio booted: announcement comes with the link
+    t.r.rx->onLinkDown(); t.r.host.out.clear(); t.r.rx->tick(); CHECK(t.r.host.out.empty());
+    t.r.clk.t += 100; t.r.rx->onLinkUp(); t.r.rx->tick(); StatusMsg s; CHECK(t.r.host.count(SUB_STATUS) == 1 && t.lastStatus(s) && s.pending == 1);
+    t.send(SUB_KEEP); CHECK(t.img.marked == 1); }
+  { TrialRig t; t.img.wasRolledBack = true; t.img.pending = false; delete t.v; t.v = new Validator(t.vc, t.img, t.r.clk, t.r.rep); t.v->begin();  // old image after a rollback
+    t.r.rx->setTrial(t.v); t.r.host.out.clear(); t.r.rx->onLinkUp(); t.r.rx->tick();
+    StatusMsg s; CHECK(t.lastStatus(s) && s.rolledBack == 1 && s.pending == 0);
+    t.r.host.out.clear(); t.r.rx->onLinkUp(); t.r.rx->tick(); CHECK(t.r.host.count(SUB_STATUS) == 0); }  // said once
+  { TrialRig t; uint8_t b[2] = {SUB_KEEP, 0}; t.r.rx->onMessage(b, 2, true); CHECK(t.r.host.lastError() == ERR_BAD_MESSAGE && t.img.marked == 0);
+    b[0] = SUB_REVERT; t.r.rx->onMessage(b, 2, true); CHECK(t.r.host.lastError() == ERR_BAD_MESSAGE && t.v->phase() == Validator::Waiting); }
+  { Rig r; uint8_t b[1] = {SUB_KEEP}; r.rx->onMessage(b, 1, true); CHECK(r.host.lastError() == ERR_NO_TRIAL);  // no trial support wired
+    CHECK(r.rx->keepNow() == ERR_NO_TRIAL && !r.rx->revertNow()); }
+  { TrialRig t; CHECK(t.r.rx->keepNow() == 0 && t.img.marked == 1); }               // local admin command
+  { TrialRig t; CHECK(t.r.rx->revertNow()); t.r.clk.t += 3000; t.r.rx->tick(); CHECK(t.img.rolled == 1); }
+}
+
+static void test_trial_gate() {
+  section("ota.allow_remote gates KEEP and REVERT too");
+  { TrialRig t; t.r.rx->setAllowRemote(AllowRemote::Off);
+    t.send(SUB_KEEP); CHECK(t.r.host.lastError() == ERR_DISABLED && t.img.marked == 0 && t.v->pending());
+    t.send(SUB_REVERT); CHECK(t.r.host.lastError() == ERR_DISABLED && t.v->pending() && t.r.rx->state() == OtaReceiver::Idle);
+    t.run(16 * 60 * 1000); CHECK(t.img.rolled == 1 && t.img.marked == 0); }  // not confirmed: back to the old firmware
+  { TrialRig t; t.r.rx->setAllowRemote(AllowRemote::Paired);
+    t.send(SUB_KEEP, false); CHECK(t.r.host.lastError() == ERR_NOT_PAIRED && t.img.marked == 0);
+    t.send(SUB_REVERT, false); CHECK(t.r.host.lastError() == ERR_NOT_PAIRED && t.r.rx->state() == OtaReceiver::Idle);
+    t.send(SUB_KEEP, true); CHECK(t.img.marked == 1); }
+  { TrialRig t; t.r.rx->setAllowRemote(AllowRemote::Off); CHECK(t.r.rx->keepNow() == 0 && t.img.marked == 1); }  // the local console is not remote
+}
+
+static void test_unstage() {
+  section("allow_remote switched off, or admin abort, after the transfer started");
+  auto img = makeImage(3000);
+  { Rig r; r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img)); r.chunk(0, img.data(), 256);
+    r.rx->setAllowRemote(AllowRemote::Off); r.rx->tick();
+    CHECK(r.rx->state() == OtaReceiver::Idle && r.rx->lastError() == ERR_DISABLED && r.flash->aborts == 1 && !r.flash->bootSet && r.host.lastError() == ERR_DISABLED); }
+  { Rig r; r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img)); r.chunk(0, img.data(), 256);
+    r.rx->setAllowRemote(AllowRemote::Off); r.chunk(256, img.data() + 256, 256);  // a chunk arrives before the next tick
+    CHECK(r.rx->state() == OtaReceiver::Idle && r.flash->writes == 1 && !r.flash->bootSet); }
+  { Rig r; r.rx->setAllowRemote(AllowRemote::Paired); r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img), true);
+    CHECK(r.rx->state() == OtaReceiver::Receiving);
+    uint8_t b[420]; size_t l = encodeChunk(b, sizeof b, 0, img.data(), 256); r.rx->onMessage(b, l, false);  // chunk from someone else
+    CHECK(r.rx->state() == OtaReceiver::Idle && r.flash->writes == 0 && r.host.lastError() == ERR_NOT_PAIRED); }
+  { Rig r; r.cfg.autoReboot = false; r.mk(); r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img)); r.serve(img);
+    CHECK(r.rx->state() == OtaReceiver::Staged && r.flash->bootSet);
+    r.rx->setAllowRemote(AllowRemote::Off); r.rx->tick();
+    CHECK(r.rx->state() == OtaReceiver::Idle && !r.flash->bootSet && r.host.reboots == 0 && r.rx->lastError() == ERR_DISABLED);
+    r.clk.t += 600000; r.rx->tick(); CHECK(r.host.reboots == 0); }
+  { Rig r; r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img)); r.serve(img);  // admin abort while staged
+    CHECK(r.rx->abort() && r.rx->state() == OtaReceiver::Idle && !r.flash->bootSet);
+    r.host.quiet = true; r.clk.t += 600000; r.rx->tick(); CHECK(r.host.reboots == 0);
+    r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img)); CHECK(r.rx->state() == OtaReceiver::Receiving); }
+  { Rig r; r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img)); CHECK(r.rx->abort() && r.flash->aborts == 1 && !r.rx->abort()); }
+  { Rig r; r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img));  // chunk limits: past the end of the image, and bigger than the frame limit
+    uint8_t b[600]; uint8_t big[401] = {0};
+    CHECK(encodeChunk(b, sizeof b, 0, big, 401) == 0);                      // encoder refuses > 400
+    memset(b, 0, sizeof b); b[0] = SUB_CHUNK; r.rx->onMessage(b, 5 + 401, true); CHECK(r.rx->offset() == 0 && r.flash->writes == 0);  // decoder drops it
+    r.serve(std::vector<uint8_t>(img.begin(), img.end()), 400, 7); CHECK(r.rx->offset() == 2800);
+    uint8_t tail[400]; memset(tail, 1, sizeof tail); size_t l = encodeChunk(b, sizeof b, 2800, tail, 400);  // 2800 + 400 > 3000
+    r.rx->onMessage(b, l, true); CHECK(r.rx->state() == OtaReceiver::Idle && r.rx->lastError() == ERR_BAD_CHUNK && !r.flash->bootSet); }
+  { Rig r; r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img)); uint8_t d[1] = {7}; r.chunk(0xFFFFFFF0u, d, 1); CHECK(r.rx->offset() == 0 && r.flash->writes == 0 && r.rx->state() == OtaReceiver::Receiving); }  // absurd offset: ignored, GET again
+}
+
+static void test_versions() {
+  section("version numbers: 0.3.1 -> 0.3.2, patch 255, future jumps");
+  auto img = makeImage(500);
+  const uint32_t v030 = 0x000300, v031 = 0x000301, v032 = 0x000302, v03ff = 0x0003FF, v040 = 0x000400, v100 = 0x010000;
+  CHECK(v030 == 768 && v031 == 769 && v040 == 1024);
+  struct Case { uint32_t running, offered; bool ok; };
+  const Case cases[] = {{v030, v031, true}, {v031, v032, true}, {v032, v031, false}, {v032, v032, false}, {v03ff, v040, true}, {v040, v03ff, false},
+                        {v040, v100, true}, {v100, v040, false}, {0x000933, v040, false}, {v031, 0x000FFF, true}};
+  for (const Case& c : cases) {
+    Rig r; r.cfg.runningVersion = c.running; r.mk(); r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, c.offered, img));
+    CHECK((r.rx->state() == OtaReceiver::Receiving) == c.ok);
+    if (!c.ok) CHECK(r.host.lastError() == ERR_NOT_NEWER);
+  }
+  { Rig r; r.cfg.runningVersion = v031; r.mk(); r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID_TFT, v032, img)); CHECK(r.host.lastError() == ERR_WRONG_BOARD); }  // OLED radio, TFT image
+  { Rig r; r.cfg.board = BOARD_HELTEC_V4_HYBRID_TFT; r.cfg.runningVersion = v031; r.mk(); r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID_TFT, v032, img)); CHECK(r.rx->state() == OtaReceiver::Receiving); }
+}
+
+static void test_tunnel_drop() {
+  section("tunnel drops during the transfer, and during the trial");
+  auto img = makeImage(2000);
+  { Rig r; r.offer(r.sg.manifest(BOARD_HELTEC_V4_HYBRID, 0x931, img));
+    r.chunk(0, img.data(), 400); r.chunk(400, img.data() + 400, 400); r.rx->onLinkDown(); r.clk.t += 5000; r.rx->tick();
+    CHECK(r.rx->state() == OtaReceiver::Receiving && r.rx->offset() == 800);  // kept, nothing lost
+    r.rx->onLinkUp(); r.rx->tick(); uint32_t off; uint16_t len; CHECK(r.host.lastGet(off, len) && off == 800);
+    r.serve(img, 400); CHECK(r.rx->state() == OtaReceiver::Staged && r.flash->data == img); }
+  { TrialRig t; t.r.rx->onLinkDown(); t.run(10 * 60 * 1000);  // tunnel down for 10 of the 15 minutes
+    t.r.rx->onLinkUp(); t.r.rx->tick(); StatusMsg s; CHECK(t.lastStatus(s) && s.pending == 1 && s.trialLeftS == 300);
+    t.send(SUB_KEEP); CHECK(t.img.marked == 1); }
+  { TrialRig t; t.r.rx->onLinkDown(); t.run(16 * 60 * 1000); CHECK(t.img.rolled == 1 && t.img.marked == 0); }  // never reconnected
+}
+
+// Release dry run: real files made by maarse-sign (throwaway key) through the receiver.
+//   test_ota --vector <pubkey hex> <image.bin> <good.manifest> <wrongboard.manifest> <older.manifest> <wrongkey.manifest>
+// The radio runs version 0.4.0 on board 5 (heltec-v4-hybrid).
+static std::vector<uint8_t> readFile(const char* p) {
+  std::vector<uint8_t> v; FILE* f = fopen(p, "rb"); if (!f) { printf("cannot read %s\n", p); exit(2); }
+  uint8_t b[4096]; size_t n; while ((n = fread(b, 1, sizeof b, f)) > 0) v.insert(v.end(), b, b + n); fclose(f); return v;
+}
+static int vectorMode(char** a) {
+  auto pub = unhex(a[0]); auto img = readFile(a[1]);
+  auto good = readFile(a[2]), wrongBoard = readFile(a[3]), older = readFile(a[4]), wrongKey = readFile(a[5]);
+  auto mk = [&](Rig& r) { memcpy(r.cfg.pubkey, pub.data(), 32); r.cfg.board = BOARD_HELTEC_V4_HYBRID; r.cfg.runningVersion = 0x000400; r.flash->slot = 4 * 1024 * 1024; r.mk(); };
+  section("dry run with files from maarse-sign (throwaway key)");
+  CHECK(img.size() > 100000 && img[0] == 0xE9);
+  { Rig r; mk(r); r.offer(good); CHECK(r.rx->state() == OtaReceiver::Receiving); r.serve(img, 400);
+    CHECK(r.rx->state() == OtaReceiver::Staged && r.flash->data == img && r.flash->bootSet && r.host.count(SUB_DONE) == 1);
+    printf("  good: staged %zu bytes in %d GETs\n", img.size(), r.host.count(SUB_GET)); }
+  for (size_t at : {size_t(0), img.size() / 2, img.size() - 1}) {  // one flipped bit anywhere in the image
+    Rig r; mk(r); r.offer(good); auto bad = img; bad[at] ^= 0x01; r.serve(bad, 400);
+    CHECK(r.rx->state() == OtaReceiver::Idle && r.rx->lastError() == ERR_HASH_MISMATCH && !r.flash->bootSet);
+    for (auto& c : r.flash->calls) CHECK(c != "setboot");
+  }
+  { Rig r; mk(r); auto m = good; m[20] ^= 1; r.offer(m); CHECK(r.host.lastError() == ERR_BAD_SIGNATURE && r.flash->begins == 0); }  // manifest tampered
+  { Rig r; mk(r); r.offer(wrongBoard); CHECK(r.host.lastError() == ERR_WRONG_BOARD && r.flash->begins == 0); }
+  { Rig r; mk(r); r.offer(older); CHECK(r.host.lastError() == ERR_NOT_NEWER && r.flash->begins == 0); }
+  { Rig r; mk(r); r.offer(wrongKey); CHECK(r.host.lastError() == ERR_BAD_SIGNATURE && r.flash->begins == 0); }
+  { Rig r; mk(r); r.cfg.runningVersion = 0x000401; r.mk(); r.offer(good); CHECK(r.host.lastError() == ERR_NOT_NEWER); }  // already on 0.4.1
+  printf("\n%d checks, %d failed\n%s\n", g_checks, g_fail, g_fail ? "FAILED" : "ALL OK");
+  return g_fail ? 1 : 0;
+}
+
+int main(int argc, char** argv) {
+  if (argc == 8 && !strcmp(argv[1], "--vector")) return vectorMode(argv + 2);
   test_codec();
   test_golden();
   test_happy_and_order();
@@ -496,6 +698,11 @@ int main() {
   test_flash_gate();
   test_power_loss();
   test_validator();
+  test_trial_flow();
+  test_trial_gate();
+  test_unstage();
+  test_versions();
+  test_tunnel_drop();
   printf("\n%d checks, %d failed\n%s\n", g_checks, g_fail, g_fail ? "FAILED" : "ALL OK");
   return g_fail ? 1 : 0;
 }
