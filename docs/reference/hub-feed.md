@@ -3,8 +3,8 @@
 > **Type:** reference · **Status:** backbone side (3A), hub side (3B) and commands from the hub dashboard (3C) built
 > 2026-12-22, tested with two local servers; not reviewed by the adversarial reviewer (3R), not deployed. Source of
 > truth: `maarse-host/src/hubs/` (the backbone that is seen) and `maarse-host/src/hub/` (the hub). Design:
-> [dashboard concept](../maybe/dashboard-concept.md#several-backbones-in-one-dashboard), decisions:
-> [ADR draft](../maybe/adr-draft-dashboard-accounts-and-backbones.md).
+> dashboard concept (internal working note), decisions:
+> ADR draft (internal working note).
 
 A **hub** is a `maarse-server` whose dashboard shows other backbones. The backbone that is seen offers a separate TLS
 port. This page is what the backbone does and the hub follows exactly; [The hub side](#the-hub-side) is at the end.
@@ -357,7 +357,7 @@ with several it draws nothing (their own reports draw the edges). With two or mo
 server outside the dashboard behind the same shortened address is part of the same line and cannot be told apart. This
 uses only what the feed already carries.
 
-The overview and series routes are what the dashboard's Overview draws ([design](../maybe/dashboard-4a-design.md), package P5); the graph route has no page yet (package P6).
+The overview and series routes are what the dashboard's Overview draws (design (internal working note), package P5); the graph route has no page yet (package P6).
 
 ### Reads on demand from the hub
 

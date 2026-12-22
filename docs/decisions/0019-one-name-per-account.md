@@ -17,7 +17,7 @@ MeshCore identity. A phone's MeshCore messages could be signed "FullTurtlePC" be
 ## Decision
 
 Option 3. The owner also accepted that computers and Home Assistant then show the person's name publicly. Details,
-wire format and rules: [design](../maybe/account-name-design.md) and [protocol](../protocol-spec.md).
+wire format and rules: design (internal working note) and [protocol](../protocol-spec.md).
 
 ## Consequences
 

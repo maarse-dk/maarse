@@ -2,9 +2,9 @@
 
 > **Type:** reference · **Status:** built 2026-12-22 (work package 1B of the dashboard redesign; the pages and the
 > people routes came with 1D). Source: `maarse-host/src/access.rs`, `maarse-host/src/access/`, `maarse-host/src/audit.rs`.
-> Design: [dashboard-concept.md](../maybe/dashboard-concept.md), decisions:
-> [ADR draft](../maybe/adr-draft-dashboard-accounts-and-backbones.md), notes for the packages around it:
-> [dashboard-1b-notes.md](../maybe/dashboard-1b-notes.md).
+> Design: dashboard-concept.md (internal working note), decisions:
+> ADR draft (internal working note), notes for the packages around it:
+> dashboard-1b-notes.md (internal working note).
 
 What a signed-in person or an API token may do on the dashboard of `maarse-server` is decided in one place, the
 **gate** (`access::gate`). Every dashboard request passes it before a handler runs.

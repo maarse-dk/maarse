@@ -1,6 +1,6 @@
 # Server dashboard shell: rules and structure
 
-> **Type:** design reference · **Status:** `working copy` (stage 1C of the [dashboard redesign](../maybe/dashboard-concept.md), 2026-12-22). Verified in headless Edge at 1400 and 360 px, light and dark, against a local server and a fake login backend. Not tried with the real login routes of packages 1A and 1B (they were being built in parallel), not on nj01.
+> **Type:** design reference · **Status:** `working copy` (stage 1C of the dashboard redesign (internal working note), 2026-12-22). Verified in headless Edge at 1400 and 360 px, light and dark, against a local server and a fake login backend. Not tried with the real login routes of packages 1A and 1B (they were being built in parallel), not on nj01.
 > Source: `maarse-client/server.html` (the shell script is `<script id="ds-shell">`), Danish texts in `i18n/da.json`, test `tools/dashboard_shell_test.mjs`.
 
 The frame around every page of the server dashboard: the left menu, the top bar, the shared building blocks, the login
@@ -36,8 +36,8 @@ how a finished page looks.
 
 | Entry | Pages under it (page key) |
 |---|---|
-| Overview | `overview`. Overview, Settings and Log were ported in package 2A: see [the notes](../maybe/dashboard-2a-notes.md) |
-| Network | `nodes` Nodes and map, `routes` Routes and repeaters, `conns` Links and connections (segments Now, All links, Block list; the old key `links` and the address `#links` open it on All links), `backbone` Directory (DHT), `wardriving` Wardriving. Ported in package 2C: see [the notes](../maybe/dashboard-2c-notes.md) |
+| Overview | `overview`. Overview, Settings and Log were ported in package 2A: see the notes (internal working note) |
+| Network | `nodes` Nodes and map, `routes` Routes and repeaters, `conns` Links and connections (segments Now, All links, Block list; the old key `links` and the address `#links` open it on All links), `backbone` Directory (DHT), `wardriving` Wardriving. Ported in package 2C: see the notes (internal working note) |
 | Traffic | `live` Live, `trail` Trail (Danish "Spor"; see [trail.md](../reference/trail.md)), `journeys` Journeys, `delivery` Delivery, `dests` Destinations, `counters` Counters (Advanced) |
 | Radios and gateways | `meshcore` MeshCore gateways, `radio` Må:rse radio, `firmware` Firmware |
 | Mail and pages | `post` Post office, `pages` Pages |

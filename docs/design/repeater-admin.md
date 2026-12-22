@@ -7,7 +7,7 @@
 > Source: Android `ui/RepeatersUi.kt`, `ui/ManageNode.kt` (`RepeaterScreen`), `ui/RepeaterAdmin.kt`, `ui/SignalUi.kt`,
 > `RepeaterAccess.kt`; PC `maarse-client/index.html` (`renderRepeaters`, `renderRepeater`, `renderRepeaterAdmin`,
 > `signalCard`, `repAccess*`); Danish texts in `i18n/da.json`. Working notes, the inventory and the old → new table:
-> [docs/maybe/repeater-admin-redesign-notes.md](../maybe/repeater-admin-redesign-notes.md).
+> docs/maybe/repeater-admin-redesign-notes.md (internal working note).
 
 Where you find, check and change the repeaters you look after, Må:rse and MeshCore. It follows
 [the design direction](android-design-direction.md); this page says how those rules apply here.

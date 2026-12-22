@@ -48,7 +48,7 @@ CLAUDE.md requires the Android app and the PC web client (`maarse-client`) to st
 | Feature | Android | PC | Verdict |
 | --- | --- | --- | --- |
 | Profile and account, QR | found | found | level |
-| One name per account: name dialog, question and banner ("What should others call you?"), device names in the Devices list and administrator rows, MeshCore name with version ([design](../maybe/account-name-design.md), 2026-12-22) | built (Android part of the same job; not checked from the PC side) | built (`index.html`; event decoding and host events tested, screens not looked at) | check |
+| One name per account: name dialog, question and banner ("What should others call you?"), device names in the Devices list and administrator rows, MeshCore name with version (design (internal working note), 2026-12-22) | built (Android part of the same job; not checked from the PC side) | built (`index.html`; event decoding and host events tested, screens not looked at) | check |
 | You front page: the same groups (Your equipment, The network, Account and app, Share and help) | found (seen on the phone) | found (seen in Chrome) | level |
 | Radio, role and regions | found | found | check |
 | New radio by cable (flash) | found | found (`renderFirmware`) | check |

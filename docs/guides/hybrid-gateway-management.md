@@ -66,7 +66,7 @@ confirms after 20 seconds of normal answers.
 ## Firmware update
 
 The **Firmware** section updates the gateway over the same tunnel (wire format:
-[ota-over-tunnel.md](../maybe/hybrid-repeater/ota-over-tunnel.md)). Boards: `heltec-v4-hybrid` (5) and
+ota-over-tunnel.md (internal working note)). Boards: `heltec-v4-hybrid` (5) and
 `heltec-v4-hybrid-tft` (6); their version is `firmware/meshcore-gateway/HYBRID_VERSION`.
 
 1. Get a signed pair: **Check GitHub for updates** (the latest release), or upload the `.manifest` and `.bin`
