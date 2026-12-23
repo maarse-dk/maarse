@@ -202,7 +202,7 @@ def comment_lines(lines, lang):
 def _claims_of(piece, record, lines=(), shown=None):
     """`lines` are the owned lines of the piece today, to translate the recorded ranges."""
     out = [s.strip() for s in re.split(r"(?<=[.!?])\s+", record.get("what", "")) if s.strip()]
-    ranges = record.get("ranges") or []
+    ranges = (record.get("ranges") or []) if piece["kind"] == "function" else []
     # Comments added since move the lines. Without the lines of that day, no numbers are given.
     then = record.get("lines")
     moved = _moved(ranges, then, lines) if then else [None] * len(ranges)
@@ -391,7 +391,8 @@ def validate_row(index, names, piece, row, handed=()):
                 or not piece["start"] <= item[0] <= item[1] <= piece["end"] or not str(item[2]).strip()):
             return ["bad range %r for lines %d-%d" % (item, piece["start"], piece["end"])]
         covered.update(range(item[0], item[1] + 1))
-    if piece["nlines"] > RANGE_LIMIT:
+    # Only functions: the methods of a block and the tests of a module are pieces of their own.
+    if piece["kind"] == "function" and piece["nlines"] > RANGE_LIMIT:
         gaps = [n for n, t in index.lines_of(piece) if n >= piece["sig"] and t.strip() and n not in covered]
         if gaps:
             errors.append("%s %d lines out, first is line %d" % (

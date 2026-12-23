@@ -30,7 +30,7 @@ English only.
    - `why_source`: `comment`, `decision`, `spec`, `commit:<id>`, `not needed`
      (plain helper) or `unknown`. With `decision` or `spec`, add `source_ref`
      (the tracked file) if the text uses a number from it.
-   - `ranges`: needed over 25 lines, counted with the comment, so give them
+   - `ranges`: functions only, needed over 25 lines counted with the comment, so give them
      from 20 lines up (a function just under 25 passes it once commented); cover
      the body without gaps, using the line numbers of the batch.
    - `exits`: `returns`, `errors`, `state` (changed state). Short phrases.
