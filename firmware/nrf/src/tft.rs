@@ -39,6 +39,7 @@ const ROW0: u16 = 53;
 const BAND_H: i32 = 27;
 const BANDS: i32 = H / BAND_H;
 
+/// The backlight goes off this long after the last press or new message.
 const BACKLIGHT_OFF_AFTER: Duration = Duration::from_secs(60);
 const NEW_MESSAGE_FOR: Duration = Duration::from_secs(15);
 const BOOT_SCREEN: Duration = Duration::from_millis(2500);
@@ -299,7 +300,7 @@ fn battery_colour(pct: u32, usb: bool) -> Rgb565 {
     }
 }
 
-/// "2 min", "3 h" ... for a number of minutes (a minute or less: "now").
+/// "2 min", "3 h" ... for a number of minutes (less than one minute: "now").
 fn ago(min: u32) -> heapless::String<8> {
     let mut s = heapless::String::new();
     if min == 0 {

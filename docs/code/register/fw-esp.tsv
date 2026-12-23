@@ -1,93 +1,93 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-firmware/esp/.cargo/config.toml	<file>	1	file	654b82ef6f32	654b82ef6f32	read	reader-fwb-B		comment
-firmware/esp/Cargo.toml	<file>	1	file	658fc1d433c5	658fc1d433c5	read	reader-fwb-B		comment
-firmware/esp/build.rs	<top>	1	top	e8ba8f72925f	e3b0c44298fc	read	reader-fwb-B		comment
-firmware/esp/build.rs	main	1	function	7c4b93803ae9	b00792f998fb	read	reader-fwb-B		not needed
-firmware/esp/ld/maarse-esp32s3.x	<file>	1	file	87213406d757	87213406d757	read	reader-fwb-B		comment
-firmware/esp/ld/maarse-linkall.x	<file>	1	file	141c37695242	141c37695242	read	reader-fwb-B		comment
-firmware/esp/ld/maarse-rwtext.x	<file>	1	file	b3997a28ca27	b3997a28ca27	read	reader-fwb-B		comment
-firmware/esp/ld/maarse-text.x	<file>	1	file	17002a270656	17002a270656	read	reader-fwb-B		comment
-firmware/esp/src/battery.rs	<top>	1	top	cca7ed1b4e74	94d5c1378e27	read	reader-fwb-B		comment
-firmware/esp/src/battery.rs	DIVIDER_X1000	1	const	5a9ec62de67d	47b77e4868ce	read	reader-fwb-B		comment
-firmware/esp/src/battery.rs	Pin	1	type	a7c804ddd72c	955ab65f4b46	read	reader-fwb-B		not needed
-firmware/esp/src/battery.rs	Pin4	1	type	324668f8d082	c10f42a3f14a	read	reader-fwb-B		comment
-firmware/esp/src/battery.rs	battery_task	1	function	131f84863372	108de88d7799	read	reader-fwb-B		comment
-firmware/esp/src/battery.rs	set_divider	1	function	00e9278faf28	685095b0c4ff	read	reader-fwb-B		comment
-firmware/esp/src/battery.rs	setup	1	function	7aebe4f751c7	a8728a423df0	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	<top>	1	top	52e59feb9edf	991133f4a840	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	Ble	1	type	f7dd09ff42a6	a2c1b3bb04d1	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	CHUNK_MAX	1	const	6d70fd641b79	867f29c3c3a9	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	NordicUart	1	type	f2e712d1bd48	0e87bd6b1b1f	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	Server	1	type	9f31e4423032	0f9a3e4c6f08	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	advertise	1	function	e9488426d521	4f8f8bf6457f	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	ble_task	1	function	502f73277b9e	444a0d30b960	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	rx_task	1	function	6d857eda4136	3119c78fe876	read	reader-fwb-B		comment
-firmware/esp/src/ble.rs	tx_task	1	function	60acab44f063	50603ff710de	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	<top>	1	top	26a300067867	60ae93d07f79	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	BOOT_SCREEN	1	const	9365e20ead5d	c1206811921a	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	CONFIRM	1	const	384652f6096d	6bd4b7f9fa9c	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	Fingerprint	1	type	241ce27d92a7	ab7ab1d070a3	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	Fingerprint::clear	1	function	0f572c19a77f	3810c7081313	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	Fingerprint::draw_iter	1	function	8aa79cca6980	16ae9cc4dd82	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	Fingerprint::size	1	function	2771ce1bcd79	51b12698997c	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	Press	1	type	280cf43ba8e9	fb0038c5ed66	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	RELEASE_VERSION	1	const	69aed21637c5	b02198806d84	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	ROLE_CYCLE	1	const	69acb0a40aae	6c0094a6d50f	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	SCREEN_TIMEOUTS	1	const	914b3d556663	e7814734ffd0	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	SHORT	1	const	0bc1730f3098	b998094eb40a	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	TOAST	1	const	4ebd08158aa2	25298ed70728	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	USB_FRESH_S	1	const	b943fcdf26d0	c249f613b03c	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	VERY_LONG	1	const	e7a215efb3dc	22da1106ec6f	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	display_task	1	function	439262c6e257	b7ea39694feb	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	impl DrawTarget for Fingerprint	1	type	b4ae0ecd76ba	38f13e051f7f	read	reader-fwb-B		not needed
-firmware/esp/src/display.rs	impl OriginDimensions for Fingerprint	1	type	6835e6399dbb	48b9009db774	read	reader-fwb-B		not needed
-firmware/esp/src/display.rs	mix	1	function	79a4ac30da94	d8b2eb8d95e4	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	node_note	1	function	0dbd0d50300f	4de66b3f39a4	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	paint	1	function	d8899238919e	74cad86d3e73	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	press	1	function	4d1d40290e29	936b7e1d620f	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	snapshot	1	function	119820805b81	ddfcf784d00b	read	reader-fwb-B		comment
-firmware/esp/src/display.rs	toast	1	function	c5c212b7a28d	1d7e5989652b	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	<top>	1	top	16c3a28173ee	5feceae5a22b	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	PAGES	1	const	ef9e81c5c93f	07359e3abf39	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	PAGE_HOME	1	const	6004f974be9d	7c31aedc189d	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	PAGE_MESSAGES	1	const	9d4d55b1cfd5	53ecdce4432c	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	PAGE_NEIGHBOURS	1	const	cfbe18a87da0	2630f9ef7fd9	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	PAGE_RADIO	1	const	995589a9557e	6470db2ac7ef	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	PAGE_SETTINGS	1	const	3365d32fa69c	d3fac544d081	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	PAGE_SYSTEM	1	const	18115fefedde	f16f4e919580	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	SET_ANNOUNCE	1	const	6ee73189509a	2630f9ef7fd9	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	SET_ITEMS	1	const	0d6b4151bbcc	d3fac544d081	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	SET_RADIO	1	const	fc83118632d0	53ecdce4432c	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	SET_RESTART	1	const	1f3603f82fdb	f16f4e919580	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	SET_ROLE	1	const	e36576e0df43	7c31aedc189d	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	SET_SCREEN	1	const	96e5ef155622	6470db2ac7ef	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	Text64	1	type	d15a433fa211	626ecba8a26f	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	View	1	type	707f67076f2f	94d6c9ac52ea	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	W	1	const	645d79a5a8bc	ea1018538d09	read	reader-fwb-B		not needed
-firmware/esp/src/display_ui.rs	ago	1	function	5bd55aeacf41	f9ec9bd3f26e	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	bars	1	function	82110243cc85	b4586581b8d5	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	battery_pct	1	function	25e623ed24a8	93416bac6537	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	big_hex	1	function	aad877a078e7	d8355d7decc9	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	boot_art	1	function	2b7f8048bf3d	bd4886e01238	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	cut	1	function	3d55dfa6c687	0bc20c838fc7	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	dots	1	function	7521906d7072	75f2a739842d	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	draw	1	function	56459949d081	0aae6d3d84ab	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	draw_boot	1	function	f05f8c8938b1	6f501a4c504c	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	fill	1	function	5ad765fd3422	dfa0e80f49c8	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	frame	1	function	35c97e624225	e89f9a88ef47	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	header	1	function	70fa280743b4	89ae8e6a81c2	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	home	1	function	97ee254636f6	5c3a82d826e8	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	messages	1	function	bc5c9483e8b6	a88ede3539ec	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	neighbours	1	function	43cf99217910	9e902a6bab24	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	radio	1	function	7df6888b6910	04e8428b834e	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	role_name	1	function	f232e102689d	09495e03a5f8	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	settings	1	function	5d324a070527	9a39a5f2d95a	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	style	1	function	8d0fbbddc857	a8a54665988a	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	system	1	function	1d8f34ce1dd2	77204df56bd0	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	text	1	function	0e95e6717008	ae9e96955548	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	text_center	1	function	7011b9c49192	f8e9c5ca1659	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	text_inv	1	function	5d32f33021b8	5c29475eec5f	read	reader-fwb-B		comment
-firmware/esp/src/display_ui.rs	text_right	1	function	5389326d59aa	477362b12041	read	reader-fwb-B		comment
+firmware/esp/.cargo/config.toml	<file>	1	file	654b82ef6f32	654b82ef6f32	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/Cargo.toml	<file>	1	file	658fc1d433c5	658fc1d433c5	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/build.rs	<top>	1	top	e8ba8f72925f	e3b0c44298fc	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/build.rs	main	1	function	7c4b93803ae9	b00792f998fb	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/ld/maarse-esp32s3.x	<file>	1	file	87213406d757	87213406d757	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/ld/maarse-linkall.x	<file>	1	file	141c37695242	141c37695242	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/ld/maarse-rwtext.x	<file>	1	file	b3997a28ca27	b3997a28ca27	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/ld/maarse-text.x	<file>	1	file	17002a270656	17002a270656	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/battery.rs	<top>	1	top	cca7ed1b4e74	94d5c1378e27	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/battery.rs	DIVIDER_X1000	1	const	5a9ec62de67d	47b77e4868ce	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/battery.rs	Pin	1	type	a7c804ddd72c	955ab65f4b46	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/battery.rs	Pin4	1	type	324668f8d082	c10f42a3f14a	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/battery.rs	battery_task	1	function	131f84863372	108de88d7799	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/battery.rs	set_divider	1	function	00e9278faf28	685095b0c4ff	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/battery.rs	setup	1	function	7aebe4f751c7	a8728a423df0	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	<top>	1	top	52e59feb9edf	991133f4a840	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	Ble	1	type	f7dd09ff42a6	a2c1b3bb04d1	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	CHUNK_MAX	1	const	6d70fd641b79	867f29c3c3a9	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	NordicUart	1	type	f2e712d1bd48	0e87bd6b1b1f	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	Server	1	type	9f31e4423032	0f9a3e4c6f08	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	advertise	1	function	e9488426d521	4f8f8bf6457f	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	ble_task	1	function	502f73277b9e	444a0d30b960	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	rx_task	1	function	6d857eda4136	3119c78fe876	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/ble.rs	tx_task	1	function	60acab44f063	50603ff710de	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	<top>	1	top	26a300067867	60ae93d07f79	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	BOOT_SCREEN	1	const	9365e20ead5d	c1206811921a	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	CONFIRM	1	const	384652f6096d	6bd4b7f9fa9c	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	Fingerprint	1	type	241ce27d92a7	ab7ab1d070a3	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	Fingerprint::clear	1	function	0f572c19a77f	3810c7081313	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	Fingerprint::draw_iter	1	function	8aa79cca6980	16ae9cc4dd82	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	Fingerprint::size	1	function	2771ce1bcd79	51b12698997c	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	Press	1	type	280cf43ba8e9	fb0038c5ed66	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	RELEASE_VERSION	1	const	69aed21637c5	b02198806d84	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	ROLE_CYCLE	1	const	69acb0a40aae	6c0094a6d50f	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	SCREEN_TIMEOUTS	1	const	914b3d556663	e7814734ffd0	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	SHORT	1	const	0bc1730f3098	b998094eb40a	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	TOAST	1	const	4ebd08158aa2	25298ed70728	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	USB_FRESH_S	1	const	b943fcdf26d0	c249f613b03c	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	VERY_LONG	1	const	e7a215efb3dc	22da1106ec6f	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	display_task	1	function	439262c6e257	b7ea39694feb	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	impl DrawTarget for Fingerprint	1	type	b4ae0ecd76ba	38f13e051f7f	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display.rs	impl OriginDimensions for Fingerprint	1	type	6835e6399dbb	48b9009db774	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display.rs	mix	1	function	79a4ac30da94	d8b2eb8d95e4	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	node_note	1	function	0dbd0d50300f	4de66b3f39a4	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	paint	1	function	d8899238919e	74cad86d3e73	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	press	1	function	4d1d40290e29	936b7e1d620f	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	snapshot	1	function	119820805b81	ddfcf784d00b	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display.rs	toast	1	function	c5c212b7a28d	1d7e5989652b	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	<top>	1	top	16c3a28173ee	5feceae5a22b	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	PAGES	1	const	ef9e81c5c93f	07359e3abf39	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	PAGE_HOME	1	const	6004f974be9d	7c31aedc189d	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	PAGE_MESSAGES	1	const	9d4d55b1cfd5	53ecdce4432c	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	PAGE_NEIGHBOURS	1	const	cfbe18a87da0	2630f9ef7fd9	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	PAGE_RADIO	1	const	995589a9557e	6470db2ac7ef	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	PAGE_SETTINGS	1	const	3365d32fa69c	d3fac544d081	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	PAGE_SYSTEM	1	const	18115fefedde	f16f4e919580	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	SET_ANNOUNCE	1	const	6ee73189509a	2630f9ef7fd9	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	SET_ITEMS	1	const	0d6b4151bbcc	d3fac544d081	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	SET_RADIO	1	const	fc83118632d0	53ecdce4432c	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	SET_RESTART	1	const	1f3603f82fdb	f16f4e919580	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	SET_ROLE	1	const	e36576e0df43	7c31aedc189d	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	SET_SCREEN	1	const	96e5ef155622	6470db2ac7ef	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	Text64	1	type	d15a433fa211	626ecba8a26f	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	View	1	type	707f67076f2f	94d6c9ac52ea	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	W	1	const	645d79a5a8bc	ea1018538d09	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/esp/src/display_ui.rs	ago	1	function	5bd55aeacf41	f9ec9bd3f26e	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	bars	1	function	82110243cc85	b4586581b8d5	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	battery_pct	1	function	25e623ed24a8	93416bac6537	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	big_hex	1	function	c72315d588a1	d8355d7decc9	read	checker-fwQ		comment
+firmware/esp/src/display_ui.rs	boot_art	1	function	2b7f8048bf3d	bd4886e01238	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	cut	1	function	3d55dfa6c687	0bc20c838fc7	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	dots	1	function	7521906d7072	75f2a739842d	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	draw	1	function	56459949d081	0aae6d3d84ab	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	draw_boot	1	function	f05f8c8938b1	6f501a4c504c	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	fill	1	function	5ad765fd3422	dfa0e80f49c8	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	frame	1	function	35c97e624225	e89f9a88ef47	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	header	1	function	70fa280743b4	89ae8e6a81c2	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	home	1	function	97ee254636f6	5c3a82d826e8	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	messages	1	function	bc5c9483e8b6	a88ede3539ec	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	neighbours	1	function	43cf99217910	9e902a6bab24	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	radio	1	function	7df6888b6910	04e8428b834e	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	role_name	1	function	f232e102689d	09495e03a5f8	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	settings	1	function	5d324a070527	9a39a5f2d95a	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	style	1	function	8d0fbbddc857	a8a54665988a	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	system	1	function	1d8f34ce1dd2	77204df56bd0	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	text	1	function	0e95e6717008	ae9e96955548	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	text_center	1	function	7011b9c49192	f8e9c5ca1659	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	text_inv	1	function	5d32f33021b8	5c29475eec5f	checked	reader-fwb-B	checker-fwQ	comment
+firmware/esp/src/display_ui.rs	text_right	1	function	5389326d59aa	477362b12041	checked	reader-fwb-B	checker-fwQ	comment
 firmware/esp/src/main.rs	<top>	1	top	b9b39e27aee5	0d8a42bd94ae	read	reader-fwb-B		comment
 firmware/esp/src/main.rs	<top>	2	top	fec604dd118d	91894638fa48	read	reader-fwb-B		not needed
 firmware/esp/src/main.rs	CFG_ADDR	1	const	a480e555ffd8	fad8e5bbab1a	read	reader-fwb-B		not needed

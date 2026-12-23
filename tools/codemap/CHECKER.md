@@ -24,3 +24,9 @@ them. Some are false on purpose; if you miss them the whole batch is rejected.
 5. Report the planted result, the statements you judged false or not shown that
    the tool sent back, and any suspected bug you saw (append it to
    `docs/maybe/code-review/findings.md`). Do not edit source files. Do not commit.
+
+## A refused batch
+
+When `record` refuses a batch, stop checking that component: report it and leave the
+pieces for another checker. Never fetch them again yourself and never compare two
+issues of a batch, the difference shows which statements were planted.

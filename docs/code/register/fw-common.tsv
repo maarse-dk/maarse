@@ -426,27 +426,27 @@ firmware/common/src/node/files.rs	Files::say_go	1	function	473d227bda8b	3b8cef5d
 firmware/common/src/node/files.rs	Files::say_received	1	function	dd51719f622a	1b13dbb4bfd7	read	fwc-A		comment
 firmware/common/src/node/files.rs	Files::say_refused	1	function	9747e2a659fb	f997af87d5ad	read	fwc-A		comment
 firmware/common/src/node/files.rs	Files::set_confirmer	1	function	1c10b38a4416	3fcc5b7a7392	read	fwc-A		comment
-firmware/common/src/node/files.rs	FwNode::file_accept	1	function	0178470f5279	29061a76a1c1	listed
+firmware/common/src/node/files.rs	FwNode::file_accept	1	function	0178470f5279	29061a76a1c1	read	fwc-C		not needed
 firmware/common/src/node/files.rs	FwNode::file_begin	1	function	553abe1271c5	1a18b06e1738	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_cancelled	1	function	49d9f30ce624	51ba69106444	read	fwc-A		comment
-firmware/common/src/node/files.rs	FwNode::file_chunk	1	function	8fe1750263bf	506cc9abc4ef	listed
-firmware/common/src/node/files.rs	FwNode::file_client_connected	1	function	537e80e6d959	772d239a2b00	listed
+firmware/common/src/node/files.rs	FwNode::file_chunk	1	function	a055530a4a86	506cc9abc4ef	read	fwc-C		comment
+firmware/common/src/node/files.rs	FwNode::file_client_connected	1	function	537e80e6d959	772d239a2b00	read	fwc-C		not needed
 firmware/common/src/node/files.rs	FwNode::file_confirmed	1	function	d1364e95af17	fd82a3485caa	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_data	1	function	36fd87e3b5f1	e49adc97e053	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_end	1	function	7daf2f14045e	8f3cf95857eb	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_failed	1	function	8d2211aabf56	f014a44b2d5c	read	fwc-A		comment
-firmware/common/src/node/files.rs	FwNode::file_offer	1	function	0e2b754a98b1	b259f25efda5	listed
+firmware/common/src/node/files.rs	FwNode::file_offer	1	function	f20af1c43664	b259f25efda5	read	fwc-C		comment
 firmware/common/src/node/files.rs	FwNode::file_on_ack	1	function	74fd2dd8cb33	4605025b45c8	read	fwc-A		comment
-firmware/common/src/node/files.rs	FwNode::file_pump	1	function	79d14be94504	3a8150e0c175	listed
+firmware/common/src/node/files.rs	FwNode::file_pump	1	function	79d14be94504	3a8150e0c175	read	fwc-C		comment
 firmware/common/src/node/files.rs	FwNode::file_send_staged	1	function	cf90905b38da	f77a6af3d202	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_sending	1	function	c69a651925d4	174b84c23830	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_sent	1	function	c57939dc8521	ccc57fa8354d	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_staged_to_client	1	function	ce975ef4969a	10783726bbd6	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_stop	1	function	737e4bc09eea	2171a33b5e15	read	fwc-A		comment
-firmware/common/src/node/files.rs	FwNode::file_stream	1	function	9a6d6041a6df	b47df9a9239b	listed
-firmware/common/src/node/files.rs	FwNode::file_tick	1	function	44f366870177	7fe341796a18	listed
+firmware/common/src/node/files.rs	FwNode::file_stream	1	function	9a6d6041a6df	b47df9a9239b	read	fwc-C		not needed
+firmware/common/src/node/files.rs	FwNode::file_tick	1	function	2d452b1ffc57	7fe341796a18	read	fwc-C		comment
 firmware/common/src/node/files.rs	FwNode::files_idle	1	function	653b062530f9	82833e182adf	read	fwc-A		comment
-firmware/common/src/node/files.rs	FwNode::set_friends	1	function	5ee624c0a50e	14c0b9bde3aa	listed
+firmware/common/src/node/files.rs	FwNode::set_friends	1	function	5ee624c0a50e	14c0b9bde3aa	read	fwc-C		not needed
 firmware/common/src/node/files.rs	IN_BUF	1	const	2a39dfbc55e0	8ec6399895ab	read	fwc-A		not needed
 firmware/common/src/node/files.rs	NO_CLIENT	1	const	61f4e2878ac4	3bdef79fb2bd	read	fwc-A		comment
 firmware/common/src/node/files.rs	OUT_BUF	1	const	a2d7952e9845	8ec6399895ab	read	fwc-A		not needed
@@ -457,252 +457,252 @@ firmware/common/src/node/files.rs	buffers	2	function	764559a92372	2e04c5f1cae5	r
 firmware/common/src/node/files.rs	clip	1	function	dd630553d6e0	daa6e775b277	read	fwc-A		comment
 firmware/common/src/node/files.rs	impl Files	1	type	64ff06b4d066	2df66ea50c36	read	fwc-A		not needed
 firmware/common/src/node/files.rs	impl FwNode	1	type	9775fb014622	596b5c199a2b	read	fwc-A		not needed
-firmware/common/src/node/guard.rs	<top>	1	top	dcb617fb29df	431c09182fc4	listed
-firmware/common/src/node/guard.rs	FwNode::probe_acked	1	function	6b6f472f779c	f6efe24fdc29	listed
-firmware/common/src/node/guard.rs	FwNode::remember	1	function	f10800757140	9c6bf0e7b296	listed
-firmware/common/src/node/guard.rs	FwNode::replayed	1	function	1cfb69284f1e	bb3efd995a81	listed
-firmware/common/src/node/guard.rs	FwNode::session_is_lost	1	function	f13c21b9f183	0f0d21f1fb02	listed
-firmware/common/src/node/guard.rs	Guard	1	type	ce9ebff3bbe7	9eae5baaaed8	listed
-firmware/common/src/node/guard.rs	Guard::opened	1	function	9a51417be68c	bc0d7ae90038	listed
-firmware/common/src/node/guard.rs	Guard::restore	1	function	1986c60abb52	b39ab4a1c982	listed
-firmware/common/src/node/guard.rs	PROBE_LIFETIME	1	const	2de1ef9b86a0	1e73a6d836fe	listed
-firmware/common/src/node/guard.rs	PROBE_WAIT	1	const	89e22b0f341c	bbaa24ff5f7c	listed
-firmware/common/src/node/guard.rs	SEEN	1	const	714525abb90e	b6583bcf8e7e	listed
-firmware/common/src/node/guard.rs	Suspect	1	type	1d389fc2130f	264ae78948c5	listed
+firmware/common/src/node/guard.rs	<top>	1	top	dcb617fb29df	431c09182fc4	read	fwc-C		comment
+firmware/common/src/node/guard.rs	FwNode::probe_acked	1	function	6b6f472f779c	f6efe24fdc29	read	fwc-C		not needed
+firmware/common/src/node/guard.rs	FwNode::remember	1	function	f10800757140	9c6bf0e7b296	read	fwc-C		not needed
+firmware/common/src/node/guard.rs	FwNode::replayed	1	function	1cfb69284f1e	bb3efd995a81	read	fwc-C		not needed
+firmware/common/src/node/guard.rs	FwNode::session_is_lost	1	function	f13c21b9f183	0f0d21f1fb02	read	fwc-C		comment
+firmware/common/src/node/guard.rs	Guard	1	type	710e7469a1cf	9eae5baaaed8	read	fwc-C		comment
+firmware/common/src/node/guard.rs	Guard::opened	1	function	9a51417be68c	bc0d7ae90038	read	fwc-C		not needed
+firmware/common/src/node/guard.rs	Guard::restore	1	function	1986c60abb52	b39ab4a1c982	read	fwc-C		comment
+firmware/common/src/node/guard.rs	PROBE_LIFETIME	1	const	2de1ef9b86a0	1e73a6d836fe	read	fwc-C		comment
+firmware/common/src/node/guard.rs	PROBE_WAIT	1	const	89e22b0f341c	bbaa24ff5f7c	read	fwc-C		comment
+firmware/common/src/node/guard.rs	SEEN	1	const	714525abb90e	b6583bcf8e7e	read	fwc-C		not needed
+firmware/common/src/node/guard.rs	Suspect	1	type	86b66b4f674d	264ae78948c5	read	fwc-C		comment
 firmware/common/src/node/guard.rs	impl FwNode	1	type	53ff402862af	596b5c199a2b	listed
 firmware/common/src/node/guard.rs	impl Guard	1	type	659081ac5ccf	b9aa750c81c2	listed
-firmware/common/src/node/identity.rs	<top>	1	top	e25ac4ce9b90	d51cb0d45a60	listed
-firmware/common/src/node/identity.rs	FwNode::set_identity	1	function	558a38f5f1e2	22f98d67dc3f	listed
+firmware/common/src/node/identity.rs	<top>	1	top	e25ac4ce9b90	d51cb0d45a60	read	fwc-C		comment
+firmware/common/src/node/identity.rs	FwNode::set_identity	1	function	977aba4f8930	22f98d67dc3f	read	fwc-C		comment
 firmware/common/src/node/identity.rs	impl FwNode	1	type	0469656b60c6	596b5c199a2b	listed
-firmware/common/src/node/mailkey.rs	<top>	1	top	0a24335fdd81	7b15a26e4a10	listed
-firmware/common/src/node/mailkey.rs	FwNode::mail_open	1	function	ffc518e25439	753d84134933	listed
-firmware/common/src/node/mailkey.rs	FwNode::mail_seal_to_key	1	function	9aa0e1c6ff90	931f6c02ab12	listed
-firmware/common/src/node/mailkey.rs	FwNode::mail_week	1	function	5950ae9f2cca	a651952f9000	listed
-firmware/common/src/node/mailkey.rs	FwNode::mailkey_step	1	function	da0c9e60794f	9f0dfd8075f7	listed
-firmware/common/src/node/mailkey.rs	FwNode::mailkey_tell	1	function	d9183e6783f9	74f951f88bc4	listed
-firmware/common/src/node/mailkey.rs	FwNode::on_device_inbox	1	function	c92dc772653e	d6546ce9661c	listed
-firmware/common/src/node/mailkey.rs	FwNode::save_mail_keys	1	function	8e677c152968	dfb2337f53e6	listed
-firmware/common/src/node/mailkey.rs	KEEP_WEEKS	1	const	5f16a0df1732	d4354101fae8	listed
-firmware/common/src/node/mailkey.rs	MAX_AHEAD	1	const	3f08b309e23b	b6ef8525210d	listed
-firmware/common/src/node/mailkey.rs	MailKeys	1	type	11bbfa5ae14a	9eab6551191e	listed
-firmware/common/src/node/mailkey.rs	MailKeys::acked	1	function	ad14965f16a5	039b3f5971e0	listed
-firmware/common/src/node/mailkey.rs	MailKeys::key_for_test	1	function	71b9e869edda	57ffe83eaa9b	listed
-firmware/common/src/node/mailkey.rs	MailKeys::load	1	function	c9a73ddf7065	d0b998dbea73	listed
-firmware/common/src/node/mailkey.rs	MailKeys::note_peer	1	function	aef9994d93c3	00aa8e93049b	listed
-firmware/common/src/node/mailkey.rs	MailKeys::set_capable	1	function	2d5083ca99bd	eca36434cb2e	listed
-firmware/common/src/node/mailkey.rs	MailKeys::should_tell	1	function	36bd00b9bfb4	7bb7579cdf2b	listed
-firmware/common/src/node/mailkey.rs	MailKeys::to_bytes	1	function	0f09db84fc54	5b4d70eee03e	listed
-firmware/common/src/node/mailkey.rs	MailKeys::want	1	function	6f0da35a7fc5	0a99ca82cb8c	listed
-firmware/common/src/node/mailkey.rs	PEERS	1	const	4bc11e2e579d	697665f2756b	listed
-firmware/common/src/node/mailkey.rs	PEER_LEN	1	const	5ed0d11fec3c	87505caa8ade	listed
-firmware/common/src/node/mailkey.rs	RETRY	1	const	84a1406b8da5	1e73a6d836fe	listed
-firmware/common/src/node/mailkey.rs	SAVE_RETRY	1	const	820cb8e126b2	5a7edbe78929	listed
-firmware/common/src/node/mailkey.rs	STORED_LEN	1	const	7233a82de4ac	03970ddc74f0	listed
-firmware/common/src/node/mailkey.rs	Told	1	type	94aa97b1e206	8c0746193e41	listed
+firmware/common/src/node/mailkey.rs	<top>	1	top	0a24335fdd81	7b15a26e4a10	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	FwNode::mail_open	1	function	ffc518e25439	753d84134933	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	FwNode::mail_seal_to_key	1	function	9aa0e1c6ff90	931f6c02ab12	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	FwNode::mail_week	1	function	ca6e504e444e	a651952f9000	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	FwNode::mailkey_step	1	function	da0c9e60794f	9f0dfd8075f7	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	FwNode::mailkey_tell	1	function	8472a68467d7	74f951f88bc4	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	FwNode::on_device_inbox	1	function	c92dc772653e	d6546ce9661c	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	FwNode::save_mail_keys	1	function	5c362f0e30ed	dfb2337f53e6	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	KEEP_WEEKS	1	const	5f16a0df1732	d4354101fae8	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	MAX_AHEAD	1	const	3f08b309e23b	b6ef8525210d	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	MailKeys	1	type	273c5dd1196f	9eab6551191e	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	MailKeys::acked	1	function	ad14965f16a5	039b3f5971e0	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	MailKeys::key_for_test	1	function	71b9e869edda	57ffe83eaa9b	read	fwc-C		not needed	Test helper: the stored key of a contact
+firmware/common/src/node/mailkey.rs	MailKeys::load	1	function	1bbf6946e3a3	d0b998dbea73	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	MailKeys::note_peer	1	function	aef9994d93c3	00aa8e93049b	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	MailKeys::set_capable	1	function	f2b3f70a6be7	eca36434cb2e	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	MailKeys::should_tell	1	function	982ffb7f077b	7bb7579cdf2b	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	MailKeys::to_bytes	1	function	e0ff12774c0f	5b4d70eee03e	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	MailKeys::want	1	function	6f0da35a7fc5	0a99ca82cb8c	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	PEERS	1	const	4bc11e2e579d	697665f2756b	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	PEER_LEN	1	const	5ed0d11fec3c	87505caa8ade	read	fwc-C		not needed
+firmware/common/src/node/mailkey.rs	RETRY	1	const	84a1406b8da5	1e73a6d836fe	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	SAVE_RETRY	1	const	820cb8e126b2	5a7edbe78929	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	STORED_LEN	1	const	7233a82de4ac	03970ddc74f0	read	fwc-C		comment
+firmware/common/src/node/mailkey.rs	Told	1	type	b8c584f707c7	8c0746193e41	read	fwc-C		not needed
 firmware/common/src/node/mailkey.rs	impl FwNode	1	type	07e4b9f8a166	596b5c199a2b	listed
 firmware/common/src/node/mailkey.rs	impl MailKeys	1	type	181224621b42	1e6df40de11a	listed
 firmware/common/src/node/mailkey.rs	impl MailKeys	2	type	c89efcef803b	413c08a725e6	listed
-firmware/common/src/node/power_report.rs	<top>	1	top	32654c50de53	c498bee1a515	listed
-firmware/common/src/node/power_report.rs	FwNode::power_account	1	function	d49fdfc3a3bf	7c2938fca20b	listed
-firmware/common/src/node/power_report.rs	FwNode::power_command	1	function	5b6b2c8e2a49	780adb38839d	listed
-firmware/common/src/node/power_report.rs	FwNode::power_report	1	function	8f283b2dcd8c	0def0885699d	listed
-firmware/common/src/node/power_report.rs	Usage	1	type	11f109734981	4fe1d860d2b0	listed
-firmware/common/src/node/power_report.rs	Usage::new	1	function	da01f50ef79e	df68fcb4ba4a	listed
+firmware/common/src/node/power_report.rs	<top>	1	top	32654c50de53	c498bee1a515	read	fwc-C		comment
+firmware/common/src/node/power_report.rs	FwNode::power_account	1	function	d49fdfc3a3bf	7c2938fca20b	read	fwc-C		comment
+firmware/common/src/node/power_report.rs	FwNode::power_command	1	function	5b6b2c8e2a49	780adb38839d	read	fwc-C		not needed
+firmware/common/src/node/power_report.rs	FwNode::power_report	1	function	32b790344afc	0def0885699d	read	fwc-C		not needed
+firmware/common/src/node/power_report.rs	Usage	1	type	da1d4659380f	4fe1d860d2b0	read	fwc-C		not needed
+firmware/common/src/node/power_report.rs	Usage::new	1	function	7e64540b6069	df68fcb4ba4a	read	fwc-C		not needed
 firmware/common/src/node/power_report.rs	impl FwNode	1	type	6a0797960536	596b5c199a2b	listed
 firmware/common/src/node/power_report.rs	impl Usage	1	type	b1f65262daad	3619674240f0	listed
-firmware/common/src/node/rec.rs	<top>	1	top	d496646bbbef	1724de95c790	listed
-firmware/common/src/node/rec.rs	DEFAULT_INTERVAL_DS	1	const	99a2949b209d	6c9821ca7495	listed
-firmware/common/src/node/rec.rs	FwNode::rec_holds_buffers	1	function	71a1ea5dac55	650c98bae3ec	listed
-firmware/common/src/node/rec.rs	FwNode::rec_notify	1	function	3f0e1a148181	126f121a4839	listed
-firmware/common/src/node/rec.rs	FwNode::rec_start	1	function	069bd787811b	2573d88a8b90	listed
-firmware/common/src/node/rec.rs	FwNode::rec_status	1	function	f8e9f18f76e5	280746da9434	listed
-firmware/common/src/node/rec.rs	FwNode::rec_stop	1	function	eb61080c2f37	cac092b4ec86	listed
-firmware/common/src/node/rec.rs	FwNode::rec_take_rows	1	function	07ca00f6fc44	5a1cf1654be7	listed
-firmware/common/src/node/rec.rs	FwNode::rec_tick	1	function	76730784f574	4ffdad6ed9aa	listed
-firmware/common/src/node/rec.rs	GRACE	1	const	b9ed5df8be2e	7a041df25143	listed
-firmware/common/src/node/rec.rs	MAX_RECORDING_S	1	const	8f1ca2689d46	6a6925f5e76c	listed
-firmware/common/src/node/rec.rs	MIME	1	const	525c22ea7599	9c4e60510b9d	listed
-firmware/common/src/node/rec.rs	NAME	1	const	f2415e42de09	ec07d48633bc	listed
-firmware/common/src/node/rec.rs	Phase	1	type	1dbf6e682799	42274cf7903e	listed
-firmware/common/src/node/rec.rs	Rec	1	type	771859ab4c22	55e27f0cc83c	listed
-firmware/common/src/node/rec.rs	Rec::deadline	1	function	9fb73bc3fdd6	ec34f2786e72	listed
-firmware/common/src/node/rec.rs	Rec::new	1	function	af77d219aac5	ac034c79ce53	listed
+firmware/common/src/node/rec.rs	<top>	1	top	d496646bbbef	1724de95c790	read	fwc-C		comment
+firmware/common/src/node/rec.rs	DEFAULT_INTERVAL_DS	1	const	c6f503c1046a	6c9821ca7495	read	fwc-C		comment
+firmware/common/src/node/rec.rs	FwNode::rec_holds_buffers	1	function	71a1ea5dac55	650c98bae3ec	read	fwc-C		comment
+firmware/common/src/node/rec.rs	FwNode::rec_notify	1	function	3f0e1a148181	126f121a4839	read	fwc-C		not needed
+firmware/common/src/node/rec.rs	FwNode::rec_start	1	function	069bd787811b	2573d88a8b90	read	fwc-C		comment
+firmware/common/src/node/rec.rs	FwNode::rec_status	1	function	f8e9f18f76e5	280746da9434	read	fwc-C		not needed
+firmware/common/src/node/rec.rs	FwNode::rec_stop	1	function	eb61080c2f37	cac092b4ec86	read	fwc-C		not needed
+firmware/common/src/node/rec.rs	FwNode::rec_take_rows	1	function	07ca00f6fc44	5a1cf1654be7	read	fwc-C		not needed
+firmware/common/src/node/rec.rs	FwNode::rec_tick	1	function	76730784f574	4ffdad6ed9aa	read	fwc-C		comment
+firmware/common/src/node/rec.rs	GRACE	1	const	b9ed5df8be2e	7a041df25143	read	fwc-C		comment
+firmware/common/src/node/rec.rs	MAX_RECORDING_S	1	const	8f1ca2689d46	6a6925f5e76c	read	fwc-C		comment
+firmware/common/src/node/rec.rs	MIME	1	const	525c22ea7599	9c4e60510b9d	read	fwc-C		not needed
+firmware/common/src/node/rec.rs	NAME	1	const	f2415e42de09	ec07d48633bc	read	fwc-C		not needed
+firmware/common/src/node/rec.rs	Phase	1	type	2a0d5703f5db	42274cf7903e	read	fwc-C		not needed
+firmware/common/src/node/rec.rs	Rec	1	type	7fc551312b4e	55e27f0cc83c	read	fwc-C		not needed
+firmware/common/src/node/rec.rs	Rec::deadline	1	function	9fb73bc3fdd6	ec34f2786e72	read	fwc-C		comment
+firmware/common/src/node/rec.rs	Rec::new	1	function	7aac79f58d0b	ac034c79ce53	read	fwc-C		not needed
 firmware/common/src/node/rec.rs	impl FwNode	1	type	07e4b9f8a166	596b5c199a2b	listed
 firmware/common/src/node/rec.rs	impl Rec	1	type	6bea59cb3905	2b5633893104	listed
-firmware/common/src/node/sensor.rs	<top>	1	top	01171fcd502e	d2b316306c24	listed
-firmware/common/src/node/sensor.rs	ACK_WAIT	1	const	75b5ff8a9865	94de27b34dfe	listed
-firmware/common/src/node/sensor.rs	CALIB	1	const	1d7359884aa6	4481c736f903	listed
-firmware/common/src/node/sensor.rs	CHUNK	1	const	57a86f1290e8	1cb0383b88af	listed
-firmware/common/src/node/sensor.rs	DAY	1	const	881f5db8e141	dacb6fd5d7f9	listed
-firmware/common/src/node/sensor.rs	FwNode::owners_event	1	function	1cda4f68c0eb	0872b257f6d5	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_add_owner	1	function	8a280af77963	819612e3e075	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_calib	1	function	3558629f4467	07147d7f96dc	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_command	1	function	db63dc0807c2	a1abffa2106d	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_drive_outputs	1	function	2c6664e57c4d	e9221b4c5fd8	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_emit	1	function	92a6c8448a8f	cd04edcedd75	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_exec	1	function	0883e1891ca0	f9bf1adcab4f	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_finish	1	function	36f19ea93679	b3b2a5b79cfb	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_in_flight	1	function	2e6776e30427	a60bbe721d02	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_load	1	function	3633e42515bc	40f4b5e05cbb	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_on_ack	1	function	bd04212d2b90	a394be970d81	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_outputs_step	1	function	016a2de775c5	fca10749003f	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_owner_device	1	function	c500a1786e03	6d18932db6fa	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_person_list	1	function	a005f95ff602	8ff1b4b77785	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_pin_wake	1	function	d94260d13f01	8b291c7de8a6	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_recipients	1	function	04df8cdac0a8	435b39c3771f	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_restore	1	function	42047d2844ef	1e49d6223b46	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_samples	1	function	9c607f4533c4	ba771a7f612b	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_save	1	function	ed9726882511	502caef724a6	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_save_owners	1	function	0b1d2cc0c6a2	d1b7df81a674	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_send	1	function	4f31c3ccdaa7	a94bbe71572c	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_send_all	1	function	0b618b6a0abf	a1a996b55b6b	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_server_fallback	1	function	de26f75d8632	2c52950d76d9	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_set_output	1	function	03564211afe7	10b870cb69af	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_status	1	function	9aeb98df4f7f	13349f257e88	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_tick	1	function	d1d6fc2b6832	4abfbaa23379	listed
-firmware/common/src/node/sensor.rs	FwNode::sensor_track	1	function	5867c16fce8b	7040d9937855	listed
-firmware/common/src/node/sensor.rs	FwNode::test_admin	1	function	a777ff64b632	c7b5ff73d468	listed
-firmware/common/src/node/sensor.rs	FwNode::test_finish_sleeps	1	function	fa3974f873f7	9655f3d1b4bc	listed
-firmware/common/src/node/sensor.rs	FwNode::test_late_ack	1	function	5173273a9bbf	1d93581f24c1	listed
-firmware/common/src/node/sensor.rs	FwNode::test_out_on	1	function	70ea49f4fb1a	da4c467160d4	listed
-firmware/common/src/node/sensor.rs	FwNode::test_out_tick	1	function	43b2bf71a5a0	ef013b0cb6fa	listed
-firmware/common/src/node/sensor.rs	FwNode::test_owners	1	function	8fa12ce263c7	8d361da7e67c	listed
-firmware/common/src/node/sensor.rs	FwNode::test_relay_program	1	function	2f81d55d443c	2095ec445b2d	listed
-firmware/common/src/node/sensor.rs	FwNode::test_relay_report	1	function	9f47353070ad	58a25c52e479	listed
-firmware/common/src/node/sensor.rs	FwNode::test_remote	1	function	f71ff4a518e5	d668d76c394a	listed
-firmware/common/src/node/sensor.rs	FwNode::test_server_report	1	function	0ba72be72089	37ca736fcc40	listed
-firmware/common/src/node/sensor.rs	FwNode::test_sleep	1	function	7dfaf9244667	0363247ff5b5	listed
-firmware/common/src/node/sensor.rs	MAIL_EVERY	1	const	f089a8b54bd8	1e73a6d836fe	listed
-firmware/common/src/node/sensor.rs	MIN_AWAKE	1	const	28ff307b0843	a36a4ea372b9	listed
-firmware/common/src/node/sensor.rs	MIN_SLEEP_S	1	const	10a90f535636	03548167e356	listed
-firmware/common/src/node/sensor.rs	NO_SENSORS	1	const	6637e42a6519	a0f4de76267d	listed
-firmware/common/src/node/sensor.rs	OUTPUT_LISTEN	1	const	8e5349e58c01	d7c06a7a64c9	listed
-firmware/common/src/node/sensor.rs	OWNERS_MAX	1	const	fef6cb1a4a26	d9adb387d287	listed
-firmware/common/src/node/sensor.rs	OutState	1	type	e028b3c7509a	497068de4f4e	listed
-firmware/common/src/node/sensor.rs	Owner	1	type	9d2f21f7aede	1edb9df9cb9b	listed
-firmware/common/src/node/sensor.rs	Owner::has	1	function	5fd157fd70e6	e2dcfaf0c62c	listed
-firmware/common/src/node/sensor.rs	Owner::person	1	function	6cb89f0d4754	b67adc90c068	listed
-firmware/common/src/node/sensor.rs	Pending	1	type	d23d9c63fe8e	669f97e10244	listed
-firmware/common/src/node/sensor.rs	Phase	1	type	3fa334bc3772	0fdcb4da3206	listed
-firmware/common/src/node/sensor.rs	QUEUE	1	const	faf11405a915	97cca2a5125c	listed
-firmware/common/src/node/sensor.rs	Queued	1	type	ccd186fd5765	9342e1767226	listed
-firmware/common/src/node/sensor.rs	SAMPLE_WAIT	1	const	adee4e3ae242	bf839307e267	listed
-firmware/common/src/node/sensor.rs	SERVER	1	const	7463eb246be4	97cca2a5125c	listed
-firmware/common/src/node/sensor.rs	SERVER_BIT	1	const	01a49080fa89	240fd21f72d0	listed
-firmware/common/src/node/sensor.rs	SERVER_WAIT	1	const	b1e6a01bf924	f589b31aabf2	listed
-firmware/common/src/node/sensor.rs	Sensor	1	type	d29fafb4fe58	bca5f955ac80	listed
-firmware/common/src/node/sensor.rs	Sensor::any_output_on	1	function	09b32e429b9c	590e10b45aea	listed
-firmware/common/src/node/sensor.rs	Sensor::deadline	1	function	a6b5969a35ee	fbcdcbf38015	listed
-firmware/common/src/node/sensor.rs	Sensor::has_outputs	1	function	1d2c8d0db94b	072d2cfaf046	listed
-firmware/common/src/node/sensor.rs	Sensor::interval_s	1	function	42c86e578c90	3c23a864073c	listed
-firmware/common/src/node/sensor.rs	Sensor::is_owner_person	1	function	d920c9858383	c63361ed3995	listed
-firmware/common/src/node/sensor.rs	Sensor::load_owners	1	function	9929ac0ce0e4	bf1d6b7ae5a5	listed
-firmware/common/src/node/sensor.rs	Sensor::new	1	function	0f90418f01ca	681d302df70c	listed
-firmware/common/src/node/sensor.rs	Sensor::owner_count	1	function	b1e80e0efb5b	e0fe952356f7	listed
-firmware/common/src/node/sensor.rs	Sensor::owner_person	1	function	d135beec48e2	f7393e801c71	listed
-firmware/common/src/node/sensor.rs	Sensor::owners_blob	1	function	78599f3a1eae	9de24194adbd	listed
-firmware/common/src/node/sensor.rs	Sensor::parsed	1	function	5b2556091053	30ea79b1ef39	listed
+firmware/common/src/node/sensor.rs	<top>	1	top	01171fcd502e	d2b316306c24	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	ACK_WAIT	1	const	75b5ff8a9865	94de27b34dfe	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	CALIB	1	const	1d7359884aa6	4481c736f903	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	CHUNK	1	const	57a86f1290e8	1cb0383b88af	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	DAY	1	const	881f5db8e141	dacb6fd5d7f9	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::owners_event	1	function	faa703c1b00d	0872b257f6d5	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	FwNode::sensor_add_owner	1	function	8a280af77963	819612e3e075	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_calib	1	function	187927af19a5	07147d7f96dc	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	FwNode::sensor_command	1	function	db63dc0807c2	a1abffa2106d	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_drive_outputs	1	function	2c6664e57c4d	e9221b4c5fd8	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_emit	1	function	6025be303e18	cd04edcedd75	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	FwNode::sensor_exec	1	function	a727ba4b7a5d	f9bf1adcab4f	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_finish	1	function	36f19ea93679	b3b2a5b79cfb	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_in_flight	1	function	4213e8afba5d	a60bbe721d02	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	FwNode::sensor_load	1	function	3633e42515bc	40f4b5e05cbb	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_on_ack	1	function	bd04212d2b90	a394be970d81	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_outputs_step	1	function	016a2de775c5	fca10749003f	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_owner_device	1	function	c500a1786e03	6d18932db6fa	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_person_list	1	function	a005f95ff602	8ff1b4b77785	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_pin_wake	1	function	d94260d13f01	8b291c7de8a6	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_recipients	1	function	04df8cdac0a8	435b39c3771f	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_restore	1	function	42047d2844ef	1e49d6223b46	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_samples	1	function	9c607f4533c4	ba771a7f612b	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_save	1	function	ed9726882511	502caef724a6	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_save_owners	1	function	7fac4cadda05	d1b7df81a674	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	FwNode::sensor_send	1	function	4f31c3ccdaa7	a94bbe71572c	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_send_all	1	function	0b618b6a0abf	a1a996b55b6b	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_server_fallback	1	function	de26f75d8632	2c52950d76d9	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_set_output	1	function	03564211afe7	10b870cb69af	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_status	1	function	5c7e5d4019a0	13349f257e88	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	FwNode::sensor_tick	1	function	d1d6fc2b6832	4abfbaa23379	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_track	1	function	5867c16fce8b	7040d9937855	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	FwNode::test_admin	1	function	a777ff64b632	c7b5ff73d468	read	fwc-C		not needed	Test helper: makes a node an administrator
+firmware/common/src/node/sensor.rs	FwNode::test_finish_sleeps	1	function	fa3974f873f7	9655f3d1b4bc	read	fwc-C		comment	Test helper: whether the end of a cycle sleeps
+firmware/common/src/node/sensor.rs	FwNode::test_late_ack	1	function	5173273a9bbf	1d93581f24c1	read	fwc-C		comment	Test helper: a late acknowledgement
+firmware/common/src/node/sensor.rs	FwNode::test_out_on	1	function	70ea49f4fb1a	da4c467160d4	read	fwc-C		not needed	Test helper: is the first output on
+firmware/common/src/node/sensor.rs	FwNode::test_out_tick	1	function	43b2bf71a5a0	ef013b0cb6fa	read	fwc-C		not needed	Test helper: runs the output timer
+firmware/common/src/node/sensor.rs	FwNode::test_owners	1	function	8fa12ce263c7	8d361da7e67c	read	fwc-C		not needed	Test helper: number of owners
+firmware/common/src/node/sensor.rs	FwNode::test_relay_program	1	function	2f81d55d443c	2095ec445b2d	read	fwc-C		comment	Test helper: a program with one relay
+firmware/common/src/node/sensor.rs	FwNode::test_relay_report	1	function	9f47353070ad	58a25c52e479	read	fwc-C		comment	Test helper: one cycle's report to a server
+firmware/common/src/node/sensor.rs	FwNode::test_remote	1	function	f71ff4a518e5	d668d76c394a	read	fwc-C		comment	Test helper: a remote sensor command
+firmware/common/src/node/sensor.rs	FwNode::test_server_report	1	function	0ba72be72089	37ca736fcc40	read	fwc-C		comment	Test helper: server report before and after the fallback
+firmware/common/src/node/sensor.rs	FwNode::test_sleep	1	function	7dfaf9244667	0363247ff5b5	read	fwc-C		not needed	Test helper: puts a sleeping sensor node in place
+firmware/common/src/node/sensor.rs	MAIL_EVERY	1	const	f089a8b54bd8	1e73a6d836fe	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	MIN_AWAKE	1	const	28ff307b0843	a36a4ea372b9	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	MIN_SLEEP_S	1	const	10a90f535636	03548167e356	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	NO_SENSORS	1	const	6637e42a6519	a0f4de76267d	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	OUTPUT_LISTEN	1	const	8e5349e58c01	d7c06a7a64c9	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	OWNERS_MAX	1	const	54a146ca3bb7	d9adb387d287	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	OutState	1	type	e028b3c7509a	497068de4f4e	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	Owner	1	type	d44d288b2e83	1edb9df9cb9b	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Owner::has	1	function	61afc08cfee2	e2dcfaf0c62c	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Owner::person	1	function	6a93576943a5	b67adc90c068	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Pending	1	type	0db8802693b1	669f97e10244	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Phase	1	type	b76d5d6c05ed	0fdcb4da3206	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	QUEUE	1	const	faf11405a915	97cca2a5125c	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	Queued	1	type	ccd186fd5765	9342e1767226	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	SAMPLE_WAIT	1	const	adee4e3ae242	bf839307e267	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	SERVER	1	const	7463eb246be4	97cca2a5125c	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	SERVER_BIT	1	const	01a49080fa89	240fd21f72d0	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	SERVER_WAIT	1	const	b1e6a01bf924	f589b31aabf2	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	Sensor	1	type	31f610e22af2	bca5f955ac80	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Sensor::any_output_on	1	function	8d49ad0a3c4e	590e10b45aea	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Sensor::deadline	1	function	a6b5969a35ee	fbcdcbf38015	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	Sensor::has_outputs	1	function	8e03799c8e56	072d2cfaf046	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Sensor::interval_s	1	function	42c86e578c90	3c23a864073c	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	Sensor::is_owner_person	1	function	c2c480d1f4b9	c63361ed3995	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Sensor::load_owners	1	function	6a782d9fde45	bf1d6b7ae5a5	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Sensor::new	1	function	6dcb8dc8847e	681d302df70c	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Sensor::owner_count	1	function	38e18bdcb699	e0fe952356f7	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Sensor::owner_person	1	function	d135beec48e2	f7393e801c71	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	Sensor::owners_blob	1	function	b344208c4930	9de24194adbd	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	Sensor::parsed	1	function	0b7076c5baca	30ea79b1ef39	read	fwc-C		not needed
 firmware/common/src/node/sensor.rs	impl FwNode	1	type	e8934379a0d8	596b5c199a2b	listed
 firmware/common/src/node/sensor.rs	impl FwNode	2	type	2df9b34b11c1	fd1734d5b320	listed
 firmware/common/src/node/sensor.rs	impl Owner	1	type	6d3509d24db5	6f603a83551e	listed
 firmware/common/src/node/sensor.rs	impl Sensor	1	type	e889659245b0	0722fc661512	listed
-firmware/common/src/node/sensor.rs	mono_s	1	function	bec1d8aec0d7	a0cc31832e4e	listed
-firmware/common/src/node/sensor.rs	out_until	1	function	5a15cce3a624	00ae332625c7	listed
-firmware/common/src/node/sensor.rs	significant	1	function	5114ff70bdae	247c04557cb9	listed
-firmware/common/src/node/sensor.rs	slot	1	function	5823eea7463d	3c9ad558cf61	listed
-firmware/common/src/node/sensor.rs	tests	1	module	cd76c327d46d	0abdc17b274e	listed
-firmware/common/src/node/sensor.rs	tests::the_count_past_a_limit_survives_a_sleep	1	function	04ebb680b765	92b7bef1409f	listed
-firmware/common/src/node/sensor.rs	tests::timed_reports_need_nothing_remembered_through_a_sleep	1	function	f24f243d9756	9be231f4e985	listed
-firmware/common/src/node/tests.rs	<top>	1	top	e24f45391fc6	3625f47dcf0f	listed
-firmware/common/src/node/tests.rs	Air	1	type	675d74d8b9cb	28cef5765056	listed
-firmware/common/src/node/tests.rs	Air::acked	1	function	a3d1c3e0adae	649e8ce6cd4d	listed
-firmware/common/src/node/tests.rs	Air::collect	1	function	806109064904	98c4342dfcee	listed
-firmware/common/src/node/tests.rs	Air::command	1	function	f304f7ee1743	df3f9c34d7a7	listed
-firmware/common/src/node/tests.rs	Air::deposited	1	function	ae49ba547988	00f23602b762	listed
-firmware/common/src/node/tests.rs	Air::refused	1	function	0a169be4bb62	a1d97a032a7b	listed
-firmware/common/src/node/tests.rs	Air::run	1	function	c10b7cca58aa	123ee552d605	listed
-firmware/common/src/node/tests.rs	Air::sent	1	function	649375bb78b5	d65279f1c2a3	listed
-firmware/common/src/node/tests.rs	Air::shown	1	function	55983dfdf57e	ccda6be762d9	listed
-firmware/common/src/node/tests.rs	Air::signs	1	function	054563cc1f00	fd0e0010351d	listed
-firmware/common/src/node/tests.rs	Radio	1	type	ed5c5ef80978	a2edec9938a9	listed
-firmware/common/src/node/tests.rs	Store	1	type	91817c1357d0	4644c872b626	listed
-firmware/common/src/node/tests.rs	Store::board	1	function	7a90219d07b5	61088fc8e786	listed
-firmware/common/src/node/tests.rs	Store::capacity	1	function	38fc75c1ea09	47fcad80fd84	listed
-firmware/common/src/node/tests.rs	Store::confirm	1	function	464419d5caa4	d2762569b74d	listed
-firmware/common/src/node/tests.rs	Store::erase_block	1	function	6edef2b4a3f8	d2abe7bcd4c8	listed
-firmware/common/src/node/tests.rs	Store::erase_meta	1	function	81d48487f52d	8c04c34cf92b	listed
-firmware/common/src/node/tests.rs	Store::install	1	function	b0f799b4d72a	00465c32cf8d	listed
-firmware/common/src/node/tests.rs	Store::known_add	1	function	8c71bb651317	92bcd60f5bb1	listed
-firmware/common/src/node/tests.rs	Store::known_load	1	function	be44253fdb26	a55d4aa1b9a0	listed
-firmware/common/src/node/tests.rs	Store::load_admins	1	function	24468dedd54e	f0cd56586794	listed
-firmware/common/src/node/tests.rs	Store::load_control_limits	1	function	0fb232c0aa74	996cc53f853d	listed
-firmware/common/src/node/tests.rs	Store::load_update_starter	1	function	a5c7cb88fec8	65a2307d9719	listed
-firmware/common/src/node/tests.rs	Store::mail_add	1	function	b91905025467	8d8f7e34c5d6	listed
-firmware/common/src/node/tests.rs	Store::on_trial	1	function	94c015140154	163eee25c320	listed
-firmware/common/src/node/tests.rs	Store::ota	1	function	28b6847bf420	b45000d451d7	listed
-firmware/common/src/node/tests.rs	Store::read	1	function	0b1ad2dac7c0	3cf5d7aefc8c	listed
-firmware/common/src/node/tests.rs	Store::read_meta	1	function	6c0c710e627b	3cf5d7aefc8c	listed
-firmware/common/src/node/tests.rs	Store::replay_add	1	function	fd9891d8301a	4489248033be	listed
-firmware/common/src/node/tests.rs	Store::rolled_back	1	function	ceff4a1b6b60	f3d2fb96a667	listed
-firmware/common/src/node/tests.rs	Store::save_admins	1	function	f4dc5c31ac4d	077b4caf240e	listed
-firmware/common/src/node/tests.rs	Store::save_control_limits	1	function	696a82525e69	20ae314b96f0	listed
-firmware/common/src/node/tests.rs	Store::save_mail_keys	1	function	c8f706a68f93	2cf998b01505	listed
-firmware/common/src/node/tests.rs	Store::save_radio	1	function	c2e8b45bbf9b	8a6d66400f05	listed
-firmware/common/src/node/tests.rs	Store::save_sensor_server	1	function	5f21226bc904	f8814163cef5	listed
-firmware/common/src/node/tests.rs	Store::save_update_starter	1	function	0bd91a758cc8	80df46c7b77e	listed
-firmware/common/src/node/tests.rs	Store::write	1	function	f83defa2c408	dd61c1e52d3c	listed
-firmware/common/src/node/tests.rs	Store::write_meta	1	function	acec1bd29301	dd61c1e52d3c	listed
-firmware/common/src/node/tests.rs	a_bundle_with_a_message_that_cannot_be_opened_yet_is_not_signed_for	1	function	8f04e74bf4f9	a21bf2eacb3e	listed
-firmware/common/src/node/tests.rs	a_burst_to_a_radio_that_is_away_for_a_moment_loses_nothing_it_accepted	1	function	928762b2a90a	2f94b8f4ed73	listed
-firmware/common/src/node/tests.rs	a_command_waits_until_its_reply_has_room	1	function	fa9a1c80b924	fe7370efb9cf	listed
-firmware/common/src/node/tests.rs	a_contact_used_again_keeps_its_place_among_the_pinned	1	function	d857455f6adf	e62b0ec56fee	listed
-firmware/common/src/node/tests.rs	a_deposit_nobody_answers_does_not_end_the_message	1	function	65ce859dd930	49e9c508aa9b	listed
-firmware/common/src/node/tests.rs	a_deposit_that_was_lost_is_offered_again	1	function	846161311193	b1a5f702ee55	listed
-firmware/common/src/node/tests.rs	a_file_goes_one_chunk_at_a_time	1	function	63779ad0d071	08650806b5dd	listed
-firmware/common/src/node/tests.rs	a_file_the_recipient_cancels_is_reported_failed	1	function	2dd4268274a0	5ad405103eeb	listed
-firmware/common/src/node/tests.rs	a_file_the_recipient_lost_is_not_reported_delivered	1	function	d5e026a07355	f624858ee554	listed
-firmware/common/src/node/tests.rs	a_full_outbox_does_not_give_up_a_message_that_is_still_being_sent	1	function	c45ac218c58d	10cae7dddbea	listed
-firmware/common/src/node/tests.rs	a_late_acknowledgement_still_counts_for_a_sensor_report	1	function	53d479cda79e	976fcb67d14d	listed
+firmware/common/src/node/sensor.rs	mono_s	1	function	8ab266da1100	a0cc31832e4e	read	fwc-C		not needed
+firmware/common/src/node/sensor.rs	out_until	1	function	5a15cce3a624	00ae332625c7	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	significant	1	function	5114ff70bdae	247c04557cb9	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	slot	1	function	5823eea7463d	3c9ad558cf61	read	fwc-C		comment
+firmware/common/src/node/sensor.rs	tests	1	module	cd76c327d46d	0abdc17b274e	read	fwc-C		not needed	Tests of the sensor cycle helpers
+firmware/common/src/node/sensor.rs	tests::the_count_past_a_limit_survives_a_sleep	1	function	04ebb680b765	92b7bef1409f	read	fwc-C		not needed	Test: the limit count is written to flash, the sequence number is not
+firmware/common/src/node/sensor.rs	tests::timed_reports_need_nothing_remembered_through_a_sleep	1	function	f24f243d9756	9be231f4e985	read	fwc-C		not needed	Test: timed report turns follow from the clock alone
+firmware/common/src/node/tests.rs	<top>	1	top	e24f45391fc6	3625f47dcf0f	read	fwc-C		not needed	Tests of two radio nodes on the PC with hand-moved clock
+firmware/common/src/node/tests.rs	Air	1	type	675d74d8b9cb	28cef5765056	read	fwc-C		not needed	Two nodes and the simulated air between them
+firmware/common/src/node/tests.rs	Air::acked	1	function	a3d1c3e0adae	649e8ce6cd4d	read	fwc-C		not needed	Whether an ack event arrived for a message
+firmware/common/src/node/tests.rs	Air::collect	1	function	806109064904	98c4342dfcee	read	fwc-C		not needed	Moves a node's packets and events, with chosen losses
+firmware/common/src/node/tests.rs	Air::command	1	function	f304f7ee1743	df3f9c34d7a7	read	fwc-C		not needed	Sends a client command to a node
+firmware/common/src/node/tests.rs	Air::deposited	1	function	ae49ba547988	00f23602b762	read	fwc-C		not needed	Whether a deposited event arrived for a message
+firmware/common/src/node/tests.rs	Air::refused	1	function	0a169be4bb62	a1d97a032a7b	read	fwc-C		not needed	Whether a request was refused as queue full
+firmware/common/src/node/tests.rs	Air::run	1	function	c10b7cca58aa	123ee552d605	read	fwc-C		not needed	Advances the clock, running timers and delivering packets
+firmware/common/src/node/tests.rs	Air::sent	1	function	649375bb78b5	d65279f1c2a3	read	fwc-C		not needed	Message ID of the Sent event for a request
+firmware/common/src/node/tests.rs	Air::shown	1	function	55983dfdf57e	ccda6be762d9	read	fwc-C		not needed	Counts direct messages shown with the given ending
+firmware/common/src/node/tests.rs	Air::signs	1	function	054563cc1f00	fd0e0010351d	read	fwc-C		not needed	Whether a node signs delivery of a bundle
+firmware/common/src/node/tests.rs	Radio	1	type	ed5c5ef80978	a2edec9938a9	read	fwc-C		not needed	Node type under test
+firmware/common/src/node/tests.rs	Store	1	type	91817c1357d0	4644c872b626	read	fwc-C		not needed	In-memory flash for the tests
+firmware/common/src/node/tests.rs	Store::board	1	function	7a90219d07b5	61088fc8e786	read	fwc-C		not needed	Test stub: board is Heltec V4
+firmware/common/src/node/tests.rs	Store::capacity	1	function	38fc75c1ea09	47fcad80fd84	read	fwc-C		not needed	Test stub: no update capacity
+firmware/common/src/node/tests.rs	Store::confirm	1	function	464419d5caa4	d2762569b74d	read	fwc-C		not needed	Test stub: records confirm and ends the trial
+firmware/common/src/node/tests.rs	Store::erase_block	1	function	6edef2b4a3f8	d2abe7bcd4c8	read	fwc-C		not needed	Test stub: erase_block fails
+firmware/common/src/node/tests.rs	Store::erase_meta	1	function	81d48487f52d	8c04c34cf92b	read	fwc-C		not needed	Test stub: erase_meta fails
+firmware/common/src/node/tests.rs	Store::install	1	function	b0f799b4d72a	00465c32cf8d	read	fwc-C		not needed	Test stub: install is refused
+firmware/common/src/node/tests.rs	Store::known_add	1	function	8c71bb651317	92bcd60f5bb1	read	fwc-C		not needed	Stores a contact
+firmware/common/src/node/tests.rs	Store::known_load	1	function	be44253fdb26	a55d4aa1b9a0	read	fwc-C		not needed	Loads the stored contacts
+firmware/common/src/node/tests.rs	Store::load_admins	1	function	24468dedd54e	f0cd56586794	read	fwc-C		not needed	Loads the administrators
+firmware/common/src/node/tests.rs	Store::load_control_limits	1	function	0fb232c0aa74	996cc53f853d	read	fwc-C		not needed	Loads the control counter limits
+firmware/common/src/node/tests.rs	Store::load_update_starter	1	function	a5c7cb88fec8	65a2307d9719	read	fwc-C		not needed	Loads who started an update
+firmware/common/src/node/tests.rs	Store::mail_add	1	function	b91905025467	8d8f7e34c5d6	read	fwc-C		not needed	Stores a mail item unless full
+firmware/common/src/node/tests.rs	Store::on_trial	1	function	94c015140154	163eee25c320	read	fwc-C		not needed	Test stub: reports the trial flag
+firmware/common/src/node/tests.rs	Store::ota	1	function	28b6847bf420	b45000d451d7	read	fwc-C		not needed	Update port only when the test enables it
+firmware/common/src/node/tests.rs	Store::read	1	function	0b1ad2dac7c0	3cf5d7aefc8c	read	fwc-C		not needed	Test stub: read fails
+firmware/common/src/node/tests.rs	Store::read_meta	1	function	6c0c710e627b	3cf5d7aefc8c	read	fwc-C		not needed	Test stub: read_meta fails
+firmware/common/src/node/tests.rs	Store::replay_add	1	function	fd9891d8301a	4489248033be	read	fwc-C		not needed	Records a replay entry
+firmware/common/src/node/tests.rs	Store::rolled_back	1	function	ceff4a1b6b60	f3d2fb96a667	read	fwc-C		not needed	Test stub: reports the rolled back flag
+firmware/common/src/node/tests.rs	Store::save_admins	1	function	f4dc5c31ac4d	077b4caf240e	read	fwc-C		not needed	Stores the administrators
+firmware/common/src/node/tests.rs	Store::save_control_limits	1	function	696a82525e69	20ae314b96f0	read	fwc-C		not needed	Stores the control counter limits
+firmware/common/src/node/tests.rs	Store::save_mail_keys	1	function	c8f706a68f93	2cf998b01505	read	fwc-C		not needed	Test stub: saving mail keys succeeds
+firmware/common/src/node/tests.rs	Store::save_radio	1	function	c2e8b45bbf9b	8a6d66400f05	read	fwc-C		not needed	Test stub: radio settings are not kept
+firmware/common/src/node/tests.rs	Store::save_sensor_server	1	function	5f21226bc904	f8814163cef5	read	fwc-C		not needed	Test stub: saving the sensor server succeeds
+firmware/common/src/node/tests.rs	Store::save_update_starter	1	function	0bd91a758cc8	80df46c7b77e	read	fwc-C		not needed	Stores who started an update
+firmware/common/src/node/tests.rs	Store::write	1	function	f83defa2c408	dd61c1e52d3c	read	fwc-C		not needed	Test stub: write fails
+firmware/common/src/node/tests.rs	Store::write_meta	1	function	acec1bd29301	dd61c1e52d3c	read	fwc-C		not needed	Test stub: write_meta fails
+firmware/common/src/node/tests.rs	a_bundle_with_a_message_that_cannot_be_opened_yet_is_not_signed_for	1	function	8f04e74bf4f9	a21bf2eacb3e	read	fwc-C		not needed	Test: a bundle that cannot be opened yet is not signed
+firmware/common/src/node/tests.rs	a_burst_to_a_radio_that_is_away_for_a_moment_loses_nothing_it_accepted	1	function	928762b2a90a	2f94b8f4ed73	read	fwc-C		not needed	Test: a burst to an absent radio loses nothing accepted
+firmware/common/src/node/tests.rs	a_command_waits_until_its_reply_has_room	1	function	fa9a1c80b924	fe7370efb9cf	read	fwc-C		not needed	Test: a command waits for room for its reply
+firmware/common/src/node/tests.rs	a_contact_used_again_keeps_its_place_among_the_pinned	1	function	d857455f6adf	e62b0ec56fee	read	fwc-C		not needed	Test: a contact used again stays pinned
+firmware/common/src/node/tests.rs	a_deposit_nobody_answers_does_not_end_the_message	1	function	65ce859dd930	49e9c508aa9b	read	fwc-C		not needed	Test: an unanswered deposit does not end the message
+firmware/common/src/node/tests.rs	a_deposit_that_was_lost_is_offered_again	1	function	846161311193	b1a5f702ee55	read	fwc-C		not needed	Test: a lost deposit is offered again
+firmware/common/src/node/tests.rs	a_file_goes_one_chunk_at_a_time	1	function	63779ad0d071	08650806b5dd	read	fwc-C		comment	Scenario: a file goes one chunk at a time
+firmware/common/src/node/tests.rs	a_file_the_recipient_cancels_is_reported_failed	1	function	2dd4268274a0	5ad405103eeb	read	fwc-C		not needed	Test: a file the recipient cancels is reported failed
+firmware/common/src/node/tests.rs	a_file_the_recipient_lost_is_not_reported_delivered	1	function	d5e026a07355	f624858ee554	read	fwc-C		not needed	Test: a file the recipient lost is reported failed
+firmware/common/src/node/tests.rs	a_full_outbox_does_not_give_up_a_message_that_is_still_being_sent	1	function	c45ac218c58d	10cae7dddbea	read	fwc-C		not needed	Test: a full outbox keeps a message still being sent
+firmware/common/src/node/tests.rs	a_late_acknowledgement_still_counts_for_a_sensor_report	1	function	53d479cda79e	976fcb67d14d	read	fwc-C		not needed	Test: a late acknowledgement still counts
 firmware/common/src/node/tests.rs	a_lost_report_is_sent_again	1	function	da549daea8db	9dfd126a13c6	listed
-firmware/common/src/node/tests.rs	a_message_at_a_post_office_is_shown_once_also_when_this_radio_carries_it	1	function	3f1f68612c30	83164543c928	listed
-firmware/common/src/node/tests.rs	a_modem_keeps_reading_its_sensor	1	function	2f1bc1f2e465	df9b22f296b9	listed
+firmware/common/src/node/tests.rs	a_message_at_a_post_office_is_shown_once_also_when_this_radio_carries_it	1	function	3f1f68612c30	83164543c928	read	fwc-C		not needed	Test: a message held by a post office is shown once
+firmware/common/src/node/tests.rs	a_modem_keeps_reading_its_sensor	1	function	2f1bc1f2e465	df9b22f296b9	read	fwc-C		not needed	Scenario: a modem still reads its sensor
 firmware/common/src/node/tests.rs	a_node_on_trial_reports_to_the_administrator_and_is_confirmed_at_once	1	function	29c8e041d879	947bf48df0a9	listed
-firmware/common/src/node/tests.rs	a_packet_the_radio_task_cannot_take_is_counted	1	function	ccb64eb529dd	322685e8ba0c	listed
-firmware/common/src/node/tests.rs	a_post_office_without_room_does_not_take_a_message	1	function	4abc3ea08b28	c2daec172ae4	listed
+firmware/common/src/node/tests.rs	a_packet_the_radio_task_cannot_take_is_counted	1	function	ccb64eb529dd	322685e8ba0c	read	fwc-C		not needed	Test: a packet the radio queue cannot take is counted
+firmware/common/src/node/tests.rs	a_post_office_without_room_does_not_take_a_message	1	function	4abc3ea08b28	c2daec172ae4	read	fwc-C		not needed	Test: a full post office takes nothing until there is room
 firmware/common/src/node/tests.rs	a_question_is_answered_when_every_report_was_lost	1	function	5b735431c27d	ef185e89f5f3	listed
-firmware/common/src/node/tests.rs	a_radio_said_to_move_counts_as_moving_and_so_does_one_whose_position_moves	1	function	6cc37f5eaf69	28985c0cb3d5	listed
+firmware/common/src/node/tests.rs	a_radio_said_to_move_counts_as_moving_and_so_does_one_whose_position_moves	1	function	6cc37f5eaf69	28985c0cb3d5	read	fwc-C		not needed	Test: moving radios are marked mobile and stop after a while
 firmware/common/src/node/tests.rs	a_received_channel_message_carries_the_area_it_was_sent_to	1	function	599feb351b49	03b8cb510f49	listed
 firmware/common/src/node/tests.rs	a_restart_that_was_no_update_tells_nothing_and_forgets_the_starter	1	function	9eb08e4f720c	74442b703242	listed
 firmware/common/src/node/tests.rs	a_rollback_is_reported_once_the_old_firmware_is_back	1	function	5ae3775096ba	5e6e9068d754	listed
-firmware/common/src/node/tests.rs	a_sensor_reports_to_its_server_and_to_its_owner_when_that_is_silent	1	function	38daebcd5d50	cd8018fd4dfa	listed
-firmware/common/src/node/tests.rs	a_sleeping_sensor_node_wakes_its_radio_in_modem_mode	1	function	436a5efef7ee	e1055dc31cbe	listed
-firmware/common/src/node/tests.rs	a_strangers_file_is_not_sent_before_it_is_taken	1	function	a5312508c87f	1abf680d4173	listed
+firmware/common/src/node/tests.rs	a_sensor_reports_to_its_server_and_to_its_owner_when_that_is_silent	1	function	38daebcd5d50	cd8018fd4dfa	read	fwc-C		not needed	Scenario: sensor report to the server with fallback to the owner
+firmware/common/src/node/tests.rs	a_sleeping_sensor_node_wakes_its_radio_in_modem_mode	1	function	436a5efef7ee	e1055dc31cbe	read	fwc-C		not needed	Scenario: a sleeping sensor node wakes its radio in modem mode too
+firmware/common/src/node/tests.rs	a_strangers_file_is_not_sent_before_it_is_taken	1	function	a5312508c87f	1abf680d4173	read	fwc-C		not needed	Test: a stranger's file waits for a yes
 firmware/common/src/node/tests.rs	a_trial_the_administrator_never_answers_is_rolled_back	1	function	805a5e0c07bd	3147276fab7a	listed
-firmware/common/src/node/tests.rs	a_usb_modem_whose_host_went_silent_is_a_node_again	1	function	8d76a1c24739	e0e0774ac4b7	listed
-firmware/common/src/node/tests.rs	all_accounted_for	1	function	71cd5bf757a3	fe7ec95b2172	listed
-firmware/common/src/node/tests.rs	alone	1	function	0d5651523e8a	98a9be77de70	listed
-firmware/common/src/node/tests.rs	an_offer_that_never_reached_the_post_office_is_dropped_when_the_message_arrives	1	function	e11c45867f54	8099ef00b487	listed
-firmware/common/src/node/tests.rs	burst	1	function	d2057e200b7d	bde9a7a8996f	listed
-firmware/common/src/node/tests.rs	command_frame	1	function	697c8818ab53	ddd74df3c3cb	listed
-firmware/common/src/node/tests.rs	events_out	1	function	04036d27ce21	368a14157d21	listed
-firmware/common/src/node/tests.rs	every_message_of_a_full_outbox_arrives_if_the_recipient_is_back_within_the_window	1	function	d8bb70a3368f	112cd9661de2	listed
-firmware/common/src/node/tests.rs	every_message_of_a_full_outbox_is_given_up_once_and_never_shown_later	1	function	9bd80e6c8ba5	57f86e12e6da	listed
-firmware/common/src/node/tests.rs	file_arrived	1	function	3668829d34e7	2518635c211a	listed
-firmware/common/src/node/tests.rs	file_end	1	function	fe746d06587f	2ee030e93ca1	listed
-firmware/common/src/node/tests.rs	file_on_its_way	1	function	bb3a699c801b	4bd91badf418	listed
-firmware/common/src/node/tests.rs	file_seconds	1	function	7966a4aa64c7	93714a68a146	listed
-firmware/common/src/node/tests.rs	file_told	1	function	ede88046c3ee	052212b73e92	listed
-firmware/common/src/node/tests.rs	given_up	1	function	2d1b847daf5d	a1c83758a804	listed
+firmware/common/src/node/tests.rs	a_usb_modem_whose_host_went_silent_is_a_node_again	1	function	8d76a1c24739	e0e0774ac4b7	read	fwc-C		not needed	Scenario: a silent USB host loses the modem mode
+firmware/common/src/node/tests.rs	all_accounted_for	1	function	71cd5bf757a3	fe7ec95b2172	read	fwc-C		not needed	Checks every burst command was accepted once or refused
+firmware/common/src/node/tests.rs	alone	1	function	0d5651523e8a	98a9be77de70	read	fwc-C		not needed	Serializes tests and empties the global channels
+firmware/common/src/node/tests.rs	an_offer_that_never_reached_the_post_office_is_dropped_when_the_message_arrives	1	function	e11c45867f54	8099ef00b487	read	fwc-C		not needed	Test: an unsent post office offer is dropped on delivery
+firmware/common/src/node/tests.rs	burst	1	function	d2057e200b7d	bde9a7a8996f	read	fwc-C		not needed	Sends a burst of numbered messages
+firmware/common/src/node/tests.rs	command_frame	1	function	697c8818ab53	ddd74df3c3cb	read	fwc-C		not needed	Encodes a command as a client frame
+firmware/common/src/node/tests.rs	events_out	1	function	04036d27ce21	368a14157d21	read	fwc-C		not needed	Drains the events sent on USB
+firmware/common/src/node/tests.rs	every_message_of_a_full_outbox_arrives_if_the_recipient_is_back_within_the_window	1	function	d8bb70a3368f	112cd9661de2	read	fwc-C		not needed	Test: all outbox messages arrive if the recipient returns in time
+firmware/common/src/node/tests.rs	every_message_of_a_full_outbox_is_given_up_once_and_never_shown_later	1	function	9bd80e6c8ba5	57f86e12e6da	read	fwc-C		not needed	Test: outbox messages are given up once and never shown later
+firmware/common/src/node/tests.rs	file_arrived	1	function	3668829d34e7	2518635c211a	read	fwc-C		not needed	Whether both sides reported the file done
+firmware/common/src/node/tests.rs	file_end	1	function	fe746d06587f	2ee030e93ca1	read	fwc-C		comment	What a node was told about the end of a file
+firmware/common/src/node/tests.rs	file_on_its_way	1	function	bb3a699c801b	4bd91badf418	read	fwc-C		comment	Starts a file and returns its ID
+firmware/common/src/node/tests.rs	file_seconds	1	function	7966a4aa64c7	93714a68a146	read	fwc-C		comment	Lets seconds pass with the file timer
+firmware/common/src/node/tests.rs	file_told	1	function	ede88046c3ee	052212b73e92	read	fwc-C		comment	What the sender's app was told about its file
+firmware/common/src/node/tests.rs	given_up	1	function	2d1b847daf5d	a1c83758a804	read	fwc-C		not needed	Whether the app was told a message is undelivered
 firmware/common/src/node/tests.rs	impl Air	1	type	83d8e84e9334	69dfb27c53a8	listed
 firmware/common/src/node/tests.rs	impl OtaPort for Store	1	type	6d3bcfbf75b3	7283781ac90e	listed
 firmware/common/src/node/tests.rs	impl Settings for Store	1	type	dce664d854ff	d14c245a8941	listed
 firmware/common/src/node/tests.rs	impl Staging for Store	1	type	316bde588d45	0ab5d012be71	listed
 firmware/common/src/node/tests.rs	joining_a_channel_again_changes_its_area_and_the_app_hears_it	1	function	fcbdc1942d0a	e7fcccd81b62	listed
-firmware/common/src/node/tests.rs	messages_lost_in_a_row_can_still_be_read_when_they_are_sent_again	1	function	93ca43452833	147f1fd25d09	listed
-firmware/common/src/node/tests.rs	node	1	function	da1914c8c235	8f2a7e34f2a7	listed
-firmware/common/src/node/tests.rs	node_with	1	function	68bf41ad199c	d14b186fd494	listed
-firmware/common/src/node/tests.rs	offers_of_pushed_out_messages_make_room_for_new_ones	1	function	6717c93fef3e	9dfd5c6c8548	listed
-firmware/common/src/node/tests.rs	one_too_many	1	function	8fa7164105a2	537ab5ed072c	listed
+firmware/common/src/node/tests.rs	messages_lost_in_a_row_can_still_be_read_when_they_are_sent_again	1	function	93ca43452833	147f1fd25d09	read	fwc-C		not needed	Test: messages lost in a row are read when resent
+firmware/common/src/node/tests.rs	node	1	function	da1914c8c235	8f2a7e34f2a7	read	fwc-C		not needed	A fresh node with a new identity
+firmware/common/src/node/tests.rs	node_with	1	function	68bf41ad199c	d14b186fd494	read	fwc-C		not needed	Builds a leaked node from an identity and flash
+firmware/common/src/node/tests.rs	offers_of_pushed_out_messages_make_room_for_new_ones	1	function	6717c93fef3e	9dfd5c6c8548	read	fwc-C		not needed	Test: offers of pushed out messages make room for new ones
+firmware/common/src/node/tests.rs	one_too_many	1	function	8fa7164105a2	537ab5ed072c	read	fwc-C		not needed	Fills the outbox so that one message is pushed out
 firmware/common/src/node/tests.rs	only_an_administrator_gets_the_report	1	function	adaae54b5d1a	25ed10cef861	listed
 firmware/common/src/node/tests.rs	relay	1	module	4a23c469a3ba	5da048b4c1da	listed
 firmware/common/src/node/tests.rs	relay::a_stranger_and_a_replayed_command_change_nothing	1	function	b55c52114891	84879048fdb7	listed
@@ -715,125 +715,125 @@ firmware/common/src/node/tests.rs	relay::secs	1	function	2675ce3dcfc1	d8f688a202
 firmware/common/src/node/tests.rs	relay::the_longest_time_clamps_every_request_and_a_repeat_cannot_stretch_it	1	function	a0eb3eb746a7	ff725531e30b	listed
 firmware/common/src/node/tests.rs	relay::zero_seconds_means_constant_unless_a_longest_time_is_set	1	function	9cbc4895dd8f	a6a57e723bb9	listed
 firmware/common/src/node/tests.rs	remote	1	function	b3f4d802e742	d0243f8a0e2a	listed
-firmware/common/src/node/tests.rs	restart_scenario	1	function	5a1578dc5478	cea5a2129ed6	listed
-firmware/common/src/node/tests.rs	scan_scenario	1	function	f5cffa96ec7b	489666ac7603	listed
-firmware/common/src/node/tests.rs	send_file	1	function	892251c6afe6	f9af77db67f5	listed
-firmware/common/src/node/tests.rs	send_file_from_anyone	1	function	e80133c85ff6	fb277951f8eb	listed
-firmware/common/src/node/tests.rs	send_to_absent	1	function	6aec325feca5	0b876dc63900	listed
+firmware/common/src/node/tests.rs	restart_scenario	1	function	5a1578dc5478	cea5a2129ed6	read	fwc-C		comment	Scenario: the second node restarts
+firmware/common/src/node/tests.rs	scan_scenario	1	function	f5cffa96ec7b	489666ac7603	read	fwc-C		comment	Scenario: a scan answered by a repeater
+firmware/common/src/node/tests.rs	send_file	1	function	892251c6afe6	f9af77db67f5	read	fwc-C		comment	Sends a file as a friend of the recipient
+firmware/common/src/node/tests.rs	send_file_from_anyone	1	function	e80133c85ff6	fb277951f8eb	read	fwc-C		not needed	Uploads and sends a file without the friend list
+firmware/common/src/node/tests.rs	send_to_absent	1	function	6aec325feca5	0b876dc63900	read	fwc-C		not needed	Sends to an absent contact with the second node as post office
 firmware/common/src/node/tests.rs	states	1	function	abef61cafd51	7a32ae0a8c88	listed
-firmware/common/src/node/tests.rs	stopping_another_file_changes_nothing	1	function	a98814f79113	620a4acb77b2	listed
-firmware/common/src/node/tests.rs	talking	1	function	8cd521aeb3d1	b500d07a5baf	listed
-firmware/common/src/node/tests.rs	the_app_hears_deposited_when_the_post_office_answers	1	function	998ebe131213	c4b35daa8424	listed
-firmware/common/src/node/tests.rs	the_app_of_the_recipient_can_stop_a_file	1	function	6dab862aef0e	67d6ea5e552b	listed
-firmware/common/src/node/tests.rs	the_app_of_the_sender_can_stop_a_file	1	function	efb706962b98	8563b2aba622	listed
-firmware/common/src/node/tests.rs	the_node_lets_the_other_tasks_run_between_commands	1	function	2156d3d31588	74f9435141ca	listed
+firmware/common/src/node/tests.rs	stopping_another_file_changes_nothing	1	function	a98814f79113	620a4acb77b2	read	fwc-C		not needed	Test: stopping another file ID changes nothing
+firmware/common/src/node/tests.rs	talking	1	function	8cd521aeb3d1	b500d07a5baf	read	fwc-C		not needed	Two nodes with sessions in both directions
+firmware/common/src/node/tests.rs	the_app_hears_deposited_when_the_post_office_answers	1	function	998ebe131213	c4b35daa8424	read	fwc-C		not needed	Test: deposited is reported when the post office answers
+firmware/common/src/node/tests.rs	the_app_of_the_recipient_can_stop_a_file	1	function	6dab862aef0e	67d6ea5e552b	read	fwc-C		not needed	Test: the recipient's app can stop a file
+firmware/common/src/node/tests.rs	the_app_of_the_sender_can_stop_a_file	1	function	efb706962b98	8563b2aba622	read	fwc-C		not needed	Test: the sender's app can stop a file
+firmware/common/src/node/tests.rs	the_node_lets_the_other_tasks_run_between_commands	1	function	2156d3d31588	74f9435141ca	read	fwc-C		not needed	Test: the node yields between commands
 firmware/common/src/node/tests.rs	the_route_stored_before_the_radio_switch_outlives_the_one_in_the_router	1	function	98799de84543	ab2b5ff835fa	listed
-firmware/common/src/node/tests.rs	the_sender_hears_not_delivered_yet_also_when_its_post_office_is_out_of_reach	1	function	84ccb434c826	0eafa04a114d	listed
-firmware/common/src/node/tests.rs	turn	1	function	dedaafd3a9cd	001e4dec954c	listed
-firmware/common/src/node/tests.rs	two_radios_post_office_mail_receipts_replays_and_forged_packets	1	function	ada73b8cf36f	a69c2598d4f6	listed
+firmware/common/src/node/tests.rs	the_sender_hears_not_delivered_yet_also_when_its_post_office_is_out_of_reach	1	function	84ccb434c826	0eafa04a114d	read	fwc-C		not needed	Test: held notice also when the post office is out of reach
+firmware/common/src/node/tests.rs	turn	1	function	dedaafd3a9cd	001e4dec954c	read	fwc-C		not needed	Polls the node loop once
+firmware/common/src/node/tests.rs	two_radios_post_office_mail_receipts_replays_and_forged_packets	1	function	ada73b8cf36f	a69c2598d4f6	read	fwc-C		not needed	Test: post office mail, receipts, replays and forged packets, then further scenarios
 firmware/common/src/node/tests.rs	updated	1	function	f14f1b888fcd	2357cb6bddf4	listed
-firmware/common/src/node/tones.rs	<top>	1	top	7f8f6d85b530	3064df44bd0f	listed
-firmware/common/src/node/tones.rs	FwNode::ring	1	function	9adbd97c6ead	db4d912a529d	listed
-firmware/common/src/node/tones.rs	FwNode::ring_message	1	function	54f0b87baf81	4a255fe18e37	listed
-firmware/common/src/node/tones.rs	FwNode::tone_block	1	function	71168cfd8eec	578ca70f55f1	listed
-firmware/common/src/node/tones.rs	FwNode::tone_command	1	function	969532d097d9	694feeb5aa66	listed
+firmware/common/src/node/tones.rs	<top>	1	top	7f8f6d85b530	3064df44bd0f	read	fwc-C		comment
+firmware/common/src/node/tones.rs	FwNode::ring	1	function	9adbd97c6ead	db4d912a529d	read	fwc-C		not needed
+firmware/common/src/node/tones.rs	FwNode::ring_message	1	function	54f0b87baf81	4a255fe18e37	read	fwc-C		not needed
+firmware/common/src/node/tones.rs	FwNode::tone_block	1	function	71168cfd8eec	578ca70f55f1	read	fwc-C		not needed
+firmware/common/src/node/tones.rs	FwNode::tone_command	1	function	969532d097d9	694feeb5aa66	read	fwc-C		comment
 firmware/common/src/node/tones.rs	impl FwNode	1	type	53ff402862af	596b5c199a2b	listed
-firmware/common/src/node/tones.rs	send_tones	1	function	ef9ab17a36b6	29f56100d04b	listed
-firmware/common/src/ota.rs	<top>	1	top	114b0d4f829b	094e2baef00b	listed
-firmware/common/src/ota.rs	INSTALL_DELAY_LOCAL	1	const	15d7f29d5f77	25298ed70728	listed
-firmware/common/src/ota.rs	INSTALL_DELAY_REMOTE	1	const	9530072abc2f	442576dcbd57	listed
-firmware/common/src/ota.rs	OtaManager	1	type	f0269af26fb4	bdd310c81818	listed
-firmware/common/src/ota.rs	OtaManager::current	1	function	7c40396bd6b4	e49d3f441fda	listed
-firmware/common/src/ota.rs	OtaManager::deadline	1	function	61db22abc1f6	dfc589b42e1b	listed
-firmware/common/src/ota.rs	OtaManager::default	1	function	dc9bffa68327	aefc30da52c9	listed
-firmware/common/src/ota.rs	OtaManager::handle	1	function	f6efc7d358b7	276867112eed	listed
-firmware/common/src/ota.rs	OtaManager::heard_from	1	function	68fbfca54a4c	8e0c9968b32a	listed
-firmware/common/src/ota.rs	OtaManager::info	1	function	c610014f1200	e959b8df514b	listed
-firmware/common/src/ota.rs	OtaManager::installing_for	1	function	28144d785464	a699c6a8db40	listed
-firmware/common/src/ota.rs	OtaManager::new	1	function	0ea3bd90a75a	33e0d2323754	listed
-firmware/common/src/ota.rs	OtaManager::on_timer	1	function	6f13828f07f1	2b6e11700ad5	listed
-firmware/common/src/ota.rs	OtaManager::on_trial	1	function	d895a49a1b04	cbf184f5d638	listed
-firmware/common/src/ota.rs	OtaManager::report_to	1	function	7b45341327b8	9a1eda85094d	listed
-firmware/common/src/ota.rs	OtaManager::start	1	function	614e7d4556e6	836f946913f8	listed
-firmware/common/src/ota.rs	OtaManager::started_by	1	function	781b9932d74b	d49aa1b31a11	listed
-firmware/common/src/ota.rs	OtaManager::state	1	function	7e207b165507	fe724aba0e67	listed
-firmware/common/src/ota.rs	OtaManager::take_report	1	function	28910ef7c462	35667ac3dd07	listed
-firmware/common/src/ota.rs	OtaPort	1	type	121de0221ae7	3b0ad9e1fcb6	listed
-firmware/common/src/ota.rs	OtaPort::confirm	1	function	dc346967288c	7c5ce0458976	listed
-firmware/common/src/ota.rs	OtaPort::fast_buffers	1	function	7398e906877b	240653d348a4	listed
-firmware/common/src/ota.rs	OtaPort::has_rollback	1	function	d6bc16b6d2cc	8f43fdd4a7f6	listed
-firmware/common/src/ota.rs	OtaPort::on_trial	1	function	bbe895ef6481	8f43fdd4a7f6	listed
-firmware/common/src/ota.rs	OtaPort::rolled_back	1	function	c29b0927d4ab	8f43fdd4a7f6	listed
-firmware/common/src/ota.rs	REPORT_WAIT	1	const	3351c21f0f63	dd1d8adef389	listed
-firmware/common/src/ota.rs	TRIAL_SECS	1	const	72aa1c964964	36c9d6322ca7	listed
-firmware/common/src/ota.rs	fw_version	1	function	ae13f443cef1	a19593342735	listed
+firmware/common/src/node/tones.rs	send_tones	1	function	67aebe2c9609	29f56100d04b	read	fwc-C		not needed
+firmware/common/src/ota.rs	<top>	1	top	114b0d4f829b	094e2baef00b	read	fwc-C		comment
+firmware/common/src/ota.rs	INSTALL_DELAY_LOCAL	1	const	15d7f29d5f77	25298ed70728	read	fwc-C		comment
+firmware/common/src/ota.rs	INSTALL_DELAY_REMOTE	1	const	9530072abc2f	442576dcbd57	read	fwc-C		not needed
+firmware/common/src/ota.rs	OtaManager	1	type	bcb1020879be	bdd310c81818	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::current	1	function	7846564db734	e49d3f441fda	read	fwc-C		not needed
+firmware/common/src/ota.rs	OtaManager::deadline	1	function	fac4713514d1	dfc589b42e1b	read	fwc-C		not needed
+firmware/common/src/ota.rs	OtaManager::default	1	function	86a69ae9504e	aefc30da52c9	read	fwc-C		not needed
+firmware/common/src/ota.rs	OtaManager::handle	1	function	f6efc7d358b7	276867112eed	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::heard_from	1	function	68fbfca54a4c	8e0c9968b32a	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::info	1	function	c610014f1200	e959b8df514b	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::installing_for	1	function	28144d785464	a699c6a8db40	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::new	1	function	2ccfa641acee	33e0d2323754	read	fwc-C		not needed
+firmware/common/src/ota.rs	OtaManager::on_timer	1	function	6f13828f07f1	2b6e11700ad5	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::on_trial	1	function	d895a49a1b04	cbf184f5d638	read	fwc-C		not needed
+firmware/common/src/ota.rs	OtaManager::report_to	1	function	7b45341327b8	9a1eda85094d	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::start	1	function	614e7d4556e6	836f946913f8	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::started_by	1	function	781b9932d74b	d49aa1b31a11	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::state	1	function	aba553f5b062	fe724aba0e67	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaManager::take_report	1	function	28910ef7c462	35667ac3dd07	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaPort	1	type	121de0221ae7	3b0ad9e1fcb6	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaPort::confirm	1	function	dc346967288c	7c5ce0458976	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaPort::fast_buffers	1	function	7398e906877b	240653d348a4	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaPort::has_rollback	1	function	d6bc16b6d2cc	8f43fdd4a7f6	read	fwc-C		not needed
+firmware/common/src/ota.rs	OtaPort::on_trial	1	function	bbe895ef6481	8f43fdd4a7f6	read	fwc-C		comment
+firmware/common/src/ota.rs	OtaPort::rolled_back	1	function	c29b0927d4ab	8f43fdd4a7f6	read	fwc-C		not needed
+firmware/common/src/ota.rs	REPORT_WAIT	1	const	3351c21f0f63	dd1d8adef389	read	fwc-C		comment
+firmware/common/src/ota.rs	TRIAL_SECS	1	const	72aa1c964964	36c9d6322ca7	read	fwc-C		comment
+firmware/common/src/ota.rs	fw_version	1	function	ae13f443cef1	a19593342735	read	fwc-C		not needed
 firmware/common/src/ota.rs	impl Default for OtaManager	1	type	030320ed0f88	3f33a2b49109	listed
 firmware/common/src/ota.rs	impl OtaManager	1	type	2c2362bd17ab	3f06bd5a7a1f	listed
-firmware/common/src/ota.rs	release_key	1	function	8c8624e0f887	68e2ef93d387	listed
-firmware/common/src/ota/fast.rs	<top>	1	top	6a87fcb92e2e	44b8d13920de	listed
-firmware/common/src/ota/fast.rs	Filling	1	type	5c3ce1ba32da	f22782b53a60	listed
-firmware/common/src/ota/fast.rs	NUDGE	1	const	87633258f2c4	56253fbd82be	listed
-firmware/common/src/ota/fast.rs	OtaManager::fast_data	1	function	b6975c62edce	f4320416dfaf	listed
-firmware/common/src/ota/fast.rs	OtaManager::fast_send	1	function	8a30204f8e48	4b8da4009ac1	listed
-firmware/common/src/ota/fast.rs	OtaManager::fast_start	1	function	5434953f5d07	bba4d3b78a60	listed
-firmware/common/src/ota/fast.rs	OtaManager::fast_store	1	function	b6abd9ee81fc	f353bc823ca3	listed
-firmware/common/src/ota/fast.rs	OtaManager::fast_timer	1	function	36c9baeddc01	4f8b85b56644	listed
-firmware/common/src/ota/fast.rs	OtaManager::on_fast	1	function	8defdc50bacc	013ded7330b3	listed
-firmware/common/src/ota/fast.rs	OtaManager::switching_for	1	function	f07d690c1f8c	4a4263afe1b6	listed
-firmware/common/src/ota/fast.rs	OtaManager::take_remote_reply	1	function	ef614bdce8b1	ca94dd6a94e2	listed
-firmware/common/src/ota/fast.rs	Phase	1	type	5c5460fcbd65	2b8b53620d71	listed
-firmware/common/src/ota/fast.rs	Plan	1	type	4c6de4ce403b	fe5ca484092f	listed
-firmware/common/src/ota/fast.rs	SWITCH_LOCAL	1	const	a30ad2bed130	7a041df25143	listed
-firmware/common/src/ota/fast.rs	SWITCH_REMOTE	1	const	0f0effe91a2a	a36a4ea372b9	listed
-firmware/common/src/ota/fast.rs	Sending	1	type	3359c8c06f37	8cfd9f82f2c5	listed
-firmware/common/src/ota/fast.rs	Sending::fill	1	function	963292121556	29c6cbde5b93	listed
-firmware/common/src/ota/fast.rs	Sending::serve	1	function	5005e0d1aaa6	c0f6d550d6d3	listed
-firmware/common/src/ota/fast.rs	State	1	type	72d9933db1ee	a5895d1516f4	listed
-firmware/common/src/ota/fast.rs	State::buffers	1	function	de4db89462a4	00d0c67c466c	listed
-firmware/common/src/ota/fast.rs	State::busy	1	function	b0c5ad3bea3a	82aaa2eebb0d	listed
-firmware/common/src/ota/fast.rs	State::deadline	1	function	8c3211e2d825	239765920511	listed
-firmware/common/src/ota/fast.rs	State::new	1	function	09d400eee20b	d4b93bc26128	listed
-firmware/common/src/ota/fast.rs	State::put	1	function	2169084a9305	5cf69bdb4dec	listed
-firmware/common/src/ota/fast.rs	State::take	1	function	449811ea7433	7b758994d48f	listed
-firmware/common/src/ota/fast.rs	end_text	1	function	3f3d788d1045	fe522dee8c4c	listed
+firmware/common/src/ota.rs	release_key	1	function	8c8624e0f887	68e2ef93d387	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	<top>	1	top	6a87fcb92e2e	44b8d13920de	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	Filling	1	type	320b6516a3a4	f22782b53a60	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	NUDGE	1	const	87633258f2c4	56253fbd82be	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	OtaManager::fast_data	1	function	b6975c62edce	f4320416dfaf	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	OtaManager::fast_send	1	function	8a30204f8e48	4b8da4009ac1	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	OtaManager::fast_start	1	function	5434953f5d07	bba4d3b78a60	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	OtaManager::fast_store	1	function	b6abd9ee81fc	f353bc823ca3	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	OtaManager::fast_timer	1	function	36c9baeddc01	4f8b85b56644	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	OtaManager::on_fast	1	function	8defdc50bacc	013ded7330b3	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	OtaManager::switching_for	1	function	f07d690c1f8c	4a4263afe1b6	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	OtaManager::take_remote_reply	1	function	ef614bdce8b1	ca94dd6a94e2	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	Phase	1	type	28d372bb4bc6	2b8b53620d71	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	Plan	1	type	4c6de4ce403b	fe5ca484092f	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	SWITCH_LOCAL	1	const	a30ad2bed130	7a041df25143	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	SWITCH_REMOTE	1	const	4c7e6529206f	a36a4ea372b9	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	Sending	1	type	67743e332be4	8cfd9f82f2c5	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	Sending::fill	1	function	963292121556	29c6cbde5b93	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	Sending::serve	1	function	5005e0d1aaa6	c0f6d550d6d3	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	State	1	type	52147c639148	a5895d1516f4	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	State::buffers	1	function	de4db89462a4	00d0c67c466c	read	fwc-C		comment
+firmware/common/src/ota/fast.rs	State::busy	1	function	4f131eb9c217	82aaa2eebb0d	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	State::deadline	1	function	29acecd403f1	239765920511	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	State::new	1	function	bfe544b186ca	d4b93bc26128	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	State::put	1	function	c9ac1c4a9005	5cf69bdb4dec	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	State::take	1	function	7299cb1c2ade	7b758994d48f	read	fwc-C		not needed
+firmware/common/src/ota/fast.rs	end_text	1	function	9e41e9975374	fe522dee8c4c	read	fwc-C		not needed
 firmware/common/src/ota/fast.rs	impl OtaManager	1	type	0f440f60f43c	3f06bd5a7a1f	listed
 firmware/common/src/ota/fast.rs	impl Sending	1	type	c3f951b31342	e91e47297c45	listed
 firmware/common/src/ota/fast.rs	impl State	1	type	1726fb887001	cce37b11e127	listed
-firmware/common/src/ota/fast.rs	sender_event	1	function	9ae24c7c7e6a	0cdab0faa9ea	listed
-firmware/common/src/power.rs	<top>	1	top	199db1dcffab	9d9212bd0c49	listed
-firmware/common/src/power.rs	BASE_MA_X10	1	const	2a1e25c53c40	e1ba3a0eddbc	listed
-firmware/common/src/power.rs	BATTERY_MV	1	const	5a165cfe9c0c	e07f377e0222	listed
-firmware/common/src/power.rs	CAPACITY_MAH	1	const	b0d74354d55e	e07f377e0222	listed
-firmware/common/src/power.rs	EXT_POWER	1	const	d4a33c7fb6bc	7a7b0e3ff000	listed
-firmware/common/src/power.rs	GPS_MA_X10	1	const	ce324423aa0d	e07f377e0222	listed
-firmware/common/src/power.rs	NOISE_SEEN	1	const	99e25a1c4168	f75dd0df63cd	listed
-firmware/common/src/power.rs	NOISE_X16	1	const	e2874c0bec05	227c722e9458	listed
-firmware/common/src/power.rs	RX_MA_X10	1	const	7148f930de1d	15d09f9fae13	listed
-firmware/common/src/power.rs	SAMPLES	1	const	782e77560043	69edf271d1c7	listed
-firmware/common/src/power.rs	SAMPLE_EVERY_S	1	const	c15695d834d0	85f7c7f13606	listed
-firmware/common/src/power.rs	TEMP_DC	1	const	fd2cea25b194	dc58bbebfe8b	listed
-firmware/common/src/power.rs	TX_EXTRA_MA_X10	1	const	96b7cbd664f4	e07f377e0222	listed
-firmware/common/src/power.rs	noise_floor	1	function	2fa656b998ba	b14e3b26d808	listed
-firmware/common/src/power.rs	note_packet	1	function	0e92b19ec182	04a85e389231	listed
-firmware/common/src/power.rs	set_profile	1	function	2a24c81bd22b	cd2b63492442	listed
-firmware/common/src/power.rs	store_battery	1	function	9403c706a11a	01b46c2e19aa	listed
-firmware/common/src/power.rs	temperature_dc	1	function	5b0b9c5a1ee9	8a961ad35e30	listed
-firmware/common/src/power.rs	tx_ma_x10	1	function	480c3dce5609	4b74e5575627	listed
-firmware/common/src/radio.rs	<top>	1	top	48e7412342ed	f408dbaf13a5	listed
-firmware/common/src/radio.rs	BOOSTS_PER_MIN	1	const	0ab6fc92e0b2	fe0e89bbc4a5	listed
-firmware/common/src/radio.rs	BoostQuota	1	type	e9188d6d9405	45eb969a0db1	listed
-firmware/common/src/radio.rs	BoostQuota::take	1	function	6078d91c1b3d	3dd7eec24533	listed
-firmware/common/src/radio.rs	CHECK_RETRIES	1	const	5ed2c83d4616	b5ddea0dfb3d	listed
-firmware/common/src/radio.rs	HOLD_SPREAD_MS	1	const	af7905a3e125	6b7f99ecca58	listed
-firmware/common/src/radio.rs	Jitter	1	type	cd602213423a	8206f483ceba	listed
-firmware/common/src/radio.rs	Jitter::next	1	function	fc364ac18a0e	2c7da2b72e79	listed
+firmware/common/src/ota/fast.rs	sender_event	1	function	70b73f3d7072	0cdab0faa9ea	read	fwc-C		not needed
+firmware/common/src/power.rs	<top>	1	top	199db1dcffab	9d9212bd0c49	read	fwc-C		comment
+firmware/common/src/power.rs	BASE_MA_X10	1	const	2a1e25c53c40	e1ba3a0eddbc	read	fwc-C		not needed
+firmware/common/src/power.rs	BATTERY_MV	1	const	5a165cfe9c0c	e07f377e0222	read	fwc-C		not needed
+firmware/common/src/power.rs	CAPACITY_MAH	1	const	b0d74354d55e	e07f377e0222	read	fwc-C		not needed
+firmware/common/src/power.rs	EXT_POWER	1	const	d4a33c7fb6bc	7a7b0e3ff000	read	fwc-C		not needed
+firmware/common/src/power.rs	GPS_MA_X10	1	const	ce324423aa0d	e07f377e0222	read	fwc-C		not needed
+firmware/common/src/power.rs	NOISE_SEEN	1	const	99e25a1c4168	f75dd0df63cd	read	fwc-C		not needed
+firmware/common/src/power.rs	NOISE_X16	1	const	e2874c0bec05	227c722e9458	read	fwc-C		not needed
+firmware/common/src/power.rs	RX_MA_X10	1	const	7148f930de1d	15d09f9fae13	read	fwc-C		not needed
+firmware/common/src/power.rs	SAMPLES	1	const	782e77560043	69edf271d1c7	read	fwc-C		not needed
+firmware/common/src/power.rs	SAMPLE_EVERY_S	1	const	c15695d834d0	85f7c7f13606	read	fwc-C		not needed
+firmware/common/src/power.rs	TEMP_DC	1	const	fd2cea25b194	dc58bbebfe8b	read	fwc-C		comment
+firmware/common/src/power.rs	TX_EXTRA_MA_X10	1	const	96b7cbd664f4	e07f377e0222	read	fwc-C		not needed
+firmware/common/src/power.rs	noise_floor	1	function	2fa656b998ba	b14e3b26d808	read	fwc-C		not needed
+firmware/common/src/power.rs	note_packet	1	function	0e92b19ec182	04a85e389231	read	fwc-C		not needed
+firmware/common/src/power.rs	set_profile	1	function	2a24c81bd22b	cd2b63492442	read	fwc-C		not needed
+firmware/common/src/power.rs	store_battery	1	function	9403c706a11a	01b46c2e19aa	read	fwc-C		not needed
+firmware/common/src/power.rs	temperature_dc	1	function	5b0b9c5a1ee9	8a961ad35e30	read	fwc-C		not needed
+firmware/common/src/power.rs	tx_ma_x10	1	function	480c3dce5609	4b74e5575627	read	fwc-C		not needed
+firmware/common/src/radio.rs	<top>	1	top	48e7412342ed	f408dbaf13a5	read	fwc-C		comment
+firmware/common/src/radio.rs	BOOSTS_PER_MIN	1	const	0ab6fc92e0b2	fe0e89bbc4a5	read	fwc-C		comment
+firmware/common/src/radio.rs	BoostQuota	1	type	46140eedc1e7	45eb969a0db1	read	fwc-C		not needed
+firmware/common/src/radio.rs	BoostQuota::take	1	function	8190f94b3ad0	3dd7eec24533	read	fwc-C		comment
+firmware/common/src/radio.rs	CHECK_RETRIES	1	const	5ed2c83d4616	b5ddea0dfb3d	read	fwc-C		comment
+firmware/common/src/radio.rs	HOLD_SPREAD_MS	1	const	af7905a3e125	6b7f99ecca58	read	fwc-C		comment
+firmware/common/src/radio.rs	Jitter	1	type	cd602213423a	8206f483ceba	read	fwc-C		comment
+firmware/common/src/radio.rs	Jitter::next	1	function	266fa965c8be	2c7da2b72e79	read	fwc-C		not needed
 firmware/common/src/radio.rs	Params	1	type	14d077829b70	2993a4d09851	listed
-firmware/common/src/radio.rs	Planned	1	type	c85f88f65a55	dcf9e5bb7254	listed
-firmware/common/src/radio.rs	QUEUE	1	const	f5f1df15a3ee	d7386ca24afa	listed
+firmware/common/src/radio.rs	Planned	1	type	1e68f3a5234f	dcf9e5bb7254	read	fwc-C		not needed
+firmware/common/src/radio.rs	QUEUE	1	const	b8fa7e83f920	d7386ca24afa	read	fwc-C		not needed
 firmware/common/src/radio.rs	RecRun	1	type	2fcec1b1ce3e	642f23f01a1c	listed
 firmware/common/src/radio.rs	SWEEP_MAX	1	const	ae5e38c07a90	1297ab6fd252	listed
 firmware/common/src/radio.rs	SWEEP_SETTLE_US	1	const	773d0c8dfffd	822a04e74461	listed
-firmware/common/src/radio.rs	TX_RETRIES	1	const	959e784cdbad	064dea644ef8	listed
+firmware/common/src/radio.rs	TX_RETRIES	1	const	959e784cdbad	064dea644ef8	read	fwc-C		comment
 firmware/common/src/radio.rs	bandwidth	1	function	e991a208cd39	4e251bbdcd84	listed
 firmware/common/src/radio.rs	coding	1	function	36035584145f	e4d3c09f071b	listed
 firmware/common/src/radio.rs	impl BoostQuota	1	type	5029a00dda64	e6f1c8b45aec	listed
@@ -849,53 +849,53 @@ firmware/common/src/radio.rs	restore	1	function	91108f028d4c	9ca444f86a6b	listed
 firmware/common/src/radio.rs	spreading	1	function	15f133764403	9c7cd742511c	listed
 firmware/common/src/radio.rs	stage	1	function	b8c945d18448	1b83a90b4420	listed
 firmware/common/src/radio.rs	sweep	1	function	729e557f0d21	b46cbf9275c7	listed
-firmware/common/src/sensor_run.rs	<top>	1	top	3b3e9041eade	8755bd526eac	listed
-firmware/common/src/sensor_run.rs	Board	1	type	e5bc29c3a089	7d31bfcc7314	listed
-firmware/common/src/sensor_run.rs	Reading	1	type	d96d4357c6e8	aee76c861198	listed
-firmware/common/src/sensor_run.rs	run	1	function	fbaea7a52dd7	078763beb5a0	listed
-firmware/common/src/sensor_run.rs	test_clock	1	function	c3d136ae510e	9bb895019104	listed
-firmware/common/src/sensor_test.rs	<top>	1	top	b08dbe31c4ab	e3b0c44298fc	listed
-firmware/common/src/sensor_test.rs	analog_mv	1	function	cb909a24535f	8c36e30cf3a2	listed
-firmware/common/src/sensor_test.rs	battery_mv	1	function	dca8a43c6f39	3f087b5d8166	listed
-firmware/common/src/sensor_test.rs	chip_temp_dc	1	function	d8c2272df38f	6c119ba68253	listed
-firmware/common/src/sensor_test.rs	digital	1	function	ef630ec68b63	cbafc1218245	listed
-firmware/common/src/sensor_test.rs	sawtooth	1	function	80f53174f69f	381a2ef84674	listed
-firmware/common/src/sensor_test.rs	staircase	1	function	58de397f483d	711efa7e5f8f	listed
-firmware/common/src/sensor_test.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	listed
-firmware/common/src/sensor_test.rs	tests::a_sawtooth_climbs_and_drops_at_the_period	1	function	09d8daa385bb	1dac74411dfa	listed
-firmware/common/src/sensor_test.rs	tests::a_staircase_holds_each_step_and_ends_on_the_top	1	function	17ea3aff9fa1	43d6fd48958d	listed
-firmware/common/src/sensor_test.rs	tests::a_triangle_starts_low_peaks_in_the_middle_and_returns	1	function	5e8fe1f394c7	36d0808c3aef	listed
-firmware/common/src/sensor_test.rs	tests::the_built_in_values_stay_inside_their_ranges	1	function	b43d08010cb8	8f835bcf342d	listed
-firmware/common/src/sensor_test.rs	triangle	1	function	32c17c68dd57	6a90037226a3	listed
-firmware/common/src/storage.rs	<top>	1	top	4ef6b923e957	fa22e404cb52	listed
-firmware/common/src/storage.rs	<top>	2	top	5059818c19f9	e3b0c44298fc	listed
-firmware/common/src/storage.rs	ADMIN_MAGIC	1	const	f837c9f7ba81	fd3624ed5beb	listed
-firmware/common/src/storage.rs	ADMIN_OFF	1	const	2fa8cae69c42	cccba9ec0c42	listed
-firmware/common/src/storage.rs	BLE_BONDS_MAGIC	1	const	ca93dafc2f31	3948c799200b	listed
-firmware/common/src/storage.rs	BLE_BONDS_OFF	1	const	71005b5198b5	6ff299393c12	listed
-firmware/common/src/storage.rs	BLE_NAME_MAGIC	1	const	daa6d477d441	023d72381f9d	listed
-firmware/common/src/storage.rs	BLE_NAME_OFF	1	const	03e4813f9c4d	05b9c4dbdc23	listed
-firmware/common/src/storage.rs	BLE_PIN_MAGIC	1	const	705ec53e00ef	1734d3623564	listed
-firmware/common/src/storage.rs	BLE_PIN_OFF	1	const	f9e8301fbdbb	6d2ee4f62b9c	listed
-firmware/common/src/storage.rs	CONTROL_LEN	1	const	6e99f5640c46	b1c28b0e7951	listed
-firmware/common/src/storage.rs	CONTROL_MAGIC	1	const	d6f9283e3cec	3b05edb3fa37	listed
-firmware/common/src/storage.rs	CONTROL_OFF	1	const	085e24f83105	f29c9c96a1c5	listed
-firmware/common/src/storage.rs	FlashSettings	1	type	c954f0e64874	ed5127966cb3	listed
-firmware/common/src/storage.rs	FlashSettings::board	1	function	cdcdae803da4	ed5641e76959	listed
-firmware/common/src/storage.rs	FlashSettings::capacity	1	function	7e4a7f3dbcbd	1d659a8551b1	listed
-firmware/common/src/storage.rs	FlashSettings::compact	1	function	b667a871a873	68e2a4a6f038	listed
-firmware/common/src/storage.rs	FlashSettings::confirm	1	function	40572ed016e3	324ca201c34b	listed
-firmware/common/src/storage.rs	FlashSettings::erase_block	1	function	f2738c150380	876f8b6352d9	listed
-firmware/common/src/storage.rs	FlashSettings::erase_blocks	1	function	372f23c86abf	de062471470c	listed
-firmware/common/src/storage.rs	FlashSettings::erase_meta	1	function	20df9e5ae98d	ffbcd847437b	listed
-firmware/common/src/storage.rs	FlashSettings::fast_buffers	1	function	63ed81f2bc3e	9cf3455cbc50	listed
-firmware/common/src/storage.rs	FlashSettings::has_rollback	1	function	6ef10bd6358f	125328d1195a	listed
-firmware/common/src/storage.rs	FlashSettings::install	1	function	0c60fc6da2c8	11ab202722ee	listed
-firmware/common/src/storage.rs	FlashSettings::keep_tones	1	function	ee8e6e5065eb	b944d5e0efdf	listed
+firmware/common/src/sensor_run.rs	<top>	1	top	3b3e9041eade	8755bd526eac	read	fwc-C		not needed
+firmware/common/src/sensor_run.rs	Board	1	type	2a902795b908	7d31bfcc7314	read	fwc-C		not needed
+firmware/common/src/sensor_run.rs	Reading	1	type	d96d4357c6e8	aee76c861198	read	fwc-C		comment
+firmware/common/src/sensor_run.rs	run	1	function	62c0019650ee	078763beb5a0	read	fwc-C		comment
+firmware/common/src/sensor_run.rs	test_clock	1	function	c3d136ae510e	9bb895019104	read	fwc-C		comment
+firmware/common/src/sensor_test.rs	<top>	1	top	b08dbe31c4ab	e3b0c44298fc	read	fwc-C		not needed	Module doc of the sensor test signals
+firmware/common/src/sensor_test.rs	analog_mv	1	function	25e9c0b39ba5	8c36e30cf3a2	read	fwc-C		not needed
+firmware/common/src/sensor_test.rs	battery_mv	1	function	a0f3a01133c8	3f087b5d8166	read	fwc-C		not needed
+firmware/common/src/sensor_test.rs	chip_temp_dc	1	function	d8c2272df38f	6c119ba68253	read	fwc-C		not needed
+firmware/common/src/sensor_test.rs	digital	1	function	ae1c3d63a3d0	cbafc1218245	read	fwc-C		not needed
+firmware/common/src/sensor_test.rs	sawtooth	1	function	80f53174f69f	381a2ef84674	read	fwc-C		comment
+firmware/common/src/sensor_test.rs	staircase	1	function	58de397f483d	711efa7e5f8f	read	fwc-C		comment
+firmware/common/src/sensor_test.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	read	fwc-C		not needed	Tests of the test signals
+firmware/common/src/sensor_test.rs	tests::a_sawtooth_climbs_and_drops_at_the_period	1	function	09d8daa385bb	1dac74411dfa	read	fwc-C		not needed	Test: sawtooth shape
+firmware/common/src/sensor_test.rs	tests::a_staircase_holds_each_step_and_ends_on_the_top	1	function	17ea3aff9fa1	43d6fd48958d	read	fwc-C		not needed	Test: staircase shape
+firmware/common/src/sensor_test.rs	tests::a_triangle_starts_low_peaks_in_the_middle_and_returns	1	function	5e8fe1f394c7	36d0808c3aef	read	fwc-C		not needed	Test: triangle shape
+firmware/common/src/sensor_test.rs	tests::the_built_in_values_stay_inside_their_ranges	1	function	b43d08010cb8	8f835bcf342d	read	fwc-C		not needed	Test: values stay in range
+firmware/common/src/sensor_test.rs	triangle	1	function	32c17c68dd57	6a90037226a3	read	fwc-C		comment
+firmware/common/src/storage.rs	<top>	1	top	4ef6b923e957	fa22e404cb52	read	fwc-C		not needed
+firmware/common/src/storage.rs	<top>	2	top	5059818c19f9	e3b0c44298fc	read	fwc-C		not needed
+firmware/common/src/storage.rs	ADMIN_MAGIC	1	const	f837c9f7ba81	fd3624ed5beb	read	fwc-C		not needed
+firmware/common/src/storage.rs	ADMIN_OFF	1	const	2fa8cae69c42	cccba9ec0c42	read	fwc-C		not needed
+firmware/common/src/storage.rs	BLE_BONDS_MAGIC	1	const	ca93dafc2f31	3948c799200b	read	fwc-C		not needed
+firmware/common/src/storage.rs	BLE_BONDS_OFF	1	const	71005b5198b5	6ff299393c12	read	fwc-C		not needed
+firmware/common/src/storage.rs	BLE_NAME_MAGIC	1	const	daa6d477d441	023d72381f9d	read	fwc-C		comment
+firmware/common/src/storage.rs	BLE_NAME_OFF	1	const	03e4813f9c4d	05b9c4dbdc23	read	fwc-C		not needed
+firmware/common/src/storage.rs	BLE_PIN_MAGIC	1	const	705ec53e00ef	1734d3623564	read	fwc-C		not needed
+firmware/common/src/storage.rs	BLE_PIN_OFF	1	const	f9e8301fbdbb	6d2ee4f62b9c	read	fwc-C		not needed
+firmware/common/src/storage.rs	CONTROL_LEN	1	const	6e99f5640c46	b1c28b0e7951	read	fwc-C		not needed
+firmware/common/src/storage.rs	CONTROL_MAGIC	1	const	d6f9283e3cec	3b05edb3fa37	read	fwc-C		not needed
+firmware/common/src/storage.rs	CONTROL_OFF	1	const	aba7d17078ce	f29c9c96a1c5	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings	1	type	c954f0e64874	ed5127966cb3	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::board	1	function	e7847237c9c1	ed5641e76959	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::capacity	1	function	d473091bcfbf	1d659a8551b1	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::compact	1	function	b667a871a873	68e2a4a6f038	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::confirm	1	function	daf20bd73032	324ca201c34b	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::erase_block	1	function	63ff218a62d3	876f8b6352d9	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::erase_blocks	1	function	372f23c86abf	de062471470c	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::erase_meta	1	function	a6c7f2e1d63c	ffbcd847437b	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::fast_buffers	1	function	5db6186511f3	9cf3455cbc50	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::has_rollback	1	function	d8672e2ec52f	125328d1195a	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::install	1	function	b33d8bca17e3	11ab202722ee	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::keep_tones	1	function	ee8e6e5065eb	b944d5e0efdf	read	fwc-C		comment
 firmware/common/src/storage.rs	FlashSettings::known_add	1	function	49d289fefccc	85cf83e8008c	listed
 firmware/common/src/storage.rs	FlashSettings::known_load	1	function	7c9e0c893029	02277cc36d67	listed
 firmware/common/src/storage.rs	FlashSettings::known_reset	1	function	a6760a5a6ea5	239106e3dabf	listed
-firmware/common/src/storage.rs	FlashSettings::known_start	1	function	31eb44fd8cb4	846bb6225d09	listed
+firmware/common/src/storage.rs	FlashSettings::known_start	1	function	d5c4907ef2c1	846bb6225d09	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::load_admins	1	function	3a320898c729	7c33d45cd8ed	listed
 firmware/common/src/storage.rs	FlashSettings::load_ble_bonds	1	function	ea47098c39ba	08c85e976742	listed
 firmware/common/src/storage.rs	FlashSettings::load_ble_name	1	function	67dd15778feb	66a0f88281cc	listed
@@ -904,15 +904,15 @@ firmware/common/src/storage.rs	FlashSettings::load_control_limits	1	function	5ca
 firmware/common/src/storage.rs	FlashSettings::load_mail_keys	1	function	6c229c9ff776	933774744df8	listed
 firmware/common/src/storage.rs	FlashSettings::load_modem_key	1	function	6e63ed03b8b6	fc6080ac7486	listed
 firmware/common/src/storage.rs	FlashSettings::load_name	1	function	4b69df86d16d	5c59b62082ea	listed
-firmware/common/src/storage.rs	FlashSettings::load_or_create_identity	1	function	122354d1485d	a880f656c0d7	listed
+firmware/common/src/storage.rs	FlashSettings::load_or_create_identity	1	function	5660065a3dc7	a880f656c0d7	read	fwc-C		comment
 firmware/common/src/storage.rs	FlashSettings::load_owners	1	function	a3d71f357f6f	2e5f55504f83	listed
-firmware/common/src/storage.rs	FlashSettings::load_radio	1	function	8c1a92262558	510d49d5a805	listed
-firmware/common/src/storage.rs	FlashSettings::load_regions	1	function	f00c02b75e67	bca18d2bae1a	listed
-firmware/common/src/storage.rs	FlashSettings::load_role	1	function	dc1f50def2fc	1786174e5a01	listed
+firmware/common/src/storage.rs	FlashSettings::load_radio	1	function	8c1a92262558	510d49d5a805	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::load_regions	1	function	6685974e41df	bca18d2bae1a	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::load_role	1	function	b0dfcf9ebfee	1786174e5a01	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::load_sensor_recipe	1	function	322c79ebf738	76751f3eac52	listed
 firmware/common/src/storage.rs	FlashSettings::load_sensor_server	1	function	5ea95da0799e	7c4f6ce11e0a	listed
 firmware/common/src/storage.rs	FlashSettings::load_sensor_state	1	function	515bd780bd95	a9e8b1dc1343	listed
-firmware/common/src/storage.rs	FlashSettings::load_sharing	1	function	64dc679e1f8a	6c2e4b2d5ec4	listed
+firmware/common/src/storage.rs	FlashSettings::load_sharing	1	function	093e4a3b539d	6c2e4b2d5ec4	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::load_site	1	function	5597d2d466fc	96e75abc4d9a	listed
 firmware/common/src/storage.rs	FlashSettings::load_tones	1	function	37a07f874784	dfd4f0a096b2	listed
 firmware/common/src/storage.rs	FlashSettings::load_update_starter	1	function	0148f6d28538	bcdc698b94b2	listed
@@ -920,127 +920,127 @@ firmware/common/src/storage.rs	FlashSettings::load_wifi	1	function	575446b95593	
 firmware/common/src/storage.rs	FlashSettings::load_wifi::get	1	function	2d958bc912fa	ba087b9cfbcb	listed
 firmware/common/src/storage.rs	FlashSettings::mail_add	1	function	51b078c09a79	5223260e894c	listed
 firmware/common/src/storage.rs	FlashSettings::mail_count	1	function	628d4141c203	f577a41539f4	listed
-firmware/common/src/storage.rs	FlashSettings::mail_end	1	function	6562c2d3f50b	74d97466c30a	listed
+firmware/common/src/storage.rs	FlashSettings::mail_end	1	function	30cb73b98dbc	74d97466c30a	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::mail_for	1	function	3744c24d37d3	8fc9b62751d4	listed
 firmware/common/src/storage.rs	FlashSettings::mail_remove	1	function	599c879b0e43	330ce821c4ec	listed
-firmware/common/src/storage.rs	FlashSettings::new	1	function	7a69b8f7c3cf	8288062e2517	listed
-firmware/common/src/storage.rs	FlashSettings::on_trial	1	function	1ea2310e7468	8a0b6d1b76e3	listed
-firmware/common/src/storage.rs	FlashSettings::ota	1	function	d02fd614ff99	23c6a5f733f9	listed
-firmware/common/src/storage.rs	FlashSettings::page_addr	1	function	1c3d57580abb	301cd3987cc0	listed
-firmware/common/src/storage.rs	FlashSettings::read	1	function	6a868f64a259	cfac22e0af76	listed
-firmware/common/src/storage.rs	FlashSettings::read_meta	1	function	10a81793bb6e	e6f4ad1cf409	listed
-firmware/common/src/storage.rs	FlashSettings::read_page	1	function	51296662519b	143ec5d808ae	listed
+firmware/common/src/storage.rs	FlashSettings::new	1	function	5e3514b22c4c	8288062e2517	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::on_trial	1	function	e44884e3aad0	8a0b6d1b76e3	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::ota	1	function	14193f45800c	23c6a5f733f9	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::page_addr	1	function	1c3d57580abb	301cd3987cc0	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::read	1	function	cc097f0c2032	cfac22e0af76	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::read_meta	1	function	1113182f6f45	e6f4ad1cf409	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::read_page	1	function	51296662519b	143ec5d808ae	read	fwc-C		comment
 firmware/common/src/storage.rs	FlashSettings::replay_add	1	function	878fdd26f7a4	4c537ee7014a	listed
 firmware/common/src/storage.rs	FlashSettings::replay_load	1	function	e3e03aedc5c0	eb7cb4cff494	listed
-firmware/common/src/storage.rs	FlashSettings::rolled_back	1	function	d0948d19db92	59df9be9fe4a	listed
+firmware/common/src/storage.rs	FlashSettings::rolled_back	1	function	62f1b6a2894d	59df9be9fe4a	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::save_admins	1	function	858e9091087c	23bfab6ca35d	listed
 firmware/common/src/storage.rs	FlashSettings::save_ble_bonds	1	function	6bfb9dc271ed	3d108c130efe	listed
 firmware/common/src/storage.rs	FlashSettings::save_ble_name	1	function	0a47ad8dfb49	cbc51f389326	listed
 firmware/common/src/storage.rs	FlashSettings::save_ble_pin	1	function	c3e17efb9461	093616e103f5	listed
 firmware/common/src/storage.rs	FlashSettings::save_control_limits	1	function	f45230f503db	07bb3e485492	listed
-firmware/common/src/storage.rs	FlashSettings::save_identity	1	function	6303c68de945	eed2e6b32b4a	listed
+firmware/common/src/storage.rs	FlashSettings::save_identity	1	function	d4546eb896d4	eed2e6b32b4a	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::save_mail_keys	1	function	418245dfecf7	957681aeaf5a	listed
 firmware/common/src/storage.rs	FlashSettings::save_modem_key	1	function	314dd84e95bf	c8d95d32f255	listed
 firmware/common/src/storage.rs	FlashSettings::save_name	1	function	2082de7ee3ca	8a4636553b30	listed
 firmware/common/src/storage.rs	FlashSettings::save_owners	1	function	c05448817663	0db02ce1675e	listed
-firmware/common/src/storage.rs	FlashSettings::save_radio	1	function	189dd0fe3418	b5937d3ed24a	listed
-firmware/common/src/storage.rs	FlashSettings::save_regions	1	function	25b3b762ca13	a5ee4725ce90	listed
-firmware/common/src/storage.rs	FlashSettings::save_role	1	function	fc12caeaa006	c95d2c537bb9	listed
+firmware/common/src/storage.rs	FlashSettings::save_radio	1	function	c7307f917604	b5937d3ed24a	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::save_regions	1	function	9cfd7327d993	a5ee4725ce90	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::save_role	1	function	7f2b03303ff2	c95d2c537bb9	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::save_sensor_recipe	1	function	cec14e8976bb	1dd213b5638e	listed
 firmware/common/src/storage.rs	FlashSettings::save_sensor_server	1	function	8942d02779cb	e731f7fed8c1	listed
 firmware/common/src/storage.rs	FlashSettings::save_sensor_state	1	function	169cc6e2fd7f	6028202482f1	listed
-firmware/common/src/storage.rs	FlashSettings::save_sharing	1	function	8bd1f5d34652	2fd210410583	listed
+firmware/common/src/storage.rs	FlashSettings::save_sharing	1	function	9c3243a199e1	2fd210410583	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::save_site	1	function	5369ec5ec690	1d4fe9efa93e	listed
 firmware/common/src/storage.rs	FlashSettings::save_tones	1	function	6e3357358778	52e3039cb57c	listed
 firmware/common/src/storage.rs	FlashSettings::save_update_starter	1	function	eb22f29c3bf1	49124c1af5b4	listed
 firmware/common/src/storage.rs	FlashSettings::save_wifi	1	function	b54a957d6414	7badb41cedb3	listed
-firmware/common/src/storage.rs	FlashSettings::scan	1	function	14583397dcca	3ff88b54bb47	listed
-firmware/common/src/storage.rs	FlashSettings::sector_rewrite	1	function	28579b181acc	c6cd8fa8e77b	listed
-firmware/common/src/storage.rs	FlashSettings::sensor_get	1	function	902f9c557e00	798f20283b02	listed
-firmware/common/src/storage.rs	FlashSettings::sensor_put	1	function	d9e3eff52f9c	3c0c3e845eb1	listed
-firmware/common/src/storage.rs	FlashSettings::sensor_read	1	function	03f172def639	57ad8cfbaa4d	listed
-firmware/common/src/storage.rs	FlashSettings::settle	1	function	1377eb108935	cd04dbb8f390	listed
-firmware/common/src/storage.rs	FlashSettings::with_known	1	function	b190006f09ab	76728f9514f7	listed
-firmware/common/src/storage.rs	FlashSettings::with_ota	1	function	2f33afa13798	5a1b4e696df3	listed
-firmware/common/src/storage.rs	FlashSettings::with_sensor	1	function	e0bfd8bc7402	de901d642592	listed
-firmware/common/src/storage.rs	FlashSettings::write	1	function	f5603855d483	bb2d444148f5	listed
-firmware/common/src/storage.rs	FlashSettings::write_meta	1	function	cf49db7c76f7	70ae11f2f3da	listed
-firmware/common/src/storage.rs	FlashSettings::write_page	1	function	cc55e3bbcbc7	ae9ef590eae7	listed
-firmware/common/src/storage.rs	ID_MAGIC	1	const	7e041005f7ba	11f4dae7b4f4	listed
-firmware/common/src/storage.rs	KNOWN_FIRST	1	const	1f39ce7944c0	855fb296f585	listed
-firmware/common/src/storage.rs	KNOWN_MAGIC	1	const	8b71a89c132d	898611a1f985	listed
-firmware/common/src/storage.rs	KNOWN_SLOT	1	const	8bc4c8b780b6	e7042beaee2e	listed
-firmware/common/src/storage.rs	KNOWN_SLOTS	1	const	efbb348087f9	8089938a2d18	listed
-firmware/common/src/storage.rs	MAIL_AREA	1	const	a3482c5e9be0	986f309587f2	listed
-firmware/common/src/storage.rs	MAIL_KEYS_MAGIC	1	const	676479b3903a	8a02f2ed1ee4	listed
-firmware/common/src/storage.rs	MAIL_KEYS_OFF	1	const	ca3f4522c3ec	06c2cce301de	listed
-firmware/common/src/storage.rs	MAIL_MAGIC	1	const	6368ea22a586	95501a0d6fd3	listed
-firmware/common/src/storage.rs	MAIL_MAX	1	const	b96b90d24919	479faea438e1	listed
-firmware/common/src/storage.rs	MODEM_KEY_LEN	1	const	16d4e0e2cd74	845c6bbc2b59	listed
-firmware/common/src/storage.rs	MODEM_KEY_MAGIC	1	const	359f085c13b2	f8d2c1976c5f	listed
-firmware/common/src/storage.rs	MODEM_KEY_OFF	1	const	5a5fc96433d0	4e750a88523e	listed
-firmware/common/src/storage.rs	NAME_MAGIC	1	const	30a21865b60e	2607b90ea54b	listed
-firmware/common/src/storage.rs	NAME_OFF	1	const	314e3fe5f2a7	5a1c1ac177d3	listed
-firmware/common/src/storage.rs	OURS	1	const	a9f81f63a3e2	f580d02e636c	listed
-firmware/common/src/storage.rs	OWN_MAGIC	1	const	39a714cd12bf	35e1cf6dbdc8	listed
-firmware/common/src/storage.rs	OWN_MAX	1	const	b141147e1c84	04ce8a279d2b	listed
-firmware/common/src/storage.rs	OWN_OFF	1	const	1721ec3a015f	350abc74704f	listed
-firmware/common/src/storage.rs	OtaConfig	1	type	53a76bdd1471	a47c36018722	listed
-firmware/common/src/storage.rs	PAGE	1	const	471f2879ea8f	6490f9d2a159	listed
-firmware/common/src/storage.rs	PENDING	1	const	934842eb00fe	a1aa86029be8	listed
-firmware/common/src/storage.rs	RADIO_MAGIC	1	const	cb51dfc6d0ac	102322ef41a5	listed
-firmware/common/src/storage.rs	RADIO_OFF	1	const	27cba5c6ce17	5f06c1b0f2da	listed
-firmware/common/src/storage.rs	REGION_MAGIC	1	const	4641f8da6a8a	fe55a0efee02	listed
-firmware/common/src/storage.rs	REGION_MAX	1	const	da2c2b699c98	38dc3f01e3a3	listed
-firmware/common/src/storage.rs	REGION_OFF	1	const	049ed4d8b409	2b83839c872a	listed
-firmware/common/src/storage.rs	REPLAY_KEEP	1	const	3a3fa0ff4100	b6583bcf8e7e	listed
-firmware/common/src/storage.rs	REPLAY_SLOT	1	const	3444a8661bec	d7386ca24afa	listed
-firmware/common/src/storage.rs	REPLAY_SLOTS	1	const	52b9e42e4404	6a0d9e07eaa7	listed
-firmware/common/src/storage.rs	ROLE_MAGIC	1	const	12c447f0b85e	91cef57f0dd3	listed
-firmware/common/src/storage.rs	ROLE_OFF	1	const	b45433cc2be6	e6dd26ab3637	listed
-firmware/common/src/storage.rs	SEALED	1	const	7cd1f309f7de	989cf967f661	listed
-firmware/common/src/storage.rs	SENSOR_AREA	1	const	947e727aaa38	861a4f34a848	listed
-firmware/common/src/storage.rs	SEN_MAGIC	1	const	ec00d0c529c9	2f9ad3afb81f	listed
-firmware/common/src/storage.rs	SEN_MAX	1	const	01dd54b47304	86f9bb2935fa	listed
-firmware/common/src/storage.rs	SHARING_MAGIC	1	const	38988e164810	2cc6567b9602	listed
-firmware/common/src/storage.rs	SHARING_OFF	1	const	6011e843bdff	0b7b8b8aae7d	listed
-firmware/common/src/storage.rs	SITE_LEN	1	const	9b0a474c6cdf	954834072c63	listed
-firmware/common/src/storage.rs	SITE_MAGIC	1	const	0b41c604b8e0	8185fceb8cf5	listed
-firmware/common/src/storage.rs	SITE_OFF	1	const	01b6db813b05	5757c04f53b5	listed
-firmware/common/src/storage.rs	SRV_MAGIC	1	const	a2eb98e25a9f	beaa7ded6275	listed
-firmware/common/src/storage.rs	SRV_MAX	1	const	64395eb138d0	7791a31f386b	listed
-firmware/common/src/storage.rs	SRV_OFF	1	const	1a47190e7293	a614741b2c12	listed
-firmware/common/src/storage.rs	STATE_OFF	1	const	0dfdafa85208	17e93eaf9788	listed
-firmware/common/src/storage.rs	STA_MAGIC	1	const	d336923d8b35	4860a038760b	listed
-firmware/common/src/storage.rs	STA_MAX	1	const	aafeabe4070f	61f6fb8770d2	listed
-firmware/common/src/storage.rs	STA_OFF	1	const	7429b0a8231a	83abb4a11d6f	listed
-firmware/common/src/storage.rs	UPDATE_LEN	1	const	70ba7a5294c2	cd1eea370e25	listed
-firmware/common/src/storage.rs	UPDATE_MAGIC	1	const	6a7da4bb0c6b	42a5694c505f	listed
-firmware/common/src/storage.rs	UPDATE_OFF	1	const	cc51378f8e96	f2b451f0dafb	listed
-firmware/common/src/storage.rs	USED	1	const	d93c2e94be22	6525baf05af4	listed
-firmware/common/src/storage.rs	WIFI_LEN	1	const	22995fa79ba0	a22e8862b92f	listed
-firmware/common/src/storage.rs	WIFI_MAGIC	1	const	ff0a668c8445	a9ab1a08dcd3	listed
-firmware/common/src/storage.rs	WIFI_OFF	1	const	12d0ca52b731	06e5ede72faf	listed
-firmware/common/src/storage.rs	_	1	const	3420b38de37a	a34a890644e8	listed
-firmware/common/src/storage.rs	_	2	const	870c920bef78	e569ee4c9066	listed
-firmware/common/src/storage.rs	_	3	const	305d842ef2c2	d0440e5842f2	listed
-firmware/common/src/storage.rs	_	4	const	4ace231b0fe5	bbb284fabd16	listed
-firmware/common/src/storage.rs	_	5	const	b1f0dfd9c196	8bdbdab73f2d	listed
-firmware/common/src/storage.rs	_	6	const	e5cceebb32b1	59c1fa361455	listed
-firmware/common/src/storage.rs	_	7	const	80b0fef36154	48ed2279c626	listed
-firmware/common/src/storage.rs	_	8	const	124c898969a5	c1b8ab7ca2ed	listed
-firmware/common/src/storage.rs	_	9	const	c795744597a1	0a68b380828f	listed
-firmware/common/src/storage.rs	_	10	const	c4f7616485d9	d402000125d6	listed
-firmware/common/src/storage.rs	_	11	const	dd02e9e58676	ca015ba6bcfe	listed
-firmware/common/src/storage.rs	_	12	const	fc4ad3d90015	a8ea58f17b8e	listed
-firmware/common/src/storage.rs	checksum	1	function	6bab105a086f	f17e78653522	listed
+firmware/common/src/storage.rs	FlashSettings::scan	1	function	3c8176c37abe	3ff88b54bb47	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::sector_rewrite	1	function	28579b181acc	c6cd8fa8e77b	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::sensor_get	1	function	902f9c557e00	798f20283b02	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::sensor_put	1	function	d9e3eff52f9c	3c0c3e845eb1	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::sensor_read	1	function	03f172def639	57ad8cfbaa4d	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::settle	1	function	1377eb108935	cd04dbb8f390	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::with_known	1	function	b190006f09ab	76728f9514f7	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::with_ota	1	function	2f33afa13798	5a1b4e696df3	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::with_sensor	1	function	e0bfd8bc7402	de901d642592	read	fwc-C		comment
+firmware/common/src/storage.rs	FlashSettings::write	1	function	8fd2a7514ee2	bb2d444148f5	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::write_meta	1	function	efbf1480ea5f	70ae11f2f3da	read	fwc-C		not needed
+firmware/common/src/storage.rs	FlashSettings::write_page	1	function	cc55e3bbcbc7	ae9ef590eae7	read	fwc-C		comment
+firmware/common/src/storage.rs	ID_MAGIC	1	const	7e041005f7ba	11f4dae7b4f4	read	fwc-C		not needed
+firmware/common/src/storage.rs	KNOWN_FIRST	1	const	1f39ce7944c0	855fb296f585	read	fwc-C		not needed
+firmware/common/src/storage.rs	KNOWN_MAGIC	1	const	8b71a89c132d	898611a1f985	read	fwc-C		not needed
+firmware/common/src/storage.rs	KNOWN_SLOT	1	const	8bc4c8b780b6	e7042beaee2e	read	fwc-C		not needed
+firmware/common/src/storage.rs	KNOWN_SLOTS	1	const	efbb348087f9	8089938a2d18	read	fwc-C		comment
+firmware/common/src/storage.rs	MAIL_AREA	1	const	a3482c5e9be0	986f309587f2	read	fwc-C		comment
+firmware/common/src/storage.rs	MAIL_KEYS_MAGIC	1	const	676479b3903a	8a02f2ed1ee4	read	fwc-C		not needed
+firmware/common/src/storage.rs	MAIL_KEYS_OFF	1	const	ca3f4522c3ec	06c2cce301de	read	fwc-C		not needed
+firmware/common/src/storage.rs	MAIL_MAGIC	1	const	6368ea22a586	95501a0d6fd3	read	fwc-C		not needed
+firmware/common/src/storage.rs	MAIL_MAX	1	const	b96b90d24919	479faea438e1	read	fwc-C		comment
+firmware/common/src/storage.rs	MODEM_KEY_LEN	1	const	16d4e0e2cd74	845c6bbc2b59	read	fwc-C		not needed
+firmware/common/src/storage.rs	MODEM_KEY_MAGIC	1	const	359f085c13b2	f8d2c1976c5f	read	fwc-C		not needed
+firmware/common/src/storage.rs	MODEM_KEY_OFF	1	const	5a5fc96433d0	4e750a88523e	read	fwc-C		not needed
+firmware/common/src/storage.rs	NAME_MAGIC	1	const	30a21865b60e	2607b90ea54b	read	fwc-C		not needed
+firmware/common/src/storage.rs	NAME_OFF	1	const	314e3fe5f2a7	5a1c1ac177d3	read	fwc-C		not needed
+firmware/common/src/storage.rs	OURS	1	const	a9f81f63a3e2	f580d02e636c	read	fwc-C		comment
+firmware/common/src/storage.rs	OWN_MAGIC	1	const	39a714cd12bf	35e1cf6dbdc8	read	fwc-C		not needed
+firmware/common/src/storage.rs	OWN_MAX	1	const	b141147e1c84	04ce8a279d2b	read	fwc-C		not needed
+firmware/common/src/storage.rs	OWN_OFF	1	const	1721ec3a015f	350abc74704f	read	fwc-C		comment
+firmware/common/src/storage.rs	OtaConfig	1	type	53a76bdd1471	a47c36018722	read	fwc-C		comment
+firmware/common/src/storage.rs	PAGE	1	const	471f2879ea8f	6490f9d2a159	read	fwc-C		not needed
+firmware/common/src/storage.rs	PENDING	1	const	934842eb00fe	a1aa86029be8	read	fwc-C		comment
+firmware/common/src/storage.rs	RADIO_MAGIC	1	const	cb51dfc6d0ac	102322ef41a5	read	fwc-C		not needed
+firmware/common/src/storage.rs	RADIO_OFF	1	const	27cba5c6ce17	5f06c1b0f2da	read	fwc-C		not needed
+firmware/common/src/storage.rs	REGION_MAGIC	1	const	4641f8da6a8a	fe55a0efee02	read	fwc-C		not needed
+firmware/common/src/storage.rs	REGION_MAX	1	const	da2c2b699c98	38dc3f01e3a3	read	fwc-C		not needed
+firmware/common/src/storage.rs	REGION_OFF	1	const	049ed4d8b409	2b83839c872a	read	fwc-C		not needed
+firmware/common/src/storage.rs	REPLAY_KEEP	1	const	3a3fa0ff4100	b6583bcf8e7e	read	fwc-C		comment
+firmware/common/src/storage.rs	REPLAY_SLOT	1	const	3444a8661bec	d7386ca24afa	read	fwc-C		not needed
+firmware/common/src/storage.rs	REPLAY_SLOTS	1	const	52b9e42e4404	6a0d9e07eaa7	read	fwc-C		not needed
+firmware/common/src/storage.rs	ROLE_MAGIC	1	const	12c447f0b85e	91cef57f0dd3	read	fwc-C		not needed
+firmware/common/src/storage.rs	ROLE_OFF	1	const	b45433cc2be6	e6dd26ab3637	read	fwc-C		not needed
+firmware/common/src/storage.rs	SEALED	1	const	7cd1f309f7de	989cf967f661	read	fwc-C		not needed
+firmware/common/src/storage.rs	SENSOR_AREA	1	const	947e727aaa38	861a4f34a848	read	fwc-C		comment
+firmware/common/src/storage.rs	SEN_MAGIC	1	const	ec00d0c529c9	2f9ad3afb81f	read	fwc-C		not needed
+firmware/common/src/storage.rs	SEN_MAX	1	const	01dd54b47304	86f9bb2935fa	read	fwc-C		not needed
+firmware/common/src/storage.rs	SHARING_MAGIC	1	const	38988e164810	2cc6567b9602	read	fwc-C		not needed
+firmware/common/src/storage.rs	SHARING_OFF	1	const	6011e843bdff	0b7b8b8aae7d	read	fwc-C		not needed
+firmware/common/src/storage.rs	SITE_LEN	1	const	9b0a474c6cdf	954834072c63	read	fwc-C		not needed
+firmware/common/src/storage.rs	SITE_MAGIC	1	const	0b41c604b8e0	8185fceb8cf5	read	fwc-C		not needed
+firmware/common/src/storage.rs	SITE_OFF	1	const	01b6db813b05	5757c04f53b5	read	fwc-C		not needed
+firmware/common/src/storage.rs	SRV_MAGIC	1	const	a2eb98e25a9f	beaa7ded6275	read	fwc-C		not needed
+firmware/common/src/storage.rs	SRV_MAX	1	const	64395eb138d0	7791a31f386b	read	fwc-C		not needed
+firmware/common/src/storage.rs	SRV_OFF	1	const	1a47190e7293	a614741b2c12	read	fwc-C		comment
+firmware/common/src/storage.rs	STATE_OFF	1	const	0dfdafa85208	17e93eaf9788	read	fwc-C		comment
+firmware/common/src/storage.rs	STA_MAGIC	1	const	d336923d8b35	4860a038760b	read	fwc-C		not needed
+firmware/common/src/storage.rs	STA_MAX	1	const	aafeabe4070f	61f6fb8770d2	read	fwc-C		not needed
+firmware/common/src/storage.rs	STA_OFF	1	const	7429b0a8231a	83abb4a11d6f	read	fwc-C		not needed
+firmware/common/src/storage.rs	UPDATE_LEN	1	const	70ba7a5294c2	cd1eea370e25	read	fwc-C		not needed
+firmware/common/src/storage.rs	UPDATE_MAGIC	1	const	6a7da4bb0c6b	42a5694c505f	read	fwc-C		not needed
+firmware/common/src/storage.rs	UPDATE_OFF	1	const	cc51378f8e96	f2b451f0dafb	read	fwc-C		not needed
+firmware/common/src/storage.rs	USED	1	const	bd8711fea055	6525baf05af4	read	fwc-C		comment
+firmware/common/src/storage.rs	WIFI_LEN	1	const	22995fa79ba0	a22e8862b92f	read	fwc-C		not needed
+firmware/common/src/storage.rs	WIFI_MAGIC	1	const	ff0a668c8445	a9ab1a08dcd3	read	fwc-C		not needed
+firmware/common/src/storage.rs	WIFI_OFF	1	const	12d0ca52b731	06e5ede72faf	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	1	const	3420b38de37a	a34a890644e8	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	2	const	870c920bef78	e569ee4c9066	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	3	const	305d842ef2c2	d0440e5842f2	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	4	const	4ace231b0fe5	bbb284fabd16	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	5	const	b1f0dfd9c196	8bdbdab73f2d	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	6	const	e5cceebb32b1	59c1fa361455	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	7	const	80b0fef36154	48ed2279c626	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	8	const	124c898969a5	c1b8ab7ca2ed	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	9	const	c795744597a1	0a68b380828f	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	10	const	c4f7616485d9	d402000125d6	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	11	const	dd02e9e58676	ca015ba6bcfe	read	fwc-C		not needed
+firmware/common/src/storage.rs	_	12	const	fc4ad3d90015	a8ea58f17b8e	read	fwc-C		not needed
+firmware/common/src/storage.rs	checksum	1	function	6bab105a086f	f17e78653522	read	fwc-C		comment
 firmware/common/src/storage.rs	impl FlashSettings	1	type	a500fa5be463	46404aaa2aa0	listed
 firmware/common/src/storage.rs	impl OtaPort for FlashSettings	1	type	82501450f245	09ef275c6172	listed
 firmware/common/src/storage.rs	impl Settings for FlashSettings	1	type	0df8c07b6878	f1d81540d13e	listed
 firmware/common/src/storage.rs	impl Staging for FlashSettings	1	type	63e6f6304e14	8b3190230b63	listed
-firmware/common/src/storage.rs	put_sector	1	function	0938be9ed0e5	8cf23501928e	listed
-firmware/common/src/storage.rs	rec_len	1	function	f4bfa43138bf	49e39772139f	listed
-firmware/common/src/storage.rs	scan	1	function	e154806d212e	0b2c0ccdd430	listed
+firmware/common/src/storage.rs	put_sector	1	function	0938be9ed0e5	8cf23501928e	read	fwc-C		comment
+firmware/common/src/storage.rs	rec_len	1	function	de4b05e2e62f	49e39772139f	read	fwc-C		not needed
+firmware/common/src/storage.rs	scan	1	function	e154806d212e	0b2c0ccdd430	read	fwc-C		comment
 firmware/common/src/storage.rs	tests	1	module	1160cc409c58	068eb0149d28	listed
 firmware/common/src/storage.rs	tests::BENCH	1	const	642d9235c610	5dac4ffa6492	listed
 firmware/common/src/storage.rs	tests::Counting	1	type	fd997f5b4402	e14ac9ecd369	listed
@@ -1116,13 +1116,13 @@ firmware/common/src/storage.rs	tests::tones_are_kept_and_a_torn_write_gives_the_
 firmware/common/src/storage.rs	tests::used_board	1	function	9b7fdf8de03f	f5f34e350447	listed
 firmware/common/src/storage.rs	tests::what_older_firmware_wrote_after_a_downgrade_wins_over_the_spare_sector	1	function	00be4d6cdaed	99566b2699f0	listed
 firmware/common/src/storage.rs	tests::who_started_an_update_survives_a_restart_and_can_be_forgotten	1	function	82e432da7f81	2b6651974adc	listed
-firmware/common/src/test_stubs.rs	<top>	1	top	b85588fafc9b	cfbcf1fa330c	listed
-firmware/common/src/test_stubs.rs	_critical_section_1_0_acquire	1	function	f35e24fddbd0	bf64e1074f46	listed
-firmware/common/src/test_stubs.rs	_critical_section_1_0_release	1	function	bff742453806	abcd13cd39a4	listed
-firmware/common/src/test_stubs.rs	_defmt_acquire	1	function	8d2247f52943	bf64e1074f46	listed
-firmware/common/src/test_stubs.rs	_defmt_flush	1	function	623a2aefa329	bf64e1074f46	listed
-firmware/common/src/test_stubs.rs	_defmt_panic	1	function	9bb150075562	b9e701719859	listed
-firmware/common/src/test_stubs.rs	_defmt_release	1	function	e11126f0f858	bf64e1074f46	listed
-firmware/common/src/test_stubs.rs	_defmt_timestamp	1	function	f65089469e98	fa2df3bcb24d	listed
-firmware/common/src/test_stubs.rs	_defmt_write	1	function	2f48b60eb4e7	daf69675aa49	listed
-firmware/common/src/test_stubs.rs	markers	1	macro	887fdc9b22fc	cdbad92e6789	listed
+firmware/common/src/test_stubs.rs	<top>	1	top	b85588fafc9b	cfbcf1fa330c	read	fwc-C		not needed	Stubs the PC test binary needs to link; nothing is logged
+firmware/common/src/test_stubs.rs	_critical_section_1_0_acquire	1	function	f35e24fddbd0	bf64e1074f46	read	fwc-C		not needed	Stub: critical section acquire
+firmware/common/src/test_stubs.rs	_critical_section_1_0_release	1	function	bff742453806	abcd13cd39a4	read	fwc-C		not needed	Stub: critical section release
+firmware/common/src/test_stubs.rs	_defmt_acquire	1	function	8d2247f52943	bf64e1074f46	read	fwc-C		not needed	Stub: defmt acquire
+firmware/common/src/test_stubs.rs	_defmt_flush	1	function	623a2aefa329	bf64e1074f46	read	fwc-C		not needed	Stub: defmt flush
+firmware/common/src/test_stubs.rs	_defmt_panic	1	function	9bb150075562	b9e701719859	read	fwc-C		not needed	Stub: defmt panic panics
+firmware/common/src/test_stubs.rs	_defmt_release	1	function	e11126f0f858	bf64e1074f46	read	fwc-C		not needed	Stub: defmt release
+firmware/common/src/test_stubs.rs	_defmt_timestamp	1	function	f65089469e98	fa2df3bcb24d	read	fwc-C		not needed	Stub: defmt timestamp
+firmware/common/src/test_stubs.rs	_defmt_write	1	function	2f48b60eb4e7	daf69675aa49	read	fwc-C		not needed	Stub: defmt write
+firmware/common/src/test_stubs.rs	markers	1	macro	887fdc9b22fc	cdbad92e6789	read	fwc-C		not needed	Macro that defines the defmt marker symbols

@@ -21,9 +21,10 @@ use embassy_nrf::saadc::Saadc;
 use embassy_time::Timer;
 use maarse_fw_common::power;
 
-/// Voltage (mV) per ADC step × 1000: 3000 mV / 4096 × divider.
+/// Divider ratio × 1000 (XIAO nRF52840): mV = ADC reading × 3000 / 4096 × ratio.
 #[cfg(feature = "board-xiao-nrf52840")]
 const DIVIDER_X1000: u32 = 2961;
+/// Divider ratio × 1000 on the WisMesh Tag.
 #[cfg(feature = "board-wismesh-tag")]
 const DIVIDER_X1000: u32 = 1730;
 /// Heltec T114: divider factor 4.9 (Meshtastic and MeshCore), switched on by the ADC control pin (P0.06, high).

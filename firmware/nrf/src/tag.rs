@@ -229,7 +229,7 @@ async fn handle_button(ui: &mut Ui, button: &mut Input<'static>) {
     }
 }
 
-/// Switches the tag off (System OFF, about 2 µA); the button wakes it.
+/// Switches the tag off (System OFF); the button wakes it.
 async fn power_off(ui: &mut Ui, button: &mut Input<'static>) -> ! {
     ui.blue.set_high();
     ui.melody(&[(2000, 90), (1500, 90), (1000, 160)]).await;

@@ -46,8 +46,8 @@ impl NorFlashError for Refused {
     }
 }
 
-/// The internal flash, feeding the watchdog (a swap takes about half a minute,
-/// and a watchdog started before the restart keeps running).
+/// The internal flash, feeding the watchdog while it erases and writes (a
+/// watchdog started before the restart keeps running).
 struct Flash;
 
 /// Restarts the watchdog's countdown.

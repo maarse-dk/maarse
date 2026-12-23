@@ -170,7 +170,7 @@ pub fn draw_boot<D: DrawTarget<Color = BinaryColor>>(d: &mut D, _v: &View) {
     let _ = Image::new(&raw, Point::zero()).draw(d);
 }
 
-/// The ID in big heavy digits (generated), centred at `y`.
+/// The ID in big heavy digits (generated), centred across the screen with their top at `y`.
 fn big_hex<D: DrawTarget<Color = BinaryColor>>(d: &mut D, id: u32, y: i32) {
     let w = art::HEX_W as i32;
     let x0 = (W - 8 * w) / 2;
