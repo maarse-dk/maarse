@@ -58,6 +58,11 @@ def strip_comments(path: str, text: str) -> str:
 - `call.kind`: `free`, `path`, `method`, `macro`, or `ref` (the function is used
   as a value: callback, method reference, handler name in a string or HTML
   attribute). `ref` matters: without it, live code looks dead.
+  `local` is a call of a local closure, lambda or function value: no piece, listed
+  as `[local]`.
+- `qual` of `this.x()` and `self.x()` is `this.x` / `self.x`; the core then looks in
+  the caller's own class first. `recv: true` (optional, Kotlin) marks a plain call
+  inside a lambda that may have another `this`, so the own class is not preferred.
 - `entry`: why this piece can be called from outside the call graph, else null:
   `main`, `jni`, `wasm`, `ffi`, `interrupt`, `trait-impl`, `override`,
   `android-framework`, `event-handler`, `route`, `export`, `derive`, `build-script`.
@@ -97,8 +102,9 @@ Commands: `scan`, `show <name>`, `find <words>`, `impact <name>`,
   status. A register may hold rows for pieces in another component's files (the
   voice functions in `index.html` chosen with `--select`); a piece has at most
   one row. `scan` updates the registers. Blank top-level gaps need no row.
-- **Descriptions** (what, ranges, exits) are kept in `target/codemap/records/`,
-  not in git; the register stores only status, people and the why source.
+- **Descriptions** (what, ranges, exits, and the piece's lines of that day, so that
+  ranges follow when comments are added) are kept in
+  `docs/maybe/code-review/records/`, not in git; the register stores only status, people and the why source.
 - **Line endings** are normalised before hashing.
 - **Batches**: `next --component X --role read|check [--max-bytes 60000]
   [--select file]` prints a batch: code with line numbers and hashes plus one

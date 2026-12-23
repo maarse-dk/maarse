@@ -81,7 +81,8 @@ def _wrap(head, text, width=68, limit=6):
     return ["%-7s%s" % (head if i == 0 else "", l) for i, l in enumerate(cut(lines, limit))]
 
 
-def show(index, graph, name):
+def show(index, graph, name, blind=False):
+    """`blind`: without what was recorded or written about it, for the second reader."""
     found = lookup(index, name)
     if len(found) > 3:
         lines = ["%s#%d  line %d" % (label(p), p["ordinal"], p["sig"]) for p in found]
@@ -90,20 +91,23 @@ def show(index, graph, name):
     for piece in found:
         if out:
             out.append("")
-        out += _show_one(index, graph, piece)
+        out += _show_one(index, graph, piece, blind)
     return out
 
 
-def _show_one(index, graph, piece):
+def _show_one(index, graph, piece, blind=False):
     k = key(piece)
     record = description(index.root, piece) or {}
     row = Register(index.root).rows.get(k)
     number = "#%d" % piece["ordinal"] if piece["ordinal"] > 1 else ""
     out = ["%-38s lines %d-%d   hash %s" % (label(piece) + number, piece["start"], piece["end"], piece["hash"])]
     out += signature(index, piece)
-    out += _wrap("WHAT", record.get("what") or doc_comment(index, piece) or "not described yet")
-    why = row["why_source"] if row else ""
-    out += _wrap("WHY", "Source: %s" % why if why else "not recorded yet")
+    if blind:
+        record = {}
+    else:
+        out += _wrap("WHAT", record.get("what") or doc_comment(index, piece) or "not described yet")
+        why = row["why_source"] if row else ""
+        out += _wrap("WHY", "Source: %s" % why if why else "not recorded yet")
     fails = (record.get("exits") or {}).get("errors")
     if fails:
         out += _wrap("FAILS", "; ".join(fails))
@@ -121,6 +125,7 @@ def _show_one(index, graph, piece):
             calls.append("%s  %s:%d  [%s]" % (target["qualname"], target["path"], target["sig"], how))
     calls += ["%s  %s  [unknown]" % (n, "one of %d functions with that name" % len(t) if len(t) > 1 else
                                      "may be %s:%d" % (t[0]["path"], t[0]["sig"])) for n, t in sorted(unsure.items())]
+    calls += ["%s  [local]" % n for n in sorted({n for n, _ in graph.local.get(k, [])})]
     calls += ["%s  [outside]" % n for n in sorted({n for n, _ in graph.outside.get(k, [])})]
     out += _list("CALLS", cut(calls, 15))
     callers, tests, possible = [], [], 0

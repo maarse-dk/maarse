@@ -359,6 +359,76 @@ class Batches(Repo):
         self.assertEqual(status(row, self.piece(index, "add_one")), "checked")
 
 
+class Narrowing(unittest.TestCase):
+    """Which of several functions with one name a call means."""
+
+    def graph(self, pieces, calls, lang="kotlin"):
+        made = [{"path": path, "qualname": qual, "name": re.split(r"::|\.", qual)[-1], "kind": "function",
+                 "ordinal": 1, "test": False, "sig": n, "start": n, "end": n, "owned": [[n, n]], "calls": [],
+                 "entry": None} for n, (path, qual) in enumerate(pieces, 1)]
+        made[0]["calls"] = [dict({"qual": None, "line": 1}, **c) for c in calls]
+        index = types.SimpleNamespace(
+            root=Path("."), pieces=made, files={p["path"]: {"lang": lang} for p in made},
+            by_path={path: [p for p in made if p["path"] == path] for path, _ in pieces},
+            by_key={(p["path"], p["qualname"], 1): p for p in made})
+        graph = Graph(index, exact=False)
+        sure = sorted(k[1] for k, (how, _) in graph.edges.get((pieces[0][0], pieces[0][1], 1), {}).items()
+                      if how == "name")
+        return graph, sure
+
+    PLAYERS = [("a.kt", "Player::play"), ("a.kt", "Player::stop"), ("a.kt", "Recorder::stop"),
+               ("b.kt", "Cmd::stats"), ("a.kt", "Other::stats")]
+
+    def test_own_class(self):
+        for call, want in (({"name": "stop", "kind": "free"}, ["Player::stop"]),
+                           ({"name": "stop", "kind": "method", "qual": "this.stop"}, ["Player::stop"]),
+                           ({"name": "stop", "kind": "method"}, []),
+                           ({"name": "stop", "kind": "free", "recv": True}, [])):
+            self.assertEqual(self.graph(self.PLAYERS, [call])[1], want, call)
+
+    def test_javascript_plain_call_is_no_method(self):
+        self.assertEqual(self.graph(self.PLAYERS, [{"name": "stop", "kind": "free"}], "js")[1], [])
+
+    def test_qualifier_on_a_method(self):
+        call = {"name": "stats", "kind": "method", "qual": "Cmd.stats"}
+        self.assertEqual(self.graph(self.PLAYERS, [call])[1], ["Cmd::stats"])
+        call["qual"] = "cmd.stats"  # a variable says nothing
+        self.assertEqual(self.graph(self.PLAYERS, [call])[1], [])
+
+    def test_local_call_is_listed_not_resolved(self):
+        graph, sure = self.graph(self.PLAYERS, [{"name": "stop", "kind": "local"}])
+        self.assertEqual(sure, [])
+        self.assertEqual(graph.local[("a.kt", "Player::play", 1)], [("stop", 1)])
+
+
+class Ranges(Repo):
+    comment_functions, read_everything = Batches.comment_functions, Batches.read_everything
+
+    def setUp(self):
+        super().setUp()
+        (self.root / "web/copy.rs").unlink()
+        self.components("started")
+        self.write("src/long.rs", LONG)
+
+    def test_ranges_follow_comments_added_later(self):
+        self.read_everything()
+        index = self.index()
+        long_one = self.piece(index, "long_one")
+        old = batches.description(self.root, long_one)["ranges"][0]
+        text = (self.root / "src/long.rs").read_text(encoding="utf-8")
+        self.write("src/long.rs", "// one\n// two\n\n" + text)
+        index = self.index()
+        long_one = self.piece(index, "long_one")
+        claims = batches._claims_of(long_one, batches.description(self.root, long_one), index.lines_of(long_one))
+        self.assertIn("Lines %d-%d: %s" % (old[0] + 3, old[1] + 3, old[2]), claims)
+        record = batches.description(self.root, long_one)
+        del record["lines"]  # an old record: rather no numbers than wrong ones
+        self.assertIn("One part of the body: %s" % old[2], batches._claims_of(long_one, record))
+
+    def test_and_is_not_swapped(self):
+        self.assertFalse(any("and" in pair for pair in batches.SWAPS))
+
+
 class Lookups(Repo):
     def test_show_find_impact_flow_file(self):
         (self.root / "web/copy.rs").unlink()

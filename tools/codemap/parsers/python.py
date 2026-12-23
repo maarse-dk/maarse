@@ -116,7 +116,8 @@ class Walker(ast.NodeVisitor):
     def visit_Call(self, node):
         func = node.func
         if isinstance(func, ast.Name):
-            self._call(func.id, func, "free")
+            # a parameter or variable that is called: a lambda or a function value
+            self._call(func.id, func, "local" if func.id in self.locals else "free")
         elif isinstance(func, ast.Attribute):
             self._call(func.attr, func, "method", _dotted(func))
             self.visit(func.value)

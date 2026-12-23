@@ -151,6 +151,9 @@ def _block(index, graph, piece, role):
                                             doc_comment(index, target)[:100]))
     if unsure:
         out.append("CALLS ambiguous name: " + ", ".join(unsure))
+    local = sorted({name for name, _ in graph.local.get(key(piece), [])})
+    if local:
+        out.append("CALLS local closure: " + ", ".join(local))
     outside = sorted({name for name, _ in graph.outside.get(key(piece), [])})
     if outside:
         out.append("CALLS outside: " + ", ".join(outside))
@@ -196,11 +199,15 @@ def comment_lines(lines, lang):
 
 # -- statements and planted mistakes -----------------------------------------
 
-def _claims_of(piece, record):
+def _claims_of(piece, record, lines=()):
+    """`lines` are the owned lines of the piece today, to translate the recorded ranges."""
     out = [s.strip() for s in re.split(r"(?<=[.!?])\s+", record.get("what", "")) if s.strip()]
-    same = record.get("hash") == piece["hash"]  # line numbers moved if comments were added since
-    for start, end, text in record.get("ranges") or []:
-        out.append("Lines %d-%d: %s" % (start, end, text) if same else "One part of the body: %s" % text)
+    ranges = record.get("ranges") or []
+    # Comments added since move the lines. Without the lines of that day, no numbers are given.
+    then = record.get("lines")
+    moved = _moved(ranges, then, lines) if then else [None] * len(ranges)
+    for item, now in zip(ranges, moved):
+        out.append("Lines %d-%d: %s" % tuple(now) if then and now else "One part of the body: %s" % item[2])
     exits = record.get("exits") or {}
     for field, lead in (("returns", "It returns"), ("errors", "It can fail with"), ("state", "It changes")):
         out += ["%s: %s" % (lead, item) for item in exits.get(field) or []]
@@ -209,11 +216,12 @@ def _claims_of(piece, record):
     return out
 
 
-# Pairs that turn a true statement into a false one that still reads well.
+# Pairs that turn a true statement into a false one that still reads well. Not "and"/"or":
+# a swapped one often stays true ("a wrong code and a damaged file").
 SWAPS = [("at least", "more than"), ("at most", "less than"), ("before", "after"), ("first", "last"),
          ("oldest", "newest"), ("older", "newer"), ("longer", "shorter"), ("larger", "smaller"),
          ("sender", "recipient"), ("sent", "received"), ("true", "false"), ("Ok", "an error"),
-         ("every", "only the first"), ("and", "or"), ("when", "unless"), ("if", "unless"),
+         ("every", "only the first"), ("when", "unless"), ("if", "unless"),
          ("adds", "removes"), ("sets", "clears"), ("accepts", "refuses"), ("keeps", "drops")]
 
 
@@ -249,7 +257,7 @@ def _similar(text, others):
 
 def _statements(index, batch, pieces):
     rng = random.Random(batch + "".join(p["hash"] for p in pieces))
-    per_piece = [_claims_of(p, description(index.root, p)) for p in pieces]
+    per_piece = [_claims_of(p, description(index.root, p), index.lines_of(p)) for p in pieces]
     items = [[(text, False) for text in claims] for claims in per_piece]
     total = sum(len(c) for c in per_piece)
     want = max(1, round(total * PLANTED_SHARE)) if total else 0
@@ -342,14 +350,15 @@ def _numbers(text):
 
 
 def _moved(ranges, old, new):
-    """Ranges given in the handed-out line numbers, in today's line numbers."""
+    """Ranges given in the line numbers of `old` ([(number, text)]), in the line numbers of
+    `new`. None for a range of which no line is left."""
     match = difflib.SequenceMatcher(None, [t for _, t in old], [t for _, t in new], autojunk=False)
     where = {old[i + k][0]: new[j + k][0] for i, j, size in match.get_matching_blocks() for k in range(size)}
     out = []
     for item in ranges:
         inside = [where[n] for n in where if len(item) == 3 and isinstance(item[0], int)
                   and isinstance(item[1], int) and item[0] <= n <= item[1]]
-        out.append([min(inside), max(inside), item[2]] if inside else item)
+        out.append([min(inside), max(inside), item[2]] if inside else None)
     return out
 
 
@@ -435,7 +444,9 @@ def _record_read(index, claims, batch, component, data):
                 errors.append("%s: component %s is pending" % (name, comp))
                 continue
             if given:  # comments added since the batch was made move the lines
-                row["ranges"] = _moved(row.get("ranges") or [], given["lines"], index.lines_of(piece))
+                ranges = row.get("ranges") or []
+                moved = _moved(ranges, given["lines"], index.lines_of(piece))
+                row["ranges"] = [new or old for new, old in zip(moved, ranges)]  # a bad one is reported below
                 row["hash"] = piece["hash"]
             # The comment in the code is the description, so that the second reader checks that text.
             comment = doc_comment(index, piece)
@@ -457,7 +468,10 @@ def _record_read(index, claims, batch, component, data):
         raise CodemapError("record refused: no rows")
     for comp, piece, row in accepted:
         fields = ("what", "why_source", "ranges", "exits", "hash", "source_ref")
-        save_description(index.root, piece, {f: row[f] for f in fields if f in row})
+        kept = {f: row[f] for f in fields if f in row}
+        if kept.get("ranges"):  # to find the ranges again when comments are added later
+            kept["lines"] = index.lines_of(piece)
+        save_description(index.root, piece, kept)
         register.put(comp, piece, status="read", hash=piece["hash"], code_hash=piece["code_hash"],
                      kind=piece["kind"], reader=data["by"], checker="", why_source=row["why_source"],
                      note=row["what"] if piece["test"] else "")

@@ -8,7 +8,8 @@ English only.
 2. For every piece in the batch, understand what it really does. Use
    `python tools/codemap.py show <name>` for something it calls, and read other
    files only in small parts.
-3. **Comment above every function that is not a test** (`///` Rust, `/** */`
+3. **Comment above every function that is not a test** (helpers in test files
+   count as tests and need none) (`///` Rust, `/** */`
    Kotlin, `//` JavaScript and C++, `#` or a docstring in Python), above any
    attributes-and-annotations block, never inside a body.
    - One sentence for a simple function. More only for errors, side effects,
@@ -29,8 +30,9 @@ English only.
    - `why_source`: `comment`, `decision`, `spec`, `commit:<id>`, `not needed`
      (plain helper) or `unknown`. With `decision` or `spec`, add `source_ref`
      (the tracked file) if the text uses a number from it.
-   - `ranges`: needed over 25 lines; cover the body without gaps, using the line
-     numbers of the batch.
+   - `ranges`: needed over 25 lines, counted with the comment, so give them
+     from 20 lines up (a function just under 25 passes it once commented); cover
+     the body without gaps, using the line numbers of the batch.
    - `exits`: `returns`, `errors`, `state` (changed state). Short phrases.
    - Every name and number you write must exist in the code or the source.
    - A refused record lists every error; fix only those rows and send again.

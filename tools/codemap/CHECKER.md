@@ -9,11 +9,13 @@ them. Some are false on purpose; if you miss them the whole batch is rejected.
    the code shown. Repeat until it says there is nothing to check.
 2. Judge **every** statement against the code: `true`, `false` or `not shown`
    (the code shown, or code you looked up, does not prove it), with the line
-   number that decides it. A statement that fits another function better than
+   number that decides it. For a `true` verdict too: give the line that proves
+   the statement, not the signature or the first line of the piece. A statement that fits another function better than
    this one is false. Check numbers, conditions, order and negations exactly.
    "Probably" is `not shown`.
-3. You may read called code (`python tools/codemap.py show <name>` or a small
-   part of the file). Do not open `docs/maybe/code-review/records/`, other
+3. You may read called code (`python tools/codemap.py show --blind <name>`
+   or a small part of the file). Always use `--blind`: plain `show` prints the
+   recorded description. Do not use `find`, and do not open `docs/maybe/code-review/records/`, other
    files in `target/codemap/` than your own batch, or the comment you are
    checking in the source file.
 4. Write `target/codemap/verdict-<batch>.json` as shown at the top of the batch

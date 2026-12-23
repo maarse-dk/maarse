@@ -175,17 +175,26 @@ class FileParser:
         def text(i):
             return t[i].text if 0 <= i < len(t) else ""
 
+        # `auto name = [..](..) {..}`: a local lambda, which is no piece
+        lambdas = {t[i].text for i in range(first, last - 2)
+                   if t[i].kind == "ident" and t[i + 1].text == "=" and t[i + 2].text == "["}
+
         for i in range(first, last):
             tok = t[i]
             if tok.kind != "ident" or tok.text in KEYWORDS:
                 continue
             name, before, after = tok.text, text(i - 1), text(i + 1)
             qual = None
+            if name in lambdas and before not in (".", "->", "::"):
+                if after == "(" or (after in (",", ")") and before in ("(", ",", "&")):
+                    owner["calls"].append(common.call(name, tok.line, "local"))
+                continue
             if before == "::" and i >= 2 and t[i - 2].kind == "ident":
                 qual = f"{text(i - 2)}::{name}"
             if after == "(":
                 if before in (".", "->"):
-                    owner["calls"].append(common.call(name, tok.line, "method"))
+                    on_this = before == "->" and text(i - 2) == "this"
+                    owner["calls"].append(common.call(name, tok.line, "method", f"this.{name}" if on_this else None))
                 elif qual:
                     owner["calls"].append(common.call(name, tok.line, "path", qual))
                 elif i > 0 and t[i - 1].kind == "ident" and before not in KEYWORDS:

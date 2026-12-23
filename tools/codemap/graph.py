@@ -22,13 +22,15 @@ def simple_name(piece):
 
 
 class Graph:
-    """edges[caller key] = {callee key: (label, line)}; outside[caller key] = [(name, line)]."""
+    """edges[caller key] = {callee key: (label, line)}; outside[caller key] = [(name, line)];
+    local[caller key] = [(name, line)]: calls of a local closure or function value, which is no piece."""
 
     def __init__(self, index, exact=True):
         self.index = index
         self.edges = defaultdict(dict)
         self.callers = defaultdict(dict)
         self.outside = defaultdict(list)
+        self.local = defaultdict(list)
         self.unknown = defaultdict(int)
         self.link_errors = []
         self.names = defaultdict(list)  # (language group, name) -> callable pieces
@@ -58,7 +60,7 @@ class Graph:
             self.callers[b][a] = (how, line)
 
     def candidates(self, piece, call):
-        """(all candidates, the narrowed ones)."""
+        """(all candidates, the narrowed ones, whether the source says which class is meant)."""
         name = call["name"].rstrip("!")
         group = self.group(piece["path"])
         found = self.names.get((group, name), [])
@@ -69,21 +71,66 @@ class Graph:
             found = [c for c in found if _is_method(c) == method]
         qual = call.get("qual") or ""
         parts = [p for p in re.split(r"::|\.", qual)[:-1] if p]
+        if parts in (["this"], ["self"]) and call.get("kind") in ("method", "ref"):
+            own = self._own_class(piece, found, group)
+            return found, own or found, bool(own)
         if call.get("kind") == "method":
-            return found, found
-        if not parts:  # a plain name: the one in the same file is meant
-            return found, [c for c in found if c["path"] == piece["path"]] or found
+            named = self._named_class(piece, found, parts)
+            return found, named or found, bool(named)
+        if not parts:  # a plain name: the own class (where the language allows it), else the same file
+            if group in ("kotlin", "cpp") and call.get("kind") == "free" and not call.get("recv"):
+                own = self._own_class(piece, found, group, outer=True)
+                if own:
+                    return found, own, True
+            return found, [c for c in found if c["path"] == piece["path"]] or found, False
         last = parts[-1]
         if last in ("Self", "self", "crate", "super"):
             narrow = [c for c in found if c["path"] == piece["path"]]
         else:
             narrow = [c for c in found
                       if last in re.split(r"::|\.", c["qualname"])[:-1] or Path(c["path"]).stem == last]
-        return found, narrow or found
+        return found, narrow or found, False
+
+    def _own_class(self, piece, found, group, outer=False):
+        """The candidates declared in the class or impl of the caller. With `outer`, the
+        enclosing scopes are tried too, as a plain name is looked up from the inside out."""
+        scope = _parts(piece)[:-1]
+        while scope:
+            same = [c for c in found if _parts(c)[:-1] == scope]
+            here = [c for c in same if c["path"] == piece["path"]]
+            if here:
+                return here
+            # Another file: only where one class is spread over files (C++ header and
+            # source, Rust impl blocks of one crate).
+            if group == "cpp":
+                folder = piece["path"].rpartition("/")[0]
+                same = [c for c in same if c["path"].rpartition("/")[0] == folder]
+            elif group == "rust":
+                crate = piece["path"].partition("/src/")[0]
+                same = [c for c in same if c["path"].partition("/src/")[0] == crate]
+            else:
+                same = []
+            if same:
+                return same
+            if not outer:
+                break
+            scope = scope[:-1]
+        return []
+
+    def _named_class(self, piece, found, qualifier):
+        """`Name.method()`: the candidates of the class or object the qualifier names."""
+        if not qualifier or not qualifier[-1][:1].isupper():  # most likely a variable
+            return []
+        same = [c for c in found if _parts(c)[:-1][-1:] == qualifier[-1:]]
+        return [c for c in same if c["path"] == piece["path"]] or same
 
     def _resolve(self, piece, call):
-        found, narrow = self.candidates(piece, call)
         line = call.get("line") or piece["sig"]
+        if call.get("kind") == "local":
+            self.local[key(piece)].append((call["name"], line))
+            self.unknown[key(piece)] += 1
+            return
+        found, narrow, explicit = self.candidates(piece, call)
         if not found:
             self.outside[key(piece)].append((call.get("qual") or call["name"], line))
             return
@@ -91,7 +138,7 @@ class Graph:
         if any(how == "exact" and at == line and simple_name(self.index.by_key[c]) == name
                for c, (how, at) in self.edges[key(piece)].items()):
             return  # the compiler already says which one
-        sure = len(narrow) == 1 and not (call.get("kind") == "method" and name in COMMON) \
+        sure = len(narrow) == 1 and (explicit or not (call.get("kind") == "method" and name in COMMON)) \
             and self._visible(narrow[0], piece)
         if not sure:
             self.unknown[key(piece)] += 1
@@ -248,6 +295,10 @@ class Graph:
                     if word in names:
                         uses[word].add((path, number))
         return uses
+
+
+def _parts(piece):
+    return re.split(r"::|\.", piece["qualname"])
 
 
 def _is_method(piece):

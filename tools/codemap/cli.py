@@ -23,7 +23,9 @@ def build_parser():
 
     add("scan", "build the index and update the register").add_argument(
         "--exact", action="store_true", help="also collect exact Rust references (slow)")
-    add("show", "one function: what, calls, callers").add_argument("name")
+    p = add("show", "one function: what, calls, callers")
+    p.add_argument("name")
+    p.add_argument("--blind", action="store_true", help="without WHAT, WHY and FAILS (second reader)")
     add("find", "functions that have to do with some words").add_argument("words", nargs="+")
     add("impact", "what can break if it changes").add_argument("name")
     p = add("flow", "how to get from one function to another")
@@ -95,7 +97,7 @@ def run(args, index):
             out.append(scan_exact(index))
         return 0, out
     if cmd == "show":
-        return 0, commands.show(index, Graph(index), args.name)
+        return 0, commands.show(index, Graph(index), args.name, args.blind)
     if cmd == "find":
         return 0, commands.find(index, args.words)
     if cmd == "impact":

@@ -62,6 +62,8 @@ struct Walker {
     scope: Scope,
     /// Names bound by patterns in the current function.
     locals: HashSet<String>,
+    /// Locals bound to a closure: a call or use of one is not a call of a function piece.
+    closures: HashSet<String>,
 }
 
 fn path_text(path: &syn::Path) -> String {
@@ -262,6 +264,7 @@ impl Walker {
         scope.cfg.extend(conds);
         self.pieces[index].entry = entry_of(&self.path, attrs, sig, &scope);
         let saved_locals = std::mem::take(&mut self.locals);
+        let saved_closures = std::mem::take(&mut self.closures);
         self.within(
             index,
             attrs,
@@ -273,6 +276,7 @@ impl Walker {
             walk,
         );
         self.locals = saved_locals;
+        self.closures = saved_closures;
     }
 
     /// Calls inside macro arguments that are not Rust expressions.
@@ -292,7 +296,11 @@ impl Walker {
                         _ => None,
                     };
                     if punct(1) == Some('.') {
-                        self.call(name, None, id.span(), "method");
+                        let on_self = i >= 2
+                            && matches!(&trees[i - 2], TokenTree::Ident(r) if r == "self")
+                            && punct(3) != Some('.');
+                        let qual = on_self.then(|| format!("self.{name}"));
+                        self.call(name, qual, id.span(), "method");
                     } else if punct(1) == Some(':') && punct(2) == Some(':') {
                         let qual = match i.checked_sub(3).and_then(|j| trees.get(j)) {
                             Some(TokenTree::Ident(q)) => Some(format!("{q}::{name}")),
@@ -300,7 +308,8 @@ impl Walker {
                         };
                         self.call(name, qual, id.span(), "path");
                     } else {
-                        self.call(name, None, id.span(), "free");
+                        let kind = if self.closures.contains(&name) { "local" } else { "free" };
+                        self.call(name, None, id.span(), kind);
                     }
                 }
                 _ => {}
@@ -581,9 +590,8 @@ impl<'ast> Visit<'ast> for Walker {
             // Upper case names are tuple structs and enum variants, not functions.
             if lower(&name) {
                 if segs.len() == 1 && p.qself.is_none() {
-                    if !self.locals.contains(&name) {
-                        self.call(name, None, last.ident.span(), "free");
-                    }
+                    let kind = if self.locals.contains(&name) { "local" } else { "free" };
+                    self.call(name, None, last.ident.span(), kind);
                 } else {
                     let qual = self.resolve_self(&path_text(&p.path));
                     self.call(name, Some(qual), last.ident.span(), "path");
@@ -599,10 +607,25 @@ impl<'ast> Visit<'ast> for Walker {
 
     fn visit_expr_method_call(&mut self, m: &'ast syn::ExprMethodCall) {
         self.visit_expr(&m.receiver);
-        self.call(m.method.to_string(), None, m.method.span(), "method");
+        let on_self = matches!(&*m.receiver, syn::Expr::Path(p) if p.path.is_ident("self"));
+        let qual = on_self.then(|| format!("self.{}", m.method));
+        self.call(m.method.to_string(), qual, m.method.span(), "method");
         for a in &m.args {
             self.visit_expr(a);
         }
+    }
+
+    fn visit_local(&mut self, l: &'ast syn::Local) {
+        let pat = match &l.pat {
+            syn::Pat::Type(t) => &*t.pat,
+            other => other,
+        };
+        if let (syn::Pat::Ident(p), Some(init)) = (pat, &l.init) {
+            if matches!(&*init.expr, syn::Expr::Closure(_)) {
+                self.closures.insert(p.ident.to_string());
+            }
+        }
+        visit::visit_local(self, l);
     }
 
     fn visit_expr_path(&mut self, p: &'ast syn::ExprPath) {
@@ -612,7 +635,9 @@ impl<'ast> Visit<'ast> for Walker {
             return;
         }
         if p.path.segments.len() == 1 && p.qself.is_none() {
-            if self.current != 0 && !self.locals.contains(&name) {
+            if self.closures.contains(&name) {
+                self.call(name, None, last.ident.span(), "local");
+            } else if self.current != 0 && !self.locals.contains(&name) {
                 self.call(name, None, last.ident.span(), "ref");
             }
         } else {
@@ -679,6 +704,7 @@ fn parse_one(path: &str, text: &str) -> FileResult {
         current: 0,
         scope: Scope::default(),
         locals: HashSet::new(),
+        closures: HashSet::new(),
     };
     let (conds, test) = cfg_of(&file.attrs);
     let test_dir = format!("/{path}");

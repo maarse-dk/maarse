@@ -307,6 +307,73 @@ class KotlinTest(unittest.TestCase):
         self.assertTrue(src.result["app/Bad.kt"]["errors"])
 
 
+class LocalAndSelfTest(unittest.TestCase):
+    """Calls of local closures, and calls on `this` or `self`."""
+
+    def check(self, src, path, qualname, local, own):
+        calls = src.piece(path, qualname)["calls"]
+        self.assertEqual(sorted(c["name"] for c in calls if c["kind"] == "local"), local)
+        self.assertEqual([c["qual"] for c in calls if c["name"] == "go"], [own])
+
+    def test_rust(self):
+        tool(shutil.which("cargo"), "cargo")
+        src = Source({"a.rs": """
+            struct S;
+            impl S {
+                fn run(&self) {
+                    let twice = |x: u8| x * 2;
+                    let target = |x: &u8| *x;
+                    twice(1);
+                    [1u8].iter().map(target);
+                    self.go();
+                }
+            }
+        """})
+        self.check(src, "a.rs", "S::run", ["target", "twice"], "self.go")
+
+    def test_cpp(self):
+        src = Source({"a.cpp": """
+            void Box::run() {
+              auto reply = [&](int x) { use(x); };
+              reply(1);
+              post(reply);
+              this->go();
+            }
+        """})
+        self.check(src, "a.cpp", "Box::run", ["reply", "reply"], "this.go")
+
+    def test_python(self):
+        src = Source({"a.py": """
+            class S:
+                def run(self, done):
+                    twice = lambda x: x * 2
+                    twice(1)
+                    done()
+                    self.go()
+        """})
+        self.check(src, "a.py", "S::run", ["done", "twice"], "self.go")
+
+    def test_kotlin(self):
+        tool(kotlin._jar() and kotlin._java(), "the Kotlin compiler")
+        src = Source({"A.kt": """
+            class S {
+                fun run(list: List<Int>) {
+                    val reply = { x: Int -> x }
+                    reply(1)
+                    this.go()
+                    list.forEach { same() }
+                    MediaPlayer().apply { other() }
+                    dk.app.Cmd.send()
+                }
+            }
+        """})
+        self.check(src, "A.kt", "S::run", ["reply"], "this.go")
+        calls = {c["name"]: c for c in src.piece("A.kt", "S::run")["calls"]}
+        self.assertNotIn("recv", calls["same"])
+        self.assertTrue(calls["other"]["recv"])
+        self.assertEqual(calls["send"]["qual"], "Cmd.send")
+
+
 class CppTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

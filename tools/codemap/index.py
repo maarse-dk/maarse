@@ -95,6 +95,14 @@ class Index:
                 new_cache[path] = hit
             else:
                 todo.append(path)
+        # A parser only knows the names in the files it is given (values used as functions), so one
+        # changed file means parsing its whole language again. Otherwise the answer would depend
+        # on the cache, and a developer machine could disagree with CI.
+        group = {"html": "js"}
+        dirty = {group.get(lang, lang) for lang in
+                 [self.files[p]["lang"] for p in todo] +
+                 [self.lang(p) for p in old_files if p not in self.files]} - {"other"}
+        todo += [p for p in new_cache if group.get(self.files[p]["lang"], self.files[p]["lang"]) in dirty]
         parsed = [p for p in todo if self.files[p]["lang"] != "other"]
         results = self.parsers.parse(str(self.root), parsed) if parsed else {}
         for path in todo:

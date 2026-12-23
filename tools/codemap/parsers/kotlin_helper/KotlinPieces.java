@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles;
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment;
@@ -77,6 +78,47 @@ public class KotlinPieces {
                     + line(at.getTextRange().getStartOffset()) + ",\"kind\":\"" + kind + "\"}");
         }
 
+        static final Pattern PACKAGED = Pattern.compile("(?:[a-z]\\w*\\.)+([A-Z]\\w*[a-z]\\w*)");
+
+        /** Lambdas of these calls keep the `this` of the code around them. */
+        static final Set<String> SAME_THIS = Set.of("let", "also", "forEach", "forEachIndexed", "map",
+                "mapNotNull", "filter", "any", "all", "find", "firstOrNull", "count", "takeIf", "onSuccess",
+                "onFailure", "synchronized", "runCatching", "repeat", "thread", "post", "postDelayed", "launch");
+
+        /** May a plain call here mean a method of another object than the enclosing class? */
+        static boolean otherReceiver(PsiElement at) {
+            for (PsiElement p = at.getParent(); p != null; p = p.getParent()) {
+                if (p instanceof KtLambdaExpression) {
+                    PsiElement up = p.getParent();
+                    while (up != null && !(up instanceof KtCallExpression) && !(up instanceof KtDeclaration
+                            && !(up instanceof KtFunctionLiteral))) {
+                        up = up.getParent();
+                    }
+                    if (!(up instanceof KtCallExpression c && c.getCalleeExpression() != null
+                            && SAME_THIS.contains(c.getCalleeExpression().getText()))) return true;
+                } else if (p instanceof KtObjectDeclaration o && o.getParent() instanceof KtObjectLiteralExpression
+                        && o.getSuperTypeListEntries().stream().anyMatch(e -> e instanceof KtSuperTypeCallEntry)) {
+                    return true; // inherits from a class whose methods we do not see
+                } else if (p instanceof KtNamedFunction f && f.getReceiverTypeReference() != null) {
+                    return true; // extension function
+                }
+            }
+            return false;
+        }
+
+        /** Is the name a `val` of an enclosing block that holds a lambda? */
+        static boolean isLocalLambda(PsiElement at, String name) {
+            for (PsiElement p = at.getParent(); p != null; p = p.getParent()) {
+                if (!(p instanceof KtBlockExpression block)) continue;
+                for (KtExpression s : block.getStatements()) {
+                    if (s.getTextRange().getStartOffset() >= at.getTextRange().getStartOffset()) break;
+                    if (s instanceof KtProperty v && name.equals(v.getName())
+                            && v.getInitializer() instanceof KtLambdaExpression) return true;
+                }
+            }
+            return false;
+        }
+
         void walk(PsiElement node, Piece owner, String prefix) {
             if (node instanceof KtImportDirective || node instanceof KtPackageDirective) return;
             Piece next = owner;
@@ -110,10 +152,23 @@ public class KotlinPieces {
                     if (text != null && Character.isUpperCase(text.charAt(0))) {
                         call(owner, name, text + "::" + name, callee, "path");
                     } else {
-                        call(owner, name, null, callee, "method");
+                        boolean onThis = receiver instanceof KtThisExpression t && t.getTargetLabel() == null
+                                && !otherReceiver(c);
+                        String full = onThis ? "this." + name : null;
+                        // dk.maarse.app.Node.label(): a class named with its package
+                        Matcher m = PACKAGED.matcher(receiver.getText());
+                        if (m.matches()) full = m.group(1) + "." + name;
+                        call(owner, name, full, callee, "method");
                     }
+                } else if (isLocalLambda(c, name)) {
+                    call(owner, name, null, callee, "local");
                 } else {
                     call(owner, name, null, callee, "free");
+                    if (otherReceiver(c)) {
+                        int last = owner.calls.size() - 1;
+                        String entry = owner.calls.get(last);
+                        owner.calls.set(last, entry.substring(0, entry.length() - 1) + ",\"recv\":true}");
+                    }
                 }
             } else if (node instanceof KtCallableReferenceExpression r) {
                 String name = r.getCallableReference().getReferencedName();
