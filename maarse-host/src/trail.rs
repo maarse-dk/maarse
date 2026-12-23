@@ -54,6 +54,7 @@ const SINGLE: &[&str] = &["Deposit"];
 /// (Route answers are left out: one per request, to many different addresses, and the largest part of the volume.)
 const SUMMED: &[&str] = &["PathRequest", "Data", "MailSync", "Carry", "Datagram"];
 
+/// How long the trail is kept, how large it may get and how long busy events are summed.
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {
     pub keep_days: u64,
@@ -62,6 +63,7 @@ pub struct Limits {
 }
 
 impl Default for Limits {
+    /// The default retention, size cap and summing window.
     fn default() -> Self {
         Self { keep_days: KEEP_DAYS, cap_bytes: CAP_BYTES, agg_ms: AGG_MS }
     }
@@ -83,6 +85,7 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     (if m <= 2 { y + 1 } else { y }, m, d)
 }
 
+/// The day number (days since the Unix epoch) of a date, the reverse of civil_from_days.
 fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
     let era = y.div_euclid(400);
@@ -114,6 +117,7 @@ pub fn day_of_file(name: &str) -> Option<u64> {
     u64::try_from(days_from_civil(y, m, d)).ok()
 }
 
+/// Unix time now in milliseconds.
 pub fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
@@ -161,10 +165,12 @@ pub fn purge(dir: &Path, today: u64, limits: &Limits) -> u64 {
 
 // ---------- recording ----------
 
+/// The non-empty text field `key` of an event.
 fn text<'a>(ev: &'a Value, key: &str) -> Option<&'a str> {
     ev.get(key).and_then(Value::as_str).filter(|s| !s.is_empty())
 }
 
+/// Sets `key` in `out` unless the value is missing or null.
 fn set(out: &mut Value, key: &str, value: Option<Value>) {
     if let Some(v) = value.filter(|v| !v.is_null()) {
         out[key] = v;
@@ -218,10 +224,12 @@ pub fn compact(ev: &Value) -> Option<Value> {
     Some(out)
 }
 
+/// Is this an event that is summed per window?
 fn is_summed(ev: &Value) -> bool {
     matches!(text(ev, "k"), Some("rx" | "tx")) && text(ev, "p").is_some_and(|p| SUMMED.contains(&p))
 }
 
+/// What the writer thread is asked to do.
 enum Msg {
     Event(Value),
     Sync(SyncSender<()>),
@@ -313,6 +321,7 @@ trait SendCompat {
 }
 
 impl SendCompat for SyncSender<Msg> {
+    /// Sends `msg`, retrying while the queue is full for at most SYNC_WAIT; false when it could not be sent.
     fn send_timeout_compat(&self, mut msg: Msg) -> bool {
         let start = Instant::now();
         loop {
@@ -332,6 +341,7 @@ impl SendCompat for SyncSender<Msg> {
 }
 
 impl Drop for Trail {
+    /// Closes the queue and waits for the writer thread, so that what was queued is written.
     fn drop(&mut self) {
         self.tx = None;
         if let Some(t) = self.thread.take() {
@@ -340,11 +350,13 @@ impl Drop for Trail {
     }
 }
 
+/// The day file being written.
 struct Open {
     day: u64,
     out: std::io::BufWriter<std::fs::File>,
 }
 
+/// The state of the writer thread: the open file, the lines being summed and the drop and failure flags.
 struct Writer {
     dir: PathBuf,
     limits: Limits,
@@ -361,10 +373,13 @@ struct Writer {
 }
 
 impl Writer {
+    /// A writer that has not opened any file yet.
     fn new(dir: PathBuf, limits: Limits, dropped: std::sync::Arc<AtomicU64>) -> Self {
         Writer { dir, limits, dropped, file: None, day: 0, pending: HashMap::new(), bucket: 0, written: 0, full: false, retry_at: None, failing: false }
     }
 
+    /// The writer thread: purges, then handles queued messages and flushes about every 2 seconds until the queue
+    /// closes.
     fn run(mut self, rx: std::sync::mpsc::Receiver<Msg>) {
         self.day = now_ms() / DAY_MS;
         purge(&self.dir, self.day, &self.limits);
@@ -394,6 +409,7 @@ impl Writer {
         }
     }
 
+    /// Removes all trail files and the sums not yet written, counting what went.
     fn clear(&mut self) -> Result<Cleared, ()> {
         self.pending.clear();
         // Closed first: Windows does not remove an open file.
@@ -416,6 +432,8 @@ impl Writer {
         result.map(|()| cleared)
     }
 
+    /// Writes one event, or adds it to the line being summed for its kind, type, destination and link in the
+    /// current window.
     fn event(&mut self, mut ev: Value) {
         let wall = ev.get("w").and_then(Value::as_u64).unwrap_or(0);
         if !is_summed(&ev) {
@@ -445,6 +463,7 @@ impl Writer {
         }
     }
 
+    /// Writes the summed lines, oldest first.
     fn flush_pending(&mut self) {
         let mut lines: Vec<Value> = self.pending.drain().map(|(_, v)| v).collect();
         lines.sort_by_key(|v| v["w"].as_u64().unwrap_or(0));
@@ -454,6 +473,7 @@ impl Writer {
         }
     }
 
+    /// Flushes the open file; a failure is handled like a write error.
     fn flush_file(&mut self) {
         if let Some(open) = self.file.as_mut()
             && open.out.flush().is_err()
@@ -462,6 +482,7 @@ impl Writer {
         }
     }
 
+    /// Closes the file after a write error, waits RETRY_AFTER and warns once.
     fn fail(&mut self) {
         self.file = None;
         self.retry_at = Some(Instant::now() + RETRY_AFTER);
@@ -471,6 +492,8 @@ impl Writer {
         }
     }
 
+    /// Appends one line to its day's file (never an older one). Too long lines are skipped; lines are dropped and
+    /// counted while writing fails or the size cap is reached.
     fn write(&mut self, wall: u64, ev: &Value) {
         let line = ev.to_string();
         if line.len() > MAX_LINE {
@@ -561,6 +584,7 @@ pub fn sync_global() -> bool {
 
 // ---------- search ----------
 
+/// One search of the trail.
 pub struct Query<'a> {
     /// Address prefix (hex), name, packet id or link text. Empty matches everything.
     pub q: &'a str,
@@ -569,10 +593,12 @@ pub struct Query<'a> {
     pub now_ms: u64,
 }
 
+/// Is `s` a non-empty hex string?
 fn is_hex(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+/// What a search matches events against.
 struct Matcher {
     hex: Option<String>,
     text: String,
@@ -582,16 +608,20 @@ struct Matcher {
 }
 
 impl Matcher {
+    /// A matcher for the search text, with the addresses of those whose name fits.
     fn new(q: &str, names: &dyn Fn(&str) -> Vec<String>) -> Self {
         let q = q.trim().to_lowercase();
         let addrs = if q.is_empty() { Vec::new() } else { names(&q).into_iter().map(|a| a.to_lowercase()).collect() };
         Matcher { hex: is_hex(&q).then(|| q.clone()), text: q, addrs, address_only: false }
     }
 
+    /// Does the search match everything (empty text)?
     fn all(&self) -> bool {
         self.text.is_empty()
     }
 
+    /// Does the event itself match: address or packet id by prefix (or by name), link, link kind or version by
+    /// text.
     fn direct(&self, ev: &Value) -> bool {
         if self.all() {
             return true;
@@ -690,6 +720,7 @@ fn link_key(label: &str) -> String {
     }
 }
 
+/// The sums for one link in a search answer.
 #[derive(Default)]
 struct LinkAgg {
     kind: String,
@@ -701,10 +732,12 @@ struct LinkAgg {
     hops: Option<(u64, u64)>,
 }
 
+/// How many events a line stands for.
 fn event_count(ev: &Value) -> u64 {
     ev.get("n").and_then(Value::as_u64).unwrap_or(1)
 }
 
+/// The last time of a line (its time when it is not a summed line).
 fn event_end(ev: &Value) -> u64 {
     ev.get("e").and_then(Value::as_u64).unwrap_or(ev["w"].as_u64().unwrap_or(0))
 }
@@ -735,6 +768,7 @@ thread_local! {
 }
 
 impl Collect {
+    /// An empty collection with the 24 hour and 14 day series ending at `now_ms`.
     fn new(limit: usize, now_ms: u64) -> Self {
         Collect {
             limit,
@@ -753,6 +787,7 @@ impl Collect {
         }
     }
 
+    /// Holds the event for the answer, dropping the oldest beyond the limit.
     fn keep(&mut self, joined: bool, ev: Value) {
         self.kept.insert((ev["w"].as_u64().unwrap_or(0), joined, self.matched as u64), ev);
         self.matched += 1;
@@ -763,11 +798,13 @@ impl Collect {
         }
     }
 
+    /// Adds an event found through its packet id: shown, marked joined and not counted.
     fn join(&mut self, mut ev: Value) {
         ev["joined"] = true.into();
         self.keep(true, ev);
     }
 
+    /// Counts and holds a directly matched event, remembering mail packet ids for the second reading.
     fn direct(&mut self, ev: Value) {
         if let (Some("mail"), Some(pid)) = (text(&ev, "k"), text(&ev, "pid")) {
             self.pids.insert(pid.to_string());
@@ -776,6 +813,7 @@ impl Collect {
         self.keep(false, ev);
     }
 
+    /// Adds the event to the totals, the series and, for arrivals, to the sums of its link.
     fn add(&mut self, ev: &Value) {
         let n = event_count(ev);
         self.total += n;
@@ -940,12 +978,15 @@ pub struct Turns {
 pub struct Turn<'a>(&'a Turns);
 
 impl Drop for Turn<'_> {
+    /// Gives the search turn back.
     fn drop(&mut self) {
         self.0.state.lock().unwrap_or_else(|e| e.into_inner()).0 = false;
     }
 }
 
 impl Turns {
+    /// The turn for a search with `token`: refused while another runs or after TOKEN_PER_MINUTE searches in the
+    /// last minute.
     fn take(&self, token: &str, now: u64) -> Result<Turn<'_>, &'static str> {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let (busy, used) = &mut *state;
@@ -1067,6 +1108,7 @@ fn map_runs(s: &str, part: impl Fn(char) -> bool, change: impl Fn(&str) -> Strin
     out
 }
 
+/// Shortens every IPv6 address in `s`; something that looks like one but does not parse is hidden whole.
 fn shorten_v6(s: &str) -> String {
     map_runs(s, |c| c.is_ascii_hexdigit() || c == ':' || c == '.', |run| {
         // A whole IPv6 address has "::" or seven colons (six with an IPv4 tail).

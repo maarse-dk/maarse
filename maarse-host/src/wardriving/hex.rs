@@ -14,6 +14,7 @@ pub struct CellKey {
 
 /// Metres per degree of latitude; the same constants as `CarMap.kt`.
 const METRES_PER_DEGREE_LAT: f64 = 110_570.0;
+/// Metres per degree of longitude at the equator, the same constant as `CarMap.kt`.
 const METRES_PER_DEGREE_LON: f64 = 111_320.0;
 
 /// Metres per degree of longitude in a band, taken at its middle.

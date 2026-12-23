@@ -47,12 +47,14 @@ const KEEP_SENT: Duration = Duration::from_millis(rules::KEEP_SENT_MS);
 /// Control message (sent sealed as content type `0x07`): new session key.
 pub const CTRL_KEY: u8 = 1;
 
+/// The IPv6 address as text.
 pub fn ip_text(ip: &[u8; 16]) -> String {
     std::net::Ipv6Addr::from(*ip).to_string()
 }
 
 // ---------- sessions ----------
 
+/// A datagram: session ID, counter and the content sealed with ChaCha20-Poly1305; the nonce is ID and counter.
 fn seal(key: &[u8; 32], id: &[u8; 8], ctr: u32, plain: &[u8]) -> Vec<u8> {
     let mut nonce = [0u8; 12];
     nonce[..8].copy_from_slice(id);
@@ -67,6 +69,7 @@ fn seal(key: &[u8; 32], id: &[u8; 8], ctr: u32, plain: &[u8]) -> Vec<u8> {
     head
 }
 
+/// Opens a datagram with the session key; gives the counter and the content, without checking for replay.
 fn open(key: &[u8; 32], dg: &[u8]) -> Option<(u32, Vec<u8>)> {
     if dg.len() < DG_OVERHEAD {
         return None;
@@ -80,6 +83,7 @@ fn open(key: &[u8; 32], dg: &[u8]) -> Option<(u32, Vec<u8>)> {
     Some((ctr, plain))
 }
 
+/// A session we send on: its ID, key, datagram counter, start time and last packet number.
 struct OutSession {
     id: [u8; 8],
     key: [u8; 32],
@@ -88,6 +92,7 @@ struct OutSession {
     pkt: u8,
 }
 
+/// A session we receive on.
 struct InSession {
     peer: Address,
     key: [u8; 32],
@@ -96,6 +101,7 @@ struct InSession {
     created: Instant,
 }
 
+/// A packet of which not all pieces have arrived.
 struct Partial {
     started: Instant,
     nacked: u8,
@@ -125,6 +131,7 @@ pub struct Tunnel {
     pub stats: TunStats,
 }
 
+/// Counters of the tunnel.
 #[derive(Default, Debug, Clone, Copy)]
 pub struct TunStats {
     pub sent_packets: u64,

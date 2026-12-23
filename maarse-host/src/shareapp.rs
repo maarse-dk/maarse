@@ -22,6 +22,7 @@ pub const PREFIX: &str = "/share/app/";
 const MAX_DOWNLOADS: usize = 6;
 const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
 
+/// The share that is switched on: its token, end time, listener generation and port.
 struct Active {
     token: String,
     expires: Instant,
@@ -29,10 +30,14 @@ struct Active {
     port: u16,
 }
 
+/// The current share, None when sharing is off.
 static STATE: Mutex<Option<Active>> = Mutex::new(None);
+/// Counts changes of the share, so that an old listener thread stops.
 static GENERATION: AtomicU64 = AtomicU64::new(0);
+/// Downloads running right now.
 static DOWNLOADS: AtomicUsize = AtomicUsize::new(0);
 
+/// Locks the share state, also after a panic in another thread.
 fn state() -> std::sync::MutexGuard<'static, Option<Active>> {
     STATE.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -54,8 +59,10 @@ pub fn find_apk(exe_dir: Option<&Path>, data_dir: &Path) -> Option<PathBuf> {
     best.map(|(_, p)| p)
 }
 
+/// The folder in the data folder where an app file can be put.
 pub fn android_dir(data_dir: &Path) -> PathBuf { data_dir.join("android") }
 
+/// The folder of the running program.
 fn exe_dir() -> Option<PathBuf> {
     std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf))
 }
@@ -70,6 +77,7 @@ fn live_token() -> Option<String> {
     }
 }
 
+/// A new random token: 16 bytes as hex.
 fn random_token() -> String {
     use rand_core::RngCore;
     let mut b = [0u8; 16];
@@ -85,6 +93,7 @@ pub fn enable(data_dir: &Path, exe_dir: Option<&Path>, port: u16) -> bool {
     true
 }
 
+/// Switches sharing off and reports it; does nothing when it is off.
 pub fn disable() {
     let mut s = state();
     if s.take().is_some() {
@@ -135,8 +144,10 @@ fn serve_connection(mut stream: TcpStream) {
     serve(&mut stream, method, path, &data_dir);
 }
 
+/// The data folder of the current share, for the threads of the share listener.
 static DATA_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
 
+/// The answer to a request on the share path: the file and its download name, or nothing.
 pub enum Decision {
     File { path: PathBuf, name: String },
     NotFound,
@@ -188,11 +199,13 @@ pub fn serve(stream: &mut TcpStream, method: &str, path: &str, data_dir: &Path) 
     }
 }
 
+/// Answers with a plain 404.
 fn not_found(stream: &mut TcpStream) {
     let body = "Not found";
     let _ = stream.write_all(format!("HTTP/1.1 404 Not Found\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}", body.len()).as_bytes());
 }
 
+/// A file size as text, rounded to MB or KB.
 fn size_text(bytes: u64) -> String {
     if bytes >= 1_000_000 { format!("{} MB", (bytes + 500_000) / 1_000_000) } else { format!("{} KB", (bytes + 500) / 1_000) }
 }
@@ -204,6 +217,7 @@ pub fn status_json(data_dir: &Path, web_port: u16) -> String {
     status_with(data_dir, exe_dir().as_deref(), web_port, &lan_addresses())
 }
 
+/// `status_json` with the program folder and the link addresses given by the caller.
 pub fn status_with(data_dir: &Path, exe_dir: Option<&Path>, web_port: u16, addresses: &[Ipv4Addr]) -> String {
     let apk = find_apk(exe_dir, data_dir);
     let mut v = serde_json::json!({
@@ -353,6 +367,7 @@ pub fn lan_addresses() -> Vec<Ipv4Addr> {
     found
 }
 
+/// Runs a system tool without a console window and returns its output, empty when it cannot be run.
 fn command_output(program: &str, args: &[&str]) -> String {
     let mut cmd = std::process::Command::new(program);
     cmd.args(args);
@@ -361,6 +376,7 @@ fn command_output(program: &str, args: &[&str]) -> String {
     cmd.output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
 }
 
+/// SHA-256 of a whole file as hex.
 fn file_sha256(path: &Path) -> Option<String> {
     let mut f = std::fs::File::open(path).ok()?;
     let mut h = Sha256::new();
@@ -373,6 +389,7 @@ fn file_sha256(path: &Path) -> Option<String> {
     Some(hex(&h.finalize()))
 }
 
+/// Bytes as lower-case hex.
 fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
 
 // ---------- the signing certificate of an APK ----------
@@ -402,6 +419,7 @@ pub fn signing_fingerprint(path: &Path) -> Option<String> {
     cert_from_block(&block[8..])
 }
 
+/// Reads a u32 (little endian) at `at`.
 fn u32le(b: &[u8], at: usize) -> Option<usize> { Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?) as usize) }
 
 /// `pairs`: the id-value pairs of the signing block (without the size fields around them).

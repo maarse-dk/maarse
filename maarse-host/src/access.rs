@@ -291,7 +291,8 @@ fn audit_entry(caller: &Caller, row: Option<Row>, action: &str, target: String, 
     }
 }
 
-/// The one function every dashboard request passes. `path` has no query. See the module text.
+/// The gate of the dashboard: every request passes it after the public routes and the account endpoints (see
+/// the module text). `path` has no query.
 /// `https`: the browser used HTTPS (`accounts::browser_used_https`); then only the `https://` origin may change things.
 #[allow(clippy::too_many_arguments)]
 pub fn gate(data_dir: &Path, head: &str, method: &str, path: &str, query: &str, ip: IpAddr, https: bool) -> Result<Admitted, Refusal> {

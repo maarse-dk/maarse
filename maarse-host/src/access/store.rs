@@ -477,8 +477,8 @@ impl Store {
         })
     }
 
-    /// May this account be removed, or lose its second factor, without breaking the Owner rule? The
-    /// accounts module can ask before it does either.
+    /// May this account be removed (`removing`), or lose its second factor, without breaking the Owner rule?
+    /// Only the tests call it today.
     pub fn owner_guard(&self, people: &dyn People, account: &str, removing: bool) -> Result<(), AccessError> {
         let before = people.all();
         let after: Vec<Person> = before

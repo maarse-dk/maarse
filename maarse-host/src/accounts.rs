@@ -1099,7 +1099,8 @@ impl Auth {
     // ---- login, step 2: the code ----
 
     /// Step 2: a TOTP or recovery code for a ticket. A recovery code is used up. Wrong codes are counted and the
-    /// ticket ends after 5; `remember` also gives a remember token when the account allows it.
+    /// ticket ends after 5; `remember` also gives a remember token when the account allows it and no recovery code
+    /// was used.
     pub fn login_code(&self, ticket: &str, code: &str, remember: bool, ip: IpAddr, agent: &str, now: u64) -> Result<CodeStep, AuthError> {
         let th = sha_hex(ticket);
         let mut g = self.lock();
@@ -1898,8 +1899,9 @@ pub fn password_over_plain_http_ok(peer: IpAddr, head: &str, https_front: bool) 
     password_ok_via(peer, head, https_front, trusted_proxy())
 }
 
-/// Like [`password_over_plain_http_ok`], and yes over this server's own HTTPS (`tls`), unless the trusted
-/// proxy says that the browser's side of it was plain HTTP.
+/// May a password travel on this connection? Never through a proxy that is not set up. Otherwise like
+/// [`password_over_plain_http_ok`], and yes over this server's own HTTPS (`tls`) unless the trusted proxy says
+/// that the browser's side of it was plain HTTP.
 pub fn password_ok_on(tls: bool, peer: IpAddr, head: &str, https_front: bool) -> bool {
     // A proxy that is not set up: every visitor would share its address, so that one stranger could lock
     // everybody's sign-in, and nothing says whether the browser used HTTPS.
@@ -1954,7 +1956,8 @@ pub(crate) fn password_ok_via(peer: IpAddr, head: &str, https_front: bool, proxy
     peer.to_canonical().is_loopback() && !forwarded(head)
 }
 
-/// True when the browser reached us over HTTPS through the trusted proxy (the cookie then gets `Secure`).
+/// True when the server is behind an HTTPS front (`https_front`) and the request says the browser used HTTPS
+/// (`X-Forwarded-Proto`); the cookie then gets `Secure`. The peer address is not checked here.
 pub fn request_is_https(head: &str, https_front: bool) -> bool {
     https_front && last_value(head, "x-forwarded-proto").is_some_and(|v| v.eq_ignore_ascii_case("https"))
 }

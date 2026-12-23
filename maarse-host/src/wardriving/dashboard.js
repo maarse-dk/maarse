@@ -39,10 +39,18 @@
     { f: "--wardriving-proxy", label: "Wardriving trusted proxy", help: "IP address of the reverse proxy in front of this server. Only from this address is the forwarded client address believed, for the wardriving limits. Without it, everyone behind a proxy shares one limit", kind: "text" });
 
   let contributors = null, unreachable = false, uploads = null, settings = null;
+  // The element with this ID.
+  // The element with this ID.
   const ws = id => document.getElementById(id);
+  // Shows a message under the contributor table, as good or bad.
+  // Shows a message under the contributor table, as good or bad.
   const say = (text, good) => { const m = ws("wd-msg"); m.className = "ds-msg" + (text ? good ? " good" : " bad" : ""); m.textContent = text; };
+  // The chosen tab of this page.
+  // The chosen tab of this page.
   const sel = () => DS.segSel.wardriving;
 
+  // Draws the page: a waiting or error box without data, otherwise the totals, the tabs and the contributor table.
+  // Draws the page: a waiting or error box without data, otherwise the totals, the tabs and the contributor table.
   function draw() {
     if (!contributors) {
       ws("wd-seg").hidden = true; ws("wd-p-people").hidden = true; ws("wd-p-settings").hidden = true;
@@ -60,6 +68,8 @@
     ws("wd-seg").hidden = false;
     DS.tabs(ws("wd-seg"), "wardriving", [["people", "Contributors"], ["settings", "Settings"]], () => { draw(); if (sel() === "settings") loadSettingsForm(); });
     ws("wd-p-people").hidden = sel() !== "people"; ws("wd-p-settings").hidden = sel() !== "settings";
+    // The HTML of one action button of a contributor row.
+    // The HTML of one action button of a contributor row.
     const button = (c, action, text, danger) => `<button class="ds-btn${danger ? " danger" : ""}" type="button" data-wd="${action}" data-id="${esc(c.id)}">${text}</button>`;
     DS.put(ws("wd-table"), contributors.length ? DS.rows(contributors.map(c => DS.row({
       icon: "people",
@@ -70,11 +80,15 @@
     }))) : DS.empty({ icon: "people", title: "No contributors yet", text: uploads === false ? "Uploads are off, so nobody can share measurements. Turn them on under Settings." : "Contributors show up here when someone shares wardriving measurements with this server.", action: uploads === false ? `<button class="ds-btn primary" type="button" data-wd-seg="settings">Open settings</button>` : "" }));
   }
 
+  // Calls the server; a 401 goes to the login and throws 0.
+  // Calls the server; a 401 goes to the login and throws 0.
   async function api(method, path, body, text) {
     const r = await fetch(path, { method, cache: "no-store", credentials: "same-origin", headers: body === undefined ? {} : { "Content-Type": text ? "text/plain" : "application/json" }, body: body === undefined ? undefined : text ? body : JSON.stringify(body) });
     if (r.status === 401) { if (window.shellUnauthorized) shellUnauthorized(); else location.href = "/login"; throw 0; }
     return r;
   }
+  // Reads the contributors and whether uploads are on, then draws.
+  // Reads the contributors and whether uploads are on, then draws.
   async function load() {
     try {
       const reply = await (await api("GET", "/api/wardriving/contributors")).json();
@@ -89,6 +103,8 @@
     draw();
   }
 
+  // Sends one contributor action and reloads the list.
+  // Sends one contributor action and reloads the list.
   async function act(request) {
     say("", true);
     try {
@@ -113,6 +129,10 @@
       return `<div class="ds-field"><label for="${id}">${esc(fd.label)}</label><input id="${id}" type="${fd.kind === "number" ? "number" : "text"}" value="${esc(v ?? "")}" inputmode="${fd.kind === "number" ? "numeric" : "text"}"><small>${esc(fd.help)}</small>${note}</div>`;
     }).join("");
   }
+  // Asks first, then saves the four wardriving lines into the server's settings (the server restarts) and waits
+  // for it to answer again.
+  // Asks first, then saves the four wardriving lines into the server's settings (the server restarts) and waits
+  // for it to answer again.
   async function saveSettings() {
     const msg = ws("wd-set-msg");
     if (!settings) return;
@@ -129,6 +149,8 @@
       if (!r.ok) { msg.className = "ds-msg bad"; msg.textContent = text; return; }
       msg.className = "ds-msg good"; msg.textContent = "Saved. The server restarts …";
       const t0 = Date.now();
+      // Polls the server until it answers after the restart, at most 60 seconds.
+      // Polls the server until it answers after the restart, at most 60 seconds.
       const wait = async () => {
         try { const x = await fetch("/api/telemetry", { credentials: "same-origin", cache: "no-store" }); if (x.ok && Date.now() - t0 > 2500) { msg.textContent = "Restarted with the new settings."; load(); loadSettingsForm(); return; } } catch {}
         if (Date.now() - t0 < 60000) setTimeout(wait, 1500); else { msg.className = "ds-msg bad"; msg.textContent = "The server did not come back within a minute: check its log."; }
@@ -156,8 +178,12 @@
   });
 
   const showOthers = show;
+  // Shows a dashboard page, loading this one when it is chosen.
+  // Shows a dashboard page, loading this one when it is chosen.
   show = p => { showOthers(p); if (page === "wardriving") { load(); if (sel() === "settings") loadSettingsForm(); } };
   const renderOthers = render;
+  // Redraws the dashboard, and this page when it is shown.
+  // Redraws the dashboard, and this page when it is shown.
   render = () => { renderOthers(); if (page === "wardriving") draw(); };
   // A page opened straight at #wardriving was drawn before this page existed.
   if (ASKED_PAGE === "wardriving") show("wardriving");

@@ -13,6 +13,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+/// Path of the settings file in the data folder.
 pub fn file(data_dir: &Path) -> PathBuf {
     data_dir.join("settings.txt")
 }
@@ -53,6 +54,7 @@ pub(crate) fn split_line(line: &str) -> (&str, &str) {
     line.trim().split_once(char::is_whitespace).map_or((line.trim(), ""), |(f, v)| (f, v.trim()))
 }
 
+/// The settings text with every stored secret replaced by MASK.
 fn mask_text(text: &str) -> String {
     text.lines()
         .map(|line| {
@@ -62,6 +64,7 @@ fn mask_text(text: &str) -> String {
         .collect()
 }
 
+/// The arguments with the value after each secret option replaced by MASK.
 pub(crate) fn mask_args(args: &[String]) -> Vec<String> {
     let mut secret = false;
     args.iter()
@@ -87,6 +90,7 @@ pub(crate) fn unmask_text(new: &str, stored: &str) -> String {
         .collect()
 }
 
+/// The saved settings text, empty when there is no readable file.
 pub fn load(data_dir: &Path) -> String {
     std::fs::read_to_string(file(data_dir)).unwrap_or_default()
 }
@@ -110,6 +114,8 @@ pub fn restarted() -> bool {
     std::env::var_os("MAARSE_RESTART").is_some()
 }
 
+/// Binds a TCP listener; after a restart it retries every 100 ms, up to 100 tries, while the old process still
+/// holds the port.
 pub fn bind(addr: SocketAddr) -> std::io::Result<TcpListener> {
     let mut tries = if restarted() { 100 } else { 1 };
     loop {
@@ -127,7 +133,7 @@ pub fn bind(addr: SocketAddr) -> std::io::Result<TcpListener> {
 /// Set by `--service`: a service manager owns the process lifetime.
 pub static SERVICE: AtomicBool = AtomicBool::new(false);
 
-/// Exit code used to ask the service manager for a restart (EX_TEMPFAIL).
+/// Exit code used to ask the service manager for a restart (the sysexits temporary-failure code).
 pub const RESTART_EXIT_CODE: i32 = 75;
 
 /// Exit code used to ask the desktop app (`maarse.exe`) to install an update and start again.
@@ -168,7 +174,9 @@ pub fn restart() -> ! {
 
 // ---------- status for the web client ----------
 
+/// Set while the TUN adapter is up; the web client shows it.
 pub static TUN_UP: AtomicBool = AtomicBool::new(false);
+/// Startup lines kept for the web client; a leading `!` marks an error.
 static STARTUP: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// Prints a startup line and remembers it so the web client can show it.
@@ -184,6 +192,7 @@ pub fn report(line: impl Into<String>, error: bool) {
     }
 }
 
+/// `s` as a quoted JSON string.
 fn json_str(s: &str) -> String {
     let mut o = String::from("\"");
     for c in s.chars() {
@@ -198,6 +207,7 @@ fn json_str(s: &str) -> String {
     o
 }
 
+/// A JSON array of strings.
 fn json_list<'a>(it: impl Iterator<Item = &'a str>) -> String {
     let v: Vec<String> = it.map(json_str).collect();
     format!("[{}]", v.join(","))

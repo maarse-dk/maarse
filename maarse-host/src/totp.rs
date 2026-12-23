@@ -6,6 +6,7 @@
 pub const STEP_SECS: u64 = 30;
 pub const DIGITS: u32 = 6;
 
+/// SHA-1 of `data`.
 fn sha1(data: &[u8]) -> [u8; 20] {
     let mut h: [u32; 5] = [0x6745_2301, 0xEFCD_AB89, 0x98BA_DCFE, 0x1032_5476, 0xC3D2_E1F0];
     let mut msg = data.to_vec();
@@ -48,6 +49,7 @@ fn sha1(data: &[u8]) -> [u8; 20] {
     out
 }
 
+/// HMAC-SHA-1 of `msg` under `key`.
 fn hmac_sha1(key: &[u8], msg: &[u8]) -> [u8; 20] {
     let mut k = [0u8; 64];
     if key.len() > 64 {

@@ -59,6 +59,8 @@ const MESH_PER_ADDRESS: usize = 4;
 /// Time for the whole MeshCore handshake and proof (an import of 1 MiB included).
 const MESH_DEADLINE: Duration = Duration::from_secs(15);
 
+/// How many connections are open, in all and per address; places are given out by the `take` methods and given back
+/// when dropped.
 #[derive(Default)]
 struct Slots {
     open: std::sync::Mutex<(usize, std::collections::HashMap<IpAddr, usize>)>,
@@ -106,6 +108,8 @@ impl Slots {
         self.take_from(ip, None)
     }
 
+    /// A connection place under the total limit; other computers also leave the loopback reserve free and have at
+    /// most `per_address` places each.
     fn take_limited(self: &Arc<Self>, ip: IpAddr, per_address: usize) -> Option<ConnectionSlot> {
         let local = ip.to_canonical().is_loopback();
         let ip = crate::accounts::ip_key(ip);
@@ -122,10 +126,14 @@ impl Slots {
     }
 }
 
+/// One connection's place, given back when dropped.
 struct ConnectionSlot(Arc<Slots>, IpAddr);
+/// One proxied visitor's place, given back when dropped.
 struct VisitorSlot(Arc<Slots>, IpAddr);
+/// One MeshCore session's place, given back when dropped.
 struct MeshSlot(Arc<Slots>, Option<IpAddr>);
 
+/// Lowers the count of an address and forgets it at zero.
 fn give_back(per: &mut std::collections::HashMap<IpAddr, usize>, ip: IpAddr) {
     if let Some(n) = per.get_mut(&ip) {
         *n -= 1;
@@ -134,12 +142,14 @@ fn give_back(per: &mut std::collections::HashMap<IpAddr, usize>, ip: IpAddr) {
 }
 
 impl Drop for VisitorSlot {
+    /// Gives the visitor place back.
     fn drop(&mut self) {
         give_back(&mut self.0.open.lock().unwrap_or_else(|e| e.into_inner()).1, self.1);
     }
 }
 
 impl Drop for MeshSlot {
+    /// Gives the MeshCore place back.
     fn drop(&mut self) {
         let mut mesh = self.0.mesh.lock().unwrap_or_else(|e| e.into_inner());
         mesh.0 -= 1;
@@ -150,6 +160,7 @@ impl Drop for MeshSlot {
 }
 
 impl Drop for ConnectionSlot {
+    /// Gives the connection place back.
     fn drop(&mut self) {
         let mut open = self.0.open.lock().unwrap_or_else(|e| e.into_inner());
         open.0 -= 1;
@@ -157,6 +168,7 @@ impl Drop for ConnectionSlot {
     }
 }
 
+/// Listens on `addr` and serves each connection on its own thread, within the connection limits.
 pub fn spawn(addr: SocketAddr, token: String, data_dir: PathBuf, tx: Sender<In>) -> io::Result<()> {
     let listener = crate::settings::bind(addr)?;
     let token = Arc::new(token);
@@ -180,12 +192,15 @@ pub fn spawn(addr: SocketAddr, token: String, data_dir: PathBuf, tx: Sender<In>)
     Ok(())
 }
 
+/// The local address of the connection, but only when the peer is this computer.
 fn local_ip(stream: &TcpStream) -> Option<IpAddr> {
     let local = stream.local_addr().ok()?.ip();
     let peer = stream.peer_addr().ok()?.ip();
     (peer.is_loopback() || peer == local).then_some(local)
 }
 
+/// Reads the request up to the end of its headers, at most MAX_HTTP_HEAD bytes and before `deadline`; gives the
+/// bytes and where the headers end.
 fn read_head(stream: &mut impl Wire, deadline: Instant) -> io::Result<(Vec<u8>, usize)> {
     let mut request = Vec::with_capacity(1024);
     let mut buffer = [0; 1024];
@@ -205,12 +220,14 @@ fn read_head(stream: &mut impl Wire, deadline: Instant) -> io::Result<(Vec<u8>, 
 
 // Hand the already-read bytes to tungstenite, including any frame bytes read
 // together with the handshake. HTTP handlers reuse the same request buffer.
+/// A socket that first hands out bytes already read from it, for the WebSocket handshake.
 struct UpgradeStream<S = TcpStream> {
     socket: S,
     prefix: Cursor<Vec<u8>>,
 }
 
 impl<S: Read> Read for UpgradeStream<S> {
+    /// Reads the already-read bytes first, then the socket.
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         let count = self.prefix.read(buffer)?;
         if count > 0 { Ok(count) } else { self.socket.read(buffer) }
@@ -218,7 +235,9 @@ impl<S: Read> Read for UpgradeStream<S> {
 }
 
 impl<S: Write> Write for UpgradeStream<S> {
+    /// Writes to the socket.
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> { self.socket.write(bytes) }
+    /// Flushes the socket.
     fn flush(&mut self) -> io::Result<()> { self.socket.flush() }
 }
 
@@ -229,6 +248,7 @@ const PUBLIC_CORS: &str = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allo
 struct Until<S: Wire>(S, Instant);
 
 impl<S: Wire> Read for Until<S> {
+    /// Reads, but never past the stream's end time.
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         self.0.wait_until(self.1)?;
         self.0.read(buffer)
@@ -236,10 +256,14 @@ impl<S: Wire> Read for Until<S> {
 }
 
 impl<S: Wire> Write for Until<S> {
+    /// Writes to the inner stream.
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> { self.0.write(bytes) }
+    /// Flushes the inner stream.
     fn flush(&mut self) -> io::Result<()> { self.0.flush() }
 }
 
+/// Serves one connection: visitor limit, wardriving, the public feeds, MeshCore sessions, then the server dashboard
+/// or the client web server and its WebSocket.
 fn handle(mut stream: Conn, token: &str, data_dir: &Path, tx: Sender<In>, slots: &Arc<Slots>) {
     let Ok((request, end)) = read_head(&mut stream, Instant::now() + HEAD_TIMEOUT) else { return };
     let Ok(head) = std::str::from_utf8(&request[..end]) else { return };
@@ -320,11 +344,13 @@ fn handle(mut stream: Conn, token: &str, data_dir: &Path, tx: Sender<In>, slots:
     http(stream, request, end, token, data_dir);
 }
 
+/// Runs a MeshCore session over the connection, whose reads all end after `within`.
 fn mesh_session<S: Wire>(stream: S, request: Vec<u8>, data_dir: &Path, within: Duration) {
     let socket = Until(stream, Instant::now() + within);
     crate::meshcore_access::session(UpgradeStream { socket, prefix: Cursor::new(request) }, data_dir);
 }
 
+/// The client web server: the shared app file, the API, the offline map, translations and the built-in pages.
 fn http(mut stream: TcpStream, req: Vec<u8>, head_end: usize, token: &str, data_dir: &Path) {
     let line = String::from_utf8_lossy(&req[..head_end]).into_owned();
     let mut words = line.split_whitespace();
@@ -420,10 +446,12 @@ const WARDRIVING_JS: &str = include_str!("wardriving/dashboard.js");
 /// What the dashboard page may load: itself, the map library and tiles. No plugins, no framing, no other forms.
 const DASHBOARD_CSP: &str = "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\r\n";
 
+/// The dashboard page with the wardriving script added.
 fn server_page() -> String {
     SERVER_HTML.replacen("</body>", &format!("<script>\n{WARDRIVING_JS}</script>\n</body>"), 1)
 }
 
+/// Decodes `%XX` and `+` in a query value; a broken escape is kept as it is.
 pub(crate) fn url_decode(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
@@ -447,6 +475,8 @@ pub(crate) fn url_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Writes a whole response that closes the connection, with the standard security headers; write errors are
+/// ignored.
 fn send(stream: &mut impl Write, status: &str, ctype: &str, extra: &str, body: &[u8]) {
     let head = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: strict-origin-when-cross-origin\r\n{extra}Connection: close\r\n\r\n",
@@ -491,6 +521,7 @@ fn optional_gateway_id(stream: &mut impl Wire, request: &mut Vec<u8>, head_end: 
         .unwrap_or_else(|| "g1".to_string())
 }
 
+/// The status line text for a status code; an unknown code becomes 502.
 fn status_line(status: u16) -> &'static str {
     match status {
         200 => "200 OK",
@@ -509,6 +540,8 @@ fn status_line(status: u16) -> &'static str {
     }
 }
 
+/// Reads the request body given by one Content-Length, at most `max` bytes and within `timeout`; chunked bodies are
+/// refused.
 fn request_body<'a>(stream: &mut impl Wire, request: &'a mut Vec<u8>, head_end: usize, max: usize, timeout: Duration) -> Result<&'a [u8], &'static str> {
     let head = std::str::from_utf8(&request[..head_end]).map_err(|_| "Invalid headers")?;
     let mut lengths = head.lines().skip(1).filter_map(|line| {
@@ -543,6 +576,8 @@ fn readonly_note(ip: std::net::IpAddr) {
     }
 }
 
+/// maarse-server's dashboard: sign-in routes, then every other route behind the access gate; changing requests must
+/// also pass a same-origin check.
 fn server_http(mut stream: Conn, mut req: Vec<u8>, head_end: usize, data_dir: &Path, node_tx: &Sender<In>) {
     let head = String::from_utf8_lossy(&req[..head_end]).into_owned();
     let mut words = head.split_whitespace();
@@ -1123,6 +1158,7 @@ fn server_http(mut stream: Conn, mut req: Vec<u8>, head_end: usize, data_dir: &P
 
 // ---------- settings (/api/…) ----------
 
+/// The first value of a request header, matched without case.
 fn header<'a>(head: &'a str, name: &str) -> Option<&'a str> {
     head.split("\r\n").skip(1).find_map(|l| {
         let (k, v) = l.split_once(':')?;
@@ -1143,12 +1179,15 @@ fn header_list(head: &str, name: &str) -> Option<String> {
     (!values.is_empty()).then(|| values.join(","))
 }
 
+/// Sends a text response with the open CORS headers of the client API.
 fn reply(stream: &mut impl Write, status: &str, ctype: &str, body: &str) {
     send(stream, status, ctype,
         "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Authorization, Content-Type\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\n",
         body.as_bytes());
 }
 
+/// The client web server's `/api/` routes; all but the preflight and pairing enrolment need the access key, a
+/// paired device's key or a request from this computer.
 #[allow(clippy::too_many_arguments)]
 fn api(mut stream: TcpStream, method: &str, path: &str, query: &str, head: &str, mut req: Vec<u8>, token: &str, data_dir: &Path) {
     let head_end = head.len();
@@ -1487,10 +1526,12 @@ pub static PUBLIC_MAP: std::sync::atomic::AtomicBool = std::sync::atomic::Atomic
 /// `--public-traffic`: collect and publish aggregate traffic counts.
 pub static PUBLIC_TRAFFIC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// The key in an `Authorization: Bearer` header.
 fn bearer(header: Option<&str>) -> Option<&str> {
     header?.strip_prefix("Bearer ")
 }
 
+/// The key from a `token=` query value, only when the legacy switch is on.
 fn legacy_token(query: &str) -> Option<&str> {
     if !ALLOW_LEGACY_WEB_TOKEN.load(std::sync::atomic::Ordering::Relaxed) {
         return None;
@@ -1498,6 +1539,8 @@ fn legacy_token(query: &str) -> Option<&str> {
     query.split('&').find_map(|parameter| parameter.strip_prefix("token="))
 }
 
+/// Whether a request may control the node: the access key or a paired key, the trusted ingress, or this computer
+/// with a matching Host and Origin.
 fn allowed(given: Option<&str>, host: Option<&str>, origin: Option<&str>, local: Option<IpAddr>, peer: Option<IpAddr>, token: &str) -> bool {
     if TRUST_INGRESS.load(Ordering::Relaxed) && peer == Some(INGRESS_PEER) {
         return true;
@@ -1520,6 +1563,8 @@ fn ct_eq(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
+/// Whether the Host header names the address the connection came in on (or localhost on loopback), so a foreign
+/// name pointed at this computer is refused.
 fn local_authority(host: &str, local: IpAddr) -> bool {
     let Ok(authority) = host.parse::<tungstenite::http::uri::Authority>() else { return false };
     let name = authority.host();
@@ -1578,6 +1623,8 @@ fn accept(stream: UpgradeStream, token: &str) -> Option<Ws> {
     Some(ws)
 }
 
+/// Runs one WebSocket client: passes its companion frames to the node and the node's frames back until either side
+/// closes.
 fn websocket(stream: UpgradeStream, token: &str, tx: Sender<In>) {
     let Some(mut ws) = accept(stream, token) else { return };
     let id = next_id();

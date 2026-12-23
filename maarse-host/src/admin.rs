@@ -74,7 +74,8 @@ pub fn session(head: &str) -> Option<String> {
 
 // ---- The API token "MCP (read only)" (for the MCP and other tools that only look) ----
 
-/// The only paths a read-only token may fetch, and only with GET. Nothing here holds message text or keys.
+/// Paths meant for a read-only token, fetched with GET. Nothing reads this list today: what such a token may fetch
+/// is decided by the access table.
 pub const READONLY_PATHS: &[&str] = &[
     "/api/telemetry",
     "/api/debug/snapshot",
@@ -84,7 +85,7 @@ pub const READONLY_PATHS: &[&str] = &[
     "/api/service/log",
 ];
 
-/// Is there a read-only token at all?
+/// Is there a token "MCP (read only)"? Other read-only tokens are not counted.
 pub fn readonly_exists(data_dir: &Path) -> bool {
     accounts::instance(data_dir).mcp_token_exists()
 }

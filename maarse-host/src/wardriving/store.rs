@@ -119,6 +119,7 @@ struct Contributor {
     blocked: bool,
 }
 
+/// The content of `contributors.json`.
 #[derive(Serialize, Deserialize)]
 struct ContributorFile {
     contributors: Vec<Contributor>,
@@ -157,6 +158,7 @@ struct Measured {
 /// The positions of a trip in the order of time.
 type Trip = BTreeMap<(u64, u128), (f64, f64)>;
 
+/// One contributor in memory: the stored record, the points by ID and the positions of each trip.
 struct Member {
     info: Contributor,
     points: HashMap<u128, Measured>,
@@ -164,15 +166,18 @@ struct Member {
 }
 
 impl Member {
+    /// A member without points.
     fn new(info: Contributor) -> Self {
         Member { info, points: HashMap::new(), trips: HashMap::new() }
     }
 
+    /// Adds a point and its position in its trip.
     fn insert(&mut self, id: u128, m: Measured) {
         self.trips.entry(m.trip).or_default().insert((m.t, id), (m.lat, m.lon));
         self.points.insert(id, m);
     }
 
+    /// Removes a point and drops a trip that became empty.
     fn remove(&mut self, id: u128) {
         let Some(m) = self.points.remove(&id) else { return };
         if let Some(trip) = self.trips.get_mut(&m.trip) {
@@ -184,16 +189,19 @@ impl Member {
     }
 }
 
+/// Bytes as lower-case hex.
 fn hex_text(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// N random bytes as hex.
 fn random_hex<const N: usize>() -> String {
     let mut bytes = [0u8; N];
     OsRng.fill_bytes(&mut bytes);
     hex_text(&bytes)
 }
 
+/// SHA-256 of a key as hex.
 fn key_hash(key: &str) -> String {
     hex_text(&Sha256::digest(key.as_bytes()))
 }
@@ -277,10 +285,12 @@ fn date_text(ms: u64) -> String {
     format!("{:04}-{:02}-{:02}", date.year(), u8::from(date.month()), date.day())
 }
 
+/// The name of the point file of a day number.
 fn file_name(day: u64) -> String {
     format!("points-{}.jsonl", date_text(day * DAY_MS))
 }
 
+/// Is this a point file?
 fn is_point_file(name: &str) -> bool {
     name.starts_with("points-") && name.ends_with(".jsonl")
 }
@@ -318,6 +328,7 @@ fn append_lines(path: &Path, lines: &[u8]) -> io::Result<u64> {
     Ok(lines.len() as u64 + u64::from(torn))
 }
 
+/// Prints a file error and turns it into the refusal `Disk`.
 fn disk(error: io::Error) -> Refusal {
     eprintln!("Wardriving: could not read or write the data: {error}");
     Refusal::Disk
@@ -354,6 +365,7 @@ struct Signal {
     points: u32,
 }
 
+/// Adds the totals of one node to a map, keeping the best signal.
 fn add_signal(nodes: &mut BTreeMap<u128, Signal>, node: u128, more: Signal) {
     nodes
         .entry(node)
@@ -381,12 +393,14 @@ pub struct Cell {
     pub last: String,
 }
 
+/// One name of a top list and its number of cells.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Ranked {
     pub nickname: String,
     pub cells: usize,
 }
 
+/// The top lists and totals.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Top {
     pub month: Vec<Ranked>,
@@ -409,6 +423,7 @@ struct Bucket {
 /// A cell's totals by (antenna, placement), so that the filters can be applied when asked.
 type CellTotals = BTreeMap<(u8, u8), Bucket>;
 
+/// Adds one point to its cell's totals for each of the three radii.
 fn add_to_totals(totals: &mut [HashMap<CellKey, CellTotals>; 3], m: &Measured) {
     for (map, radius) in totals.iter_mut().zip(RADII) {
         let key = hex::cell_of(m.lat, m.lon, f64::from(radius));
@@ -461,7 +476,9 @@ fn csv_text(text: &str) -> String {
     clean
 }
 
+/// One point as a CSV line of the public data.
 fn csv_row(p: &Point) -> String {
+    /// The value as text, empty when there is none.
     fn or_empty<T: ToString>(value: Option<T>) -> String {
         value.map(|v| v.to_string()).unwrap_or_default()
     }
@@ -721,6 +738,7 @@ impl Store {
         Ok(store)
     }
 
+    /// Builds the map totals from all published points and lists those still waiting.
     fn rebuild_totals(&mut self) {
         self.totals = Default::default();
         self.pending.clear();
@@ -736,6 +754,7 @@ impl Store {
         }
     }
 
+    /// Has a point received at `got` been published?
     fn is_public(&self, got: u64) -> bool {
         self.delay_ms == 0 || got <= self.public_to
     }
@@ -798,6 +817,7 @@ impl Store {
         Ok(Mine { points: found.into_iter().map(|(_, own)| own).collect(), next, more })
     }
 
+    /// Reads one day file into memory, cutting off an unfinished last line and skipping unreadable ones.
     fn load(&mut self, path: &Path) -> io::Result<()> {
         let mut bytes = std::fs::read(path)?;
         if bytes.last().is_some_and(|&b| b != b'\n') {
@@ -829,6 +849,7 @@ impl Store {
         Ok(())
     }
 
+    /// The contributor ID for a secret key.
     fn id_of(&self, key: &str) -> Result<String, Refusal> {
         self.keys.get(&key_hash(key)).cloned().ok_or(Refusal::UnknownKey)
     }
@@ -844,6 +865,7 @@ impl Store {
         if self.members[&id].info.blocked { Err(Refusal::Blocked) } else { Ok(()) }
     }
 
+    /// Checks that a nickname is well formed and not used by another contributor, ignoring case.
     fn check_nickname(&self, nickname: Option<&str>, own_id: Option<&str>) -> Result<(), Refusal> {
         let Some(name) = nickname else { return Ok(()) };
         if !good_nickname(name) {
@@ -856,12 +878,14 @@ impl Store {
         if taken { Err(Refusal::NicknameTaken) } else { Ok(()) }
     }
 
+    /// The content of `contributors.json`, sorted by ID.
     fn contributor_bytes(&self) -> Vec<u8> {
         let mut contributors: Vec<Contributor> = self.members.values().map(|m| m.info.clone()).collect();
         contributors.sort_by(|a, b| a.id.cmp(&b.id));
         serde_json::to_vec(&ContributorFile { contributors }).expect("plain data")
     }
 
+    /// Writes `contributors.json` and updates the size in use.
     fn write_contributors(&mut self, bytes: &[u8]) -> Result<(), Refusal> {
         std::fs::create_dir_all(&self.dir)
             .and_then(|()| replace_file(&self.dir.join(CONTRIBUTORS), bytes))
@@ -905,6 +929,7 @@ impl Store {
         Ok((id, key))
     }
 
+    /// Sets or removes the nickname of the contributor with `key`.
     pub fn rename(&mut self, key: &str, nickname: Option<&str>) -> Result<(), Refusal> {
         self.may_write(key)?;
         let id = self.id_of(key)?;
@@ -913,8 +938,8 @@ impl Store {
     }
 
     /// Stores a batch. Points already stored are confirmed again and counted once; a point that is not believed is
-    /// refused with its reason. When the new points do not fit in the day's allowance or the storage limit, the
-    /// whole batch is refused, so that the sender keeps it.
+    /// refused with its reason. When the new points do not fit under the storage limit, the whole batch is refused,
+    /// so that the sender keeps it.
     pub fn add(&mut self, key: &str, points: Vec<Point>, now_ms: u64) -> Result<Added, Refusal> {
         self.may_write(key)?;
         let id = self.id_of(key)?;
@@ -995,6 +1020,7 @@ impl Store {
         result.map(|()| removed)
     }
 
+    /// Rewrites the day files without the points to remove and takes them out of memory, counting into `removed`.
     fn rewrite_without(&mut self, id: &str, trip: Option<u128>, removed: &mut usize) -> Result<(), Refusal> {
         let wanted = |t: u128| trip.is_none_or(|w| w == t);
         let member = self.members.get(id).ok_or(Refusal::UnknownKey)?;
@@ -1060,6 +1086,7 @@ impl Store {
         list
     }
 
+    /// The dashboard's change of a nickname.
     pub fn admin_rename(&mut self, id: &str, nickname: Option<&str>) -> Result<(), Refusal> {
         if !self.members.contains_key(id) {
             return Err(Refusal::UnknownKey);
@@ -1082,6 +1109,7 @@ impl Store {
         Ok(removed)
     }
 
+    /// Blocks or unblocks a contributor.
     pub fn admin_block(&mut self, id: &str, blocked: bool) -> Result<(), Refusal> {
         self.change(id, |c| c.blocked = blocked)
     }

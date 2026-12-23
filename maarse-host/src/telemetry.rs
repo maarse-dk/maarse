@@ -64,9 +64,11 @@ pub struct Journey {
     pub done: Option<u64>,
 }
 
+/// The statistics slot of a packet type; None (an invalid packet) gets the last slot, 16.
 pub fn type_index(p: Option<PacketType>) -> usize {
     p.map_or(16, |t| t as usize)
 }
+/// The display name of a statistics slot, `?` outside the table.
 pub fn type_name(i: usize) -> &'static str {
     const N: [&str; TYPES] = [
         "Data", "Ack", "Announce", "PathRequest", "PathResponse", "Control", "Fragment", "Probe", "Channel", "Deposit", "Datagram", "Carry",
@@ -75,6 +77,7 @@ pub fn type_name(i: usize) -> &'static str {
     N.get(i).copied().unwrap_or("?")
 }
 
+/// Bytes as lower-case hex.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
@@ -86,6 +89,7 @@ pub fn km(a: (f64, f64), b: (f64, f64)) -> f64 {
     2.0 * 6371.0 * h.sqrt().asin()
 }
 
+/// Counters of one minute of the 24-hour series.
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Minute {
     pub t: u64,
@@ -111,6 +115,7 @@ pub struct Minute {
     pub nodes: u32,
 }
 
+/// What is known about one node: mostly from its announces, plus how its traffic passed here.
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct NodeInfo {
     pub name: String,
@@ -152,6 +157,7 @@ pub struct NodeInfo {
     pub owner: Option<String>,
 }
 
+/// Traffic counted towards one destination.
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct DestStat {
     pub data: u64,
@@ -165,6 +171,7 @@ pub struct DestStat {
     pub last_hops: u8,
 }
 
+/// Traffic counted on one link, per packet type.
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LinkStat {
     pub rx: Vec<u64>,
@@ -176,6 +183,7 @@ pub struct LinkStat {
     pub last: u64,
 }
 
+/// What was seen of one repeater (by path ID).
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct RepeaterStat {
     pub seen: u64,
@@ -185,6 +193,7 @@ pub struct RepeaterStat {
     pub addr: Option<String>,
 }
 
+/// The newest counters of one attached modem and their graph rows.
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ModemStat {
     pub last: Vec<(u8, i32)>,
@@ -254,6 +263,8 @@ pub struct PageStat {
     pub readers: Vec<String>,
 }
 
+/// All telemetry: the totals, series and census that are saved to disk, and the pending matches kept only in
+/// memory.
 #[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Telemetry {
     pub started: u64,
@@ -316,20 +327,25 @@ pub struct Telemetry {
     minute_nodes: std::collections::HashSet<Address>,
 }
 
+/// Unix time now in seconds.
 fn now_s() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
+/// Unix time now in milliseconds.
 fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
 impl Telemetry {
+    /// Empty telemetry started now, with the histograms at full size.
     pub fn new() -> Self {
         let mut t = Telemetry { started: now_s(), ..Default::default() };
         t.fix_sizes();
         t
     }
 
+    /// Brings the per-type counters and histograms to their expected lengths, also after loading a file written by
+    /// another version.
     fn fix_sizes(&mut self) {
         for (v, n) in [
             (&mut self.rx_by_type, TYPES),
@@ -344,6 +360,8 @@ impl Telemetry {
         }
     }
 
+    /// Telemetry read from `path`, with the modem entries joined; an empty start when the file is missing or
+    /// unreadable.
     pub fn load(path: &std::path::Path) -> Self {
         match std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str::<Telemetry>(&s).ok()) {
             Some(mut t) => {
@@ -355,6 +373,7 @@ impl Telemetry {
         }
     }
 
+    /// Writes the telemetry through a temporary file; errors are ignored.
     pub fn save(&self, path: &std::path::Path) {
         if let Ok(s) = serde_json::to_string(self) {
             let tmp = path.with_extension("tmp");
@@ -378,6 +397,8 @@ impl Telemetry {
         self.minutes.back_mut().unwrap()
     }
 
+    /// The counters of destination `a`, made if new (the least recently used is dropped when MAX_DESTS is reached);
+    /// marks it used now.
     fn dest(&mut self, a: &Address) -> &mut DestStat {
         if self.dests.len() >= MAX_DESTS && !self.dests.contains_key(&hex(&a.0)) {
             if let Some(k) = self.dests.iter().min_by_key(|(_, d)| d.last).map(|(k, _)| k.clone()) {
@@ -723,6 +744,7 @@ impl Telemetry {
         self.pages.entry(path.to_string()).or_default().notes += 1;
     }
 
+    /// Counts an event of the router, and a delivery in the current minute.
     pub fn router_event(&mut self, what: &str) {
         *self.router.entry(what.to_string()).or_default() += 1;
         let m = self.minute();
@@ -731,15 +753,18 @@ impl Telemetry {
         }
     }
 
+    /// Counts a forwarded packet in the current minute.
     pub fn forwarded(&mut self) {
         self.minute().forwarded += 1;
     }
 
+    /// Counts a DHT operation.
     pub fn dht(&mut self, op: &str) {
         *self.dht_ops.entry(op.to_string()).or_default() += 1;
         self.minute().dht += 1;
     }
 
+    /// Counts a mail operation.
     pub fn mail(&mut self, op: &str) {
         *self.mail_ops.entry(op.to_string()).or_default() += 1;
         self.minute().mail += 1;
@@ -770,6 +795,7 @@ impl Telemetry {
         }
     }
 
+    /// Stores the text of a modem's radio settings.
     pub fn modem_radio(&mut self, link: &str, text: String) {
         self.modems.entry(modem_key(link).to_string()).or_default().radio = text;
     }
@@ -864,14 +890,17 @@ impl Telemetry {
     }
 }
 
+/// The link names, comma separated.
 fn link_names(links: &[(String, &'static str)]) -> String {
     links.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>().join(", ")
 }
 
+/// Bytes from hex text; pairs that are not hex are left out.
 fn decode_hex(s: &str) -> Vec<u8> {
     (0..s.len() / 2).filter_map(|i| u8::from_str_radix(s.get(2 * i..2 * i + 2)?, 16).ok()).collect()
 }
 
+/// A waiting time in seconds, minutes or hours.
 fn fmt_wait(ms: u64) -> String {
     let s = ms / 1000;
     if s < 120 {
@@ -883,6 +912,7 @@ fn fmt_wait(ms: u64) -> String {
     }
 }
 
+/// Adds a timing sample and keeps the newest SAMPLES.
 fn push_sample(v: &mut VecDeque<(u64, u32, u8)>, s: (u64, u32, u8)) {
     v.push_back(s);
     while v.len() > SAMPLES {

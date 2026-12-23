@@ -32,6 +32,7 @@ pub struct LogRing {
 }
 
 impl LogRing {
+    /// An empty ring that keeps at most `cap` lines.
     pub const fn new(cap: usize) -> Self {
         LogRing { cap, next: 1, lines: VecDeque::new() }
     }
@@ -67,6 +68,7 @@ impl LogRing {
 static LOG: Mutex<LogRing> = Mutex::new(LogRing::new(LOG_CAPACITY));
 static START: Mutex<Option<(Instant, u64)>> = Mutex::new(None);
 
+/// Unix time now in milliseconds (0 if the clock is before the Unix epoch).
 fn unix_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }

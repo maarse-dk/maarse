@@ -74,6 +74,7 @@ fn default_marker(sessions: &Path) -> Option<PathBuf> {
     Some(dir.join(format!("sessions-{id}.epoch")))
 }
 
+/// The epoch in the marker file (its first 8 bytes), or None if it cannot be read or is shorter.
 fn read_marker(path: &Path) -> Option<u64> {
     fs::read(path).ok().and_then(|b| b.get(..8)?.try_into().ok()).map(u64::from_le_bytes)
 }
@@ -98,6 +99,8 @@ fn split_trailer(b: &[u8]) -> (&[u8], Option<u64>) {
 /// A sending chain and a message number in it.
 type Position = ([u8; 8], u16);
 
+/// The sessions held in memory, with what is needed to write them safely to `sessions.bin` (see the module
+/// comment).
 pub struct Sessions {
     map: HashMap<Address, (u64, Session)>,
     /// Replaced sessions not yet given up (`ratchet`, "Replacing a session").
@@ -121,11 +124,15 @@ pub struct Sessions {
 }
 
 impl Sessions {
+    /// Reads the sessions from `path`, with the epoch marker in its usual place.
     pub fn load(path: PathBuf) -> Self {
         let marker = default_marker(&path);
         Self::load_with_marker(path, marker)
     }
 
+    /// Reads the sessions, keeping them only when the file fits the epoch in `marker` (or neither has one). A file
+    /// one write behind moves every sending chain RESTORE_SKIP ahead; without a marker place nothing stored is
+    /// used.
     pub fn load_with_marker(path: PathBuf, marker: Option<PathBuf>) -> Self {
         let mut map = HashMap::new();
         let unprotected = marker.is_none();
@@ -183,6 +190,7 @@ impl Sessions {
         Sessions { map, backups: HashMap::new(), clock, path, dirty: dropped || one_behind, saved, epoch, marker, restored_old_file, unprotected }
     }
 
+    /// Is there a session with `peer`?
     pub fn contains(&self, peer: &Address) -> bool {
         self.map.contains_key(peer)
     }
@@ -291,6 +299,7 @@ impl Sessions {
 }
 
 impl SessionStore for Sessions {
+    /// The session with `peer` for use: marks it as most recently used and the file as changed.
     fn get_mut(&mut self, peer: &Address) -> Option<&mut Session> {
         self.clock += 1;
         let clock = self.clock;
@@ -302,6 +311,8 @@ impl SessionStore for Sessions {
         })
     }
 
+    /// The session that receives on session id `sid`, skipping the first `skip` matches; marks it as used and the
+    /// file as changed.
     fn find_sid(&mut self, sid: &[u8; SID_LEN], skip: usize) -> Option<&mut Session> {
         self.clock += 1;
         let clock = self.clock;
@@ -312,6 +323,8 @@ impl SessionStore for Sessions {
         })
     }
 
+    /// Keeps a replaced session, in memory only; when MAX_SESSIONS backups of other peers are held, all are dropped
+    /// first.
     fn set_backup(&mut self, s: Session) {
         // As many as there can be sessions; anyone may start one, so bounded.
         if self.backups.len() >= MAX_SESSIONS && !self.backups.contains_key(&s.peer()) {
@@ -320,18 +333,23 @@ impl SessionStore for Sessions {
         self.backups.insert(s.peer(), s);
     }
 
+    /// The replaced session kept for `peer`, if any.
     fn backup_mut(&mut self, peer: &Address) -> Option<&mut Session> {
         self.backups.get_mut(peer)
     }
 
+    /// Removes and returns the replaced session kept for `peer`.
     fn take_backup(&mut self, peer: &Address) -> Option<Session> {
         self.backups.remove(peer)
     }
 
+    /// The replaced session that receives on session id `sid`.
     fn backup_by_sid(&mut self, sid: &[u8; SID_LEN]) -> Option<&mut Session> {
         self.backups.values_mut().find(|s| s.receive_sid() == Some(*sid))
     }
 
+    /// Stores a new session; when the store is full the least recently used one is evicted, with its backup and
+    /// saved position.
     fn insert(&mut self, s: Session) {
         self.clock += 1;
         if self.map.len() >= MAX_SESSIONS && !self.map.contains_key(&s.peer())

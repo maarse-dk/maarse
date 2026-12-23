@@ -35,14 +35,17 @@ const SERVER_ERROR: &str = "500 Internal Server Error";
 /// Status line, content type and body.
 pub type Reply = (&'static str, &'static str, Vec<u8>);
 
+/// A 200 reply with a JSON body.
 fn ok(body: Value) -> Reply {
     (OK, JSON, body.to_string().into_bytes())
 }
 
+/// An error reply: the status with `{"error": text}`.
 pub fn error(status: &'static str, text: &str) -> Reply {
     (status, JSON, json!({ "error": text }).to_string().into_bytes())
 }
 
+/// The reply for a refusal of the store.
 fn refused(refusal: Refusal) -> Reply {
     let (status, text) = match refusal {
         Refusal::UnknownKey => ("401 Unauthorized", "wrong or missing key"),
@@ -65,6 +68,7 @@ struct Seen {
     registrations: u32,
 }
 
+/// What the client addresses have done lately, for the rate limits.
 #[derive(Default)]
 struct Limits {
     seen: HashMap<IpAddr, Seen>,
@@ -125,6 +129,7 @@ pub struct Service {
 }
 
 impl Service {
+    /// The service over an opened store; `accept_uploads` false leaves only the deletion of own data.
     pub fn new(store: Store, accept_uploads: bool) -> Self {
         Service { store, accept_uploads, limits: Limits::default() }
     }
@@ -181,6 +186,7 @@ impl Service {
         }
     }
 
+    /// Registers a new contributor, at most REGISTRATIONS_PER_DAY per address and day.
     fn register(&mut self, body: &[u8], client: IpAddr, now_ms: u64) -> Reply {
         let Some(name) = nickname(body) else { return error(BAD_REQUEST, NICKNAME_BODY) };
         if self.limits.entry(client, now_ms).registrations >= REGISTRATIONS_PER_DAY {
@@ -195,6 +201,8 @@ impl Service {
         }
     }
 
+    /// Takes a batch of up to MAX_BATCH points from the contributor with `key`; unreadable points are refused one
+    /// by one.
     fn points(&mut self, key: &str, body: &[u8], now_ms: u64) -> Reply {
         // Before the body is looked at, so that a wrong key costs nothing.
         if let Err(refusal) = self.store.may_write(key) {
@@ -228,6 +236,7 @@ impl Service {
         }
     }
 
+    /// Deletes the contributor's points, all of them or with `?trip=` those of one trip.
     fn delete(&mut self, key: &str, query: &str) -> Reply {
         if let Err(refusal) = self.store.authenticate(key) {
             return refused(refusal);
@@ -246,6 +255,7 @@ impl Service {
         }
     }
 
+    /// The contributor's own points since a time.
     fn mine(&self, key: &str, query: &str) -> Reply {
         if let Err(refusal) = self.store.authenticate(key) {
             return refused(refusal);
@@ -261,6 +271,8 @@ impl Service {
         }
     }
 
+    /// The map cells inside a bounding box for one of the allowed radii, optionally filtered by placement and
+    /// antenna.
     fn cells(&self, query: &str) -> Reply {
         let bbox = parameter(query, "bbox").and_then(|text| {
             let numbers: Vec<f64> = text.split(',').map(|n| n.trim().parse().ok().filter(|n: &f64| n.is_finite())).collect::<Option<_>>()?;
@@ -282,6 +294,7 @@ impl Service {
         ok(json!({"radius_m": radius, "cells": cells}))
     }
 
+    /// The public points of one month as CSV.
     fn csv(&self, query: &str) -> Reply {
         let month = parameter(query, "month").and_then(|text| {
             let (year, month) = text.split_once('-')?;
@@ -358,10 +371,12 @@ pub fn init(data_dir: &Path, accept_uploads: bool, limit_mb: u64, proxy: Option<
     Ok(())
 }
 
+/// The proxy whose X-Forwarded-For is believed, if one is set.
 pub fn trusted_proxy() -> Option<IpAddr> {
     *TRUSTED_PROXY.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// Runs `answer` on the running server's service, holding its lock; answers 500 when there is none.
 fn with_service(answer: impl FnOnce(&mut Service) -> Reply) -> Reply {
     match SERVICE.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
         Some(service) => answer(service),
