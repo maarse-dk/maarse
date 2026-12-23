@@ -399,7 +399,8 @@ impl Receiver {
 
     /// Erases the next step (one block or several) of what is still to be
     /// written, so that no erase has to happen while the image arrives (an erase
-    /// stops the CPU). True when nothing is left to erase or none is received.
+    /// stops the CPU). Returns true when nothing is left to erase or the state
+    /// is not `Receiving`; errors: `NotStarted` without a manifest, `Flash`.
     pub fn erase_ahead(&mut self, st: &mut (impl Staging + ?Sized)) -> Result<bool, OtaError> {
         let m = self.manifest.ok_or(OtaError::NotStarted)?;
         if self.state != State::Receiving || self.erased >= m.size.div_ceil(BLOCK) {
