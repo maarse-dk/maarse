@@ -23,11 +23,14 @@ pub const MAX_BLOCK: usize = 128 * FRAGMENT;
 
 // ---------- radio ----------
 
-/// Centre of the 869.4-869.65 MHz band (10 % duty cycle, 500 mW e.r.p.).
+/// Radio frequency of the fast update (docs/protocol-spec.md 9.9): the centre
+/// of 869.4-869.65 MHz, an EU band with a 10 % duty cycle
+/// (docs/handbook/what-is-marse.html) and 500 mW e.r.p.
+/// (docs/denmark/README.md).
 pub const FREQ_HZ: u32 = 869_525_000;
 /// `dbm` in `FastOtaStart` and `FastOtaSend`: send at the radio's own
-/// configured LoRa power. On a board with an amplifier that setting is the
-/// level into the amplifier, so a fixed number would not be right for it.
+/// configured LoRa power. On a board with an amplifier that number is the
+/// level into the amplifier (docs/protocol-spec.md 9.9).
 pub const DBM_OWN: i8 = i8::MIN;
 
 /// The lowest and highest `dbm` the radio chip can send at (SX126x: -9 to 22 dBm).
@@ -42,8 +45,8 @@ pub fn session_dbm(asked: i8, own: i8) -> i8 {
 /// The duty cycle limit of that band.
 pub const BAND_PERMILLE: u32 = 100;
 
-/// A GFSK link setting (Gaussian BT 0.5). Chosen from measurements on the bench.
-#[derive(Clone, Copy, Debug)]
+/// A GFSK link setting (Gaussian BT 0.5).
+#[derive(Clone, Copy, Debug)] // the values in `PROFILES` come from bench measurements
 pub struct Profile {
     pub bitrate: u32,
     pub fdev_hz: u32,
@@ -54,9 +57,10 @@ pub struct Profile {
     pub ramp: u8,
 }
 
-/// Profile 0 is the normal one: about 3 dB more link margin than profile 1,
-/// which is twice as fast and for a link known to be good.
+/// The two link settings. Profile 0 is the default; profile 1 has twice its bit
+/// rate (docs/protocol-spec.md 9.9).
 pub const PROFILES: [Profile; 2] = [
+    // Profile 0 has about 3 dB more link margin; profile 1 is for a link known to be good.
     Profile { bitrate: 100_000, fdev_hz: 25_000, rx_bw: 0x12, preamble_bits: 64, ramp: 0x02 },
     Profile { bitrate: 200_000, fdev_hz: 20_000, rx_bw: 0x0A, preamble_bits: 64, ramp: 0x02 },
 ];
@@ -95,10 +99,11 @@ pub const BLOCK: usize = 4096;
 /// buffer. Still 17 fragments, so the check costs no extra frame.
 pub const WIRE: usize = BLOCK + 4;
 
-/// CRC-32 (IEEE). The radio's own 16 bit CRC does not cover a buffer that the
-/// next packet overwrote before it was read; without this check one such
-/// fragment would only show in the hash of the whole image.
+/// CRC-32 (IEEE) of `data`. A block goes on the air with this behind it, on top
+/// of the radio's own 2 byte CRC (docs/protocol-spec.md 9.9).
 fn crc32(data: &[u8]) -> u32 {
+    // The radio's CRC does not cover a buffer that the next packet overwrote before it was
+    // read; without this check such a fragment would only show in the hash of the whole image.
     !data.iter().fold(!0u32, |crc, &b| (0..8).fold(crc ^ b as u32, |c, _| (c >> 1) ^ (0xEDB8_8320 & 0u32.wrapping_sub(c & 1))))
 }
 
@@ -121,10 +126,9 @@ pub const IDLE_MS: u64 = 10_000;
 pub const TOTAL_MS: u64 = 300_000;
 /// How long the receiver keeps answering after the last block.
 const LINGER_MS: u64 = 1_000;
-/// Pause between the last fragment and the poll. A poll is on the air for under
-/// a millisecond, so one sent at once can be over before the receiver has read
-/// the fragment before it; then one of the two is lost.
-const GAP_MS: u32 = 2;
+/// Pause in ms between the last fragment of a round and the next poll
+/// (docs/protocol-spec.md 9.9).
+const GAP_MS: u32 = 2; // a poll is short (about 1.4 ms at 100 kbit/s): sent at once it can be lost
 /// How long the sender waits for the answer to a poll.
 const ANSWER_MS: u32 = 150;
 

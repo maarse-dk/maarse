@@ -211,8 +211,8 @@ pub fn percent(mv: u16) -> u8 {
     0
 }
 
-/// Moving average of measurements (mV), so single swings (e.g. during
-/// transmission) do not move the status.
+/// Collects measurements (mV); `take` returns their mean and starts over, so
+/// a single swing (e.g. during transmission) counts as one of many.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Average {
     sum: u32,
@@ -237,11 +237,11 @@ impl Average {
     }
 }
 
-/// Estimated SX1262 supply current while transmitting, in 0.1 mA, at
-/// `dbm` with the high-power PA set up for +22 dBm (as lora-phy does).
-/// From the datasheet's typical values (118 mA at +22 dBm, 3.3 V, DC-DC),
-/// interpolated linearly down to about 60 mA at +14 dBm. An estimate only.
+/// Estimated SX1262 supply current while transmitting at `dbm` (clamped to
+/// -9..=22), in 0.1 mA. Linear from 60 mA at +14 dBm to 118 mA at +22 dBm;
+/// below +14 dBm 3 mA less per dB, not under 25 mA. An estimate only.
 pub fn sx1262_tx_ma_x10(dbm: i8) -> u32 {
+    // 118 mA at +22 dBm is the datasheet's typical value (3.3 V, DC-DC).
     let d = dbm.clamp(-9, 22) as i32;
     let ma_x10 = if d >= 14 { 600 + (d - 14) * 580 / 8 } else { 600 - (14 - d) * 30 };
     ma_x10.max(250) as u32

@@ -356,13 +356,18 @@ pub mod person_op {
     /// Sync now: fetch the person's mail from its post offices and ask the
     /// other devices for copies of what this device lacks.
     pub const SYNC: u8 = 9;
-    /// Sign a MeshCore service challenge supplied as an operation byte and 32 raw bytes.
+    /// Sign a MeshCore service challenge: `text` is an operation byte and a 32
+    /// byte challenge; after the bytes 6, 7, 9-11 and 13-20 the challenge is
+    /// followed by the bytes signed as the operation (maarse-host
+    /// `person.rs`). Answered with `Event::MeshCoreProof`.
     pub const MESHCORE_PROOF: u8 = 10;
     /// On the master device: say no to a `RelinkRequest`; `text` is the
     /// device's address (32 hex characters). It is not asked about again.
     pub const REFUSE_LINK: u8 = 11;
-    /// Set the name of this device (`text`, empty = the system's name). Only
-    /// the account's own devices see it; `SetName` sets the name others see.
+    /// Set the name of this device (`text`, empty = the system's name). With an
+    /// account only the account's own devices see it; without one it is
+    /// announced. Refused on a linked device while the account has no name
+    /// (maarse-host `set_device_name`).
     pub const DEVICE_NAME: u8 = 12;
 }
 
@@ -453,8 +458,8 @@ pub const NO_UP_SNR: i8 = -128;
 
 /// Sharing settings (10 bytes): precision (u8, see
 /// [`crate::appdata::Precision`]) | latitude (i32, 1e-7°) | longitude (i32)
-/// | telemetry (u8, 0/1). The position is stored precisely on the node, but only
-/// sent rounded to the chosen precision.
+/// | flags (u8: bit 0 telemetry, bit 1 moves, bit 2 carry). The position is
+/// stored precisely on the node, but only sent rounded to the chosen precision.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct Sharing {
     pub precision: u8,
@@ -913,8 +918,8 @@ pub struct PowerReport {
 
 /// The LoRa radio settings.
 ///
-/// All nodes in a net must use the same frequency, bandwidth, spreading
-/// factor and coding rate to hear each other.
+/// The project uses one radio setting for every node and link
+/// (docs/decisions/0003-one-radio-setting.md).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RadioConfig {
     pub freq_hz: u32,
@@ -1142,7 +1147,8 @@ pub mod stat {
     pub const CRASHES: u8 = 90;
     /// Line of the last panic (firmware diagnostics, 0 = none).
     pub const PANIC_LINE: u8 = 91;
-    /// Hash of the last panic's file name (FNV-1a, 32 bit).
+    /// Hash of the source file of the last panic: FNV-1a folded to 16 bits
+    /// (`fnv1a16` in firmware/esp/src/main.rs).
     pub const PANIC_FILE: u8 = 92;
     // Sent by the firmware in a second `Stats` frame (the first is full).
     /// Hello packets sent.

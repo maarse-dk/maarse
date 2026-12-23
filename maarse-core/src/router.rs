@@ -154,21 +154,16 @@ pub const PACE_SPAN: u8 = 6;
 pub const PACE_MAX: usize = MAX_AWAIT - 8;
 /// A mobile node does not trust routes older than this (ms).
 /// Routes to or from a moving node are looked up afresh after this long.
-/// maarse-sim (E45 car, 8 seeds): 30 s gave 71 % delivered (a path request
-/// for nearly every message), no refresh 80 %, 2 min 84 %, 5 min 93 %.
-pub const MOBILE_ROUTE_MS: u64 = 300_000;
+pub const MOBILE_ROUTE_MS: u64 = 300_000; // E45 car sim, delivered: 30 s 71 %, no refresh 80 %, 2 min 84 %, 5 min 93 %
 /// Wait before an unanswered path request is repeated (ms).
 ///
 /// The reply can take a long time: over many hops, where every hop can
-/// be retransmitted several times with `DEFAULT_HOP_TIMEOUT_MS` in between. If the
-/// request is repeated too early, the net is flooded again while the reply is still on
-/// its way, and the new flood drowns the reply. In the simulator this was the main cause
-/// of lost acknowledgements in large, sparse nets (15 s gave 50 % acknowledged, 45 s
-/// gave over 80 %).
-pub const PATH_RETRY_MS: u64 = 20_000;
+/// be retransmitted several times with `DEFAULT_HOP_TIMEOUT_MS` in between.
+pub const PATH_RETRY_MS: u64 = 20_000; // too early floods over the reply: sim 15 s gave 50 % acked, 45 s over 80 % (20 s: ADR 0011)
 /// Default share of path requests that are forwarded (per mille).
 pub const REQUEST_FWD_PERMILLE: u16 = 800;
-/// ... and only by a node that has at least this many neighbours (see `request_fwd_permille`).
+/// The share `request_fwd_permille` applies only to a node with at least this
+/// many neighbours; one with fewer forwards every path request.
 pub const REQUEST_FWD_MIN_NEIGHBORS: usize = 3;
 /// Number of repetitions of a path request.
 pub const PATH_RETRIES: u8 = 2;

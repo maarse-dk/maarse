@@ -5,7 +5,7 @@ use core::fmt;
 /// A Må:rse address: the first 16 bytes of a SHA-256 hash.
 ///
 /// For a node it is the hash of its public keys. For a channel it is the
-/// hash of the channel key. The address is the same on LoRa, TCP and backbone.
+/// hash of the channel key.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct Address(pub [u8; 16]);
 
@@ -26,8 +26,9 @@ impl Address {
 
     /// Path ID derived from the address: the first 2 bytes.
     ///
-    /// Used by default for repeaters. The ID only has to be unique among
-    /// a repeater's neighbours, not globally.
+    /// Used by default for repeaters. It only has to be unique among a
+    /// forwarding node's neighbours, not globally (docs/protocol-spec.md,
+    /// section 2).
     pub fn path_id(&self) -> PathId {
         u16::from_be_bytes([self.0[0], self.0[1]])
     }

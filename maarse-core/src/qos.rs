@@ -71,13 +71,12 @@ const SLOT_PACKET: usize = 24;
 /// packet. About 200 ms at SF9/125 kHz (the fixed default) and 1.5 s at SF12.
 ///
 /// Used by the firmware together with scaled timeouts (`Router::set_slot`,
-/// [`scale_timeout`]). In `maarse-sim` (5 seeds) the SF slot alone was worse
-/// than the fixed 200 ms (120 nodes, SF12: 59 % vs. 65 % delivered), but with
-/// the ack, path retry and hop timeouts scaled by `slot / 200` it was better at
-/// SF11 (90 % vs. 79 %) and SF12 (70 % vs. 65 %), and with 200 nodes on 12 km
-/// at SF11 (99 % vs. 94 %) and SF12 (86 % vs. 79 %). SF9 was unchanged. Try it
-/// with `maarse-sim --slot sf --timeouts scaled`.
+/// [`scale_timeout`]); in `maarse-sim` the SF slot helped only with those
+/// (docs/decisions/0004-load-control-rejected.md). Try it with
+/// `maarse-sim --slot sf --timeouts scaled`.
 pub fn slot_ms(params: &LoraParams) -> u32 {
+    // maarse-sim, 5 seeds, delivered: 200 nodes on 12 km gave 99 % vs. 94 % (SF11) and
+    // 86 % vs. 79 % (SF12) against the fixed 200 ms; SF9 was unchanged.
     params.airtime_ms(SLOT_PACKET).clamp(20, 2_000)
 }
 
@@ -103,10 +102,11 @@ pub const PATH_QUOTA_PER_MIN: u8 = 6;
 /// Airtime heard and sent over a sliding window of 60 s (six 10 s buckets).
 ///
 /// Used by the experimental load control (`Router::load_control`, off by
-/// default and not used by the firmware): in `maarse-sim` it helped under
-/// stress at SF11 but cost deliveries at normal load and at SF12.
+/// default; the firmware does not use it). What it gained and cost in
+/// `maarse-sim` is in docs/GUIDE.md under "Load control".
 ///
-/// The radio layer adds the airtime of every packet it sends or receives;
+/// Airtime is added with `Router::note_airtime`, which only the two simulators
+/// (`maarse-sim`, `maarse-sim-wasm`) call outside tests;
 /// [`ChannelLoad::permille`] gives the share of the window the channel
 /// was busy. Fixed size, no heap.
 #[derive(Clone, Debug, Default)]

@@ -15,9 +15,9 @@ use crate::router::{Role, Router};
 /// Stored role value for auto, beyond the router's roles 0-3.
 pub const ROLE_AUTO: u8 = 4;
 /// Relay after this long without a repeater or anchor in range, client again
-/// after hearing one this long without a break. In maarse-sim 2 min beat 10 min
-/// in the forest and in a town.
-pub const AUTO_SWITCH_MS: u64 = 120_000;
+/// after hearing one this long without a break (docs/protocol-spec.md, the
+/// role "Auto").
+pub const AUTO_SWITCH_MS: u64 = 120_000; // maarse-sim: 2 min beat 10 min (forest, town)
 /// How often [`AutoRole::step`] should run.
 pub const AUTO_CHECK_MS: u64 = 15_000;
 /// Copies per message a relay carries.

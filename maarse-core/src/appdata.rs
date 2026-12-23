@@ -51,8 +51,8 @@ pub const APP_TELEMETRY: u8 = 0x04;
 pub const APP_NAME: u8 = 0x05;
 /// Field type: role, flags and optionally the chosen edge bridge.
 pub const APP_ROLE: u8 = 0x06;
-/// Capabilities: `0x07 | length | bits | second bits`. Older nodes skip it by its
-/// length, or read only the first byte.
+/// Capabilities: `0x07 | length | bits | second bits` (such as `CAP_TEXTZ`
+/// and `CAP2_MAILKEY`).
 pub const APP_CAPS: u8 = 0x07;
 /// Linked devices: "I am device number i of person M": M's address (16) |
 /// index (1). A claim only: it is trusted after the device's certificate has
@@ -200,7 +200,7 @@ pub const ROLE_HEARS_REPEATER: u8 = 0x01;
 /// Role flags bits 1-2: how many edge bridges (relays that hear a repeater)
 /// the node hears, 0-3 (3 = three or more). Lets a node at the edge of
 /// coverage see whether a neighbor without coverage already has a bridge,
-/// as OLSR's multipoint relays cover two-hop neighbors. Older nodes send 0.
+/// as OLSR's multipoint relays cover two-hop neighbors.
 pub const ROLE_BRIDGES_SHIFT: u8 = 1;
 /// Bits of the role flags that hold the number of bridges heard.
 pub const ROLE_BRIDGES_MASK: u8 = 0x06;
@@ -227,8 +227,8 @@ pub fn push_role(v: &mut AppBuf, role: u8, flags: u8) {
 }
 
 /// Appends the role field with the edge bridge this node has chosen (path
-/// ID, big endian) after role and flags. Older nodes read only the first
-/// two bytes.
+/// ID, big endian) after role and flags. Without a bridge only those two
+/// bytes are written.
 pub fn push_role_bridge(v: &mut AppBuf, role: u8, flags: u8, bridge: Option<u16>) {
     match bridge {
         Some(b) => {

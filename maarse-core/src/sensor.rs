@@ -59,7 +59,8 @@ pub const MAX_RECIPE: usize = 256;
 /// Fewest seconds between two cycles: keeps a bad recipe from using up the
 /// radio's duty cycle.
 pub const MIN_INTERVAL_S: u16 = 30;
-/// Owners a node has, and so the number of bits in a recipient mask.
+/// Owners a recipient mask can name: bits 0-3 are the first four on the node's
+/// owner list.
 pub const MAX_OWNERS: usize = 4;
 /// Bit in a recipient mask: the recipe's private channel.
 pub const TO_CHANNEL: u8 = 0x10;
@@ -73,9 +74,8 @@ pub const FLAG_CHANNEL: u8 = 0x02;
 /// Recipe flag: a tail follows the text (custom I2C sensors, value maps). Set
 /// by `to_bytes`; never set in a decoded recipe.
 pub const FLAG_EXT: u8 = 0x04;
-/// Different ways of making an I2C chip answer that a recipe may hold (the
-/// sources of one chip share one), and different ways of taking a number from
-/// an answer.
+/// Different ways of making an I2C chip answer that a recipe may hold; the
+/// sources of one chip share one.
 pub const MAX_READS: usize = 4;
 pub const MAX_FIELDS: usize = 8;
 /// Value maps (see [`Map`]) a recipe may hold.

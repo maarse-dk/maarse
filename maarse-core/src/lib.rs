@@ -54,5 +54,6 @@ pub const MAX_PACKET: usize = 255;
 pub const MAX_HOPS: u8 = 64;
 /// Largest number of hops in a source path (2 bytes per hop, 24 bytes in total).
 pub const MAX_PATH: usize = 12;
-/// Default range for flooded channels and announces (hops).
+/// Range in hops of flooded channels, probes and key requests, and of a mobile
+/// node's announces; other announces go `ANNOUNCE_SCOPE` hops.
 pub const LOCAL_SCOPE: u8 = 8;

@@ -170,7 +170,8 @@ pub struct HelloSaid {
     pub mail_class: u8,
 }
 
-/// Table of direct neighbours. Full: the one not heard for the longest is replaced.
+/// Table of direct neighbours. When full, a new one replaces the one heard
+/// longest ago; repeaters and anchors go only when no others are left.
 pub struct NeighborTable<const N: usize> {
     items: heapless::Vec<Neighbor, N>,
 }
@@ -249,7 +250,9 @@ impl<const N: usize> NeighborTable<N> {
         }
     }
 
-    /// The neighbor's post office class (from its hello).
+    /// Sets the post office class of a neighbour in the table;
+    /// `Router::post_office_silent` sets it to 0. The class from a hello is
+    /// stored by `set_hello`.
     pub fn set_mail_class(&mut self, id: PathId, class: u8) {
         if let Some(n) = self.items.iter_mut().find(|n| n.id == id) {
             n.mail_class = class;
@@ -308,7 +311,8 @@ impl<const N: usize> NeighborTable<N> {
         }
     }
 
-    /// A repeater re-forwarded a flood from this neighbor.
+    /// Sets the neighbour's `covered_ms`: a repeater forwarded what it sent, or
+    /// it forwarded what a repeater sent (see `Router::note_neighbor`).
     pub fn mark_covered(&mut self, id: PathId, now_ms: u64) {
         if let Some(n) = self.items.iter_mut().find(|n| n.id == id) {
             n.covered_ms = now_ms;
@@ -347,10 +351,10 @@ const SUM_DB_X10: [i16; 21] = [
 
 /// Estimates the noise floor (dBm) from a received packet's RSSI and SNR.
 ///
-/// lora-phy gives no access to the instantaneous RSSI while the radio
-/// listens. The packet's RSSI is signal + noise, and SNR is signal / noise, so
+/// The packet's RSSI is signal + noise, and SNR is signal / noise, so
 /// the noise is N = RSSI − 10·log10(1 + 10^(SNR/10)).
 pub fn noise_floor_dbm(rssi: i16, snr: i8) -> i16 {
+    // lora-phy gives no access to the instantaneous RSSI while the radio listens.
     let s = snr as i16;
     let x10 = if s < -10 {
         0

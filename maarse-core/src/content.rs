@@ -14,7 +14,8 @@
 //! * `0x06` call: signalling and audio (Opus) between two clients. The format
 //!   inside is decided by the clients; nodes only pass it on, and only
 //!   over TCP (maarse-host), never over LoRa.
-//! * `0x07` IP tunnel: a piece of an IPv6 packet, TCP only.
+//! * `0x07` IP tunnel: the session key of maarse-host's tunnel; the IP
+//!   traffic itself goes as `Datagram` packets. TCP only.
 //!
 //! Control commands are encrypted direct messages, so the recipient knows for
 //! sure who the sender is. The node only carries them out if the sender is
@@ -34,7 +35,9 @@ pub const CONTROL_REPLY: u8 = 0x03;
 pub const RESYNC: u8 = 0x04;
 pub const PAGE_REQUEST: u8 = 0x05;
 pub const CALL: u8 = 0x06;
-/// IP tunnel: a piece of an IPv6 packet (see maarse-host/src/tunnel.rs).
+/// Message of the IP tunnel: maarse-host's tunnel sends its session key this
+/// way, and the IP traffic then goes as `Datagram` packets
+/// (maarse-host/src/tunnel.rs).
 pub const IP: u8 = 0x07;
 /// Text compressed with `textz` (sent only to nodes whose announce says they
 /// can read it, see `appdata::CAP_TEXTZ`).
@@ -102,9 +105,10 @@ pub mod person {
     /// (`maarse_crypto::person::InboxChain`, 35 bytes).
     pub const INBOX_STATE: u8 = 7;
     /// To a sibling: "send me copies of what you have after this time"
-    /// (u32 LE, Unix s). The answer: at most 6 [`SIBLING`] copies with the
-    /// kinds below (their ID field holds the message's time), then
-    /// [`SYNC_DONE`].
+    /// (u32 LE, Unix s; maarse-host adds its account name version and a flag).
+    /// The answer: about 6 [`SIBLING`] copies, more when several messages share
+    /// the last second, with the kinds below (their ID field holds the
+    /// message's time), then [`SYNC_DONE`].
     pub const SYNC_REQUEST: u8 = 8;
     /// The end of a sync answer: the time to ask from next (u32 LE) and
     /// whether there is more (1 byte).
@@ -138,8 +142,9 @@ pub mod person {
 }
 
 /// MIME for a `maarse://` page: Må:rse markup (UTF-8), compressed with
-/// raw deflate (RFC 1951). Not HTML: the client only shows text, headings
-/// and links, so a page from a stranger cannot run code.
+/// raw deflate (RFC 1951). Not HTML: the web client builds the page from the
+/// markup and never inserts it as HTML (maarse-client/index.html, "maarse://
+/// pages"), since a page may come from a stranger.
 pub const PAGE_MIME: &[u8] = b"text/x-maarse-page;deflate";
 /// Longest path in a page request.
 pub const MAX_PAGE_PATH: usize = 60;
@@ -237,7 +242,9 @@ impl FileOffer {
     }
 }
 
-/// Parses a decrypted direct message.
+/// Parses a decrypted direct message. `None` if it is empty or a broken file
+/// offer; a type that is unknown, too short or has a bad page path gives
+/// `Content::Unknown`.
 pub fn parse(plain: &[u8]) -> Option<Content<'_>> {
     match *plain.first()? {
         TEXT => Some(Content::Text(&plain[1..])),

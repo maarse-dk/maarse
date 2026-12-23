@@ -20,8 +20,6 @@ pub type Regions = heapless::Vec<u16, MAX_REGIONS>;
 /// `"maarse-region:" + lowercase name`, folded to 16 bits
 /// (high 16 bits XOR low 16 bits). An empty name gives 0; a hash that hits 0
 /// becomes 1.
-///
-/// FNV instead of SHA-256, so the core stays free of crypto dependencies.
 pub fn region_id(name: &str) -> u16 {
     let name = name.trim();
     if name.is_empty() {
