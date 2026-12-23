@@ -39,6 +39,7 @@ pub const CHANNEL_OVERHEAD: usize = 8 + 16 + 16;
 /// Largest text in a direct message (one packet with a full path of 12 hops).
 pub const MAX_DM_TEXT: usize = maarse_core::router::MAX_DIRECT_PAYLOAD - DM_OVERHEAD;
 
+/// Errors of encrypting and decrypting messages.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CryptoError {
     BufferTooSmall,
@@ -53,6 +54,8 @@ pub enum CryptoError {
     Desync(Address),
 }
 
+/// The mask that hides the sender in a direct message: HKDF of `es`, bound to
+/// the ephemeral key and the recipient.
 fn mask_key(es: &[u8; 32], e_pub: &[u8; 32], recipient: &Address) -> [u8; 16] {
     let hk = Hkdf::<Sha256>::new(Some(b"maarse/dm/v0/sender"), es);
     let mut info = [0u8; 48];
@@ -64,6 +67,8 @@ fn mask_key(es: &[u8; 32], e_pub: &[u8; 32], recipient: &Address) -> [u8; 16] {
     k
 }
 
+/// The key of one direct message: HKDF of `es || ss`, bound to the ephemeral
+/// key, the recipient and the sender.
 fn message_key(
     es: &[u8; 32],
     ss: &[u8; 32],
@@ -85,7 +90,8 @@ fn message_key(
 }
 
 /// Encrypts a direct message to `recipient`. Writes to `out` and
-/// returns the length (`msg.len() + DM_OVERHEAD`).
+/// returns the length (`msg.len() + DM_OVERHEAD`). Errors: `BufferTooSmall`,
+/// or `Malformed` when a key gives a non-contributory secret.
 pub fn seal_direct(
     sender: &Identity,
     recipient: &PublicIdentity,
@@ -127,7 +133,9 @@ pub fn seal_direct(
 }
 
 /// Decrypts a direct message to `me`. `lookup` looks up the sender's
-/// public keys (from heard announces). Returns sender and length.
+/// public keys (from heard announces). Returns sender and length. Errors:
+/// `Malformed` (shorter than `DM_OVERHEAD`), `BufferTooSmall`,
+/// `UnknownSender` and `Decrypt`.
 pub fn open_direct(
     me: &Identity,
     payload: &[u8],
@@ -177,6 +185,7 @@ pub fn open_direct(
     Ok((s_addr, n))
 }
 
+/// The encryption key of a channel, derived from its shared key.
 fn channel_key(key: &[u8; 32]) -> [u8; 32] {
     let hk = Hkdf::<Sha256>::new(Some(b"maarse/channel/v0"), key);
     let mut k = [0u8; 32];
@@ -210,7 +219,9 @@ pub fn seal_channel(
     Ok(total)
 }
 
-/// Decrypts a channel message. Returns the (claimed) sender and length.
+/// Decrypts a channel message. Returns the (claimed) sender and length. `out`
+/// needs room for 16 bytes more than the returned length. Errors: `Malformed`,
+/// `BufferTooSmall` and `Decrypt`.
 pub fn open_channel(
     key: &[u8; 32],
     payload: &[u8],
@@ -391,6 +402,7 @@ pub const CHUNK_OVERHEAD: usize = 8 + 2 + 16;
 /// Bytes of file data per chunk, so a chunk fits in one packet with a full path.
 pub const CHUNK_DATA: usize = maarse_core::router::MAX_DIRECT_PAYLOAD - CHUNK_OVERHEAD;
 
+/// The nonce of one chunk: file ID, then index, both little endian.
 fn chunk_nonce(file_id: u64, index: u16) -> [u8; 12] {
     let mut n = [0u8; 12];
     n[..8].copy_from_slice(&file_id.to_le_bytes());
@@ -399,7 +411,7 @@ fn chunk_nonce(file_id: u64, index: u16) -> [u8; 12] {
 }
 
 /// Encrypts chunk no. `index` of a file with the file's own key (which is sent
-/// in the encrypted file offer).
+/// in the encrypted file offer). Returns the length written to `out`.
 pub fn seal_chunk(
     key: &[u8; 32],
     file_id: u64,
@@ -436,7 +448,8 @@ pub fn chunk_header(payload: &[u8]) -> Option<(u64, u16)> {
     Some((id, idx))
 }
 
-/// Decrypts a chunk. Returns the length of data in `out`.
+/// Decrypts a chunk. Returns the length of data in `out`. Errors: `Malformed`,
+/// `BufferTooSmall` and `Decrypt`.
 pub fn open_chunk(key: &[u8; 32], payload: &[u8], out: &mut [u8]) -> Result<usize, CryptoError> {
     let (file_id, index) = chunk_header(payload).ok_or(CryptoError::Malformed)?;
     let n = payload.len() - CHUNK_OVERHEAD;

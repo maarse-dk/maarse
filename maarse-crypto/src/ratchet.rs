@@ -970,7 +970,9 @@ fn replace_session(store: &mut impl SessionStore, mut fresh: Session) {
 }
 
 /// A ratchet message has opened in the current session with `peer`: the
-/// replaced one is not needed any more, and its init never counts again.
+/// replaced one is not needed any more. Its init key is remembered (the last
+/// [`OLD_INITS`]), so that init cannot replace the session again. Does nothing
+/// without a backup.
 fn session_proven(store: &mut impl SessionStore, peer: &Address) {
     let Some(old) = store.take_backup(peer) else { return };
     let init = fp(&old.init_pub);
@@ -981,7 +983,7 @@ fn session_proven(store: &mut impl SessionStore, peer: &Address) {
 }
 
 /// `opened` is the backup session after it has read a message. If the current
-/// one came from an incoming init, the contact does not use it: back to the
+/// one came from an incoming init and is not proven, the contact does not use it: back to the
 /// old one. Otherwise (we started the new one) the old one only reads what was
 /// still on its way.
 #[inline(never)]
@@ -1000,6 +1002,7 @@ fn keep_opened_backup(store: &mut impl SessionStore, opened: Session) {
 /// masked with a key the forger can work out). It never opens as a message; it
 /// only gets as far as telling the recipient it has no matching session.
 /// `recipient` is used for the mask, as the forger's own ephemeral key would be.
+/// Panics if `packet` is too short to hold the type, key and sender fields.
 #[doc(hidden)]
 pub fn forge_sender_for_test(recipient: &Identity, packet: &mut [u8], claimed: &Address) {
     let mut rpub = [0u8; 32];
@@ -1012,13 +1015,15 @@ pub fn forge_sender_for_test(recipient: &Identity, packet: &mut [u8], claimed: &
     packet[0] = RATCHET;
 }
 
-/// Decrypts a direct message in both formats.
+/// Decrypts a direct message in the static and the forward secrecy formats
+/// (long and compact) into `out`. A message that does not open changes no session.
 ///
 /// Errors besides those of [`crate::seal::open_direct`]:
 /// * [`CryptoError::NoSession`]: ratchet message from a contact we do not have
 ///   a session with (e.g. after a restart). Answer with a new init.
-/// * [`CryptoError::Desync`]: we have a session, but the message does not fit
-///   (the sessions have got out of step - or the message is forged).
+/// * [`CryptoError::Desync`]: we have a session, but the message does not open
+///   and carries a ratchet key we do not know (the sessions have got out of
+///   step - or the message is forged).
 pub fn open(
     me: &Identity,
     payload: &[u8],
@@ -1068,7 +1073,9 @@ fn note_static(store: &mut impl SessionStore, from: &Address) {
 }
 
 /// Opens a compact message: finds the session by its session id and tries
-/// every session with that id (ids can collide).
+/// every session with that id (ids can collide), then the backup. Errors:
+/// [`CryptoError::BufferTooSmall`], or [`CryptoError::Decrypt`] when none of
+/// them opens it.
 fn open_compact(
     payload: &[u8],
     store: &mut impl SessionStore,
@@ -1124,6 +1131,10 @@ fn open_compact(
     Err(CryptoError::Decrypt)
 }
 
+/// Opens a long-form message (init or ratchet). An init needs the sender's keys
+/// from `lookup` and may create or replace the session. A message that does not
+/// open changes no session. Errors: `BufferTooSmall`, `Decrypt`, `UnknownSender`
+/// (init), `NoSession` and `Desync` (ratchet).
 fn open_fs(
     me: &Identity,
     payload: &[u8],
@@ -1226,7 +1237,8 @@ fn open_fs(
 }
 
 /// A ratchet message that the current session could not open, tried with the
-/// one being replaced.
+/// one being replaced. `None` when there is no backup of `from` or it does not
+/// open the message either.
 #[inline(never)]
 fn open_backup(
     store: &mut impl SessionStore,
@@ -1245,7 +1257,8 @@ fn open_backup(
 }
 
 /// A simple store with room for `N` sessions, without heap (for firmware).
-/// When it is full, the least used one is evicted.
+/// When it is full, the one looked up (`get_mut`) or inserted longest ago is
+/// evicted.
 pub struct FixedStore<const N: usize> {
     slots: [Option<(u32, Session)>; N],
     clock: u32,
@@ -1254,28 +1267,34 @@ pub struct FixedStore<const N: usize> {
 }
 
 impl<const N: usize> Default for FixedStore<N> {
+    /// An empty store, as [`FixedStore::new`].
     fn default() -> Self {
         Self::new()
     }
 }
 
 impl<const N: usize> FixedStore<N> {
+    /// An empty store.
     pub const fn new() -> Self {
         FixedStore { slots: [const { None }; N], clock: 0, backup: None }
     }
 
+    /// Number of sessions held; the backup is not counted.
     pub fn len(&self) -> usize {
         self.slots.iter().filter(|s| s.is_some()).count()
     }
 
+    /// Is no session held? The backup is not counted.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
+    /// Is there a current session with `peer`? The backup is not looked at.
     pub fn contains(&self, peer: &Address) -> bool {
         self.slots.iter().flatten().any(|(_, s)| s.peer == *peer)
     }
 
+    /// Drops the session with `peer` and its backup.
     pub fn remove(&mut self, peer: &Address) {
         self.take_backup(peer);
         for slot in self.slots.iter_mut() {
@@ -1287,6 +1306,7 @@ impl<const N: usize> FixedStore<N> {
 }
 
 impl<const N: usize> SessionStore for FixedStore<N> {
+    /// The current session with `peer`. A hit counts as a use for eviction.
     fn get_mut(&mut self, peer: &Address) -> Option<&mut Session> {
         self.clock = self.clock.wrapping_add(1);
         let clock = self.clock;
@@ -1296,6 +1316,8 @@ impl<const N: usize> SessionStore for FixedStore<N> {
         })
     }
 
+    /// The session at position `skip` (from 0) among those whose receiving chain
+    /// has id `sid`. Does not count as a use for eviction.
     fn find_sid(&mut self, sid: &[u8; SID_LEN], skip: usize) -> Option<&mut Session> {
         self.slots
             .iter_mut()
@@ -1305,22 +1327,28 @@ impl<const N: usize> SessionStore for FixedStore<N> {
             .map(|(_, s)| s)
     }
 
+    /// Keeps `s` as the only backup, dropping that of any other contact.
     fn set_backup(&mut self, s: Session) {
         self.backup = Some(s);
     }
 
+    /// The backup, if it is of `peer`.
     fn backup_mut(&mut self, peer: &Address) -> Option<&mut Session> {
         self.backup.as_mut().filter(|s| s.peer == *peer)
     }
 
+    /// Removes and returns the backup, if it is of `peer`.
     fn take_backup(&mut self, peer: &Address) -> Option<Session> {
         if self.backup.as_ref().is_some_and(|s| s.peer == *peer) { self.backup.take() } else { None }
     }
 
+    /// The backup, if its receiving chain has id `sid`.
     fn backup_by_sid(&mut self, sid: &[u8; SID_LEN]) -> Option<&mut Session> {
         self.backup.as_mut().filter(|s| s.has_sid_r && s.sid_r == *sid)
     }
 
+    /// Stores `s` in the slot of the same contact, else in a free one, else in the
+    /// one used longest ago. Stores nothing when `N` is 0.
     fn insert(&mut self, s: Session) {
         self.clock = self.clock.wrapping_add(1);
         let i = self

@@ -17,6 +17,8 @@ pub fn public_key(secret: &[u8; 32]) -> [u8; 32] {
     PublicKey::from(&StaticSecret::from(*secret)).to_bytes()
 }
 
+/// The key of one box: HKDF of the shared secret, bound to the ephemeral and
+/// the owner's public key.
 fn box_key(shared: &[u8; 32], ephemeral: &[u8; 32], public: &[u8; 32]) -> [u8; 32] {
     let mut info = [0u8; 64];
     info[..32].copy_from_slice(ephemeral);
@@ -26,7 +28,9 @@ fn box_key(shared: &[u8; 32], ephemeral: &[u8; 32], public: &[u8; 32]) -> [u8; 3
     key
 }
 
-/// Locks `msg` for `public`. Returns the length of the box.
+/// Locks `msg` for `public`. Returns the length of the box. The box does not
+/// say who wrote it. Errors: `BufferTooSmall`, or `Malformed` for a key that
+/// gives a non-contributory secret.
 pub fn seal(public: &[u8; 32], rng: &mut impl rand_core::CryptoRngCore, msg: &[u8], out: &mut [u8]) -> Result<usize, CryptoError> {
     let total = msg.len() + OVERHEAD;
     let out = out.get_mut(..total).ok_or(CryptoError::BufferTooSmall)?;
@@ -49,7 +53,8 @@ pub fn seal(public: &[u8; 32], rng: &mut impl rand_core::CryptoRngCore, msg: &[u
     Ok(total)
 }
 
-/// Opens a box. Returns the length of what was in it.
+/// Opens a box. Returns the length of what was in it. Errors: `Malformed`
+/// (shorter than `OVERHEAD`), `BufferTooSmall` and `Decrypt`.
 pub fn open(secret: &[u8; 32], sealed: &[u8], out: &mut [u8]) -> Result<usize, CryptoError> {
     let n = sealed.len().checked_sub(OVERHEAD).ok_or(CryptoError::Malformed)?;
     let out = out.get_mut(..n).ok_or(CryptoError::BufferTooSmall)?;

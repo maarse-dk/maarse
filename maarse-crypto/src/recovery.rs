@@ -32,6 +32,7 @@ pub const MASTER_SALT: &[u8] = b"maarse/master/v1";
 /// Room for a canonical phrase (at most 8 letters per word).
 pub type Phrase = heapless::String<{ WORDS * 9 }>;
 
+/// Why a recovery phrase was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PhraseError {
     /// Not exactly 24 words.
@@ -42,7 +43,7 @@ pub enum PhraseError {
     Checksum,
 }
 
-/// Word number `i` (0..2048).
+/// Word number `i` (0..2048); an empty string outside that range.
 pub fn word(i: u16) -> &'static str {
     WORDLIST.lines().nth(i as usize).unwrap_or("")
 }
@@ -84,7 +85,8 @@ pub fn entropy_to_phrase(entropy: &[u8; ENTROPY_LEN]) -> Phrase {
 }
 
 /// Checks a phrase (words separated by spaces/newlines; uppercase
-/// allowed) and returns the entropy.
+/// allowed) and returns the entropy. Errors: [`PhraseError::WordCount`],
+/// [`PhraseError::UnknownWord`] and [`PhraseError::Checksum`].
 pub fn phrase_to_entropy(phrase: &str) -> Result<[u8; ENTROPY_LEN], PhraseError> {
     let mut bits = [0u8; ENTROPY_LEN + 1];
     let mut n = 0usize;
@@ -156,6 +158,7 @@ pub fn identity_from_phrase(phrase: &str, passphrase: &str) -> Result<Identity, 
     Ok(Identity::from_secret_bytes(&seed_to_master_secret(&seed)))
 }
 
+/// SHA-256 of `b`.
 fn sha256(b: &[u8]) -> [u8; 32] {
     use sha2::Digest;
     Sha256::digest(b).into()

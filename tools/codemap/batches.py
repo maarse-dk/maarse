@@ -209,21 +209,42 @@ def _claims_of(piece, record):
     return out
 
 
+# Pairs that turn a true statement into a false one that still reads well.
+SWAPS = [("at least", "more than"), ("at most", "less than"), ("before", "after"), ("first", "last"),
+         ("oldest", "newest"), ("older", "newer"), ("longer", "shorter"), ("larger", "smaller"),
+         ("sender", "recipient"), ("sent", "received"), ("true", "false"), ("Ok", "an error"),
+         ("every", "only the first"), ("and", "or"), ("when", "unless"), ("if", "unless"),
+         ("adds", "removes"), ("sets", "clears"), ("accepts", "refuses"), ("keeps", "drops")]
+
+
 def _mutate(text, rng):
-    """A false version by a changed number or a negation, or None."""
+    """A false version that is close to the true one, or None: a number off by a
+    little, or one word turned around."""
     head, sep, body = text.partition(": ") if text.startswith("Lines ") else ("", "", text)
-    numbers = list(re.finditer(r"(?<![\w.])\d+(?![\w.])", body))
-    if numbers and rng.random() < 0.6:
-        m = rng.choice(numbers)
-        return head + sep + body[:m.start()] + str(int(m.group()) * 2 + 1) + body[m.end():]
-    for old, new in ((r"\bis not\b", "is"), (r"\bdoes not\b", "does"), (r"\bis\b", "is not"),
-                     (r"\bare\b", "are not"), (r"\breturns\b", "never returns"),
-                     (r"\bchanges\b", "never changes"), (r"\bwhen\b", "unless"), (r"\bif\b", "unless"),
-                     (r"\bbefore\b", "after"), (r"\bafter\b", "before")):
-        changed, count = re.subn(old, new, body, count=1)
-        if count:
-            return head + sep + changed
-    return None
+    changes = []
+    for m in re.finditer(r"(?<![\w.-])\d+(?![\w.])", body):
+        n = int(m.group())
+        changes.append(body[:m.start()] + str(n + 1 if n < 8 else n * 2) + body[m.end():])
+    for pair in SWAPS:
+        for old, new in (pair, pair[::-1]):
+            for m in re.finditer(r"(?<![\w_`.])%s(?![\w_`(])" % re.escape(old), body):
+                changes.append(body[:m.start()] + new + body[m.end():])
+    if not changes:
+        m = re.search(r"\b(is|are|does|can|was) (?!not\b|never\b)", body)
+        if m:
+            changes.append(body[:m.end()] + "not " + body[m.end():])
+    return head + sep + rng.choice(changes) if changes else None
+
+
+def _similar(text, others):
+    """The statement of another piece that reads most like this one."""
+    words = set(WORD.findall(text.lower()))
+
+    def overlap(other):
+        theirs = set(WORD.findall(other.lower()))
+        return len(words & theirs) / max(1, len(words | theirs))
+
+    return max(others, key=overlap, default=None)
 
 
 def _statements(index, batch, pieces):
@@ -240,10 +261,9 @@ def _statements(index, batch, pieces):
             break
         moved = [t for j, t in sources if j != i and not t.startswith(("Lines ", "It is a plain"))
                  and t not in per_piece[i]]
-        if moved and planted % 2 == 0:
-            false = rng.choice(moved)
-        else:
-            false = _mutate(text, rng) or (rng.choice(moved) if moved else None)
+        # Mostly small changes; a statement moved from elsewhere is the easy kind.
+        false = _mutate(text, rng) if planted % 4 != 3 else None
+        false = false or _similar(text, moved)
         if not false:
             continue
         items[i].insert(rng.randrange(len(items[i]) + 1), (false, True))
@@ -357,7 +377,9 @@ def validate_row(index, names, piece, row, handed=()):
     if piece["nlines"] > RANGE_LIMIT:
         gaps = [n for n, t in index.lines_of(piece) if n >= piece["sig"] and t.strip() and n not in covered]
         if gaps:
-            errors.append("ranges leave %d lines out, first is line %d" % (len(gaps), gaps[0]))
+            errors.append("%s %d lines out, first is line %d" % (
+                "ranges leave" if ranges else "no ranges (needed over %d lines): that leaves" % RANGE_LIMIT,
+                len(gaps), gaps[0]))
     if re.search(r"\b(return|throw|raise)\b|\?;", index.parsers.strip_comments(piece["path"], code)) \
             and not (exits["returns"] or exits["errors"]):
         errors.append("the code has exits but none are listed")
