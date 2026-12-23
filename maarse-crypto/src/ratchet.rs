@@ -489,7 +489,8 @@ impl Session {
         self.peer
     }
 
-    /// Has the other party answered in this session (messages have full FS)?
+    /// True unless we started the session and have not heard from the other party yet. Not proof of full
+    /// forward secrecy: a session the contact started is true from the start.
     pub fn established(&self) -> bool {
         !self.pending
     }

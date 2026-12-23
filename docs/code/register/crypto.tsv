@@ -407,7 +407,7 @@ maarse-crypto/src/ratchet.rs	Session::confirm	1	function	9987c444127a	21eab29fb0
 maarse-crypto/src/ratchet.rs	Session::decrypt	1	function	4afa3f4954bb	db503464ec1e	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	Session::decrypt_parts	1	function	ce3c5ac0b27f	123e0d2bbd5d	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	Session::drop	1	function	83b280b6685f	2391063b52c6	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/ratchet.rs	Session::established	1	function	fb53a5035c41	215e49626edf	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::established	1	function	f130e1e05268	215e49626edf	read	reader-coordinator		comment
 maarse-crypto/src/ratchet.rs	Session::fmt	1	function	5acd30b09770	d1db2cf61d04	checked	reader-crypto-3	checker-recheck-2	not needed
 maarse-crypto/src/ratchet.rs	Session::force_full	1	function	3083ef79c0db	a20d315e9363	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	Session::from_bytes	1	function	e32b0da44059	888037b4f903	checked	reader-crypto-3	checker-recheck-2	comment
