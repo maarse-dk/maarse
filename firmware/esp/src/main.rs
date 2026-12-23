@@ -63,12 +63,10 @@ esp_bootloader_esp_idf::esp_app_desc!();
 /// memory). `wifi_start_task` counts up before starting Wi-Fi and back to 0
 /// once Wi-Fi has run for 15 s; after [`CRASH_LIMIT`] failed attempts in a
 /// row Wi-Fi is skipped, so a setting that crashes the board can still be
-/// changed over USB. Crashes elsewhere do not count (a radio driver panic at
-/// boot once disabled Wi-Fi for no reason). Cleared after [`STABLE_AFTER_S`]
+/// changed over USB. `stable_task` clears the count after [`STABLE_AFTER_S`]
 /// seconds of running. The panic handler records where the last panic was.
-/// Kept at 8 bytes: with 16 bytes or more of persistent RTC data the board
-/// hung at boot (seen on a Heltec V4, cause not found). Packed as
-/// `[marker (16) | file hash (16), line (16) | count (16)]` of the last panic.
+/// Packed as `[marker (16) | file hash (16), line (16) | count (16)]` of the
+/// last panic.
 #[esp_hal::ram(unstable(rtc_fast, persistent))]
 static mut CRASHES: [u32; 2] = [0; 2];
 const CRASH_MARK: u32 = 0x4D52_0000;
@@ -237,8 +235,9 @@ const SENSOR_ADDR: u32 = MAARSE_PART + 0x5000;
 const SPARE_ADDR: u32 = MAARSE_PART + 0x6000;
 const _: () = assert!(SPARE_ADDR >= SENSOR_ADDR + 0x1000 && SPARE_ADDR + 0x1000 <= MAARSE_PART + 0x10000);
 
-/// Restarts the board when the node asks (new Wi-Fi settings), after a
-/// short pause so the reply reaches the client.
+/// Restarts the board when something signals `bus::RESTART` (saved or toggled
+/// Wi-Fi settings, a sensor setup that changes pins or outputs, or "Restart" in
+/// the display menu), after a 500 ms pause so a reply can still go out.
 #[embassy_executor::task]
 async fn restart_task() {
     maarse_fw_common::bus::RESTART.wait().await;

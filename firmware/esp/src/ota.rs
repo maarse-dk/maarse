@@ -49,9 +49,11 @@ enum Boot {
     RolledBack,
 }
 
-/// Finds the staging area (the partition that is not running) and does the
-/// rollback check (see the module text). `None` with the old partition
-/// table (`factory`): then the node can only be updated over USB with espflash.
+/// Finds the staging area (the OTA partition that is not running) and does the
+/// rollback check (see the module text); after a rollback the OTA meta page is
+/// erased. `None` if the partition table cannot be read or the running partition
+/// starts at neither OTA offset. The old table's `factory` starts where `ota_0`
+/// does, so it still gets `Some`; `install` then refuses the update.
 pub fn config(flash: &mut FlashStorage<'static>, meta: u32) -> Option<OtaConfig<FlashStorage<'static>>> {
     let mut buf = [0u8; PARTITION_TABLE_MAX_LEN];
     let booted = {

@@ -21,7 +21,7 @@ use maarse_fw_common::storage::FlashSettings;
 pub const MAIL_START: u32 = maarse_nrfboot::map::MAIL;
 pub const CFG_ADDR: u32 = maarse_nrfboot::map::SETTINGS;
 pub const KNOWN_ADDR: u32 = 0xED000;
-/// Sensor recipe and owners (4 KB, free in the Adafruit bootloader's layout).
+/// Sensor recipe and owners (4 KB).
 pub const SENSOR_ADDR: u32 = 0xEE000;
 /// Spare sector of the settings page (4 KB): in the part the bootloader leaves to the application, which a
 /// firmware update does not erase.
