@@ -48,117 +48,117 @@ firmware/nrf/src/gfsk_lab.rs	usb_task	1	function	9843dcc6d292	f6c7ab9f6d51	check
 firmware/nrf/src/main.rs	<top>	1	top	07d1f18d15a9	515181b5f19a	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/main.rs	<top>	2	top	f1ae7d957a1c	94b5e868be32	checked	reader-fwb-B	checker-fwQ	not needed
 firmware/nrf/src/main.rs	HardFault	1	function	83e9f5ef8d55	8c81427cdc41	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/main.rs	main	1	function	2b53493a3473	9ce0710db36b	checked	reader-fwb-B	checker-fwQ	comment
+firmware/nrf/src/main.rs	main	1	function	2b53493a3473	9ce0710db36b	read	reader-fwb-B		comment
 firmware/nrf/src/main.rs	mpsl_task	1	function	6714a888787c	bb18115af2c2	checked	reader-fwb-B	checker-fwQ	not needed
 firmware/nrf/src/main.rs	panic	1	function	696a2e3f5017	698dd9c4dfc8	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/main.rs	radio_selftest	1	function	81c0babea95a	78b788458770	checked	reader-fwb-B	checker-fwQ	comment
+firmware/nrf/src/main.rs	radio_selftest	1	function	81c0babea95a	78b788458770	read	reader-fwb-B		comment
 firmware/nrf/src/main.rs	restart_task	1	function	11cf17fd6490	13995c14ee94	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/main.rs	temp_task	1	function	f75c2100c4b1	cf161636b7e9	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/ota.rs	<top>	1	top	e8904ffdd925	94cc5492474f	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/ota.rs	BOARD	1	const	78208ad69f3a	c819db5504bf	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/ota.rs	BOARD	2	const	0222af3a53da	0311a3f4d0df	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/ota.rs	BOARD	3	const	e04839d7c24c	31fe2525f04e	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/ota.rs	buffers	1	function	d67475a6bd99	f2452454dbd9	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/ota.rs	config	1	function	94673db30ea8	e09ebb1c99cb	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/ota.rs	finish	1	function	21b445b54aee	0401d62796a5	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/ota.rs	install	1	function	d04b80403a50	ed7c944ea0fe	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/ota.rs	restart	1	function	e725d370e8b6	b982c674039c	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/radio.rs	<top>	1	top	3631606adb04	8c895c9c6517	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/radio.rs	Radio	1	type	330e98c0d9ba	1c5697d4b504	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/radio.rs	radio_task	1	function	1a089ca1136e	ffa9f0625d3c	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	<top>	1	top	f825ea0d37c2	dd1dd0fa989b	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	Pins	1	type	18b6a328c1cd	202cdc2f2e71	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	Pins::analog	1	function	6361c823c2a6	ac20bce5e36d	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	Pins::drive	1	function	c5f527cd09a8	b6dc2045fc43	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	Pins::i2c	1	function	8d77fc09c224	1bce8006abcf	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	Pins::output	1	function	0ef09848b25c	eb471d8f5851	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	Pins::pin	1	function	a6e05eb95400	f26cca8c8da3	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	Pins::pin	2	function	7fa3bbba0491	8d6f9ed9bd11	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	impl Board for Pins	1	type	492a699d5029	d873d499200e	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/sensor.rs	impl Pins	1	type	7800d46b3038	e6e9246c0951	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/sensor.rs	pull	1	function	97dd9e1ca2c3	85705cc60759	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	sensor_task	1	function	2adc457f705a	de1c42a91fa3	checked	reader-fwb-B	checker-fwQ	comment
+firmware/nrf/src/ota.rs	<top>	1	top	e8904ffdd925	94cc5492474f	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	BOARD	1	const	78208ad69f3a	c819db5504bf	read	reader-fwb-B		not needed
+firmware/nrf/src/ota.rs	BOARD	2	const	0222af3a53da	0311a3f4d0df	read	reader-fwb-B		not needed
+firmware/nrf/src/ota.rs	BOARD	3	const	e04839d7c24c	31fe2525f04e	read	reader-fwb-B		not needed
+firmware/nrf/src/ota.rs	buffers	1	function	d67475a6bd99	f2452454dbd9	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	config	1	function	94673db30ea8	e09ebb1c99cb	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	finish	1	function	21b445b54aee	0401d62796a5	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	install	1	function	d04b80403a50	ed7c944ea0fe	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	restart	1	function	e725d370e8b6	b982c674039c	read	reader-fwb-B		not needed
+firmware/nrf/src/radio.rs	<top>	1	top	3631606adb04	8c895c9c6517	read	reader-fwb-B		comment
+firmware/nrf/src/radio.rs	Radio	1	type	330e98c0d9ba	1c5697d4b504	read	reader-fwb-B		comment
+firmware/nrf/src/radio.rs	radio_task	1	function	1a089ca1136e	ffa9f0625d3c	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	<top>	1	top	f825ea0d37c2	dd1dd0fa989b	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins	1	type	18b6a328c1cd	202cdc2f2e71	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::analog	1	function	6361c823c2a6	ac20bce5e36d	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::drive	1	function	c5f527cd09a8	b6dc2045fc43	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::i2c	1	function	8d77fc09c224	1bce8006abcf	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::output	1	function	0ef09848b25c	eb471d8f5851	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::pin	1	function	a6e05eb95400	f26cca8c8da3	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::pin	2	function	7fa3bbba0491	8d6f9ed9bd11	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	impl Board for Pins	1	type	492a699d5029	d873d499200e	read	reader-fwb-B		not needed
+firmware/nrf/src/sensor.rs	impl Pins	1	type	7800d46b3038	e6e9246c0951	read	reader-fwb-B		not needed
+firmware/nrf/src/sensor.rs	pull	1	function	97dd9e1ca2c3	85705cc60759	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	sensor_task	1	function	2adc457f705a	de1c42a91fa3	read	reader-fwb-B		comment
 firmware/nrf/src/sensor.rs	wait_wake	1	function	824a5dfde61a	8c574fdb3344	read	checker-fwQ		comment
-firmware/nrf/src/sensor.rs	wait_wake	2	function	9fdab1e0548f	9e1eabf77631	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/sensor.rs	wait_wake::one	1	function	f3f560854dcf	0c50eae36d6f	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/storage.rs	<top>	1	top	910addea2a7f	442346e414ab	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/storage.rs	CFG_ADDR	1	const	b97921427bd4	eec8c8095fb5	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/storage.rs	Flash	1	type	5d778ae6935a	8de62db64037	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/storage.rs	KNOWN_ADDR	1	const	7ad76278ea9c	11cf22564b14	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/storage.rs	MAIL_START	1	const	d6d351913d47	c3c45900e47e	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/storage.rs	SENSOR_ADDR	1	const	d21ce785c4f2	4714a186d9f5	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/storage.rs	SPARE_ADDR	1	const	1959bf26354b	e4ae850645e2	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/storage.rs	TONES_ADDR	1	const	6b5ca15b616c	06bd1d621501	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/storage.rs	_	1	const	acf2477d3fe3	e44c971f642d	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/storage.rs	_	2	const	f4a9a2d6cd27	b2cbcad22f6c	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tag.rs	<top>	1	top	d639dce521dd	d83128db9c4e	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	BEAT_S	1	const	6be8623cd19b	5efc9e81838f	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	DOUBLE_MS	1	const	786085cd1bc4	9bed78347089	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	LONG_PRESS_MS	1	const	91fae140a2e1	42af2adf8467	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	LOW_BATTERY_MV	1	const	2387f61f07f6	188e95ef4aba	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	MUTED	1	const	441047cdd5c9	80884e6aad10	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	RADIO_FAILED	1	const	a4907a2243ec	80884e6aad10	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui	1	type	cb95cadfde02	bb43138da305	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui::blink	1	function	f71374a00ad1	b5580279cb45	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui::heartbeat	1	function	7e4c4023bf37	5f2ad7c50e7e	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui::melody	1	function	9830ade6958a	c8db151a15e6	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui::note	1	function	afbbc7762f12	cc1e5d7dbee1	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui::on_message	1	function	a4fedccad943	bca07244d5b7	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui::play	1	function	a740b19bcda5	b34311940bd6	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui::show_battery	1	function	653843d18d65	e5f5a674c0c5	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	Ui::toggle_mute	1	function	97edf694f316	5bc60b522d42	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	gps_task	1	function	b4c6528e261f	3c5188340815	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	handle_button	1	function	a2efe8146d81	97ee57738549	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tag.rs	impl Ui	1	type	5df958e0df84	a9bd0c58d109	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/nrf/src/sensor.rs	wait_wake	2	function	9fdab1e0548f	9e1eabf77631	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	wait_wake::one	1	function	f3f560854dcf	0c50eae36d6f	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	<top>	1	top	910addea2a7f	442346e414ab	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	CFG_ADDR	1	const	b97921427bd4	eec8c8095fb5	read	reader-fwb-B		not needed
+firmware/nrf/src/storage.rs	Flash	1	type	5d778ae6935a	8de62db64037	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	KNOWN_ADDR	1	const	7ad76278ea9c	11cf22564b14	read	reader-fwb-B		not needed
+firmware/nrf/src/storage.rs	MAIL_START	1	const	d6d351913d47	c3c45900e47e	read	reader-fwb-B		not needed
+firmware/nrf/src/storage.rs	SENSOR_ADDR	1	const	d21ce785c4f2	4714a186d9f5	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	SPARE_ADDR	1	const	1959bf26354b	e4ae850645e2	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	TONES_ADDR	1	const	6b5ca15b616c	06bd1d621501	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	_	1	const	acf2477d3fe3	e44c971f642d	read	reader-fwb-B		not needed
+firmware/nrf/src/storage.rs	_	2	const	f4a9a2d6cd27	b2cbcad22f6c	read	reader-fwb-B		not needed
+firmware/nrf/src/tag.rs	<top>	1	top	d639dce521dd	d83128db9c4e	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	BEAT_S	1	const	6be8623cd19b	5efc9e81838f	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	DOUBLE_MS	1	const	786085cd1bc4	9bed78347089	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	LONG_PRESS_MS	1	const	91fae140a2e1	42af2adf8467	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	LOW_BATTERY_MV	1	const	2387f61f07f6	188e95ef4aba	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	MUTED	1	const	441047cdd5c9	80884e6aad10	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	RADIO_FAILED	1	const	a4907a2243ec	80884e6aad10	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui	1	type	cb95cadfde02	bb43138da305	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::blink	1	function	f71374a00ad1	b5580279cb45	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::heartbeat	1	function	7e4c4023bf37	5f2ad7c50e7e	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::melody	1	function	9830ade6958a	c8db151a15e6	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::note	1	function	afbbc7762f12	cc1e5d7dbee1	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::on_message	1	function	a4fedccad943	bca07244d5b7	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::play	1	function	a740b19bcda5	b34311940bd6	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::show_battery	1	function	653843d18d65	e5f5a674c0c5	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::toggle_mute	1	function	97edf694f316	5bc60b522d42	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	gps_task	1	function	b4c6528e261f	3c5188340815	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	handle_button	1	function	a2efe8146d81	97ee57738549	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	impl Ui	1	type	5df958e0df84	a9bd0c58d109	read	reader-fwb-B		not needed
 firmware/nrf/src/tag.rs	power_off	1	function	c771bae383c2	1fe3fb969e64	read	checker-fwQ		comment
-firmware/nrf/src/tag.rs	ui_task	1	function	621a7d2059ee	69865865476a	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	<top>	1	top	d2939d34bdd1	cf1fe07ac222	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	ACCENT	1	const	b5b7932b319f	54fcc8673f17	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/nrf/src/tag.rs	ui_task	1	function	621a7d2059ee	69865865476a	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	<top>	1	top	d2939d34bdd1	cf1fe07ac222	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	ACCENT	1	const	b5b7932b319f	54fcc8673f17	read	reader-fwb-B		not needed
 firmware/nrf/src/tft.rs	BACKLIGHT_OFF_AFTER	1	const	8ae63d4c3701	bbaa24ff5f7c	read	checker-fwQ		comment
-firmware/nrf/src/tft.rs	BAD	1	const	e7c6ac6780b1	7c8c39b0032a	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	BANDS	1	const	bb3564023be6	cb84e9583a3e	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/nrf/src/tft.rs	BAD	1	const	e7c6ac6780b1	7c8c39b0032a	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BANDS	1	const	bb3564023be6	cb84e9583a3e	read	reader-fwb-B		not needed
 firmware/nrf/src/tft.rs	BAND_BUF	1	const	3ee6f8185d4e	766f93f46bda	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	BAND_H	1	const	adbda5742c88	7e725bf2e3cd	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	BAR	1	const	56d680aac4c2	41824f44db55	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	BG	1	const	4fee09c7584f	f0f1b93c8662	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	BOOT_SCREEN	1	const	a2e9c7ba22bb	c1206811921a	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	Band	1	type	44470ea72771	1c1be53ae935	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Band::clear	1	function	22f6b22a8cef	f1a0527323ae	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Band::draw_iter	1	function	1ebf800afcd4	8701c8217719	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Band::fill_solid	1	function	d37d8bddcc38	56b803c4ce9b	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Band::size	1	function	2a603b1e6d43	9cc383e925b2	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	COL0	1	const	9b8c8b57046d	d2826bbe028c	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	DIM	1	const	fa960ec02209	08846fe146f6	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	GOOD	1	const	0911f0c7605b	8aa1f38df624	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	H	1	const	c18f19e02208	f77784b818dc	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	NEW_MESSAGE_FOR	1	const	802b9a534b55	79a0f22a507d	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	PAGES	1	const	564e9ae5da18	14a16bad9b77	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	PAGE_BOOT	1	const	3f788beb66d6	dacb6fd5d7f9	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	PAGE_HOME	1	const	ae554f794116	4481c736f903	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	PAGE_MESSAGES	1	const	67605e17a5a6	064dea644ef8	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	PAGE_RADIO	1	const	b114556b6729	b5ddea0dfb3d	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	PAGE_SIGNAL	1	const	07fe2789f827	6c9821ca7495	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	PAGE_SYSTEM	1	const	355922ac39bc	5bd122618d9e	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	Panel	1	type	c4854bab9e94	0286d9242d91	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Panel::blit	1	function	4a7067f763bd	ffba625bf714	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Panel::cmd	1	function	bd36de090f1e	9b8b1fe58ae6	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Panel::init	1	function	295a5e449ba1	0abfc58cd7d5	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Panel::on	1	function	71e4482716d3	76fa4f8663b7	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	ROW0	1	const	51889c0f75bd	37ee1f9e7615	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	Snap	1	type	2e4fb7590bea	a33bc4e0f59c	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	Str	1	type	d71f91702291	3750f295cd85	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	TEXT	1	const	a222afc3206a	587f4da0b83e	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	VERSION	1	const	9e775901b845	b02198806d84	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	W	1	const	a7d07e159eb3	78a21c33b9b7	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	WARN	1	const	4cf0584406e1	cdf38c0f75ac	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/nrf/src/tft.rs	BAND_H	1	const	adbda5742c88	7e725bf2e3cd	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	BAR	1	const	56d680aac4c2	41824f44db55	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BG	1	const	4fee09c7584f	f0f1b93c8662	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BOOT_SCREEN	1	const	a2e9c7ba22bb	c1206811921a	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	Band	1	type	44470ea72771	1c1be53ae935	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Band::clear	1	function	22f6b22a8cef	f1a0527323ae	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Band::draw_iter	1	function	1ebf800afcd4	8701c8217719	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Band::fill_solid	1	function	d37d8bddcc38	56b803c4ce9b	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Band::size	1	function	2a603b1e6d43	9cc383e925b2	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	COL0	1	const	9b8c8b57046d	d2826bbe028c	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	DIM	1	const	fa960ec02209	08846fe146f6	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	GOOD	1	const	0911f0c7605b	8aa1f38df624	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	H	1	const	c18f19e02208	f77784b818dc	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	NEW_MESSAGE_FOR	1	const	802b9a534b55	79a0f22a507d	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGES	1	const	564e9ae5da18	14a16bad9b77	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_BOOT	1	const	3f788beb66d6	dacb6fd5d7f9	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_HOME	1	const	ae554f794116	4481c736f903	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_MESSAGES	1	const	67605e17a5a6	064dea644ef8	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_RADIO	1	const	b114556b6729	b5ddea0dfb3d	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_SIGNAL	1	const	07fe2789f827	6c9821ca7495	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_SYSTEM	1	const	355922ac39bc	5bd122618d9e	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	Panel	1	type	c4854bab9e94	0286d9242d91	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Panel::blit	1	function	4a7067f763bd	ffba625bf714	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Panel::cmd	1	function	bd36de090f1e	9b8b1fe58ae6	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Panel::init	1	function	295a5e449ba1	0abfc58cd7d5	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Panel::on	1	function	71e4482716d3	76fa4f8663b7	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	ROW0	1	const	51889c0f75bd	37ee1f9e7615	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	Snap	1	type	2e4fb7590bea	a33bc4e0f59c	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Str	1	type	d71f91702291	3750f295cd85	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	TEXT	1	const	a222afc3206a	587f4da0b83e	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	VERSION	1	const	9e775901b845	b02198806d84	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	W	1	const	a7d07e159eb3	78a21c33b9b7	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	WARN	1	const	4cf0584406e1	cdf38c0f75ac	read	reader-fwb-B		not needed
 firmware/nrf/src/tft.rs	ago	1	function	6bc2ef20ab1d	04857edc5285	read	checker-fwQ		comment
-firmware/nrf/src/tft.rs	battery_colour	1	function	5f50e1e61c24	6149925c2cbc	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	battery_percent	1	function	7564f893a9ff	7cb637a515d9	checked	reader-fwb-B	checker-fwQ	comment
+firmware/nrf/src/tft.rs	battery_colour	1	function	5f50e1e61c24	6149925c2cbc	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	battery_percent	1	function	7564f893a9ff	7cb637a515d9	read	reader-fwb-B		comment
 firmware/nrf/src/tft.rs	draw	1	function	675f209c96c2	29042f3ac2ef	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/tft.rs	home	1	function	1b57dc26cb50	61fc26da4d05	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	impl DrawTarget for Band	1	type	d82657ad03b4	561749add972	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	impl OriginDimensions for Band	1	type	11b757f76151	3c6052558d92	checked	reader-fwb-B	checker-fwQ	not needed
-firmware/nrf/src/tft.rs	impl Panel	1	type	51d2f59519cb	365ece958eca	checked	reader-fwb-B	checker-fwQ	not needed
+firmware/nrf/src/tft.rs	impl DrawTarget for Band	1	type	d82657ad03b4	561749add972	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	impl OriginDimensions for Band	1	type	11b757f76151	3c6052558d92	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	impl Panel	1	type	51d2f59519cb	365ece958eca	read	reader-fwb-B		not needed
 firmware/nrf/src/tft.rs	messages	1	function	ad2941a31247	f0c0c853cfa5	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/tft.rs	outline	1	function	c061efa409cf	ee52d7cb6adc	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/tft.rs	paint	1	function	c9626e7e0840	87e64ba15755	checked	reader-fwb-B	checker-fwQ	comment
@@ -166,7 +166,7 @@ firmware/nrf/src/tft.rs	radio	1	function	00b124fc4438	e4946a530ae3	checked	reade
 firmware/nrf/src/tft.rs	rect	1	function	6844120f1599	5374a5a9092b	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/tft.rs	role_name	1	function	12976d75a092	1a60a5a71b6a	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/tft.rs	signal	1	function	bad75bcfb7a0	4a6168fe138f	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf/src/tft.rs	snapshot	1	function	e8907dd81120	06e1014082f5	checked	reader-fwb-B	checker-fwQ	comment
+firmware/nrf/src/tft.rs	snapshot	1	function	e8907dd81120	06e1014082f5	read	reader-fwb-B		comment
 firmware/nrf/src/tft.rs	snr_colour	1	function	4f0b0135d91f	ccdff0b6e74a	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/tft.rs	system	1	function	31b70b329392	b6c61974ffce	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf/src/tft.rs	text	1	function	c9b8a2ab1229	9e6c07a05b48	checked	reader-fwb-B	checker-fwQ	comment
