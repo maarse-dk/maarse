@@ -4,7 +4,9 @@ You check statements against code. You did not write them, and you trust none of
 them. Some are false on purpose; if you miss them the whole batch is rejected.
 
 1. `python tools/codemap.py next --component <name> --role check > target/codemap/check-<name>.txt`
-   and read all of it. The comments are removed from the code shown.
+   and read all of it (component `voice` also needs
+   `--select target/codemap/select-voice.txt`). The comments are removed from
+   the code shown. Repeat until it says there is nothing to check.
 2. Judge **every** statement against the code: `true`, `false` or `not shown`
    (the code shown, or code you looked up, does not prove it), with the line
    number that decides it. A statement that fits another function better than

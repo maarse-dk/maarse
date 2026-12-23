@@ -33,7 +33,7 @@ def build_parser():
     p = add("next", "hand out a batch")
     p.add_argument("--component")
     p.add_argument("--role", choices=("read", "check"))
-    p.add_argument("--max-bytes", type=int, default=60000)
+    p.add_argument("--max-bytes", type=int, default=45000)
     p.add_argument("--select", help="file with path or path::qualname lines")
     p.add_argument("--release", nargs="?", const="", metavar="BATCH", help="put batches back")
     add("record", "save the result of a batch").add_argument("file")

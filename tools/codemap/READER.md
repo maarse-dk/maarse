@@ -34,10 +34,15 @@ English only.
    - `exits`: `returns`, `errors`, `state` (changed state). Short phrases.
    - Every name and number you write must exist in the code or the source.
    - A refused record lists every error; fix only those rows and send again.
+- A comment edited after `record` makes the piece stale: record it again.
+- Record a batch before asking for the next one. If the batch file is too big
+  for one read, read it in two parts.
+
 6. Findings (suspected bug, security, dead code, duplicate logic, wrong text,
    missing test, web and Android differ): append to
    `docs/maybe/code-review/findings.md` as
-   `- kind | path:line | what | input that triggers it and wrong result`.
+   `- kind | path::name | what | input that triggers it and wrong result` (lines
+   move when comments are added).
    Do not fix them. A serious security finding goes first in your final report.
 
 After each batch add a line to your notes file (batch, pieces, what is left).

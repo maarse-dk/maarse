@@ -1,4 +1,5 @@
 """`next` hands out work and `record` accepts it."""
+import difflib
 import json
 import random
 import re
@@ -7,7 +8,7 @@ from pathlib import Path
 
 from .commands import doc_comment
 from .common import CodemapError, WORD, git, read_json, write_atomic
-from .graph import Graph
+from .graph import COMMON, Graph, simple_name
 from .index import key, label
 from .register import Register, description, save_description, status
 
@@ -72,7 +73,7 @@ def _wants(piece, row, role):
     return not piece["test"] or int(piece["hash"], 16) % TEST_SAMPLE == 0
 
 
-def next_batch(index, component, role, max_bytes=60000, select=None):
+def next_batch(index, component, role, max_bytes=45000, select=None):
     if component not in index.components.by_name:
         raise CodemapError("unknown component %s (see docs/code/components.tsv)" % component)
     register = Register(index.root)
@@ -104,7 +105,8 @@ def next_batch(index, component, role, max_bytes=60000, select=None):
     entry = {"component": component, "role": role, "paths": sorted({p["path"] for p in chosen}),
              "pieces": [list(key(p)) for p in chosen],
              # The text as handed out, so that comments may be added before `record`.
-             "handed": [{"key": list(key(p)), "hash": p["hash"], "code_hash": p["code_hash"], "end": p["end"]}
+             "handed": [{"key": list(key(p)), "hash": p["hash"], "code_hash": p["code_hash"],
+                         "lines": index.lines_of(p)}
                         for p in chosen]}
     if role == "check":
         entry["statements"] = _statements(index, batch, chosen)
@@ -124,6 +126,9 @@ def next_batch(index, component, role, max_bytes=60000, select=None):
     return "\n".join(head) + "\n\n" + "\n\n".join(blocks)
 
 
+NOISE = COMMON | {"ok", "expect", "map", "len", "new", "from", "into", "build"}
+
+
 def _block(index, graph, piece, role):
     lines = index.lines_of(piece)
     if role == "check":
@@ -139,8 +144,11 @@ def _block(index, graph, piece, role):
         if how == "unknown":
             continue
         target = index.by_key[callee]
-        out.append("CALLS %s:%d  %s  [%s]" % (target["path"], target["sig"],
-                                              index.text(target["path"])[target["sig"] - 1].strip()[:120], how))
+        name = simple_name(target)
+        if how == "name" and name in NOISE:  # most often a method of the language, not ours
+            continue
+        out.append("CALLS %s  %s:%d  %s" % (name, target["path"], target["sig"],
+                                            doc_comment(index, target)[:100]))
     if unsure:
         out.append("CALLS ambiguous name: " + ", ".join(unsure))
     outside = sorted({name for name, _ in graph.outside.get(key(piece), [])})
@@ -313,7 +321,19 @@ def _numbers(text):
     return found
 
 
-def validate_row(index, names, piece, row):
+def _moved(ranges, old, new):
+    """Ranges given in the handed-out line numbers, in today's line numbers."""
+    match = difflib.SequenceMatcher(None, [t for _, t in old], [t for _, t in new], autojunk=False)
+    where = {old[i + k][0]: new[j + k][0] for i, j, size in match.get_matching_blocks() for k in range(size)}
+    out = []
+    for item in ranges:
+        inside = [where[n] for n in where if len(item) == 3 and isinstance(item[0], int)
+                  and isinstance(item[1], int) and item[0] <= n <= item[1]]
+        out.append([min(inside), max(inside), item[2]] if inside else item)
+    return out
+
+
+def validate_row(index, names, piece, row, handed=()):
     errors = []
     for field in ("what", "why_source", "exits"):
         if not row.get(field):
@@ -344,10 +364,13 @@ def validate_row(index, names, piece, row):
     texts = [row["what"]] + [str(r[2]) for r in ranges] + [str(x) for k in ("returns", "errors", "state")
                                                            for x in exits[k]]
     lang = index.files[piece["path"]]["lang"]
-    known_numbers = _numbers("\n".join(without_comments([t for _, t in index.lines_of(piece)], lang))) | _numbers(source)
+    # The code of the whole file (constants), the text as handed out (older comments) and the source.
+    known_numbers = (_numbers("\n".join(without_comments(index.text(piece["path"]), lang)))
+                     | _numbers("\n".join(t for _, t in handed)) | _numbers(source))
     source_words = set(WORD.findall(source)) | set(WORD.findall(piece["qualname"]))
     for text in texts:
         plain = re.sub(r"\b[Ll]ines? \d+( ?(-|to|and) ?\d+)?", "", text)
+        plain = re.sub(r"\b[A-Z]{2,}-?\d+\b", "", plain)  # names of standards: SHA-256, UTF-8
         for number in re.findall(r"(?<![\w.])(\d[\d_]*)", plain):
             if number.replace("_", "") not in known_numbers:
                 errors.append("number %s is neither in the code nor in the source" % number)
@@ -390,8 +413,7 @@ def _record_read(index, claims, batch, component, data):
                 errors.append("%s: component %s is pending" % (name, comp))
                 continue
             if given:  # comments added since the batch was made move the lines
-                moved = piece["end"] - given["end"]
-                row["ranges"] = [[a + moved, z + moved, t] for a, z, t in row.get("ranges") or []]
+                row["ranges"] = _moved(row.get("ranges") or [], given["lines"], index.lines_of(piece))
                 row["hash"] = piece["hash"]
             # The comment in the code is the description, so that the second reader checks that text.
             comment = doc_comment(index, piece)
@@ -403,7 +425,7 @@ def _record_read(index, claims, batch, component, data):
             elif comment and not piece["test"]:
                 row["what"] = comment
             row.setdefault("exits", {"returns": [], "errors": [], "state": []})
-            found = validate_row(index, names, piece, row)
+            found = validate_row(index, names, piece, row, given["lines"] if given else ())
             errors += ["%s: %s" % (name, e) for e in found]
             if not found:
                 accepted.append((comp, piece, row))
