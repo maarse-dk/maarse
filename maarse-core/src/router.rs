@@ -805,10 +805,10 @@ pub struct Router<const R: usize, const D: usize> {
     carry_seen: heapless::Vec<PathId, 32>,
     /// New neighbours at the last carry step (smart carry: "arrived").
     carry_seen_new: usize,
-    /// We heard a repeater at the previous carry step.
     /// Messages the application wants sent again until they arrive (see
     /// [`Router::keep_trying`]).
     wanted: heapless::Vec<u64, 16>,
+    /// We heard a repeater at the previous carry step.
     carry_near_repeater: bool,
     /// Carried messages known to be delivered.
     carry_done: heapless::Vec<CarryDone, CARRY_DONE_MAX>,
@@ -943,6 +943,7 @@ pub struct Router<const R: usize, const D: usize> {
     path_quota: crate::qos::PathQuota,
 }
 
+/// The routing engine itself: what it sends, what it does with received packets, and its timed work.
 impl<const R: usize, const D: usize> Router<R, D> {
     /// Changes role at run time (e.g. after `SetRole` from the app).
     pub fn set_role(&mut self, role: Role) {
@@ -965,6 +966,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.traces.clear();
     }
 
+    /// A router with the default settings: empty tables, hellos, quiet mode, carry, boundary mode and load control
+    /// off, weak-link limit for SF9.
     pub fn new(addr: Address, role: Role) -> Self {
         Router {
             addr,
@@ -1062,6 +1065,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// The route table, to read.
     pub fn routes(&self) -> &RouteTable<R> {
         &self.routes
     }
@@ -1093,6 +1097,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         acks.chain(routes).chain(queued)
     }
 
+    /// Listens to a channel; subscribing twice is fine. Fails with `TooManyChannels` when the list is full.
     pub fn subscribe(&mut self, channel: Address) -> Result<(), SendError> {
         if self.channels.contains(&channel) {
             return Ok(());
@@ -1114,6 +1119,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
     /// SNR is split into 8 steps of 5 dB; each step is one time slot. The layer below should
     /// add a random wait of 0..slot on top, so repeaters in the same
     /// step do not send at the same time.
+    /// A relay waits two slots more; the energy penalty and `extra_flood_delay_ms` are added, and under high load
+    /// (with `load_control`) the whole wait is doubled.
     pub fn flood_delay_ms(&self, snr_db: i8) -> u32 {
         let bucket = ((snr_db as i32).clamp(-20, 19) + 20) / 5; // 0..=7
         let relay = if self.role == Role::Relay {
@@ -1149,6 +1156,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.load.permille(now_ms)
     }
 
+    /// Updates `load_high` from the measured channel load.
     fn refresh_load(&mut self, now_ms: u64) {
         self.load_high = self.load.permille(now_ms) >= crate::qos::LOAD_HIGH_PERMILLE;
     }
@@ -1167,6 +1175,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// Encodes a packet and asks for it to be sent after `delay_ms`, marking it as seen; a packet that does not
+    /// encode is dropped silently.
     fn emit(&mut self, header: &Header, payload: &[u8], delay_ms: u32, out: &mut Actions) {
         let Ok(packet) = encode(header, payload) else {
             return;
@@ -1364,8 +1374,6 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.neighbors.set_role(id, role, hears_repeater);
     }
 
-    /// Do we hear a repeater or anchor directly? Sent in our announces
-    /// (role field flag) so neighbors can apply the edge bridge rule.
     /// How long what a neighbour said counts: `short`, but [`FIXED_WINDOW_MS`] in quiet mode for a repeater or an
     /// anchor, while neither of us moves. (maarse-sim: remembering relays and clients that long too gave a town more
     /// relays and 3 % more airtime, tools/sim-experiments/quiet.mjs.)
@@ -1383,10 +1391,13 @@ impl<const R: usize, const D: usize> Router<R, D> {
         n.last_ms != 0 && now_ms.saturating_sub(n.last_ms) < self.window(n.mobile, n.role, short)
     }
 
+    /// Do we hear a repeater or anchor directly? Sent in our announces (role field flag) so neighbors can apply the
+    /// edge bridge rule.
     pub fn hears_repeater(&self, now_ms: u64) -> bool {
         self.neighbors.iter().any(|n| self.is_repeater_neighbor(n.id, now_ms))
     }
 
+    /// Is `id` a repeater or anchor we heard within the edge window?
     fn is_repeater_neighbor(&self, id: PathId, now_ms: u64) -> bool {
         self.neighbors.get(id).is_some_and(|n| {
             // `last_ms` may be 0 in a node that has only just started.
@@ -1487,6 +1498,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         u32::from_be_bytes(p) ^ ((rep as u32) << 7)
     }
 
+    /// The longest hello interval for our role; a client that is mobile or hears no repeater uses the relay's.
     fn hello_max_ms(&self, now_ms: u64) -> u64 {
         match self.role {
             Role::Repeater | Role::Anchor => HELLO_MAX_REPEATER_MS,
@@ -1650,7 +1662,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.last_answer_ms.map_or(at, |last| at.max(last + crate::scan::ANSWER_EVERY_MS))
     }
 
-    /// Sends the answer that is due, for up to four askers.
+    /// Sends the answer that is due, for up to four askers. Each answer uses one of at most `ANSWER_BURST` saved
+    /// up; with none left the waiting askers are dropped.
     fn answer_step(&mut self, now_ms: u64, out: &mut Actions) {
         if self.askers.is_empty() || now_ms < self.answer_at_ms {
             return;
@@ -1687,6 +1700,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.answer_at_ms = now_ms + crate::scan::ANSWER_EVERY_MS;
     }
 
+    /// Sends a scan frame (a hello with our role, flags, bridge and time) under our own address.
     fn send_scan_frame(&mut self, kind: crate::scan::Kind, mail: &[u8], now_ms: u64, out: &mut Actions) {
         let frame = crate::scan::Frame {
             role: self.role.as_u8(),
@@ -1714,12 +1728,14 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.alias.filter(|(_, at)| now_ms < at + crate::scan::ALIAS_MS).map(|(a, _)| a)
     }
 
+    /// Sends our hello and counts it.
     fn send_hello(&mut self, now_ms: u64, out: &mut Actions) {
         let payload = self.hello_payload(now_ms);
         self.stats.hellos += 1;
         self.emit_hello(self.addr, &payload, now_ms, out);
     }
 
+    /// Asks for a hello from `from` to be sent at once; its transmit id includes the time, so equal hellos differ.
     fn emit_hello(&mut self, from: Address, payload: &[u8], now_ms: u64, out: &mut Actions) {
         let header = Header::new(PacketType::Hello, from);
         if let Ok(packet) = encode(&header, payload) {
@@ -1743,6 +1759,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.scan(now_ms)
     }
 
+    /// Sends a scan unless one went within `SCAN_EVERY_MS`, under the passing name when one is in use.
     fn scan_into(&mut self, now_ms: u64, out: &mut Actions) {
         if self.last_scan_ms.is_some_and(|t| now_ms < t + crate::scan::SCAN_EVERY_MS) {
             return;
@@ -1786,6 +1803,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         (bridge << 8) | ((self.is_edge_bridge(now_ms) as u32) << 4) | ((self.mobile as u32) << 3) | self.role.as_u8() as u32
     }
 
+    /// Sends a quiet-mode hello and notes what it said.
     fn send_event_hello(&mut self, now_ms: u64, out: &mut Actions) {
         self.quiet_state.signature = self.event_signature(now_ms);
         self.quiet_state.named = self.mail_waiting.clone();
@@ -1920,6 +1938,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.mobile_dests.iter().any(|(a, t)| a.path_id() == id && now_ms.saturating_sub(*t) < INFO_WINDOW_MS)
     }
 
+    /// Did `addr` say it moves within the info window?
     fn is_mobile_dest(&self, addr: &Address, now_ms: u64) -> bool {
         self.mobile_dests.iter().any(|(a, t)| a == addr && now_ms.saturating_sub(*t) < INFO_WINDOW_MS)
     }
@@ -2005,9 +2024,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
             .min(3) as u8
     }
 
-    /// Does a neighbor without coverage need us as its bridge? With
-    /// `counted`, only a neighbor that reports fewer than `enough` bridges
-    /// (a client asks for 1: none yet; a bridge for 2: it is the only one).
+    /// Does a neighbor without coverage need us as its bridge? Only a neighbor that reports fewer than `enough`
+    /// bridges, or does not say, counts (a client asks for 1: none yet; a bridge for 2: it is the only one).
     pub fn needs_bridge(&self, now_ms: u64, enough: u8) -> bool {
         self.neighbors.iter().any(|n| {
             !matches!(n.role, Some(Role::Repeater | Role::Anchor))
@@ -2049,7 +2067,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         Packet::decode(buf).is_ok_and(|p| self.dedup.contains(packet_id(p.header.ptype, &p.header.dest, p.payload)))
     }
 
-    /// Time of the next retransmission, if any.
+    /// Time of the next timed work (retransmissions, path retries, replies, carrying, hellos, scan answers and
+    /// paced messages), if any.
     pub fn next_deadline(&self) -> Option<u64> {
         let fwd = self.forwards.iter().map(|f| f.deadline_ms);
         let req = self.pending.iter().map(|p| p.retry_at_ms);
@@ -2063,8 +2082,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
         fwd.chain(req).chain(ack).chain(rep).chain(carry).chain(hello).chain(answer).chain(paced).min()
     }
 
-    /// Called when `next_deadline` is reached: retransmits hops that have not
-    /// been forwarded, and gives up on them after `HOP_RETRIES` attempts.
+    /// Called when `next_deadline` is reached. Sends due hellos, scan answers and path replies, carries on, resends
+    /// unacknowledged messages and path requests (or gives them up), retransmits hops not heard forwarded (local
+    /// repair after `HOP_RETRIES`) and sends paced messages.
     pub fn tick(&mut self, now_ms: u64) -> Actions {
         let mut out = Actions::new();
         if self.hello {
@@ -2513,6 +2533,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         out
     }
 
+    /// Sends a trace request (`Probe`) for `dest` along `path` and counts it as originated.
     fn emit_trace(&mut self, dest: Address, token: Address, path: Path, now_ms: u64, out: &mut Actions) {
         self.stats.originated += 1;
         let header = Header::new(PacketType::Probe, dest).with_path(path);
@@ -2624,6 +2645,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// Was the node at `dest`'s path ID heard within `CARRY_FRESH_MS`?
     fn heard_lately(&self, dest: &Address, now_ms: u64) -> bool {
         self.neighbors.get(dest.path_id()).is_some_and(|n| now_ms.saturating_sub(n.last_ms) < CARRY_FRESH_MS)
     }
@@ -2640,8 +2662,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
-    /// Sends the messages whose time has come, or whose recipient we have just
-    /// found a route to.
+    /// Sends the messages whose time has come, or whose recipient we have just found a route to or heard. At most
+    /// one per call: the channel is shared.
     #[inline(never)]
     fn retry_step(&mut self, now_ms: u64, out: &mut Actions) {
         for i in 0..CARRY_CAP {
@@ -2695,6 +2717,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.carried.iter().any(|c| c.id == id)
     }
 
+    /// Takes a message into the carry store with `tokens` copies, unless it is already there; without tokens only a
+    /// wanted message of our own is taken. When the store is full the entry that expires first makes room, our own
+    /// or not.
     fn add_carried(
         &mut self,
         dest: Address,
@@ -2735,7 +2760,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
         });
     }
 
-    /// Hands carried messages to neighbours heard recently.
+    /// The periodic carry work: drops what has expired, resends our wanted messages, tries ordinary routing near a
+    /// repeater (or on arrival, with smart carry), and passes copies and delivered notices to neighbours heard
+    /// recently (at most two per call).
     fn carry_step(&mut self, now_ms: u64, out: &mut Actions) {
         // A message whose carry time is over is given up: nothing sends it
         // again, which would start the time anew. An acknowledgement of a copy
@@ -2874,6 +2901,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// Sends a carry handoff of `msg` to the neighbour `to`, with `tokens` copies and `ttl_s` seconds left.
     #[allow(clippy::too_many_arguments)]
     fn emit_carry(&mut self, dest: Address, to: PathId, tokens: u8, ttl_s: u16, msg: &[u8], now_ms: u64, out: &mut Actions) {
         let mut payload = Buf::new();
@@ -3237,7 +3265,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         a
     }
 
-    /// Does an acknowledgement of `msg_id` with the bytes `got` count?
+    /// Does an acknowledgement of `msg_id` with the bytes `got` count? Any bytes count when no proof is expected; a
+    /// kept proof that matches is used up.
     fn proven(&mut self, msg_id: u64, got: &[u8]) -> bool {
         if let Some(proof) = self.awaiting.iter().find(|a| a.msg_id == msg_id).and_then(|a| a.proof) {
             return proof == got;
@@ -3281,6 +3310,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// Notes a message to us that the app has not yet acknowledged; when the list is full an answered one, or else
+    /// the oldest, makes room.
     fn owe(&mut self, id: u64, back: Option<Path>, carried: bool) {
         if self.owed.iter().any(|o| o.id == id) {
             return;
@@ -3293,6 +3324,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         let _ = self.owed.push(Owed { id, back, carried, answered: false, proof: None });
     }
 
+    /// Sends the end-to-end acknowledgement of packet `id` back along `back`, with the delivery proof if given.
     fn send_ack(&mut self, id: u64, back: Path, proof: Option<Proof>, now_ms: u64, out: &mut Actions) {
         let header = Header::new(PacketType::Ack, ack_token(id)).with_path(back);
         let payload = proof.as_ref().map_or(&[][..], |p| &p[..]);
@@ -3312,6 +3344,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         out
     }
 
+    /// Starts a route search for `dest`. When the table is full, a search no queued message waits for makes room;
+    /// if there is none, nothing is sent.
     fn request_path(&mut self, dest: Address, token: [u8; 16], now_ms: u64, out: &mut Actions) {
         if !self.neighbors.iter().any(|n| n.role.is_some_and(Role::forwards) && self.recent(n, EDGE_WINDOW_MS, now_ms)) {
             self.scan_if_quiet(now_ms, out);
@@ -3327,6 +3361,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.emit_request(dest, Address(token), heapless::Vec::new(), None, now_ms, 0, out);
     }
 
+    /// Sends one path request and records it as pending: under load control it may be held until the next minute,
+    /// the first attempt may be a ring search, and the first queued message is sent along when it fits (except at
+    /// attempt `BARE_ATTEMPT`).
     #[allow(clippy::too_many_arguments)]
     fn emit_request(
         &mut self,
@@ -3419,6 +3456,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.emit(&header, &payload, 0, out);
     }
 
+    /// Sends a packet along `path` and awaits its end-to-end acknowledgement (not for `Datagram`).
     fn send_routed_on(
         &mut self,
         ptype: PacketType,
@@ -3473,13 +3511,14 @@ impl<const R: usize, const D: usize> Router<R, D> {
 
     // ---------- receiving ----------
 
-    /// Handles a received packet.
     /// The message details of our message to `dest`, just acknowledged.
     fn note_acked(&mut self, dest: &Address, tries: u8) {
         self.info.tries = if tries == EXPIRED { 0 } else { tries.saturating_add(1) };
         self.info.path = self.routes.get(dest).map(|r| r.path.clone()).unwrap_or_default();
     }
 
+    /// Handles a received packet: checks the stamp, notes the neighbour, hands it to the handler for its kind and
+    /// counts the results. Undecodable packets and bad stamps are only counted.
     pub fn on_receive(&mut self, buf: &[u8], snr_db: i8, now_ms: u64) -> Actions {
         let mut out = Actions::new();
         let Ok(pkt) = Packet::decode(buf) else {
@@ -3587,6 +3626,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// A path request heard for the first time. As the target we deliver a message sent along and plan a reply;
+    /// otherwise we forward it, answer it as a proxy anchor or drop it (hop, ring, boundary, quota and forwarding
+    /// share rules).
     fn on_path_request(&mut self, pkt: &Packet, snr_db: i8, now_ms: u64, out: &mut Actions) {
         let h = &pkt.header;
         let record = h.path.clone().unwrap_or_default();
@@ -3728,6 +3770,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.emit_flood(&header, pkt.payload, delay, out);
     }
 
+    /// A packet with a source path: forwards it if we are the next hop; at the end of the path handles route
+    /// replies, acknowledgements, traces and messages to us, or passes it on as an anchor.
     fn on_source_routed(
         &mut self,
         pkt: &Packet,
@@ -3949,10 +3993,14 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// Remembers the way back for a path request we split as an anchor.
     fn remember_anchor(&mut self, key: Address, target: Address, back: Path, now_ms: u64) {
         self.remember_anchor_as(key, target, back, now_ms, false);
     }
 
+    /// Remembers a leg under `key` for `anchor_ttl_ms`; `forward` marks a message we passed on. With `proxy_reply`
+    /// or `drop_unacked_routes`, an unconfirmed route to the target of an expired, unacknowledged forward is
+    /// dropped.
     fn remember_anchor_as(&mut self, key: Address, target: Address, back: Path, now_ms: u64, forward: bool) {
         // Forwards that were never acknowledged: our route to their target
         // is suspect (it is looked for again next time).
@@ -4082,6 +4130,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         });
     }
 
+    /// Stores a route a path request found, reports it, and sends the traces and queued messages that waited for
+    /// it.
     fn learn_route(&mut self, target: Address, path: Path, now_ms: u64, out: &mut Actions) {
         let hops = path.len() as u8;
         self.routes.upsert(Route {
@@ -4113,6 +4163,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// A flood heard for the first time: delivers it to the app when it is for us, one of our channels, or an
+    /// announce, key request or mail sync, and forwards it within its hop limit, region and battery level.
     fn on_flood(&mut self, pkt: &Packet, snr_db: i8, now_ms: u64, out: &mut Actions) {
         let h = &pkt.header;
         // Announces always go to the app, so it can verify and remember the key.
@@ -4171,8 +4223,6 @@ fn announce_is_mobile(payload: &[u8]) -> bool {
         .is_some_and(|f| f & crate::appdata::ROLE_MOBILE != 0)
 }
 
-/// Delivers the packet to the app. A stamp is removed first, so the app sees the same
-/// payload the sender made (e.g. a signed announce).
 /// Is this a delivery of stored mail (`mail::OP_BUNDLE`)?
 fn is_bundle(pkt: &Packet) -> bool {
     pkt.header.ptype == PacketType::Deposit
@@ -4185,6 +4235,8 @@ fn is_store(pkt: &Packet) -> bool {
         && crate::mail::Deposit::parse(stamp::strip(pkt.header.ptype, pkt.payload)).is_some_and(|d| d.op == crate::mail::OP_STORE)
 }
 
+/// Delivers the packet to the app. A stamp is removed first, so the app sees the same payload the sender made (e.g.
+/// a signed announce).
 fn deliver(pkt: &Packet, out: &mut Actions) {
     let payload = stamp::strip(pkt.header.ptype, pkt.payload);
     let _ = out.push(Action::Deliver {
@@ -4196,6 +4248,8 @@ fn deliver(pkt: &Packet, out: &mut Actions) {
     });
 }
 
+/// Reads the path at the start of a path response (length byte, then 2 bytes per hop); `None` if it is cut short or
+/// longer than `MAX_PATH`.
 fn parse_path(payload: &[u8]) -> Option<Path> {
     let n = *payload.first()? as usize;
     if n > MAX_PATH || payload.len() < 1 + 2 * n {

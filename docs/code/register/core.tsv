@@ -1031,166 +1031,166 @@ maarse-core/src/router.rs	Role	1	type	1fc0419d26c1	f89f8253d25c	read	reader-core
 maarse-core/src/router.rs	Role::as_u8	1	function	37923ed4bee6	1b5ed40af019	read	reader-core-E		comment
 maarse-core/src/router.rs	Role::forwards	1	function	402888c68840	8267d25354a6	read	reader-core-E		comment
 maarse-core/src/router.rs	Role::from_u8	1	function	7045bfe5c489	694d67d0a3b5	read	reader-core-E		not needed
-maarse-core/src/router.rs	Router	1	type	9f31b2ad0a55	5e6ccda70a64	listed
-maarse-core/src/router.rs	Router::accept	1	function	3ab6c29873df	56c71d3148c5	listed
-maarse-core/src/router.rs	Router::acknowledge	1	function	d7e54dd26ffc	fc9028892faa	listed
-maarse-core/src/router.rs	Router::acknowledge_signed	1	function	67cdf2b18646	45182e507d7f	listed
-maarse-core/src/router.rs	Router::add_carried	1	function	d2c53d399382	4ad5e5826429	listed
-maarse-core/src/router.rs	Router::add_route	1	function	f2f062aa5f53	7ffda4484dd1	listed
-maarse-core/src/router.rs	Router::after_announce	1	function	e841b3178b10	db826eb0a805	listed
-maarse-core/src/router.rs	Router::alias_in_use	1	function	72e1467604d0	9292b64a5084	listed
-maarse-core/src/router.rs	Router::anchor_forward	1	function	26b745b91df4	be05abdaf225	listed
-maarse-core/src/router.rs	Router::anchor_path_response	1	function	1136cb89dbc8	f09c19cf8d22	listed
-maarse-core/src/router.rs	Router::anchor_relay_back	1	function	c9eb96969560	6dfe7b4c42f9	listed
-maarse-core/src/router.rs	Router::answer_allowed_ms	1	function	7c979a3fe535	af7790894f70	listed
-maarse-core/src/router.rs	Router::answer_step	1	function	0b05578601f6	30a22201b0bd	listed
-maarse-core/src/router.rs	Router::answer_store	1	function	0798503cb578	56166e9b23ee	listed
-maarse-core/src/router.rs	Router::await_new	1	function	ff31be8c13be	833ed7c2097a	listed
-maarse-core/src/router.rs	Router::best_post_office	1	function	62c2e46db5b4	1a06bac257b5	listed
-maarse-core/src/router.rs	Router::bridge_named	1	function	30808703fe66	3e5abf6f866d	listed
-maarse-core/src/router.rs	Router::bridge_neighbor	1	function	fc75a4cbf620	6e9db5d7edc0	listed
-maarse-core/src/router.rs	Router::bridges_heard	1	function	82393c18ac90	053362e6ee50	listed
-maarse-core/src/router.rs	Router::bypass_header	1	function	37b9f95f29e4	351ccd472cb6	listed
-maarse-core/src/router.rs	Router::carried_count	1	function	562605d3df70	1089e848dd1c	listed
-maarse-core/src/router.rs	Router::carry_delivered_notice	1	function	6eed069d1539	b88ecda6415f	listed
-maarse-core/src/router.rs	Router::carry_for	1	function	996257c2e3ed	b00d91abd161	listed
-maarse-core/src/router.rs	Router::carry_step	1	function	b4495d0ab0fe	4475d933dc4b	listed
-maarse-core/src/router.rs	Router::chosen_bridge	1	function	e733c0805137	281941feb95c	listed
-maarse-core/src/router.rs	Router::consider_reply	1	function	f74954b1ef30	98bf9bac00f1	listed
-maarse-core/src/router.rs	Router::covered_neighbors	1	function	5dc2bbd29dec	08837248054c	listed
-maarse-core/src/router.rs	Router::dead_hops	1	function	c568fad8bded	ddd4297c4c24	listed
-maarse-core/src/router.rs	Router::delivered	1	function	238115369e59	ced69de62c13	listed
-maarse-core/src/router.rs	Router::drop_unsent	1	function	ec7b36a50b6e	fc462f724508	listed
-maarse-core/src/router.rs	Router::emit	1	function	19ef140a60bf	f68a2794eda7	listed
-maarse-core/src/router.rs	Router::emit_carry	1	function	5ffd334f7600	5c537ee55fd0	listed
-maarse-core/src/router.rs	Router::emit_carry_notice	1	function	d90d85e7096b	94ee2aba83e9	listed
-maarse-core/src/router.rs	Router::emit_delivered	1	function	5950ff6d46d2	40abd0b429a8	listed
-maarse-core/src/router.rs	Router::emit_flood	1	function	0cf370ae6b91	4aae4b4db54a	listed
-maarse-core/src/router.rs	Router::emit_hello	1	function	4a8d5f43cf21	273911681604	listed
-maarse-core/src/router.rs	Router::emit_request	1	function	2f20ef831e27	f18ae7971fbc	listed
-maarse-core/src/router.rs	Router::emit_routed	1	function	4ef03ffe7aae	e23827d8c09e	listed
-maarse-core/src/router.rs	Router::emit_trace	1	function	ee96c62175f7	3e386b19cb83	listed
-maarse-core/src/router.rs	Router::event_signature	1	function	1995a99b0faa	f4d3532c8c74	listed
-maarse-core/src/router.rs	Router::expect_proof	1	function	686434fe7d4e	3971ab7696ba	listed
-maarse-core/src/router.rs	Router::expect_signature	1	function	5985e55d6b4b	af8b042ca200	listed
-maarse-core/src/router.rs	Router::flood_delay_ms	1	function	abf98f2373b0	bc1951ae72ff	listed
-maarse-core/src/router.rs	Router::forget_route	1	function	535211287493	ffea487617ed	listed
-maarse-core/src/router.rs	Router::forwarding_neighbors	1	function	1143ca418a1a	1833f815412b	listed
-maarse-core/src/router.rs	Router::forwards_region	1	function	09cfb52157be	7c02d2d8f55d	listed
-maarse-core/src/router.rs	Router::give_up	1	function	a97f9e9da1bc	eaa0c2f1dc96	listed
-maarse-core/src/router.rs	Router::has_route	1	function	81cda0df6606	48210507e0f5	listed
-maarse-core/src/router.rs	Router::has_uncovered_neighbor	1	function	dfa7eed632f3	a59201b9e504	listed
-maarse-core/src/router.rs	Router::heard_lately	1	function	1200d0f33767	1fd250aab5ac	listed
-maarse-core/src/router.rs	Router::hears_repeater	1	function	1189cc3c99ce	b3c7d672bf2d	listed
-maarse-core/src/router.rs	Router::hello_clock	1	function	1b8ea0d62206	1be665fcbd8b	listed
-maarse-core/src/router.rs	Router::hello_flags	1	function	5ef4d8dc9f35	1029df49da1c	listed
-maarse-core/src/router.rs	Router::hello_jitter	1	function	6710a89aae75	469776d9c61d	listed
-maarse-core/src/router.rs	Router::hello_max_ms	1	function	075118004e9f	b3b20a8e1413	listed
-maarse-core/src/router.rs	Router::hello_now	1	function	6061d60b29ff	d88840d6fb98	listed
-maarse-core/src/router.rs	Router::hello_payload	1	function	2ced7094ebbc	621db3295bac	listed
-maarse-core/src/router.rs	Router::hello_payload_with	1	function	3907a565d840	c7c9aae1a758	listed
-maarse-core/src/router.rs	Router::hello_signature	1	function	d46ae1183753	72ee597bc036	listed
-maarse-core/src/router.rs	Router::hello_step	1	function	375011f1ccf8	25c5a3fbf3dc	listed
-maarse-core/src/router.rs	Router::hold_paced	1	function	91b2609b20fa	7dedcc611cbc	listed
-maarse-core/src/router.rs	Router::hop_delivered	1	function	86e43b098cbc	8b7f1b828b72	listed
-maarse-core/src/router.rs	Router::is_carrying	1	function	564100e7bd78	fa52e4d6a5cb	listed
-maarse-core/src/router.rs	Router::is_dead_hop	1	function	3bd276694a89	adc324ca9db5	listed
-maarse-core/src/router.rs	Router::is_edge_bridge	1	function	ca1933e995a0	28a9e283cd14	listed
-maarse-core/src/router.rs	Router::is_mobile_dest	1	function	70fb80639e29	6d6297da9dc5	listed
-maarse-core/src/router.rs	Router::is_mobile_neighbor	1	function	1cdf4ab4ac87	331c5d0e43f2	listed
-maarse-core/src/router.rs	Router::is_queued	1	function	648ac51eabab	a2bcce2b014b	listed
-maarse-core/src/router.rs	Router::is_quiet	1	function	19a4668d8508	4410d9c5b686	listed
-maarse-core/src/router.rs	Router::is_repeater_neighbor	1	function	17be7a374dec	a2ce8900f855	listed
-maarse-core/src/router.rs	Router::is_sending	1	function	3329bb362bd4	6b8707919223	listed
-maarse-core/src/router.rs	Router::keep_proof	1	function	071f5af6a97b	58dbfc78a4b6	listed
-maarse-core/src/router.rs	Router::keep_trying	1	function	192c87c1fb5c	a2400ad1b60c	listed
-maarse-core/src/router.rs	Router::learn_route	1	function	f8259205c3d4	3c0d00fbdd2b	listed
-maarse-core/src/router.rs	Router::load_permille	1	function	bba3719806b6	f6b9c4ef7156	listed
-maarse-core/src/router.rs	Router::local_repair	1	function	5cf060be3e35	d6ef2b91840d	listed
-maarse-core/src/router.rs	Router::may_forward	1	function	acfc0f90bfa1	df514a1a9342	listed
-maarse-core/src/router.rs	Router::needs_bridge	1	function	351df2836050	e81ff67f4d1c	listed
-maarse-core/src/router.rs	Router::new	1	function	b0679a7bd663	505f773bf2db	listed
-maarse-core/src/router.rs	Router::next_deadline	1	function	2baa26744d3b	743851b2376f	listed
-maarse-core/src/router.rs	Router::note_acked	1	function	5ea671b5a0ec	331e36e301bc	listed
-maarse-core/src/router.rs	Router::note_airtime	1	function	d2973da93abe	f2215e55af8b	listed
-maarse-core/src/router.rs	Router::note_bridge	1	function	e0141a20085e	6688d0a9788a	listed
-maarse-core/src/router.rs	Router::note_coverage	1	function	c18b542e2f9a	750e0a6bfb04	listed
-maarse-core/src/router.rs	Router::note_heard_hops	1	function	d476965bb5d8	7a6840560fe5	listed
-maarse-core/src/router.rs	Router::note_hello_fields	1	function	121f129204f8	4bed3624da67	listed
-maarse-core/src/router.rs	Router::note_mail_waiting	1	function	88bfd81699ce	7c434569a72c	listed
-maarse-core/src/router.rs	Router::note_mobile	1	function	bc69ad9b5bc8	5124533607fb	listed
-maarse-core/src/router.rs	Router::note_neighbor	1	function	78976455a8ff	d6d2716909c7	listed
-maarse-core/src/router.rs	Router::note_relay_back	1	function	60079cac44cf	db64fc1a4932	listed
-maarse-core/src/router.rs	Router::note_role	1	function	4d48bea86e26	d9c9882fc195	listed
-maarse-core/src/router.rs	Router::on_carry	1	function	aeef3f380e91	32b7c0b35692	listed
-maarse-core/src/router.rs	Router::on_carry_notice	1	function	9f4b8bbdec06	62a423076067	listed
-maarse-core/src/router.rs	Router::on_duplicate_flood	1	function	060a4eecdbc4	8bbb4ced99b2	listed
-maarse-core/src/router.rs	Router::on_flood	1	function	5eff81306e05	b2a8e7ce9e18	listed
-maarse-core/src/router.rs	Router::on_hello	1	function	7279b434c6c4	d666ac433d58	listed
-maarse-core/src/router.rs	Router::on_path_request	1	function	e97577720cfd	49bda4bcc016	listed
-maarse-core/src/router.rs	Router::on_receive	1	function	0d6e5b2f458a	04adac0673c6	listed
-maarse-core/src/router.rs	Router::on_scan	1	function	a64d46d12ce8	bca82b422c84	listed
-maarse-core/src/router.rs	Router::on_source_routed	1	function	ba42644565a3	bb25a03781bd	listed
-maarse-core/src/router.rs	Router::owe	1	function	afd1302d7c2d	3f169beb07fc	listed
-maarse-core/src/router.rs	Router::pace	1	function	4ba2bd46f7b6	7afe4d014c9b	listed
-maarse-core/src/router.rs	Router::pace_due	1	function	7c7bec113ef6	2f81b076c2be	listed
-maarse-core/src/router.rs	Router::paced_room	1	function	bdf683bf6680	a4d2b16ecbf2	listed
-maarse-core/src/router.rs	Router::plan_answer	1	function	754bf057f127	b0afd9e5a377	listed
-maarse-core/src/router.rs	Router::post_office_holds	1	function	c67d96ede79c	c9b01a755272	listed
-maarse-core/src/router.rs	Router::post_office_silent	1	function	31d96dca88e4	91a1925d2c95	listed
-maarse-core/src/router.rs	Router::proven	1	function	b708b7879ccc	48e3042fabd1	listed
-maarse-core/src/router.rs	Router::quiet_deadline	1	function	2216ec966f8b	c26d50e61d26	listed
-maarse-core/src/router.rs	Router::quiet_step	1	function	5f00bc85dfcc	8d3b814984d6	listed
-maarse-core/src/router.rs	Router::random_between	1	function	a94ad816b544	10b578c9f700	listed
-maarse-core/src/router.rs	Router::recent	1	function	5c664f7851c9	61423969e2ca	listed
-maarse-core/src/router.rs	Router::refresh_load	1	function	dcc59c76dbf3	fde24f62b70f	listed
-maarse-core/src/router.rs	Router::refuse_signature	1	function	68a0ee292f94	394310796518	listed
-maarse-core/src/router.rs	Router::remember_anchor	1	function	b3a560e25c5c	81396f24efc6	listed
-maarse-core/src/router.rs	Router::remember_anchor_as	1	function	33237ab3221b	b4a0f7a47697	listed
-maarse-core/src/router.rs	Router::request_key	1	function	4f3e9945c5a9	c45f961b61d4	listed
-maarse-core/src/router.rs	Router::request_mail	1	function	08dc76b64b31	e2664b93ed89	listed
-maarse-core/src/router.rs	Router::request_path	1	function	3b90ee91e993	a6710cb6799b	listed
-maarse-core/src/router.rs	Router::resend_when_found	1	function	22106250927e	fbc3ef4db160	listed
-maarse-core/src/router.rs	Router::retry_path	1	function	4a20d68db17f	ff27a902daf0	listed
-maarse-core/src/router.rs	Router::retry_step	1	function	6e145ab41d9e	a19a72377b7e	listed
-maarse-core/src/router.rs	Router::route_stamped	1	function	9fb98d22bbea	6e86a7b83660	listed
-maarse-core/src/router.rs	Router::routes	1	function	6cf10075e619	f92247dced53	listed
-maarse-core/src/router.rs	Router::scan	1	function	8e172836e21f	27ce1cf8fc20	listed
-maarse-core/src/router.rs	Router::scan_as	1	function	b68165304ba8	a0a1fb5069c3	listed
-maarse-core/src/router.rs	Router::scan_if_quiet	1	function	ff78e729c096	cffe8fb914df	listed
-maarse-core/src/router.rs	Router::scan_into	1	function	bd0947470b9c	8be2c0ebee0a	listed
-maarse-core/src/router.rs	Router::seen	1	function	9d1b48256c42	fbe77c8027b7	listed
-maarse-core/src/router.rs	Router::send_ack	1	function	b5c3cee9a6a6	6edd551c3d69	listed
-maarse-core/src/router.rs	Router::send_channel	1	function	3de5a9b2d6c3	ea89ef34adf9	listed
-maarse-core/src/router.rs	Router::send_channel_in	1	function	4439580afbcc	6b8ef98431c1	listed
-maarse-core/src/router.rs	Router::send_direct	1	function	2a821d27543b	27349fe3f145	listed
-maarse-core/src/router.rs	Router::send_event_hello	1	function	91b873c23bd1	4c18cb05d2c2	listed
-maarse-core/src/router.rs	Router::send_fragment	1	function	1f88998e6bc5	0a5940ffa885	listed
-maarse-core/src/router.rs	Router::send_hello	1	function	d9f45897a10f	19f31a45b2c8	listed
-maarse-core/src/router.rs	Router::send_paced	1	function	9f70bae1e657	e4b274fa0f81	listed
-maarse-core/src/router.rs	Router::send_routed_on	1	function	88cb0ab1f7a6	0c00a399188f	listed
-maarse-core/src/router.rs	Router::send_scan_frame	1	function	ef3e482a106f	6f1f2007f506	listed
-maarse-core/src/router.rs	Router::send_stamped	1	function	6d011a359ff3	4a62e21c05ed	listed
-maarse-core/src/router.rs	Router::send_trace	1	function	f345920bfd27	f0026b95534c	listed
-maarse-core/src/router.rs	Router::send_trace_direct	1	function	7802537cc324	bcd87aa2bba5	listed
-maarse-core/src/router.rs	Router::send_typed	1	function	c0e2bb0507e5	18fab61f8e2c	listed
-maarse-core/src/router.rs	Router::send_unnamed_ask	1	function	26aff6a9c861	5eed928f9b6a	listed
-maarse-core/src/router.rs	Router::set_address	1	function	d3dbc4df5d29	515109e4df88	listed
-maarse-core/src/router.rs	Router::set_role	1	function	ad795beb2768	6c2fe1286ac7	listed
-maarse-core/src/router.rs	Router::set_slot	1	function	23787652da08	d052715993dd	listed
-maarse-core/src/router.rs	Router::signature_wanted	1	function	dcb7ddfe5318	6f7ab578184e	listed
-maarse-core/src/router.rs	Router::start_carry	1	function	fab466c7c7dc	52350fbc79cc	listed
-maarse-core/src/router.rs	Router::stop_awaiting	1	function	ee75b4092510	8aa2a1ff77f0	listed
-maarse-core/src/router.rs	Router::stop_direct	1	function	ed40574405f4	59b8e10fb700	listed
-maarse-core/src/router.rs	Router::stop_resending	1	function	c972d5cce215	6224597f61db	listed
-maarse-core/src/router.rs	Router::store_wanted	1	function	46d4d7ae5997	2ac3cb0fec73	listed
-maarse-core/src/router.rs	Router::subscribe	1	function	c5d7d2341ac4	f3612887edcf	listed
-maarse-core/src/router.rs	Router::take_mail_hint	1	function	1ddff25d05e1	6f58129819f3	listed
-maarse-core/src/router.rs	Router::take_relay_back	1	function	5cfef9ccb6fa	259d9855562b	listed
-maarse-core/src/router.rs	Router::tick	1	function	ea23ce0e177b	a7d7ba88bf0c	listed
-maarse-core/src/router.rs	Router::unserved_neighbor	1	function	971562c8de5b	d8c8d8b0c673	listed
-maarse-core/src/router.rs	Router::waiting	1	function	276997a9da6e	3ab250499d4b	listed
-maarse-core/src/router.rs	Router::window	1	function	99b523d43c5b	880d6d3968b4	listed
+maarse-core/src/router.rs	Router	1	type	fda11aa04487	5e6ccda70a64	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::accept	1	function	3ab6c29873df	56c71d3148c5	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::acknowledge	1	function	d7e54dd26ffc	fc9028892faa	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::acknowledge_signed	1	function	67cdf2b18646	45182e507d7f	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::add_carried	1	function	9addadab467a	4ad5e5826429	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::add_route	1	function	f2f062aa5f53	7ffda4484dd1	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::after_announce	1	function	e841b3178b10	db826eb0a805	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::alias_in_use	1	function	72e1467604d0	9292b64a5084	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::anchor_forward	1	function	26b745b91df4	be05abdaf225	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::anchor_path_response	1	function	1136cb89dbc8	f09c19cf8d22	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::anchor_relay_back	1	function	c9eb96969560	6dfe7b4c42f9	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::answer_allowed_ms	1	function	7c979a3fe535	af7790894f70	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::answer_step	1	function	0536e2e8b910	30a22201b0bd	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::answer_store	1	function	0798503cb578	56166e9b23ee	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::await_new	1	function	ff31be8c13be	833ed7c2097a	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::best_post_office	1	function	62c2e46db5b4	1a06bac257b5	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::bridge_named	1	function	30808703fe66	3e5abf6f866d	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::bridge_neighbor	1	function	fc75a4cbf620	6e9db5d7edc0	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::bridges_heard	1	function	82393c18ac90	053362e6ee50	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::bypass_header	1	function	37b9f95f29e4	351ccd472cb6	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::carried_count	1	function	562605d3df70	1089e848dd1c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::carry_delivered_notice	1	function	6eed069d1539	b88ecda6415f	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::carry_for	1	function	996257c2e3ed	b00d91abd161	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::carry_step	1	function	7c93d4fb4311	4475d933dc4b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::chosen_bridge	1	function	e733c0805137	281941feb95c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::consider_reply	1	function	f74954b1ef30	98bf9bac00f1	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::covered_neighbors	1	function	5dc2bbd29dec	08837248054c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::dead_hops	1	function	c568fad8bded	ddd4297c4c24	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::delivered	1	function	238115369e59	ced69de62c13	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::drop_unsent	1	function	ec7b36a50b6e	fc462f724508	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit	1	function	46498d66b9e0	f68a2794eda7	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit_carry	1	function	5e6b4c3eee86	5c537ee55fd0	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit_carry_notice	1	function	d90d85e7096b	94ee2aba83e9	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit_delivered	1	function	5950ff6d46d2	40abd0b429a8	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit_flood	1	function	0cf370ae6b91	4aae4b4db54a	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit_hello	1	function	ce5463461a3e	273911681604	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit_request	1	function	95681505d3e0	f18ae7971fbc	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit_routed	1	function	4ef03ffe7aae	e23827d8c09e	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::emit_trace	1	function	456621643174	3e386b19cb83	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::event_signature	1	function	1995a99b0faa	f4d3532c8c74	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::expect_proof	1	function	686434fe7d4e	3971ab7696ba	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::expect_signature	1	function	5985e55d6b4b	af8b042ca200	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::flood_delay_ms	1	function	34d1b1273454	bc1951ae72ff	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::forget_route	1	function	535211287493	ffea487617ed	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::forwarding_neighbors	1	function	1143ca418a1a	1833f815412b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::forwards_region	1	function	09cfb52157be	7c02d2d8f55d	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::give_up	1	function	a97f9e9da1bc	eaa0c2f1dc96	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::has_route	1	function	81cda0df6606	48210507e0f5	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::has_uncovered_neighbor	1	function	dfa7eed632f3	a59201b9e504	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::heard_lately	1	function	3e100c732aad	1fd250aab5ac	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hears_repeater	1	function	8e3cc75a5cfb	b3c7d672bf2d	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_clock	1	function	1b8ea0d62206	1be665fcbd8b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_flags	1	function	5ef4d8dc9f35	1029df49da1c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_jitter	1	function	6710a89aae75	469776d9c61d	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_max_ms	1	function	7adb9a899f16	b3b20a8e1413	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_now	1	function	6061d60b29ff	d88840d6fb98	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_payload	1	function	2ced7094ebbc	621db3295bac	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_payload_with	1	function	3907a565d840	c7c9aae1a758	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_signature	1	function	d46ae1183753	72ee597bc036	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hello_step	1	function	375011f1ccf8	25c5a3fbf3dc	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hold_paced	1	function	91b2609b20fa	7dedcc611cbc	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::hop_delivered	1	function	86e43b098cbc	8b7f1b828b72	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_carrying	1	function	564100e7bd78	fa52e4d6a5cb	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_dead_hop	1	function	3bd276694a89	adc324ca9db5	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_edge_bridge	1	function	ca1933e995a0	28a9e283cd14	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_mobile_dest	1	function	5de261eb817f	6d6297da9dc5	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_mobile_neighbor	1	function	1cdf4ab4ac87	331c5d0e43f2	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_queued	1	function	648ac51eabab	a2bcce2b014b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_quiet	1	function	19a4668d8508	4410d9c5b686	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_repeater_neighbor	1	function	8899514e4d81	a2ce8900f855	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::is_sending	1	function	3329bb362bd4	6b8707919223	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::keep_proof	1	function	071f5af6a97b	58dbfc78a4b6	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::keep_trying	1	function	192c87c1fb5c	a2400ad1b60c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::learn_route	1	function	5ec960b0662a	3c0d00fbdd2b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::load_permille	1	function	bba3719806b6	f6b9c4ef7156	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::local_repair	1	function	5cf060be3e35	d6ef2b91840d	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::may_forward	1	function	acfc0f90bfa1	df514a1a9342	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::needs_bridge	1	function	066d327d4368	e81ff67f4d1c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::new	1	function	98e035d0f891	505f773bf2db	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::next_deadline	1	function	7bf033dffe6e	743851b2376f	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_acked	1	function	a55f8eccb05e	331e36e301bc	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_airtime	1	function	d2973da93abe	f2215e55af8b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_bridge	1	function	e0141a20085e	6688d0a9788a	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_coverage	1	function	c18b542e2f9a	750e0a6bfb04	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_heard_hops	1	function	d476965bb5d8	7a6840560fe5	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_hello_fields	1	function	121f129204f8	4bed3624da67	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_mail_waiting	1	function	88bfd81699ce	7c434569a72c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_mobile	1	function	bc69ad9b5bc8	5124533607fb	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_neighbor	1	function	78976455a8ff	d6d2716909c7	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_relay_back	1	function	60079cac44cf	db64fc1a4932	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::note_role	1	function	4d48bea86e26	d9c9882fc195	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_carry	1	function	aeef3f380e91	32b7c0b35692	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_carry_notice	1	function	9f4b8bbdec06	62a423076067	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_duplicate_flood	1	function	060a4eecdbc4	8bbb4ced99b2	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_flood	1	function	d3e390cb0a90	b2a8e7ce9e18	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_hello	1	function	7279b434c6c4	d666ac433d58	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_path_request	1	function	1a24572e3ff0	49bda4bcc016	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_receive	1	function	9dfa8eed42cf	04adac0673c6	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_scan	1	function	a64d46d12ce8	bca82b422c84	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::on_source_routed	1	function	18b166c37aa3	bb25a03781bd	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::owe	1	function	2e723f5bf9f1	3f169beb07fc	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::pace	1	function	4ba2bd46f7b6	7afe4d014c9b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::pace_due	1	function	7c7bec113ef6	2f81b076c2be	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::paced_room	1	function	bdf683bf6680	a4d2b16ecbf2	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::plan_answer	1	function	754bf057f127	b0afd9e5a377	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::post_office_holds	1	function	c67d96ede79c	c9b01a755272	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::post_office_silent	1	function	31d96dca88e4	91a1925d2c95	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::proven	1	function	c1e41a488a5f	48e3042fabd1	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::quiet_deadline	1	function	2216ec966f8b	c26d50e61d26	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::quiet_step	1	function	5f00bc85dfcc	8d3b814984d6	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::random_between	1	function	a94ad816b544	10b578c9f700	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::recent	1	function	5c664f7851c9	61423969e2ca	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::refresh_load	1	function	9eace8243311	fde24f62b70f	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::refuse_signature	1	function	68a0ee292f94	394310796518	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::remember_anchor	1	function	4bfadc527d8f	81396f24efc6	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::remember_anchor_as	1	function	22462c7cdc71	b4a0f7a47697	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::request_key	1	function	4f3e9945c5a9	c45f961b61d4	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::request_mail	1	function	08dc76b64b31	e2664b93ed89	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::request_path	1	function	70d8bb5e46e8	a6710cb6799b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::resend_when_found	1	function	22106250927e	fbc3ef4db160	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::retry_path	1	function	4a20d68db17f	ff27a902daf0	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::retry_step	1	function	fa115f1f5879	a19a72377b7e	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::route_stamped	1	function	9fb98d22bbea	6e86a7b83660	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::routes	1	function	118457da0224	f92247dced53	read	reader-core-G		not needed
+maarse-core/src/router.rs	Router::scan	1	function	8e172836e21f	27ce1cf8fc20	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::scan_as	1	function	b68165304ba8	a0a1fb5069c3	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::scan_if_quiet	1	function	ff78e729c096	cffe8fb914df	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::scan_into	1	function	cac14eba2f19	8be2c0ebee0a	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::seen	1	function	9d1b48256c42	fbe77c8027b7	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_ack	1	function	874f1687e5ca	6edd551c3d69	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_channel	1	function	3de5a9b2d6c3	ea89ef34adf9	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_channel_in	1	function	4439580afbcc	6b8ef98431c1	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_direct	1	function	2a821d27543b	27349fe3f145	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_event_hello	1	function	0c0bc5a88d74	4c18cb05d2c2	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_fragment	1	function	1f88998e6bc5	0a5940ffa885	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_hello	1	function	6b55b7ed6e70	19f31a45b2c8	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_paced	1	function	9f70bae1e657	e4b274fa0f81	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_routed_on	1	function	dca65d79e8e4	0c00a399188f	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_scan_frame	1	function	3b87ef7d98a1	6f1f2007f506	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_stamped	1	function	6d011a359ff3	4a62e21c05ed	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_trace	1	function	f345920bfd27	f0026b95534c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_trace_direct	1	function	7802537cc324	bcd87aa2bba5	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_typed	1	function	c0e2bb0507e5	18fab61f8e2c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::send_unnamed_ask	1	function	26aff6a9c861	5eed928f9b6a	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::set_address	1	function	d3dbc4df5d29	515109e4df88	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::set_role	1	function	ad795beb2768	6c2fe1286ac7	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::set_slot	1	function	23787652da08	d052715993dd	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::signature_wanted	1	function	dcb7ddfe5318	6f7ab578184e	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::start_carry	1	function	fab466c7c7dc	52350fbc79cc	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::stop_awaiting	1	function	ee75b4092510	8aa2a1ff77f0	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::stop_direct	1	function	ed40574405f4	59b8e10fb700	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::stop_resending	1	function	c972d5cce215	6224597f61db	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::store_wanted	1	function	46d4d7ae5997	2ac3cb0fec73	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::subscribe	1	function	0807d4e7518d	f3612887edcf	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::take_mail_hint	1	function	1ddff25d05e1	6f58129819f3	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::take_relay_back	1	function	5cfef9ccb6fa	259d9855562b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::tick	1	function	a5ec97229d99	a7d7ba88bf0c	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::unserved_neighbor	1	function	971562c8de5b	d8c8d8b0c673	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::waiting	1	function	276997a9da6e	3ab250499d4b	read	reader-core-G		comment
+maarse-core/src/router.rs	Router::window	1	function	b1e08741d2c2	880d6d3968b4	read	reader-core-G		comment
 maarse-core/src/router.rs	RouterStats	1	type	de2931e00e9e	51fc902da961	read	reader-core-E		comment
 maarse-core/src/router.rs	SIGNATURE_LEN	1	const	60077b8ca4fc	af59b6de4ada	read	reader-core-E		comment
 maarse-core/src/router.rs	SOURCE_ROUTE_DELAY_MS	1	const	322894c22a40	f7da54ce9a49	read	reader-core-E		comment
@@ -1202,22 +1202,22 @@ maarse-core/src/router.rs	VIA_POST_OFFICE	1	const	303db666a9ea	2630f9ef7fd9	read
 maarse-core/src/router.rs	VIA_RADIO	1	const	604a3acba69b	7c31aedc189d	read	reader-core-E		comment
 maarse-core/src/router.rs	Waiting	1	type	a81de4fa25c5	c04192d71537	read	reader-core-E		comment
 maarse-core/src/router.rs	ack_token	1	function	e1c243c5e445	5d1844ff86fd	read	reader-core-E		comment
-maarse-core/src/router.rs	announce_is_mobile	1	function	6105e515e5b1	4513feb7cd48	listed
-maarse-core/src/router.rs	deliver	1	function	f8aa86c27c2c	25ae1c52a8ee	listed
+maarse-core/src/router.rs	announce_is_mobile	1	function	6105e515e5b1	4513feb7cd48	read	reader-core-G		comment
+maarse-core/src/router.rs	deliver	1	function	ad932a01f850	25ae1c52a8ee	read	reader-core-G		comment
 maarse-core/src/router.rs	impl Energy	1	type	c60e3565ad33	0b58c15e6a66	read	reader-core-E		not needed
 maarse-core/src/router.rs	impl MsgInfo	1	type	e07f96fd0b18	a83a0188cd7e	read	reader-core-E		not needed
 maarse-core/src/router.rs	impl Pace	1	type	134ddcc283ac	81513303f14d	read	reader-core-E		not needed
 maarse-core/src/router.rs	impl Role	1	type	9f037fd8150a	0b73dc79f4a4	read	reader-core-E		not needed
-maarse-core/src/router.rs	impl Router	1	type	1dfda834678e	33bb69430d24	listed
-maarse-core/src/router.rs	is_bundle	1	function	3358e2427084	bd9663716e2b	listed
-maarse-core/src/router.rs	is_store	1	function	f5cdd45fc4d8	d934c1bf1422	listed
-maarse-core/src/router.rs	parse_path	1	function	7a84e5b075d7	f92be805bd57	listed
+maarse-core/src/router.rs	impl Router	1	type	fb24c55cde88	33bb69430d24	read	reader-core-G		comment
+maarse-core/src/router.rs	is_bundle	1	function	c89687083bc3	bd9663716e2b	read	reader-core-G		comment
+maarse-core/src/router.rs	is_store	1	function	f5cdd45fc4d8	d934c1bf1422	read	reader-core-G		comment
+maarse-core/src/router.rs	parse_path	1	function	d58ab6d19e7d	f92be805bd57	read	reader-core-G		comment
 maarse-core/src/router.rs	reversed	1	function	6ea672812467	46239c26b236	read	reader-core-E		not needed
-maarse-core/src/router.rs	tests	1	module	fcbdaa469a8c	8cc56f39fcda	listed
+maarse-core/src/router.rs	tests	1	module	fcbdaa469a8c	8cc56f39fcda	read	reader-core-G		not needed	Tests of the router.
 maarse-core/src/router.rs	tests::FAR	1	const	c5937848b6bb	c5354324ae6b	listed
 maarse-core/src/router.rs	tests::PATIENCE	1	const	d26a4bf046ac	09dc2d518119	listed
 maarse-core/src/router.rs	tests::PROOF	1	const	930ad1f7f5bd	25aab73bb76a	listed
-maarse-core/src/router.rs	tests::R	1	type	b60860e6be07	73155094bef2	listed
+maarse-core/src/router.rs	tests::R	1	type	b60860e6be07	73155094bef2	read	reader-core-G		not needed	Router type used by the tests.
 maarse-core/src/router.rs	tests::REP	1	const	12a4b787df71	5a37a684a8af	listed
 maarse-core/src/router.rs	tests::a_bundle_is_acknowledged_only_with_the_signature	1	function	bbc06bc8eff4	c20126915528	listed
 maarse-core/src/router.rs	tests::a_carried_message_is_known_to_be_carried	1	function	a158cbe083cf	6c9cb4f07ff7	listed
@@ -1226,7 +1226,7 @@ maarse-core/src/router.rs	tests::a_client_does_not_answer	1	function	fc9e3b4ae80
 maarse-core/src/router.rs	tests::a_delivered_notice_removes_the_routed_copy_too	1	function	9346e5420529	765d935892d3	listed
 maarse-core/src/router.rs	tests::a_deposit_to_store_is_acknowledged_only_when_stored	1	function	426b539ef4f8	8318656b7653	listed
 maarse-core/src/router.rs	tests::a_deposited_message_is_sent_once_when_its_recipient_is_found_and_never_by_time	1	function	1c4bf54d3c22	660dc3c746c8	listed
-maarse-core/src/router.rs	tests::a_direct_probe_ignores_the_known_route_and_is_never_passed_on	1	function	c736cb88be0a	4d85ed9dd522	listed
+maarse-core/src/router.rs	tests::a_direct_probe_ignores_the_known_route_and_is_never_passed_on	1	function	c736cb88be0a	4d85ed9dd522	read	reader-core-G		not needed	A direct probe ignores the known route and is not passed on.
 maarse-core/src/router.rs	tests::a_forged_delivered_notice_does_not_stop_the_sender	1	function	0e0f207ed25c	ec9b1982e602	listed
 maarse-core/src/router.rs	tests::a_forwarding_loop_between_anchors_ends	1	function	8201e5683f96	3381afbe90cf	listed
 maarse-core/src/router.rs	tests::a_held_node_does_not_take_a_bundle	1	function	9f59205b60c8	6808f4256b35	listed
@@ -1243,7 +1243,7 @@ maarse-core/src/router.rs	tests::a_message_without_an_acknowledgement_does_not_h
 maarse-core/src/router.rs	tests::a_moving_neighbour_keeps_the_short_time	1	function	60b4b43ec013	a9f36e5d9670	listed
 maarse-core/src/router.rs	tests::a_moving_node_keeps_the_short_times	1	function	e7b7215b23c3	fcf9db9f9da5	listed
 maarse-core/src/router.rs	tests::a_next_hop_that_answers_the_scan_is_kept	1	function	6beafe13e221	4a4efb8b7b66	listed
-maarse-core/src/router.rs	tests::a_node_with_few_neighbours_forwards_every_path_request	1	function	11e7ae4361be	f615c90826ac	listed
+maarse-core/src/router.rs	tests::a_node_with_few_neighbours_forwards_every_path_request	1	function	11e7ae4361be	f615c90826ac	read	reader-core-G		not needed	A node with few neighbours forwards every path request.
 maarse-core/src/router.rs	tests::a_path_request_for_a_queued_message_is_not_pushed_out	1	function	344deff2df23	2a9e32c54e16	listed
 maarse-core/src/router.rs	tests::a_path_request_without_a_forwarder_scans	1	function	9e74eb34092e	1da51d4987bb	listed
 maarse-core/src/router.rs	tests::a_post_office_that_does_not_answer_gives_way_to_another_one	1	function	0ddd47ebe19c	879badc6247a	listed
@@ -1267,7 +1267,7 @@ maarse-core/src/router.rs	tests::a_waiting_message_is_not_resent_and_gets_its_tu
 maarse-core/src/router.rs	tests::a_waiting_message_left_at_a_post_office_is_not_sent	1	function	081495d8447a	0f06e8cef176	listed
 maarse-core/src/router.rs	tests::a_wanted_message_is_given_up_after_the_window_and_others_are_not_kept	1	function	cc7905484fcd	da1155973957	listed
 maarse-core/src/router.rs	tests::a_wanted_message_is_tried_for_hours_and_arrives_when_the_recipient_is_back	1	function	a8369e07f0b6	113bc8445bdd	listed
-maarse-core/src/router.rs	tests::about_four_fifths_of_path_requests_are_forwarded_where_there_are_other_neighbours	1	function	6ec15b669ec1	693e2b514c5b	listed
+maarse-core/src/router.rs	tests::about_four_fifths_of_path_requests_are_forwarded_where_there_are_other_neighbours	1	function	6ec15b669ec1	693e2b514c5b	read	reader-core-G		not needed	About four fifths of path requests are forwarded with other neighbours.
 maarse-core/src/router.rs	tests::ack	1	function	978493906b4b	c16a621147df	listed
 maarse-core/src/router.rs	tests::acked	1	function	26ed796fa2c6	e395c6d5ae94	listed
 maarse-core/src/router.rs	tests::after_announce_says_mail_is_waiting	1	function	39cdb30260ec	7c913691090d	listed
@@ -1279,31 +1279,31 @@ maarse-core/src/router.rs	tests::an_answer_says_whether_the_node_moves	1	functio
 maarse-core/src/router.rs	tests::an_event_sends_one_hello_at_most_once_a_minute	1	function	06affafcccd4	dd024ed9ff4b	listed
 maarse-core/src/router.rs	tests::an_old_sender_is_acknowledged_by_a_recipient_with_app_acks	1	function	bd7e0298c985	2135c3a6c4bd	listed
 maarse-core/src/router.rs	tests::an_unanswered_deposit_is_not_sent_for_ever	1	function	5943465f8f7b	3618559ee486	listed
-maarse-core/src/router.rs	tests::anchors_carry_messages_beyond_twelve_hops	1	function	6deeeb6d85ce	53f0aea756d6	listed
+maarse-core/src/router.rs	tests::anchors_carry_messages_beyond_twelve_hops	1	function	6deeeb6d85ce	53f0aea756d6	read	reader-core-G		not needed	Anchors carry messages beyond twelve hops.
 maarse-core/src/router.rs	tests::answer	1	function	796226fcd581	ac906acdef32	listed
 maarse-core/src/router.rs	tests::answers_stop_when_somebody_keeps_asking	1	function	1c4cd837318f	fa78ab12fd3d	listed
 maarse-core/src/router.rs	tests::app_sends_a_carried_message_again	1	function	b9e7b353783d	c01ce6a9287a	listed
 maarse-core/src/router.rs	tests::at_most_a_window_of_messages_is_on_its_way	1	function	8497f96cae82	c023ee9f6ebc	listed
 maarse-core/src/router.rs	tests::boundary_lets_a_repeated_inward_request_through	1	function	decca0669fef	fc6a7daf33ae	listed
 maarse-core/src/router.rs	tests::carry_hands_off_and_delivers	1	function	a4cebec1ee35	e4982615e5f8	listed
-maarse-core/src/router.rs	tests::channel_delivered_to_subscribers_and_limited_in_scope	1	function	e14e9df8b921	647e3baacf83	listed
-maarse-core/src/router.rs	tests::clients_do_not_forward	1	function	320f1732771a	f05aca3b24a6	listed
+maarse-core/src/router.rs	tests::channel_delivered_to_subscribers_and_limited_in_scope	1	function	e14e9df8b921	647e3baacf83	read	reader-core-G		not needed	A channel message reaches subscribers and stops at its hop limit.
+maarse-core/src/router.rs	tests::clients_do_not_forward	1	function	320f1732771a	f05aca3b24a6	read	reader-core-G		not needed	Clients do not forward.
 maarse-core/src/router.rs	tests::data_sent	1	function	ffaf47cc4b6d	0e63365ac591	listed
 maarse-core/src/router.rs	tests::dead_last_repeater_is_bypassed_to_the_destination	1	function	370450e82a91	1c1a3c1c8d2b	listed
 maarse-core/src/router.rs	tests::dead_next_hop_is_bypassed	1	function	702ff1c91e29	a0320d7b4165	listed
 maarse-core/src/router.rs	tests::delivered_notice_stops_carriers_and_acks_the_sender	1	function	f10fd2e99549	06bb4091814d	listed
-maarse-core/src/router.rs	tests::destination_overhearing_early_still_gets_final_copy	1	function	cf3dc69e2146	964c4db6083e	listed
+maarse-core/src/router.rs	tests::destination_overhearing_early_still_gets_final_copy	1	function	cf3dc69e2146	964c4db6083e	read	reader-core-G		not needed	The destination still gets the final copy after overhearing early.
 maarse-core/src/router.rs	tests::destination_prefers_a_strong_last_hop	1	function	1b7e3a91e741	5205ee106e3e	listed
-maarse-core/src/router.rs	tests::drops_packets_without_valid_stamp	1	function	8d2180476457	cf73c82e46fc	listed
-maarse-core/src/router.rs	tests::duplicates_are_dropped	1	function	6e5ac3b6278c	aa8039e05765	listed
+maarse-core/src/router.rs	tests::drops_packets_without_valid_stamp	1	function	8d2180476457	cf73c82e46fc	read	reader-core-G		not needed	Packets without a valid stamp are dropped.
+maarse-core/src/router.rs	tests::duplicates_are_dropped	1	function	6e5ac3b6278c	aa8039e05765	read	reader-core-G		not needed	Duplicates are dropped.
 maarse-core/src/router.rs	tests::edge_bridge_ignores_group_copies_but_not_repeater_copies	1	function	ce4887ce4873	05e201b5d8d5	listed
 maarse-core/src/router.rs	tests::edge_bridge_needs_a_repeater_and_an_uncovered_forwarder	1	function	ac6ab42319f3	49a15f98f8ad	listed
 maarse-core/src/router.rs	tests::edge_bridge_trusts_the_neighbors_own_report	1	function	fac822e49191	9623e278c5f1	listed
-maarse-core/src/router.rs	tests::far_repeaters_forward_first_and_low_battery_waits	1	function	ca47c2916048	5f5c9482a77c	listed
-maarse-core/src/router.rs	tests::finds_route_delivers_and_acks_over_two_repeaters	1	function	1a13f9bee175	ced3aad311e9	listed
-maarse-core/src/router.rs	tests::first_message_rides_along_with_the_path_request	1	function	12129b00cec4	35436fb511dc	listed
-maarse-core/src/router.rs	tests::flood_is_cancelled_after_hearing_enough_copies	1	function	1583905a1fd8	eb0df06fa507	listed
-maarse-core/src/router.rs	tests::forwarded_of_400	1	function	8cdb9f831ee8	aaf60abd1c87	listed
+maarse-core/src/router.rs	tests::far_repeaters_forward_first_and_low_battery_waits	1	function	ca47c2916048	5f5c9482a77c	read	reader-core-G		not needed	Far repeaters forward first and low battery waits longer.
+maarse-core/src/router.rs	tests::finds_route_delivers_and_acks_over_two_repeaters	1	function	1a13f9bee175	ced3aad311e9	read	reader-core-G		not needed	A route is found over two repeaters and messages are acknowledged.
+maarse-core/src/router.rs	tests::first_message_rides_along_with_the_path_request	1	function	12129b00cec4	35436fb511dc	read	reader-core-G		not needed	The first message rides along with the path request.
+maarse-core/src/router.rs	tests::flood_is_cancelled_after_hearing_enough_copies	1	function	1583905a1fd8	eb0df06fa507	read	reader-core-G		not needed	A flood is cancelled after hearing a strong copy.
+maarse-core/src/router.rs	tests::forwarded_of_400	1	function	8cdb9f831ee8	aaf60abd1c87	read	reader-core-G		not needed	Counts forwarded path requests out of 400.
 maarse-core/src/router.rs	tests::forwarded_request	1	function	ed715a111a78	4a9799ebde75	listed
 maarse-core/src/router.rs	tests::fragments_need_a_route_and_are_acked	1	function	ceb7d034a15b	6ab47bc06c3a	listed
 maarse-core/src/router.rs	tests::free_slots_after_traces	1	function	ce3f996398c0	02723f893d24	listed
@@ -1316,19 +1316,19 @@ maarse-core/src/router.rs	tests::idle	1	function	ef372837bebc	8d39fb88e149	liste
 maarse-core/src/router.rs	tests::key_request_is_delivered_and_forwarded_locally	1	function	b7f7d2587555	92b48e52edcf	listed
 maarse-core/src/router.rs	tests::last_hop_is_not_tracked	1	function	0d7d846cc4a3	f82ecf1e0dbc	listed
 maarse-core/src/router.rs	tests::learned_line	1	function	bf9f8c7edf31	5c5d6216984b	listed
-maarse-core/src/router.rs	tests::line	1	function	c9e9dc6b53e6	8c1b0171b160	listed
-maarse-core/src/router.rs	tests::low_energy_skips_channels_critical_skips_all	1	function	132b11149150	8398af18de1e	listed
+maarse-core/src/router.rs	tests::line	1	function	c9e9dc6b53e6	8c1b0171b160	read	reader-core-G		not needed	Builds a chain of nodes with anchors at the given places.
+maarse-core/src/router.rs	tests::low_energy_skips_channels_critical_skips_all	1	function	132b11149150	8398af18de1e	read	reader-core-G		not needed	Low battery skips channels, critical skips everything.
 maarse-core/src/router.rs	tests::mail_sync_travels_two_hops_and_hello_names_recipients	1	function	fe458f236b09	f17dafffaaa9	listed
 maarse-core/src/router.rs	tests::missing_ack_repairs_route_and_resends	1	function	b70119e34943	434ff610b916	listed
 maarse-core/src/router.rs	tests::mobile_node_refreshes_old_routes	1	function	c23ea7ef38f3	184b18b3909b	listed
 maarse-core/src/router.rs	tests::new_mail_waiting_sends_one_hello	1	function	153c385dba39	262c733ff265	listed
 maarse-core/src/router.rs	tests::next_sent	1	function	682796769fdc	7a54bd0c59c0	listed
 maarse-core/src/router.rs	tests::no_bypass_without_a_node_in_range	1	function	6fd6d39322df	ee305f7581bf	listed
-maarse-core/src/router.rs	tests::node	1	function	9a12a6523042	52bea1dcf7b1	listed
+maarse-core/src/router.rs	tests::node	1	function	9a12a6523042	52bea1dcf7b1	read	reader-core-G		not needed	Test router with path ID n that forwards every path request.
 maarse-core/src/router.rs	tests::nothing_but_the_proof_counts_as_delivered	1	function	bbdc078ea435	a8a2640ce05b	listed
 maarse-core/src/router.rs	tests::nothing_is_sent_far_beyond_a_message_that_is_not_acknowledged	1	function	958ec6812e01	b367924808da	listed
 maarse-core/src/router.rs	tests::one_answer_serves_several_askers_and_at_most_one_per_five_seconds	1	function	40b90250e894	db1faa4ed898	listed
-maarse-core/src/router.rs	tests::only_the_named_repeater_forwards_source_routed	1	function	3446ca8c2251	4a1e109abfa6	listed
+maarse-core/src/router.rs	tests::only_the_named_repeater_forwards_source_routed	1	function	3446ca8c2251	4a1e109abfa6	read	reader-core-G		not needed	Only the named repeater forwards a source-routed packet.
 maarse-core/src/router.rs	tests::outage_behind	1	function	5912e2ae47ee	8019ba9a1f4e	listed
 maarse-core/src/router.rs	tests::paced	1	function	7f85b127ac6b	cc059522352a	listed
 maarse-core/src/router.rs	tests::paced_messages_are_refused_rather_than_pushed_out	1	function	c031ccc83132	7b4d3d0e02dd	listed
@@ -1342,30 +1342,30 @@ maarse-core/src/router.rs	tests::quiet_sends_one_boot_scan_then_nothing_for_a_da
 maarse-core/src/router.rs	tests::rejects_oversized_direct_message	1	function	cae39680e2fe	7db5e4969142	listed
 maarse-core/src/router.rs	tests::relay_forwards_within_its_limit_and_waits_longer	1	function	abe67ea2e8d5	c38cbd88b33f	listed
 maarse-core/src/router.rs	tests::repeated_message_is_acked_again_but_delivered_once	1	function	9688dee2d9b6	2ae92f2a9dbc	listed
-maarse-core/src/router.rs	tests::reply	1	function	12dd2223a1e6	917168d394ad	listed
+maarse-core/src/router.rs	tests::reply	1	function	12dd2223a1e6	917168d394ad	read	reader-core-G		not needed	Waits out the reply slot and returns what is sent.
 maarse-core/src/router.rs	tests::ring_search_stops_at_the_ring_and_the_retry_goes_everywhere	1	function	2fc0553cc0c6	123ac22fc22f	listed
-maarse-core/src/router.rs	tests::router_size_in_firmware	1	function	64125dcb958c	ae338c584071	listed
-maarse-core/src/router.rs	tests::run_line	1	function	346befe35327	3484754f643c	listed
-maarse-core/src/router.rs	tests::run_line_losing	1	function	74c35e28cf2e	7374b747d15c	listed
+maarse-core/src/router.rs	tests::router_size_in_firmware	1	function	64125dcb958c	ae338c584071	read	reader-core-G		not needed	The router stays under 96 KB.
+maarse-core/src/router.rs	tests::run_line	1	function	346befe35327	3484754f643c	read	reader-core-G		not needed	Runs a simulated chain of nodes.
+maarse-core/src/router.rs	tests::run_line_losing	1	function	74c35e28cf2e	7374b747d15c	read	reader-core-G		not needed	Runs a chain where chosen packets are lost.
 maarse-core/src/router.rs	tests::run_until	1	function	775399e98d20	1019ce9de9dd	listed
 maarse-core/src/router.rs	tests::run_with_app	1	function	d4073f29af45	5ff04c620379	listed
 maarse-core/src/router.rs	tests::scan_is_limited_to_one_per_ten_seconds	1	function	b2286220a199	68233b857961	listed
 maarse-core/src/router.rs	tests::scan_kind	1	function	1d1bc2b435a5	e337e1f68429	listed
-maarse-core/src/router.rs	tests::scoped_channel_forwarded_only_inside_region	1	function	0a61e1ed633a	350c98c227dc	listed
+maarse-core/src/router.rs	tests::scoped_channel_forwarded_only_inside_region	1	function	0a61e1ed633a	350c98c227dc	read	reader-core-G		not needed	A scoped channel message is forwarded only inside its region.
 maarse-core/src/router.rs	tests::send_expecting	1	function	e9886d550bf1	29c8a8a9d385	listed
 maarse-core/src/router.rs	tests::set_slot_scales_timeouts_only_when_asked	1	function	7fcfccef055f	9a71c201f400	listed
-maarse-core/src/router.rs	tests::stamped_announce_is_delivered_without_stamp_and_forwarded_with_it	1	function	0688ccce5b6a	087014832cda	listed
+maarse-core/src/router.rs	tests::stamped_announce_is_delivered_without_stamp_and_forwarded_with_it	1	function	0688ccce5b6a	087014832cda	read	reader-core-G		not needed	A stamped announce is delivered without the stamp and forwarded with it.
 maarse-core/src/router.rs	tests::started	1	function	7568a590e95c	8d55b6bb41e2	listed
 maarse-core/src/router.rs	tests::statistics_are_counted	1	function	87df29713af2	fbba57caad27	listed
 maarse-core/src/router.rs	tests::the_proof_comes_through_anchors	1	function	cc05bf569867	e4f94d64c975	listed
 maarse-core/src/router.rs	tests::the_proof_follows_a_message_into_the_queue_and_the_carry_store	1	function	ad75819e54f0	6cba89185809	listed
-maarse-core/src/router.rs	tests::time_is_learned_from_a_neighbours_hello	1	function	b0e685c5d19c	a01368c27f1d	listed
-maarse-core/src/router.rs	tests::trace_route_records_snr_both_ways_and_neighbors	1	function	676b13bb00b6	e534383e30e8	listed
-maarse-core/src/router.rs	tests::transmits	1	function	84b8f1f17fca	3053a41930f1	listed
+maarse-core/src/router.rs	tests::time_is_learned_from_a_neighbours_hello	1	function	b0e685c5d19c	a01368c27f1d	read	reader-core-G		not needed	Time and waiting mail are learned from a neighbour's hello.
+maarse-core/src/router.rs	tests::trace_route_records_snr_both_ways_and_neighbors	1	function	676b13bb00b6	e534383e30e8	read	reader-core-G		not needed	A trace route records SNR both ways and neighbours.
+maarse-core/src/router.rs	tests::transmits	1	function	84b8f1f17fca	3053a41930f1	read	reader-core-G		not needed	Picks the packets to transmit out of actions.
 maarse-core/src/router.rs	tests::unanswered_path_request_is_retried_with_new_token	1	function	50e8267d8ddb	f008743b9541	listed
 maarse-core/src/router.rs	tests::waiting_messages_are_carried_when_the_recipient_is_not_found	1	function	b3f20ceee24e	0d5c526fc6dc	listed
 maarse-core/src/router.rs	tests::without_a_route_no_more_paced_messages_wait_than_the_queue_holds	1	function	82950d0a2280	1ca49063945e	listed
-maarse-core/src/router.rs	tests::without_anchors_twenty_two_hops_is_too_far	1	function	bf753c5aa6a1	fde464fe9d36	listed
+maarse-core/src/router.rs	tests::without_anchors_twenty_two_hops_is_too_far	1	function	bf753c5aa6a1	fde464fe9d36	read	reader-core-G		not needed	Without anchors the chain is too long.
 maarse-core/src/router.rs	tests::without_quiet_the_windows_are_as_before	1	function	3c0ccab4f216	36b00bcde972	listed
 maarse-core/src/router.rs	weak_snr_for_sf	1	function	e3661b6ecdce	c2abfd8664ec	read	reader-core-E		comment
 maarse-core/src/routes.rs	<top>	1	top	8d0b24fb20cc	bc4399c47ca8	listed
