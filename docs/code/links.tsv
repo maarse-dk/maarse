@@ -1,3 +1,5 @@
 # Connections no parser can find. from and to are path::qualname (add #n for a repeated name).
 # label: link (a contract on both sides) or said (seen by a reader; line must still hold the name).
 from	to	label	line	note
+maarse-client/index.html::voiceEncode	maarse-voice/src/lib.rs::wasm::voice_encode	link		the export name is passed as a string through voiceCall
+maarse-client/index.html::voiceDecode	maarse-voice/src/lib.rs::wasm::voice_decode	link		the export name is passed as a string through voiceCall
