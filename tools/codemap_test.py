@@ -446,6 +446,8 @@ class Lookups(Repo):
         self.assertIn("Adds one.", shown)
         self.assertRegex(shown, r"CALLED BY  main  src/lib.rs:9  \[name\]")
         self.assertIn("add_one", commands.find(index, ["adds"])[0])
+        # one word that matches nothing must not hide the functions that match the others
+        self.assertIn("add_one", commands.find(index, ["adds", "zzzz"])[0])
         self.assertIn("1 callers", commands.impact(index, graph, "add_one")[0])
         self.assertEqual(len(commands.flow(index, graph, "main", "add_one")), 2)
         self.assertIn("function", "\n".join(commands.file_listing(index, "lib.rs")))

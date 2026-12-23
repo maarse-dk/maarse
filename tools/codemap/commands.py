@@ -178,11 +178,12 @@ def find(index, words):
         fields = ((piece["qualname"].lower(), 4), (piece["path"].lower(), 2),
                   ((record.get("what", "") + " " + doc_comment(index, piece)).lower(), 1))
         hits = [max([weight for text, weight in fields if word in text] or [0]) for word in words]
-        if all(hits):
-            scored.append((-sum(hits), piece["test"], label(piece), piece["sig"],
+        if any(hits):
+            # Pieces with more of the words come first; a question rarely has all its words in one function.
+            scored.append((-sum(1 for h in hits if h), -sum(hits), piece["test"], label(piece), piece["sig"],
                            record.get("what") or doc_comment(index, piece)))
     scored.sort()
-    lines = ["%s:%d  %s" % (name, sig, text[:70]) for _, _, name, sig, text in scored]
+    lines = ["%s:%d  %s" % (name, sig, text[:70]) for _, _, _, name, sig, text in scored]
     return cut(lines, 20) or ["nothing found"]
 
 
