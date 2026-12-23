@@ -340,6 +340,28 @@ static void test_cli_denylist() {
   CHECK(classifyCli("erase", true).kind == CliVerdict::Deny);
 }
 
+// Lines that the executing parsers read differently from a plain look: a "XX|" tag (upstream CLI strips it), extra
+// blanks (the Maarse front end trims them) and text glued to maarse.ota (the local console matches it by prefix).
+static void test_cli_denylist_disguised() {
+  const char* denied[] = {"01|erase", "  ab|erase", "01|start ota", "01|poweroff", "01|set prv.key 00", "01|get prv.key",
+                          "01|set tx 22", "01|tempradio 869,62.5,8,8,1,5", "01|02|erase",
+                          "set  config.pin 9999", "set \t config.pin 9999", "set \vconfig.pin 9999",
+                          "maarse.set  server_may_set_radio on", "set  tunnel.pair x", "set  ota.allow_remote any",
+                          "01|set config.pin 1", "maarse.apply \v{\"config.pin\":\"1\"}",
+                          "maarse.ota-abort", "maarse.otaXapply", "maarse.ota_keep", "maarse.portal-open"};
+  for (const char* c : denied) {
+    const CliVerdict v = classifyCli(c, false);
+    if (v.kind != CliVerdict::Deny) printf("   not denied: %s\n", c);
+    CHECK(v.kind == CliVerdict::Deny);
+  }
+  const char* allowed[] = {"01|ver", "01|get radio", "set  name Z", "maarse.ota", "maarse.ota status", "maarse.portal  status"};
+  for (const char* c : allowed) CHECK(classifyCli(c, false).kind == CliVerdict::Run);
+  CHECK(classifyCli("01|reboot", false).kind == CliVerdict::Reboot);
+  // a tagged command does not get a secret past the mask
+  CHECK_NOT(maskReply("01|password newpass99", "01|password now: newpass99", {}), "newpass99");
+  CHECK_NOT(maskReply("01|get guest.password", "01|> hunter22", {}), "hunter22");
+}
+
 static void test_masking_unit() {
   std::vector<std::string> sec{"abcd1234", "xy"};  // "xy" too short to be used
   CHECK_EQ(maskReply("ver", "A abcd1234 B abcd1234 xy", sec), "A ******** B ******** xy");
@@ -551,7 +573,7 @@ static void test_kiss_integration() {
 int main() {
   struct { const char* n; void (*f)(); } tests[] = {
       {"schema_chunking", test_schema_chunking}, {"get_masking", test_get_masking}, {"set_paths", test_set_paths},
-      {"policy", test_policy}, {"status", test_status}, {"cli", test_cli}, {"cli_denylist", test_cli_denylist},
+      {"policy", test_policy}, {"status", test_status}, {"cli", test_cli}, {"cli_denylist", test_cli_denylist}, {"cli_disguised", test_cli_denylist_disguised},
       {"masking_unit", test_masking_unit}, {"trial_state_machine", test_trial_state_machine},
       {"trial_reboot", test_trial_reboot}, {"trial_over_wire", test_trial_over_wire}, {"kiss_integration", test_kiss_integration}};
   for (auto& t : tests) { int before = g_fail; printf("[%s]\n", t.n); t.f(); printf("  %s\n", g_fail == before ? "ok" : "FAILED"); }

@@ -40,6 +40,7 @@ firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	<top>	1	top
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	N	1	macro	88b79d20ca88	bfb04b4776fb	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::canon	1	function	6e4be29f26db	023d300e6588	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::classifyCli	1	function	db740b65e622	f8b6c311e83c	checked	reader-voice-2	checker-recheck	comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::consoleLine	1	function	d2f8b6d126d1	65e1be8922a5	listed
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::isLocalOnlyKey	1	function	195c33d688b3	85a462d5661d	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::isRadioKey	1	function	adb455196c24	e337dcf3ab9f	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::isSecretKey	1	function	6df58e025010	cca84ecd1f5b	checked	reader-voice	checker-voice	comment
@@ -55,6 +56,7 @@ firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::splitWord	1	function	19a85c3dcad8	abac30fe37ec	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::startsWith	1	function	0f5d93fe8579	4830e3d524f0	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::tableHas	1	function	4fd2d658d9eb	065a2af79ad6	checked	reader-voice	checker-voice	comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::trimmed	1	function	08d8a312390f	b42168b94090	listed
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	<top>	1	top	4b3b88d2c948	15d181bc918e	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	maarse::ctl::CliVerdict	1	type	a3f64747aef4	7c04227503d5	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	maarse::ctl::CliVerdict::Kind	1	type	712c83f7e028	9b461bc0ba63	checked	reader-voice	checker-voice	comment
@@ -118,6 +120,7 @@ firmware/meshcore-gateway/tests/ctl/test_ctl.cpp	main	1	function	7b2dff93ea10	8a
 firmware/meshcore-gateway/tests/ctl/test_ctl.cpp	parses	1	function	abead05fd89c	544eed970b3b	checked	reader-voice	checker-voice	not needed
 firmware/meshcore-gateway/tests/ctl/test_ctl.cpp	test_cli	1	function	f6fe167f994d	02a0d7b4d0be	read	reader-voice		not needed	CLI capture, masking, output cap, reboot and input checks
 firmware/meshcore-gateway/tests/ctl/test_ctl.cpp	test_cli_denylist	1	function	ad4fb8b6860c	4ed604f6c68b	read	reader-voice		not needed	Denied and allowed CLI lines
+firmware/meshcore-gateway/tests/ctl/test_ctl.cpp	test_cli_denylist_disguised	1	function	33367f42fb0c	28b2111fb678	listed
 firmware/meshcore-gateway/tests/ctl/test_ctl.cpp	test_get_masking	1	function	bb8d49ecca57	6fa4ef655d6e	read	reader-voice		not needed	GET never returns secrets
 firmware/meshcore-gateway/tests/ctl/test_ctl.cpp	test_kiss_integration	1	function	028e57d80f05	f2d35e562dfc	read	reader-voice		not needed	Control frames through the KISS shim, with and without a handler
 firmware/meshcore-gateway/tests/ctl/test_ctl.cpp	test_masking_unit	1	function	f2ab66f5d573	92082fcc91f2	read	reader-voice		not needed	maskReply and isSecretKey directly

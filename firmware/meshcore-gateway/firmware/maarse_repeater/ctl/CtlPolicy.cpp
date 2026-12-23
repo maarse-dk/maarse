@@ -49,13 +49,30 @@ bool tableHas(const char* const* t, size_t n, const std::string& k) {
 // The canonical name of a setting key.
 std::string canon(const std::string& key) { return cfg::Registry::canonicalKey(key); }
 
-// Splits at the first space or tab; blanks before the rest are skipped.
+// Drops control characters and every kind of blank at both ends, as much as any of the parsers that run the line.
+std::string trimmed(const std::string& s) {
+  auto blank = [](char c) { return (unsigned char)c <= ' ' || std::isspace((unsigned char)c); };
+  size_t a = 0, b = s.size();
+  while (a < b && blank(s[a])) a++;
+  while (b > a && blank(s[b - 1])) b--;
+  return s.substr(a, b - a);
+}
+
+// The line as the parsers read it: trimmed and without "XX|" tags. MeshCore's handleCommand strips such a
+// two-character tag before it runs a command, so the checks must look behind it. Every tag is removed, which is
+// stricter than upstream (it removes one).
+std::string consoleLine(const std::string& raw) {
+  std::string s = trimmed(raw);
+  while (s.size() >= 3 && s[2] == '|') s = trimmed(s.substr(3));
+  return s;
+}
+
+// Splits at the first space or tab and trims the rest, like the Maarse console front end.
 void splitWord(const std::string& s, std::string& w, std::string& rest) {
   size_t i = s.find_first_of(" \t");
   if (i == std::string::npos) { w = s; rest.clear(); return; }
   w = s.substr(0, i);
-  size_t j = s.find_first_not_of(" \t", i);
-  rest = j == std::string::npos ? "" : s.substr(j);
+  rest = trimmed(s.substr(i + 1));
 }
 
 }  // namespace
@@ -81,12 +98,11 @@ bool keyAllowed(const std::string& key, bool radioAllowed, std::string& reason) 
   return true;
 }
 
-// Run, Deny or Reboot for one line: the deny list and reboot by prefix, then radio commands, maarse.ota and
+// Run, Deny or Reboot for one line, read behind any "XX|" tag: the deny list and reboot by prefix, then radio commands, maarse.ota and
 // maarse.portal (status only) and the keys of set, get and maarse.apply.
 CliVerdict classifyCli(const std::string& raw, bool radioAllowed) {
   CliVerdict v;
-  size_t a = raw.find_first_not_of(" \t");
-  const std::string line = a == std::string::npos ? "" : raw.substr(a);
+  const std::string line = consoleLine(raw);
   const std::string low = lower(line);
   auto deny = [&](const std::string& why) { v.kind = CliVerdict::Deny; v.reason = why; return v; };
 
@@ -95,28 +111,29 @@ CliVerdict classifyCli(const std::string& raw, bool radioAllowed) {
   for (size_t i = 0; i < N(kRadioPrefix); i++)
     if (startsWith(low, kRadioPrefix[i]) && !radioAllowed) return deny(std::string(kDeniedText) + " (server_may_set_radio is off)");
 
-  std::string cmd, rest;
-  splitWord(low, cmd, rest);
-  if (cmd == "maarse.ota" || cmd == "maarse.portal") {
-    if (rest != "status" && !rest.empty()) return deny(kDeniedText);
+  std::string cmd, args, key, val;
+  splitWord(line, cmd, args);
+  cmd = lower(cmd);
+  // The local console matches these two by prefix ("maarse.ota-abort" runs abort), so anything that starts with
+  // them must be exactly the command, alone or with "status".
+  if (startsWith(low, "maarse.ota") || startsWith(low, "maarse.portal")) {
+    const bool exact = cmd == "maarse.ota" || cmd == "maarse.portal";
+    if (!exact || (!args.empty() && lower(args) != "status")) return deny(kDeniedText);
     return v;
   }
   if (cmd == "set" || cmd == "maarse.set") {
-    std::string key, val;
-    splitWord(line.substr(cmd.size() + (line.size() > cmd.size() ? 1 : 0)), key, val);
+    splitWord(args, key, val);
     std::string why;
     if (!keyAllowed(key, radioAllowed, why)) return deny(why);
   }
   if (cmd == "get" || cmd == "maarse.get") {
-    std::string key, val;
-    splitWord(line.substr(cmd.size() + (line.size() > cmd.size() ? 1 : 0)), key, val);
+    splitWord(args, key, val);
     if (canon(key) == "prv.key") return deny(kDeniedText);
   }
   if (cmd == "maarse.apply") {
     cfg::JVal root;
     std::string e;
-    const std::string body = line.size() > cmd.size() ? line.substr(cmd.size() + 1) : "";
-    if (cfg::JsonParser::parse(body, root, &e) && root.t == cfg::JVal::Obj) {
+    if (cfg::JsonParser::parse(args, root, &e) && root.t == cfg::JVal::Obj) {
       const cfg::JVal* o = &root;
       if (const cfg::JVal* s = root.get("settings")) if (s->t == cfg::JVal::Obj) o = s;
       for (auto& kv : o->obj) {
@@ -133,8 +150,7 @@ CliVerdict classifyCli(const std::string& raw, bool radioAllowed) {
 std::string maskReply(const std::string& line, const std::string& reply, const std::vector<std::string>& secrets) {
   std::string out = reply;
   std::string cmd, rest, key, val;
-  size_t a = line.find_first_not_of(" \t");
-  splitWord(a == std::string::npos ? "" : line.substr(a), cmd, rest);
+  splitWord(consoleLine(line), cmd, rest);
   const std::string lc = lower(cmd);
   std::string argValue;  // literal secret typed on the line, also blanked in the reply
   bool secretKey = false;
