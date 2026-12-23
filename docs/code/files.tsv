@@ -15,6 +15,7 @@ pattern	class	source	note
 **/*.hpp	code
 **/*.py	code
 **/*.sh	code
+tools/hooks/*	code
 **/*.ps1	code
 **/*.bat	code
 **/*.css	code

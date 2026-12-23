@@ -68,9 +68,6 @@ class Index:
         text = self.text(piece["path"])
         return [(n, text[n - 1]) for a, b in piece["owned"] for n in range(a, b + 1)]
 
-    def span_text(self, piece):
-        return "\n".join(self.text(piece["path"])[piece["start"] - 1:piece["end"]])
-
     def lang(self, path):
         suffix = Path(path).suffix.lower()
         return self.parsers.LANGS.get(suffix, "other")
