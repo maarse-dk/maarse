@@ -8,7 +8,7 @@
 //! * [`Hubs`]: the credential list (one entry per hub, each with its own ceiling), the pairing code (one at a
 //!   time, 15 minutes, once, revocable), the ceiling with its time limit, and the replay memory of commands.
 //! * [`server`]: the separate TLS port (default 4344) with a pinned certificate from this server's own small
-//!   certificate authority, and the four requests a hub may make.
+//!   certificate authority, and the requests a hub may make (pair, feed, read, command, lower, disconnect).
 //! * [`feed`]: the signed read-only feed. [`commands`]: the signed remote commands, checked against the ceiling
 //!   and written to this server's audit chain with the hub user's name. [`exec`]: what a command really does.
 //! * [`api`]: the dashboard routes under `/api/backbones/` (list, make a pairing code, change a ceiling,
@@ -51,14 +51,17 @@ pub const DEFAULT_RAISE_SECS: u64 = 3600;
 /// Failed credential checks tolerated per address and minute.
 pub const AUTH_FAILURES_PER_MINUTE: u32 = 20;
 
+/// The system clock in Unix seconds.
 pub fn unix_now() -> u64 {
     audit::unix_now()
 }
 
+/// Lowercase hex of the bytes.
 pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// The bytes of a hex text; `None` if it has an odd length or another character.
 pub fn from_hex(text: &str) -> Option<Vec<u8>> {
     if text.len() % 2 != 0 || !text.is_ascii() {
         return None;
@@ -66,6 +69,7 @@ pub fn from_hex(text: &str) -> Option<Vec<u8>> {
     (0..text.len() / 2).map(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).ok()).collect()
 }
 
+/// This many random bytes from the system generator, as hex.
 pub fn random_hex(bytes: usize) -> String {
     use rand_core::RngCore;
     let mut b = vec![0u8; bytes];
@@ -73,6 +77,7 @@ pub fn random_hex(bytes: usize) -> String {
     hex(&b)
 }
 
+/// The SHA-256 of a text, as hex.
 pub fn sha256_hex(text: &str) -> String {
     hex(&Sha256::digest(text.as_bytes()))
 }
@@ -114,6 +119,7 @@ pub enum Ceiling {
 }
 
 impl Ceiling {
+    /// The word used for the ceiling in files and requests.
     pub fn id(self) -> &'static str {
         match self {
             Ceiling::None => "none",
@@ -124,6 +130,7 @@ impl Ceiling {
         }
     }
 
+    /// The ceiling named by this word, or `None`.
     pub fn parse(text: &str) -> Option<Ceiling> {
         [Ceiling::None, Ceiling::Read, Ceiling::Settings, Ceiling::RestartFirmware, Ceiling::Everything].into_iter().find(|c| c.id() == text)
     }
@@ -148,6 +155,7 @@ impl ActionClass {
         }
     }
 
+    /// The row of the hub's matrix that guards the class.
     pub fn row(self) -> crate::access::rows::Row {
         use crate::access::rows::Row;
         match self {
@@ -157,6 +165,7 @@ impl ActionClass {
         }
     }
 
+    /// The word used for the class in answers.
     pub fn id(self) -> &'static str {
         match self {
             ActionClass::Settings => "settings",
@@ -170,6 +179,7 @@ impl ActionClass {
 // The stored credentials
 // ------------------------------------------------------------------------------------------------------------
 
+/// One paired hub as it is stored.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HubRecord {
     pub id: String,
@@ -209,6 +219,7 @@ impl HubRecord {
     }
 }
 
+/// A nonce already used by a hub.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Seen {
     hub: String,
@@ -216,12 +227,14 @@ struct Seen {
     ts: u64,
 }
 
+/// What is saved: the hubs and the used nonces.
 #[derive(Default, Serialize, Deserialize)]
 struct Data {
     hubs: Vec<HubRecord>,
     nonces: Vec<Seen>,
 }
 
+/// The pairing code that waits to be used.
 struct Pending {
     secret_hash: [u8; 32],
     expires: u64,
@@ -230,6 +243,7 @@ struct Pending {
     created_by: String,
 }
 
+/// The state behind the lock: saved data and the counters kept only in memory.
 #[derive(Default)]
 struct Inner {
     data: Data,
@@ -243,6 +257,7 @@ struct Inner {
     saved_seen: u64,
 }
 
+/// Why a pairing was refused.
 #[derive(Debug, PartialEq, Eq)]
 pub enum PairError {
     /// No code is pending (never made, used, cancelled or expired).
@@ -253,6 +268,7 @@ pub enum PairError {
     Throttled,
 }
 
+/// Why a credential was refused.
 #[derive(Debug, PartialEq, Eq)]
 pub enum AuthError {
     /// Unknown or wrong credential.
@@ -281,16 +297,19 @@ pub struct Hubs {
     inner: Mutex<Inner>,
 }
 
+/// Locks the mutex, also when a panicking thread has poisoned it.
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl Hubs {
+    /// Reads the credential file of the folder; a missing or unreadable file gives an empty list.
     pub fn new(dir: &Path) -> Hubs {
         let data = std::fs::read_to_string(dir.join(FILE)).ok().and_then(|t| serde_json::from_str::<Data>(&t).ok()).unwrap_or_default();
         Hubs { dir: dir.to_path_buf(), inner: Mutex::new(Inner { data, ..Inner::default() }) }
     }
 
+    /// Writes the file, readable only by the owner. A failure is not reported.
     fn save(&self, inner: &Inner) {
         if let Ok(text) = serde_json::to_string_pretty(&inner.data) {
             let _ = std::fs::create_dir_all(&self.dir);
@@ -298,7 +317,8 @@ impl Hubs {
         }
     }
 
-    /// Lowers every raise that has run out and writes the audit entry. Called at the start of every operation.
+    /// Lowers every raise that has run out, writes the audit entry and forgets nonces older than `NONCE_KEEP_SECS`.
+    /// Called at the start of the operations on hub records.
     fn sweep(&self, inner: &mut Inner, now: u64) {
         let mut changed = false;
         for hub in inner.data.hubs.iter_mut().filter(|h| h.revoked.is_none()) {
@@ -440,12 +460,14 @@ impl Hubs {
         Ok(record)
     }
 
+    /// All hub records, the revoked ones too.
     pub fn list(&self, now: u64) -> Vec<HubRecord> {
         let mut inner = lock(&self.inner);
         self.sweep(&mut inner, now);
         inner.data.hubs.clone()
     }
 
+    /// The record with this id.
     pub fn get(&self, id: &str, now: u64) -> Option<HubRecord> {
         self.list(now).into_iter().find(|h| h.id == id)
     }
@@ -489,7 +511,8 @@ impl Hubs {
 
     // ---- commands ----
 
-    /// Remembers a nonce. False when it was seen before (a replay) or the hub sends too many commands.
+    /// Remembers a nonce and saves it. Fails with `replay` when it was seen before and with `rate` above 30 new commands
+    /// from one hub in a minute.
     pub fn use_nonce(&self, hub: &str, nonce: &str, ts: u64, now: u64) -> Result<(), &'static str> {
         let mut inner = lock(&self.inner);
         self.sweep(&mut inner, now);

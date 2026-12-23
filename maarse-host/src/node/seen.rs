@@ -27,6 +27,7 @@ pub(super) struct Seen {
 }
 
 impl Seen {
+    /// Reads the remembered messages from `seen.bin`; a torn record at the end is cut away.
     pub(super) fn load(dir: &Path) -> Self {
         let path = dir.join("seen.bin");
         let data = fs::read(&path).unwrap_or_default();
@@ -48,6 +49,7 @@ impl Seen {
         self.senders.get(&id).copied()
     }
 
+    /// Remembers a message and appends it to the file.
     pub(super) fn add(&mut self, id: u64, sender: Address) {
         if !self.remember(id, sender) {
             return;
@@ -64,6 +66,7 @@ impl Seen {
         }
     }
 
+    /// Remembers an ID in memory, forgetting the oldest over the limit; `false` when it was known.
     fn remember(&mut self, id: u64, sender: Address) -> bool {
         if self.senders.insert(id, sender).is_some() {
             return false;
@@ -77,6 +80,7 @@ impl Seen {
         true
     }
 
+    /// Writes the file again with only what is remembered.
     fn rewrite(&mut self) {
         let mut b = Vec::with_capacity(self.order.len() * RECORD);
         for id in &self.order {

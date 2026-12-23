@@ -14,6 +14,7 @@ use crate::hubs::from_hex;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap};
 
+/// One backbone as the graph is built from it: who it is, its state, the last feed and the rates per link name.
 pub struct Input {
     pub id: String,
     pub name: String,
@@ -47,6 +48,7 @@ struct Report {
     name: String,
 }
 
+/// The sum of two rates, where an unknown one is left out.
 fn add_rate(a: Option<f64>, b: Option<f64>) -> Option<f64> {
     match (a, b) {
         (Some(a), Some(b)) => Some(a + b),
@@ -54,6 +56,7 @@ fn add_rate(a: Option<f64>, b: Option<f64>) -> Option<f64> {
     }
 }
 
+/// The graph `{nodes, edges, limits}` from the link reports. Backbones the person may not see are used for joining only; neither their id nor their name is drawn.
 pub fn build(inputs: &[Input]) -> Value {
     let hosts: Vec<(String, String)> = inputs.iter().map(|i| (scrub(&i.host).to_ascii_lowercase(), i.name.to_ascii_lowercase())).collect();
     let tags: Vec<Option<String>> = inputs.iter().map(|i| from_hex(&i.address).and_then(|b| <[u8; 16]>::try_from(b).ok()).map(|a| peer_tag(&a))).collect();

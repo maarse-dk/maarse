@@ -38,12 +38,14 @@ const ACTIVE: &str = "denmark.pmtiles";
 const INSTALLED: &str = "installed.json";
 const MAX_MANIFEST: usize = 256 * 1024;
 
+/// The folder of the map files inside the data folder.
 pub fn dir(data_dir: &Path) -> PathBuf {
     data_dir.join("map")
 }
 
 // ---------- manifest ----------
 
+/// One map file as the manifest describes it.
 #[derive(Clone, Debug, Deserialize)]
 pub struct FileEntry {
     pub level: String,
@@ -57,6 +59,7 @@ pub struct FileEntry {
     pub maxzoom: u8,
 }
 
+/// The list of map files of one build.
 #[derive(Clone, Debug, Deserialize)]
 pub struct Manifest {
     #[serde(default)]
@@ -66,6 +69,7 @@ pub struct Manifest {
     pub files: Vec<FileEntry>,
 }
 
+/// Whether a name from the manifest is a plain `.pmtiles` file name that can be used as a path.
 fn safe_name(name: &str) -> bool {
     name.len() <= 80
         && name.ends_with(".pmtiles")
@@ -73,6 +77,7 @@ fn safe_name(name: &str) -> bool {
         && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'-' | b'_'))
 }
 
+/// Reads a manifest and refuses one with an unknown level, an unsafe name, a bad hash or no size.
 pub fn parse_manifest(bytes: &[u8]) -> Result<Manifest, String> {
     if bytes.len() > MAX_MANIFEST {
         return Err("The map manifest is too large".into());
@@ -119,9 +124,11 @@ pub struct Progress {
 }
 
 impl Progress {
+    /// Progress at the manifest phase with nothing received.
     fn new() -> Self {
         Progress { phase: AtomicU8::new(0), received: AtomicU64::new(0), total: AtomicU64::new(0), cancel: AtomicBool::new(false) }
     }
+    /// The phase as the status names it.
     fn phase_name(&self) -> &'static str {
         match self.phase.load(Ordering::Relaxed) {
             0 => "manifest",
@@ -131,6 +138,7 @@ impl Progress {
     }
 }
 
+/// What the map module remembers while the program runs.
 struct State {
     data_dir: PathBuf,
     manifest_url: String,
@@ -142,11 +150,13 @@ struct State {
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
+/// Runs `f` on the state; `None` when [`configure`] has not been called.
 fn with<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
     let mut g = STATE.lock().unwrap_or_else(|e| e.into_inner());
     g.as_mut().map(f)
 }
 
+/// Unix time in seconds.
 fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -192,10 +202,12 @@ pub fn active_file(data_dir: &Path) -> PathBuf {
     dir(data_dir).join(ACTIVE)
 }
 
+/// Where a download of this file is kept until it is complete.
 fn part_path(data_dir: &Path, f: &FileEntry) -> PathBuf {
     dir(data_dir).join(format!("{}.part", f.name))
 }
 
+/// Removes the installed map, its record and unfinished downloads.
 pub fn delete(data_dir: &Path) -> Result<(), String> {
     let d = dir(data_dir);
     let mut first_error = None;
@@ -214,10 +226,12 @@ pub fn delete(data_dir: &Path) -> Result<(), String> {
 
 // ---------- download ----------
 
+/// The name of the `curl` program on this system.
 fn curl_program() -> &'static str {
     if cfg!(windows) { "curl.exe" } else { "curl" }
 }
 
+/// A `curl` command that opens no console window on Windows.
 fn curl_command() -> std::process::Command {
     #[cfg_attr(not(windows), allow(unused_mut))] // Only changed on Windows.
     let mut c = std::process::Command::new(curl_program());
@@ -243,6 +257,7 @@ fn curl_available() -> bool {
     })
 }
 
+/// Fetches a small file with `curl`, at most 256 KiB.
 fn curl_bytes(url: &str) -> Result<Vec<u8>, String> {
     let out = curl_command()
         .args(["-sSL", "--fail", "--max-time", "30", "--max-filesize", "262144", "-H", "User-Agent: maarse-host", url])
@@ -251,6 +266,7 @@ fn curl_bytes(url: &str) -> Result<Vec<u8>, String> {
     if out.status.success() { Ok(out.stdout) } else { Err(String::from_utf8_lossy(&out.stderr).trim().to_string()) }
 }
 
+/// Downloads and reads the manifest.
 pub fn fetch_manifest(url: &str) -> Result<Manifest, String> {
     parse_manifest(&curl_bytes(url)?)
 }
@@ -294,6 +310,7 @@ fn curl_download(url: &str, part: &Path, progress: &Progress) -> Result<(), Stri
     }
 }
 
+/// The SHA-256 of a file in hex, with progress; stops when cancelled.
 fn sha256_file(path: &Path, progress: &Progress) -> Result<String, String> {
     use sha2::{Digest, Sha256};
     let mut f = std::fs::File::open(path).map_err(|e| e.to_string())?;
@@ -366,6 +383,7 @@ pub fn run_download(data_dir: &Path, manifest: &Manifest, manifest_url: &str, le
     Ok(rec)
 }
 
+/// Starts a download in its own thread; only one runs at a time.
 fn start_download(level: &str) -> Result<(), (&'static str, String)> {
     let level = level.to_string();
     if !matches!(level.as_str(), "overview" | "detailed") {
@@ -417,6 +435,7 @@ fn start_download(level: &str) -> Result<(), (&'static str, String)> {
 
 // ---------- status and API ----------
 
+/// The map status: installed map, what can be downloaded, running download and last error.
 pub fn status_json() -> String {
     with(|s| {
         let inst = installed(&s.data_dir);
@@ -455,6 +474,7 @@ pub fn status_json() -> String {
     .unwrap_or_else(|| json!({"enabled": false}).to_string())
 }
 
+/// The value of `key` in a query string.
 fn query_value<'a>(query: &'a str, key: &str) -> Option<&'a str> {
     query.split('&').find_map(|kv| kv.strip_prefix(key)?.strip_prefix('='))
 }
@@ -529,11 +549,13 @@ const PMTILES_JS: &[u8] = include_bytes!("../../maarse-client/map/pmtiles.js");
 const STYLE_LIGHT: &str = include_str!("../../maarse-client/map/style-light.json");
 const STYLE_DARK: &str = include_str!("../../maarse-client/map/style-dark.json");
 
+/// One embedded glyph file: font name, range and bytes.
 macro_rules! font {
     ($name:literal, $range:literal) => {
         ($name, $range, include_bytes!(concat!("../../maarse-client/map/fonts/", $name, "/", $range, ".pbf")) as &[u8])
     };
 }
+/// One embedded sprite file: name and bytes.
 macro_rules! sprite {
     ($file:literal) => {
         ($file, include_bytes!(concat!("../../maarse-client/map/sprite/", $file)) as &[u8])
@@ -569,6 +591,7 @@ pub fn is_map_path(path: &str) -> bool {
     path.starts_with("/map/")
 }
 
+/// The content type of a sprite file by its ending.
 fn ctype_of(name: &str) -> &'static str {
     if name.ends_with(".png") {
         "image/png"
@@ -585,17 +608,20 @@ fn origin_from(host: Option<&str>) -> String {
     format!("http://{}", h.unwrap_or("127.0.0.1:8080"))
 }
 
+/// The head of an HTTP answer of the map routes; the connection is closed after it.
 fn head_line(status: &str, ctype: &str, len: u64, extra: &str) -> String {
     format!(
         "HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {len}\r\nAccept-Ranges: bytes\r\nX-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\n{extra}Connection: close\r\n\r\n"
     )
 }
 
+/// A short plain text answer.
 fn text(stream: &mut TcpStream, status: &str, msg: &str) {
     let _ = stream.write_all(head_line(status, "text/plain; charset=utf-8", msg.len() as u64, "Cache-Control: no-store\r\n").as_bytes());
     let _ = stream.write_all(msg.as_bytes());
 }
 
+/// What a `Range` header asks for.
 enum Range {
     Whole,
     Part(u64, u64),
@@ -703,6 +729,7 @@ fn serve_tiles(stream: &mut TcpStream, method: &str, head_value: &dyn Fn(&str) -
     }
 }
 
+/// Decodes `%XX` in a path part.
 fn url_decode(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());

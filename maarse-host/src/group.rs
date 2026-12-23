@@ -11,18 +11,28 @@ use maarse_core::Address;
 use rand_core::CryptoRngCore;
 use serde::{Deserialize, Serialize};
 
+/// First byte of a control message: the header with version, key and name, from the owner.
 pub const HEADER: u8 = 1;
+/// First byte of a control message: asks the owner to be let in.
 pub const JOIN: u8 = 2;
+/// First byte of a control message: the receiver is not in the group, sent by the owner.
 pub const NO: u8 = 3;
+/// First byte of a control message: the sender leaves.
 pub const LEAVE: u8 = 4;
 
+/// Most members of one group, the owner included.
 pub const MAX_MEMBERS: usize = 50;
+/// Most groups one account holds.
 pub const MAX_GROUPS: usize = 20;
+/// Longest group name in bytes.
 pub const MAX_NAME: usize = 24;
+/// Most requests to join that wait for one group.
 const MAX_REQUESTS: usize = 20;
 
+/// Random identifier of a group.
 pub type Id = [u8; 16];
 
+/// Where this account stands in a group.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum State {
     /// We have asked to join and wait for the key.
@@ -32,6 +42,7 @@ pub enum State {
     Out,
 }
 
+/// One group as this account knows it.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Group {
     pub id: Id,
@@ -66,8 +77,11 @@ pub struct Group {
 // another's name. A proof is the sender's signature over message ids. It is
 // not on every message, which would cost too much airtime.
 
+/// Kind byte of a channel message with text.
 const LINE_TEXT: u8 = 1;
+/// Kind byte of a channel message with a proof and text.
 const LINE_TEXT_PROOF: u8 = 2;
+/// Kind byte of a channel message with only a proof.
 const LINE_PROOF: u8 = 3;
 
 /// A proof goes with every message of this many, over radio.
@@ -82,6 +96,7 @@ pub const PROVE_AFTER_QUIET_S: u64 = 600;
 pub const MAX_AGE_S: u64 = 31 * 24 * 3600;
 pub const MAX_AHEAD_S: u64 = 24 * 3600;
 
+/// Identifier of one channel message.
 pub type MsgId = [u8; 8];
 
 /// The id of a message: what it says, when, who it says wrote it and its nonce.
@@ -106,12 +121,14 @@ pub fn proof_data(group: &Id, sender: &Address, ids: &[MsgId]) -> Vec<u8> {
     d
 }
 
+/// A signature over message ids, as read from or written to a channel message.
 pub struct Proof {
     /// The ids named in the packet (without the id of its own text).
     pub earlier: Vec<MsgId>,
     pub signature: [u8; 64],
 }
 
+/// A channel message with text and no proof.
 pub fn text_line(time: u32, text: &[u8]) -> Vec<u8> {
     let mut b = vec![LINE_TEXT];
     b.extend_from_slice(&time.to_le_bytes());
@@ -177,6 +194,7 @@ pub struct Done {
     pub changed: Vec<Id>,
 }
 
+/// Why a group command was not carried out.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Refused {
     NotAllowed,
@@ -184,16 +202,19 @@ pub enum Refused {
     Full,
 }
 
+/// All groups of one account.
 #[derive(Default, Serialize, Deserialize)]
 pub struct Groups {
     pub list: Vec<Group>,
 }
 
 impl Group {
+    /// Whether the address is the owner of the group.
     pub fn is_owner(&self, a: &Address) -> bool {
         self.owner == a.0
     }
 
+    /// The control message that gives a member the current version, key and name.
     fn header(&self) -> Vec<u8> {
         let mut b = vec![HEADER];
         b.extend_from_slice(&self.id);
@@ -211,6 +232,7 @@ impl Group {
         b
     }
 
+    /// Drops the keys, members and requests of a group we are no longer in.
     fn forget_secrets(&mut self) {
         self.key = [0; 32];
         self.old_key = None;
@@ -219,6 +241,7 @@ impl Group {
     }
 }
 
+/// The name without control characters, trimmed and cut to `MAX_NAME` bytes; `group` if nothing is left.
 fn clean_name(name: &str) -> String {
     let mut s = String::new();
     for c in name.trim().chars().filter(|c| !c.is_control()) {
@@ -231,10 +254,12 @@ fn clean_name(name: &str) -> String {
 }
 
 impl Groups {
+    /// The group with this id.
     pub fn get(&self, id: &Id) -> Option<&Group> {
         self.list.iter().find(|g| g.id == *id)
     }
 
+    /// The group with this id for changing, or `Unknown`.
     fn at(&mut self, id: &Id) -> Result<&mut Group, Refused> {
         self.list.iter_mut().find(|g| g.id == *id).ok_or(Refused::Unknown)
     }
@@ -248,6 +273,7 @@ impl Groups {
         Ok(g)
     }
 
+    /// Makes a new group with a random id and key, owned by `me`. `Full` at `MAX_GROUPS`.
     pub fn create(&mut self, me: Address, name: &str, rng: &mut impl CryptoRngCore) -> Result<Done, Refused> {
         if self.list.len() >= MAX_GROUPS {
             return Err(Refused::Full);
@@ -303,6 +329,8 @@ impl Groups {
         Ok(Done { send: vec![Out { to: owner, body }], changed: vec![id] })
     }
 
+    /// The owner lets `who` in (also used to send the key again): the version goes up only for a new member. `Full`
+    /// at `MAX_MEMBERS`.
     pub fn let_in(&mut self, me: Address, id: Id, who: Address) -> Result<Done, Refused> {
         let g = self.owned(&id, &me)?;
         if !g.members.contains(&who.0) {
@@ -317,6 +345,7 @@ impl Groups {
         Ok(Done { send: vec![Out { to: who, body: g.header() }], changed: vec![id] })
     }
 
+    /// The owner turns down a request and tells `who` that it is not in the group.
     pub fn refuse(&mut self, me: Address, id: Id, who: Address) -> Result<Done, Refused> {
         let g = self.owned(&id, &me)?;
         g.requests.retain(|r| *r != who.0);
@@ -383,6 +412,7 @@ impl Groups {
         }
     }
 
+    /// Takes the version, key and name from the owner, only for a group we hold and only with a higher version.
     fn on_header(&mut self, from: Address, id: Id, b: &[u8]) -> Done {
         let none = Done::default();
         if b.len() < 4 + 32 {
@@ -403,6 +433,8 @@ impl Groups {
         Done { send: Vec::new(), changed: vec![id] }
     }
 
+    /// A request to join, seen by the owner: a member gets the key again under a higher version; others are queued,
+    /// at most `MAX_REQUESTS`.
     fn on_join(&mut self, me: Address, from: Address, id: Id) -> Done {
         let Ok(g) = self.owned(&id, &me) else { return Done::default() };
         // Already in: the key was lost on the way, send it again.
@@ -418,6 +450,7 @@ impl Groups {
         Done { send: Vec::new(), changed: vec![id] }
     }
 
+    /// The owner says we are not in the group: marks it `Out` and drops the keys, only for a higher version.
     fn on_no(&mut self, from: Address, id: Id, b: &[u8]) -> Done {
         let Some(version) = b.get(..4).and_then(|v| v.try_into().ok()).map(u32::from_le_bytes) else { return Done::default() };
         let Ok(g) = self.at(&id) else { return Done::default() };

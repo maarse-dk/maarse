@@ -3,8 +3,9 @@
 //! A command is a JSON text signed by the hub's key. The backbone checks, in this order: the credential
 //! (before this module is called), the size, the text, the credential id and the target backbone named in it,
 //! its age (60 s), the signature, the nonce (never seen before), the action, and last of all the class of the
-//! action against the ceiling of this hub. Every command that gets past the signature is written to this
-//! server's audit chain with the hub user's name, whether it was done or refused.
+//! action against the ceiling of this hub. An unknown action, a refusal by the ceiling and everything that is run
+//! (done or failed) is written to this server's audit chain with the hub user's name. A bad signature, a replay and
+//! the rate limit are written without a person; a missing or malformed nonce or user is refused without an entry.
 
 use super::{ActionClass, Ceiling, COMMAND_WINDOW_SECS, HubRecord, Hubs, from_hex};
 use crate::audit::{self, Entry};
@@ -25,6 +26,7 @@ pub struct Failure {
 }
 
 impl Failure {
+    /// A failure with this status and message.
     pub fn new(status: u16, message: impl Into<String>) -> Failure {
         Failure { status, message: message.into() }
     }
@@ -94,6 +96,8 @@ pub const HARMLESS_GATEWAY_KEYS: &[&str] = &[
     "radio.rxgain", "radio.fem.rxgain", "display.timeout",
 ];
 
+/// Whether one settings line is an option that a limited hub may change: a listed switch without a value, or a
+/// listed option with one value that does not start with `--`.
 fn harmless(flag: &str, value: &str) -> bool {
     // A switch with a value would hand that value to the parser as an option of its own.
     (HARMLESS_SWITCHES.contains(&flag) && value.is_empty()) || (HARMLESS_VALUES.contains(&flag) && !value.is_empty() && !value.starts_with("--"))
@@ -127,10 +131,12 @@ pub struct Context<'a> {
     pub name: &'a str,
 }
 
+/// A refused command: status, code and message.
 fn refusal(status: u16, code: &str, message: impl Into<String>) -> (u16, Value) {
     (status, json!({"ok": false, "code": code, "message": message.into()}))
 }
 
+/// The person named in a command (id cut to 64 characters, cleaned name); `None` if either is missing or empty.
 fn user_of(command: &Value) -> Option<(String, String)> {
     let id: String = command["user"]["id"].as_str()?.chars().take(64).collect();
     let name = super::clean_name(command["user"]["name"].as_str()?, 64);
@@ -229,6 +235,7 @@ pub fn run(cx: &Context, hub: &HubRecord, body: &[u8], ip: &str, now: u64) -> (u
     execute(cx, hub, &who, &user_id, action, &args, ip)
 }
 
+/// What a ceiling allows, in words for a refusal.
 fn ceiling_words(c: Ceiling) -> &'static str {
     match c {
         Ceiling::None => "nothing",
@@ -239,6 +246,7 @@ fn ceiling_words(c: Ceiling) -> &'static str {
     }
 }
 
+/// Writes one remote command to the audit log, naming the hub and the person the hub says gave it.
 #[allow(clippy::too_many_arguments)]
 fn audit_remote(cx: &Context, hub: &HubRecord, who: &str, user_id: &str, action: &str, target: &str, before: Value, after: Value, outcome: &str, note: &str, ip: &str) {
     let class = class_of(action);
@@ -248,12 +256,15 @@ fn audit_remote(cx: &Context, hub: &HubRecord, who: &str, user_id: &str, action:
     });
 }
 
+/// The gateway id of a command; fails unless it is `g1` to `g99`.
 fn gateway_of(args: &Value) -> Result<String, Failure> {
     let id = args["gateway"].as_str().unwrap_or("");
     let ok = id.strip_prefix('g').and_then(|n| n.parse::<u32>().ok()).is_some_and(|n| (1..=99).contains(&n) && id == format!("g{n}"));
     if ok { Ok(id.to_string()) } else { Err(Failure::new(400, "Name the gateway as g1 to g99.")) }
 }
 
+/// Does the action and writes the outcome to the audit log, with secrets left out. Answers 200 with the result, or
+/// the status of the failure.
 fn execute(cx: &Context, hub: &HubRecord, who: &str, user_id: &str, action: &str, args: &Value, ip: &str) -> (u16, Value) {
     // What the audit entry says before and after, and the result for the hub.
     let result: Result<(String, Value, Value, Value), Failure> = (|| match action {

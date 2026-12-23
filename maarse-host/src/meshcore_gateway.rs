@@ -106,6 +106,7 @@ static RUNTIME: Mutex<Option<Runtime>> = Mutex::new(None);
 /// The server's data folder, once the gateway has been started.
 static DATA: Mutex<Option<PathBuf>> = Mutex::new(None);
 
+/// Locks a mutex, also after a panic in another holder.
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
@@ -130,9 +131,11 @@ const RADIO_STATS_FRESH: u64 = 15;
 fn radio_file(id: &str) -> String {
     format!("gateway-{id}-radio.txt")
 }
+/// File name of the one-line command for the radio worker.
 fn command_file(id: &str) -> String {
     format!("gateway-{id}-command.txt")
 }
+/// File name of the radio-time numbers of a gateway.
 fn stats_file(id: &str) -> String {
     format!("radio-stats-{id}.json")
 }
@@ -226,6 +229,7 @@ fn restart_workers(ids: &[&str]) {
 /// worker appends every message to a history file, so a file that grows is a
 /// new message.
 fn watch_messages(nodes: PathBuf) {
+    /// Every message history file below the folders of the people: path, short person address, conversation and size.
     fn sizes(nodes: &Path) -> Vec<(PathBuf, String, String, u64)> {
         let mut found = Vec::new();
         let Ok(people) = fs::read_dir(nodes) else { return found };
@@ -264,6 +268,7 @@ fn watch_messages(nodes: PathBuf) {
     }
 }
 
+/// Starts the MeshCore gateway: the TLS listener for radio gateways, one worker socket per gateway and the radio workers. The worker address must be on loopback.
 pub fn spawn(address: SocketAddr, worker_address: SocketAddr, data: &Path) -> io::Result<()> {
     if !worker_address.ip().is_loopback() {
         return Err(io::Error::new(
@@ -405,6 +410,7 @@ pub(crate) fn radio_status(data: &Path, id: &str) -> serde_json::Value {
     read_radio_stats(&nodes_folder(data).join(stats_file(id)), unix_now())
 }
 
+/// Reads the radio-time file, adds its age and whether it is fresh, and shortens the person addresses.
 fn read_radio_stats(path: &Path, now: u64) -> serde_json::Value {
     let Ok(text) = fs::read_to_string(path) else { return serde_json::Value::Null };
     let Ok(mut stats) = serde_json::from_str::<serde_json::Value>(&text) else { return serde_json::Value::Null };
@@ -448,6 +454,7 @@ pub fn gateway_ids(data: &Path) -> Vec<String> {
     found.into_iter().map(|(_, id)| id).collect()
 }
 
+/// Fails when the server has no gateway with this id.
 pub(crate) fn ensure_gateway(data: &Path, id: &str) -> Result<(), String> {
     if gateway_ids(data).iter().any(|known| known == id) {
         Ok(())
@@ -461,6 +468,7 @@ fn token_path(data: &Path, id: &str) -> PathBuf {
     if id == FIRST_GATEWAY { data.join(TOKEN_FILE) } else { data.join(GATEWAYS_DIR).join(id).join("token.txt") }
 }
 
+/// File with the name of a gateway.
 fn name_path(data: &Path, id: &str) -> PathBuf {
     data.join(GATEWAYS_DIR).join(id).join("name.txt")
 }
@@ -471,6 +479,7 @@ pub fn gateway_name(data: &Path, id: &str) -> String {
     if saved.is_empty() { format!("Gateway {}", gateway_number(id).unwrap_or(0)) } else { saved }
 }
 
+/// A trimmed gateway name of 1 to 40 characters without control characters.
 fn clean_name(name: &str) -> Result<String, String> {
     let name = name.trim();
     if name.is_empty() || name.chars().count() > 40 || name.chars().any(char::is_control) {
@@ -536,6 +545,7 @@ pub fn add_gateway(data: &Path, name: &str) -> Result<String, String> {
     Ok(id)
 }
 
+/// Saves a new name for a gateway.
 pub fn rename_gateway(data: &Path, id: &str, name: &str) -> Result<(), String> {
     ensure_gateway(data, id)?;
     let name = clean_name(name)?;
@@ -648,6 +658,7 @@ pub fn is_admin_path(path: &str) -> bool {
     )
 }
 
+/// Carries out one of the dashboard requests of [`is_admin_path`].
 pub fn admin_post(data: &Path, path: &str, body: &serde_json::Value) -> Result<serde_json::Value, String> {
     let id = body["id"].as_str().unwrap_or(FIRST_GATEWAY);
     let done = serde_json::json!({"ok": true});
@@ -664,6 +675,7 @@ pub fn admin_post(data: &Path, path: &str, body: &serde_json::Value) -> Result<s
     }
 }
 
+/// Whether a token has 32 to 128 letters, digits, `-` or `_`.
 fn valid_token(token: &[u8]) -> bool {
     (32..=128).contains(&token.len())
         && token
@@ -671,12 +683,14 @@ fn valid_token(token: &[u8]) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
 }
 
+/// The socket of a gateway connection, with a deadline until it has said who it is.
 struct GatewaySocket {
     socket: TcpStream,
     deadline: Option<Instant>,
 }
 
 impl Read for GatewaySocket {
+    /// Reads from the socket within what is left of the deadline.
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         if let Some(deadline) = self.deadline {
             self.socket.set_read_timeout(Some(time_left(deadline)?))?;
@@ -686,10 +700,13 @@ impl Read for GatewaySocket {
 }
 
 impl Write for GatewaySocket {
+    /// Writes to the socket.
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> { self.socket.write(buffer) }
+    /// Flushes the socket.
     fn flush(&mut self) -> io::Result<()> { self.socket.flush() }
 }
 
+/// One gateway connection: TLS handshake and first line, then pairing, or token check and relay between the gateway and its radio worker.
 fn serve(socket: TcpStream, config: Arc<ServerConfig>, data: &Path) -> io::Result<()> {
     socket.set_write_timeout(Some(WRITE_TIMEOUT))?;
     socket.set_nodelay(true)?;
@@ -767,6 +784,7 @@ fn serve(socket: TcpStream, config: Arc<ServerConfig>, data: &Path) -> io::Resul
     Ok(())
 }
 
+/// Changes the state of a gateway, creating it when it is new.
 fn set_live(id: &str, change: impl FnOnce(&mut Live)) {
     change(lock(&LIVE).entry(id.to_string()).or_default());
 }
@@ -778,6 +796,7 @@ struct LiveGuard {
 }
 
 impl Drop for LiveGuard {
+    /// Marks the gateway and its worker as down, when this is still the newest connection.
     fn drop(&mut self) {
         if let Some(state) = lock(&LIVE).get_mut(&self.id).filter(|state| state.session == self.session) {
             state.up = false;
@@ -808,6 +827,7 @@ fn refuse(radio: &mut StreamOwned<ServerConnection, GatewaySocket>, reason: &str
     let _ = radio.flush();
 }
 
+/// Answers a pairing request with a new token and the authority certificate, or `ERR`.
 fn pair(
     radio: &mut StreamOwned<ServerConnection, GatewaySocket>,
     secret: &[u8],
@@ -833,6 +853,7 @@ fn pair(
     radio.flush()
 }
 
+/// The gateway of the pending code when the secret is right; the code is used up, or cancelled after too many wrong secrets.
 fn take_pairing(secret: &[u8]) -> Option<String> {
     let mut pending = lock(&PAIRING);
     let code = pending.as_mut()?;
@@ -908,6 +929,7 @@ pub fn create_pairing(data: &Path, gateway: &str) -> Result<(String, u64), Strin
     Ok((code, expires))
 }
 
+/// Waits up to `WORKER_WAIT` for the radio worker to connect.
 fn accept_worker(listener: &TcpListener) -> io::Result<TcpStream> {
     let deadline = Instant::now() + WORKER_WAIT;
     loop {
@@ -931,6 +953,7 @@ fn accept_worker(listener: &TcpListener) -> io::Result<TcpStream> {
     }
 }
 
+/// The time left before the deadline; an error when it has passed.
 fn time_left(deadline: Instant) -> io::Result<Duration> {
     deadline
         .checked_duration_since(Instant::now())
@@ -943,6 +966,7 @@ fn time_left(deadline: Instant) -> io::Result<Duration> {
         })
 }
 
+/// Copies what can be read now to the other side; `false` when the source has closed.
 fn relay(
     source: &mut impl Read,
     destination: &mut impl Write,
@@ -966,6 +990,7 @@ fn relay(
     }
 }
 
+/// Unix time in seconds.
 pub(crate) fn unix_now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -993,6 +1018,7 @@ impl Default for RadioSettings {
 }
 
 impl RadioSettings {
+    /// Settings from a dashboard request, refused when outside what the radio can do.
     fn from_json(update: &serde_json::Value) -> Result<RadioSettings, String> {
         let number = |key: &str, name: &str| -> Result<f64, String> {
             update[key].as_f64().filter(|value| value.is_finite()).ok_or_else(|| format!("Enter the {name} as a number."))
@@ -1034,6 +1060,7 @@ impl RadioSettings {
         )
     }
 
+    /// Settings from the file of the worker; `None` when it has an unknown or unreadable line.
     fn from_file(text: &str) -> Option<RadioSettings> {
         let mut settings = RadioSettings::default();
         for line in text.lines().map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('#')) {
@@ -1051,6 +1078,7 @@ impl RadioSettings {
         Some(settings)
     }
 
+    /// The settings as the dashboard gets them; `saved` says whether they come from a file.
     fn to_json(&self, saved: bool) -> serde_json::Value {
         serde_json::json!({
             "freqMHz": self.freq_mhz, "bwKHz": self.bw_khz, "sf": self.sf, "cr": self.cr, "powerDbm": self.power_dbm,
@@ -1064,6 +1092,7 @@ pub(crate) fn nodes_folder(data: &Path) -> PathBuf {
     data.join("meshcore-nodes")
 }
 
+/// The saved radio settings of a gateway, or the defaults.
 pub fn radio_settings(data: &Path, id: &str) -> serde_json::Value {
     match fs::read_to_string(nodes_folder(data).join(radio_file(id))) {
         Ok(text) => match RadioSettings::from_file(&text) {
@@ -1074,6 +1103,7 @@ pub fn radio_settings(data: &Path, id: &str) -> serde_json::Value {
     }
 }
 
+/// Checks and saves the radio settings of a gateway for its worker.
 pub fn save_radio_settings(data: &Path, id: &str, update: &serde_json::Value) -> Result<(), String> {
     ensure_gateway(data, id)?;
     let settings = RadioSettings::from_json(update)?;
@@ -1082,6 +1112,7 @@ pub fn save_radio_settings(data: &Path, id: &str, update: &serde_json::Value) ->
     write_file(&folder.join(radio_file(id)), &settings.to_file(), false)
 }
 
+/// Leaves a command for the radio worker; only `reboot` exists.
 pub fn send_command(data: &Path, id: &str, command: &str) -> Result<(), String> {
     ensure_gateway(data, id)?;
     if command != "reboot" {
@@ -1129,6 +1160,7 @@ fn config_listen(data: &Path) -> String {
         .unwrap_or_default()
 }
 
+/// The text of a file without surrounding white space, empty when it cannot be read.
 fn read_trimmed(path: &Path) -> String {
     fs::read_to_string(path).map(|text| text.trim().to_string()).unwrap_or_default()
 }
@@ -1163,6 +1195,7 @@ pub fn save_config(data: &Path, update: &serde_json::Value) -> Result<(), String
     crate::settings::save(data, &lines.join("\n"))
 }
 
+/// A new token for the first gateway.
 pub fn create_token(data: &Path) -> Result<String, String> {
     create_token_for(data, FIRST_GATEWAY)
 }
@@ -1213,6 +1246,7 @@ pub fn ensure_certificates(data: &Path, host: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Makes the certificate authority of the gateway and saves it.
 fn create_authority(data: &Path, now: u64) -> Result<KeyPair, String> {
     let key = KeyPair::generate().map_err(|e| e.to_string())?;
     let certificate = ca_params(now)?.self_signed(&key).map_err(|e| e.to_string())?;
@@ -1221,6 +1255,7 @@ fn create_authority(data: &Path, now: u64) -> Result<KeyPair, String> {
     Ok(key)
 }
 
+/// The settings of the gateway certificate authority.
 fn ca_params(now: u64) -> Result<CertificateParams, String> {
     let mut params = CertificateParams::default();
     params.distinguished_name.push(DnType::CommonName, "Maarse MeshCore gateway CA");
@@ -1230,6 +1265,7 @@ fn ca_params(now: u64) -> Result<CertificateParams, String> {
     Ok(params)
 }
 
+/// The settings of the server certificate for this host name.
 fn leaf_params(host: &str, now: u64) -> Result<CertificateParams, String> {
     let mut params = CertificateParams::new(vec![host.to_string()]).map_err(|e| e.to_string())?;
     // A host that is an IP address becomes an IP entry. The radio's TLS library (mbedTLS) only compares DNS entries,
@@ -1246,6 +1282,7 @@ fn leaf_params(host: &str, now: u64) -> Result<CertificateParams, String> {
     Ok(params)
 }
 
+/// Sets the period a certificate is valid, from a day before `now`.
 fn set_validity(params: &mut CertificateParams, now: u64, lifetime: u64) -> Result<(), String> {
     // One day of slack for clock differences between the server and the gateway.
     params.not_before = time::OffsetDateTime::from_unix_timestamp((now - 86400) as i64).map_err(|e| e.to_string())?;
@@ -1271,6 +1308,7 @@ fn tls_config(certificate: &[u8], key: &[u8]) -> Result<Arc<ServerConfig>, Strin
         .map_err(|e| e.to_string())
 }
 
+/// The TLS settings of the listener, with the certificate made or renewed for the saved host name.
 fn gateway_credentials(data: &Path) -> Result<Arc<ServerConfig>, String> {
     let host = read_trimmed(&data.join(HOST_FILE));
     if !valid_host(&host) {
@@ -1282,6 +1320,7 @@ fn gateway_credentials(data: &Path) -> Result<Arc<ServerConfig>, String> {
     tls_config(&certificate, &key)
 }
 
+/// Whether the text is a well formed DNS name.
 fn valid_host(host: &str) -> bool {
     !host.is_empty()
         && host.len() <= 253

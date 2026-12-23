@@ -147,6 +147,7 @@ pub fn open(driver: Driver) -> (Box<dyn SatModem + Send>, Arc<AtomicBool>) {
 
 // ---------- the mock satellite over TCP ----------
 
+/// Now as unix seconds.
 fn unix_now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
@@ -167,6 +168,7 @@ pub struct TcpSkyModem {
 }
 
 impl TcpSkyModem {
+    /// Starts the thread that holds the connection to the other end.
     pub fn start(spec: SimSpec) -> Self {
         let inbox = Arc::new(Mutex::new(Vec::new()));
         let connected = Arc::new(AtomicBool::new(false));
@@ -179,20 +181,24 @@ impl TcpSkyModem {
         TcpSkyModem { spec, inbox, out, connected, rng }
     }
 
+    /// Whether the other end is connected.
     pub fn connected(&self) -> bool {
         self.connected.load(Ordering::Relaxed)
     }
 }
 
 impl SatModem for TcpSkyModem {
+    /// The message sizes from the spec.
     fn caps(&self) -> SatCaps {
         self.spec.caps
     }
 
+    /// The ground end sends whenever connected, the device only during a pass.
     fn can_send(&self, now: u64) -> bool {
         self.connected() && (self.spec.role == Role::Ground || self.spec.passes.open(now))
     }
 
+    /// Sends a message unless it is too big or there is no pass; some are lost as the spec says.
     fn send(&mut self, now: u64, data: &[u8]) -> Result<(), SatError> {
         let max = if self.spec.role == Role::Device { self.spec.caps.max_up } else { self.spec.caps.max_down };
         if data.len() > max {
@@ -212,6 +218,7 @@ impl SatModem for TcpSkyModem {
         Ok(())
     }
 
+    /// The messages whose latency has passed.
     fn poll(&mut self, now: u64) -> Vec<Vec<u8>> {
         // To the device only during a pass; to the ground station any time.
         if self.spec.role == Role::Device && !self.spec.passes.open(now) {

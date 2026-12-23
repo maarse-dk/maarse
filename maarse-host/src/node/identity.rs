@@ -11,6 +11,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::Path;
 
+/// Reads `identity.key`: `None` if there is none; a file of another size or with a zero half is refused.
 pub(super) fn read_identity(dir: &Path) -> io::Result<Option<Identity>> {
     let path = dir.join("identity.key");
     let metadata = match fs::symlink_metadata(&path) {
@@ -38,6 +39,7 @@ pub(super) fn read_identity(dir: &Path) -> io::Result<Option<Identity>> {
     Ok(Some(Identity::from_secret_bytes(&bytes)))
 }
 
+/// Writes a key file: to a new temporary file, synced, then renamed over `target`.
 fn write_key(dir: &Path, target: &Path, secret: &[u8]) -> io::Result<()> {
     use rand_core::RngCore;
     let tmp = dir.join(format!("identity-{:016x}.tmp", rand_core::OsRng.next_u64()));
@@ -65,6 +67,7 @@ pub(super) fn write_identity(dir: &Path, secret: &[u8; 64]) -> io::Result<()> {
 }
 
 impl Node {
+    /// Replaces the node's identity with `secret`, when the client has confirmed it.
     pub(super) fn set_identity(&mut self, id: ClientId, confirm: bool, secret: [u8; 64]) {
         if !confirm {
             let e = err_ev(0, error_code::BAD_FRAME, "Replacing the identity must be confirmed");

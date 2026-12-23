@@ -10,10 +10,12 @@ use std::sync::mpsc::Sender;
 use std::time::Instant;
 
 impl Node {
+    /// This node's tunnel IP address.
     pub fn my_ip(&self) -> [u8; 16] {
         tunnel::ip_of(&self.addr)
     }
 
+    /// Sets where packets for the IP adapter are sent.
     #[cfg_attr(not(feature = "tun"), allow(dead_code))]
     pub fn set_tun(&mut self, tx: Sender<Vec<u8>>) {
         self.tun_tx = Some(tx);
@@ -31,6 +33,7 @@ impl Node {
         self.tunnel_send(dest, p);
     }
 
+    /// Sends an IP packet through the tunnel; over LoRa only when switched on.
     fn tunnel_send(&mut self, dest: Address, p: &[u8]) {
         if self.file_limit(&dest).via_lora && !self.tun_lora {
             return; // IP over LoRa only with --tun-lora
@@ -40,6 +43,7 @@ impl Node {
         self.tun_apply(outs);
     }
 
+    /// Carries out what the tunnel decided: control messages, datagrams and whole packets.
     fn tun_apply(&mut self, outs: Vec<TunOut>) {
         for o in outs {
             match o {
@@ -59,23 +63,27 @@ impl Node {
         }
     }
 
+    /// A tunnel control message from `from`.
     pub(super) fn on_tun_control(&mut self, from: Address, data: &[u8]) {
         let me = self.addr;
         let outs = self.tunnel.on_control(from, data, &me, Instant::now());
         self.tun_apply(outs);
     }
 
+    /// A tunnel datagram for us.
     pub(super) fn on_tun_datagram(&mut self, dg: &[u8]) {
         let me = self.addr;
         let outs = self.tunnel.on_datagram(dg, &me, Instant::now());
         self.tun_apply(outs);
     }
 
+    /// Regular upkeep of the tunnel.
     pub(super) fn tun_tick(&mut self) {
         let outs = self.tunnel.tick(Instant::now());
         self.tun_apply(outs);
     }
 
+    /// A whole packet from the tunnel: written to the adapter, or a ping answered.
     fn on_tun_whole(&mut self, from: Address, pkt: Vec<u8>) {
         // Only packets from the sender's own address to ours.
         if pkt.len() < 40 || pkt[8..24] != tunnel::ip_of(&from) || tunnel::ipv6_dst(&pkt) != Some(self.my_ip()) {

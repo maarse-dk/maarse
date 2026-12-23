@@ -9,6 +9,7 @@ use maarse_crypto::alert::{self, Alert, Area, Cert, Check, ReplayGuard, Via};
 /// once an hour (receivers cache it).
 const CERT_EVERY: Duration = Duration::from_secs(3600);
 
+/// The state of signed alerts: trusted roots, certificates, replay guard and our own issuer key.
 pub(super) struct Alerts {
     /// Root keys whose issuer certificates we accept (`--alert-root`).
     roots: Vec<PublicIdentity>,
@@ -25,6 +26,7 @@ pub(super) struct Alerts {
 }
 
 impl Alerts {
+    /// Reads the issuer key, certificate, replay guard and last serial from the configuration and data folder.
     pub(super) fn load(cfg: &crate::Config) -> std::io::Result<Self> {
         let dir = cfg.data_dir.clone();
         let issuer = match &cfg.issuer_key {
@@ -53,6 +55,7 @@ impl Alerts {
         !self.roots.is_empty() || self.issuer.is_some()
     }
 
+    /// The public key of our alert issuer, if we have one.
     pub(super) fn issuer_public(&self) -> Option<PublicIdentity> {
         self.issuer.as_ref().map(|i| i.public())
     }
@@ -68,6 +71,7 @@ impl Alerts {
         Some(name)
     }
 
+    /// Writes the replay guard to `alerts.bin`; a failure is ignored.
     fn save_guard(&self) {
         let mut b = vec![0u8; 4 + 20 * 256];
         let n = self.guard.to_bytes(&mut b);
@@ -75,6 +79,7 @@ impl Alerts {
     }
 }
 
+/// The alert fields that go to the clients.
 fn meta_of(a: &Alert) -> AlertMeta {
     AlertMeta {
         status: a.status,
@@ -87,6 +92,7 @@ fn meta_of(a: &Alert) -> AlertMeta {
     }
 }
 
+/// Unix time, or `None` when the clock is not set.
 fn clock() -> Option<u32> {
     // A host without a set clock (before 2023) is treated as clockless.
     Some(unix_now()).filter(|&t| t > 1_672_531_200)
@@ -140,6 +146,7 @@ impl Node {
         self.show_alert(from, &a, hops, trust, &name);
     }
 
+    /// Shows a verified alert to the clients and MQTT.
     fn show_alert(&mut self, issuer: Address, a: &Alert, hops: u8, trust: u8, name: &str) {
         let mut shown = format!("[alert {}] ", alert::event::NAMES.get(a.event as usize).unwrap_or(&"?")).into_bytes();
         shown.extend_from_slice(a.text);

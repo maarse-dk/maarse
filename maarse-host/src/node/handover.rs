@@ -43,6 +43,7 @@ const PROOF: u8 = 8;
 const HEADER: usize = 43;
 const FILE: &str = "outbox.bin";
 
+/// When to ask for our own mail.
 #[derive(Default)]
 pub(super) struct Asking {
     /// An internet link came up: ask the replicas at this time.
@@ -177,6 +178,7 @@ impl Node {
         }
     }
 
+    /// Saves our messages that are still on their way.
     pub(super) fn save_outbox(&self) {
         let mut b = Vec::new();
         for (id, m) in &self.outbox {
@@ -197,6 +199,7 @@ impl Node {
         }
     }
 
+    /// Reads `outbox.bin`; a cut off record ends the reading.
     pub(super) fn load_outbox(&mut self) {
         let b = fs::read(self.data_dir.join(FILE)).unwrap_or_default();
         let mut rest = &b[..];

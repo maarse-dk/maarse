@@ -25,6 +25,7 @@ pub(super) fn retire(dir: &Path) {
     let _ = fs::rename(dir.join(OLD_FILE), dir.join(DONE_FILE));
 }
 
+/// Sets an account file of the old format aside and carries it over, unless an account was made since.
 pub(super) fn carry_over(p: &mut Persons, me: &Address) {
     let path = p.dir.join("person.bin");
     if fs::read(&path).is_ok_and(|b| b.starts_with(b"MP2")) {

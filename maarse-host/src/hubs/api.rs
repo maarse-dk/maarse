@@ -1,7 +1,7 @@
 //! The dashboard routes of the backbone that is seen: `/api/backbones/...`. The gate (`access.rs`) has already
 //! checked the row `backbones` (and the fresh second-factor code for a change); the handlers here add the rule
 //! that nobody raises a ceiling above what they could grant on the hub side (the matching `remote_*` row), and
-//! every handler writes the audit entry with the values before and after.
+//! the changes are written to the audit log, with the values before and after.
 //!
 //! | Route | Row | What |
 //! |---|---|---|
@@ -20,10 +20,12 @@ use serde_json::{Value, json};
 use std::path::Path;
 use std::sync::Arc;
 
+/// Whether the path is one of the `/api/backbones/` routes.
 pub fn is_api_path(path: &str) -> bool {
     path.starts_with("/api/backbones/")
 }
 
+/// An error answer with a message and a code.
 fn error(status: u16, code: &str, message: impl Into<String>) -> (u16, Value) {
     (status, json!({"error": message.into(), "code": code}))
 }
@@ -49,6 +51,7 @@ pub fn parse_duration(text: &str) -> Result<Option<u64>, String> {
     }
 }
 
+/// An audit entry of a change to the hubs by a signed-in person.
 fn entry(caller: &Caller, action: &str, target: &str, before: Value, after: Value, outcome: &str, note: &str) -> Entry {
     Entry {
         actor: caller.login.clone(), via: "session".into(), ip: caller.ip.clone(), action: action.into(), row: Some("backbones".into()), target: target.into(),
@@ -68,6 +71,9 @@ pub fn api(data_dir: &Path, method: &str, path: &str, body: &[u8], caller: &Call
     }
 }
 
+/// Handles one `/api/backbones/` request for the hubs that may see this server. A ceiling above read only is set
+/// only by a person with change on the matching remote row. Pairing, cancel, ceiling and revoke are written to
+/// the audit log.
 pub fn api_at(service: &Arc<Service>, method: &str, path: &str, body: &[u8], caller: &Caller, now: u64) -> (u16, Value) {
     let json_body: Value = if method == "POST" { serde_json::from_slice(body).unwrap_or(Value::Null) } else { Value::Null };
     if method == "POST" && !json_body.is_object() {

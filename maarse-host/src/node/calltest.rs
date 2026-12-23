@@ -36,6 +36,7 @@ const ECHO_DELAY: Duration = Duration::from_millis(rule::ECHO_DELAY_MS);
 /// A call nobody hangs up ends by itself.
 const MAX_CALL: Duration = Duration::from_millis(rule::MAX_CALL_MS);
 
+/// The test call in progress.
 struct Call {
     peer: Address,
     id: u32,
@@ -46,6 +47,7 @@ struct Call {
     echo: VecDeque<(Instant, Vec<u8>)>,
 }
 
+/// The call test service: the music, whether it is on, and the call.
 #[derive(Default)]
 pub(super) struct CallTest {
     music: Option<Vec<Vec<u8>>>,
@@ -54,6 +56,7 @@ pub(super) struct CallTest {
 }
 
 impl CallTest {
+    /// Turns the service on when `<data>/calltest` exists and loads its music.
     pub(super) fn load(data_dir: &std::path::Path) -> Self {
         let dir = data_dir.join("calltest");
         if !dir.is_dir() {
@@ -75,11 +78,13 @@ impl CallTest {
         Self { music: music.filter(|m| m.len() >= 3), enabled: true, call: None }
     }
 
+    /// Whether the node answers test calls.
     pub(super) fn enabled(&self) -> bool {
         self.enabled
     }
 }
 
+/// A call packet: kind, call id and data.
 fn packet(kind: u8, id: u32, extra: &[u8]) -> Vec<u8> {
     let mut p = vec![content::CALL, kind];
     p.extend_from_slice(&id.to_le_bytes());

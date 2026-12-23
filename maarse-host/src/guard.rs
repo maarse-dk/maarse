@@ -23,6 +23,7 @@ fn now_ms() -> u64 {
     START.get_or_init(Instant::now).elapsed().as_millis() as u64
 }
 
+/// Everything the guard keeps: open links, bans, the block list and the DHT windows.
 #[derive(Default)]
 struct State {
     active: HashMap<IpAddr, usize>,
@@ -35,17 +36,21 @@ struct State {
     refused: u64,
 }
 
+/// The guard's state, one per process.
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
+/// Runs `f` on the state with the lock held; `f` must not call `with` again.
 fn with<T>(f: impl FnOnce(&mut State) -> T) -> T {
     let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
     f(s.get_or_insert_with(State::default))
 }
 
+/// Bytes as lower-case hex.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// A node address written as 32 hex digits.
 fn parse_node(s: &str) -> Option<Address> {
     let s = s.trim();
     let b: Vec<u8> = (0..s.len()).step_by(2).filter_map(|i| s.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok())).collect();
@@ -67,6 +72,7 @@ pub fn init(data_dir: &std::path::Path, cli: &[String]) {
     });
 }
 
+/// Adds a node address, IP address or network to the block list; `false` if the text is none of these.
 fn add_entry(s: &mut State, e: &str) -> bool {
     if let Some(a) = parse_node(e) {
         if !s.blocked_nodes.contains(&a) {
@@ -83,6 +89,7 @@ fn add_entry(s: &mut State, e: &str) -> bool {
     false
 }
 
+/// Writes the block list to `blocked.txt`. Errors are ignored.
 fn save(s: &State) {
     let Some(f) = &s.file else { return };
     let mut text = String::from("# Blocked IP addresses, networks (a.b.c.d/24) and node addresses (32 hex), one per line.\n");
@@ -117,6 +124,8 @@ pub fn entry_ref(entry: &str) -> String {
     format!("ref:{:016x}", KEY.get_or_init(std::hash::RandomState::new).hash_one(entry))
 }
 
+/// Removes a block list entry, given in full or as its `entry_ref`, and lifts the bans of the addresses it covers.
+/// Returns whether the block list changed (lifting only a ban gives `false`).
 pub fn unblock(entry: &str) -> bool {
     let found = entry.starts_with("ref:").then(|| {
         json()["blocked"].as_array().into_iter().flatten().filter_map(|v| v.as_str()).find(|e| entry_ref(e) == entry).map(str::to_string)
@@ -141,6 +150,7 @@ pub fn unblock(entry: &str) -> bool {
     })
 }
 
+/// Whether this node address is on the block list.
 pub fn node_blocked(a: &Address) -> bool {
     with(|s| s.blocked_nodes.contains(a))
 }
@@ -165,6 +175,7 @@ fn refusal(s: &mut State, ip: &IpAddr) -> Option<String> {
 pub struct Ticket(IpAddr);
 
 impl Drop for Ticket {
+    /// Gives the connection's place back.
     fn drop(&mut self) {
         let ip = self.0;
         with(|s| {
@@ -235,6 +246,7 @@ pub fn ban(ip: IpAddr, d: Duration, why: &str) {
 pub struct Rate(pub LinkRate);
 
 impl Default for Rate {
+    /// Full buckets, counted from now.
     fn default() -> Self {
         Rate(LinkRate::new(now_ms()))
     }

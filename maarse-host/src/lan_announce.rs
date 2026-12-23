@@ -35,6 +35,7 @@ mod imp {
         if s.is_empty() { "maarse".into() } else { s.to_string() }
     }
 
+    /// Announces the web client on the local network with mDNS and keeps the announcement running.
     pub fn start(addr: SocketAddr) -> Result<(), String> {
         let name = computer_name();
         let daemon = mdns_sd::ServiceDaemon::new().map_err(|e| e.to_string())?;
@@ -52,6 +53,7 @@ mod imp {
 #[cfg(target_os = "android")]
 mod imp {
     use super::*;
+    /// Does nothing on Android.
     pub fn start(_addr: SocketAddr) -> Result<(), String> {
         Ok(())
     }

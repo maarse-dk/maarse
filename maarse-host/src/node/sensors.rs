@@ -20,6 +20,7 @@ static LAST_SAVE: AtomicI64 = AtomicI64::new(0);
 const CHUNK: usize = 180;
 
 impl Node {
+    /// Opens the sensor store and the catalog in the data folder.
     pub(super) fn sensors_open(&mut self) {
         #[cfg(test)]
         let _shared = crate::sensors::TEST_STORE_GUARD.read().unwrap_or_else(|e| e.into_inner());

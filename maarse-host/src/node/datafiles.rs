@@ -12,6 +12,7 @@ pub(super) fn zero_half(key: &[u8]) -> bool {
     key.chunks(32).any(|half| half.iter().all(|b| *b == 0))
 }
 
+/// Saves the bytes of a damaged file as `<name>.damaged` and says so.
 pub(super) fn keep_copy(dir: &Path, name: &str, bytes: &[u8]) {
     let copy = dir.join(format!("{name}.damaged"));
     match crate::private_file::write(&copy, bytes, true) {
@@ -20,6 +21,7 @@ pub(super) fn keep_copy(dir: &Path, name: &str, bytes: &[u8]) {
     }
 }
 
+/// The bytes of a data file; `None` if it is missing or unreadable.
 fn read(dir: &Path, name: &str) -> Option<Vec<u8>> {
     match fs::read(dir.join(name)) {
         Ok(bytes) => Some(bytes),

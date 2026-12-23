@@ -5,6 +5,7 @@
 //! reply files in `meshcore-nodes/gateway-<id>-rpc/` (the worker's own `ConfigRpc.h`), and reads the
 //! status the worker keeps in `hybrid-<id>.json` and the schema it caches in `gateway-<id>-schema.json`.
 //! Everything here is for the logged-in administrator; the web layer checks the login and the origin.
+//! Signed commands from a hub reach the same routes through `hubs/exec.rs`.
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, VecDeque};
 use std::fs;
@@ -39,17 +40,20 @@ static TERMINAL_TIMES: Mutex<BTreeMap<String, VecDeque<Instant>>> = Mutex::new(B
 static TERMINAL_BUSY: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static AUDIT_LOCK: Mutex<()> = Mutex::new(());
 
+/// Status code and JSON body of one reply.
 pub(crate) type Answer = (u16, Value);
 
+/// Locks the mutex, also when a panicking thread has poisoned it.
 pub(crate) fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
 
+/// A reply that carries only an error message.
 pub(crate) fn fail(status: u16, message: &str) -> Answer {
     (status, json!({"error": message}))
 }
 
-/// Who asked: the administrator's address, for the audit log.
+/// Who asked, for the audit log: the administrator's IP address, or `hub:<who>` for a command from a hub.
 pub struct Caller<'a> {
     pub ip: &'a str,
 }
@@ -64,6 +68,8 @@ pub fn is_route(path: &str) -> bool {
     split(path).is_some()
 }
 
+/// The gateway id and the part of a management path; `None` unless the id is `g1` to `g99` (no leading zero) and
+/// the part is in `PARTS`.
 fn split(path: &str) -> Option<(&str, &str)> {
     let rest = path.strip_prefix("/api/meshcore/gateway/")?;
     let (id, part) = rest.split_once('/')?;
@@ -105,16 +111,20 @@ pub fn handle(data: &Path, method: &str, path: &str, query: &str, body: &Value, 
 
 // ---------- the worker's files ----------
 
+/// The worker's status file of a gateway.
 pub(crate) fn hybrid_file(data: &Path, id: &str) -> PathBuf {
     gateway::nodes_folder(data).join(format!("hybrid-{id}.json"))
 }
+/// Where the worker caches the settings schema of a gateway.
 fn schema_file(data: &Path, id: &str) -> PathBuf {
     gateway::nodes_folder(data).join(format!("gateway-{id}-schema.json"))
 }
+/// The folder for request and reply files between the server and the worker of a gateway.
 pub(crate) fn rpc_folder(data: &Path, id: &str) -> PathBuf {
     gateway::nodes_folder(data).join(format!("gateway-{id}-rpc"))
 }
 
+/// The file as JSON, or `None` if it cannot be read or parsed. Bytes that are not UTF-8 are replaced.
 pub(crate) fn read_json(path: &Path) -> Option<Value> {
     let bytes = fs::read(path).ok()?;
     serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()
@@ -195,6 +205,8 @@ pub(crate) fn rpc(data: &Path, id: &str, op: &str, flags: &str, payload: &str, w
 
 // ---------- status and schema ----------
 
+/// The dashboard status of a gateway: what the worker last wrote, whether the worker and radio are connected, the
+/// radio time numbers, and whether the status is at most `STATUS_FRESH` seconds old.
 fn status(data: &Path, id: &str) -> Answer {
     let file = read_json(&hybrid_file(data, id));
     let now = gateway::unix_now();
@@ -225,6 +237,8 @@ fn status(data: &Path, id: &str) -> Answer {
     )
 }
 
+/// The settings schema from the radio, or the cached one (marked `cached`) when the request fails for any other
+/// reason than missing hybrid firmware.
 fn schema(data: &Path, id: &str) -> Answer {
     match rpc(data, id, "schema", "", "", Duration::from_secs(16)) {
         Ok(reply) => (200, json!({"schema": reply["data"], "cached": false})),
@@ -246,6 +260,7 @@ fn schema_entries(schema: &Value) -> Vec<&Value> {
     list.as_array().map(|items| items.iter().collect()).unwrap_or_default()
 }
 
+/// Whether the name of a key contains one of `SECRET_PARTS`, ignoring case.
 fn is_secret_name(key: &str) -> bool {
     let lower = key.to_ascii_lowercase();
     SECRET_PARTS.iter().any(|part| lower.contains(part))
@@ -271,12 +286,15 @@ fn secret(key: &str, known: &[String]) -> bool {
     known.iter().any(|k| k == key) || is_secret_name(key)
 }
 
+/// Whether the text can be a setting name: 1 to 48 ASCII letters, digits, `.`, `_` or `-`.
 fn valid_key(key: &str) -> bool {
     (1..=48).contains(&key.len()) && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_' || b == b'-')
 }
 
 // ---------- settings ----------
 
+/// Reads all settings, or the one named by `key=` in the query. Secret settings are reported only as set or not
+/// set.
 fn config_get(data: &Path, id: &str, query: &str) -> Answer {
     let key = query.split('&').find_map(|kv| kv.strip_prefix("key=")).unwrap_or("");
     if !key.is_empty() && !valid_key(key) {
@@ -371,6 +389,9 @@ fn check_value(key: &str, value: &Value, entry: Option<&Value>) -> Result<(), St
     Ok(())
 }
 
+/// Changes up to `MAX_KEYS` settings. Each is checked against the cached schema, and names in `LOCAL_ONLY` are
+/// refused. The attempt is written to the audit log with secrets hidden. With `trial` the answer says the change
+/// reverts after 60 seconds.
 fn config_put(data: &Path, id: &str, body: &Value, caller: &Caller) -> Answer {
     let Some(values) = body["values"].as_object().filter(|map| !map.is_empty()) else {
         return fail(400, "Send the settings as {\"values\": {...}}.");
@@ -434,6 +455,7 @@ fn config_put(data: &Path, id: &str, body: &Value, caller: &Caller) -> Answer {
     }
 }
 
+/// Passes `confirm` or `revert` of a trial change to the worker and logs the result.
 fn confirm_or_revert(data: &Path, id: &str, op: &str, caller: &Caller) -> Answer {
     let line = format!("config {op}");
     match rpc(data, id, op, "", "", Duration::from_secs(10)) {
@@ -482,6 +504,7 @@ pub fn mask_command(line: &str, known: &[String]) -> String {
     words.join(" ")
 }
 
+/// Refuses an empty command, one over `MAX_COMMAND` bytes and one with control characters.
 fn valid_command(line: &str) -> Result<(), &'static str> {
     if line.trim().is_empty() {
         return Err("Type a command.");
@@ -495,6 +518,8 @@ fn valid_command(line: &str) -> Result<(), &'static str> {
     Ok(())
 }
 
+/// Runs one terminal command on the gateway: refused commands and results go to the audit log with secrets hidden.
+/// One command per gateway at a time and at most `TERMINAL_PER_MINUTE` a minute (both answer 429).
 fn terminal(data: &Path, id: &str, body: &Value, caller: &Caller) -> Answer {
     let line = body["command"].as_str().unwrap_or("").trim().to_string();
     let known = secret_keys(read_json(&schema_file(data, id)).as_ref());
@@ -564,6 +589,8 @@ pub(crate) fn audit(data: &Path, id: &str, caller: &Caller, kind: &str, command:
     }
 }
 
+/// The last entries for one gateway from the current audit log (`limit=`, default 200, 1 to 1000). The moved-aside
+/// file is not read.
 fn audit_read(data: &Path, id: &str, query: &str) -> Answer {
     let limit = query.split('&').find_map(|kv| kv.strip_prefix("limit=")).and_then(|v| v.parse::<usize>().ok()).unwrap_or(200).clamp(1, 1000);
     let text = fs::read(gateway::nodes_folder(data).join(AUDIT_FILE)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();

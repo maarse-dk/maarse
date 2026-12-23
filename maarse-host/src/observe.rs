@@ -66,6 +66,7 @@ static FEED: Mutex<Feed> = Mutex::new(Feed {
     radio_day: None,
 });
 
+/// Sets up the public feed: its channels and whether it is on.
 pub fn enable_public_feed(enabled: bool, auto_channels: bool, channels: &[PublicChannel]) {
     let mut feed = FEED.lock().unwrap_or_else(|err| err.into_inner());
     feed.channels = channels
@@ -78,10 +79,12 @@ pub fn enable_public_feed(enabled: bool, auto_channels: bool, channels: &[Public
     ENABLED.store(enabled, Ordering::Relaxed);
 }
 
+/// Is the public feed on?
 pub fn public_enabled() -> bool {
     ENABLED.load(Ordering::Relaxed)
 }
 
+/// A collector to report observations to: its peer link and identity.
 #[derive(Clone, Debug)]
 pub struct Target {
     pub link: String,
@@ -89,6 +92,7 @@ pub struct Target {
 }
 
 impl Target {
+    /// Parses `host:port@identity` of a collector.
     pub fn parse(value: &str) -> Result<Self, String> {
         let Some((peer, key)) = value.rsplit_once('@') else {
             return Err("--observe-to expects host:port@128-hex collector identity".into());
@@ -109,6 +113,7 @@ impl Target {
     }
 }
 
+/// An open channel whose messages the public feed shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PublicChannel {
     pub name: String,
@@ -118,7 +123,9 @@ pub struct PublicChannel {
 }
 
 impl PublicChannel {
+    /// Parses `public` or `#name`, optionally with `@region`.
     pub fn parse(value: &str) -> Result<Self, String> {
+        /// A channel or region name is not empty and has no `@` or control characters.
         fn valid(name: &str) -> bool {
             !name.is_empty() && !name.contains('@') && !name.chars().any(char::is_control)
         }
@@ -149,30 +156,36 @@ impl PublicChannel {
         })
     }
 
+    /// The channel named in a channel frame.
     pub fn from_frame(frame: &[u8]) -> Option<Self> {
         let name = std::str::from_utf8(frame.strip_prefix(CHANNEL_PREFIX)?).ok()?;
         Self::parse(name).ok()
     }
 
+    /// The channel frame that names this channel.
     pub fn frame(&self) -> Vec<u8> {
         [CHANNEL_PREFIX, self.name.as_bytes()].concat()
     }
 
+    /// Destination address and region of the channel's packets.
     pub fn route(&self) -> (Address, u16) {
         (self.address, self.region)
     }
 
+    /// Is the packet a flooded message on this channel?
     pub fn is_for(&self, header: &maarse_core::Header) -> bool {
         header.ptype == PacketType::Channel
             && header.path.is_none()
             && self.route() == (header.dest, header.region)
     }
 
+    /// The channel of a packet, when the name and key are those of an open channel.
     pub fn from_local(name: &str, key: &[u8; 32], header: &maarse_core::Header) -> Option<Self> {
         let channel = Self::parse(name).ok()?;
         (channel.key == *key && channel.is_for(header)).then_some(channel)
     }
 
+    /// The built-in public channel, when the packet is on it.
     pub fn builtin(header: &maarse_core::Header) -> Option<Self> {
         let key = public_channel_key();
         let address = channel_address(&key);
@@ -226,6 +239,7 @@ impl PublicChannel {
     }
 }
 
+/// One packet observation.
 #[derive(Clone, Copy)]
 pub struct Sample {
     pid: u64,
@@ -242,10 +256,12 @@ pub struct Sample {
     path_len: u8,
 }
 
+/// The ID of a packet.
 fn packet_id(packet: &Packet<'_>) -> u64 {
     maarse_core::dedup::packet_id(packet.header.ptype, &packet.header.dest, packet.payload)
 }
 
+/// Unix time in milliseconds.
 fn now_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -254,6 +270,7 @@ fn now_ms() -> u64 {
 }
 
 impl Sample {
+    /// Describes a packet as heard or sent now; SNR only for radio reception.
     pub fn new(packet: &Packet<'_>, transport: &str, tx: bool, snr: Option<i8>) -> Self {
         let mut path = [0u16; MAX_PATH];
         let mut path_len = 0u8;
@@ -280,15 +297,18 @@ impl Sample {
         }
     }
 
+    /// The repeater ids of the path.
     fn path(&self) -> &[u16] {
         &self.path[..self.path_len as usize]
     }
 
+    /// The size of the sample's row in a report.
     fn row_len(&self) -> usize {
         ROW + 2 * self.path_len as usize
     }
 }
 
+/// Observations: what is reported to a collector, and what is taken from reporters.
 pub struct Observers {
     pub target: Option<Target>,
     allowed: HashMap<Address, PublicIdentity>,
@@ -307,6 +327,7 @@ pub struct Observers {
 }
 
 impl Observers {
+    /// A new observer state with a random session id.
     pub fn new(target: Option<Target>, allowed: &[PublicIdentity], open: bool, fixed: bool, radio_only: bool) -> Self {
         Self {
             target,
@@ -322,13 +343,16 @@ impl Observers {
         }
     }
 
+    /// Are reports from others taken?
     pub fn collecting(&self) -> bool {
         !self.allowed.is_empty() || self.open
     }
+    /// Is anything reported or collected?
     pub fn enabled(&self) -> bool {
         self.target.is_some() || self.collecting()
     }
 
+    /// Records a sample: shown in our own feed and queued for the collector.
     pub fn record(&mut self, observer: Address, sample: Sample, publish_locally: bool) {
         if publish_locally {
             publish(observer, sample, Trust::Verified);
@@ -341,6 +365,7 @@ impl Observers {
         }
     }
 
+    /// Shows an announce in the feed and keeps it in the public history.
     pub fn publish_announce(&self, observer: Address, mut sample: Sample, subject: Option<Address>) {
         sample.subject = subject;
         if let Some(addr) = subject {
@@ -349,6 +374,7 @@ impl Observers {
         publish(observer, sample, Trust::Verified);
     }
 
+    /// Builds a sealed report of the samples from the last 2 s; `None` without a collector or samples.
     pub fn report(&mut self, me: &Identity) -> Option<Vec<u8>> {
         let target = self.target.as_ref()?;
         let time = now_ms();
@@ -453,6 +479,7 @@ impl Observers {
     }
 }
 
+/// Reads the plain text of a report; `None` when any part is malformed.
 fn decode(plain: &[u8]) -> Option<(u64, u32, u64, bool, Vec<Sample>)> {
     if !plain.starts_with(CONTEXT) || plain.len() < HEADER + ROW || plain.len() > HEADER + ROOM {
         return None;
@@ -500,6 +527,7 @@ fn decode(plain: &[u8]) -> Option<(u64, u32, u64, bool, Vec<Sample>)> {
     Some((session, seq, time, fixed, samples))
 }
 
+/// What the public feed is built from.
 struct Feed {
     sequence: u64,
     observations: VecDeque<Observation>,
@@ -508,6 +536,7 @@ struct Feed {
     radio_day: Option<RadioDay>,
 }
 
+/// Radio packets counted for one UTC day.
 struct RadioDay {
     utc_day: u64,
     packets: HashSet<u64>,
@@ -517,6 +546,7 @@ struct RadioDay {
 }
 
 impl RadioDay {
+    /// An empty day.
     fn new(utc_day: u64) -> Self {
         Self {
             utc_day,
@@ -527,6 +557,7 @@ impl RadioDay {
         }
     }
 
+    /// Counts an observation; distinct packets stop being counted at the cap.
     fn add(&mut self, observer: Address, pid: u64) {
         self.observations += 1;
         self.sites.insert(observer);
@@ -538,6 +569,7 @@ impl RadioDay {
     }
 }
 
+/// An observation as the public feed shows it.
 #[derive(Clone, Serialize)]
 struct Observation {
     #[serde(skip)]
@@ -559,6 +591,7 @@ struct Observation {
     path: Vec<String>,
 }
 
+/// A decrypted message of an open channel.
 #[derive(Clone, Serialize)]
 struct ChannelMessage {
     #[serde(skip)]
@@ -575,6 +608,7 @@ struct ChannelMessage {
     packet: Option<String>,
 }
 
+/// The public id of a packet group: a salted hash of the packet ID.
 fn group_id(pid: u64) -> String {
     let digest = Sha256::new()
         .chain_update(*GROUP_SALT)
@@ -596,6 +630,7 @@ fn observer_label(observer: Address, trust: Trust, day: u64) -> String {
     crate::debug::hex(&digest[..16])
 }
 
+/// Adds a sample to the public feed and the day's count.
 fn publish(observer: Address, sample: Sample, trust: Trust) {
     let mut feed = FEED.lock().unwrap_or_else(|err| err.into_inner());
     if sample.transport != 2 && !sample.tx {
@@ -634,6 +669,7 @@ fn publish(observer: Address, sample: Sample, trust: Trust) {
     });
 }
 
+/// The observations of one packet.
 #[derive(Serialize)]
 struct Group<'a> {
     id: String,
@@ -645,6 +681,7 @@ struct Group<'a> {
     observers: HashSet<&'a str>,
 }
 
+/// The public feed as JSON: packets of the last 2 minutes and channel messages of the last day.
 pub fn public_feed() -> String {
     let now = now_ms();
     let (observations, messages, channels, radio_today) = {

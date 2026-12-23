@@ -37,6 +37,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub(super) use maarse_hostrules::pagelock::{outside_code, strip_locks, with_previews};
 use maarse_hostrules::pagelock::{Lock, board_line, clean_note, has_board, hex, is_note, lock_folders, lock_of, may_note, note_line, parse_hex};
 
+/// Unix time in seconds.
 pub(super) fn unix_now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -207,7 +208,7 @@ impl Node {
 // each, base64url), drawn blurred until a real copy arrives. About 35 bytes
 // per picture, made once per file and kept in memory.
 
-/// The preview token of a picture file, e.g. `~1200x800:Aa0…`.
+/// The preview token of a picture file: its size and 24 characters of colour.
 pub(crate) fn preview_token(data: &[u8]) -> Option<String> {
     let img = super::pages::decode_picture(data)?;
     let (w, h) = (img.width(), img.height());

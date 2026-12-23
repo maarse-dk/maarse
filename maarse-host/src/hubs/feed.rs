@@ -29,31 +29,38 @@ pub trait FeedSource: Send + Sync {
     fn version(&self) -> String;
 }
 
+/// The feed source of the running program; `dir` is its data folder.
 pub struct LiveSource {
     pub dir: std::path::PathBuf,
 }
 
 impl FeedSource for LiveSource {
+    /// The telemetry of this process, `null` when it cannot be read.
     fn telemetry(&self) -> Value {
         serde_json::from_str(&crate::debug::telemetry()).unwrap_or(Value::Null)
     }
 
+    /// The host's snapshot, `null` when it cannot be read.
     fn snapshot(&self) -> Value {
         serde_json::from_str(&crate::debug::snapshot()).unwrap_or(Value::Null)
     }
 
+    /// The newest traffic events of the kinds asked for.
     fn events(&self, session: &str, since: u64, kinds: &[&str], limit: usize, first: usize) -> crate::debug::EventPage {
         crate::debug::events_after(session, since, kinds, limit, first)
     }
 
+    /// The MeshCore gateway status.
     fn gateways(&self) -> Value {
         crate::meshcore_gateway::status()
     }
 
+    /// Seconds this server has been running, 0 when not known.
     fn uptime_s(&self) -> u64 {
         serde_json::from_str::<Value>(&crate::service::status_json(&self.dir)).ok().and_then(|v| v["uptime_s"].as_u64()).unwrap_or(0)
     }
 
+    /// The version of this program.
     fn version(&self) -> String {
         crate::VERSION.to_string()
     }
@@ -82,6 +89,7 @@ pub fn scrub(text: &str) -> String {
     out
 }
 
+/// One run of hex digits, dots and colons with an IP address cut short; anything that is not an address is returned unchanged.
 fn scrub_run(run: &str) -> String {
     // A trailing dot or colon belongs to the sentence, not the address.
     let trimmed = run.trim_end_matches(['.', ':']);
@@ -101,10 +109,12 @@ fn scrub_run(run: &str) -> String {
     run.to_string()
 }
 
+/// A text value with IP addresses cut short.
 fn text(v: &Value) -> String {
     scrub(v.as_str().unwrap_or(""))
 }
 
+/// The value if it is a number, else 0.
 fn number(v: &Value) -> Value {
     if v.is_number() { v.clone() } else { json!(0) }
 }
@@ -156,6 +166,7 @@ pub(super) struct Connected {
 }
 
 impl Connected {
+    /// Reads the connected links and backbone tags out of a snapshot.
     pub(super) fn read(snapshot: &Value) -> Connected {
         let links = snapshot["links"].as_array().map(|list| list.iter().filter_map(|l| Some((l["name"].as_str()?.to_string(), l["caps"]["server"].as_bool()))).collect());
         let mut tags: HashMap<String, Option<String>> = HashMap::new();
@@ -183,6 +194,7 @@ struct Group {
     tag: Option<Option<String>>,
 }
 
+/// Adds an array of counters to a sum, element by element.
 fn add_counts(sum: &mut Vec<u64>, counts: &Value) {
     let Some(counts) = counts.as_array() else { return };
     sum.resize(sum.len().max(counts.len()), 0);
@@ -191,6 +203,7 @@ fn add_counts(sum: &mut Vec<u64>, counts: &Value) {
     }
 }
 
+/// The feed's link lines: links with the same shortened name and kind added together, at most `MAX_LINKS`, those up first.
 fn links(telemetry: &Value, snapshot: &Value, now: u64) -> Vec<Value> {
     let Some(map) = telemetry["links"].as_object() else { return Vec::new() };
     let connected = Connected::read(snapshot);
@@ -228,6 +241,7 @@ fn links(telemetry: &Value, snapshot: &Value, now: u64) -> Vec<Value> {
     })).collect()
 }
 
+/// The gateways as the feed carries them.
 fn gateways(status: &Value) -> Vec<Value> {
     status["gateways"].as_array().map(|list| list.iter().map(|g| json!({
         "id": text(&g["id"]), "name": text(&g["name"]), "up": g["gatewayConnected"].as_bool().unwrap_or(false),
@@ -238,6 +252,7 @@ fn gateways(status: &Value) -> Vec<Value> {
     })).collect()).unwrap_or_default()
 }
 
+/// An alarm for each gateway that is not connected or whose radio worker is not.
 fn alarms(gateways: &[Value]) -> Vec<Value> {
     let mut list = Vec::new();
     for g in gateways {
@@ -259,6 +274,7 @@ pub struct Identity<'a> {
     pub ceiling_until: Option<u64>,
 }
 
+/// Builds the feed payload for one hub: the minutes after `since`, links, counts, delivery numbers, gateways and alarms.
 pub fn build(source: &dyn FeedSource, who: &Identity, since: u64, now: u64) -> Value {
     let telemetry = source.telemetry();
     let series: Vec<Value> = telemetry["minutes"].as_array().map(|a| a.iter().filter(|m| m["t"].as_u64().unwrap_or(0) > since).map(minute).collect()).unwrap_or_default();

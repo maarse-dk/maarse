@@ -18,6 +18,7 @@ const MAX_CONVERSATIONS: usize = 30;
 
 static IMPORTING: Mutex<()> = Mutex::new(());
 
+/// One contact from a MeshCore export.
 pub struct Contact {
     key: String,
     name: String,
@@ -25,12 +26,14 @@ pub struct Contact {
     flags: u8,
 }
 
+/// What is taken from a MeshCore export.
 pub struct Export {
     private_key: String,
     channels: Vec<(String, String)>,
     contacts: Vec<Contact>,
 }
 
+/// Whether the text is exactly `length` hex digits.
 fn hex_of_length(value: &str, length: usize) -> bool {
     value.len() == length && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
@@ -50,6 +53,7 @@ fn local_channel_name(name: &str) -> String {
     out.trim_end_matches('-').to_string()
 }
 
+/// Reads a private key or a MeshCore export; contacts are ordered favourites first and bad entries are left out.
 pub fn parse(text: &str) -> Result<Export, &'static str> {
     const NO_KEY: &str = "No private key found. Paste the 128 hex digits, or the MeshCore export with the private key included.";
     if text.len() > MAX_BYTES {

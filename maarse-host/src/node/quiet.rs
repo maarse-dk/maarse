@@ -41,6 +41,7 @@ fn announce_says(payload: &[u8]) -> u64 {
 }
 
 impl Node {
+    /// How often this node announces by itself.
     pub(super) fn send_interval(&self) -> Duration {
         interval(self.send_every_s, self.router.role)
     }

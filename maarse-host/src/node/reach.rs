@@ -26,10 +26,12 @@ pub(super) struct Heard {
 }
 
 impl Heard {
+    /// An address heard just now.
     fn new(announce: Vec<u8>, hops: u8, lifetime: Duration) -> Self {
         Self { announce, hops, published: None, seen: Instant::now(), lifetime }
     }
 
+    /// Is it still alive at `now`?
     pub(super) fn alive(&self, now: Instant) -> bool {
         now.saturating_duration_since(self.seen) < self.lifetime
     }

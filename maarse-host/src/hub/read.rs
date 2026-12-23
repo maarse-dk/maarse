@@ -41,12 +41,14 @@ fn fresh_secs(table: &str) -> u64 {
     }
 }
 
+/// Why a read of a backbone failed: a code and a message.
 #[derive(Clone)]
 struct Failed {
     code: String,
     message: String,
 }
 
+/// A `Failed` with this code and message.
 fn failed(code: &str, message: impl Into<String>) -> Failed {
     Failed { code: code.into(), message: message.into() }
 }
@@ -89,6 +91,7 @@ struct Ring {
     flight: u64,
 }
 
+/// An event's number in the backbone's ring; 0 if it has none.
 fn seq(event: &Value) -> u64 {
     event["seq"].as_u64().unwrap_or(0)
 }
@@ -106,6 +109,7 @@ impl Ring {
         ring
     }
 
+    /// Adds the events after those already held, notes what was not sent and keeps at most `RING` events.
     fn add(&mut self, reply: Reply) {
         if reply.skipped > 0 {
             self.holes.push((self.next, reply.skipped));
@@ -159,11 +163,13 @@ type Slot = Arc<(Mutex<Shelf>, Condvar)>;
 #[derive(Default)]
 pub struct Reads(Mutex<HashMap<String, Slot>>);
 
+/// Locks the mutex, also when a panicking thread has poisoned it.
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl Reads {
+    /// The shelf of one backbone, made if there is none.
     fn slot(&self, id: &str) -> Slot {
         lock(&self.0).entry(id.to_string()).or_default().clone()
     }
@@ -204,6 +210,7 @@ struct Ask {
     limit: usize,
 }
 
+/// The request in the form it is sent and kept; `None` if the table or an argument is not allowed.
 fn ask(table: &str, args: &Value) -> Option<Ask> {
     let (table, args, since, limit) = match query(table, args)? {
         Query::Nodes { within, q, limit } => ("nodes", json!({"within": within, "q": q, "limit": limit}), (String::new(), 0), limit),
@@ -214,6 +221,7 @@ fn ask(table: &str, args: &Value) -> Option<Ask> {
     Some(Ask { table, args, key, since, limit })
 }
 
+/// The JSON answer for a person: the items, their age and, when `problem` is given, that they are stale.
 fn answer_of(id: &str, table: &str, reply: &Reply, fetched: u64, now: u64, problem: Option<&Failed>) -> Value {
     let mut out = json!({
         "ok": true, "id": id, "table": table, "fetched": fetched, "ageS": now.saturating_sub(fetched), "stale": problem.is_some(),
@@ -228,6 +236,7 @@ fn answer_of(id: &str, table: &str, reply: &Reply, fetched: u64, now: u64, probl
     out
 }
 
+/// The JSON answer when nothing can be shown.
 fn no_answer(id: &str, table: &str, failure: &Failed) -> Value {
     json!({"ok": false, "id": id, "table": table, "code": failure.code, "message": failure.message})
 }
@@ -262,6 +271,7 @@ fn accept(envelope: &Value, key: &str, credential: &str, table: &str, nonce: &st
     Ok(Reply { total, matched, truncated: payload["truncated"] == true, items, session: session.to_string(), next: number("next"), skipped: number("skipped") })
 }
 
+/// What a read needs to know about a connected backbone.
 struct Peer {
     name: String,
     state: State,
@@ -270,6 +280,7 @@ struct Peer {
     credential: String,
 }
 
+/// The current state, key and credential of a connected backbone; `None` if it is not connected.
 fn peer(hub: &Hub, id: &str, now: u64) -> Option<Peer> {
     let inner = hub.lock();
     let conn = inner.saved.backbones.iter().find(|c| c.id == id)?;
@@ -420,6 +431,7 @@ fn read(hub: &Hub, id: &str, ask: Ask, now: u64) -> Value {
     answer
 }
 
+/// An error answer with a message and a code.
 fn error(status: u16, code: &str, message: &str) -> (u16, Value) {
     (status, json!({"error": message, "code": code}))
 }

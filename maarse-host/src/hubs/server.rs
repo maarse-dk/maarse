@@ -49,19 +49,23 @@ pub const FEED_DOMAIN: &[u8] = b"maarse/hub-feed/v1\n";
 /// Signed in front of the answer to a command.
 pub const REPLY_DOMAIN: &[u8] = b"maarse/hub-reply/v1\n";
 
+/// The status and JSON body of an answer.
 pub struct Response {
     pub status: u16,
     pub body: Value,
 }
 
+/// An answer with this status and body.
 pub(super) fn reply(status: u16, body: Value) -> Response {
     Response { status, body }
 }
 
+/// A refusal with a fixed code and a message.
 pub(super) fn fail(status: u16, code: &str, message: &str) -> Response {
     reply(status, json!({"ok": false, "code": code, "message": message}))
 }
 
+/// The parts of an HTTP request the feed port uses.
 pub struct Request {
     pub method: String,
     pub path: String,
@@ -96,6 +100,7 @@ pub fn service() -> Option<Arc<Service>> {
 }
 
 impl Service {
+    /// Builds the service; the signing key comes from the seed and no port is open yet.
     pub fn new(
         dir: &Path, source: Box<dyn FeedSource>, exec: Box<dyn Executor>, signing_seed: [u8; 32], address: &str, bind: Option<SocketAddr>, public_host: Option<String>,
     ) -> Service {
@@ -110,6 +115,7 @@ impl Service {
         hex(&self.signer.verifying_key().to_bytes())
     }
 
+    /// The port the feed listens on, `None` when it is not listening.
     pub fn port(&self) -> Option<u16> {
         *self.port.lock().unwrap_or_else(|e| e.into_inner())
     }
@@ -161,6 +167,7 @@ impl Service {
         }
     }
 
+    /// Checks the bearer credential and runs `then` for the hub it belongs to; otherwise answers why not.
     fn with_hub(&self, req: &Request, ip: &str, now: u64, then: impl FnOnce(&HubRecord) -> Response) -> Response {
         match self.hubs.authenticate(&req.bearer, ip, now) {
             Ok(hub) => then(&hub),
@@ -170,6 +177,7 @@ impl Service {
         }
     }
 
+    /// Takes a pairing code and the key of the hub, makes its credential with the ceiling `read`, and writes the audit log.
     fn pair(&self, body: &[u8], ip: &str, now: u64) -> Response {
         let Ok(request) = serde_json::from_slice::<Value>(body) else { return fail(400, "bad_request", "Send JSON.") };
         // One answer for every kind of failure, so the answer does not say whether a code is pending.
@@ -210,6 +218,7 @@ impl Service {
         }
     }
 
+    /// The signed feed, when the ceiling of the hub allows reading.
     fn feed(&self, hub: &HubRecord, query: &str, now: u64) -> Response {
         let ceiling = hub.effective(now);
         if ceiling < Ceiling::Read {
@@ -220,6 +229,7 @@ impl Service {
         reply(200, self.envelope(FEED_DOMAIN, &feed::build(self.source.as_ref(), &who, since, now)))
     }
 
+    /// Runs a signed command and signs the answer, which names the hub and the nonce.
     fn command(&self, hub: &HubRecord, body: &[u8], ip: &str, now: u64) -> Response {
         let cx = Context { dir: &self.dir, hubs: &self.hubs, exec: self.exec.as_ref(), address: &self.address, name: &hub.label };
         let (status, answer) = commands::run(&cx, hub, body, ip, now);
@@ -233,6 +243,7 @@ impl Service {
         reply(status, self.envelope(REPLY_DOMAIN, &payload))
     }
 
+    /// Lowers the ceiling at the hub's own request and writes the audit log when it changed.
     fn lower(&self, hub: &HubRecord, ip: &str, now: u64) -> Response {
         match self.hubs.lower(&hub.id, now) {
             Some((before, after)) => {
@@ -268,6 +279,7 @@ impl Service {
 // Certificates
 // ------------------------------------------------------------------------------------------------------------
 
+/// Whether the text is an IP address or a well formed DNS name.
 pub fn valid_host(host: &str) -> bool {
     host.parse::<std::net::IpAddr>().is_ok()
         || (!host.is_empty()
@@ -277,15 +289,18 @@ pub fn valid_host(host: &str) -> bool {
             }))
 }
 
+/// The text of a file without surrounding white space, empty when it cannot be read.
 fn read_trimmed(path: &Path) -> String {
     std::fs::read_to_string(path).map(|t| t.trim().to_string()).unwrap_or_default()
 }
 
+/// Writes a text file; a private one with restricted access.
 pub(crate) fn write_file(path: &Path, text: &str, private: bool) -> Result<(), String> {
     let result = if private { crate::private_file::write(path, text.as_bytes(), true) } else { std::fs::write(path, text) };
     result.map_err(|e| format!("could not write {}: {e}", path.display()))
 }
 
+/// Sets the period a certificate is valid, from a day before `now`.
 fn validity(params: &mut CertificateParams, now: u64, lifetime: u64) -> Result<(), String> {
     // One day of slack for clock differences between the two servers.
     params.not_before = time::OffsetDateTime::from_unix_timestamp(now as i64 - 86400).map_err(|e| e.to_string())?;
@@ -293,6 +308,7 @@ fn validity(params: &mut CertificateParams, now: u64, lifetime: u64) -> Result<(
     Ok(())
 }
 
+/// The settings of the server's own certificate authority.
 fn ca_params(now: u64) -> Result<CertificateParams, String> {
     let mut params = CertificateParams::default();
     // Shown in the trust store of a device that installs it, so it carries the product name as people read it.
@@ -303,6 +319,7 @@ fn ca_params(now: u64) -> Result<CertificateParams, String> {
     Ok(params)
 }
 
+/// The settings of a server certificate for these hosts.
 fn leaf_params(hosts: &[String], now: u64) -> Result<CertificateParams, String> {
     let mut params = CertificateParams::new(hosts.to_vec()).map_err(|e| e.to_string())?;
     params.distinguished_name.push(DnType::CommonName, hosts.first().map(String::as_str).unwrap_or("maarse"));
@@ -440,6 +457,7 @@ pub fn certificate_pin(dir: &Path) -> Result<String, String> {
     Ok(hex(&Sha256::digest(der.as_ref())))
 }
 
+/// The TLS server settings with the certificate and key of the feed; no client certificate is asked for.
 fn tls_config(dir: &Path) -> Result<Arc<ServerConfig>, String> {
     let cert = std::fs::read(dir.join(CERT_FILE)).map_err(|e| e.to_string())?;
     let key = std::fs::read(dir.join(KEY_FILE)).map_err(|e| e.to_string())?;
@@ -475,6 +493,7 @@ pub fn start_listening(service: &Arc<Service>, bind: SocketAddr) -> Result<u16, 
     Ok(actual)
 }
 
+/// Serves each connection in its own thread and drops new ones while `MAX_OPEN` are open.
 fn accept_loop(listener: TcpListener, service: Arc<Service>) {
     for socket in listener.incoming().flatten() {
         if OPEN.load(Ordering::Relaxed) >= MAX_OPEN {
@@ -496,6 +515,7 @@ struct Limited {
 }
 
 impl Read for Limited {
+    /// Reads from the socket until the deadline of the request has passed.
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
         let left = self.deadline.checked_duration_since(Instant::now()).filter(|d| !d.is_zero()).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::TimedOut, "request too slow"))?;
         self.socket.set_read_timeout(Some(left.min(Duration::from_secs(5))))?;
@@ -504,14 +524,17 @@ impl Read for Limited {
 }
 
 impl Write for Limited {
+    /// Writes to the socket.
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
         self.socket.write(buf)
     }
+    /// Flushes the socket.
     fn flush(&mut self) -> std::io::Result<()> {
         self.socket.flush()
     }
 }
 
+/// One connection: TLS handshake, one request, one answer.
 fn serve(socket: TcpStream, service: &Service) -> std::io::Result<()> {
     let ip = socket.peer_addr().map(|a| a.ip().to_string()).unwrap_or_default();
     socket.set_write_timeout(Some(Duration::from_secs(5)))?;
@@ -536,6 +559,7 @@ fn serve(socket: TcpStream, service: &Service) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Reads one HTTP request, with limits on the size of the head and the body.
 fn read_request(stream: &mut impl Read) -> Result<Request, &'static str> {
     let mut buffer = Vec::new();
     let mut chunk = [0u8; 2048];

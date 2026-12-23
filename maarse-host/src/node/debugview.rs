@@ -6,10 +6,12 @@ use crate::debug::hex;
 use serde_json::json;
 
 impl Node {
+    /// The display name heard for an address, or empty.
     fn name_of(&self, a: &Address) -> String {
         self.ext.names.get(a).map(|(n, _)| String::from_utf8_lossy(n).into_owned()).unwrap_or_default()
     }
 
+    /// Builds the debug snapshot of all tables as JSON and hands it to the debug view.
     pub(super) fn debug_snapshot(&self) {
         let now = self.now_ms();
         let st = &self.router.stats;

@@ -73,10 +73,12 @@ static STORE: Mutex<Store> = Mutex::new(Store {
     dirty: false,
 });
 
+/// Now as unix milliseconds.
 fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
+/// The history store, also after a panic while it was held.
 fn lock() -> std::sync::MutexGuard<'static, Store> {
     STORE.lock().unwrap_or_else(|err| err.into_inner())
 }
@@ -102,10 +104,12 @@ pub fn init(dir: &Path, hours: u64) {
     store.path = Some(path);
 }
 
+/// Whether history is kept.
 pub fn enabled() -> bool {
     lock().hours > 0
 }
 
+/// Drops what is too old or over the limits.
 fn prune(store: &mut Store) {
     let oldest = now_ms().saturating_sub(store.hours * 3_600_000);
     while store.state.minutes.front().is_some_and(|m| m.t + STEP_MS <= oldest) {
@@ -119,6 +123,7 @@ fn prune(store: &mut Store) {
     }
 }
 
+/// Writes the file when something changed and the last write is old enough.
 fn flush_if_due(store: &mut Store) {
     let due = store.dirty && store.last_flush.is_none_or(|t| t.elapsed() >= FLUSH);
     let Some(path) = store.path.clone().filter(|_| due) else { return };

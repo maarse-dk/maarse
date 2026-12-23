@@ -24,7 +24,7 @@
 //!
 //! The steps are the same over the internet (where the first loads without
 //! a tap), so a page looks the same on every route and no picture is ever
-//! over 8 KB; the original is never sent. `_best/…` (older clients) is
+//! over 8 KB, except Full size over the internet. `_best/…` (older clients) is
 //! Colour 8 KB.
 //!
 //! A page can force a copy with "!": `![map](kort.png "dots!")` is asked for
@@ -47,6 +47,7 @@ use std::time::{Duration, Instant};
 pub(crate) use maarse_hostrules::pages::{LORA_PICTURE_MAX, PicStyle, is_page_file, picture_path};
 use maarse_hostrules::pages::{self as rules, COLOUR4_MAX, GREY_TARGET};
 
+/// State of the page server.
 #[derive(Default)]
 pub(super) struct Pages {
     /// The page server's settings (see `Config`).
@@ -72,6 +73,7 @@ pub(super) struct Pages {
 const ASKED_KEEP: Duration = Duration::from_millis(rules::ASKED_KEEP_MS);
 
 impl Pages {
+    /// The page server's settings, taken from `Config`.
     pub(super) fn new(cfg: &crate::Config) -> Self {
         Pages {
             off: cfg.no_pages,
@@ -184,6 +186,7 @@ pub(crate) fn dots_picture(img: &image::DynamicImage) -> Vec<u8> {
     png_grey1(w, h, &raw)
 }
 
+/// The CRC-32 checksum PNG uses.
 fn crc32(data: &[u8]) -> u32 {
     let mut c = !0u32;
     for &b in data {
@@ -215,6 +218,7 @@ fn png_grey1(w: u32, h: u32, raw: &[u8]) -> Vec<u8> {
     out
 }
 
+/// Decodes a picture, with limits on its size and memory.
 pub(super) fn decode_picture(data: &[u8]) -> Option<image::DynamicImage> {
     let mut reader = image::ImageReader::new(std::io::Cursor::new(data)).with_guessed_format().ok()?;
     let mut limits = image::Limits::default();
@@ -227,7 +231,8 @@ pub(super) fn decode_picture(data: &[u8]) -> Option<image::DynamicImage> {
 
 /// The bytes and MIME of a picture: the same steps on every route, so a
 /// page looks the same over LoRa and over the internet and no picture is ever
-/// over 8 KB. The first copy is Greyscale (or dots when smaller); Colour 4 KB
+/// over 8 KB, except Full size over the internet (up to `max`, the original
+/// when it fits). The first copy is Greyscale (or dots when smaller); Colour 4 KB
 /// and Colour 8 KB on request; a forced copy ("!") as the page says.
 pub(crate) fn picture_for(data: &[u8], name: &str, style: PicStyle, via_lora: bool, max: usize) -> Option<(Vec<u8>, &'static str)> {
     const WEBP: &str = "image/webp";
@@ -278,6 +283,7 @@ pub(crate) fn picture_for(data: &[u8], name: &str, style: PicStyle, via_lora: bo
 pub static PAGES_STATE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
 impl Node {
+    /// The folder the pages are served from.
     pub(super) fn pages_dir(&self) -> PathBuf {
         self.data_dir.join("pages")
     }
@@ -298,6 +304,7 @@ impl Node {
         if self.pages.off { 3 } else if self.is_client() { 2 } else { 1 }
     }
 
+    /// Stores this node's value in [`PAGES_STATE`].
     pub(super) fn publish_pages_state(&self) {
         PAGES_STATE.store(self.pages_state_value(), std::sync::atomic::Ordering::Relaxed);
     }
@@ -314,6 +321,7 @@ impl Node {
         }
     }
 
+    /// A page request from a node: refused when it asks too often, else answered with the page or picture.
     pub(super) fn on_page_request(&mut self, from: Address, path: &Small) {
         let now = self.now_ms();
         self.pages.served.retain(|_, v| {
@@ -555,6 +563,7 @@ impl Node {
         }
     }
 
+    /// Call data from a node: taken by the call test, else passed to the clients.
     pub(super) fn on_call(&mut self, from: Address, data: &[u8]) {
         if self.call_test_on(from, data) {
             return;

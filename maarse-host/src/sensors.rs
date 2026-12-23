@@ -39,12 +39,12 @@ use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 
-/// Points kept per channel (a week at 15 minutes is 672).
 /// Points kept per channel: 30 days at one every ten minutes, and some more.
 const MAX_POINTS: usize = 5000;
 /// Kept on a server: at most one point per channel in this many seconds, and
 /// no more than the last 30 days.
 const HISTORY_STEP: i64 = 600;
+/// Days of history that go to a server and are taken from it.
 const HISTORY_DAYS: i64 = 30;
 /// Batches one round sends at most.
 const HISTORY_BATCHES: usize = 100;
@@ -59,6 +59,7 @@ fn put_v(out: &mut Vec<u8>, v: i64) {
     out.push(z as u8);
 }
 
+/// Reads a number written by `put_v`; `None` when the bytes end or it is too long.
 fn take_v(b: &mut &[u8]) -> Option<i64> {
     let mut z = 0u64;
     for shift in (0..64).step_by(7) {
@@ -83,6 +84,7 @@ pub struct Batch {
     pub upto: i64,
     pub plain: Vec<u8>,
 }
+/// Alarm records kept per sensor.
 const MAX_ALARMS: usize = 30;
 /// Sensors a host keeps; more are ignored (a stranger cannot fill the disk).
 pub const MAX_SENSORS: usize = 50;
@@ -107,12 +109,14 @@ pub enum Outcome {
     Nothing,
 }
 
+/// The readings of one channel: its kind and `(time, value)` points.
 #[derive(Default, Clone)]
 struct Channel {
     kind: u8,
     points: VecDeque<(i64, i32)>,
 }
 
+/// A kept alarm record.
 #[derive(Default, Clone)]
 struct AlarmRec {
     t: i64,
@@ -150,9 +154,12 @@ pub struct OutInfo {
 
 /// A wanted "on" that has waited this many cycles of its sensor is dropped (it must not switch on late).
 const WANT_CYCLES: i64 = 3;
+/// The shortest time a wanted "on" may wait, in seconds.
 const WANT_MIN_S: i64 = 120;
+/// The longest time a wanted "on" may wait, in seconds.
 const WANT_MAX_S: i64 = 3600;
 
+/// Everything the host keeps about one sensor.
 #[derive(Default, Clone)]
 struct SensorNode {
     name: String,
@@ -241,6 +248,7 @@ impl SensorNode {
         active.into_values().next_back()
     }
 
+    /// Keeps a program of the sensor, the oldest dropped when there are too many.
     fn learn(&mut self, bytes: &[u8]) {
         if self.programs.iter().any(|p| p == bytes) {
             return;
@@ -270,6 +278,7 @@ impl SensorNode {
     }
 }
 
+/// All sensors, and the file they are saved in.
 #[derive(Default)]
 pub struct Store {
     nodes: HashMap<Address, SensorNode>,
@@ -277,6 +286,7 @@ pub struct Store {
     dirty: bool,
 }
 
+/// The one sensor store of the process.
 pub static STORE: LazyLock<Mutex<Store>> = LazyLock::new(|| Mutex::new(Store::default()));
 
 /// Tests run side by side and every new node reloads [`STORE`] from its own folder. A test that
@@ -284,10 +294,12 @@ pub static STORE: LazyLock<Mutex<Store>> = LazyLock::new(|| Mutex::new(Store::de
 #[cfg(test)]
 pub static TEST_STORE_GUARD: std::sync::RwLock<()> = std::sync::RwLock::new(());
 
+/// An address as hex text.
 fn hex(a: &Address) -> String {
     a.0.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// Bytes from hex text; `None` when it is not hex.
 fn parse_hex(s: &str) -> Option<Vec<u8>> {
     let s = s.trim();
     if s.len() % 2 != 0 {
@@ -296,10 +308,12 @@ fn parse_hex(s: &str) -> Option<Vec<u8>> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok()).collect()
 }
 
+/// An address from hex text.
 fn parse_addr(s: &str) -> Option<Address> {
     Address::from_slice(&parse_hex(s)?)
 }
 
+/// A stored whole value in the unit of its kind.
 fn scaled(kind: u8, value: i32) -> f64 {
     value as f64 / catalog::kind_scale(kind) as f64
 }
@@ -531,6 +545,7 @@ impl Store {
         }
     }
 
+    /// The entry of a sensor, created unless the store is full.
     fn node(&mut self, from: Address, now: i64) -> Option<&mut SensorNode> {
         if !self.nodes.contains_key(&from) && self.nodes.len() >= MAX_SENSORS {
             return None;
@@ -610,6 +625,7 @@ impl Store {
         Vec::new()
     }
 
+    /// Are there no sensors?
     pub fn is_empty(&self) -> bool {
         self.nodes.is_empty()
     }
@@ -690,6 +706,7 @@ impl Store {
         out
     }
 
+    /// Notes that a server has the readings of a sensor up to `upto`.
     pub fn history_done(&mut self, node: Address, upto: i64) {
         if let Some(n) = self.nodes.get_mut(&node) {
             n.sent = n.sent.max(upto);
@@ -872,6 +889,7 @@ impl Store {
         self.nodes.iter().filter(|(_, n)| n.setup.is_some()).map(|(a, _)| *a).collect()
     }
 
+    /// The sensors as the clients list them: favourites first, then by name.
     fn list_json(&self, now: i64) -> J {
         let mut out: Vec<J> = Vec::new();
         for (addr, n) in &self.nodes {
@@ -957,6 +975,7 @@ impl Store {
         })
     }
 
+    /// One channel's points between `from` and `to`, thinned to about `max`.
     fn series_json(&self, node: &Address, chan: u8, from: i64, to: i64, max: usize) -> Option<J> {
         let ch = self.nodes.get(node)?.channels.get(&chan)?;
         let pts: Vec<&(i64, i32)> = ch.points.iter().filter(|(t, _)| *t >= from && *t <= to).collect();
@@ -974,14 +993,17 @@ impl Store {
 
 // ------------------------------------------------------------- setup <-> recipe
 
+/// The kind number named in a setup.
 fn kind_from(v: &J) -> Result<u8, String> {
     catalog::current().kind_id(v)
 }
 
+/// The catalogue key of a kind, or its number.
 fn kind_name(k: u8) -> J {
     catalog::kind_key(k)
 }
 
+/// The pull named in a setup; none when unknown.
 fn pull_from(v: &J) -> Pull {
     match v.as_str() {
         Some("up") => Pull::Up,
@@ -990,6 +1012,7 @@ fn pull_from(v: &J) -> Pull {
     }
 }
 
+/// The setup word for a pull.
 fn pull_name(p: Pull) -> &'static str {
     match p {
         Pull::None => "none",
@@ -998,10 +1021,12 @@ fn pull_name(p: Pull) -> &'static str {
     }
 }
 
+/// A number from 0 to 255 from a setup; `what` names it in the error.
 fn u8_of(v: &J, what: &str) -> Result<u8, String> {
     v.as_u64().and_then(|n| u8::try_from(n).ok()).ok_or_else(|| format!("{what} must be a number from 0 to 255"))
 }
 
+/// The input of a source as a setup describes it.
 fn input_from(v: &J) -> Result<Input, String> {
     let t = v["type"].as_str().ok_or("A source needs an input")?;
     Ok(match t {
@@ -1042,6 +1067,7 @@ fn input_from(v: &J) -> Result<Input, String> {
     })
 }
 
+/// Bytes as hex text.
 fn hex_of(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
@@ -1102,6 +1128,7 @@ fn custom_from(v: &J) -> Result<I2cDesc, String> {
     Ok(d)
 }
 
+/// A hand described I2C sensor as setup JSON.
 fn custom_json(d: &I2cDesc) -> J {
     let init: Vec<String> = d.init_commands().map(hex_of).collect();
     json!({"type": "i2c_custom", "addr": d.addr, "init": init, "trigger": hex_of(d.trigger_bytes()), "wait_ms": d.wait_ms, "ptr": hex_of(d.ptr_bytes()),
@@ -1109,6 +1136,7 @@ fn custom_json(d: &I2cDesc) -> J {
            "field": {"bit_off": d.field.bit_off, "bits": d.field.bits, "signed": d.field.signed, "little": d.field.little, "mul": d.field.mul, "div": d.field.div, "add": d.field.add}})
 }
 
+/// An input as setup JSON.
 fn input_json(i: &Input) -> J {
     match *i {
         Input::Battery => json!({"type": "battery"}),
@@ -1145,6 +1173,7 @@ fn mask_from(v: &J) -> Result<u8, String> {
     Ok(m)
 }
 
+/// A recipient mask as setup JSON.
 fn mask_json(m: u8) -> J {
     let owners: Vec<u8> = (0..4).filter(|s| m >> s & 1 != 0).collect();
     json!({"owners": owners, "channel": m & sensor::TO_CHANNEL != 0})
@@ -1156,11 +1185,11 @@ fn src_index(sources: &[Source], chan: &J) -> Result<u8, String> {
     sources.iter().position(|s| s.chan == c).map(|i| i as u8).ok_or_else(|| format!("No source on channel {c}"))
 }
 
+/// A value in the unit of a source's kind as the whole number the node uses.
 fn to_units(sources: &[Source], src: u8, x: f64) -> i32 {
     (x * catalog::kind_scale(sources[src as usize].kind) as f64).round() as i32
 }
 
-/// Builds a recipe from the designer's setup.
 /// The host's "node went quiet" rule of a setup: minutes without a reading before
 /// the sensor counts as quiet, or None when the rule is switched off. A setup
 /// without the setting keeps the old behaviour: quiet after two hours.
@@ -1173,6 +1202,7 @@ pub fn quiet_minutes(setup: Option<&J>) -> Option<u64> {
     }
 }
 
+/// Builds a recipe from the designer's setup.
 pub fn compile(setup: &J) -> Result<Recipe, String> {
     compile_for(setup, catalog::check_board)
 }
@@ -1327,6 +1357,7 @@ fn compile_for(setup: &J, board_check: fn(&str, &Recipe) -> Result<(), String>) 
     Ok(r)
 }
 
+/// Where `t` already stands in the alarm text pool, so equal texts are stored once.
 fn find_text(pool: &[u8], t: &[u8]) -> Option<usize> {
     if t.is_empty() {
         return Some(0);
@@ -1550,6 +1581,7 @@ pub(crate) fn compile_json(setup: &J) -> J {
     compile_json_for(setup, catalog::check_board)
 }
 
+/// `compile_json` with the board check given by the caller.
 fn compile_json_for(setup: &J, board_check: fn(&str, &Recipe) -> Result<(), String>) -> J {
     match compile_for(setup, board_check).and_then(|r| lower::lower(&r, None).map(|l| (r, l))) {
         Ok((r, lowered)) => {
@@ -1587,6 +1619,7 @@ fn compile_json_for(setup: &J, board_check: fn(&str, &Recipe) -> Result<(), Stri
 
 // ----------------------------------------------------------------------- API
 
+/// The value of `key` in a query string, not URL decoded.
 fn param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
     query.split('&').find_map(|kv| kv.strip_prefix(key)?.strip_prefix('='))
 }
@@ -1596,12 +1629,11 @@ pub fn open_catalog(data_dir: &Path) {
     catalog_update::open(data_dir);
 }
 
+/// Unix time in seconds.
 pub fn unix_now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
 }
 
-/// Handles `/api/sensors...`. Returns (status line, JSON body), or None if the
-/// path is not ours.
 #[cfg(test)]
 pub(crate) use lower::daily_fields;
 
@@ -1624,6 +1656,7 @@ fn output_request(store: &mut Store, v: &J, now: i64) -> Result<(), String> {
     store.output_set(&node, output, on, secs, now)
 }
 
+/// Handles `/api/sensors...`. Returns (status line, JSON body), or `None` if the path is not ours.
 pub fn api(method: &str, path: &str, query: &str, body: &[u8]) -> Option<(&'static str, String)> {
     let path = path.strip_prefix("/api/sensors")?;
     let bad = |m: &str| Some(("400 Bad Request", json!({"error": m}).to_string()));

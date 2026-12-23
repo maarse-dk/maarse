@@ -4,12 +4,14 @@ use std::{collections::BTreeSet, fs, io, path::Path, sync::Mutex};
 
 static GRANTS: Mutex<()> = Mutex::new(());
 
+/// The person address as 32 lowercase hex characters; `None` if it is not one.
 fn person_address(value: &str) -> Option<String> {
     let value = value.trim();
     (value.len() == 32 && value.bytes().all(|byte| byte.is_ascii_hexdigit()))
         .then(|| value.to_ascii_lowercase())
 }
 
+/// The granted persons from `meshcore-access.txt`; a missing file is empty, one bad line is an error.
 fn read_grants(dir: &Path) -> io::Result<BTreeSet<String>> {
     match fs::read_to_string(dir.join("meshcore-access.txt")) {
         Ok(text) => text
@@ -25,6 +27,7 @@ fn read_grants(dir: &Path) -> io::Result<BTreeSet<String>> {
     }
 }
 
+/// Grants or removes MeshCore access for a person.
 pub fn set_grant(dir: &Path, person: &str, allowed: bool) -> io::Result<()> {
     let person = person_address(person).ok_or_else(|| {
         io::Error::new(
@@ -46,6 +49,8 @@ pub fn set_grant(dir: &Path, person: &str, allowed: bool) -> io::Result<()> {
 
 // Keep the highest verified list locally so an older, valid signature cannot
 // re-enable a revoked device after this backbone has seen the newer list.
+/// Lets a proven device in when its person has a grant, and keeps the newest device list; an older or conflicting
+/// list is refused.
 fn authorize_device(
     dir: &Path,
     proof: &maarse_crypto::meshcore_access::AuthorizedDevice,
@@ -108,6 +113,7 @@ struct DeviceProof {
     data: Option<String>,
 }
 
+/// The bytes of a hex text; `None` if the length is odd or a pair is not a number.
 fn unhex(value: &str) -> Option<Vec<u8>> {
     if !value.is_ascii() || !value.len().is_multiple_of(2) {
         return None;
@@ -118,6 +124,8 @@ fn unhex(value: &str) -> Option<Vec<u8>> {
         .collect()
 }
 
+/// Serves one WebSocket client: sends a challenge, checks the signed request and the grant, runs the one operation
+/// and answers, then closes.
 pub fn session(stream: impl io::Read + io::Write, dir: &Path) {
     use maarse_crypto::{PublicIdentity, meshcore_access::verify_request, person::LIST_MAX_LEN};
     use rand_core::{OsRng, RngCore};
@@ -200,6 +208,7 @@ pub fn session(stream: impl io::Read + io::Write, dir: &Path) {
     let _ = socket.close(None);
 }
 
+/// SHA-256 of the data as lowercase hex.
 fn sha256_hex(data: &[u8]) -> String {
     use sha2::{Digest, Sha256};
     Sha256::digest(data).iter().map(|byte| format!("{byte:02x}")).collect()
@@ -236,6 +245,7 @@ pub fn import_identity(dir: &Path, person: &str, data: &str) -> io::Result<serde
     Ok(reply)
 }
 
+/// Whether the operation text is one of the allowed forms with well formed arguments.
 fn valid_operation(operation: &str) -> bool {
     if let Some(hash) = operation.strip_prefix("import:") {
         return hash.len() == 64 && hash.bytes().all(|byte| byte.is_ascii_hexdigit());
@@ -365,6 +375,7 @@ fn write_scopes(node: &Path, saved: &std::collections::BTreeMap<String, String>)
     fs::rename(pending, node.join("scopes.txt"))
 }
 
+/// A channel name: 1 to 24 lowercase letters, digits and dashes.
 fn channel_name(name: &str) -> bool {
     (1..=24).contains(&name.len())
         && name
@@ -372,6 +383,7 @@ fn channel_name(name: &str) -> bool {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
 }
 
+/// The person's channels from `channels.txt`, name to 32-hex key.
 fn channels(node: &Path) -> io::Result<std::collections::BTreeMap<String, String>> {
     match fs::read_to_string(node.join("channels.txt")) {
         Ok(data) => Ok(data
@@ -385,10 +397,12 @@ fn channels(node: &Path) -> io::Result<std::collections::BTreeMap<String, String
     }
 }
 
+/// A direct contact key: 64 hex characters.
 fn direct_key(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
+/// Hex of a text that is not blank and has no control characters.
 fn valid_message(value: &str) -> bool {
     unhex(value)
         .and_then(|bytes| String::from_utf8(bytes).ok())
@@ -434,6 +448,7 @@ fn path_hashes(path: &str) -> Vec<String> {
         .collect()
 }
 
+/// The last 100 messages of a conversation with what happened to ours, the unread count and the last message id.
 fn conversation_history(
     node: &Path,
     name: &str,
@@ -524,6 +539,8 @@ fn conversation_history(
     Ok((recent, unread, last_id))
 }
 
+/// Runs one checked operation for a person on the files of their radio worker and returns the reply. Sends and
+/// repeater jobs are only queued as files; `ensure` creates the identity.
 fn radio_operation(dir: &Path, person: &str, operation: &str) -> io::Result<serde_json::Value> {
     let key = provision(dir, person, operation == "ensure")?;
     let mut reply = serde_json::json!({"allowed": true, "person": person, "publicKey": key});
@@ -901,6 +918,7 @@ fn node_names(node: &Path) -> std::collections::HashMap<String, String> {
         .collect()
 }
 
+/// A name from the worker files as text, without control characters and at most 32 characters.
 fn clean_name(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).chars().filter(|c| !c.is_control()).take(32).collect()
 }
@@ -933,6 +951,7 @@ fn heard_nodes(node: &Path, names: &std::collections::HashMap<String, String>) -
         .collect()
 }
 
+/// The person's favourite node keys from `favorites.txt`; a missing file is empty.
 fn favorites(node: &Path) -> io::Result<std::collections::BTreeSet<String>> {
     match fs::read_to_string(node.join("favorites.txt")) {
         Ok(text) => Ok(text.lines().filter(|key| direct_key(key)).map(str::to_ascii_lowercase).collect()),
@@ -957,6 +976,7 @@ fn conversation_summary(node: &Path, name: &str, kind: &str, id: &str, title: &s
     }))
 }
 
+/// The keys that have a direct message history, sorted.
 fn direct_conversations(node: &Path) -> io::Result<Vec<String>> {
     let mut conversations = Vec::new();
     for entry in fs::read_dir(node)? {
@@ -976,6 +996,7 @@ fn direct_conversations(node: &Path) -> io::Result<Vec<String>> {
     Ok(conversations)
 }
 
+/// Counts the unread incoming messages of a conversation without keeping them.
 fn unread_only(node: &Path, name: &str) -> io::Result<u64> {
     use std::io::BufRead;
     let last_read = match fs::read_to_string(node.join(format!("{name}-read.txt"))) {
@@ -1006,6 +1027,7 @@ fn unread_only(node: &Path, name: &str) -> io::Result<u64> {
     Ok(unread)
 }
 
+/// The unread messages of all conversations, with the already known count for the current one.
 fn total_unread(node: &Path, current: &str, current_unread: u64) -> io::Result<u64> {
     let mut unread = current_unread;
     if current != "public" {
@@ -1022,6 +1044,7 @@ fn total_unread(node: &Path, current: &str, current_unread: u64) -> io::Result<u
     Ok(unread)
 }
 
+/// The file name stem of the conversation an operation names.
 fn conversation_name(operation: &str) -> String {
     if operation.starts_with("direct-") {
         let key = operation
@@ -1042,6 +1065,8 @@ fn conversation_name(operation: &str) -> String {
     }
 }
 
+/// The person's MeshCore public key. With `create`, asks the radio worker to make the identity and waits up to
+/// three seconds; `None` when there is none and it is not to be made.
 fn provision(dir: &Path, person: &str, create: bool) -> io::Result<Option<String>> {
     let root = dir.join("meshcore-nodes");
     let node = root.join(person);

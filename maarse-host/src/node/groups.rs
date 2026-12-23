@@ -65,6 +65,7 @@ struct Waiting {
     tries: u32,
 }
 
+/// What is kept in `groups.json`.
 #[derive(Default, Serialize, Deserialize)]
 struct Saved {
     #[serde(default)]
@@ -88,6 +89,7 @@ struct Fetched {
     cursors: HashMap<String, u64>,
 }
 
+/// A sealed group message with the key of its group, until a post office takes it.
 #[derive(Clone, Serialize, Deserialize)]
 struct ToStore {
     key: [u8; 32],
@@ -95,6 +97,7 @@ struct ToStore {
 }
 
 impl ToStore {
+    /// The packet id of the message.
     fn pid(&self) -> u64 {
         maarse_core::dedup::packet_id(PacketType::Channel, &member_address(&self.key), &self.sealed)
     }
@@ -108,6 +111,7 @@ struct Listening {
     old: bool,
 }
 
+/// The state of private groups in the node: the saved part, who listens where, proofs and the post office store.
 #[derive(Default)]
 pub(super) struct NodeGroups {
     saved: Saved,
@@ -138,10 +142,12 @@ impl NodeGroups {
     }
 }
 
+/// Unix time in milliseconds.
 fn unix_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
+/// Bytes as lowercase hex.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
@@ -169,6 +175,7 @@ fn first_time(had: &mut VecDeque<(u32, MsgId)>, time: u32, msg: MsgId, now: u64)
     true
 }
 
+/// Adds a message to a list of at most `REMEMBER`.
 fn remember(list: &mut VecDeque<Seen>, seen: Seen) {
     if list.len() >= REMEMBER {
         list.pop_front();
@@ -177,6 +184,7 @@ fn remember(list: &mut VecDeque<Seen>, seen: Seen) {
 }
 
 impl NodeGroups {
+    /// Loads the groups, the group store and the seen messages; a damaged groups file is kept as a copy.
     pub(super) fn load(dir: &std::path::Path) -> Self {
         let text = datafiles::read_text(dir, FILE);
         let saved: Saved = if text.trim().is_empty() {
@@ -225,6 +233,7 @@ impl Node {
         }
     }
 
+    /// Writes `groups.json`; a failure is logged.
     fn group_save(&mut self) {
         let Ok(json) = serde_json::to_string(&self.groups.saved) else { return };
         if let Err(e) = crate::private_file::write(&self.data_dir.join(FILE), json.as_bytes(), true) {
@@ -256,6 +265,7 @@ impl Node {
         events
     }
 
+    /// Sends a newly connected client all groups.
     pub(super) fn group_greet(&self, client: ClientId) {
         for g in &self.groups.saved.groups.list {
             for ev in self.group_events(&g.id) {
@@ -264,6 +274,7 @@ impl Node {
         }
     }
 
+    /// Carries out what the group rules decided: queue messages, listen, save, tell the clients and send.
     fn group_apply(&mut self, done: Done) {
         if done.send.is_empty() && done.changed.is_empty() {
             return;
@@ -298,6 +309,7 @@ impl Node {
         self.groups.saved.waiting.push(Waiting { token, to: out.to.0, body: out.body, since: u64::from(unix_now()), next: 0, tries: 0 });
     }
 
+    /// Sends the control messages that are due and sets when to try again.
     fn group_flush(&mut self) {
         let now = u64::from(unix_now());
         let due: Vec<(u64, Address, Vec<u8>)> = self
@@ -329,6 +341,7 @@ impl Node {
         }
     }
 
+    /// A control message was acknowledged.
     pub(super) fn group_acked(&mut self, token: u64) {
         self.groups.saved.waiting.retain(|w| w.token != token);
         self.group_save();
@@ -356,6 +369,8 @@ impl Node {
         }
     }
 
+    /// Housekeeping of groups: fetch and hand over history, drop old control messages, resend and prove what was
+    /// written.
     pub(super) fn group_maintain(&mut self) {
         let due = |t: Option<Instant>| t.is_none_or(|t| t <= Instant::now());
         if due(self.groups.next_fetch) {
@@ -415,6 +430,8 @@ impl Node {
             && self.groups.store.store(group_address(public), by, sealed, unix_ms())
     }
 
+    /// Answers a signed request for a group's history (we are a post office); empty when the time or signature is
+    /// wrong.
     pub(super) fn group_serve_fetch(&mut self, public: &[u8; 32], time: u64, signature: &[u8; 64], after: u64) -> Vec<(u64, Vec<u8>)> {
         let data = group_store::request_data(&self.addr, time, None, after);
         if unix_ms().abs_diff(time) > group_store::REQUEST_SLACK_MS || !verify_group_request(public, &data, signature) {
@@ -442,6 +459,7 @@ impl Node {
         self.group_send_stores();
     }
 
+    /// Hands the waiting group messages to the post offices, in one job.
     fn group_send_stores(&mut self) {
         if self.groups.storing || self.groups.saved.to_store.is_empty() {
             return;
@@ -485,6 +503,7 @@ impl Node {
         });
     }
 
+    /// Removes the messages a post office has taken.
     pub(super) fn group_stored(&mut self, done: Vec<u64>) {
         self.groups.storing = false;
         if done.is_empty() {
@@ -579,6 +598,7 @@ impl Node {
         }
     }
 
+    /// A proof of our messages in a group.
     fn group_sign(&self, id: &Id, earlier: &[MsgId], own: Option<MsgId>) -> Proof {
         let ids: Vec<MsgId> = earlier.iter().copied().chain(own).collect();
         let signature = self.identity.sign_group_proof(&group::proof_data(id, &self.addr, &ids));
@@ -644,6 +664,7 @@ impl Node {
         self.broadcast(&Event::GroupMark { id: Address(id), msg, state: 0 });
     }
 
+    /// A group control message from a node.
     pub(super) fn on_group(&mut self, from: Address, body: &[u8]) {
         let me = self.addr;
         let done = self.groups.saved.groups.received(me, from, body, &mut OsRng);
@@ -765,6 +786,7 @@ impl Node {
         }
     }
 
+    /// Sends a message to a group, with a proof when it is worth it.
     fn group_send(&mut self, client: ClientId, req: u16, group_id: Address, msg: &[u8]) {
         let id = group_id.0;
         if self.groups.saved.groups.get(&id).is_none_or(|g| g.state != State::In) {

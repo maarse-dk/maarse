@@ -13,6 +13,7 @@ use crate::LinkId;
 /// A radio that was gone for less than this has nothing new to tell its neighbours: the clock's announces are enough.
 const AWAY: Duration = Duration::from_secs(10 * 60);
 
+/// State of the announce sent when a radio link comes up.
 #[derive(Default)]
 pub(super) struct RadioHello {
     /// Links whose radio has not answered yet.

@@ -85,6 +85,7 @@ pub struct KindSpec {
     pub scale: i32,
 }
 
+/// The number of a kind given as its number or its key.
 fn kind_id_in(kinds: &[KindSpec], v: &J) -> Result<u8, String> {
     if let Some(n) = v.as_u64() {
         return u8::try_from(n).ok().filter(|k| kinds.iter().any(|x| x.id == *k) || kind::is_known(*k)).ok_or_else(|| format!("Unknown kind {n}"));
@@ -111,6 +112,7 @@ struct ReadSpec {
     crc: bool,
 }
 
+/// The default number of bytes to read.
 fn two() -> u32 {
     2
 }
@@ -163,6 +165,7 @@ struct ChipSpec {
     tests: Vec<TestSpec>,
 }
 
+/// Bytes from hex text; spaces and underscores are allowed.
 fn unhex(t: &str) -> Result<Vec<u8>, String> {
     let t: String = t.chars().filter(|c| !c.is_whitespace() && *c != '_').collect();
     if t.len() % 2 != 0 {
@@ -340,14 +343,17 @@ impl Catalog {
         kind_id_in(&self.kinds, v)
     }
 
+    /// The kind with this number.
     fn kind(&self, id: u8) -> Option<&KindSpec> {
         self.kinds.iter().find(|k| k.id == id)
     }
 
+    /// The board with this id.
     pub fn board(&self, id: &str) -> Option<&Board> {
         self.boards.iter().find(|b| b.id == id)
     }
 
+    /// The I2C chip with this id.
     fn chip(&self, id: &str) -> Option<&ChipSpec> {
         self.chips.iter().find(|c| c.id == id)
     }
@@ -387,6 +393,7 @@ impl Catalog {
         None
     }
 
+    /// What the clients get to draw their pickers.
     pub fn to_json(&self) -> J {
         // Pulse counting is not part of this version; outputs are.
         let offered = |v: &&J| !matches!(v["bus"].as_str(), Some("counter"));
@@ -398,6 +405,7 @@ impl Catalog {
                "update": super::catalog_update::status_json()})
     }
 
+    /// The boards as the clients get them.
     fn boards_json(&self) -> Vec<J> {
         self.boards
             .iter()
@@ -424,6 +432,7 @@ pub fn embedded_version() -> u64 {
     serde_json::from_str::<J>(EMBEDDED).ok().and_then(|v| v["version"].as_u64()).unwrap_or(0)
 }
 
+/// Puts a newer catalogue in use.
 pub fn install(c: Catalog) {
     *CURRENT.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(c);
 }
@@ -433,10 +442,12 @@ pub fn kind_scale(k: u8) -> i32 {
     current().kind(k).map_or_else(|| kind::scale(k), |x| x.scale)
 }
 
+/// The unit of a kind.
 pub fn kind_unit(k: u8) -> String {
     current().kind(k).map_or_else(|| kind::unit(k).to_string(), |x| x.unit.clone())
 }
 
+/// The name of a kind.
 pub fn kind_name(k: u8) -> String {
     current().kind(k).map_or_else(|| kind::name(k).to_string(), |x| x.name.clone())
 }
@@ -446,6 +457,7 @@ pub fn kind_key(k: u8) -> J {
     current().kind(k).map_or(json!(k), |x| json!(x.key))
 }
 
+/// The catalogue in use as JSON.
 pub fn catalog_json() -> J {
     current().to_json()
 }

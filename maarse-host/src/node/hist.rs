@@ -8,6 +8,7 @@ use maarse_core::Address;
 use maarse_core::companion::{Event, error_code};
 use std::time::{Duration, Instant};
 
+/// The node's message history, if it is switched on.
 pub(super) struct Hist {
     pub(super) store: Option<History>,
     last_prune: Instant,
@@ -16,6 +17,7 @@ pub(super) struct Hist {
 }
 
 impl Hist {
+    /// Opens the history in `history/` of the data folder; `None` for `days` or a failed open leaves it off.
     pub(super) fn open(data_dir: &std::path::Path, days: Option<u32>) -> Self {
         let store = days.and_then(|d| match History::open(data_dir.join("history"), d, unix_now()) {
             Ok(h) => Some(h),
@@ -29,12 +31,14 @@ impl Hist {
 }
 
 impl Node {
+    /// Sends a frame to one client.
     fn send_raw(&self, id: ClientId, f: Vec<u8>) {
         if let Some(tx) = self.clients.get(&id) {
             let _ = tx.send(f);
         }
     }
 
+    /// Sends a frame to every client but `except`.
     fn broadcast_raw(&self, f: &[u8], except: Option<ClientId>) {
         for (cid, tx) in &self.clients {
             if Some(*cid) != except {
@@ -163,6 +167,7 @@ impl Node {
         true
     }
 
+    /// A history command (0x30-0x33) from a client.
     pub(super) fn hist_command(&mut self, id: ClientId, frame: &[u8]) {
         let Some(h) = self.hist.store.as_mut() else {
             let req = if frame.first() == Some(&history::CMD_GET_HISTORY) && frame.len() >= 3 {

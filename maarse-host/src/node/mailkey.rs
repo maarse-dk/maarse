@@ -42,10 +42,12 @@ const RETRY: Duration = Duration::from_secs(3600);
 /// Contacts remembered (keys received and keys sent).
 const MAX_PEERS: usize = 4096;
 
+/// The current week number.
 pub(super) fn week_now() -> u16 {
     pc::week_of(unix_now())
 }
 
+/// Our weekly inbox key and what we know of the keys of our contacts.
 pub(super) struct MailKeys {
     path: PathBuf,
     /// The chain from the oldest week kept.
@@ -61,6 +63,7 @@ pub(super) struct MailKeys {
     unsaved: bool,
 }
 
+/// The key we last sent a contact.
 struct Told {
     week: u16,
     sent: Instant,
@@ -68,6 +71,7 @@ struct Told {
 }
 
 impl MailKeys {
+    /// Reads our chain and the contacts' keys; what cannot be read is left empty.
     pub(super) fn load(dir: &Path) -> Self {
         let path = dir.join(FILE);
         let chain = fs::read(&path).ok().and_then(|b| InboxChain::from_bytes(&b));
@@ -104,6 +108,7 @@ impl MailKeys {
         let _ = crate::private_file::write(&self.peers_path, &b, false);
     }
 
+    /// Writes our chain to disk; without one there is nothing to write.
     fn save(&self) -> std::io::Result<()> {
         match &self.chain {
             Some(c) => crate::private_file::write(&self.path, &c.to_bytes(), true),
@@ -174,6 +179,7 @@ impl MailKeys {
         self.peers.get(peer).copied().filter(|k| k.week.saturating_add(1) >= week_now())
     }
 
+    /// Keeps a contact's key if it is not older than the one we have.
     pub(super) fn note_peer(&mut self, peer: Address, key: InboxPublic) {
         let newer = self.peers.get(&peer).is_none_or(|o| o.chain != key.chain || key.week >= o.week);
         if newer && self.peers.get(&peer).is_none_or(|o| o.to_bytes() != key.to_bytes()) {

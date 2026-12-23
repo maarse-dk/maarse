@@ -204,6 +204,7 @@ fn channel_wait(free: &mut Option<Instant>, now: Instant) -> Duration {
     at - now
 }
 
+/// What a timer of the node does when it fires.
 enum Timer {
     Tx { packet: Vec<u8>, id: u64, only: Only, why: Option<&'static str> },
     Tick,
@@ -263,6 +264,7 @@ struct Upload {
     data: Vec<u8>,
 }
 
+/// A file on its way to a recipient, with what has been acknowledged.
 struct OutFile {
     dest: Address,
     data: Vec<u8>,
@@ -332,6 +334,7 @@ struct PullRx {
     troubled: bool,
 }
 
+/// A file being received.
 struct InFile {
     from: Address,
     /// The sending device (requests and cancels go here; `from` may be its person).
@@ -415,11 +418,13 @@ struct OutMsg {
 }
 
 impl OutMsg {
+    /// A message sent now that no post office holds yet.
     fn new(dest: Address, mail_proof: Option<Proof>, mail_sealed: Vec<u8>) -> Self {
         Self { dest, mail_proof, mail_sealed, sent: SystemTime::now(), held: false, deposited: false, told: false, tries: 0, next_deposit: None, again: 0, given_up: false }
     }
 }
 
+/// A letter kept in the mailbox.
 struct Mail {
     sealed: Vec<u8>,
     stored: SystemTime,
@@ -440,6 +445,7 @@ struct Via {
 impl Via {
     const MAX_LABEL: usize = 120;
 
+    /// The link kind as a word.
     fn kind_name(&self) -> &'static str {
         match self.kind {
             1 => "radio",
@@ -449,6 +455,7 @@ impl Via {
         }
     }
 
+    /// The kind byte and the label, cut to `MAX_LABEL` bytes on a character boundary.
     fn encode(&self) -> Vec<u8> {
         let label = self.label.as_bytes();
         let mut end = label.len().min(Self::MAX_LABEL);
@@ -460,6 +467,7 @@ impl Via {
         out
     }
 
+    /// Reads what `encode` wrote; `None` when empty or not UTF-8.
     fn decode(b: &[u8]) -> Option<Via> {
         let (kind, label) = b.split_first()?;
         Some(Via { kind: *kind, label: String::from_utf8(label.to_vec()).ok()? })
@@ -472,6 +480,7 @@ const OWN_LETTER: &str = "this server";
 /// Set in the length field of a `mailbox.bin` record: a `Via` trailer follows the message.
 const MAIL_HAS_VIA: u16 = 0x8000;
 
+/// Traffic and mail counts of this run.
 #[derive(Default)]
 struct Counters {
     bytes_in: u64,
@@ -484,6 +493,7 @@ struct Counters {
     last_snr: Option<i8>,
 }
 
+/// The Må:rse node of the host: identity, router, links, clients, mail, files and timers.
 pub struct Node {
     identity: std::sync::Arc<Identity>,
     addr: Address,
@@ -733,6 +743,7 @@ struct Dht {
     found: u32,
 }
 
+/// Unix time in seconds.
 fn unix_now() -> u32 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -749,10 +760,12 @@ fn format_name(f: Format) -> &'static str {
     }
 }
 
+/// The first eight characters of an address, for the log.
 fn short(a: &Address) -> String {
     a.to_string()[..8].to_string()
 }
 
+/// A random 16 byte token.
 fn token() -> [u8; 16] {
     let mut t = [0u8; 16];
     OsRng.fill_bytes(&mut t);
@@ -802,11 +815,13 @@ pub(crate) fn safe_name(name: &[u8]) -> String {
     if s.is_empty() { "file".into() } else { s }
 }
 
+/// At most the first 64 bytes, as a small buffer.
 fn small(b: &[u8]) -> Small {
     Small::from_slice(&b[..b.len().min(64)]).unwrap_or_default()
 }
 
 impl Node {
+    /// Creates the node from the settings: reads or makes the identity, sets up the router and loads what was saved.
     pub fn new(cfg: &Config) -> std::io::Result<Self> {
         fs::create_dir_all(&cfg.data_dir)?;
         // Other users of this computer keep out: keys, sessions and history.
@@ -1078,10 +1093,12 @@ impl Node {
         Ok(node)
     }
 
+    /// The address of this node.
     pub fn address(&self) -> Address {
         self.addr
     }
 
+    /// The public keys of this node.
     pub fn public_identity(&self) -> PublicIdentity {
         self.identity.public()
     }
@@ -1091,10 +1108,12 @@ impl Node {
         self.alerts.issuer_public()
     }
 
+    /// Milliseconds since the node started, the clock of the router.
     fn now_ms(&self) -> u64 {
         self.start.elapsed().as_millis() as u64
     }
 
+    /// Sets a timer.
     fn schedule(&mut self, after: Duration, t: Timer) {
         self.seq += 1;
         self.timer_items.insert(self.seq, t);
@@ -1102,6 +1121,7 @@ impl Node {
             .push(Reverse((Instant::now() + after, self.seq)));
     }
 
+    /// Prints a log line and shows it in the debug view.
     fn log(&self, msg: impl AsRef<str>) {
         println!("[node] {}", msg.as_ref());
         crate::debug::push("log", serde_json::json!({ "text": msg.as_ref() }));
@@ -1109,6 +1129,7 @@ impl Node {
 
     // ---------- main loop ----------
 
+    /// The main loop: handles incoming messages and fires due timers; never returns.
     pub fn run(mut self, rx: Receiver<In>, tx: Sender<In>) {
         if let Some(a) = self.ext.aprs.as_mut() {
             a.start(tx.clone());
@@ -1137,6 +1158,7 @@ impl Node {
         }
     }
 
+    /// Runs every timer that is due.
     fn fire_timers(&mut self) {
         let now = Instant::now();
         while let Some(Reverse((t, seq))) = self.timers.peek().copied() {
@@ -1181,6 +1203,7 @@ impl Node {
         }
     }
 
+    /// Handles one input to the node: links, packets, clients, modem frames and results from worker threads.
     fn handle(&mut self, msg: In) {
         match msg {
             In::Aprs(p) => self.on_aprs(*p),
@@ -1629,6 +1652,7 @@ impl Node {
         }
     }
 
+    /// The name and key to show for a channel packet, when it is a channel we have or have been told about.
     fn open_channel_name(&self, header: &Header) -> Option<crate::observe::PublicChannel> {
         if header.ptype != PacketType::Channel || header.path.is_some() {
             return None;
@@ -1638,6 +1662,7 @@ impl Node {
             .or_else(|| self.open_channels.iter().find(|channel| channel.is_for(header)).cloned())
     }
 
+    /// Whether a channel packet is recorded as open traffic, and records it.
     fn record_open_channel(&self, packet: &Packet<'_>) -> bool {
         if packet.header.ptype != PacketType::Channel {
             return false;
@@ -1666,6 +1691,7 @@ impl Node {
         self.ext.forced.get(&h.dest).map_or(only, |(o, _)| *o)
     }
 
+    /// Sends a packet on the links that `only` allows.
     fn send_links_only(&mut self, packet: &[u8], only: Only) {
         self.send_links_why(packet, only, None);
     }
@@ -1875,6 +1901,7 @@ impl Node {
         self.apply(actions);
     }
 
+    /// Carries out what the router asks for: transmissions, deliveries, acknowledgements and the next tick.
     fn apply(&mut self, actions: Vec<Action>) {
         for a in &actions {
             let ev = match a {
@@ -2001,6 +2028,7 @@ impl Node {
         self.announce_on(Only::All);
     }
 
+    /// Makes and sends a new announce on the links that `only` allows.
     fn announce_on(&mut self, only: Only) {
         let app = self.app_data();
         let Some(payload) = self.identity.announce(unix_now(), &app) else {
@@ -2317,6 +2345,7 @@ impl Node {
             .map_or(acked, |(id, _)| *id)
     }
 
+    /// What follows an acknowledgement, by what was awaited: a message, a file part, kept mail or a session test.
     fn on_acked(&mut self, msg_id: u64) {
         match self.awaiting.remove(&msg_id) {
             Some(Pending::Control) => {}
@@ -2474,6 +2503,7 @@ impl Node {
         }
     }
 
+    /// Takes in an announce that verifies and is newer than the last: keys, link heard on, and what waited for that node. `true` when taken.
     fn on_announce(&mut self, dest: Address, payload: &[u8], hops: u8) -> bool {
         match verify_announce(&dest, payload) {
             Ok(a) => {
@@ -2749,8 +2779,7 @@ impl Node {
         }
     }
 
-    /// A message on the bulletin channel: shown only if it is signed by a
-    /// trusted identity (`--bulletin-key`); everything else is dropped.
+    /// Acts on the opened content of a direct message from `from`: text, files, pages, calls, control and the rest.
     fn on_content(&mut self, from: Address, plain: &[u8], hops: u8, format: Format) {
         let expanded = content::expand(plain);
         let plain: &[u8] = expanded.as_deref().unwrap_or(plain);
@@ -2815,6 +2844,7 @@ impl Node {
         }
     }
 
+    /// Tries again the messages that waited for their sender to announce.
     fn retry_pending(&mut self) {
         // Opened later: the details of the packet at hand are not theirs.
         self.router.info.known = false;
@@ -2827,6 +2857,7 @@ impl Node {
 
     // ---------- files ----------
 
+    /// Sends a file a client has finished transferring to the node.
     fn start_file(&mut self, id: ClientId, req: u16) {
         let Some(up) = self.uploads.remove(&(id, req)) else {
             return self.send_client(
@@ -3048,6 +3079,7 @@ impl Node {
         }
     }
 
+    /// Marks a chunk as acknowledged and sends what follows.
     fn chunk_acked(&mut self, file_id: u64, idx: u16) {
         let Some(f) = self.out_files.get_mut(&file_id) else {
             return;
@@ -3176,6 +3208,7 @@ impl Node {
         }
     }
 
+    /// Takes, holds or refuses a file that is offered to us.
     fn on_file_offer(&mut self, from: Address, offer: FileOffer) {
         let chunk_size = usize::from(offer.chunk_size);
         if offer.size > self.max_file
@@ -3569,6 +3602,7 @@ impl Node {
         Some(ct[..n].to_vec())
     }
 
+    /// Takes in one chunk of an incoming file and finishes the file when it was the last.
     fn on_chunk(&mut self, payload: &[u8]) {
         let Some((file_id, idx)) = seal::chunk_header(payload) else {
             return;
@@ -3613,6 +3647,7 @@ impl Node {
         }
     }
 
+    /// Checks and saves a complete incoming file, answers the sender and hands the file to the clients.
     fn finish_incoming(&mut self, file_id: u64) {
         let Some(f) = self.in_files.remove(&file_id) else { return; };
         let data: Vec<u8> = f.parts.into_iter().flatten().flatten().collect();
@@ -3731,6 +3766,7 @@ impl Node {
         self.heard_via.get(dest).and_then(|(l, _, _)| self.links.get(l)).is_some_and(|(n, _)| crate::satellite::is_satellite(n))
     }
 
+    /// How large a file to `dest` may be, and whether it goes over LoRa.
     fn file_limit(&self, dest: &Address) -> filebox::Limit {
         // Files never cross a satellite link (see `satlink::allowed`).
         if self.via_satellite(dest) {
@@ -3965,6 +4001,7 @@ impl Node {
         stored
     }
 
+    /// Sends copies of a letter to the other post offices of its recipient, in a background job.
     fn replicate_mail(&self, recipient: Address, sealed: Vec<u8>, confirm: Option<u64>) {
         let replicas = self.mail_replicas(&recipient);
         if replicas.is_empty() {
@@ -4037,6 +4074,7 @@ impl Node {
         );
     }
 
+    /// Whether a sealed letter has a size that can be sent as a direct message.
     fn valid_mail_size(sealed: &[u8]) -> bool {
         !sealed.is_empty() && sealed.len() <= MAX_DIRECT_PAYLOAD
     }
@@ -4046,6 +4084,7 @@ impl Node {
         len + 16 <= MAX_DIRECT_PAYLOAD
     }
 
+    /// Puts a letter in our own mailbox within the limits per recipient and in total; `true` when it is kept (or already was).
     fn store_mail_local(&mut self, recipient: Address, sealed: Vec<u8>, replicate: bool, fetched: bool) -> bool {
         if !Self::valid_mail_size(&sealed) || (self.no_post_office && !fetched) {
             return false;
@@ -4108,6 +4147,7 @@ impl Node {
 
         struct Slot(std::sync::Arc<std::sync::atomic::AtomicUsize>);
         impl Drop for Slot {
+            /// Frees the job slot.
             fn drop(&mut self) {
                 self.0.fetch_sub(1, Relaxed);
             }
@@ -4125,6 +4165,7 @@ impl Node {
         }).is_ok()
     }
 
+    /// The other post offices that hold mail for this recipient.
     fn mail_replicas(&self, recipient: &Address) -> Vec<Contact> {
         // Only hosts that keep mail (unknown counts as yes, as before). The
         // recipient itself is not a post office for its own mail.
@@ -4313,6 +4354,7 @@ impl Node {
         }
     }
 
+    /// Writes the whole mailbox through a temporary file; `false` when it could not be written.
     fn save_mailbox(&self) -> bool {
         let path = self.data_dir.join("mailbox.bin");
         let temp = path.with_extension("tmp");
@@ -4351,6 +4393,7 @@ impl Node {
         true
     }
 
+    /// Reads the mailbox file at start; a file with a broken end is also kept as a copy.
     fn load_mailbox(&mut self) {
         let Ok(b) = fs::read(self.data_dir.join("mailbox.bin")) else {
             return;
@@ -4459,6 +4502,7 @@ impl Node {
         }
     }
 
+    /// The periodic upkeep of the node: routes, trunks, mail retries, deposits, file transfers and expiry.
     fn housekeeping(&mut self) {
         self.auto_role_step();
         self.mobile_step();
@@ -4668,6 +4712,7 @@ impl Node {
 
     // ---------- web clients ----------
 
+    /// Sends an event to one connected client.
     fn send_client(&self, id: ClientId, ev: &Event) {
         if let Some(tx) = self.clients.get(&id) {
             let _ = tx.send(ev.encode().to_vec());
@@ -4694,6 +4739,7 @@ impl Node {
         crate::fwupdate::ring_radios(k);
     }
 
+    /// Sends an event to every client; also records history, rings the radios and keeps the last 100 messages for new clients.
     fn broadcast(&mut self, ev: &Event) {
         self.hist_observe(ev);
         self.ring_radios(ev);
@@ -4719,12 +4765,14 @@ impl Node {
         self.broadcast(&ev);
     }
 
+    /// Sends a log line to every client.
     fn broadcast_log(&mut self, msg: String) {
         self.broadcast(&Event::Log {
             text: text(msg.as_bytes()),
         });
     }
 
+    /// What a new client gets: groups, our info, channels, known nodes, history, recent messages and a welcome line.
     fn greet(&self, id: ClientId) {
         self.group_greet(id);
         self.send_client(id, &self.info());
@@ -4756,6 +4804,7 @@ impl Node {
         );
     }
 
+    /// Our own info event: address, limits and public identity.
     fn info(&self) -> Event {
         Event::Info {
             addr: self.addr,
@@ -4767,10 +4816,12 @@ impl Node {
         }
     }
 
+    /// The hello frame that tells a backbone peer our regions and capabilities.
     fn region_hello(&self) -> Vec<u8> {
         crate::links::region_hello_with_caps(self.router.strict_region, &self.router.regions, &self.my_caps())
     }
 
+    /// Sends the waiting observation report over the link to the collector, if that link takes observations.
     fn flush_observations(&mut self) {
         let Some(target) = self.observers.target.as_ref() else { return };
         let Some((_, (_, tx))) = self.links.iter().find(|(id, (name, _))| {
@@ -4819,6 +4870,7 @@ impl Node {
         }
     }
 
+    /// The event with our configured regions.
     fn regions_event(&self) -> Event {
         let names = self.region_names.join(",");
         Event::Regions {
@@ -4827,6 +4879,7 @@ impl Node {
         }
     }
 
+    /// Joins a public or hashtag channel by name; returns its address and stored name.
     fn join_channel(&mut self, name: &str, save: bool) -> (Address, String) {
         // `name@region`: the region tags messages we send to the channel.
         let (base, region) = maarse_core::region::split_channel(name);
@@ -4846,6 +4899,7 @@ impl Node {
         self.join_key(name, key, save)
     }
 
+    /// Subscribes to the channel of this key and, when asked and something changed, rewrites channels.txt.
     fn join_key(&mut self, name: String, key: [u8; 32], save: bool) -> (Address, String) {
         let ch = channel_address(&key);
         let _ = self.router.subscribe(ch);
@@ -4872,6 +4926,7 @@ impl Node {
         (ch, name)
     }
 
+    /// Carries out a command from a client. Commands of the person, sensor, group and page parts are taken first.
     fn command(&mut self, id: ClientId, cmd: Command) {
         let Some(cmd) = self.person_command(id, cmd) else { return };
         let Some(cmd) = self.sensor_command(id, cmd) else { return };
@@ -5185,6 +5240,7 @@ impl Node {
     }
 }
 
+/// Reads an address written as 32 hex digits.
 pub(crate) fn parse_addr(s: &str) -> Option<Address> {
     let s = s.trim();
     if s.len() != 32 {
@@ -5198,11 +5254,13 @@ pub(crate) fn parse_addr(s: &str) -> Option<Address> {
 const CAPS_FILE: &str = "caps.txt";
 
 impl Node {
+    /// Writes what we know of other nodes' capabilities to caps.txt.
     fn save_caps(&self) {
         let lines: Vec<String> = self.caps.iter().map(|(a, c)| format!("{a} {c}")).collect();
         let _ = fs::write(self.data_dir.join(CAPS_FILE), lines.join("\n"));
     }
 
+    /// The event listing the first four administrators.
     fn admins_event(&self) -> Event {
         Event::Admins { admins: self.admins.iter().copied().take(4).collect() }
     }
@@ -5268,6 +5326,7 @@ impl Node {
             .collect()
     }
 
+    /// The counters this host reports, for clients and administrators.
     fn stats(&self) -> Stats {
         let r = self.router.stats;
         let c = &self.counters;
@@ -5330,6 +5389,7 @@ impl Node {
     }
 }
 
+/// Builds an error event for a request.
 fn err_ev(req: u16, code: u8, msg: &str) -> Event {
     Event::Error {
         req,
@@ -5483,6 +5543,7 @@ impl Node {
         });
     }
 
+    /// Handles a finished DHT lookup or publish: updates the table, takes in a found record and sends the messages that waited for it.
     fn dht_done(&mut self, target: Address, publish: bool, result: dht::Lookup) {
         let asked = if publish { None } else { self.traffic.dht_asked.remove(&target) };
         crate::debug::push("dht", serde_json::json!({
@@ -5550,6 +5611,7 @@ impl Node {
         }
     }
 
+    /// Whether a DHT lookup can be started at all.
     fn dht_can_lookup(&self) -> bool {
         self.tx.is_some() && (!self.dht.seeds.is_empty() || self.dht.table.len() > 0)
     }
@@ -5591,6 +5653,7 @@ impl Node {
         self.dht_maybe_lookup_at(dest, Instant::now());
     }
 
+    /// Starts a DHT lookup for `dest` when we have no route to it and did not ask lately; answers from our own store when it can.
     fn dht_maybe_lookup_at(&mut self, dest: Address, now: Instant) {
         if dest == self.addr
             || self.router.has_route(&dest)
@@ -5723,6 +5786,7 @@ impl Node {
         })
     }
 
+    /// Removes a node from the telemetry and the public history and writes the dashboard data again.
     fn forget_node(&mut self, addr: &str) {
         let Some(t) = self.tele.as_mut() else { return };
         t.nodes.remove(addr);
@@ -5770,6 +5834,7 @@ impl Node {
         self.dht_maintain_at(Instant::now());
     }
 
+    /// The maintenance behind `dht_maintain`, with the time given so that tests can set it.
     fn dht_maintain_at(&mut self, now: Instant) {
         self.dht.store.expire();
         self.dht

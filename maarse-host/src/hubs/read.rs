@@ -34,6 +34,7 @@ const ROUTER_ACTIONS: [&str; 6] = ["planned", "deliver", "route learned", "route
 
 // ---- limits ----
 
+/// Recent reads of one credential.
 #[derive(Default)]
 struct Use {
     recent: VecDeque<u64>,
@@ -50,10 +51,13 @@ pub struct Limits(Mutex<HashMap<String, Use>>);
 pub struct Slot<'a>(&'a Limits, String);
 
 impl Limits {
+    /// The map of credentials, locked also after a panic in another thread.
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, Use>> {
         self.0.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    /// A place for one read of this credential; `None` when `AT_ONCE` are running or `PER_MINUTE` have been made in
+    /// the last minute.
     pub fn take(&self, credential: &str, now: u64) -> Option<Slot<'_>> {
         let mut all = self.lock();
         let used = all.entry(credential.to_string()).or_default();
@@ -81,6 +85,7 @@ impl Limits {
 }
 
 impl Drop for Slot<'_> {
+    /// Gives the place back.
     fn drop(&mut self) {
         if let Some(used) = self.0.lock().get_mut(&self.1) {
             used.running = used.running.saturating_sub(1);
@@ -149,6 +154,8 @@ fn shorten_hex(text: &str) -> String {
 /// The longest text of a source field that is looked at at all.
 pub(crate) const MAX_SOURCE_TEXT: usize = 1024;
 
+/// A free text made safe to send: null if it is not a text or is longer than `MAX_SOURCE_TEXT`; else without
+/// control characters, addresses and long hex runs, cut to `max` characters.
 fn clean(value: &Value, max: usize) -> Value {
     // No name, note or kind is this long; checked before any work is spent on it (and not cut first, which
     // could leave half an address).
@@ -158,6 +165,7 @@ fn clean(value: &Value, max: usize) -> Value {
     Value::String(text.chars().take(max).collect())
 }
 
+/// The value if it is exactly `len` hex digits, else null.
 fn hex_of(value: &Value, len: usize) -> Value {
     match value.as_str() {
         Some(t) if t.len() == len && t.bytes().all(|b| b.is_ascii_hexdigit()) => value.clone(),
@@ -173,6 +181,7 @@ fn short_address(value: &Value) -> Value {
     }
 }
 
+/// The value if it is a number, else null.
 fn number(value: &Value) -> Value {
     if value.is_number() { value.clone() } else { Value::Null }
 }
@@ -185,14 +194,17 @@ fn hops(value: &Value) -> Value {
     }
 }
 
+/// The value if it is true or false, else null.
 fn boolean(value: &Value) -> Value {
     if value.is_boolean() { value.clone() } else { Value::Null }
 }
 
+/// The value if it is one of the allowed words, else null.
 fn one_of(value: &Value, allowed: &[&str]) -> Value {
     if value.as_str().is_some_and(|t| allowed.contains(&t)) { value.clone() } else { Value::Null }
 }
 
+/// Up to 64 four-digit hex hops of a path.
 fn path(value: &Value) -> Value {
     value.as_array().map_or(Value::Null, |a| a.iter().take(64).map(|p| hex_of(p, 4)).collect())
 }
@@ -208,6 +220,7 @@ fn link_name(value: &Value) -> Value {
     }
 }
 
+/// A link reduced to kind, name (radio and trunk only) and peer tag.
 fn link(value: &Value) -> Value {
     if !value.is_object() {
         return Value::Null;
@@ -217,6 +230,7 @@ fn link(value: &Value) -> Value {
     json!({"kind": kind, "name": name, "peerTag": hex_of(&value["peerTag"], 16)})
 }
 
+/// Up to `MAX_LINKS` links.
 fn link_list(value: &Value) -> Value {
     value.as_array().map_or(Value::Null, |a| a.iter().take(MAX_LINKS).map(link).collect())
 }
@@ -314,6 +328,7 @@ fn described(name: &str, connected: &Connected) -> Value {
     json!({"kind": crate::node::link_kind(name), "name": name, "peerTag": tag})
 }
 
+/// A node record of this backbone in the field names of the `nodes` table, before the allow list.
 fn node_item(n: &Value) -> Value {
     json!({
         "id": n["addr"], "name": n["name"], "role": n["role"], "mobile": n["mobile"],
@@ -325,6 +340,7 @@ fn node_item(n: &Value) -> Value {
     })
 }
 
+/// A journey record in the field names of the `journeys` table, before the allow list.
 fn journey_item(j: &Value, connected: &Connected) -> Value {
     let steps: Vec<Value> = j["steps"].as_array().map(|a| a.iter().take(MAX_STEPS).map(|s| json!({
         "t": s["t"], "what": s["what"], "hops": s["hops"], "path": s["path"], "note": s["note"],
@@ -333,6 +349,7 @@ fn journey_item(j: &Value, connected: &Connected) -> Value {
     json!({"id": j["id"], "to": j["dest"], "first": j["first"], "last": j["last"], "done": j["done"], "steps": steps})
 }
 
+/// An event with its link names turned into link objects, before the allow list.
 fn event_item(mut event: Value, connected: &Connected) -> Value {
     if let Some(name) = event["link"].as_str().map(str::to_string) {
         event["link"] = described(&name, connected);
@@ -346,12 +363,14 @@ fn event_item(mut event: Value, connected: &Connected) -> Value {
 
 // ---- the arguments ----
 
+/// The checked arguments of a read, by table.
 pub(crate) enum Query {
     Nodes { within: u64, q: String, limit: usize },
     Journeys { within: u64, open: bool, limit: usize },
     Events { session: String, since: u64, limit: usize },
 }
 
+/// The argument as one of the allowed numbers, the default when absent; `None` otherwise.
 fn choice(value: Option<&Value>, default: u64, allowed: &[u64]) -> Option<u64> {
     match value {
         None => Some(default),
@@ -359,6 +378,7 @@ fn choice(value: Option<&Value>, default: u64, allowed: &[u64]) -> Option<u64> {
     }
 }
 
+/// The argument as a number from 1 to `max`, the default when absent; `None` otherwise.
 fn count(value: Option<&Value>, default: u64, max: u64) -> Option<usize> {
     match value {
         None => Some(default as usize),
@@ -366,6 +386,7 @@ fn count(value: Option<&Value>, default: u64, max: u64) -> Option<usize> {
     }
 }
 
+/// The argument as a text of at most `max` characters, empty when absent; `None` otherwise.
 fn text_arg(value: Option<&Value>, max: usize) -> Option<String> {
     match value {
         None => Some(String::new()),
@@ -413,6 +434,7 @@ pub(crate) fn query(table: &str, args: &Value) -> Option<Query> {
 
 // ---- the answer ----
 
+/// What one read found, before it is signed.
 struct Found {
     total: usize,
     matched: usize,
@@ -421,6 +443,7 @@ struct Found {
     events: Option<(String, u64, u64)>,
 }
 
+/// Runs one checked query on the source; every item goes through `allow`, and only the listed fields are searched.
 fn find(service: &Service, query: Query, now: u64) -> Found {
     let source = service.source.as_ref();
     match query {

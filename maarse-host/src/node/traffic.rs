@@ -40,6 +40,7 @@ pub(super) const WHY_BORDERCAST: &str =
 pub(super) const WHY_PASSED_ON: &str =
     "an announce from the internet that we passed on to the radio a short time ago, unchanged: only to the internet links";
 
+/// The word for a kind of pending message in the Traffic view.
 fn pending_kind(kind: &Pending) -> &'static str {
     match kind {
         Pending::Message => "message",
@@ -54,6 +55,7 @@ fn pending_kind(kind: &Pending) -> &'static str {
     }
 }
 
+/// An age in seconds as short text.
 fn ago_text(s: u64) -> String {
     if s < 120 {
         format!("{s} s ago")
@@ -65,6 +67,7 @@ fn ago_text(s: u64) -> String {
 }
 
 impl Node {
+    /// The name of a link, if it is up.
     pub(super) fn link_name(&self, link: Option<LinkId>) -> Option<String> {
         link.and_then(|l| self.links.get(&l)).map(|(n, _)| n.clone())
     }

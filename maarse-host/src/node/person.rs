@@ -55,6 +55,7 @@ const FETCH_EVERY: Duration = Duration::from_secs(600);
 pub(crate) const BACKUP_FILE: &str = "account-backup.maarse";
 pub(crate) const RESTORE_FILE: &str = "account-restore.maarse";
 
+/// The current week number.
 fn week_now() -> u16 {
     pc::week_of(unix_now())
 }
@@ -75,12 +76,15 @@ pub(super) struct Member {
 }
 
 impl Member {
+    /// The address of the person this device belongs to.
     fn person(&self) -> Address {
         self.cert.person()
     }
+    /// The listed devices other than `me`.
     fn siblings<'a>(&'a self, me: &'a Address) -> impl Iterator<Item = Address> + 'a {
         self.list.active().filter(move |a| a != me)
     }
+    /// This week's public inbox key, if we hold a chain.
     fn inbox_public(&self) -> Option<InboxPublic> {
         let w = week_now();
         let c = self.inbox.as_ref()?.at(w)?;
@@ -104,6 +108,7 @@ struct Waiting {
     since: Instant,
 }
 
+/// What the node knows about its own account and about the devices of others.
 pub(super) struct Persons {
     dir: PathBuf,
     /// The account's name and the devices' names (node/names.rs).
@@ -192,7 +197,7 @@ struct Relink {
     old: bool,
 }
 
-/// old certificate (133) | the devices to ask (16 each).
+/// Reads `person-relink.bin`: old certificate (133) | the devices to ask (16 each).
 fn read_relink(dir: &Path, me: &Address) -> Option<Relink> {
     let b = fs::read(dir.join(RELINK_FILE)).ok()?;
     let cert = DeviceCert::verify(me, b.get(..CERT_LEN)?).ok()?;
@@ -211,6 +216,7 @@ fn history_key_of(master: &Identity, chain: u8) -> [u8; 32] {
     h.finalize().into()
 }
 
+/// Reads `person.bin`; a file of another format is kept aside, one that does not check out is ignored.
 fn read_member(dir: &Path, me: &Address) -> Option<Member> {
     let b = fs::read(dir.join("person.bin")).ok()?;
     // "MP3" | flags (1 master, 2 inbox, 4 old inbox) | [master secret (64)]
@@ -255,6 +261,7 @@ fn read_member(dir: &Path, me: &Address) -> Option<Member> {
 }
 
 impl Persons {
+    /// Reads what is saved about persons and devices, carrying over the old format.
     pub(super) fn load(dir: &Path, me: &Address) -> Self {
         let mut p = Persons {
             dir: dir.to_path_buf(),
@@ -311,6 +318,7 @@ impl Persons {
         p
     }
 
+    /// Writes `person.bin`, or removes it without a membership; a failed save is tried again later.
     fn save_member(&self) {
         let path = self.dir.join("person.bin");
         let Some(m) = &self.me else {
@@ -356,6 +364,7 @@ impl Persons {
         }
     }
 
+    /// Saves the refused devices.
     fn save_refused(&self) {
         let b: Vec<u8> = self.refused.iter().flat_map(|a| a.0).collect();
         let _ = crate::private_file::write(&self.dir.join(REFUSED_FILE), &b, true);
@@ -402,6 +411,7 @@ fn next_version(old: u32) -> u32 {
     unix_now().max(old + 1)
 }
 
+/// An address from 32 hex characters.
 fn parse_hex_addr(t: &[u8]) -> Option<Address> {
     let s = String::from_utf8_lossy(t).trim().to_lowercase();
     if s.len() != 32 {
@@ -421,6 +431,7 @@ pub(super) struct OpenedInbox {
 impl Node {
     // ---------- state for clients ----------
 
+    /// This device's account state for the clients.
     fn person_info(&self) -> PersonInfo {
         let p = &self.persons;
         let mut i = PersonInfo::default();
@@ -443,6 +454,7 @@ impl Node {
         i
     }
 
+    /// Tells the clients the account state and names.
     fn person_changed(&mut self) {
         let ev = Event::Person(self.person_info());
         self.broadcast(&ev);
@@ -571,10 +583,12 @@ impl Node {
         Some(v)
     }
 
+    /// Is `a` the person this device belongs to?
     pub(super) fn is_own_person(&self, a: &Address) -> bool {
         self.persons.me.as_ref().is_some_and(|m| m.person() == *a)
     }
 
+    /// A `PersonSetup` command: create, restore, link, leave, back up, sync, prove, refuse or remove.
     fn person_setup(&mut self, id: ClientId, req: u16, op_: u8, t: &[u8]) {
         let fail = |s: &mut Self, e: &str| s.send_client(id, &err_ev(req, error_code::BAD_FRAME, e));
         match op_ {
@@ -711,6 +725,7 @@ impl Node {
         }
     }
 
+    /// Signs a certificate and a new device list for `device`; only on the master device.
     fn link_device(&mut self, id: ClientId, req: u16, device: Address) {
         let fail = |s: &mut Self, e: &str| s.send_client(id, &err_ev(req, error_code::UNKNOWN_DEST, e));
         let Some(m) = self.persons.me.as_ref() else { return fail(self, "This device does not belong to a person") };
@@ -744,6 +759,7 @@ impl Node {
         self.person_changed();
     }
 
+    /// On the master device: removes a device, starts a new inbox chain and tells the others.
     fn remove_device(&mut self, id: ClientId, req: u16, device: Address) {
         let fail = |s: &mut Self, e: &str| s.send_client(id, &err_ev(req, error_code::UNKNOWN_DEST, e));
         let me = self.addr;
@@ -788,6 +804,7 @@ impl Node {
         self.person_changed();
     }
 
+    /// Sends our inbox chain and history key to one of our own devices.
     fn send_inbox_state(&mut self, device: Address, c: &InboxChain) {
         let mut b = vec![content::PERSON, op::INBOX_STATE];
         b.extend_from_slice(&c.to_bytes());
@@ -798,6 +815,7 @@ impl Node {
         let _ = self.send_sealed(device, &b, Pending::Message);
     }
 
+    /// Sends the device list to our other devices and to the sensors we manage.
     fn send_list_to_all(&mut self, list: &DeviceList) {
         let mut l = vec![content::PERSON, op::LIST];
         l.extend_from_slice(&list.to_bytes());
@@ -999,6 +1017,8 @@ impl Node {
         self.persons.inboxes.get(person).copied()
     }
 
+    /// A message to a person: to a checked device, or held while the newest claimed device is asked for its
+    /// certificate.
     fn send_to_person(&mut self, id: ClientId, req: u16, person: Address, msg: Vec<u8>) {
         if msg.len() > maarse_crypto::ratchet::MAX_FS_TEXT - 1 {
             return self.send_client(id, &err_ev(req, error_code::TOO_LARGE, "The message is too long"));
@@ -1017,6 +1037,7 @@ impl Node {
         self.send_client(id, &Event::Log { text: text(t.as_bytes()) });
     }
 
+    /// Asks a device for its certificate, at most every 20 seconds.
     fn ask_cert(&mut self, device: Address) {
         if !self.known.contains_key(&device) || self.persons.asked.get(&device).is_some_and(|t| t.elapsed() < Duration::from_secs(20)) {
             return;
@@ -1025,6 +1046,7 @@ impl Node {
         let _ = self.send_sealed(device, &[content::PERSON, op::CERT_REQUEST], Pending::Control);
     }
 
+    /// Sends a message to a person's device; post offices keep a copy under the person.
     fn person_deliver(&mut self, id: ClientId, req: u16, person: Address, device: Address, msg: &[u8]) {
         self.introduce(device);
         let plain = content::text(msg);
@@ -1352,6 +1374,7 @@ impl Node {
         }
     }
 
+    /// A copy of a message to each of our other devices.
     fn sibling_copy(&mut self, kind: u8, peer: Address, msg: &[u8]) {
         let Some(m) = &self.persons.me else { return };
         let siblings: Vec<Address> = m.siblings(&self.addr).collect();
@@ -1381,6 +1404,7 @@ impl Node {
 
     // ---------- content from other devices ----------
 
+    /// A `PERSON` control message from a node.
     pub(super) fn on_person(&mut self, from: Address, o: u8, data: &[u8]) {
         match o {
             op::CERT => match DeviceCert::verify(&from, data) {
@@ -1492,6 +1516,7 @@ impl Node {
         }
     }
 
+    /// Keeps a person's inbox key if it is not older than the one we have.
     fn note_inbox(&mut self, person: Address, ip: InboxPublic) {
         let newer = self.persons.inboxes.get(&person).is_none_or(|o| o.chain != ip.chain || ip.week >= o.week);
         if newer {
@@ -1530,6 +1555,7 @@ impl Node {
         self.log(format!("new inbox key from our device {}", short(&from)));
     }
 
+    /// A signed device list: joins us to a person, updates our own person, or is kept for a contact.
     fn on_list(&mut self, from: Address, data: &[u8]) {
         // Our own person's list, or the one we are joining; or a contact's
         // list (it tells us which of their devices are removed).
@@ -1692,6 +1718,7 @@ impl Node {
         self.send_list_to_all(&list);
     }
 
+    /// The `RelinkRequest` event for a device we have keys for.
     fn relink_event(&self, device: &Address) -> Option<Event> {
         let words = link_words(self.known.get(device)?).join(" ");
         Some(Event::RelinkRequest { device: *device, words: heapless::Vec::from_slice(words.as_bytes()).unwrap_or_default() })
@@ -1710,6 +1737,7 @@ impl Node {
         let _ = self.send_sealed(device, &l, Pending::Control);
     }
 
+    /// A copy, or a piece of one, from another of our devices.
     fn on_sibling(&mut self, from: Address, d: &[u8]) {
         let Some(m) = &self.persons.me else { return };
         if !m.list.contains(&from) || from == self.addr {
@@ -1764,6 +1792,7 @@ impl Node {
         false
     }
 
+    /// Acts on a copy from our other device: shows a received or sent message once, or imports an older one into the history.
     fn sibling_done(&mut self, from: Address, kind: u8, peer: Address, id: u32, msg: Vec<u8>) {
         if matches!(kind, op::SIBLING_RECEIVED | op::SIBLING_SENT) && self.sibling_seen(from, peer, id, &msg) {
             return self.log(format!("copy from our device {} was already shown: ignored", short(&from)));

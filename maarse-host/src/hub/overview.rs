@@ -7,6 +7,7 @@ use super::history::{self, History, Row};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
+/// What the overview needs from one backbone.
 pub struct Input<'a> {
     pub id: String,
     pub name: String,
@@ -47,14 +48,18 @@ fn buckets(history: &History, from: u32, to: u32, step: u32) -> BTreeMap<u32, Ro
     out
 }
 
+/// Rounds to one decimal.
 fn one_decimal(x: f64) -> f64 {
     (x * 10.0).round() / 10.0
 }
 
+/// The index of a history field by name; 0 if there is none.
 fn at(name: &str) -> usize {
     history::FIELDS.iter().position(|f| *f == name).unwrap_or(0)
 }
 
+/// The graphs of every input for a range of `minutes`: packets per minute, nodes heard, radio time and delivery per
+/// bucket. `None` for a range that is not offered.
 pub fn build(inputs: &[Input], minutes: u64, now: u64) -> Option<Value> {
     let (step, delivery_step) = steps(minutes)?;
     // The current minute is not finished: it is left out.

@@ -28,6 +28,7 @@ use std::time::{Duration, Instant};
 
 const KEEPALIVE_S: u16 = 60;
 
+/// Broker address, topic prefix and login.
 #[derive(Clone, Debug)]
 pub struct MqttConfig {
     /// "host:port"
@@ -37,6 +38,7 @@ pub struct MqttConfig {
     pub pass: Option<String>,
 }
 
+/// One message to publish.
 pub struct Msg {
     pub topic: String,
     pub payload: String,
@@ -119,6 +121,7 @@ pub struct SensorAlarm {
 }
 
 impl Mqtt {
+    /// Starts the MQTT thread.
     pub fn spawn(cfg: MqttConfig, client_id: String) -> Self {
         let (tx, rx) = std::sync::mpsc::channel();
         let prefix = cfg.prefix.clone();
@@ -135,6 +138,7 @@ impl Mqtt {
         list.iter().filter_map(|(topic, payload)| parse_output_command(&self.prefix, topic, payload)).collect()
     }
 
+    /// Queues a message for the broker.
     fn send(&self, topic: String, payload: String, retain: bool) {
         let _ = self.tx.send(Msg { topic, payload, retain });
     }
@@ -166,10 +170,12 @@ impl Mqtt {
         self.send(sensor_topic(&self.prefix, addr, "alarm"), sensor_alarm_json(a), false);
     }
 
+    /// Publishes a node's position, retained.
     pub fn position(&self, addr: &Address, hops: u8, p: &Position) {
         self.send(node_topic(&self.prefix, addr, "position"), position_json(addr, hops, p), true);
     }
 
+    /// Publishes a channel message; characters that are unsafe in a topic become `_`.
     pub fn channel(&self, channel: &str, from: &Address, hops: u8, text: &str) {
         let name: String = channel
             .trim_start_matches('#')
@@ -184,14 +190,17 @@ impl Mqtt {
     }
 }
 
+/// The address as lowercase hex.
 pub fn hex(a: &Address) -> String {
     a.0.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// The topic `<prefix>/node/<address>/<what>`.
 fn node_topic(prefix: &str, a: &Address, what: &str) -> String {
     format!("{prefix}/node/{}/{what}", hex(a))
 }
 
+/// The topic `<prefix>/sensor/<address>/<what>`.
 fn sensor_topic(prefix: &str, a: &Address, what: &str) -> String {
     format!("{prefix}/sensor/{}/{what}", hex(a))
 }
@@ -334,6 +343,7 @@ pub fn parse_output_command(prefix: &str, topic: &str, payload: &str) -> Option<
     Some((addr, output, cmd))
 }
 
+/// The retained state of a sensor node: its channels, alarm, last heard and output states.
 pub fn sensor_state_json(v: &SensorView) -> String {
     let mut s = String::from("{\"channels\":{");
     for (i, c) in v.channels.iter().enumerate() {
@@ -366,6 +376,7 @@ pub fn sensor_state_json(v: &SensorView) -> String {
     s
 }
 
+/// An alarm event as JSON.
 pub fn sensor_alarm_json(a: &SensorAlarm) -> String {
     format!(
         "{{\"raised\":{},\"text\":{},\"rule\":{},\"value\":{},\"unit\":{},\"t\":{}}}",
@@ -402,6 +413,7 @@ pub fn json_str(s: &str) -> String {
     o
 }
 
+/// Telemetry as JSON; battery and temperature only when known.
 pub fn telemetry_json(addr: &Address, hops: u8, t: &Telemetry) -> String {
     let mut s = format!("{{\"node\":{},\"hops\":{hops}", json_str(&hex(addr)));
     if t.battery_mv > 0 {
@@ -420,6 +432,7 @@ pub fn telemetry_json(addr: &Address, hops: u8, t: &Telemetry) -> String {
     s
 }
 
+/// A position as JSON with its precision.
 pub fn position_json(addr: &Address, hops: u8, p: &Position) -> String {
     let prec = match p.precision {
         Precision::Km10 => "10km",
@@ -436,6 +449,7 @@ pub fn position_json(addr: &Address, hops: u8, p: &Position) -> String {
     )
 }
 
+/// A channel message as JSON.
 pub fn channel_json(channel: &str, from: &Address, hops: u8, text: &str) -> String {
     format!(
         "{{\"channel\":{},\"from\":{},\"hops\":{hops},\"text\":{}}}",
@@ -490,6 +504,7 @@ pub fn discovery(prefix: &str, addr: &Address) -> Vec<(String, String)> {
 
 // ---------- MQTT 3.1.1 ----------
 
+/// Appends the MQTT variable length encoding of `n`.
 fn remaining_length(mut n: usize, out: &mut Vec<u8>) {
     loop {
         let mut b = (n % 128) as u8;
@@ -504,6 +519,7 @@ fn remaining_length(mut n: usize, out: &mut Vec<u8>) {
     }
 }
 
+/// Appends an MQTT string: a two byte length and the bytes.
 fn mqtt_str(s: &[u8], out: &mut Vec<u8>) {
     out.extend_from_slice(&(s.len() as u16).to_be_bytes());
     out.extend_from_slice(s);
@@ -539,6 +555,7 @@ pub fn connect_packet(client_id: &str, cfg: &MqttConfig) -> Vec<u8> {
     out
 }
 
+/// A PUBLISH packet with QoS 0.
 pub fn publish_packet(topic: &str, payload: &[u8], retain: bool) -> Vec<u8> {
     let mut v = Vec::new();
     mqtt_str(topic.as_bytes(), &mut v);
@@ -581,6 +598,7 @@ fn packet_len(b: &[u8]) -> Option<usize> {
     (b.len() >= 1 + n + len).then_some(1 + n + len)
 }
 
+/// Reads an MQTT variable length: (value, bytes used); `None` if it is cut short or longer than four bytes.
 fn read_remaining(b: &[u8]) -> Option<(usize, usize)> {
     let mut v = 0usize;
     for (i, &x) in b.iter().take(4).enumerate() {
@@ -595,6 +613,8 @@ fn read_remaining(b: &[u8]) -> Option<(usize, usize)> {
 /// Retained messages kept for a new connection (the broker may have lost them, and ones made while it was down are not lost).
 const MAX_RETAINED: usize = 4000;
 
+/// One broker connection: connects, subscribes, replays the retained messages, then sends queued messages and
+/// pings. A reader thread puts commands in the inbox. `Ok(true)` when the program side is gone.
 fn session(cfg: &MqttConfig, client_id: &str, rx: &Receiver<Msg>, retained: &mut std::collections::HashMap<String, String>, inbox: &Inbox) -> std::io::Result<bool> {
     let mut s = TcpStream::connect(&cfg.addr)?;
     s.set_nodelay(true)?;
@@ -662,12 +682,14 @@ fn session(cfg: &MqttConfig, client_id: &str, rx: &Receiver<Msg>, retained: &mut
     }
 }
 
+/// Keeps a retained message for the next connection, up to `MAX_RETAINED` topics.
 fn remember(retained: &mut std::collections::HashMap<String, String>, m: Msg) {
     if m.retain && (retained.len() < MAX_RETAINED || retained.contains_key(&m.topic)) {
         retained.insert(m.topic, m.payload);
     }
 }
 
+/// The MQTT thread: keeps a session, retrying ten seconds after it ends.
 fn run(cfg: MqttConfig, client_id: String, rx: Receiver<Msg>, inbox: Inbox) {
     let mut retained = std::collections::HashMap::new();
     loop {

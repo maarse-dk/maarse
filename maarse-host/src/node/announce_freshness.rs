@@ -10,6 +10,7 @@ const RECORD_BYTES: usize = 20;
 const MAX_ENTRIES: usize = 16_384;
 const LOG_LIMIT: usize = MAX_ENTRIES * RECORD_BYTES * 2;
 
+/// The newest announce time accepted from each address, kept in a log file so an old announce cannot be replayed.
 pub(super) struct AnnounceFreshness {
     path: PathBuf,
     latest: HashMap<Address, u32>,
@@ -18,6 +19,7 @@ pub(super) struct AnnounceFreshness {
 }
 
 impl AnnounceFreshness {
+    /// Reads the log; a cut off last record is removed, a log over the limit is an error.
     pub(super) fn open(path: &Path, now: u32) -> io::Result<Self> {
         let mut latest = HashMap::new();
         let mut log_bytes = 0;
@@ -90,6 +92,7 @@ impl AnnounceFreshness {
         Ok(true)
     }
 
+    /// The stored form of one address and time.
     fn record(address: Address, stamp: u32) -> [u8; RECORD_BYTES] {
         let mut record = [0; RECORD_BYTES];
         record[..16].copy_from_slice(&address.0);
@@ -97,6 +100,7 @@ impl AnnounceFreshness {
         record
     }
 
+    /// Drops old entries and rewrites the log atomically.
     fn compact(&mut self, now: u32) -> io::Result<()> {
         self.latest.retain(|_, stamp| *stamp >= now.saturating_sub(MAX_AGE));
         let temp = self.path.with_extension("tmp");

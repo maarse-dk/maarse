@@ -63,6 +63,7 @@ pub fn call(store: &str, request: &str) -> (Option<String>, String) {
     (h.store, h.response)
 }
 
+/// An API answer for a refused request: the status and `{ok, error, send}`.
 fn error(status: &'static str, text: &str) -> (&'static str, String) {
     (status, serde_json::json!({ "ok": false, "error": text, "send": [] }).to_string())
 }

@@ -40,9 +40,11 @@ const JOB_LIMIT: Duration = Duration::from_secs(20);
 const WORKER_PICKUP: Duration = Duration::from_secs(20);
 #[cfg(test)]
 const WORKER_PICKUP: Duration = Duration::from_secs(3);
+/// Age in seconds up to which a status file still counts as current.
 const STATUS_FRESH: u64 = 30;
 /// The worker's status file is older than this while an update runs: the worker is gone.
 const STALE_SECS: u64 = 45;
+/// The boards a hybrid gateway can be; manifests for other boards are refused.
 const HYBRID_BOARDS: [u16; 2] = [ota::board::HELTEC_V4_HYBRID, ota::board::HELTEC_V4_HYBRID_TFT];
 
 /// The plain failure codes the dashboard knows (i18n keys `gwfw.code.<code>`).
@@ -51,6 +53,7 @@ pub const CODES: [&str; 16] = [
     "refused", "rejected_by_radio", "went_back", "stopped", "too_large", "bad_request",
 ];
 
+/// The one firmware update this server is running.
 struct Job {
     gateway: String,
     id: String,
@@ -64,6 +67,7 @@ struct Job {
     keep_sent: bool,
 }
 
+/// The running update; `None` when there is none.
 static JOB: Mutex<Option<Job>> = Mutex::new(None);
 /// Numbers the jobs, so an old status file can never pass for the current job.
 static JOB_NUMBER: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -76,6 +80,7 @@ static LAST: Mutex<Vec<(String, Value)>> = Mutex::new(Vec::new());
 #[cfg(test)]
 static TEST_KEY: Mutex<Option<[u8; 32]>> = Mutex::new(None);
 
+/// The key manifests are checked against (tests can set their own).
 fn release_key() -> Option<[u8; 32]> {
     #[cfg(test)]
     if let Some(key) = *lock(&TEST_KEY) {
@@ -84,6 +89,7 @@ fn release_key() -> Option<[u8; 32]> {
     crate::fwupdate::release_key()
 }
 
+/// The HTTP status of a failure code.
 fn status_of(code: &str) -> u16 {
     match code {
         "not_admin" => 403,
@@ -98,29 +104,35 @@ fn status_of(code: &str) -> u16 {
     }
 }
 
+/// A failed answer: `{error, code}` with the status of the code.
 fn failure(code: &str, message: &str) -> Answer {
     (status_of(code), json!({"error": message, "code": code}))
 }
 
+/// A firmware version number as `a.b.c`.
 fn ver(v: u32) -> String {
     let (a, b, c) = ota::version_parts(v);
     format!("{a}.{b}.{c}")
 }
 
+/// The firmware folder of a source: `local` (uploads), anything else is `github`.
 fn dir(data: &Path, source: &str) -> PathBuf {
     data.join("firmware").join("hybrid").join(if source == "local" { "local" } else { "github" })
 }
 
+/// The radio worker's status file of an update for this gateway.
 fn ota_file(data: &Path, id: &str) -> PathBuf {
     gateway::nodes_folder(data).join(format!("gateway-{id}-ota.json"))
 }
 
+/// Whether the board is one of `HYBRID_BOARDS`.
 fn is_hybrid_board(board: u16) -> bool {
     HYBRID_BOARDS.contains(&board)
 }
 
 // ---------- what the gateway runs ----------
 
+/// What the gateway runs right now, as far as the server knows.
 struct Running {
     version: Option<u32>,
     board: Option<u16>,
@@ -129,6 +141,8 @@ struct Running {
     link_up: bool,
 }
 
+/// The gateway's firmware version and board, and whether it is testing new firmware, from the status files and the tunnel.
+/// A "testing" report older than the last finished update is ignored.
 fn running(data: &Path, id: &str) -> Running {
     let file = read_json(&hybrid_file(data, id));
     let now = gateway::unix_now();
@@ -162,6 +176,7 @@ fn running(data: &Path, id: &str) -> Running {
 
 // ---------- the files ----------
 
+/// A signed manifest on disk, with its image if that file is complete.
 struct Found {
     manifest: Manifest,
     source: &'static str,
@@ -182,6 +197,7 @@ fn accept(bytes: &[u8]) -> Result<Manifest, (&'static str, String)> {
     Ok(manifest)
 }
 
+/// The newest signed manifest per board in one source folder.
 fn scan(data: &Path, source: &'static str) -> Vec<Found> {
     let folder = dir(data, source);
     let mut best: Vec<Found> = Vec::new();
@@ -217,10 +233,12 @@ fn rejected_file(data: &Path, source: &str) -> Option<&'static str> {
     None
 }
 
+/// Whether the file has the manifest's size and SHA-256.
 fn image_ok(path: &Path, manifest: &Manifest) -> bool {
     fs::read(path).is_ok_and(|bytes| bytes.len() == manifest.size as usize && ota::sha256(&bytes) == manifest.sha256)
 }
 
+/// How the manifest compares with what runs: `newer`, `same`, `older`, `wrong_board` or `unknown`.
 fn verdict(manifest: &Manifest, running: &Running) -> &'static str {
     match (running.board, running.version) {
         (Some(board), _) if board != manifest.board => "wrong_board",
@@ -232,6 +250,7 @@ fn verdict(manifest: &Manifest, running: &Running) -> &'static str {
     }
 }
 
+/// One available firmware as the dashboard shows it.
 fn describe(found: &Found, running: &Running) -> Value {
     json!({
         "source": found.source, "board": ota::board::name(found.manifest.board), "version": ver(found.manifest.version),
@@ -242,6 +261,7 @@ fn describe(found: &Found, running: &Running) -> Value {
 
 // ---------- GET ----------
 
+/// The firmware page of one gateway: what it runs, the available files, the running job and the last result.
 pub fn get(data: &Path, id: &str) -> Answer {
     let state = supported(data, id);
     let run = running(data, id);
@@ -287,6 +307,7 @@ pub fn get(data: &Path, id: &str) -> Answer {
 
 // ---------- check (GitHub) and upload ----------
 
+/// Checks a manifest (see `accept`) and writes it into the source folder, named by board and version.
 fn save(data: &Path, source: &'static str, bytes: &[u8]) -> Result<Manifest, (&'static str, String)> {
     let manifest = accept(bytes)?;
     let folder = dir(data, source);
@@ -295,6 +316,8 @@ fn save(data: &Path, source: &'static str, bytes: &[u8]) -> Result<Manifest, (&'
     Ok(manifest)
 }
 
+/// Writes an image into the source folder, named by its SHA-256, and prunes the older ones. Refuses more than `MAX_UPLOAD` bytes.
+/// The content is not checked here; `scan` uses it only when a signed manifest matches it.
 fn save_image(data: &Path, source: &'static str, bytes: &[u8]) -> Result<String, (&'static str, String)> {
     if bytes.len() > MAX_UPLOAD {
         return Err(("too_large", "The file is too large for a firmware image.".into()));
@@ -324,6 +347,7 @@ fn prune(folder: &Path) {
     }
 }
 
+/// Remembers when GitHub was last asked and what went wrong (`state.json`).
 fn write_state(data: &Path, error: &str) {
     let folder = dir(data, "github");
     let _ = fs::create_dir_all(&folder);
@@ -335,6 +359,8 @@ fn release_base() -> String {
     std::env::var("MAARSE_FIRMWARE_BASE").unwrap_or_else(|_| crate::fwupdate::LATEST_URL.to_string())
 }
 
+/// Downloads the latest hybrid manifests from the release, and the images missing for this gateway, and returns the firmware page.
+/// Holds `FILES` while downloading, so another check or upload waits.
 pub fn check(data: &Path, id: &str, caller: &Caller) -> Answer {
     let files = lock(&FILES);
     let mut found = 0;
@@ -402,11 +428,14 @@ pub fn upload(data: &Path, id: &str, query: &str, bytes: &[u8], caller: &Caller)
 
 // ---------- update ----------
 
+/// The newest signed firmware of a source for one board.
 fn pick(data: &Path, source: &str, board: u16) -> Option<Found> {
     let source: &'static str = if source == "local" { "local" } else { "github" };
     scan(data, source).into_iter().filter(|f| f.manifest.board == board).max_by_key(|f| f.manifest.version)
 }
 
+/// Starts an update of the gateway: checks its state and the signed file (board and newer version), asks the radio worker and watches the job on a thread.
+/// Only one update runs at a time on the server. Every outcome is written to the audit log.
 pub fn update(data: &Path, id: &str, body: &Value, caller: &Caller) -> Answer {
     let source = body["source"].as_str().unwrap_or("github");
     if source != "github" && source != "local" {
@@ -505,6 +534,7 @@ pub fn update(data: &Path, id: &str, body: &Value, caller: &Caller) -> Answer {
 
 // ---------- watching the update ----------
 
+/// Ends the job, if it is still the current one: audit line and last result.
 fn finish(data: &Path, id: &str, job_id: &str, code: &str) {
     let job = {
         let mut slot = lock(&JOB);
@@ -523,6 +553,8 @@ fn finish(data: &Path, id: &str, job_id: &str, code: &str) {
     last.push((id.to_string(), json!({"result": code, "ok": ok, "from": ver(job.from), "to": ver(job.to), "at": gateway::unix_now(), "seconds": seconds})));
 }
 
+/// Follows the worker's status file until the job ends. Sends `keep` once the new version has reported healthy for `VALIDATE_SECS`.
+/// The job is failed as `link_lost` when the worker does not pick it up, goes silent, or `JOB_LIMIT` passes.
 fn monitor(data: &Path, id: &str, job_id: &str) {
     let mut healthy_since: Option<Instant> = None;
     let mut last_keep: Option<Instant> = None;
@@ -586,6 +618,7 @@ fn monitor(data: &Path, id: &str, job_id: &str) {
 
 // ---------- keep, go back, stop ----------
 
+/// The administrator's keep, go back or stop, passed on to the radio worker.
 fn act(data: &Path, id: &str, op: &str, caller: &Caller) -> Answer {
     let run = running(data, id);
     let known = lock(&JOB).as_ref().is_some_and(|j| j.gateway == id);

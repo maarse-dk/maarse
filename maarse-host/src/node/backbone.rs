@@ -17,6 +17,7 @@ use maarse_core::Address;
 pub const CMD_GET_BACKBONES: u8 = 0x39;
 pub const EV_BACKBONE: u8 = 0xC8;
 
+/// A backbone event as a companion frame.
 fn frame(body: &[u8]) -> Vec<u8> {
     let mut v = ((body.len() + 1) as u16).to_le_bytes().to_vec();
     v.push(EV_BACKBONE);
@@ -24,6 +25,7 @@ fn frame(body: &[u8]) -> Vec<u8> {
     v
 }
 
+/// Appends a text with its length, at most 64 bytes.
 fn put_str(b: &mut Vec<u8>, s: &str) {
     let s = &s.as_bytes()[..s.len().min(64)];
     b.push(s.len() as u8);
@@ -31,6 +33,7 @@ fn put_str(b: &mut Vec<u8>, s: &str) {
 }
 
 impl Node {
+    /// Sends the client one `Backbone` event per backbone link and the end marker.
     pub(super) fn backbones(&mut self, id: ClientId) {
         let mut links: Vec<_> = self
             .links
@@ -70,6 +73,7 @@ impl Node {
         self.send_backbone_frame(id, frame(&end));
     }
 
+    /// Sends a frame to one client.
     fn send_backbone_frame(&self, id: ClientId, f: Vec<u8>) {
         if let Some(tx) = self.clients.get(&id) {
             let _ = tx.send(f);

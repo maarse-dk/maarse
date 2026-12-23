@@ -56,6 +56,7 @@ fn load_site(data_dir: &std::path::Path) -> appdata::Site {
 }
 
 impl Ext {
+    /// Loads the sharing settings, name and site from the data folder.
     pub(super) fn load(data_dir: &std::path::Path, mqtt: Option<Mqtt>) -> Self {
         let s = super::datafiles::read_text(data_dir, "sharing.txt");
         let v: Vec<i64> = s.split_whitespace().filter_map(|x| x.parse().ok()).collect();
@@ -371,6 +372,7 @@ impl Node {
         self.command(0, Command::SendChannel { req: 0, channel, text: text(shown.as_bytes()) });
     }
 
+    /// Publishes a channel message to MQTT when the bridge is on.
     pub(super) fn mqtt_channel(&self, channel: &Address, from: &Address, hops: u8, text: &[u8]) {
         if let Some(m) = &self.ext.mqtt {
             let name = self.channels.get(channel).map_or("?", |(n, _)| n.as_str());
@@ -404,6 +406,7 @@ impl Node {
         out
     }
 
+    /// Adds the neighbour count, sharing precision, energy and power to the statistics.
     pub(super) fn ext_stats(&self, items: &mut Vec<(u8, i32)>) {
         items.push((stat::NEIGHBORS, self.radio_neighbors().len() as i32));
         items.push((stat::POSITION_PRECISION, self.ext.sharing.precision as i32));

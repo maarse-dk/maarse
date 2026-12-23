@@ -39,9 +39,10 @@ pub const COARSE_STEP: u32 = 600;
 /// The default cap for all histories together.
 pub const DEFAULT_CAP: u64 = 500 * 1024 * 1024;
 const MARKER: [u8; 2] = [0xA5, 0x5A];
-/// marker 2 + time 4 + 19 fields + minutes covered 4 + checksum 4.
+/// marker 2 + time 4 + 21 fields of 4 + minutes covered 4 + checksum 4.
 pub const RECORD: usize = 2 + 4 + FIELDS.len() * 4 + 4 + 4;
 
+/// One minute, or up to ten folded minutes, of the fields in `FIELDS`; `t` is its Unix time in seconds.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
     pub t: u32,
@@ -62,6 +63,7 @@ impl Row {
         Some(Row { t, v, n: 1 })
     }
 
+    /// Folds another row into this one: `nodes` and the gauges keep the highest, counts are added.
     fn merge(&mut self, other: &Row) {
         for i in 0..FIELDS.len() {
             self.v[i] = if i == GAUGE { self.v[i].max(other.v[i]) } else { fold(i, self.v[i], other.v[i]) };
@@ -69,6 +71,7 @@ impl Row {
         self.n += other.n;
     }
 
+    /// The row as an object with `t`, `n` and the named fields; an unknown gauge is `null`.
     pub fn to_json(&self) -> Value {
         let mut map = serde_json::Map::new();
         map.insert("t".into(), json!(self.t));
@@ -80,6 +83,7 @@ impl Row {
         Value::Object(map)
     }
 
+    /// The row as one file record with its checksum.
     fn encode(&self) -> Vec<u8> {
         let mut out = Vec::with_capacity(RECORD);
         out.extend_from_slice(&MARKER);
@@ -93,6 +97,7 @@ impl Row {
         out
     }
 
+    /// The record at the start of `bytes`; `None` unless the marker and checksum are right.
     fn decode(bytes: &[u8]) -> Option<Row> {
         if bytes.len() < RECORD || bytes[..2] != MARKER || fnv(&bytes[..RECORD - 4]) != u32::from_le_bytes(bytes[RECORD - 4..RECORD].try_into().ok()?) {
             return None;
@@ -107,6 +112,7 @@ impl Row {
     }
 }
 
+/// FNV-1a, the checksum of a record.
 fn fnv(bytes: &[u8]) -> u32 {
     bytes.iter().fold(0x811c_9dc5u32, |h, b| (h ^ *b as u32).wrapping_mul(0x0100_0193))
 }
@@ -129,6 +135,7 @@ pub fn decode_all(bytes: &[u8]) -> (Vec<Row>, usize) {
     (rows, skipped)
 }
 
+/// The rows of one backbone by time; `dirty` marks changes not yet saved.
 #[derive(Default, Clone)]
 pub struct History {
     pub fine: BTreeMap<u32, Row>,
@@ -183,14 +190,17 @@ impl History {
         }
     }
 
+    /// The size the history takes on disk.
     pub fn bytes(&self) -> u64 {
         ((self.fine.len() + self.coarse.len()) * RECORD) as u64
     }
 
+    /// The time of the oldest row.
     pub fn oldest(&self) -> Option<u32> {
         self.coarse.keys().next().or_else(|| self.fine.keys().next()).copied()
     }
 
+    /// The time of the newest row.
     pub fn newest(&self) -> Option<u32> {
         self.fine.keys().next_back().or_else(|| self.coarse.keys().next_back()).copied()
     }
@@ -227,6 +237,7 @@ impl History {
         before - self.fine.len() - self.coarse.len()
     }
 
+    /// The two files of a backbone: minute rows and 10-minute rows.
     fn paths(dir: &Path, id: &str) -> (PathBuf, PathBuf) {
         (dir.join("hub-history").join(format!("{id}.fine")), dir.join("hub-history").join(format!("{id}.coarse")))
     }
@@ -260,6 +271,7 @@ impl History {
         Ok(())
     }
 
+    /// Removes both files of a backbone.
     pub fn delete_files(dir: &Path, id: &str) {
         let (a, b) = Self::paths(dir, id);
         let _ = std::fs::remove_file(a);

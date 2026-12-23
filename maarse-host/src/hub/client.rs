@@ -14,8 +14,10 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, TcpStream, ToSocketAddrs};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+/// How long to wait for the TCP connection.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const IO_TIMEOUT: Duration = Duration::from_secs(20);
+/// Largest answer read from a backbone, in bytes.
 const MAX_ANSWER: usize = 2 * 1024 * 1024;
 
 /// What the hub trusts on the other side.
@@ -27,6 +29,7 @@ pub enum Trust {
     Authority(String),
 }
 
+/// Where the feed port of another backbone is and what to trust there.
 #[derive(Clone, Debug)]
 pub struct Target {
     pub host: String,
@@ -43,29 +46,38 @@ pub struct NetError {
 }
 
 impl NetError {
+    /// An error with its code and message.
     fn new(code: &'static str, message: impl Into<String>) -> NetError {
         NetError { code, message: message.into() }
     }
 }
 
+/// Verifier that accepts exactly the certificate with this SHA-256 (hex).
 #[derive(Debug)]
 struct Pin(String);
 
 impl ServerCertVerifier for Pin {
+    /// Accepts the certificate only if the SHA-256 of its DER equals the pin; name, issuer and dates are not looked
+    /// at.
     fn verify_server_cert(&self, end_entity: &CertificateDer<'_>, _: &[CertificateDer<'_>], _: &ServerName<'_>, _: &[u8], _: UnixTime) -> Result<ServerCertVerified, rustls::Error> {
         if hex(&Sha256::digest(end_entity.as_ref())) == self.0 { Ok(ServerCertVerified::assertion()) } else { Err(rustls::Error::General("certificate pin does not match".into())) }
     }
+    /// Checks a TLS 1.2 handshake signature with the usual algorithms.
     fn verify_tls12_signature(&self, message: &[u8], cert: &CertificateDer<'_>, dss: &DigitallySignedStruct) -> Result<HandshakeSignatureValid, rustls::Error> {
         rustls::crypto::verify_tls12_signature(message, cert, dss, &rustls::crypto::ring::default_provider().signature_verification_algorithms)
     }
+    /// Checks a TLS 1.3 handshake signature with the usual algorithms.
     fn verify_tls13_signature(&self, message: &[u8], cert: &CertificateDer<'_>, dss: &DigitallySignedStruct) -> Result<HandshakeSignatureValid, rustls::Error> {
         rustls::crypto::verify_tls13_signature(message, cert, dss, &rustls::crypto::ring::default_provider().signature_verification_algorithms)
     }
+    /// The signature algorithms of the ring provider.
     fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
         rustls::crypto::ring::default_provider().signature_verification_algorithms.supported_schemes()
     }
 }
 
+/// The TLS client settings for a pinned certificate or for the authority certificate from pairing. Fails with
+/// `certificate` when that authority cannot be used.
 fn config(trust: &Trust) -> Result<ClientConfig, NetError> {
     let builder = ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
         .with_safe_default_protocol_versions()
@@ -112,6 +124,8 @@ fn describe_connect(error: &std::io::Error) -> NetError {
     if e.code == "certificate" { e } else { not_reached() }
 }
 
+/// Turns an I/O error into a `NetError`; a text that mentions a certificate or pin, also from rustls, becomes
+/// `certificate`.
 fn describe_io(error: &std::io::Error) -> NetError {
     use std::io::ErrorKind::*;
     let text = error.to_string();
@@ -145,6 +159,10 @@ fn left(end: Option<Instant>, step: Duration) -> Result<Duration, NetError> {
     }
 }
 
+/// Connects and sends one HTTP/1.1 request over TLS. Addresses that are `blocked` are never tried. Failures before
+/// the handshake is done all give `not_reached`, except a wrong certificate. The answer is capped at `MAX_ANSWER`.
+/// Without `within` there is no limit on the total time, only `IO_TIMEOUT` for each read or write; the name lookup
+/// is never limited.
 fn exchange(target: &Target, method: &str, path_and_query: &str, bearer: Option<&str>, body: Option<&str>, within: Option<(Duration, Duration)>) -> Result<(u16, Value), NetError> {
     let config = Arc::new(config(&target.trust)?);
     // A name can have several addresses (for example ::1 and 127.0.0.1): the first that answers is used. The check
@@ -194,6 +212,7 @@ fn exchange(target: &Target, method: &str, path_and_query: &str, bearer: Option<
     parse_answer(&raw)
 }
 
+/// The status code and JSON body of an HTTP answer.
 fn parse_answer(raw: &[u8]) -> Result<(u16, Value), NetError> {
     let split = raw.windows(4).position(|w| w == b"\r\n\r\n").ok_or_else(|| NetError::new("bad_answer", "no answer (the other side closed the connection)"))?;
     let head = String::from_utf8_lossy(&raw[..split]);

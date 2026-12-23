@@ -9,8 +9,6 @@
 //! | `GET /api/connected/series?backbone=<id or all>&minutes=<n>` | backbones view | minute rows (10-minute rows over 2 days) |
 //! | `GET /api/connected/graph` | backbones view | the link graph: nodes and edges |
 //! | `GET /api/connected/overview?minutes=<n>` | backbones view | the overview graphs of every backbone |
-//!
-//! `series`, `overview` and `graph` only include a backbone on which the person has `backbones` **and** `overview` view.
 //! | `POST /api/connected/command` | see [`super::commands`] | one command to one backbone |
 //! | `POST /api/connected/read` | backbones view, then `network` or `traffic` view there | see [`super::read`] |
 //! | `POST /api/connected/inspect` | backbones view | reads a pairing code (no network): what it names |
@@ -18,6 +16,8 @@
 //! | `POST /api/connected/connect` | backbones change | connect from a pairing code |
 //! | `POST /api/connected/rename` | backbones change | rename |
 //! | `POST /api/connected/disconnect` | backbones change | disconnect and delete the history |
+//!
+//! `series`, `overview` and `graph` only include a backbone on which the person has `backbones` **and** `overview` view.
 
 use super::{Failure, Hub, history, unix_now};
 use crate::access::Caller;
@@ -27,14 +27,17 @@ use crate::audit::{self, Entry};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
+/// Whether the path is one of the `/api/connected/` routes.
 pub fn is_api_path(path: &str) -> bool {
     path.starts_with("/api/connected/")
 }
 
+/// An error answer with a message and a code.
 fn error(status: u16, code: &str, message: impl Into<String>) -> (u16, Value) {
     (status, json!({"error": message.into(), "code": code}))
 }
 
+/// The HTTP status and answer for a failed hub action.
 fn failed(f: Failure) -> (u16, Value) {
     let status = match f.code.as_str() {
         "bad_code" | "bad_name" | "too_many" => 400,
@@ -45,6 +48,7 @@ fn failed(f: Failure) -> (u16, Value) {
     error(status, &f.code, f.message)
 }
 
+/// An audit entry of a hub action by a signed-in person.
 fn entry(caller: &Caller, action: &str, target: &str, before: Value, after: Value, outcome: &str, note: &str) -> Entry {
     Entry {
         actor: caller.login.clone(), via: "session".into(), ip: caller.ip.clone(), action: action.into(), row: Some("backbones".into()), target: target.into(), before, after,
@@ -52,6 +56,7 @@ fn entry(caller: &Caller, action: &str, target: &str, before: Value, after: Valu
     }
 }
 
+/// The value of `key` in a query string, not percent-decoded.
 fn query_value(query: &str, key: &str) -> Option<String> {
     query.split('&').filter_map(|p| p.split_once('=')).find(|(k, _)| *k == key).map(|(_, v)| v.to_string())
 }
@@ -64,6 +69,9 @@ pub fn api(method: &str, path: &str, query: &str, body: &[u8], caller: &Caller) 
     }
 }
 
+/// Handles one `/api/connected/` request. The caller has passed the gate in `access.rs`; every route that names a
+/// backbone asks again for the person's rights on that backbone, and rename and disconnect (also the refused ones)
+/// and connect are written to the audit log.
 pub fn api_at(hub: &Arc<Hub>, method: &str, path: &str, query: &str, body: &[u8], caller: &Caller, now: u64) -> (u16, Value) {
     let json_body: Value = if method == "POST" { serde_json::from_slice(body).unwrap_or(Value::Null) } else { Value::Null };
     if method == "POST" && !json_body.is_object() {

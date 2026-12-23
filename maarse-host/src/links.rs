@@ -52,7 +52,7 @@ struct LinkInfo {
     /// The far end of a TCP link, and a handle to close it (dashboard).
     peer: Option<std::net::SocketAddr>,
     kill: Option<TcpStream>,
-    /// `backbone`, `usb-modem`, `wifi-modem`, `serial-link`, `kiss`, `kiss-tcp` or `udp`.
+    /// `backbone`, `usb-modem`, `ble-modem`, `wifi-modem`, `serial-link`, `kiss`, `kiss-tcp`, `udp` or `satellite`.
     kind: &'static str,
     since: u64,
     rx: u64,
@@ -71,6 +71,7 @@ pub static RADIO_QUIET: std::sync::atomic::AtomicBool = std::sync::atomic::Atomi
 /// A serial port the host is told to use, and why it is not open right now (if so).
 static PORTS: Mutex<Vec<(String, Option<String>)>> = Mutex::new(Vec::new());
 
+/// Notes whether a configured serial port is open, with the reason when it is not.
 fn port_state(name: &str, error: Option<String>) {
     let mut p = PORTS.lock().unwrap_or_else(|e| e.into_inner());
     match p.iter_mut().find(|(n, _)| n == name) {
@@ -79,14 +80,17 @@ fn port_state(name: &str, error: Option<String>) {
     }
 }
 
+/// The system clock in Unix seconds.
 fn unix_now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+/// Runs `f` on the link list behind its lock, also after a panic in another thread.
 fn with_registry<T>(f: impl FnOnce(&mut Vec<LinkInfo>) -> T) -> T {
     f(&mut REGISTRY.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
+/// Adds a link to the device list.
 pub(crate) fn register(id: u32, name: &str, kind: &'static str) {
     let now = unix_now();
     with_registry(|r| {
@@ -118,10 +122,12 @@ pub fn disconnect(id: u32) -> Option<std::net::IpAddr> {
     })
 }
 
+/// Removes a link from the device list.
 pub(crate) fn unregister(id: u32) {
     with_registry(|r| r.retain(|l| l.id != id));
 }
 
+/// Counts a received packet on the link and keeps its SNR when there is one.
 pub(crate) fn note_rx(id: u32, snr: Option<i8>) {
     let now = unix_now();
     with_registry(|r| {
@@ -135,6 +141,7 @@ pub(crate) fn note_rx(id: u32, snr: Option<i8>) {
     });
 }
 
+/// Counts a sent packet on the link.
 pub(crate) fn note_tx(id: u32) {
     with_registry(|r| {
         if let Some(l) = r.iter_mut().find(|l| l.id == id) {
@@ -220,7 +227,6 @@ pub fn region_hello(strict: bool, regions: &[u16]) -> Vec<u8> {
     v
 }
 
-/// Decodes a region hello: (strict, regions).
 /// A region hello with our capabilities after the regions (older peers
 /// ignore the extra bytes).
 pub fn region_hello_with_caps(strict: bool, regions: &[u16], caps: &crate::dht::Caps) -> Vec<u8> {
@@ -236,6 +242,8 @@ pub fn parse_hello_caps(data: &[u8]) -> Option<crate::dht::Caps> {
     crate::dht::Caps::decode(rest.get(2 + 2 * n..)?)
 }
 
+/// Decodes a region hello: (strict, regions). `None` if it is not one or is cut short; at most `MAX_REGIONS`
+/// regions.
 pub fn parse_region_hello(data: &[u8]) -> Option<(bool, Vec<u16>)> {
     let rest = data.strip_prefix(&REGION_HELLO)?;
     let (&strict, rest) = rest.split_first()?;
@@ -249,6 +257,8 @@ pub fn parse_region_hello(data: &[u8]) -> Option<(bool, Vec<u16>)> {
     Some((strict != 0, regions))
 }
 
+/// Listens on the backbone port. Each connection passes the guard and is then a DHT request, a Wi-Fi modem or a
+/// packet connection, by its first two bytes.
 pub fn spawn_tcp_listener(addr: SocketAddr, tx: Sender<In>) -> std::io::Result<()> {
     let listener = crate::settings::bind(addr)?;
     thread::spawn(move || {
@@ -322,7 +332,6 @@ pub fn spawn_modem_dial(addr: String, tx: Sender<In>) {
     });
 }
 
-/// Connects to another maarse-host and retries if the connection drops.
 /// All addresses behind a seed name ("name" or "name:port", port 4242 by
 /// default), as "ip:port" endpoints.
 pub fn resolve_seeds(name: &str) -> Vec<String> {
@@ -347,6 +356,7 @@ pub fn spawn_discovered_tcp_peer(peer: String, configured: Vec<String>, tx: Send
     });
 }
 
+/// Connects to another maarse-host and, five seconds after the connection drops or fails, again.
 pub fn spawn_tcp_peer(peer: String, tx: Sender<In>) {
     thread::spawn(move || {
         loop {
@@ -402,6 +412,8 @@ fn serve_dht(mut s: TcpStream, tx: &Sender<In>, deadline: Instant, protocol: [u8
 const KEEPALIVE_IDLE: Duration = Duration::from_secs(30);
 const KEEPALIVE_EVERY: Duration = Duration::from_secs(10);
 
+/// Runs one backbone TCP connection until it breaks or sends an invalid frame: a writer thread for our packets and
+/// a read loop. Only incoming links (`ip` set) are rate limited and banned.
 fn run_tcp(stream: TcpStream, name: String, tx: Sender<In>, first_len: Option<u16>, ip: Option<std::net::IpAddr>) {
     let _ = stream.set_nodelay(true);
     // Without keepalive a peer that disappears without closing (a node whose
@@ -542,11 +554,11 @@ fn run_tcp(stream: TcpStream, name: String, tx: Sender<In>, first_len: Option<u1
     let _ = tx.send(In::LinkDown { id });
 }
 
-/// An ESP32 node that is our LoRa modem over Wi-Fi (see the module docs).
 /// Wi-Fi modems: whether a key is required, and the key (see
 /// `maarse_core::modemauth`). maarse-server always requires one.
 static MODEM_AUTH: std::sync::OnceLock<(bool, Option<[u8; 32]>)> = std::sync::OnceLock::new();
 
+/// Sets the Wi-Fi modem key rule once; a key makes it required. Later calls are ignored.
 pub fn set_modem_auth(required: bool, key: Option<[u8; 32]>) {
     let _ = MODEM_AUTH.set((required || key.is_some(), key));
 }
@@ -588,6 +600,8 @@ fn modem_challenge(s: &mut TcpStream) -> Result<(), &'static str> {
     Err("no answer to the modem key challenge")
 }
 
+/// Runs an ESP32 node that is our LoRa modem over Wi-Fi (see the module docs), after `modem_challenge` has accepted
+/// it.
 fn run_tcp_modem(mut stream: TcpStream, name: String, tx: Sender<In>) {
     if let Err(why) = modem_challenge(&mut stream) {
         println!("[tcp] refused a Wi-Fi modem from {}: {why}", name.trim_start_matches("wifi-modem "));
@@ -814,6 +828,7 @@ mod tests {
     }
 }
 
+/// Keeps a serial link open on `port`, under the name `serial <port>`.
 pub fn spawn_serial(
 port: String, baud: u32, tx: Sender<In>) {
     let name = format!("serial {port}");
@@ -852,18 +867,21 @@ const SERIAL_READ_TIMEOUT: Duration = Duration::from_millis(10);
 const SERIAL_WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
 impl std::io::Read for SerialPortIo {
+    /// Reads from the port.
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
         self.0.read(buf)
     }
 }
 
 impl std::io::Write for SerialPortIo {
+    /// Writes with the long write timeout, then restores the short read timeout.
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
         let _ = self.0.set_timeout(SERIAL_WRITE_TIMEOUT);
         let r = self.0.write(buf);
         let _ = self.0.set_timeout(SERIAL_READ_TIMEOUT);
         r
     }
+    /// Flushes the port.
     fn flush(&mut self) -> std::io::Result<()> {
         self.0.flush()
     }
@@ -884,6 +902,7 @@ static RADIO_NAMES: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 /// Names read by a short probe of a free port, with the time (so the page can be reloaded without opening ports again).
 static PROBES: Mutex<Vec<(String, Option<String>, std::time::Instant)>> = Mutex::new(Vec::new());
 
+/// Remembers the name a radio reported for this link.
 fn radio_name_set(link: &str, name: String) {
     let mut v = RADIO_NAMES.lock().unwrap_or_else(|e| e.into_inner());
     match v.iter_mut().find(|(l, _)| l == link) {
@@ -990,6 +1009,9 @@ pub fn spawn_modem_tcp(addr: String, key: Option<String>, tx: Sender<In>) {
     });
 }
 
+/// Runs a LoRa modem over a serial-protocol stream until it breaks: puts it in modem mode, passes packets both
+/// ways, polls its counters and sends firmware commands. A `ble-modem` link counts only once the radio has
+/// answered.
 fn run_modem<P: std::io::Read + std::io::Write>(mut port: P, name: String, kind: &'static str, tx: &Sender<In>) {
     let id = next_id();
     let (wtx, wrx) = channel::<Vec<u8>>();

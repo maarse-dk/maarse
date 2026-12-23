@@ -61,6 +61,7 @@ pub(super) struct History {
 }
 
 impl History {
+    /// Opens the server store (when a quota is given) and reads which streams take reports from which sensor.
     pub(super) fn new(data_dir: &std::path::Path, quota_mb: u32) -> Self {
         let limits = Limits {
             streams: MAX_STREAMS,
@@ -80,6 +81,7 @@ impl History {
     }
 }
 
+/// Now as unix milliseconds.
 fn unix_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
@@ -105,6 +107,7 @@ fn reading_secret(key: &[u8; 32], sensor: &Address) -> [u8; 32] {
     Sha256::new().chain_update(b"maarse/sensor/read").chain_update(key).chain_update(sensor.0).finalize().into()
 }
 
+/// The batch cipher made from the account key.
 fn cipher(key: &[u8; 32]) -> ChaCha20Poly1305 {
     let k: [u8; 32] = Sha256::new().chain_update(b"maarse/history/encrypt").chain_update(key).finalize().into();
     ChaCha20Poly1305::new(&k.into())
@@ -120,6 +123,7 @@ fn seal(key: &[u8; 32], plain: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Decrypts a sealed batch; `None` when the key does not fit.
 fn open(key: &[u8; 32], sealed: &[u8]) -> Option<Vec<u8>> {
     let (nonce, rest) = sealed.split_at_checked(12)?;
     cipher(key).decrypt(Nonce::from_slice(nonce), rest).ok()
@@ -129,6 +133,7 @@ fn open(key: &[u8; 32], sealed: &[u8]) -> Option<Vec<u8>> {
 pub const MAX_PLAIN: usize = group_store::MAX_PAYLOAD - 12 - 16;
 
 impl Node {
+    /// Keeps a batch for a stream when the request is fresh and signed with the stream's key.
     pub(super) fn history_serve_store(&mut self, by: Address, public: &[u8; 32], slot: u8, time: u64, signature: &[u8; 64], sealed: &[u8]) -> bool {
         let data = request(&self.addr, time, slot, Some(sealed), 0);
         slot < SLOTS
@@ -137,6 +142,7 @@ impl Node {
             && self.history.store.as_mut().is_some_and(|s| s.store(stream(public, slot), by, sealed, unix_ms()))
     }
 
+    /// The batches of a stream after a number, for a fresh and signed request.
     pub(super) fn history_serve_fetch(&mut self, public: &[u8; 32], slot: u8, time: u64, signature: &[u8; 64], after: u64) -> Vec<(u64, Vec<u8>)> {
         let data = request(&self.addr, time, slot, None, after);
         if slot >= SLOTS || unix_ms().abs_diff(time) > group_store::REQUEST_SLACK_MS || !verify_group_request(public, &data, signature) {
@@ -145,6 +151,7 @@ impl Node {
         self.history.store.as_mut().map_or_else(Vec::new, |s| s.fetch(stream(public, slot), after, unix_ms()))
     }
 
+    /// Lets a stream take the reports of a sensor (a zero address clears the slot), for a fresh and signed request.
     pub(super) fn history_serve_register(&mut self, public: &[u8; 32], slot: u8, time: u64, signature: &[u8; 64], sensor: Address) -> bool {
         let data = request(&self.addr, time, slot, Some(&sensor.0), 0);
         if self.history.store.is_none() || slot >= SLOTS || unix_ms().abs_diff(time) > group_store::REQUEST_SLACK_MS || !verify_group_request(public, &data, signature) {
@@ -303,6 +310,7 @@ impl Node {
         });
     }
 
+    /// After a mail job: tells sensors where to send and notes which batches were taken.
     pub(super) fn history_sent(&mut self, sent: Vec<(Address, i64, bool)>, registered: Vec<(Address, Address)>) {
         self.history.busy = false;
         let key = self.history.key;
@@ -327,6 +335,7 @@ impl Node {
         store.save();
     }
 
+    /// Opens fetched items with the account key and merges them into the sensor store.
     pub(super) fn history_fetched(&mut self, server: Address, slot: u8, after: u64, key: [u8; 32], items: Vec<Vec<u8>>) {
         if key != self.history.key {
             return;
@@ -365,6 +374,7 @@ impl Node {
     }
 }
 
+/// Passes the fetched items of one stream to the main loop, if there are any.
 fn fetched_cursor(tx: &std::sync::mpsc::Sender<In>, server: Address, slot: u8, after: u64, items: Vec<Vec<u8>>, key: [u8; 32]) {
     if !items.is_empty() {
         let _ = tx.send(In::HistoryFetched { server, slot, after, key, items });

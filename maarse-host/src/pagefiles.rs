@@ -16,10 +16,12 @@ use std::path::{Component, Path, PathBuf};
 pub const MAX_FILE: usize = 2 * 1024 * 1024;
 const WRITABLE: [&str; 7] = ["mu", "png", "jpg", "jpeg", "webp", "gif", "txt"];
 
+/// The `pages/` folder.
 fn root(data_dir: &Path) -> PathBuf {
     data_dir.join("pages")
 }
 
+/// Whether a file is a symbolic link (on Windows also a junction).
 fn linked(metadata: &fs::Metadata) -> bool {
     #[cfg(windows)] {
         use std::os::windows::fs::MetadataExt;
@@ -56,6 +58,7 @@ pub(crate) fn checked_path(base: &Path, path: &Path) -> io::Result<()> {
     Ok(())
 }
 
+/// Reads a page file after checking its path; refuses files over the size limit.
 pub(crate) fn read_bounded(base: &Path, path: &Path) -> io::Result<Vec<u8>> {
     checked_path(base, path)?;
     let file = fs::File::open(path)?;
@@ -69,6 +72,7 @@ pub(crate) fn read_bounded(base: &Path, path: &Path) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
+/// Reads a page file as text.
 pub(crate) fn read_markup(base: &Path, path: &Path) -> io::Result<String> {
     String::from_utf8(read_bounded(base, path)?).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
 }
@@ -97,12 +101,14 @@ pub fn resolve(data_dir: &Path, rel: &str) -> Result<PathBuf, &'static str> {
     Ok(path)
 }
 
+/// Whether a file of this name may be written.
 fn writable(rel: &str) -> bool {
     rel == ".groups" || rel.rsplit_once('.').is_some_and(|(_, e)| WRITABLE.contains(&e.to_ascii_lowercase().as_str()))
 }
 
 /// Every file in `pages/`, with size and time (unix s), folders first.
 pub fn list(data_dir: &Path) -> Value {
+    /// Adds the files under `dir`, skipping links, up to a depth and a count limit.
     fn walk(base: &Path, dir: &Path, depth: usize, out: &mut Vec<Value>) {
         if depth > 24 || out.len() >= 10_000 { return; }
         let Ok(rd) = fs::read_dir(dir) else { return };
@@ -129,10 +135,12 @@ pub fn list(data_dir: &Path) -> Value {
     json!({"files": out})
 }
 
+/// Reads a file in `pages/` for the dashboard.
 pub fn read(data_dir: &Path, rel: &str) -> Result<Vec<u8>, &'static str> {
     read_bounded(&root(data_dir), &resolve(data_dir, rel)?).map_err(|_| "no such or oversized file")
 }
 
+/// Writes a file in `pages/`, making its folders.
 pub fn write(data_dir: &Path, rel: &str, data: &[u8]) -> Result<(), String> {
     let path = resolve(data_dir, rel)?;
     if !writable(rel) {

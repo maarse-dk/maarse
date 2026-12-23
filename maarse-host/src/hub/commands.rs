@@ -50,6 +50,7 @@ fn masked(action: &str, args: &Value) -> Value {
     }
 }
 
+/// The audit line of a command: who, from where, which action, on which backbone and with what outcome.
 fn entry(caller: &Caller, action: &str, target: &str, after: Value, outcome: &str, note: String) -> Entry {
     Entry {
         actor: caller.login.clone(), via: "session".into(), ip: caller.ip.clone(), action: format!("hub.command.{action}"),
@@ -57,6 +58,7 @@ fn entry(caller: &Caller, action: &str, target: &str, after: Value, outcome: &st
     }
 }
 
+/// A refusal by this hub: `{error, code}` with its status.
 fn error(status: u16, code: &str, message: impl Into<String>) -> (u16, Value) {
     (status, json!({"error": message.into(), "code": code}))
 }
@@ -66,8 +68,8 @@ fn not_sent(code: &str) -> bool {
     matches!(code, "no_backbone" | "refused" | "unreachable" | "certificate")
 }
 
-/// Checks the first key, sends the command and reports what is known. A refusal of this hub is a 403/404; once the
-/// command has been tried the answer is 200 with `outcome` `done`, `refused`, `not_sent` or `unknown`.
+/// Checks the first key, sends the command and reports what is known. A refusal by this hub is an error status (400,
+/// 403, 404, 413 or 503); once the command has been tried the answer is 200 with `outcome` `done`, `refused`, `not_sent` or `unknown`.
 pub fn send(hub: &Arc<Hub>, caller: &Caller, id: &str, action: &str, args: &Value, now: u64) -> (u16, Value) {
     if class_of(action).is_none() || !ACTIONS.iter().any(|(a, _)| *a == action) {
         return error(400, "unknown_action", "This hub does not know that action.");

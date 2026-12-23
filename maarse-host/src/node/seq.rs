@@ -10,6 +10,7 @@ use std::collections::{HashMap, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// The message numbers of each conversation and the numbered messages shown lately.
 pub(super) struct Seqs {
     file: PathBuf,
     out: HashMap<Address, u32>,
@@ -30,6 +31,7 @@ const SHOWN: usize = 512;
 /// Sender (16) and hash (8, little endian).
 const SHOWN_RECORD: usize = 24;
 
+/// The record of a shown message in `shown.bin`.
 fn record((from, hash): &(Address, u64)) -> [u8; SHOWN_RECORD] {
     let mut r = [0u8; SHOWN_RECORD];
     r[..16].copy_from_slice(&from.0);
@@ -38,6 +40,7 @@ fn record((from, hash): &(Address, u64)) -> [u8; SHOWN_RECORD] {
 }
 
 impl Seqs {
+    /// Reads `seq.txt` and `shown.bin`; lines that do not parse are skipped.
     pub(super) fn load(dir: &Path) -> Self {
         let mut s = Seqs {
             file: dir.join("seq.txt"),
@@ -60,6 +63,7 @@ impl Seqs {
         s
     }
 
+    /// Reads `shown.bin` and rewrites it when it is cut off or too long.
     fn load_shown(&mut self) {
         let bytes = fs::read(&self.shown_file).unwrap_or_default();
         let whole = bytes.chunks_exact(SHOWN_RECORD);
@@ -76,6 +80,7 @@ impl Seqs {
         }
     }
 
+    /// Writes `shown.bin` anew with the remembered messages.
     fn rewrite_shown(&mut self) {
         let bytes: Vec<u8> = self.shown.iter().flat_map(record).collect();
         match crate::private_file::write(&self.shown_file, &bytes, false) {
@@ -104,6 +109,7 @@ impl Seqs {
         }
     }
 
+    /// Writes `seq.txt` when a number has changed.
     pub(super) fn save(&mut self) {
         if !self.dirty {
             return;

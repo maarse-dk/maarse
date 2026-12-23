@@ -50,6 +50,7 @@ pub fn request_data(office: &Address, time: u64, store: Option<&[u8]>, after: u6
 /// milliseconds, made to increase.
 pub type Item = (u64, Vec<u8>);
 
+/// The history of one stream: its items, their payload bytes and when it was last used (ms).
 #[derive(Default)]
 struct Kept {
     items: VecDeque<Item>,
@@ -58,12 +59,14 @@ struct Kept {
 }
 
 impl Kept {
+    /// Removes the oldest item.
     fn drop_oldest(&mut self) {
         if let Some((_, p)) = self.items.pop_front() {
             self.bytes -= p.len();
         }
     }
 
+    /// Drops the items older than `KEEP_MS`.
     fn expire(&mut self, now: u64) {
         while self.items.front().is_some_and(|(seq, _)| now.saturating_sub(*seq) > KEEP_MS) {
             self.drop_oldest();
@@ -84,11 +87,13 @@ pub struct Limits {
 }
 
 impl Default for Limits {
+    /// The limits of the private group history.
     fn default() -> Self {
         Limits { streams: MAX_GROUPS, items: MAX_ITEMS, bytes: MAX_BYTES, total: 0, new_per_node: MAX_NEW_PER_NODE }
     }
 }
 
+/// The histories of one folder, in memory and on disk, one file per address.
 #[derive(Default)]
 pub struct GroupStore {
     dir: PathBuf,
@@ -100,10 +105,12 @@ pub struct GroupStore {
     started: HashMap<Address, usize>,
 }
 
+/// The file of a stream: its address in hex, plus `.bin`.
 fn file_name(address: &Address) -> String {
     address.0.iter().map(|b| format!("{b:02x}")).collect::<String>() + ".bin"
 }
 
+/// The address a history file is named after; `None` for other files.
 fn parse_name(name: &str) -> Option<Address> {
     let hex = name.strip_suffix(".bin").filter(|h| h.len() == 32 && h.is_ascii())?;
     let mut a = [0u8; 16];
@@ -113,7 +120,7 @@ fn parse_name(name: &str) -> Option<Address> {
     Some(Address(a))
 }
 
-/// Records of `seq (u64 LE) | length (u16 LE) | payload`; a cut-off end is
+/// Records of `seq (u64) | length (u16) | payload`, numbers little endian; a cut-off end is
 /// ignored.
 fn parse_file(mut b: &[u8]) -> Kept {
     let mut kept = Kept::default();
@@ -132,10 +139,12 @@ fn parse_file(mut b: &[u8]) -> Kept {
 }
 
 impl GroupStore {
+    /// The private group history under `<data>/group-history`.
     pub fn load(dir: &Path, now: u64) -> Self {
         Self::load_in(&dir.join("group-history"), Limits::default(), now)
     }
 
+    /// Reads every history file of a folder, drops what has expired and removes files left empty.
     pub fn load_in(dir: &Path, limits: Limits, now: u64) -> Self {
         let dir = dir.to_path_buf();
         let mut groups = HashMap::new();
@@ -154,6 +163,7 @@ impl GroupStore {
         GroupStore { dir, limits, total, groups, started: HashMap::new() }
     }
 
+    /// Writes one history to its file, or removes the file when the history is gone. Errors are ignored.
     fn save(&self, address: &Address) {
         let path = self.dir.join(file_name(address));
         let Some(kept) = self.groups.get(address) else {

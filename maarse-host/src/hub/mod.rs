@@ -59,6 +59,7 @@ const SAVE_EVERY_SECS: u64 = 300;
 /// How long packet types (`byType`) are kept, in memory only.
 pub const TYPES_SECS: u32 = 86_400;
 
+/// The system clock in Unix seconds.
 pub fn unix_now() -> u64 {
     crate::audit::unix_now()
 }
@@ -67,6 +68,7 @@ pub fn unix_now() -> u64 {
 // State
 // ------------------------------------------------------------------------------------------------------------
 
+/// How fresh and usable what the hub knows about a backbone is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
     /// Never answered yet.
@@ -86,6 +88,7 @@ pub enum State {
 }
 
 impl State {
+    /// The word for the state in answers to the page.
     pub fn id(self) -> &'static str {
         match self {
             State::Connecting => "connecting",
@@ -109,6 +112,7 @@ pub struct Problem {
 }
 
 impl Problem {
+    /// A problem that began at `now`.
     fn new(code: &str, message: impl Into<String>, now: u64) -> Problem {
         Problem { code: code.into(), message: message.into(), since: now }
     }
@@ -143,6 +147,7 @@ pub fn backoff_secs(fails: u32, code: &str) -> u64 {
     (20u64 << fails.saturating_sub(1).min(4)).min(300)
 }
 
+/// The numbers in a version text, in order.
 fn version_parts(text: &str) -> Vec<u64> {
     text.split(|c: char| !c.is_ascii_digit()).filter(|p| !p.is_empty()).map(|p| p.parse().unwrap_or(0)).collect()
 }
@@ -157,6 +162,7 @@ pub fn version_ok(version: &str) -> bool {
 // Stored and live data
 // ------------------------------------------------------------------------------------------------------------
 
+/// One connected backbone as it is stored in `FILE`.
 #[derive(Clone, Serialize, Deserialize)]
 struct Conn {
     id: String,
@@ -179,6 +185,7 @@ struct Conn {
     added_by: String,
 }
 
+/// The content of `FILE`.
 #[derive(Default, Serialize, Deserialize)]
 struct Saved {
     /// The hub's own Ed25519 seed, sealed. It never leaves this computer.
@@ -187,6 +194,7 @@ struct Saved {
     backbones: Vec<Conn>,
 }
 
+/// What the hub knows about one backbone while it runs.
 #[derive(Default)]
 struct Live {
     cursor: u32,
@@ -219,6 +227,7 @@ struct Local {
     host: String,
 }
 
+/// The state behind the lock of the hub.
 struct Inner {
     saved: Saved,
     seed: [u8; 32],
@@ -228,6 +237,7 @@ struct Inner {
     local: Option<Local>,
 }
 
+/// The hub of one data folder; `cap` is the size limit of all histories in bytes.
 pub struct Hub {
     pub dir: PathBuf,
     pub cap: u64,
@@ -258,6 +268,7 @@ pub fn start(dir: &Path, address: &[u8; 16], public_host: Option<&str>) -> Arc<H
     hub
 }
 
+/// Encrypts with the vault key (ChaCha20-Poly1305, random nonce): hex of nonce and ciphertext. `aad` ties it to its use.
 fn seal(key: &[u8; 32], aad: &str, plain: &[u8]) -> String {
     let mut nonce = [0u8; 12];
     rand_core::OsRng.fill_bytes(&mut nonce);
@@ -265,6 +276,7 @@ fn seal(key: &[u8; 32], aad: &str, plain: &[u8]) -> String {
     format!("{}{}", hex(&nonce), hex(&ct))
 }
 
+/// Opens what `seal` made; `None` if it is damaged or the key or `aad` does not match.
 fn unseal(key: &[u8; 32], aad: &str, sealed: &str) -> Option<Vec<u8>> {
     let raw = from_hex(sealed)?;
     if raw.len() < 12 + 16 {
@@ -273,16 +285,19 @@ fn unseal(key: &[u8; 32], aad: &str, sealed: &str) -> Option<Vec<u8>> {
     ChaCha20Poly1305::new(Key::from_slice(key)).decrypt(Nonce::from_slice(&raw[..12]), Payload { msg: &raw[12..], aad: aad.as_bytes() }).ok()
 }
 
+/// The first 8 characters, to show a key or signature.
 fn short(text: &str) -> String {
     text.chars().take(8).collect()
 }
 
+/// Why a request about backbones failed: a code for the page and a plain message.
 #[derive(Debug)]
 pub struct Failure {
     pub code: String,
     pub message: String,
 }
 
+/// A `Failure`.
 fn failure(code: &str, message: impl Into<String>) -> Failure {
     Failure { code: code.into(), message: message.into() }
 }
@@ -304,6 +319,8 @@ fn open_envelope(domain: &[u8], envelope: &Value, pinned_key: &str) -> Result<Va
 }
 
 impl Hub {
+    /// Opens the hub of a data folder: the vault key, the connections, the signing seed and the histories.
+    /// A damaged vault key and the connections sealed under it are kept as `*.damaged` and a new key is made.
     pub fn open(dir: &Path) -> Arc<Hub> {
         let _ = std::fs::create_dir_all(dir);
         let stored = std::fs::read(dir.join(VAULT_FILE));
@@ -352,6 +369,7 @@ impl Hub {
         hub
     }
 
+    /// The stored history and last accepted feed of one backbone.
     fn load_live(dir: &Path, id: &str, name: &str) -> Live {
         let (history, skipped) = History::load(dir, id);
         if skipped > 0 {
@@ -374,10 +392,12 @@ impl Hub {
         inner.live.insert(LOCAL.into(), live);
     }
 
+    /// Takes the lock of the hub; a poisoned lock is still used.
     fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    /// Writes the connections to `FILE`; an error is reported at startup lines, not returned.
     fn save_conns(&self) {
         let text = serde_json::to_string_pretty(&self.lock().saved).unwrap_or_default();
         if let Err(error) = crate::private_file::write(&self.dir.join(FILE), text.as_bytes(), true) {
@@ -395,10 +415,12 @@ impl Hub {
         crate::access::set_connected_backbones(ids);
     }
 
+    /// The name this hub gives when it pairs.
     pub fn hub_name(&self) -> String {
         self.lock().saved.hub_name.clone()
     }
 
+    /// The hub's Ed25519 public key in hex.
     pub fn public_key(&self) -> String {
         hex(&SigningKey::from_bytes(&self.lock().seed).verifying_key().to_bytes())
     }
@@ -489,6 +511,7 @@ impl Hub {
         true
     }
 
+    /// Changes the name this hub uses for a backbone; names are unique, ignoring case.
     pub fn rename(&self, id: &str, name: &str) -> Result<(), Failure> {
         let name = clean_name(name, 32);
         if name.is_empty() {
@@ -520,10 +543,12 @@ impl Hub {
         }
     }
 
+    /// The ids of the connected backbones.
     pub fn ids(&self) -> Vec<String> {
         self.lock().saved.backbones.iter().map(|c| c.id.clone()).collect()
     }
 
+    /// How to reach a backbone, with its token unsealed; `None` if unknown or the token cannot be opened.
     fn target(&self, id: &str) -> Option<(Target, String)> {
         let inner = self.lock();
         let conn = inner.saved.backbones.iter().find(|c| c.id == id)?;
@@ -730,6 +755,7 @@ impl Hub {
         Some(view_of(conn, inner.live.get(id)?, now))
     }
 
+    /// All connected backbones as the dashboard shows them.
     pub fn list(&self, now: u64) -> Vec<Value> {
         self.list_where(now, &|_| true)
     }
@@ -792,6 +818,7 @@ impl Hub {
         self.lock().live.iter().filter(|(id, _)| allowed(id)).filter_map(|(_, l)| l.history.oldest()).map(|t| now.saturating_sub(t as u64) / 60).max().unwrap_or(0)
     }
 
+    /// The size of the histories of the backbones `allowed` lets through.
     pub fn history_bytes(&self, allowed: &dyn Fn(&str) -> bool) -> u64 {
         self.lock().live.iter().filter(|(id, _)| allowed(id)).map(|(_, l)| l.history.bytes()).sum()
     }
@@ -976,6 +1003,7 @@ fn link_rates(payload: &Value, prev: &mut HashMap<String, (u64, u64, u64)>, now:
     rates
 }
 
+/// One backbone as the dashboard shows it: state, last feed values and history range.
 fn view_of(conn: &Conn, live: &Live, now: u64) -> Value {
     let state = state_of(now, live.last_ok, live.problem.as_ref());
     let snap = live.snapshot.as_ref();

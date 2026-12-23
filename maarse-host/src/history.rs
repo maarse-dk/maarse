@@ -69,10 +69,12 @@ use std::path::PathBuf;
 
 pub use maarse_hostrules::history::*;
 
+/// Lowercase hex of the bytes.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// The bytes of a hex text; `None` if the length is odd or a digit is wrong.
 fn unhex(s: &str) -> Option<Vec<u8>> {
     if !s.len().is_multiple_of(2) {
         return None;
@@ -80,10 +82,12 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok()).collect()
 }
 
+/// An address from hex text (the first 16 bytes); `None` if it is shorter or not hex.
 fn addr(s: &str) -> Option<Address> {
     Address::from_slice(&unhex(s)?)
 }
 
+/// The message history of the host: all records in memory, with every change appended to the log file.
 pub struct History {
     dir: PathBuf,
     days: u32,
@@ -105,10 +109,14 @@ impl History {
         Ok(h)
     }
 
+    /// Where the log file is.
     fn log_path(&self) -> PathBuf {
         self.dir.join("log.txt")
     }
 
+    /// Reads the log into memory: later lines change or remove earlier records, and lines that do not parse are
+    /// skipped. Page files once stored as received chat files are left out. A read error or a line that is not
+    /// UTF-8 ends the reading there.
     fn load(&mut self) {
         let Ok(f) = File::open(self.log_path()) else { return };
         let mut by_id: HashMap<u64, usize> = HashMap::new();
@@ -180,6 +188,7 @@ impl History {
         self.items.sort_by_key(|i| i.id);
     }
 
+    /// The `M` log line of a record.
     fn line(it: &Item) -> String {
         format!(
             "M\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
@@ -197,6 +206,8 @@ impl History {
         )
     }
 
+    /// Appends text to the log, opening it if needed. A write error is not reported: the file is closed and opened
+    /// again at the next line.
     fn append(&mut self, s: &str) {
         if self.file.is_none() {
             self.file = OpenOptions::new().create(true).append(true).open(self.log_path()).ok();
@@ -314,6 +325,7 @@ impl History {
         (mark, self.unread(conv))
     }
 
+    /// How many received records of `conv` are newer than its read mark.
     pub fn unread(&self, conv: Address) -> usize {
         let mark = self.read.get(&conv).copied().unwrap_or(0);
         self.items.iter().filter(|i| i.conv == conv && !i.outgoing && i.id > mark).count()
@@ -350,6 +362,7 @@ impl History {
         (out, more)
     }
 
+    /// The `HistoryInfo` event: enabled, days kept, number of records and newest id.
     pub fn info_frame(&self) -> Vec<u8> {
         let mut b = vec![1];
         b.extend_from_slice(&(self.days.min(u16::MAX as u32) as u16).to_le_bytes());

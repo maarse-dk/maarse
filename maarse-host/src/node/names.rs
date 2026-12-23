@@ -27,6 +27,7 @@ const FILE: &str = "account-name.txt";
 /// name already chosen on another device arrives first.
 const ASK_AFTER: Duration = Duration::from_secs(120);
 
+/// The account name and the names of the other own devices, as this device knows them.
 /// The sensors, radios and links keep working without a name; this is only what people read.
 #[derive(Default)]
 pub(super) struct AccountNames {
@@ -42,10 +43,12 @@ pub(super) struct AccountNames {
     asking: bool,
 }
 
+/// A cleaned name as a string; empty if nothing is left.
 fn clean(raw: &[u8]) -> String {
     appdata::clean_name(raw).map(|n| String::from_utf8_lossy(&n).into_owned()).unwrap_or_default()
 }
 
+/// A cleaned name cut to the length of an announced name.
 fn short_name(s: &str) -> heapless::Vec<u8, { appdata::MAX_NAME }> {
     appdata::clean_name(s.as_bytes()).unwrap_or_default()
 }
@@ -61,6 +64,7 @@ fn system_name() -> String {
 }
 
 impl AccountNames {
+    /// Reads `account-name.txt`; an implausible version or empty name counts as no name chosen.
     pub(super) fn load(dir: &Path) -> Self {
         let s = super::datafiles::read_text(dir, FILE);
         let mut lines = s.lines();
@@ -79,6 +83,7 @@ impl AccountNames {
         AccountNames { version, name, devices, ask_after: Some(Instant::now() + ASK_AFTER), ..Default::default() }
     }
 
+    /// Writes `account-name.txt`, or removes it when there is nothing to keep.
     fn save(&self, dir: &Path) {
         if self.version == 0 && self.devices.is_empty() {
             let _ = fs::remove_file(dir.join(FILE));
@@ -91,14 +96,17 @@ impl AccountNames {
         super::datafiles::write(dir, FILE, &s);
     }
 
+    /// Version of the account name; 0 when none is chosen.
     pub(super) fn version(&self) -> u32 {
         self.version
     }
 
+    /// The account name.
     pub(super) fn name(&self) -> &str {
         &self.name
     }
 
+    /// The entry of an own device, made if it is missing.
     fn device(&mut self, a: Address) -> &mut (Address, bool, String) {
         let i = self.devices.iter().position(|d| d.0 == a).unwrap_or_else(|| {
             self.devices.push((a, false, String::new()));
@@ -107,6 +115,7 @@ impl AccountNames {
         &mut self.devices[i]
     }
 
+    /// Has this device been told our names?
     fn told(&self, a: &Address) -> bool {
         self.devices.iter().any(|d| d.0 == *a && d.1)
     }
@@ -153,11 +162,13 @@ impl Node {
         }
     }
 
+    /// Should the person be asked for an account name?
     fn asks_for_name(&self) -> bool {
         let n = &self.persons.names;
         self.is_linked_device() && n.version == 0 && n.ask_after.is_none_or(|t| Instant::now() >= t)
     }
 
+    /// The `Names` event: the account name and the name of every own device.
     pub(super) fn names_event(&self) -> Event {
         let n = &self.persons.names;
         let mut devices = heapless::Vec::new();
@@ -276,6 +287,7 @@ impl Node {
         Ok(())
     }
 
+    /// Writes this device's name to `name.txt`.
     pub(super) fn write_device_name(&mut self) {
         super::datafiles::write(&self.data_dir, "name.txt", &format!("{}\n", self.ext.name));
     }
