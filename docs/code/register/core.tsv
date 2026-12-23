@@ -243,21 +243,21 @@ maarse-core/src/companion.rs	AlertMeta	1	type	9e0df72d7ec1	32798ab55946	read	rea
 maarse-core/src/companion.rs	AlertMeta::put	1	function	3bc72a3b5762	209c24cb8130	read	reader-core-A		comment
 maarse-core/src/companion.rs	AlertMeta::take	1	function	03613cf56a60	288b8e5b4ec3	read	reader-core-A		comment
 maarse-core/src/companion.rs	Command	1	type	0a8321fe2230	22a81eb3223f	read	reader-core-A		comment
-maarse-core/src/companion.rs	Command::decode	1	function	96289f911418	2dd50dbd808e	listed
-maarse-core/src/companion.rs	Command::encode	1	function	1ca779243b27	3ef2b292bab4	listed
-maarse-core/src/companion.rs	Command::write	1	function	cc0eebdecc79	d74a6bc96853	listed
-maarse-core/src/companion.rs	Event	1	type	d78aac68916a	f7a103ad2e2f	listed
-maarse-core/src/companion.rs	Event::decode	1	function	8b177d567f36	14f5caaf2fbd	listed
-maarse-core/src/companion.rs	Event::encode	1	function	1ca779243b27	3ef2b292bab4	listed
-maarse-core/src/companion.rs	Event::write	1	function	94d37ad059b3	133428ba3eef	listed
+maarse-core/src/companion.rs	Command::decode	1	function	96289f911418	2dd50dbd808e	read	reader-core-D		comment
+maarse-core/src/companion.rs	Command::encode	1	function	6f92fe83c628	3ef2b292bab4	read	reader-core-D		comment
+maarse-core/src/companion.rs	Command::write	1	function	38a9826cf31d	d74a6bc96853	read	reader-core-D		comment
+maarse-core/src/companion.rs	Event	1	type	d6e6ddb67a83	f7a103ad2e2f	read	reader-core-D		comment
+maarse-core/src/companion.rs	Event::decode	1	function	e762b5d06c20	14f5caaf2fbd	read	reader-core-D		comment
+maarse-core/src/companion.rs	Event::encode	1	function	c5b954883c4e	3ef2b292bab4	read	reader-core-D		comment
+maarse-core/src/companion.rs	Event::write	1	function	f39509911d49	133428ba3eef	read	reader-core-D		comment
 maarse-core/src/companion.rs	FAST_NONE	1	const	6977ca66f17f	31faa91d39db	read	reader-core-A		comment
 maarse-core/src/companion.rs	FrameBuf	1	type	27a66b93941e	1c2960bcb2ab	read	reader-core-A		not needed
-maarse-core/src/companion.rs	FrameDecoder	1	type	cad7d7131e2a	632f17065f51	listed
-maarse-core/src/companion.rs	FrameDecoder::default	1	function	dc9bffa68327	aefc30da52c9	listed
-maarse-core/src/companion.rs	FrameDecoder::new	1	function	4712dd9007b6	7c3636a1c5ee	listed
-maarse-core/src/companion.rs	FrameDecoder::next_frame	1	function	46c7903afe87	8bd604ea2d39	listed
-maarse-core/src/companion.rs	FrameDecoder::push	1	function	2c7483d88a71	f60ab5fbd71c	listed
-maarse-core/src/companion.rs	FrameError	1	type	190a90c31635	420e30dcc699	listed
+maarse-core/src/companion.rs	FrameDecoder	1	type	cad7d7131e2a	632f17065f51	read	reader-core-D		comment
+maarse-core/src/companion.rs	FrameDecoder::default	1	function	7845d7a27d74	aefc30da52c9	read	reader-core-D		comment
+maarse-core/src/companion.rs	FrameDecoder::new	1	function	a24213cef79a	7c3636a1c5ee	read	reader-core-D		comment
+maarse-core/src/companion.rs	FrameDecoder::next_frame	1	function	46c7903afe87	8bd604ea2d39	read	reader-core-D		comment
+maarse-core/src/companion.rs	FrameDecoder::push	1	function	c7afd636af6a	f60ab5fbd71c	read	reader-core-D		comment
+maarse-core/src/companion.rs	FrameError	1	type	4ecaffcefc72	420e30dcc699	read	reader-core-D		comment
 maarse-core/src/companion.rs	IDENTITY_CONFIRM	1	const	bbf2882b96be	53ecdce4432c	read	reader-core-A		comment
 maarse-core/src/companion.rs	MAX_FRAME	1	const	f1aa97522085	3a2b803efef3	read	reader-core-A		not needed
 maarse-core/src/companion.rs	MAX_TEXT	1	const	fa1a06c73902	741dac1557ce	read	reader-core-A		not needed
@@ -269,73 +269,73 @@ maarse-core/src/companion.rs	OTA_ALLOW_DOWNGRADE	1	const	0ae04ae05d5a	53ecdce443
 maarse-core/src/companion.rs	OTA_APPLY	1	const	0c115a41db4e	2630f9ef7fd9	read	reader-core-A		comment
 maarse-core/src/companion.rs	PROTOCOL_VERSION	1	const	44592c7d0279	2630f9ef7fd9	read	reader-core-A		not needed
 maarse-core/src/companion.rs	PersonInfo	1	type	539982f2f394	7da84e9a8e60	read	reader-core-A		comment
-maarse-core/src/companion.rs	PowerReport	1	type	9cd2fe4ade0a	06dee65f1d55	listed
-maarse-core/src/companion.rs	R	1	type	b4bc6a971e1e	d2c4f9300cfc	listed
-maarse-core/src/companion.rs	R::addr	1	function	d8ece1852f41	4e558dcf8aef	listed
-maarse-core/src/companion.rs	R::addrs	1	function	4c0f973d8c92	0d71c96c4452	listed
-maarse-core/src/companion.rs	R::identity	1	function	9c96eade7fcd	de3624dcd40c	listed
-maarse-core/src/companion.rs	R::kinds	1	function	28e0fe61d142	e6d39f239337	listed
-maarse-core/src/companion.rs	R::mime_name	1	function	eae976aec4a1	94a0386cf368	listed
-maarse-core/src/companion.rs	R::rest	1	function	ca06b43c28d5	57cf62a30b2a	listed
-maarse-core/src/companion.rs	R::short	1	function	ae097fbc0a5c	7d480e6a2e0e	listed
-maarse-core/src/companion.rs	R::take	1	function	6c515bbfa3ba	e7f03ed0849c	listed
-maarse-core/src/companion.rs	R::text	1	function	6621365ca327	709b3d32696e	listed
-maarse-core/src/companion.rs	R::u16	1	function	b730c085a5d1	5842adcfc490	listed
-maarse-core/src/companion.rs	R::u32	1	function	8fe6b6076caa	89b9cc825ddc	listed
-maarse-core/src/companion.rs	R::u64	1	function	3dacc0db8f60	fd01efcc369d	listed
-maarse-core/src/companion.rs	R::u8	1	function	da31838cdca0	dfb13659aff4	listed
-maarse-core/src/companion.rs	RadioConfig	1	type	c0d38b3d8320	c3a820c65400	listed
-maarse-core/src/companion.rs	RadioConfig::BANDWIDTHS	1	const	191055d3832c	02ea77d5fcc2	listed
-maarse-core/src/companion.rs	RadioConfig::BOOT_ANNOUNCE_S	1	const	9e812935db4a	255202c8a860	listed
-maarse-core/src/companion.rs	RadioConfig::DEFAULT_ANNOUNCE_S	1	const	46fd80e150d8	3802c8fe95f6	listed
-maarse-core/src/companion.rs	RadioConfig::EU_DEFAULT	1	const	e8f67c6ff8bd	4569a8466708	listed
-maarse-core/src/companion.rs	RadioConfig::FORWARDER_ANNOUNCE_S	1	const	a8e32ea23b07	77236ea0fc9c	listed
-maarse-core/src/companion.rs	RadioConfig::LEN	1	const	9b2513279a10	74dc2a8d81f1	listed
-maarse-core/src/companion.rs	RadioConfig::airtime	1	function	ac1ccfa3c782	2f2a7ed221ff	listed
-maarse-core/src/companion.rs	RadioConfig::announce_interval_s	1	function	c23a04b2cd6b	d4f62f2684b9	listed
-maarse-core/src/companion.rs	RadioConfig::from_bytes	1	function	987307105995	588399c109d3	listed
-maarse-core/src/companion.rs	RadioConfig::to_bytes	1	function	f20327767574	b3c66fe68796	listed
-maarse-core/src/companion.rs	RadioConfig::validate	1	function	c27cd06d38da	aefde44bc0c0	listed
+maarse-core/src/companion.rs	PowerReport	1	type	9cd2fe4ade0a	06dee65f1d55	read	reader-core-D		comment
+maarse-core/src/companion.rs	R	1	type	79c037d3419c	d2c4f9300cfc	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::addr	1	function	1dcf6fb2da9b	4e558dcf8aef	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::addrs	1	function	4c0f973d8c92	0d71c96c4452	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::identity	1	function	9c96eade7fcd	de3624dcd40c	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::kinds	1	function	1c6a0984371f	e6d39f239337	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::mime_name	1	function	eae976aec4a1	94a0386cf368	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::rest	1	function	ca06b43c28d5	57cf62a30b2a	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::short	1	function	ae097fbc0a5c	7d480e6a2e0e	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::take	1	function	ccca2c9fe11d	e7f03ed0849c	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::text	1	function	0f398b1752be	709b3d32696e	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::u16	1	function	bb486137cd85	5842adcfc490	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::u32	1	function	2a9c9cb8be36	89b9cc825ddc	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::u64	1	function	cb9ad8579cfa	fd01efcc369d	read	reader-core-D		comment
+maarse-core/src/companion.rs	R::u8	1	function	658e7394c921	dfb13659aff4	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig	1	type	c0d38b3d8320	c3a820c65400	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::BANDWIDTHS	1	const	ae1b34b0ecd2	02ea77d5fcc2	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::BOOT_ANNOUNCE_S	1	const	9e812935db4a	255202c8a860	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::DEFAULT_ANNOUNCE_S	1	const	46fd80e150d8	3802c8fe95f6	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::EU_DEFAULT	1	const	e8f67c6ff8bd	4569a8466708	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::FORWARDER_ANNOUNCE_S	1	const	a8e32ea23b07	77236ea0fc9c	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::LEN	1	const	0e1d214ea43b	74dc2a8d81f1	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::airtime	1	function	ac1ccfa3c782	2f2a7ed221ff	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::announce_interval_s	1	function	c23a04b2cd6b	d4f62f2684b9	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::from_bytes	1	function	785057ff646c	588399c109d3	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::to_bytes	1	function	163d5b1dfba4	b3c66fe68796	read	reader-core-D		comment
+maarse-core/src/companion.rs	RadioConfig::validate	1	function	c27cd06d38da	aefde44bc0c0	read	reader-core-D		comment
 maarse-core/src/companion.rs	Sharing	1	type	53ad3347bed1	faf142d6137a	read	reader-core-A		comment
 maarse-core/src/companion.rs	Sharing::LEN	1	const	1c9fff98cbea	e50859d73c65	read	reader-core-A		not needed
 maarse-core/src/companion.rs	Sharing::from_bytes	1	function	b6f62d1987d1	9b80d9059bc8	read	reader-core-A		comment
 maarse-core/src/companion.rs	Sharing::position	1	function	55447f97f564	019e97ded302	read	reader-core-A		comment
 maarse-core/src/companion.rs	Sharing::to_bytes	1	function	a6be7c070c3a	369c5a4f3cf9	read	reader-core-A		comment
-maarse-core/src/companion.rs	Stats	1	type	1cb08ccf59d3	93914dff2959	listed
+maarse-core/src/companion.rs	Stats	1	type	1cb08ccf59d3	93914dff2959	read	reader-core-D		comment
 maarse-core/src/companion.rs	TRACE_DIRECT	1	const	75e87c6377dc	6470db2ac7ef	read	reader-core-A		comment
 maarse-core/src/companion.rs	Text	1	type	03a26023fc4f	4596404ff4c2	read	reader-core-A		not needed
-maarse-core/src/companion.rs	ToneName	1	type	5f4d73b34266	5206cab4002e	listed
-maarse-core/src/companion.rs	ToneNotes	1	type	19f569ebd04c	718e4687fd38	listed
-maarse-core/src/companion.rs	W	1	type	aa2375a34058	a9af8e6d2a43	listed
-maarse-core/src/companion.rs	W::b	1	function	15496752409f	b4a6d0e3ffed	listed
-maarse-core/src/companion.rs	W::done	1	function	99081220f511	fffc59fe619c	listed
-maarse-core/src/companion.rs	W::empty	1	function	9147542bd6fd	7c86dc3be3e9	listed
-maarse-core/src/companion.rs	W::start	1	function	ad915a7eb7b8	802ed7a4d7a1	listed
+maarse-core/src/companion.rs	ToneName	1	type	3b23c676ddc5	5206cab4002e	read	reader-core-D		comment
+maarse-core/src/companion.rs	ToneNotes	1	type	f186b5cf5425	718e4687fd38	read	reader-core-D		comment
+maarse-core/src/companion.rs	W	1	type	d95e6612b139	a9af8e6d2a43	read	reader-core-D		comment
+maarse-core/src/companion.rs	W::b	1	function	f93424fb7a61	b4a6d0e3ffed	read	reader-core-D		comment
+maarse-core/src/companion.rs	W::done	1	function	902d6eef4844	fffc59fe619c	read	reader-core-D		comment
+maarse-core/src/companion.rs	W::empty	1	function	86d4e542362c	7c86dc3be3e9	read	reader-core-D		comment
+maarse-core/src/companion.rs	W::start	1	function	ad915a7eb7b8	802ed7a4d7a1	read	reader-core-D		comment
 maarse-core/src/companion.rs	WifiSettings	1	type	83e1eb0cdc1c	ea80615758a3	read	reader-core-A		comment
 maarse-core/src/companion.rs	alert_trust	1	module	7fc5e1db9205	4a55b8ef4409	read	reader-core-A		comment
 maarse-core/src/companion.rs	alert_trust::CERT	1	const	09c0e816b999	53ecdce4432c	read	reader-core-A		comment
 maarse-core/src/companion.rs	alert_trust::KEY	1	const	5aa655e96a42	7c31aedc189d	read	reader-core-A		comment
 maarse-core/src/companion.rs	alert_trust::LEGACY	1	const	f4eadf8294cb	2630f9ef7fd9	read	reader-core-A		comment
-maarse-core/src/companion.rs	error_code	1	module	706aae3463ee	4a55b8ef4409	listed
-maarse-core/src/companion.rs	error_code::BAD_FRAME	1	const	1c56d60f3bea	d3fac544d081	listed
-maarse-core/src/companion.rs	error_code::FILE_TOO_LARGE	1	const	9b6dde077f23	5519ea2cefde	listed
-maarse-core/src/companion.rs	error_code::NOT_IN_CHANNEL	1	const	3e9ca922c79e	f16f4e919580	listed
-maarse-core/src/companion.rs	error_code::NOT_OVER_TCP	1	const	d880d59bcc28	94d022f3bcd7	listed
-maarse-core/src/companion.rs	error_code::NO_FILE	1	const	bf743ea829ae	33a8fef9e5be	listed
-maarse-core/src/companion.rs	error_code::QUEUE_FULL	1	const	e8eabc430438	6470db2ac7ef	listed
-maarse-core/src/companion.rs	error_code::TOO_LARGE	1	const	16f366d40ffa	2630f9ef7fd9	listed
-maarse-core/src/companion.rs	error_code::UNKNOWN_DEST	1	const	7da0bafc2b53	53ecdce4432c	listed
-maarse-core/src/companion.rs	error_code::UNKNOWN_SENDER	1	const	4ae74babc9e0	07359e3abf39	listed
+maarse-core/src/companion.rs	error_code	1	module	820d150231a5	4a55b8ef4409	read	reader-core-D		comment
+maarse-core/src/companion.rs	error_code::BAD_FRAME	1	const	1c56d60f3bea	d3fac544d081	read	reader-core-D		not needed
+maarse-core/src/companion.rs	error_code::FILE_TOO_LARGE	1	const	9b6dde077f23	5519ea2cefde	read	reader-core-D		not needed
+maarse-core/src/companion.rs	error_code::NOT_IN_CHANNEL	1	const	3e9ca922c79e	f16f4e919580	read	reader-core-D		not needed
+maarse-core/src/companion.rs	error_code::NOT_OVER_TCP	1	const	d880d59bcc28	94d022f3bcd7	read	reader-core-D		comment
+maarse-core/src/companion.rs	error_code::NO_FILE	1	const	bf743ea829ae	33a8fef9e5be	read	reader-core-D		not needed
+maarse-core/src/companion.rs	error_code::QUEUE_FULL	1	const	e8eabc430438	6470db2ac7ef	read	reader-core-D		not needed
+maarse-core/src/companion.rs	error_code::TOO_LARGE	1	const	16f366d40ffa	2630f9ef7fd9	read	reader-core-D		not needed
+maarse-core/src/companion.rs	error_code::UNKNOWN_DEST	1	const	7da0bafc2b53	53ecdce4432c	read	reader-core-D		not needed
+maarse-core/src/companion.rs	error_code::UNKNOWN_SENDER	1	const	4ae74babc9e0	07359e3abf39	read	reader-core-D		not needed
 maarse-core/src/companion.rs	impl AlertMeta	1	type	6d65ec2b9a1c	402d1a55f610	read	reader-core-A		not needed
-maarse-core/src/companion.rs	impl Command	1	type	b35ea9464efa	db642a2742ca	listed
-maarse-core/src/companion.rs	impl Default for FrameDecoder	1	type	8f581ab48e23	d9c192491c31	listed
-maarse-core/src/companion.rs	impl Event	1	type	efda2c07cd73	76675eccec2f	listed
-maarse-core/src/companion.rs	impl FrameDecoder	1	type	74b9094d5221	74091a94406c	listed
+maarse-core/src/companion.rs	impl Command	1	type	b35ea9464efa	db642a2742ca	read	reader-core-D		not needed
+maarse-core/src/companion.rs	impl Default for FrameDecoder	1	type	7840c61b2bd7	d9c192491c31	read	reader-core-D		not needed
+maarse-core/src/companion.rs	impl Event	1	type	efda2c07cd73	76675eccec2f	read	reader-core-D		not needed
+maarse-core/src/companion.rs	impl FrameDecoder	1	type	74b9094d5221	74091a94406c	read	reader-core-D		not needed
 maarse-core/src/companion.rs	impl NeighborInfo	1	type	37ae6d4b5c1c	38943a280448	read	reader-core-A		not needed
-maarse-core/src/companion.rs	impl R	1	type	fd5036c81815	4969950554e1	listed
-maarse-core/src/companion.rs	impl RadioConfig	1	type	e62e16f096e5	cf4716b01969	listed
+maarse-core/src/companion.rs	impl R	1	type	fd5036c81815	4969950554e1	read	reader-core-D		not needed
+maarse-core/src/companion.rs	impl RadioConfig	1	type	f0d8d407b52c	cf4716b01969	read	reader-core-D		comment
 maarse-core/src/companion.rs	impl Sharing	1	type	36070d761391	7d827622df62	read	reader-core-A		not needed
-maarse-core/src/companion.rs	impl W	1	type	4afa1c783bb8	4498b617a920	listed
+maarse-core/src/companion.rs	impl W	1	type	4afa1c783bb8	4498b617a920	read	reader-core-D		not needed
 maarse-core/src/companion.rs	neighbor_events	1	function	2af14a64336c	a2adc703f046	read	reader-core-A		comment
 maarse-core/src/companion.rs	neighbor_events_from	1	function	4ab301cee74d	142d6daedf6c	read	reader-core-A		comment
 maarse-core/src/companion.rs	ota_state	1	module	a2b03fcfc4f6	4a55b8ef4409	read	reader-core-A		comment
@@ -369,133 +369,133 @@ maarse-core/src/companion.rs	person_state::AWAITING_LINK	1	const	e71ebc7cdb99	53
 maarse-core/src/companion.rs	person_state::MEMBER	1	const	478316dc7ef7	2630f9ef7fd9	read	reader-core-A		not needed
 maarse-core/src/companion.rs	person_state::NONE	1	const	d13d30525632	7c31aedc189d	read	reader-core-A		not needed
 maarse-core/src/companion.rs	person_state::RELINK	1	const	86231f9ae458	6470db2ac7ef	read	reader-core-A		comment
-maarse-core/src/companion.rs	stat	1	module	8ba2fe4fbf2b	4a55b8ef4409	listed
-maarse-core/src/companion.rs	stat::ACKED	1	const	f7038cd47ef1	2e69ec5eba76	listed
-maarse-core/src/companion.rs	stat::AIRTIME_MS	1	const	ef96d085ce21	8103f50720ab	listed
-maarse-core/src/companion.rs	stat::AVG_RSSI_DBM	1	const	1ae63ee82893	b7d1a2db53f2	listed
-maarse-core/src/companion.rs	stat::AVG_SNR_DB	1	const	b2b18b45aadd	710aa807e720	listed
-maarse-core/src/companion.rs	stat::AWAIT_KEY	1	const	d782de4bb6b2	02d0b1809e78	listed
-maarse-core/src/companion.rs	stat::BAD_STAMPS	1	const	033605cf4e71	b47cee1b7ee6	listed
-maarse-core/src/companion.rs	stat::BATTERY_BASIS	1	const	845873d7e35f	04b082012d7e	listed
-maarse-core/src/companion.rs	stat::BATTERY_FALL	1	const	c331c23d6b1c	e564f0b5cb1f	listed
-maarse-core/src/companion.rs	stat::BATTERY_LEFT_MIN	1	const	c92589e47af3	5485f69d30a0	listed
-maarse-core/src/companion.rs	stat::BATTERY_MV	1	const	3aab29fb491b	944c26e0cdb3	listed
-maarse-core/src/companion.rs	stat::BATTERY_PERCENT	1	const	a1423367927b	a8c6a824a924	listed
-maarse-core/src/companion.rs	stat::BLE_BYTES_IN	1	const	6396e8831dbd	6e18d8c63bb9	listed
-maarse-core/src/companion.rs	stat::BLE_BYTES_OUT	1	const	a27f3329a7c3	d482d3458213	listed
-maarse-core/src/companion.rs	stat::BLE_STATE	1	const	5fdef5ae3c41	0d9bef16df38	listed
-maarse-core/src/companion.rs	stat::BW_KHZ	1	const	3d79f057addf	914f761f834c	listed
-maarse-core/src/companion.rs	stat::CAD_BUSY	1	const	fe5c3ef3e7d7	9ade7c76bbd7	listed
-maarse-core/src/companion.rs	stat::CARRIED	1	const	7df28ff1076c	3fe243b30933	listed
-maarse-core/src/companion.rs	stat::CHANNELS	1	const	01c67695f720	f16f4e919580	listed
-maarse-core/src/companion.rs	stat::CLIENTS	1	const	ca2045e8accf	07359e3abf39	listed
-maarse-core/src/companion.rs	stat::CRASHES	1	const	5166c47fb786	e9c41afc52de	listed
-maarse-core/src/companion.rs	stat::DELIVERED	1	const	c3e377a81fa8	5b581a33ba7e	listed
-maarse-core/src/companion.rs	stat::DEPOSITS_MADE	1	const	9b96a3762a4a	2bda818c0391	listed
-maarse-core/src/companion.rs	stat::DHT_CONTACTS	1	const	74269b6c832c	8590f7e9f21a	listed
-maarse-core/src/companion.rs	stat::DHT_FOUND	1	const	37d8789a3a2e	69930e34074e	listed
-maarse-core/src/companion.rs	stat::DHT_LOOKUPS	1	const	13cca1169d86	7df15130e54a	listed
-maarse-core/src/companion.rs	stat::DHT_PEERS	1	const	748aff2f328a	bec5cce0ed75	listed
-maarse-core/src/companion.rs	stat::DHT_RECORDS	1	const	037086b0365b	25d02961abb1	listed
-maarse-core/src/companion.rs	stat::DRAW_BASE	1	const	7a29e00da95a	34cc77d8b16f	listed
-maarse-core/src/companion.rs	stat::DRAW_GPS	1	const	2589bcd57bb2	80b3de1d791f	listed
-maarse-core/src/companion.rs	stat::DRAW_LISTEN	1	const	10e5267d8657	1c5a9c1df18b	listed
-maarse-core/src/companion.rs	stat::DRAW_SEND	1	const	62789c1175c3	1103d711e01b	listed
-maarse-core/src/companion.rs	stat::DUTY_DEFERRED	1	const	b98b63c49fb8	19c1854ecb1f	listed
-maarse-core/src/companion.rs	stat::DUTY_USED_PERMILLE	1	const	09cae650284b	83bbfb2f3320	listed
-maarse-core/src/companion.rs	stat::ENERGY	1	const	e24278c1c354	86a036d27d84	listed
-maarse-core/src/companion.rs	stat::ERRORS	1	const	8db4c9e55c97	545ff0bdfa28	listed
-maarse-core/src/companion.rs	stat::EXT_POWER	1	const	1d46646dda31	87ed6436c4a9	listed
-maarse-core/src/companion.rs	stat::FILES_IN	1	const	c4eab4416a76	86f21ae6fb9a	listed
-maarse-core/src/companion.rs	stat::FILES_OUT	1	const	fa8562b52b0b	407461b4385d	listed
-maarse-core/src/companion.rs	stat::FIRMWARE_SLOTS	1	const	dd591bf417e1	c11fb9f595d6	listed
-maarse-core/src/companion.rs	stat::FLOODS_CANCELLED	1	const	3623d059e153	6a2b5ef5381d	listed
-maarse-core/src/companion.rs	stat::FORWARDED	1	const	65699fb850bb	2b5070f3de75	listed
-maarse-core/src/companion.rs	stat::FREQ_KHZ	1	const	0498cf2b9b97	ff8ebcd4ad1e	listed
-maarse-core/src/companion.rs	stat::GPS_BYTES	1	const	4fc5724b8ef9	8ce0d019553d	listed
-maarse-core/src/companion.rs	stat::GPS_FIX_AGE_S	1	const	853710a333cc	1906ca8ac5e9	listed
-maarse-core/src/companion.rs	stat::GPS_LAT_E7	1	const	e51926edf868	b6a0fbfc29b5	listed
-maarse-core/src/companion.rs	stat::GPS_LON_E7	1	const	9e8e521e3e38	046856cf4a38	listed
-maarse-core/src/companion.rs	stat::GPS_SATS	1	const	e20645159c0a	f2dc6628a8d7	listed
-maarse-core/src/companion.rs	stat::GPS_SATS_VIEW	1	const	80b079101a75	bfad58cd32ed	listed
-maarse-core/src/companion.rs	stat::GPS_STATE	1	const	07dd55776324	f7b9aea39a96	listed
-maarse-core/src/companion.rs	stat::HEAP_FREE	1	const	43dcd68ce07b	8ba426f404b6	listed
-maarse-core/src/companion.rs	stat::HEAP_MIN_FREE	1	const	9eaaff8bfc74	85eb274287a8	listed
-maarse-core/src/companion.rs	stat::HELLOS	1	const	6816ade5589d	b0d44b719279	listed
-maarse-core/src/companion.rs	stat::HOP_RETRIES	1	const	a9492bf566f8	9d0ae78dfe50	listed
-maarse-core/src/companion.rs	stat::KEY_REQUESTS	1	const	a1da6ad4b2fb	4e1963c1e3a9	listed
-maarse-core/src/companion.rs	stat::KNOWN_NODES	1	const	479ae47a623e	2630f9ef7fd9	listed
-maarse-core/src/companion.rs	stat::LAST_RSSI_DBM	1	const	da1b014226be	9b3ce22d9c32	listed
-maarse-core/src/companion.rs	stat::LAST_SNR_DB	1	const	e35894995049	1aed30f2d0d6	listed
-maarse-core/src/companion.rs	stat::LINKS	1	const	1bec40e69e51	d3fac544d081	listed
-maarse-core/src/companion.rs	stat::LINK_BYTES_IN	1	const	c50b359bd39b	6903a6594a62	listed
-maarse-core/src/companion.rs	stat::LINK_BYTES_OUT	1	const	d4fbbaac9009	da67c8a72975	listed
-maarse-core/src/companion.rs	stat::LINK_PACKETS_IN	1	const	2008dbffec3c	fb273cf0b3a0	listed
-maarse-core/src/companion.rs	stat::LINK_PACKETS_OUT	1	const	2d03f83d33a3	c537e2cbbcc9	listed
-maarse-core/src/companion.rs	stat::LOCAL_REPAIRS	1	const	96a1eb096393	2649697c9fc8	listed
-maarse-core/src/companion.rs	stat::MAILBOX_MESSAGES	1	const	e936ce820590	71343dd47092	listed
-maarse-core/src/companion.rs	stat::MAILBOX_RECIPIENTS	1	const	35f44db38f81	eb760a59bb71	listed
-maarse-core/src/companion.rs	stat::MAIL_DELIVERED	1	const	e065addb1bfa	1426b486e43f	listed
-maarse-core/src/companion.rs	stat::MAX_RSSI_DBM	1	const	8296839bee31	2276ed7a50bc	listed
-maarse-core/src/companion.rs	stat::MIN_RSSI_DBM	1	const	9459474a9133	1b8736e22cb9	listed
-maarse-core/src/companion.rs	stat::MOBILE	1	const	beddb21759be	a081b7e30fb8	listed
-maarse-core/src/companion.rs	stat::MODEM_FALLBACK	1	const	2712a1d88cf9	943ff3fa1b5d	listed
-maarse-core/src/companion.rs	stat::NEIGHBORS	1	const	466611f89c43	c56fa20e9bfa	listed
-maarse-core/src/companion.rs	stat::NOISE_FLOOR_DBM	1	const	cba65a868a8b	e37d943383aa	listed
-maarse-core/src/companion.rs	stat::ORIGINATED	1	const	f2bcd1f115b9	b171520ef577	listed
-maarse-core/src/companion.rs	stat::OUTBOX	1	const	5bbe824fd86c	3b4a260db475	listed
-maarse-core/src/companion.rs	stat::OUTBOX_WAITING	1	const	86ea48ba06a3	f76c4903ac2b	listed
-maarse-core/src/companion.rs	stat::PANIC_FILE	1	const	e70ceecc72b8	d4931694a90a	listed
-maarse-core/src/companion.rs	stat::PANIC_LINE	1	const	d2a9802477bc	aa3bbf402c9f	listed
-maarse-core/src/companion.rs	stat::PATH_REQUESTS	1	const	93cd61f06fff	b6b968e7b790	listed
-maarse-core/src/companion.rs	stat::PINNED	1	const	d76433fcdc06	09474f7735d8	listed
-maarse-core/src/companion.rs	stat::POSITION_PRECISION	1	const	66b1739829bb	78c63273ef3b	listed
-maarse-core/src/companion.rs	stat::QUOTA_DROPPED	1	const	8fceee1f7625	545697fc1cf4	listed
-maarse-core/src/companion.rs	stat::RADIOS_CONNECTED	1	const	fcbb5ce4acde	b909df76ea91	listed
-maarse-core/src/companion.rs	stat::RADIO_BYTES_RX	1	const	f381a3e2e760	50d137132e07	listed
-maarse-core/src/companion.rs	stat::RADIO_BYTES_TX	1	const	e572db9462c5	c64d06c01a22	listed
-maarse-core/src/companion.rs	stat::RADIO_DROPPED	1	const	eefaeb32c6e2	a327c82596f9	listed
-maarse-core/src/companion.rs	stat::RADIO_IDLE_S	1	const	f00ca0af486c	ecc3491b13ef	listed
-maarse-core/src/companion.rs	stat::RADIO_LOOPS	1	const	5a90a5851eba	b20c88bd7f5a	listed
-maarse-core/src/companion.rs	stat::RADIO_RX_ERR	1	const	6d36341e3354	b711f4af2881	listed
-maarse-core/src/companion.rs	stat::RADIO_RX_OK	1	const	27beb338243c	5ecfa8c5c970	listed
-maarse-core/src/companion.rs	stat::RADIO_STAGE	1	const	612988a6fb7e	c2be39152363	listed
-maarse-core/src/companion.rs	stat::RADIO_TRIAL_S	1	const	fbdc01298e52	2f50b7c5d452	listed
-maarse-core/src/companion.rs	stat::RADIO_TX_ERR	1	const	a996cbc1fec9	b09fdb2239bf	listed
-maarse-core/src/companion.rs	stat::RADIO_TX_OK	1	const	57880985c736	44fce09aab24	listed
-maarse-core/src/companion.rs	stat::ROLE	1	const	117a5466c37b	5519ea2cefde	listed
-maarse-core/src/companion.rs	stat::ROLE_NOW	1	const	0acd7b95d02b	33a8fef9e5be	listed
-maarse-core/src/companion.rs	stat::ROUTES	1	const	c3fa73838d5f	6470db2ac7ef	listed
-maarse-core/src/companion.rs	stat::ROUTES_LEARNED	1	const	1558f1769185	7f2741656383	listed
-maarse-core/src/companion.rs	stat::RX_DUPLICATES	1	const	5d9d5dcfddf3	33d1763f5341	listed
-maarse-core/src/companion.rs	stat::RX_INVALID	1	const	7cb35e36b049	d6fa182a400e	listed
-maarse-core/src/companion.rs	stat::RX_PACKETS	1	const	980a0b291acf	c01c42af684b	listed
-maarse-core/src/companion.rs	stat::SF	1	const	b7143cc30cda	1b64e39f8dee	listed
-maarse-core/src/companion.rs	stat::STACK_FREE	1	const	bf120a000b68	a9183b88b90b	listed
-maarse-core/src/companion.rs	stat::TEMPERATURE_DC	1	const	3a7af720d7e5	635037f46183	listed
-maarse-core/src/companion.rs	stat::TX_POWER_DBM	1	const	2be542b7eb62	630d41bafbb5	listed
-maarse-core/src/companion.rs	stat::TX_QUEUE	1	const	4a982ba1fc9f	91378650f8ee	listed
-maarse-core/src/companion.rs	stat::UPTIME_S	1	const	8decd91490bb	53ecdce4432c	listed
-maarse-core/src/companion.rs	stat::USB_BYTES_IN	1	const	e8b8c170af8f	bf3eb2518221	listed
-maarse-core/src/companion.rs	stat::USB_BYTES_OUT	1	const	49f3e92ab8f8	52925dff42b0	listed
-maarse-core/src/companion.rs	stat::USB_IDLE_S	1	const	95a453502094	787fe6ebd98a	listed
-maarse-core/src/companion.rs	sweep_rec_state	1	module	86efdab81dca	4a55b8ef4409	listed
-maarse-core/src/companion.rs	sweep_rec_state::FAILED	1	const	8a4ce86ffc68	f16f4e919580	listed
-maarse-core/src/companion.rs	sweep_rec_state::IDLE	1	const	303ca94e9cb2	7c31aedc189d	listed
-maarse-core/src/companion.rs	sweep_rec_state::READY	1	const	b57f23ca1f76	2630f9ef7fd9	listed
-maarse-core/src/companion.rs	sweep_rec_state::RECORDING	1	const	373aba868662	53ecdce4432c	listed
-maarse-core/src/companion.rs	sweep_rec_state::SENDING	1	const	54595ac4ad99	6470db2ac7ef	listed
-maarse-core/src/companion.rs	tests	1	module	ce32e0092604	8cc56f39fcda	listed
-maarse-core/src/companion.rs	tests::alert_and_power_roundtrip	1	function	8b282b5e2019	50765fe8cc45	listed
-maarse-core/src/companion.rs	tests::commands_roundtrip	1	function	7ef5e8c21c0d	2d6ceab37610	listed
-maarse-core/src/companion.rs	tests::decoder_handles_split_and_joined_frames	1	function	8e41e789fe62	6d78c4cf8bfe	listed
+maarse-core/src/companion.rs	stat	1	module	8ba2fe4fbf2b	4a55b8ef4409	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::ACKED	1	const	f7038cd47ef1	2e69ec5eba76	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::AIRTIME_MS	1	const	ef96d085ce21	8103f50720ab	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::AVG_RSSI_DBM	1	const	1ae63ee82893	b7d1a2db53f2	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::AVG_SNR_DB	1	const	b2b18b45aadd	710aa807e720	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::AWAIT_KEY	1	const	d782de4bb6b2	02d0b1809e78	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::BAD_STAMPS	1	const	033605cf4e71	b47cee1b7ee6	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::BATTERY_BASIS	1	const	845873d7e35f	04b082012d7e	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::BATTERY_FALL	1	const	c331c23d6b1c	e564f0b5cb1f	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::BATTERY_LEFT_MIN	1	const	c92589e47af3	5485f69d30a0	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::BATTERY_MV	1	const	3aab29fb491b	944c26e0cdb3	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::BATTERY_PERCENT	1	const	a1423367927b	a8c6a824a924	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::BLE_BYTES_IN	1	const	6396e8831dbd	6e18d8c63bb9	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::BLE_BYTES_OUT	1	const	a27f3329a7c3	d482d3458213	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::BLE_STATE	1	const	5fdef5ae3c41	0d9bef16df38	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::BW_KHZ	1	const	3d79f057addf	914f761f834c	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::CAD_BUSY	1	const	fe5c3ef3e7d7	9ade7c76bbd7	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::CARRIED	1	const	7df28ff1076c	3fe243b30933	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::CHANNELS	1	const	01c67695f720	f16f4e919580	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::CLIENTS	1	const	ca2045e8accf	07359e3abf39	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::CRASHES	1	const	5166c47fb786	e9c41afc52de	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::DELIVERED	1	const	c3e377a81fa8	5b581a33ba7e	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DEPOSITS_MADE	1	const	9b96a3762a4a	2bda818c0391	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DHT_CONTACTS	1	const	74269b6c832c	8590f7e9f21a	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DHT_FOUND	1	const	37d8789a3a2e	69930e34074e	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DHT_LOOKUPS	1	const	13cca1169d86	7df15130e54a	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DHT_PEERS	1	const	748aff2f328a	bec5cce0ed75	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DHT_RECORDS	1	const	037086b0365b	25d02961abb1	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DRAW_BASE	1	const	7a29e00da95a	34cc77d8b16f	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::DRAW_GPS	1	const	2589bcd57bb2	80b3de1d791f	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DRAW_LISTEN	1	const	10e5267d8657	1c5a9c1df18b	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DRAW_SEND	1	const	62789c1175c3	1103d711e01b	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DUTY_DEFERRED	1	const	b98b63c49fb8	19c1854ecb1f	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::DUTY_USED_PERMILLE	1	const	09cae650284b	83bbfb2f3320	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::ENERGY	1	const	e24278c1c354	86a036d27d84	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::ERRORS	1	const	8db4c9e55c97	545ff0bdfa28	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::EXT_POWER	1	const	1d46646dda31	87ed6436c4a9	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::FILES_IN	1	const	c4eab4416a76	86f21ae6fb9a	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::FILES_OUT	1	const	fa8562b52b0b	407461b4385d	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::FIRMWARE_SLOTS	1	const	dd591bf417e1	c11fb9f595d6	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::FLOODS_CANCELLED	1	const	3623d059e153	6a2b5ef5381d	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::FORWARDED	1	const	65699fb850bb	2b5070f3de75	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::FREQ_KHZ	1	const	0498cf2b9b97	ff8ebcd4ad1e	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::GPS_BYTES	1	const	4fc5724b8ef9	8ce0d019553d	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::GPS_FIX_AGE_S	1	const	853710a333cc	1906ca8ac5e9	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::GPS_LAT_E7	1	const	e51926edf868	b6a0fbfc29b5	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::GPS_LON_E7	1	const	9e8e521e3e38	046856cf4a38	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::GPS_SATS	1	const	e20645159c0a	f2dc6628a8d7	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::GPS_SATS_VIEW	1	const	80b079101a75	bfad58cd32ed	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::GPS_STATE	1	const	07dd55776324	f7b9aea39a96	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::HEAP_FREE	1	const	43dcd68ce07b	8ba426f404b6	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::HEAP_MIN_FREE	1	const	9eaaff8bfc74	85eb274287a8	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::HELLOS	1	const	6816ade5589d	b0d44b719279	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::HOP_RETRIES	1	const	a9492bf566f8	9d0ae78dfe50	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::KEY_REQUESTS	1	const	a1da6ad4b2fb	4e1963c1e3a9	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::KNOWN_NODES	1	const	479ae47a623e	2630f9ef7fd9	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::LAST_RSSI_DBM	1	const	da1b014226be	9b3ce22d9c32	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::LAST_SNR_DB	1	const	e35894995049	1aed30f2d0d6	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::LINKS	1	const	1bec40e69e51	d3fac544d081	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::LINK_BYTES_IN	1	const	c50b359bd39b	6903a6594a62	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::LINK_BYTES_OUT	1	const	d4fbbaac9009	da67c8a72975	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::LINK_PACKETS_IN	1	const	2008dbffec3c	fb273cf0b3a0	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::LINK_PACKETS_OUT	1	const	2d03f83d33a3	c537e2cbbcc9	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::LOCAL_REPAIRS	1	const	96a1eb096393	2649697c9fc8	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::MAILBOX_MESSAGES	1	const	e936ce820590	71343dd47092	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::MAILBOX_RECIPIENTS	1	const	35f44db38f81	eb760a59bb71	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::MAIL_DELIVERED	1	const	e065addb1bfa	1426b486e43f	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::MAX_RSSI_DBM	1	const	8296839bee31	2276ed7a50bc	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::MIN_RSSI_DBM	1	const	9459474a9133	1b8736e22cb9	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::MOBILE	1	const	beddb21759be	a081b7e30fb8	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::MODEM_FALLBACK	1	const	2712a1d88cf9	943ff3fa1b5d	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::NEIGHBORS	1	const	466611f89c43	c56fa20e9bfa	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::NOISE_FLOOR_DBM	1	const	cba65a868a8b	e37d943383aa	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::ORIGINATED	1	const	f2bcd1f115b9	b171520ef577	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::OUTBOX	1	const	5bbe824fd86c	3b4a260db475	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::OUTBOX_WAITING	1	const	86ea48ba06a3	f76c4903ac2b	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::PANIC_FILE	1	const	e70ceecc72b8	d4931694a90a	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::PANIC_LINE	1	const	d2a9802477bc	aa3bbf402c9f	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::PATH_REQUESTS	1	const	93cd61f06fff	b6b968e7b790	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::PINNED	1	const	d76433fcdc06	09474f7735d8	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::POSITION_PRECISION	1	const	66b1739829bb	78c63273ef3b	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::QUOTA_DROPPED	1	const	8fceee1f7625	545697fc1cf4	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::RADIOS_CONNECTED	1	const	fcbb5ce4acde	b909df76ea91	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::RADIO_BYTES_RX	1	const	f381a3e2e760	50d137132e07	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RADIO_BYTES_TX	1	const	e572db9462c5	c64d06c01a22	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RADIO_DROPPED	1	const	eefaeb32c6e2	a327c82596f9	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RADIO_IDLE_S	1	const	f00ca0af486c	ecc3491b13ef	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::RADIO_LOOPS	1	const	5a90a5851eba	b20c88bd7f5a	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::RADIO_RX_ERR	1	const	6d36341e3354	b711f4af2881	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RADIO_RX_OK	1	const	27beb338243c	5ecfa8c5c970	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RADIO_STAGE	1	const	612988a6fb7e	c2be39152363	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::RADIO_TRIAL_S	1	const	fbdc01298e52	2f50b7c5d452	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::RADIO_TX_ERR	1	const	a996cbc1fec9	b09fdb2239bf	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RADIO_TX_OK	1	const	57880985c736	44fce09aab24	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::ROLE	1	const	117a5466c37b	5519ea2cefde	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::ROLE_NOW	1	const	0acd7b95d02b	33a8fef9e5be	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::ROUTES	1	const	c3fa73838d5f	6470db2ac7ef	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::ROUTES_LEARNED	1	const	1558f1769185	7f2741656383	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RX_DUPLICATES	1	const	5d9d5dcfddf3	33d1763f5341	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RX_INVALID	1	const	7cb35e36b049	d6fa182a400e	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::RX_PACKETS	1	const	980a0b291acf	c01c42af684b	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::SF	1	const	b7143cc30cda	1b64e39f8dee	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::STACK_FREE	1	const	bf120a000b68	a9183b88b90b	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::TEMPERATURE_DC	1	const	3a7af720d7e5	635037f46183	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::TX_POWER_DBM	1	const	2be542b7eb62	630d41bafbb5	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::TX_QUEUE	1	const	4a982ba1fc9f	91378650f8ee	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::UPTIME_S	1	const	8decd91490bb	53ecdce4432c	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::USB_BYTES_IN	1	const	e8b8c170af8f	bf3eb2518221	read	reader-core-D		comment
+maarse-core/src/companion.rs	stat::USB_BYTES_OUT	1	const	49f3e92ab8f8	52925dff42b0	read	reader-core-D		not needed
+maarse-core/src/companion.rs	stat::USB_IDLE_S	1	const	95a453502094	787fe6ebd98a	read	reader-core-D		comment
+maarse-core/src/companion.rs	sweep_rec_state	1	module	c8028b6af6be	4a55b8ef4409	read	reader-core-D		comment
+maarse-core/src/companion.rs	sweep_rec_state::FAILED	1	const	8a4ce86ffc68	f16f4e919580	read	reader-core-D		comment
+maarse-core/src/companion.rs	sweep_rec_state::IDLE	1	const	303ca94e9cb2	7c31aedc189d	read	reader-core-D		comment
+maarse-core/src/companion.rs	sweep_rec_state::READY	1	const	b57f23ca1f76	2630f9ef7fd9	read	reader-core-D		comment
+maarse-core/src/companion.rs	sweep_rec_state::RECORDING	1	const	373aba868662	53ecdce4432c	read	reader-core-D		comment
+maarse-core/src/companion.rs	sweep_rec_state::SENDING	1	const	54595ac4ad99	6470db2ac7ef	read	reader-core-D		comment
+maarse-core/src/companion.rs	tests	1	module	ce32e0092604	8cc56f39fcda	read	reader-core-D		not needed	Tests of the companion wire format and the frame decoder.
+maarse-core/src/companion.rs	tests::alert_and_power_roundtrip	1	function	8b282b5e2019	50765fe8cc45	read	reader-core-D		not needed	Round trips of the power and alert frames and their byte lengths.
+maarse-core/src/companion.rs	tests::commands_roundtrip	1	function	7ef5e8c21c0d	2d6ceab37610	read	reader-core-D		not needed	Round trips of commands and some events, frame bytes and radio settings checks.
+maarse-core/src/companion.rs	tests::decoder_handles_split_and_joined_frames	1	function	8e41e789fe62	6d78c4cf8bfe	read	reader-core-D		not needed	The decoder puts frames back together from pieces of 3 bytes.
 maarse-core/src/companion.rs	tests::decoder_resyncs_after_garbage	1	function	0da41c44c838	02d08425cebc	listed
-maarse-core/src/companion.rs	tests::diagnostics_roundtrip	1	function	187c626c465f	c44a88f676e9	listed
-maarse-core/src/companion.rs	tests::events_roundtrip	1	function	9da885573eaa	8bb385644549	listed
-maarse-core/src/companion.rs	tests::roundtrip_cmd	1	function	788817199baa	cada08bc8f5e	listed
-maarse-core/src/companion.rs	tests::roundtrip_ev	1	function	455619e0534b	98b6c484280b	listed
-maarse-core/src/companion.rs	tests::the_bluetooth_code_is_set_but_never_read_back	1	function	3d6323c10043	b61f09128b90	listed
-maarse-core/src/companion.rs	text	1	function	e0de6d3d5430	4a87f9f7dbd6	listed
+maarse-core/src/companion.rs	tests::diagnostics_roundtrip	1	function	187c626c465f	c44a88f676e9	read	reader-core-D		not needed	Round trips of trace, spectrum, GPS, sharing, site, neighbours, node info, tone, page, Wi-Fi and call frames.
+maarse-core/src/companion.rs	tests::events_roundtrip	1	function	9da885573eaa	8bb385644549	read	reader-core-D		not needed	Round trips of the message, channel, file, delivery, statistics and error events.
+maarse-core/src/companion.rs	tests::roundtrip_cmd	1	function	788817199baa	cada08bc8f5e	read	reader-core-D		not needed	Encodes a command, checks the length field and decodes it back.
+maarse-core/src/companion.rs	tests::roundtrip_ev	1	function	455619e0534b	98b6c484280b	read	reader-core-D		not needed	Encodes an event and decodes it back.
+maarse-core/src/companion.rs	tests::the_bluetooth_code_is_set_but_never_read_back	1	function	3d6323c10043	b61f09128b90	read	reader-core-D		not needed	Bluetooth code, name and scan frames round trip; bad codes are refused.
+maarse-core/src/companion.rs	text	1	function	e0de6d3d5430	4a87f9f7dbd6	read	reader-core-D		comment
 maarse-core/src/companion.rs	wifi_state	1	module	831d849b995c	4a55b8ef4409	read	reader-core-A		comment
 maarse-core/src/companion.rs	wifi_state::BAD_SETTINGS	1	const	c77b73efdb7e	d6fa182a400e	read	reader-core-A		comment
 maarse-core/src/companion.rs	wifi_state::DRIVER_FAILED	1	const	876db63ff520	33d1763f5341	read	reader-core-A		comment

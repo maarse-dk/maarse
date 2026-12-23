@@ -806,7 +806,8 @@ pub enum Event {
     /// has the id `msg`. 1: the message `msg` is proven.
     GroupMark { id: Address, msg: u64, state: u8 },
     /// 0xa3: position and/or telemetry from another node's announce.
-    /// Format: address (16) | hops | app data fields (0x03/0x04, see
+    /// Format: address (16) | hops | app data fields (position, telemetry,
+    /// name, role, capabilities, linked person; see
     /// [`crate::appdata`]).
     NodeInfo {
         addr: Address,
@@ -882,7 +883,9 @@ pub enum Event {
     },
 }
 
+/// Name of a tone as bytes, at most `tones::MAX_NAME`.
 pub type ToneName = heapless::Vec<u8, { crate::tones::MAX_NAME }>;
+/// Stored notes of a tone as bytes, at most `tones::MAX_BYTES`.
 pub type ToneNotes = heapless::Vec<u8, { crate::tones::MAX_BYTES }>;
 
 /// Power report (`Event::Power`). All currents and charges are *estimates*
@@ -934,7 +937,9 @@ pub struct RadioConfig {
     pub announce_quarters: u8,
 }
 
+/// Wire form, checks, announce timing and presets of the radio settings.
 impl RadioConfig {
+    /// Length of the wire form in bytes.
     pub const LEN: usize = 16;
     /// A client's announce interval when `announce_quarters` is 0: 12 hours.
     pub const DEFAULT_ANNOUNCE_S: u32 = 12 * 3600;
@@ -964,10 +969,12 @@ impl RadioConfig {
         preamble: 16,
         announce_quarters: 0,
     };
+    /// The bandwidths in Hz that `validate` accepts.
     pub const BANDWIDTHS: [u32; 10] = [
         7800, 10400, 15600, 20800, 31250, 41700, 62500, 125_000, 250_000, 500_000,
     ];
 
+    /// The settings in their wire form (`LEN` bytes, numbers little endian).
     pub fn to_bytes(&self) -> [u8; Self::LEN] {
         let mut b = [0u8; Self::LEN];
         b[0..4].copy_from_slice(&self.freq_hz.to_le_bytes());
@@ -981,6 +988,7 @@ impl RadioConfig {
         b
     }
 
+    /// Reads the wire form; None when shorter than `LEN`. The values are not checked (see `validate`).
     pub fn from_bytes(b: &[u8]) -> Option<Self> {
         if b.len() < Self::LEN {
             return None;
@@ -1207,7 +1215,6 @@ pub mod stat {
     pub const FIRMWARE_SLOTS: u8 = 126;
 }
 
-/// Error codes in `Event::Error`.
 /// `Event::SweepRecState` states.
 pub mod sweep_rec_state {
     /// Nothing recorded or recording.
@@ -1222,6 +1229,7 @@ pub mod sweep_rec_state {
     pub const FAILED: u8 = 4;
 }
 
+/// Error codes in `Event::Error`.
 pub mod error_code {
     pub const UNKNOWN_DEST: u8 = 1;
     pub const TOO_LARGE: u8 = 2;
@@ -1235,6 +1243,7 @@ pub mod error_code {
     pub const NOT_OVER_TCP: u8 = 9;
 }
 
+/// Why a companion frame could not be decoded.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FrameError {
     TooShort,
@@ -1242,9 +1251,11 @@ pub enum FrameError {
     TooLong,
 }
 
+/// Builder of one companion frame: length (2 bytes), type, content.
 struct W(FrameBuf);
 
 impl W {
+    /// A builder with nothing in it; `start` must be called before `done`.
     fn empty() -> Self {
         W(FrameBuf::new())
     }
@@ -1256,11 +1267,13 @@ impl W {
     }
     // By reference, not by value: a method that took and returned the whole 300-byte frame left a copy on the stack for
     // every link of a chain, and with about 100 arms `Event::encode` had a 17 KB stack frame (the ESP32 has no room).
+    /// Appends bytes; what does not fit in the frame buffer is silently left out.
     fn b(&mut self, b: &[u8]) -> &mut Self {
         let room = self.0.capacity() - self.0.len();
         let _ = self.0.extend_from_slice(&b[..b.len().min(room)]);
         self
     }
+    /// Writes the length field (type and content, little endian) and returns a copy of the frame.
     fn done(&mut self) -> FrameBuf {
         let len = (self.0.len() - 2) as u16;
         self.0[..2].copy_from_slice(&len.to_le_bytes());
@@ -1268,9 +1281,11 @@ impl W {
     }
 }
 
+/// Reader over the not yet decoded bytes of a companion frame.
 struct R<'a>(&'a [u8]);
 
 impl<'a> R<'a> {
+    /// The next `n` bytes; `TooShort`, taking nothing, when fewer are left.
     fn take(&mut self, n: usize) -> Result<&'a [u8], FrameError> {
         if self.0.len() < n {
             return Err(FrameError::TooShort);
@@ -1279,23 +1294,28 @@ impl<'a> R<'a> {
         self.0 = b;
         Ok(a)
     }
+    /// Reads one byte.
     fn u8(&mut self) -> Result<u8, FrameError> {
         Ok(self.take(1)?[0])
     }
+    /// Reads a little endian `u16`.
     fn u16(&mut self) -> Result<u16, FrameError> {
         let b = self.take(2)?;
         Ok(u16::from_le_bytes([b[0], b[1]]))
     }
+    /// Reads a little endian `u32`.
     fn u32(&mut self) -> Result<u32, FrameError> {
         let b = self.take(4)?;
         Ok(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
     }
+    /// Reads a little endian `u64`.
     fn u64(&mut self) -> Result<u64, FrameError> {
         let b = self.take(8)?;
         let mut a = [0u8; 8];
         a.copy_from_slice(b);
         Ok(u64::from_le_bytes(a))
     }
+    /// Reads a 16-byte address.
     fn addr(&mut self) -> Result<Address, FrameError> {
         Address::from_slice(self.take(16)?).ok_or(FrameError::TooShort)
     }
@@ -1305,6 +1325,7 @@ impl<'a> R<'a> {
         heapless::Vec::from_slice(self.take(n)?).map_err(|_| FrameError::TooLong)
     }
 
+    /// The rest of the frame as text bytes; `TooLong` when it is longer than a `Text` holds.
     fn text(&mut self) -> Result<Text, FrameError> {
         let t = Text::from_slice(self.0).map_err(|_| FrameError::TooLong)?;
         self.0 = &[];
@@ -1316,6 +1337,7 @@ impl<'a> R<'a> {
         self.0 = &[];
         Ok(v)
     }
+    /// One tone number for each notification kind (`tones::KINDS` bytes).
     fn kinds(&mut self) -> Result<[u8; crate::tones::KINDS], FrameError> {
         let mut k = [0; crate::tones::KINDS];
         k.copy_from_slice(self.take(crate::tones::KINDS)?);
@@ -1349,6 +1371,7 @@ pub fn text(s: &[u8]) -> Text {
 }
 
 impl Command {
+    /// The command as a complete frame, length field included.
     pub fn encode(&self) -> FrameBuf {
         let mut w = W::empty();
         self.write(&mut w);
@@ -1356,6 +1379,8 @@ impl Command {
     }
 
     // One builder shared by every arm, so the stack frame is one frame buffer, not one per arm (it was 14 KB).
+    /// Writes the type and content of the command into `w`. `SetWifi` does not carry `modem_key`
+    /// (it is sent with `SetModemKey`).
     fn write<'a>(&self, w: &'a mut W) -> &'a mut W {
         match self {
             Command::GetInfo => w.start(0x01),
@@ -1637,6 +1662,7 @@ impl Command {
 }
 
 impl Event {
+    /// The event as a complete frame, length field included.
     pub fn encode(&self) -> FrameBuf {
         let mut w = W::empty();
         self.write(&mut w);
@@ -1644,6 +1670,7 @@ impl Event {
     }
 
     // One builder shared by every arm, so the stack frame is one frame buffer, not one per arm (it was 14 KB).
+    /// Writes the type and content of the event into `w`, in the layout `Event::decode` reads.
     fn write<'a>(&self, w: &'a mut W) -> &'a mut W {
         match self {
             Event::Info {
@@ -1933,6 +1960,8 @@ impl Event {
         }
     }
 
+    /// Decodes type and content of an event (without the length field). `TooShort`, `TooLong` or
+    /// `UnknownType` for a frame that cannot be read.
     pub fn decode(frame: &[u8]) -> Result<Self, FrameError> {
         let mut r = R(frame);
         Ok(match r.u8()? {
@@ -2198,13 +2227,16 @@ pub struct FrameDecoder {
     buf: heapless::Vec<u8, { 2 * (MAX_FRAME + 2) }>,
 }
 
+/// The default is an empty decoder.
 impl Default for FrameDecoder {
+    /// Same as `new`.
     fn default() -> Self {
         Self::new()
     }
 }
 
 impl FrameDecoder {
+    /// An empty decoder.
     pub const fn new() -> Self {
         FrameDecoder {
             buf: heapless::Vec::new(),
@@ -2212,6 +2244,8 @@ impl FrameDecoder {
     }
 
     /// Adds bytes. Then call `next_frame` until it returns `None`.
+    /// The buffer holds two frames of the largest size; a push that does not fit
+    /// empties it, so whole frames not yet taken out are lost.
     pub fn push(&mut self, bytes: &[u8]) {
         for &b in bytes {
             if self.buf.push(b).is_err() {
