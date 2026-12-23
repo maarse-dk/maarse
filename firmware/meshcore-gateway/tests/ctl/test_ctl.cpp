@@ -360,6 +360,13 @@ static void test_cli_denylist_disguised() {
   // a tagged command does not get a secret past the mask
   CHECK_NOT(maskReply("01|password newpass99", "01|password now: newpass99", {}), "newpass99");
   CHECK_NOT(maskReply("01|get guest.password", "01|> hunter22", {}), "hunter22");
+  // upstream matches these names by their start, so a longer name reads the same secret
+  CHECK_NOT(maskReply("get guest.passwordx", "> hunter22", {}), "hunter22");
+  CHECK_NOT(maskReply("get ro.password.", "> hunter22", {}), "hunter22");
+  CHECK_NOT(maskReply("get bridge.secretx", "> hunter22", {}), "hunter22");
+  // upstream has fixed buffers: longer lines must not reach it
+  CHECK(fitsUpstream(std::string(kMaxUpstreamLine, 'a')));
+  CHECK(!fitsUpstream(std::string(kMaxUpstreamLine + 1, 'a')));
 }
 
 static void test_masking_unit() {

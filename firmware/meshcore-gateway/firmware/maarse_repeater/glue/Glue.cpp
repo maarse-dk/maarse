@@ -9,6 +9,7 @@
 #include "../config/ConfigService.h"
 #include "../config/Frontends.h"
 #include "../ctl/ControlService.h"
+#include "../ctl/CtlPolicy.h"
 #include "../ctl/TrialChange.h"
 #include "../net/NetTask.h"
 #include "DefaultsData.h"
@@ -351,8 +352,8 @@ public:
   std::string statusJson() override { return glue::statusJson(); }
   bool extraCommand(const std::string& line, std::string& reply) override { return localConsole(line, reply); }
   void meshCommand(const std::string& line, std::string& reply) override {
-    char cmd[200];
-    if (line.size() >= sizeof cmd) { reply = "ERR line too long"; return; }
+    char cmd[ctl::kMaxUpstreamLine + 1];
+    if (!ctl::fitsUpstream(line)) { reply = "ERR line too long"; return; }
     memcpy(cmd, line.c_str(), line.size() + 1);
     char r[160];
     r[0] = 0;

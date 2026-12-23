@@ -36,5 +36,12 @@ CliVerdict classifyCli(const std::string& line, bool radioAllowed);
 // (values shorter than 4 characters are ignored so ordinary text is not blanked).
 std::string maskReply(const std::string& line, const std::string& reply, const std::vector<std::string>& secretValues);
 
+
+// Longest line that may reach the upstream CLI. It copies arguments into a 132 byte buffer without a length
+// check ("sensor set ", "set radio ", "tempradio ") and prints unknown "get" keys into the 160 byte reply.
+constexpr size_t kMaxUpstreamLine = 140;
+// True when the line is short enough for the upstream CLI.
+bool fitsUpstream(const std::string& line);
+
 }  // namespace ctl
 }  // namespace maarse

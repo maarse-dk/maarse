@@ -98,6 +98,9 @@ bool keyAllowed(const std::string& key, bool radioAllowed, std::string& reason) 
   return true;
 }
 
+// True up to kMaxUpstreamLine characters.
+bool fitsUpstream(const std::string& line) { return line.size() <= kMaxUpstreamLine; }
+
 // Run, Deny or Reboot for one line, read behind any "XX|" tag: the deny list and reboot by prefix, then radio commands, maarse.ota and
 // maarse.portal (status only) and the keys of set, get and maarse.apply.
 CliVerdict classifyCli(const std::string& raw, bool radioAllowed) {
@@ -157,6 +160,9 @@ std::string maskReply(const std::string& line, const std::string& reply, const s
   if (lc == "get" || lc == "set" || lc == "maarse.get" || lc == "maarse.set") {
     splitWord(rest, key, val);
     secretKey = isSecretKey(canon(key));
+    // Upstream "get" compares only the start of the name, so "get guest.passwordx" reads guest.password.
+    if (lc == "get")
+      for (size_t i = 0; i < N(kUpstreamSecrets); i++) secretKey = secretKey || startsWith(key, kUpstreamSecrets[i]);
     argValue = val;
   } else if (lc == "password") {
     secretKey = true;
