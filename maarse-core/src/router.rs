@@ -2030,8 +2030,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
         })
     }
 
-    /// How many neighbors that forward (relays, repeaters, anchors) were heard
-    /// within the edge window.
+    /// Counts the neighbors with a forwarding role (relay, repeater, anchor) whose `last_ms` lies less than
+    /// their window back: `EDGE_WINDOW_MS`, or `FIXED_WINDOW_MS` in quiet mode for a repeater or anchor while
+    /// neither node moves.
     pub fn forwarding_neighbors(&self, now_ms: u64) -> usize {
         self.neighbors
             .iter()

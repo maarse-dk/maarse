@@ -1024,8 +1024,9 @@ impl Engine {
         }
     }
 
-    /// Takes a state saved by [`Engine::save_state`] for the same recipe;
-    /// anything else is ignored.
+    /// Takes over a state saved by [`Engine::save_state`] and applies the interval of active `SetInterval`
+    /// rules again. Input of another length than `STATE_LEN` or another version byte is ignored; the recipe is
+    /// not checked, so the caller must pass a state of the same recipe.
     pub fn restore_state(&mut self, b: &[u8]) {
         if b.len() != STATE_LEN || b[0] != 1 {
             return;
@@ -1116,9 +1117,9 @@ fn get_varint(b: &mut &[u8]) -> Option<i32> {
     None
 }
 
-/// Builds a READINGS message (without the content type byte) from as many
-/// of the samples as fit, oldest first. Returns the message and how many
-/// samples it holds.
+/// Builds a READINGS message (without the content type byte) from the first samples in `samples`, in the order
+/// given: at most 8, and only those before the first that does not fit in `MAX_MSG` bytes. Returns the message
+/// and how many samples it holds.
 pub fn encode_readings(seq: u8, samples: &[Sample]) -> (Vec<u8, MAX_MSG>, usize) {
     let mut out: Vec<u8, MAX_MSG> = Vec::new();
     let _ = out.extend_from_slice(&[OP_READINGS, seq, 0]);
@@ -1218,30 +1219,33 @@ pub mod op {
     pub const SERVER: u8 = 5;
     /// `slot (1) | master public identity (64) | device list (optional, the
     /// signed list of `maarse_crypto::person`)`: makes a person an owner of the
-    /// node. Over USB or Bluetooth always; from far away only an owner may.
+    /// node. A person who already owns the node keeps their slot. From far away the sender must be a device of
+    /// an owner or an administrator of the node.
     pub const ADD_OWNER: u8 = 6;
     /// `slot (1)`.
     pub const REMOVE_OWNER: u8 = 7;
     pub const GET_OWNERS: u8 = 8;
     /// `output (1) | state (1: on, 0: off) | seconds (u16 little endian, optional)`: switches output `output`. Without
-    /// seconds it stays on for the output's default time; 0 seconds means until switched off. Owners only.
+    /// seconds it stays on for the output's default time; 0 seconds means until switched off. The output's longest
+    /// time, if set, always limits it. From far away the sender must be a device of an owner or an administrator.
     pub const SET_OUTPUT: u8 = 9;
     /// `index (1) | count (1) | bytes`: `ADD_OWNER`'s data in pieces of at most [`super::OWNER_PIECE`] bytes, because
     /// a radio packet is too small for the whole of it (a master identity and a device list). The node adds the
     /// owner when every piece has come, in any order. A person who already owns the node keeps their slot
-    /// (that is how a newer device list is sent), otherwise the first free one is used.
+    /// (that is how a newer device list is sent), otherwise the slot named in the data is used, replacing whoever
+    /// held it.
     pub const ADD_OWNER_PIECE: u8 = 10;
     /// Host: the sensors it knows (`EV_LIST`).
     pub const LIST: u8 = 0x81;
-    /// Host: `node (16) | channel (1) | from (u32 little endian, epoch seconds) | to (u32)`.
+    /// Host command code for a sensor's history. Neither maarse-host nor the firmware handles it.
     pub const SERIES: u8 = 0x82;
-    /// Host: `scenario (1) | recipe`; runs the recipe on test data.
+    /// Host command code for a test run of a recipe. Neither maarse-host nor the firmware handles it.
     pub const SIMULATE: u8 = 0x83;
-    /// Host: `node (16) | name`; gives a sensor its name.
+    /// Host command code for naming a sensor. Neither maarse-host nor the firmware handles it.
     pub const RENAME: u8 = 0x84;
-    /// Host: `node (16) | on (1)`; favourite or not.
+    /// Host command code for marking a favourite sensor. Neither maarse-host nor the firmware handles it.
     pub const FAVOURITE: u8 = 0x85;
-    /// Host: `node (16)`; forget a sensor and its history.
+    /// Host command code for forgetting a sensor. Neither maarse-host nor the firmware handles it.
     pub const FORGET: u8 = 0x86;
     /// Host: the information a sensor needs to take its owner: the person's
     /// master public identity (64) and signed device list (answer `EV_OWNER_INFO`).
@@ -1310,7 +1314,7 @@ pub fn recipe_wake_pins(recipe: &[u8]) -> Vec<(u8, bool), 2> {
     program::Program::parse(recipe).map(|p| p.wake_pins()).unwrap_or_default()
 }
 
-/// Why a recipe was not accepted, in `Status::error`.
+/// The values of `Status::error`: why a sensor command was refused or could not be stored, `NONE` for no error.
 pub mod error {
     pub const NONE: u8 = 0;
     pub const NOT_OWNER: u8 = 1;
@@ -1446,7 +1450,8 @@ impl RecipeAssembler {
 // ---------------------------------------------------------------- BME280
 
 /// Compensation for the Bosch BME280 and BMP280 (integer formulas from the
-/// data sheet). Shared by the firmware for both boards.
+/// data sheet). maarse-host uses it to turn a node's calibration and raw register bytes into values
+/// (`sensors/lower.rs`).
 pub mod bme280 {
     /// Calibration of one chip.
     #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
