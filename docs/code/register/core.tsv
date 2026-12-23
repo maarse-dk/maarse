@@ -1,163 +1,163 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-maarse-core/Cargo.toml	<file>	1	file	54ac0d0ddc0a	54ac0d0ddc0a	read	reader-core-A		not needed
-maarse-core/src/addr.rs	<top>	1	top	3b5315aec87c	61642da22c40	read	reader-core-A		comment
-maarse-core/src/addr.rs	Address	1	type	ef7d22cc8043	acc090bcfb2e	read	reader-core-A		comment
-maarse-core/src/addr.rs	Address::LEN	1	const	52e55f153da4	74dc2a8d81f1	read	reader-core-A		not needed
-maarse-core/src/addr.rs	Address::as_bytes	1	function	07544622c8f5	ae4968bb11e4	read	reader-core-A		not needed
-maarse-core/src/addr.rs	Address::fmt	1	function	e61804bd52ca	02c4071cec5a	read	reader-core-A		not needed
-maarse-core/src/addr.rs	Address::fmt	2	function	d0d92184ff97	1f5ec19c20d1	read	reader-core-A		not needed
-maarse-core/src/addr.rs	Address::from_slice	1	function	0c8141070804	c45501a34a34	read	reader-core-A		not needed
-maarse-core/src/addr.rs	Address::path_id	1	function	b4566f269f7a	c5214d2ad903	read	reader-core-A		comment
-maarse-core/src/addr.rs	PathId	1	type	7557000e6dab	bc95067148ed	read	reader-core-A		comment
-maarse-core/src/addr.rs	impl Address	1	type	ccf0bae70950	9b7d253ae2ca	read	reader-core-A		not needed
-maarse-core/src/addr.rs	impl Debug for Address	1	type	8e72cdbaedfe	92afe58346de	read	reader-core-A		not needed
-maarse-core/src/addr.rs	impl Display for Address	1	type	ea2490dac517	95d2eb0a06d1	read	reader-core-A		not needed
+maarse-core/Cargo.toml	<file>	1	file	54ac0d0ddc0a	54ac0d0ddc0a	checked	reader-core-A	checker-L	not needed
+maarse-core/src/addr.rs	<top>	1	top	3b5315aec87c	61642da22c40	checked	reader-core-A	checker-L	comment
+maarse-core/src/addr.rs	Address	1	type	ef7d22cc8043	acc090bcfb2e	listed	reader-core-A	checker-L	comment	not shown: The address is the same on LoRa, TCP and backbone. (line 10)
+maarse-core/src/addr.rs	Address::LEN	1	const	52e55f153da4	74dc2a8d81f1	checked	reader-core-A	checker-L	not needed
+maarse-core/src/addr.rs	Address::as_bytes	1	function	07544622c8f5	ae4968bb11e4	checked	reader-core-A	checker-L	not needed
+maarse-core/src/addr.rs	Address::fmt	1	function	e61804bd52ca	02c4071cec5a	checked	reader-core-A	checker-L	not needed
+maarse-core/src/addr.rs	Address::fmt	2	function	d0d92184ff97	1f5ec19c20d1	checked	reader-core-A	checker-L	not needed
+maarse-core/src/addr.rs	Address::from_slice	1	function	0c8141070804	c45501a34a34	checked	reader-core-A	checker-L	not needed
+maarse-core/src/addr.rs	Address::path_id	1	function	b4566f269f7a	c5214d2ad903	listed	reader-core-A	checker-L	comment	not shown: The ID only has to be unique among a repeater's neighbours, not globally. (line 32)
+maarse-core/src/addr.rs	PathId	1	type	7557000e6dab	bc95067148ed	checked	reader-core-A	checker-L	comment
+maarse-core/src/addr.rs	impl Address	1	type	ccf0bae70950	9b7d253ae2ca	checked	reader-core-A	checker-L	not needed
+maarse-core/src/addr.rs	impl Debug for Address	1	type	8e72cdbaedfe	92afe58346de	checked	reader-core-A	checker-L	not needed
+maarse-core/src/addr.rs	impl Display for Address	1	type	ea2490dac517	95d2eb0a06d1	checked	reader-core-A	checker-L	not needed
 maarse-core/src/addr.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	read	reader-core-A		not needed	Tests of address display, parsing and path ID.
 maarse-core/src/addr.rs	tests::display_is_full_hex	1	function	81da113221cc	629be8dd90fc	read	reader-core-A		not needed	The display form is the full hex of all 16 bytes.
 maarse-core/src/addr.rs	tests::from_slice_needs_16_bytes	1	function	e9b5d86b6844	a46fbbcb7015	read	reader-core-A		not needed	An address needs at least 16 bytes.
 maarse-core/src/addr.rs	tests::path_id_is_first_two_bytes	1	function	c54ba8030865	68f901ed4822	read	reader-core-A		not needed	The path ID is the first two bytes, big endian.
-maarse-core/src/airtime.rs	<top>	1	top	5ebcfa9a3df5	e3b0c44298fc	read	reader-core-A		comment
-maarse-core/src/airtime.rs	LoraParams	1	type	a701a3da126f	dbb6e73f0ecc	read	reader-core-A		comment
-maarse-core/src/airtime.rs	LoraParams::airtime_ms	1	function	1ac8b87146b9	1f214538d2e0	read	reader-core-A		not needed
-maarse-core/src/airtime.rs	LoraParams::airtime_us	1	function	bef0625ee743	177f5fdac0f5	read	reader-core-A		comment
-maarse-core/src/airtime.rs	LoraParams::low_dr_opt	1	function	6e3b88ace3b1	7c17fa33615e	read	reader-core-A		comment
-maarse-core/src/airtime.rs	LoraParams::new	1	function	7b3085be4292	1cb5d482f56d	read	reader-core-A		not needed
-maarse-core/src/airtime.rs	LoraParams::symbol_us	1	function	28ccf59bca04	908a69a8ad7a	read	reader-core-A		comment
-maarse-core/src/airtime.rs	impl LoraParams	1	type	ceda029e0a90	ca252c2f9efc	read	reader-core-A		not needed
+maarse-core/src/airtime.rs	<top>	1	top	5ebcfa9a3df5	e3b0c44298fc	checked	reader-core-A	checker-L	comment
+maarse-core/src/airtime.rs	LoraParams	1	type	a701a3da126f	dbb6e73f0ecc	checked	reader-core-A	checker-L	comment
+maarse-core/src/airtime.rs	LoraParams::airtime_ms	1	function	1ac8b87146b9	1f214538d2e0	checked	reader-core-A	checker-L	not needed
+maarse-core/src/airtime.rs	LoraParams::airtime_us	1	function	bef0625ee743	177f5fdac0f5	checked	reader-core-A	checker-L	comment
+maarse-core/src/airtime.rs	LoraParams::low_dr_opt	1	function	6e3b88ace3b1	7c17fa33615e	checked	reader-core-A	checker-L	comment
+maarse-core/src/airtime.rs	LoraParams::new	1	function	7b3085be4292	1cb5d482f56d	checked	reader-core-A	checker-L	not needed
+maarse-core/src/airtime.rs	LoraParams::symbol_us	1	function	28ccf59bca04	908a69a8ad7a	checked	reader-core-A	checker-L	comment
+maarse-core/src/airtime.rs	impl LoraParams	1	type	ceda029e0a90	ca252c2f9efc	checked	reader-core-A	checker-L	not needed
 maarse-core/src/airtime.rs	tests	1	module	cf3d9d7d08a0	8cc56f39fcda	read	reader-core-A		not needed	Tests of the airtime formula.
 maarse-core/src/airtime.rs	tests::longer_is_slower	1	function	d50222c2efe6	170db093e42f	read	reader-core-A		not needed	Longer packets and higher spreading factors take longer.
 maarse-core/src/airtime.rs	tests::matches_reference_values	1	function	d0c5f63718ec	bfab105fc1ea	read	reader-core-A		not needed	Airtime matches values worked out by hand from AN1200.13.
-maarse-core/src/appdata.rs	<top>	1	top	e974bd90a8df	bb48e8c2ab8b	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_CAPS	1	const	2087d0c51b45	ff86576b2f85	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_FS	1	const	e0d9f3bf2d3b	a3a8d9c21e30	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_NAME	1	const	dc6b4ad67078	aca746b774ad	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_PERSON	1	const	137de72432b7	162e39b31576	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_POSITION	1	const	84a4a4973472	fa2551d34b44	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_POSTBOX	1	const	93ec0514e725	c185c7fba562	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_ROLE	1	const	8300082632ca	5d056060aabc	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_SITE	1	const	06212f18ad05	b863ee30dc50	read	reader-core-A		comment
-maarse-core/src/appdata.rs	APP_TELEMETRY	1	const	5a5f97e8e1c0	4698f89adcac	read	reader-core-A		comment
-maarse-core/src/appdata.rs	AppBuf	1	type	6ca04ad2e61f	5dc4af7121c6	read	reader-core-A		comment
-maarse-core/src/appdata.rs	AppData	1	type	d3bf2b79fc36	bbf4a18a75a1	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CALL_DATAGRAM	1	const	de488804ee68	9f569fb2e2a3	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP2_FILE_CONFIRM	1	const	d7f6466b6492	4698f89adcac	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP2_MAILKEY	1	const	1ac1ea7af966	c185c7fba562	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP2_SIGNED_ACK	1	const	51e232dbbdc6	a3a8d9c21e30	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP_BUNDLE	1	const	6b2c2669a6b2	a3a8d9c21e30	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP_CALL_DG	1	const	a10beffffcf7	162e39b31576	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP_COMPACT	1	const	92dd156574e3	2ca0510338f5	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP_FILE_PULL	1	const	4fd9e89b4904	dfbc75157049	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP_PAGES	1	const	0a59f6ae3290	107764a77877	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP_PROOF	1	const	f09f93baf37e	42a691803dca	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP_SEQ	1	const	d1a43ca4583a	4698f89adcac	read	reader-core-A		comment
-maarse-core/src/appdata.rs	CAP_TEXTZ	1	const	8cbe33a4d521	c185c7fba562	read	reader-core-A		comment
-maarse-core/src/appdata.rs	HELLO_TIME	1	const	075a51e9c3ee	2ca0510338f5	read	reader-core-A		comment
-maarse-core/src/appdata.rs	MAX_NAME	1	const	0e4421b68310	eecc8eb29f77	read	reader-core-A		comment
-maarse-core/src/appdata.rs	MAX_OWNER	1	const	3fb9efe09166	591710843eb5	read	reader-core-A		comment
-maarse-core/src/appdata.rs	MY_CAPS	1	const	2e94ac86d7c8	97e94ddf591c	read	reader-core-A		comment
-maarse-core/src/appdata.rs	MY_CAPS2	1	const	a927ffe87024	dc974de6d024	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Name	1	type	fdd6dedbae6d	4222783438a2	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Position	1	type	c2ae9fb8432e	8e2f44f1c2fd	read	reader-core-A		not needed
-maarse-core/src/appdata.rs	Position::decode	1	function	5628b6bf7b04	79e936561d59	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Position::encode	1	function	2cd7148dbd24	6926df6a5053	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Position::quantised	1	function	006da7d733a5	6d5ddc941af7	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Precision	1	type	75b43a25f098	89b860739887	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Precision::from_u8	1	function	cac9667d9c42	60023d9cebdf	read	reader-core-A		not needed
-maarse-core/src/appdata.rs	Precision::step	1	function	8e2c5b3808a0	cf7eddbb0c9c	read	reader-core-A		comment
-maarse-core/src/appdata.rs	ROLE_BRIDGES_MASK	1	const	17b96bb39caf	5d056060aabc	read	reader-core-A		comment
-maarse-core/src/appdata.rs	ROLE_BRIDGES_SHIFT	1	const	75670fb76d20	53ecdce4432c	read	reader-core-A		comment
-maarse-core/src/appdata.rs	ROLE_HEARS_REPEATER	1	const	b686ed6af806	c185c7fba562	read	reader-core-A		comment
-maarse-core/src/appdata.rs	ROLE_MAIL_MASK	1	const	d63699714721	e1ac30c7fd4d	read	reader-core-A		comment
-maarse-core/src/appdata.rs	ROLE_MAIL_SHIFT	1	const	3fbf31945753	f16f4e919580	read	reader-core-A		comment
-maarse-core/src/appdata.rs	ROLE_MOBILE	1	const	96d73ec864ec	162e39b31576	read	reader-core-A		comment
-maarse-core/src/appdata.rs	SITE_FIXED	1	const	ac7daabeddc2	697665f2756b	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Site	1	type	a6a4305d3786	6f1673df946c	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Site::from_bytes	1	function	def4a2a7b3e9	a746a7cc9da8	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Site::is_set	1	function	488e16a7c2c2	25121aef8edb	read	reader-core-A		not needed
-maarse-core/src/appdata.rs	Site::to_bytes	1	function	8091a5a30d09	4b20e365a39a	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Telemetry	1	type	a5a9b3fc2173	ff0daebec3fc	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Telemetry::decode	1	function	4fe31b00c112	a8a05c8dcc1b	read	reader-core-A		comment
-maarse-core/src/appdata.rs	Telemetry::encode	1	function	3c946b02e3f3	83d3ae01c649	read	reader-core-A		comment
-maarse-core/src/appdata.rs	build	1	function	256f0148b1b8	baacdd5c51f4	read	reader-core-A		comment
-maarse-core/src/appdata.rs	clean_name	1	function	2871dfbfa59c	82bccf3acfa1	read	reader-core-A		comment
-maarse-core/src/appdata.rs	clean_owner	1	function	24e0b6a1fe4b	e7fd771f66ee	read	reader-core-A		comment
-maarse-core/src/appdata.rs	hidden	1	function	608f2350346b	6088e649ba0d	read	reader-core-A		comment
-maarse-core/src/appdata.rs	impl Position	1	type	41616cd1856b	a8573402402e	read	reader-core-A		not needed
-maarse-core/src/appdata.rs	impl Precision	1	type	e920be4e1712	3ad678e9ea95	read	reader-core-A		not needed
-maarse-core/src/appdata.rs	impl Site	1	type	c9cf97c33736	d078767798b2	read	reader-core-A		not needed
-maarse-core/src/appdata.rs	impl Telemetry	1	type	d1adbc832928	4569ddbaf503	read	reader-core-A		not needed
-maarse-core/src/appdata.rs	parse	1	function	a575639e0cc8	b5d0b8065c9a	read	reader-core-A		spec
-maarse-core/src/appdata.rs	push_caps	1	function	f1c1c37c460c	90e473d9f1c5	read	reader-core-A		comment
-maarse-core/src/appdata.rs	push_person	1	function	5e53f4049a64	ad1834b8e598	read	reader-core-A		not needed
-maarse-core/src/appdata.rs	push_role	1	function	d5f51ec08ae5	63846ed32759	read	reader-core-A		comment
-maarse-core/src/appdata.rs	push_role_bridge	1	function	84dc6d2c3a96	35adaa01ff49	read	reader-core-A		comment
-maarse-core/src/appdata.rs	push_site	1	function	038d1245a765	dc7b57a4f732	read	reader-core-A		comment
-maarse-core/src/appdata.rs	role_flags	1	function	c2c462bf35b1	c8238698fb77	read	reader-core-A		comment
-maarse-core/src/appdata.rs	snap	1	function	500f5a85d6f0	d3117edc7981	read	reader-core-A		comment
+maarse-core/src/appdata.rs	<top>	1	top	e974bd90a8df	bb48e8c2ab8b	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	APP_CAPS	1	const	2087d0c51b45	ff86576b2f85	listed	reader-core-A	checker-L	comment	not shown: Older nodes skip it by its length, or read only the first byte. (line 56)
+maarse-core/src/appdata.rs	APP_FS	1	const	e0d9f3bf2d3b	a3a8d9c21e30	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	APP_NAME	1	const	dc6b4ad67078	aca746b774ad	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	APP_PERSON	1	const	137de72432b7	162e39b31576	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	APP_POSITION	1	const	84a4a4973472	fa2551d34b44	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	APP_POSTBOX	1	const	93ec0514e725	c185c7fba562	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	APP_ROLE	1	const	8300082632ca	5d056060aabc	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	APP_SITE	1	const	06212f18ad05	b863ee30dc50	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	APP_TELEMETRY	1	const	5a5f97e8e1c0	4698f89adcac	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	AppBuf	1	type	6ca04ad2e61f	5dc4af7121c6	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	AppData	1	type	d3bf2b79fc36	bbf4a18a75a1	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CALL_DATAGRAM	1	const	de488804ee68	9f569fb2e2a3	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP2_FILE_CONFIRM	1	const	d7f6466b6492	4698f89adcac	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP2_MAILKEY	1	const	1ac1ea7af966	c185c7fba562	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP2_SIGNED_ACK	1	const	51e232dbbdc6	a3a8d9c21e30	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP_BUNDLE	1	const	6b2c2669a6b2	a3a8d9c21e30	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP_CALL_DG	1	const	a10beffffcf7	162e39b31576	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP_COMPACT	1	const	92dd156574e3	2ca0510338f5	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP_FILE_PULL	1	const	4fd9e89b4904	dfbc75157049	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP_PAGES	1	const	0a59f6ae3290	107764a77877	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP_PROOF	1	const	f09f93baf37e	42a691803dca	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP_SEQ	1	const	d1a43ca4583a	4698f89adcac	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	CAP_TEXTZ	1	const	8cbe33a4d521	c185c7fba562	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	HELLO_TIME	1	const	075a51e9c3ee	2ca0510338f5	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	MAX_NAME	1	const	0e4421b68310	eecc8eb29f77	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	MAX_OWNER	1	const	3fb9efe09166	591710843eb5	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	MY_CAPS	1	const	2e94ac86d7c8	97e94ddf591c	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	MY_CAPS2	1	const	a927ffe87024	dc974de6d024	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Name	1	type	fdd6dedbae6d	4222783438a2	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Position	1	type	c2ae9fb8432e	8e2f44f1c2fd	checked	reader-core-A	checker-L	not needed
+maarse-core/src/appdata.rs	Position::decode	1	function	5628b6bf7b04	79e936561d59	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Position::encode	1	function	2cd7148dbd24	6926df6a5053	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Position::quantised	1	function	006da7d733a5	6d5ddc941af7	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Precision	1	type	75b43a25f098	89b860739887	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Precision::from_u8	1	function	cac9667d9c42	60023d9cebdf	checked	reader-core-A	checker-L	not needed
+maarse-core/src/appdata.rs	Precision::step	1	function	8e2c5b3808a0	cf7eddbb0c9c	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	ROLE_BRIDGES_MASK	1	const	17b96bb39caf	5d056060aabc	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	ROLE_BRIDGES_SHIFT	1	const	75670fb76d20	53ecdce4432c	listed	reader-core-A	checker-L	comment	not shown: Older nodes send 0. (line 204)
+maarse-core/src/appdata.rs	ROLE_HEARS_REPEATER	1	const	b686ed6af806	c185c7fba562	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	ROLE_MAIL_MASK	1	const	d63699714721	e1ac30c7fd4d	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	ROLE_MAIL_SHIFT	1	const	3fbf31945753	f16f4e919580	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	ROLE_MOBILE	1	const	96d73ec864ec	162e39b31576	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	SITE_FIXED	1	const	ac7daabeddc2	697665f2756b	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Site	1	type	a6a4305d3786	6f1673df946c	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Site::from_bytes	1	function	def4a2a7b3e9	a746a7cc9da8	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Site::is_set	1	function	488e16a7c2c2	25121aef8edb	checked	reader-core-A	checker-L	not needed
+maarse-core/src/appdata.rs	Site::to_bytes	1	function	8091a5a30d09	4b20e365a39a	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Telemetry	1	type	a5a9b3fc2173	ff0daebec3fc	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Telemetry::decode	1	function	4fe31b00c112	a8a05c8dcc1b	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	Telemetry::encode	1	function	3c946b02e3f3	83d3ae01c649	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	build	1	function	256f0148b1b8	baacdd5c51f4	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	clean_name	1	function	2871dfbfa59c	82bccf3acfa1	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	clean_owner	1	function	24e0b6a1fe4b	e7fd771f66ee	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	hidden	1	function	608f2350346b	6088e649ba0d	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	impl Position	1	type	41616cd1856b	a8573402402e	checked	reader-core-A	checker-L	not needed
+maarse-core/src/appdata.rs	impl Precision	1	type	e920be4e1712	3ad678e9ea95	checked	reader-core-A	checker-L	not needed
+maarse-core/src/appdata.rs	impl Site	1	type	c9cf97c33736	d078767798b2	checked	reader-core-A	checker-L	not needed
+maarse-core/src/appdata.rs	impl Telemetry	1	type	d1adbc832928	4569ddbaf503	checked	reader-core-A	checker-L	not needed
+maarse-core/src/appdata.rs	parse	1	function	a575639e0cc8	b5d0b8065c9a	listed	reader-core-A	checker-L	spec	false: Lines 502-511: Decode the known fields; capabilities and role take their optiona (line 503); false: Lines 512-514: Skip unknown fields by their length, stop on an unknown type with (line 513)
+maarse-core/src/appdata.rs	push_caps	1	function	f1c1c37c460c	90e473d9f1c5	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	push_person	1	function	5e53f4049a64	ad1834b8e598	checked	reader-core-A	checker-L	not needed
+maarse-core/src/appdata.rs	push_role	1	function	d5f51ec08ae5	63846ed32759	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	push_role_bridge	1	function	84dc6d2c3a96	35adaa01ff49	listed	reader-core-A	checker-L	comment	not shown: Older nodes read only the first two bytes. (line 236)
+maarse-core/src/appdata.rs	push_site	1	function	038d1245a765	dc7b57a4f732	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	role_flags	1	function	c2c462bf35b1	c8238698fb77	checked	reader-core-A	checker-L	comment
+maarse-core/src/appdata.rs	snap	1	function	500f5a85d6f0	d3117edc7981	checked	reader-core-A	checker-L	comment
 maarse-core/src/appdata.rs	tests	1	module	b7d4551d8533	8cc56f39fcda	read	reader-core-A		not needed	Tests of app data encoding and decoding.
 maarse-core/src/appdata.rs	tests::AARHUS	1	const	f0433e3ff3f5	97a28e26fdda	read	reader-core-A		not needed	Test position in Aarhus, in 1e-7 degrees.
 maarse-core/src/appdata.rs	tests::invisible_and_direction_characters_are_removed_from_names	1	function	6d0918d24991	035a3886699d	read	reader-core-A		not needed	Direction marks and invisible characters are removed from names; emoji joiners stay.
 maarse-core/src/appdata.rs	tests::names	1	function	a986356c2e94	9131d91deaca	read	reader-core-A		not needed	Long names are cut on a character boundary and empty or invalid names give none.
 maarse-core/src/appdata.rs	tests::person_field_round_trips_next_to_the_others	1	function	34d93b633b9c	66b77bc7bf6b	read	reader-core-A		not needed	The person field round-trips beside name and capabilities.
 maarse-core/src/appdata.rs	tests::pos	1	function	4043b9df808c	0f6f1d0de419	read	reader-core-A		not needed	A test position at a given precision.
-maarse-core/src/appdata.rs	tests::quantisation	1	function	3682a5ed0bee	460198f31267	read	reader-core-A		not needed	Positions are rounded to the centre of the precision's grid cell; Off and invalid coordinates give none.
+maarse-core/src/appdata.rs	tests::quantisation	1	function	3682a5ed0bee	460198f31267	checked	reader-core-A	checker-L	not needed
 maarse-core/src/appdata.rs	tests::role_field_round_trips_and_is_skipped_by_old_parsers	1	function	ec4cc2cea9be	5b910487db26	read	reader-core-A		not needed	The role field with and without a bridge is read back and does not hide the fields after it.
 maarse-core/src/appdata.rs	tests::roundtrip_and_old_parser	1	function	f303cc9c3336	cc3a050e0d3c	read	reader-core-A		not needed	All fields are read back; unknown and truncated fields are tolerated.
 maarse-core/src/appdata.rs	tests::site_round_trips_and_fits	1	function	895e66f0c105	a89b06ca8c5c	read	reader-core-A		not needed	The site field round-trips and its owner text is shortened so a full announce fits.
 maarse-core/src/appdata.rs	tests::the_second_capability_byte_is_optional	1	function	4c4916d9d0bd	d873e3f21da0	read	reader-core-A		not needed	Parsing accepts one or two capability bytes.
-maarse-core/src/autorole.rs	<top>	1	top	9f0a838696f9	c9a2db35733c	read	reader-core-A		comment
-maarse-core/src/autorole.rs	AUTO_CHECK_MS	1	const	ce5afaa98563	4abe8e798ad9	read	reader-core-A		comment
-maarse-core/src/autorole.rs	AUTO_SWITCH_MS	1	const	dec5048d85fd	fd5c0c5d28ce	read	reader-core-A		comment
-maarse-core/src/autorole.rs	AutoRole	1	type	ca3ef933a228	7c14af1cb9e5	read	reader-core-A		comment
-maarse-core/src/autorole.rs	AutoRole::due	1	function	f58da234f4dc	1bc023d9c6e2	read	reader-core-A		not needed
-maarse-core/src/autorole.rs	AutoRole::new	1	function	8fbc4adde53d	65a1a2bfbd1f	read	reader-core-A		comment
-maarse-core/src/autorole.rs	AutoRole::next_check_ms	1	function	d5184913745d	ad288e7b65a3	read	reader-core-A		not needed
-maarse-core/src/autorole.rs	AutoRole::step	1	function	4d9941b38faa	187c07eee223	read	reader-core-A		comment
-maarse-core/src/autorole.rs	Change	1	type	950a8410cad2	aa2b73a520bb	read	reader-core-A		comment
-maarse-core/src/autorole.rs	Change::text	1	function	3cd8b4e9495c	8490cb6b2710	read	reader-core-A		not needed
-maarse-core/src/autorole.rs	RELAY_CARRY_COPIES	1	const	8c6c1462dd2c	f16f4e919580	read	reader-core-A		comment
-maarse-core/src/autorole.rs	ROLE_AUTO	1	const	43334b5339ac	f16f4e919580	read	reader-core-A		comment
-maarse-core/src/autorole.rs	impl AutoRole	1	type	7fa59f847028	2a12bda59a7a	read	reader-core-A		not needed
-maarse-core/src/autorole.rs	impl Change	1	type	dcd016634a28	ea87c8f6aebb	read	reader-core-A		not needed
+maarse-core/src/autorole.rs	<top>	1	top	9f0a838696f9	c9a2db35733c	checked	reader-core-A	checker-L	comment
+maarse-core/src/autorole.rs	AUTO_CHECK_MS	1	const	ce5afaa98563	4abe8e798ad9	checked	reader-core-A	checker-L	comment
+maarse-core/src/autorole.rs	AUTO_SWITCH_MS	1	const	dec5048d85fd	fd5c0c5d28ce	listed	reader-core-A	checker-L	comment	not shown: In maarse-sim 2 min beat 10 min in the forest and in a town. (line 20)
+maarse-core/src/autorole.rs	AutoRole	1	type	ca3ef933a228	7c14af1cb9e5	checked	reader-core-A	checker-L	comment
+maarse-core/src/autorole.rs	AutoRole::due	1	function	f58da234f4dc	1bc023d9c6e2	checked	reader-core-A	checker-L	not needed
+maarse-core/src/autorole.rs	AutoRole::new	1	function	8fbc4adde53d	65a1a2bfbd1f	checked	reader-core-A	checker-L	comment
+maarse-core/src/autorole.rs	AutoRole::next_check_ms	1	function	d5184913745d	ad288e7b65a3	checked	reader-core-A	checker-L	not needed
+maarse-core/src/autorole.rs	AutoRole::step	1	function	4d9941b38faa	187c07eee223	checked	reader-core-A	checker-L	comment
+maarse-core/src/autorole.rs	Change	1	type	950a8410cad2	aa2b73a520bb	checked	reader-core-A	checker-L	comment
+maarse-core/src/autorole.rs	Change::text	1	function	3cd8b4e9495c	8490cb6b2710	checked	reader-core-A	checker-L	not needed
+maarse-core/src/autorole.rs	RELAY_CARRY_COPIES	1	const	8c6c1462dd2c	f16f4e919580	checked	reader-core-A	checker-L	comment
+maarse-core/src/autorole.rs	ROLE_AUTO	1	const	43334b5339ac	f16f4e919580	checked	reader-core-A	checker-L	comment
+maarse-core/src/autorole.rs	impl AutoRole	1	type	7fa59f847028	2a12bda59a7a	checked	reader-core-A	checker-L	not needed
+maarse-core/src/autorole.rs	impl Change	1	type	dcd016634a28	ea87c8f6aebb	checked	reader-core-A	checker-L	not needed
 maarse-core/src/autorole.rs	tests	1	module	012dd9f39389	ac4264e9d840	read	reader-core-A		not needed	Tests of the automatic role.
 maarse-core/src/autorole.rs	tests::a_client_with_no_repeater_becomes_a_relay_after_two_minutes	1	function	2b007e874b0d	9b385862afc6	read	reader-core-A		not needed	A client without a repeater becomes a relay after 120000 ms.
 maarse-core/src/autorole.rs	tests::a_relay_that_hears_no_repeater_stays_a_relay	1	function	91cd72ab0042	66a26c9fae09	read	reader-core-A		not needed	A relay without a repeater stays a relay.
 maarse-core/src/autorole.rs	tests::router	1	function	9415cc0b1d88	b0e29daad779	read	reader-core-A		not needed	A router with a test address and the given role.
 maarse-core/src/autorole.rs	tests::the_check_runs_every_fifteen_seconds	1	function	b315d792b7e7	ec0afdca9455	read	reader-core-A		not needed	The check is due every 15000 ms.
-maarse-core/src/battery.rs	<top>	1	top	c0c4056abf38	76c245359034	read	reader-core-A		comment
-maarse-core/src/battery.rs	Average	1	type	e7b47e6d7c10	25efcc9914b0	read	reader-core-A		comment
-maarse-core/src/battery.rs	Average::add	1	function	561a7cb0fb85	a2371fd289b0	read	reader-core-A		not needed
-maarse-core/src/battery.rs	Average::new	1	function	5f94148a00c4	6055115b1032	read	reader-core-A		not needed
-maarse-core/src/battery.rs	Average::take	1	function	691f0c9a71d6	102b8ea897d4	read	reader-core-A		comment
-maarse-core/src/battery.rs	CHARGED_RISE	1	const	eff78c3fe9c4	cb87022f6b79	read	reader-core-A		comment
-maarse-core/src/battery.rs	Draw	1	type	9955db38ad3a	228cceba634c	read	reader-core-A		comment
-maarse-core/src/battery.rs	Draw::new	1	function	fa37e57c3d1d	b6291b487760	read	reader-core-A		comment
-maarse-core/src/battery.rs	Draw::total	1	function	938a9c0ad1c8	3e1423acdb64	read	reader-core-A		not needed
-maarse-core/src/battery.rs	HYSTERESIS_MV	1	const	1e61ad0e121b	611bb9676aa3	read	reader-core-A		comment
-maarse-core/src/battery.rs	THRESHOLDS_MV	1	const	704e94241b1b	cac054ac0b09	read	reader-core-A		comment
-maarse-core/src/battery.rs	TREND_EVERY_MIN	1	const	769293eb5ac3	1a235c6d0896	read	reader-core-A		comment
-maarse-core/src/battery.rs	TREND_LEN	1	const	730ed63f464c	f20050113c7a	read	reader-core-A		comment
-maarse-core/src/battery.rs	TREND_MIN_FALL	1	const	9ee4b94d9cd8	42b1235e7a75	read	reader-core-A		comment
-maarse-core/src/battery.rs	TREND_MIN_SAMPLES	1	const	915ff71aa74d	2a6b2575d5bc	read	reader-core-A		not needed
-maarse-core/src/battery.rs	TREND_MIN_SPAN_MIN	1	const	78b7e09be558	27e14362c970	read	reader-core-A		comment
-maarse-core/src/battery.rs	Trend	1	type	648df89583f3	0421ad6ba5cc	read	reader-core-A		comment
-maarse-core/src/battery.rs	Trend::add	1	function	d52d6fc3a716	44e641f8c1e1	read	reader-core-A		comment
-maarse-core/src/battery.rs	Trend::fall_per_hour	1	function	735b1aad2055	1b710e7beec9	read	reader-core-A		comment
-maarse-core/src/battery.rs	basis	1	module	6cb637e38fae	4a55b8ef4409	read	reader-core-A		comment
-maarse-core/src/battery.rs	basis::ESTIMATED	1	const	ced0e6d380f0	6470db2ac7ef	read	reader-core-A		comment
-maarse-core/src/battery.rs	basis::MEASURED	1	const	3c823c7611b5	2630f9ef7fd9	read	reader-core-A		comment
-maarse-core/src/battery.rs	basis::ON_POWER	1	const	d4444588cf86	53ecdce4432c	read	reader-core-A		comment
-maarse-core/src/battery.rs	basis::UNKNOWN	1	const	fe04b3dca3c9	7c31aedc189d	read	reader-core-A		comment
-maarse-core/src/battery.rs	charge_ma_ms	1	function	feac409578db	72794247df2f	read	reader-core-A		comment
-maarse-core/src/battery.rs	energy_for	1	function	84033ac157cb	f42a7f796a4d	read	reader-core-A		comment
-maarse-core/src/battery.rs	from_level	1	function	c2290ac514b1	94e45fadcdcb	read	reader-core-A		not needed
-maarse-core/src/battery.rs	impl Average	1	type	26ab500fb843	719544c4c456	read	reader-core-A		not needed
-maarse-core/src/battery.rs	impl Draw	1	type	1fd3dde731b6	96efd4cff851	read	reader-core-A		not needed
-maarse-core/src/battery.rs	impl Trend	1	type	c541b35b0388	775414746383	read	reader-core-A		not needed
-maarse-core/src/battery.rs	level	1	function	b55eb1314a3c	15f708d9ef84	read	reader-core-A		not needed
-maarse-core/src/battery.rs	percent	1	function	09f0671d6156	7341e134ea45	read	reader-core-A		comment
-maarse-core/src/battery.rs	permille	1	function	c96fe90bdde8	a52bc5ae96c8	read	reader-core-A		comment
-maarse-core/src/battery.rs	sx1262_tx_ma_x10	1	function	fbbe82efb82f	a4f2348edbca	read	reader-core-A		comment
+maarse-core/src/battery.rs	<top>	1	top	c0c4056abf38	76c245359034	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	Average	1	type	e7b47e6d7c10	25efcc9914b0	listed	reader-core-A	checker-L	comment	false: Moving average of measurements (mV), so single swings (e.g. (line 234)
+maarse-core/src/battery.rs	Average::add	1	function	561a7cb0fb85	a2371fd289b0	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	Average::new	1	function	5f94148a00c4	6055115b1032	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	Average::take	1	function	691f0c9a71d6	102b8ea897d4	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	CHARGED_RISE	1	const	eff78c3fe9c4	cb87022f6b79	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	Draw	1	type	9955db38ad3a	228cceba634c	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	Draw::new	1	function	fa37e57c3d1d	b6291b487760	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	Draw::total	1	function	938a9c0ad1c8	3e1423acdb64	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	HYSTERESIS_MV	1	const	1e61ad0e121b	611bb9676aa3	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	THRESHOLDS_MV	1	const	704e94241b1b	cac054ac0b09	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	TREND_EVERY_MIN	1	const	769293eb5ac3	1a235c6d0896	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	TREND_LEN	1	const	730ed63f464c	f20050113c7a	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	TREND_MIN_FALL	1	const	9ee4b94d9cd8	42b1235e7a75	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	TREND_MIN_SAMPLES	1	const	915ff71aa74d	2a6b2575d5bc	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	TREND_MIN_SPAN_MIN	1	const	78b7e09be558	27e14362c970	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	Trend	1	type	648df89583f3	0421ad6ba5cc	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	Trend::add	1	function	d52d6fc3a716	44e641f8c1e1	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	Trend::fall_per_hour	1	function	735b1aad2055	1b710e7beec9	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	basis	1	module	6cb637e38fae	4a55b8ef4409	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	basis::ESTIMATED	1	const	ced0e6d380f0	6470db2ac7ef	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	basis::MEASURED	1	const	3c823c7611b5	2630f9ef7fd9	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	basis::ON_POWER	1	const	d4444588cf86	53ecdce4432c	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	basis::UNKNOWN	1	const	fe04b3dca3c9	7c31aedc189d	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	charge_ma_ms	1	function	feac409578db	72794247df2f	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	energy_for	1	function	84033ac157cb	f42a7f796a4d	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	from_level	1	function	c2290ac514b1	94e45fadcdcb	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	impl Average	1	type	26ab500fb843	719544c4c456	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	impl Draw	1	type	1fd3dde731b6	96efd4cff851	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	impl Trend	1	type	c541b35b0388	775414746383	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	level	1	function	b55eb1314a3c	15f708d9ef84	checked	reader-core-A	checker-L	not needed
+maarse-core/src/battery.rs	percent	1	function	09f0671d6156	7341e134ea45	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	permille	1	function	c96fe90bdde8	a52bc5ae96c8	checked	reader-core-A	checker-L	comment
+maarse-core/src/battery.rs	sx1262_tx_ma_x10	1	function	fbbe82efb82f	a4f2348edbca	listed	reader-core-A	checker-L	comment	false: Estimated SX1262 supply current while transmitting, in 0.1 mA, at `dbm` with the (line 245)
 maarse-core/src/battery.rs	tests	1	module	65b586d635ec	8cc56f39fcda	read	reader-core-A		not needed	Tests of battery status and time left.
 maarse-core/src/battery.rs	tests::a_fall_is_measured_after_an_hour_and_noise_does_not_decide_it	1	function	657ca28de47d	35321fb92d46	read	reader-core-A		not needed	A fall is reported after an hour and noise does not decide it.
 maarse-core/src/battery.rs	tests::a_flat_or_rising_battery_gives_no_fall	1	function	8702ec786fa5	593fa8504bdc	read	reader-core-A		not needed	A steady voltage gives no fall.
@@ -165,45 +165,45 @@ maarse-core/src/battery.rs	tests::draw_is_shared_by_time_on_air	1	function	c535f
 maarse-core/src/battery.rs	tests::hysteresis_upwards	1	function	ef16c3d84754	22df28646b1b	read	reader-core-A		not needed	Going up needs the hysteresis margin.
 maarse-core/src/battery.rs	tests::mv_for	1	function	f6b7a7229bc1	35fda8dc0b4a	read	reader-core-A		not needed	Finds a voltage for a charge.
 maarse-core/src/battery.rs	tests::percent_and_average	1	function	924feb1f83fb	30ef5fceef8a	read	reader-core-A		not needed	percent follows the table and the average resets when taken.
-maarse-core/src/battery.rs	tests::permille_agrees_with_percent	1	function	f1c0e0e75cbe	d1da8da0bbb3	read	reader-core-A		not needed	permille and percent agree.
+maarse-core/src/battery.rs	tests::permille_agrees_with_percent	1	function	f1c0e0e75cbe	d1da8da0bbb3	checked	reader-core-A	checker-L	not needed
 maarse-core/src/battery.rs	tests::power_and_charging_start_the_measurement_again	1	function	c6553b00235f	2449726c97e4	read	reader-core-A		not needed	External power and charging restart the measurement.
 maarse-core/src/battery.rs	tests::power_estimates	1	function	4d66cdb46297	daeb1f56d7e2	read	reader-core-A		not needed	Transmit current and charge estimates.
 maarse-core/src/battery.rs	tests::thresholds	1	function	ed67668d7c89	c6e5aa88b04d	read	reader-core-A		not needed	The thresholds give each energy status, also several steps down at once.
 maarse-core/src/battery.rs	tests::time_left_says_what_it_rests_on	1	function	b6942f4f760d	1bc86399e706	read	reader-core-A		not needed	time_left names what its figure rests on.
 maarse-core/src/battery.rs	tests::usb_and_unknown	1	function	8ec872f1df10	f6ba44520416	read	reader-core-A		not needed	External power and an unknown voltage count as full.
-maarse-core/src/battery.rs	time_left	1	function	f0d241fb3892	34b23ca28a92	read	reader-core-A		comment
-maarse-core/src/blepair.rs	<top>	1	top	ec18fd5f2740	e3b0c44298fc	read	reader-core-A		comment
-maarse-core/src/blepair.rs	BONDS_LEN	1	const	8d6e766ca2ce	2509aa3b6d60	read	reader-core-A		comment
-maarse-core/src/blepair.rs	BOND_LEN	1	const	442afc4b81fb	6af8e865d09c	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	Bond	1	type	8fe85c14e93e	45ecba2c660b	read	reader-core-A		comment
-maarse-core/src/blepair.rs	Bonds	1	type	ecd6797b1849	8a136f245cdb	read	reader-core-A		comment
-maarse-core/src/blepair.rs	Bonds::add	1	function	211ff235d2d8	64ef011ac5eb	read	reader-core-A		comment
-maarse-core/src/blepair.rs	Bonds::from_bytes	1	function	c6277665d648	549401052594	read	reader-core-A		comment
-maarse-core/src/blepair.rs	Bonds::is_empty	1	function	58b7012a9e08	4ca33719fb72	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	Bonds::iter	1	function	76c4c0745037	7e4f21611421	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	Bonds::len	1	function	46369ad45274	a6eac9e76488	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	Bonds::new	1	function	190f6a6e5b96	72b86acca6a0	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	Bonds::to_bytes	1	function	e85b42eb1b6f	0eba96c7bf7f	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	DEFAULT_PIN	1	const	34feb18682fa	273abf35df8e	read	reader-core-A		comment
-maarse-core/src/blepair.rs	FIRST_WAIT_MS	1	const	70a7f44b2448	f0b11b049205	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	FREE_TRIES	1	const	22991c615091	b5ddea0dfb3d	read	reader-core-A		comment
-maarse-core/src/blepair.rs	Guard	1	type	0b137055eeb3	a5dcf1a9e86c	read	reader-core-A		comment
-maarse-core/src/blepair.rs	Guard::blocked_ms	1	function	a6036d0bb48d	ed615ae0d5a4	read	reader-core-A		comment
-maarse-core/src/blepair.rs	Guard::failed	1	function	d74722891eef	b4187eca56be	read	reader-core-A		comment
-maarse-core/src/blepair.rs	Guard::new	1	function	bb53276de264	de79e9aadfc6	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	Guard::reset	1	function	5bf5735ef25c	9fd9b198a514	read	reader-core-A		comment
-maarse-core/src/blepair.rs	LONGEST_WAIT_MS	1	const	d4f15f9dee5e	47bff4e3307e	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	MAX_BONDS	1	const	5914e4c9ac03	697665f2756b	read	reader-core-A		comment
-maarse-core/src/blepair.rs	MAX_NAME	1	const	8051595c68b9	4bae33dd8d34	read	reader-core-A		comment
-maarse-core/src/blepair.rs	MAX_PIN	1	const	19ad68dd9466	3d2bd0146dd5	read	reader-core-A		comment
-maarse-core/src/blepair.rs	clean_name	1	function	08b001da8d3d	f23da2317b78	read	reader-core-A		comment
-maarse-core/src/blepair.rs	command_before_own_code	1	function	47d30f415fe6	a2ef48dd4386	read	reader-core-A		comment
-maarse-core/src/blepair.rs	event_before_own_code	1	function	dd6991598d6e	1428f821e186	read	reader-core-A		comment
-maarse-core/src/blepair.rs	impl Bonds	1	type	a84a2b909a07	f79efa1657fc	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	impl Guard	1	type	53becc59d794	b9aa750c81c2	read	reader-core-A		not needed
-maarse-core/src/blepair.rs	is_own_pin	1	function	0dbb390f6c64	0b1500d1b202	read	reader-core-A		comment
+maarse-core/src/battery.rs	time_left	1	function	f0d241fb3892	34b23ca28a92	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	<top>	1	top	ec18fd5f2740	e3b0c44298fc	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	BONDS_LEN	1	const	8d6e766ca2ce	2509aa3b6d60	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	BOND_LEN	1	const	442afc4b81fb	6af8e865d09c	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	Bond	1	type	8fe85c14e93e	45ecba2c660b	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	Bonds	1	type	ecd6797b1849	8a136f245cdb	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	Bonds::add	1	function	211ff235d2d8	64ef011ac5eb	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	Bonds::from_bytes	1	function	c6277665d648	549401052594	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	Bonds::is_empty	1	function	58b7012a9e08	4ca33719fb72	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	Bonds::iter	1	function	76c4c0745037	7e4f21611421	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	Bonds::len	1	function	46369ad45274	a6eac9e76488	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	Bonds::new	1	function	190f6a6e5b96	72b86acca6a0	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	Bonds::to_bytes	1	function	e85b42eb1b6f	0eba96c7bf7f	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	DEFAULT_PIN	1	const	34feb18682fa	273abf35df8e	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	FIRST_WAIT_MS	1	const	70a7f44b2448	f0b11b049205	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	FREE_TRIES	1	const	22991c615091	b5ddea0dfb3d	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	Guard	1	type	0b137055eeb3	a5dcf1a9e86c	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	Guard::blocked_ms	1	function	a6036d0bb48d	ed615ae0d5a4	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	Guard::failed	1	function	d74722891eef	b4187eca56be	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	Guard::new	1	function	bb53276de264	de79e9aadfc6	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	Guard::reset	1	function	5bf5735ef25c	9fd9b198a514	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	LONGEST_WAIT_MS	1	const	d4f15f9dee5e	47bff4e3307e	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	MAX_BONDS	1	const	5914e4c9ac03	697665f2756b	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	MAX_NAME	1	const	8051595c68b9	4bae33dd8d34	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	MAX_PIN	1	const	19ad68dd9466	3d2bd0146dd5	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	clean_name	1	function	08b001da8d3d	f23da2317b78	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	command_before_own_code	1	function	47d30f415fe6	a2ef48dd4386	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	event_before_own_code	1	function	dd6991598d6e	1428f821e186	checked	reader-core-A	checker-L	comment
+maarse-core/src/blepair.rs	impl Bonds	1	type	a84a2b909a07	f79efa1657fc	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	impl Guard	1	type	53becc59d794	b9aa750c81c2	checked	reader-core-A	checker-L	not needed
+maarse-core/src/blepair.rs	is_own_pin	1	function	0dbb390f6c64	0b1500d1b202	checked	reader-core-A	checker-L	comment
 maarse-core/src/blepair.rs	tests	1	module	83be8f1fd3c8	8cc56f39fcda	read	reader-core-A		not needed	Tests of names, guessing limits, factory code rules and bonds.
-maarse-core/src/blepair.rs	tests::a_bluetooth_name_is_short_printable_ascii	1	function	7f3ce9ad9b02	68a2b38abbe8	read	reader-core-A		not needed	A Bluetooth name is trimmed printable ASCII of limited length.
+maarse-core/src/blepair.rs	tests::a_bluetooth_name_is_short_printable_ascii	1	function	7f3ce9ad9b02	68a2b38abbe8	checked	reader-core-A	checker-L	not needed
 maarse-core/src/blepair.rs	tests::bond	1	function	4fae33c4518f	65a28f69568c	read	reader-core-A		not needed	A test bond.
 maarse-core/src/blepair.rs	tests::every_node_starts_with_the_same_code_which_cannot_be_chosen_again	1	function	0b86b3ebcd87	a9da7c29d156	read	reader-core-A		not needed	The factory code cannot be chosen as own code.
 maarse-core/src/blepair.rs	tests::guessing_waits_longer_and_longer	1	function	6e91d896327d	422aab4e9150	read	reader-core-A		not needed	Waits double from the third failure up to an hour.
@@ -211,34 +211,34 @@ maarse-core/src/blepair.rs	tests::paired_phones_survive_the_stored_form	1	functi
 maarse-core/src/blepair.rs	tests::the_same_phone_is_kept_once_and_the_oldest_goes_first	1	function	bced079a8bce	3850f5559a51	read	reader-core-A		not needed	A phone is kept once and the oldest is replaced.
 maarse-core/src/blepair.rs	tests::twenty_guesses_take_hours	1	function	fbb0bb2207f3	49b73b97f81b	read	reader-core-A		not needed	Twenty guesses take more than eight hours.
 maarse-core/src/blepair.rs	tests::with_the_factory_code_only_a_new_code_can_be_chosen	1	function	0f425323f66d	db4e7e90b4f7	read	reader-core-A		not needed	With the factory code only information and a new code pass.
-maarse-core/src/bloom.rs	<top>	1	top	892f57137d29	020ea44b85cd	read	reader-core-A		comment
-maarse-core/src/bloom.rs	BITS	1	const	45cbe278304d	e241e9010fa6	read	reader-core-A		not needed
-maarse-core/src/bloom.rs	BYTES	1	const	475117df918a	6f55cec13d98	read	reader-core-A		comment
-maarse-core/src/bloom.rs	contains	1	function	48f33d6779b5	282775d2ea67	read	reader-core-A		comment
-maarse-core/src/bloom.rs	hashes	1	function	26a7bed8a81e	87c2a4b5b77b	read	reader-core-A		not needed
-maarse-core/src/bloom.rs	insert	1	function	6c5e77eb8b3d	48148bb95070	read	reader-core-A		not needed
-maarse-core/src/bloom.rs	mix	1	function	6b29e541cde5	8483a5bc07d2	read	reader-core-A		comment
+maarse-core/src/bloom.rs	<top>	1	top	892f57137d29	020ea44b85cd	checked	reader-core-A	checker-L	comment
+maarse-core/src/bloom.rs	BITS	1	const	45cbe278304d	e241e9010fa6	checked	reader-core-A	checker-L	not needed
+maarse-core/src/bloom.rs	BYTES	1	const	475117df918a	6f55cec13d98	checked	reader-core-A	checker-L	comment
+maarse-core/src/bloom.rs	contains	1	function	48f33d6779b5	282775d2ea67	checked	reader-core-A	checker-L	comment
+maarse-core/src/bloom.rs	hashes	1	function	26a7bed8a81e	87c2a4b5b77b	checked	reader-core-A	checker-L	not needed
+maarse-core/src/bloom.rs	insert	1	function	6c5e77eb8b3d	48148bb95070	checked	reader-core-A	checker-L	not needed
+maarse-core/src/bloom.rs	mix	1	function	6b29e541cde5	8483a5bc07d2	checked	reader-core-A	checker-L	comment
 maarse-core/src/bloom.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-core-A		not needed	Tests of the Bloom filter.
 maarse-core/src/bloom.rs	tests::members_are_found	1	function	201cebbf4022	e05724a79006	read	reader-core-A		not needed	Members are found with few false positives.
-maarse-core/src/clock.rs	<top>	1	top	195fe891553d	e3b0c44298fc	read	reader-core-A		comment
-maarse-core/src/clock.rs	AGREE_MS	1	const	10896035913d	1fec170b0d34	read	reader-core-A		comment
-maarse-core/src/clock.rs	CORRECT_MS	1	const	08ead80e3d04	95d65a20c863	read	reader-core-A		comment
-maarse-core/src/clock.rs	Clock	1	type	8b5952c3e515	299505eda180	read	reader-core-A		comment
-maarse-core/src/clock.rs	Clock::now	1	function	aaf115a29269	59d061ecffba	read	reader-core-A		comment
-maarse-core/src/clock.rs	Clock::offer	1	function	04ca2f8a0cab	0eeb27ebc54d	read	reader-core-A		comment
-maarse-core/src/clock.rs	Clock::set	1	function	8f0b19691bd9	4856795b739e	read	reader-core-A		comment
-maarse-core/src/clock.rs	Clock::stratum	1	function	6ecc6ca6f07c	cbe4b1507079	read	reader-core-A		not needed
-maarse-core/src/clock.rs	JUMP_MS	1	const	e9040b6b3188	a9169a8da472	read	reader-core-A		comment
-maarse-core/src/clock.rs	MAX_STRATUM	1	const	235c693ab7d4	5b581a33ba7e	read	reader-core-A		comment
-maarse-core/src/clock.rs	Offer	1	type	7ec79d74bece	9d2eff206835	read	reader-core-A		not needed
-maarse-core/src/clock.rs	impl Clock	1	type	3a5c35ff1745	994a06ffa31e	read	reader-core-A		not needed
+maarse-core/src/clock.rs	<top>	1	top	195fe891553d	e3b0c44298fc	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	AGREE_MS	1	const	10896035913d	1fec170b0d34	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	CORRECT_MS	1	const	08ead80e3d04	95d65a20c863	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	Clock	1	type	8b5952c3e515	299505eda180	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	Clock::now	1	function	aaf115a29269	59d061ecffba	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	Clock::offer	1	function	04ca2f8a0cab	0eeb27ebc54d	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	Clock::set	1	function	8f0b19691bd9	4856795b739e	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	Clock::stratum	1	function	6ecc6ca6f07c	cbe4b1507079	checked	reader-core-A	checker-L	not needed
+maarse-core/src/clock.rs	JUMP_MS	1	const	e9040b6b3188	a9169a8da472	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	MAX_STRATUM	1	const	235c693ab7d4	5b581a33ba7e	checked	reader-core-A	checker-L	comment
+maarse-core/src/clock.rs	Offer	1	type	7ec79d74bece	9d2eff206835	checked	reader-core-A	checker-L	not needed
+maarse-core/src/clock.rs	impl Clock	1	type	3a5c35ff1745	994a06ffa31e	checked	reader-core-A	checker-L	not needed
 maarse-core/src/clock.rs	tests	1	module	8a8d0e9fdc6a	8cc56f39fcda	read	reader-core-A		not needed	Tests of the clock.
 maarse-core/src/clock.rs	tests::T	1	const	72e898673985	01117087c8e9	read	reader-core-A		not needed	A test time in Unix seconds.
 maarse-core/src/clock.rs	tests::a_big_jump_needs_two_neighbours	1	function	3074c3465e06	b52961e68430	read	reader-core-A		not needed	A big jump needs two neighbours.
 maarse-core/src/clock.rs	tests::a_set_clock_is_not_moved_by_neighbours	1	function	d54598ff8113	916be465c154	read	reader-core-A		not needed	A set clock is not moved by neighbours.
 maarse-core/src/clock.rs	tests::learns_and_prefers_lower_strata	1	function	5c7a1ec0edd9	2a961f6a241a	read	reader-core-A		not needed	Time is learned and a lower stratum preferred.
 maarse-core/src/clock.rs	tests::small_differences_are_ignored_and_medium_ones_corrected	1	function	dd7c22bd0dd4	4cfe88adf401	read	reader-core-A		not needed	Small differences are ignored and medium ones corrected.
-maarse-core/src/companion.rs	<top>	1	top	b4c86bec5e67	bb48e8c2ab8b	read	reader-core-A		comment
+maarse-core/src/companion.rs	<top>	1	top	b4c86bec5e67	bb48e8c2ab8b	checked	reader-core-A	checker-L	comment
 maarse-core/src/companion.rs	AlertMeta	1	type	9e0df72d7ec1	32798ab55946	read	reader-core-A		comment
 maarse-core/src/companion.rs	AlertMeta::put	1	function	3bc72a3b5762	209c24cb8130	read	reader-core-A		comment
 maarse-core/src/companion.rs	AlertMeta::take	1	function	03613cf56a60	288b8e5b4ec3	read	reader-core-A		comment
@@ -251,7 +251,7 @@ maarse-core/src/companion.rs	Event::decode	1	function	e762b5d06c20	14f5caaf2fbd	
 maarse-core/src/companion.rs	Event::encode	1	function	c5b954883c4e	3ef2b292bab4	read	reader-core-D		comment
 maarse-core/src/companion.rs	Event::write	1	function	f39509911d49	133428ba3eef	read	reader-core-D		comment
 maarse-core/src/companion.rs	FAST_NONE	1	const	6977ca66f17f	31faa91d39db	read	reader-core-A		comment
-maarse-core/src/companion.rs	FrameBuf	1	type	27a66b93941e	1c2960bcb2ab	read	reader-core-A		not needed
+maarse-core/src/companion.rs	FrameBuf	1	type	27a66b93941e	1c2960bcb2ab	checked	reader-core-A	checker-L	not needed
 maarse-core/src/companion.rs	FrameDecoder	1	type	cad7d7131e2a	632f17065f51	read	reader-core-D		comment
 maarse-core/src/companion.rs	FrameDecoder::default	1	function	7845d7a27d74	aefc30da52c9	read	reader-core-D		comment
 maarse-core/src/companion.rs	FrameDecoder::new	1	function	a24213cef79a	7c3636a1c5ee	read	reader-core-D		comment
@@ -259,15 +259,15 @@ maarse-core/src/companion.rs	FrameDecoder::next_frame	1	function	46c7903afe87	8b
 maarse-core/src/companion.rs	FrameDecoder::push	1	function	c7afd636af6a	f60ab5fbd71c	read	reader-core-D		comment
 maarse-core/src/companion.rs	FrameError	1	type	4ecaffcefc72	420e30dcc699	read	reader-core-D		comment
 maarse-core/src/companion.rs	IDENTITY_CONFIRM	1	const	bbf2882b96be	53ecdce4432c	read	reader-core-A		comment
-maarse-core/src/companion.rs	MAX_FRAME	1	const	f1aa97522085	3a2b803efef3	read	reader-core-A		not needed
-maarse-core/src/companion.rs	MAX_TEXT	1	const	fa1a06c73902	741dac1557ce	read	reader-core-A		not needed
+maarse-core/src/companion.rs	MAX_FRAME	1	const	f1aa97522085	3a2b803efef3	checked	reader-core-A	checker-L	not needed
+maarse-core/src/companion.rs	MAX_TEXT	1	const	fa1a06c73902	741dac1557ce	checked	reader-core-A	checker-L	not needed
 maarse-core/src/companion.rs	NEIGHBORS_PER_FRAME	1	const	5a2793d49c93	74dc2a8d81f1	read	reader-core-A		comment
 maarse-core/src/companion.rs	NO_UP_SNR	1	const	ce32ef2680fd	333eda36a7a1	read	reader-core-A		comment
 maarse-core/src/companion.rs	NeighborInfo	1	type	9938fa3cb980	b1181a64dd51	read	reader-core-A		comment
 maarse-core/src/companion.rs	NeighborInfo::from_neighbor	1	function	898b0aab8c29	8e3752008d41	read	reader-core-A		comment
 maarse-core/src/companion.rs	OTA_ALLOW_DOWNGRADE	1	const	0ae04ae05d5a	53ecdce4432c	read	reader-core-A		comment
 maarse-core/src/companion.rs	OTA_APPLY	1	const	0c115a41db4e	2630f9ef7fd9	read	reader-core-A		comment
-maarse-core/src/companion.rs	PROTOCOL_VERSION	1	const	44592c7d0279	2630f9ef7fd9	read	reader-core-A		not needed
+maarse-core/src/companion.rs	PROTOCOL_VERSION	1	const	44592c7d0279	2630f9ef7fd9	checked	reader-core-A	checker-L	not needed
 maarse-core/src/companion.rs	PersonInfo	1	type	539982f2f394	7da84e9a8e60	read	reader-core-A		comment
 maarse-core/src/companion.rs	PowerReport	1	type	9cd2fe4ade0a	06dee65f1d55	read	reader-core-D		comment
 maarse-core/src/companion.rs	R	1	type	79c037d3419c	d2c4f9300cfc	read	reader-core-D		comment
@@ -302,8 +302,8 @@ maarse-core/src/companion.rs	Sharing::from_bytes	1	function	b6f62d1987d1	9b80d90
 maarse-core/src/companion.rs	Sharing::position	1	function	55447f97f564	019e97ded302	read	reader-core-A		comment
 maarse-core/src/companion.rs	Sharing::to_bytes	1	function	a6be7c070c3a	369c5a4f3cf9	read	reader-core-A		comment
 maarse-core/src/companion.rs	Stats	1	type	1cb08ccf59d3	93914dff2959	read	reader-core-D		comment
-maarse-core/src/companion.rs	TRACE_DIRECT	1	const	75e87c6377dc	6470db2ac7ef	read	reader-core-A		comment
-maarse-core/src/companion.rs	Text	1	type	03a26023fc4f	4596404ff4c2	read	reader-core-A		not needed
+maarse-core/src/companion.rs	TRACE_DIRECT	1	const	75e87c6377dc	6470db2ac7ef	checked	reader-core-A	checker-L	comment
+maarse-core/src/companion.rs	Text	1	type	03a26023fc4f	4596404ff4c2	checked	reader-core-A	checker-L	not needed
 maarse-core/src/companion.rs	ToneName	1	type	3b23c676ddc5	5206cab4002e	read	reader-core-D		comment
 maarse-core/src/companion.rs	ToneNotes	1	type	f186b5cf5425	718e4687fd38	read	reader-core-D		comment
 maarse-core/src/companion.rs	W	1	type	d95e6612b139	a9af8e6d2a43	read	reader-core-D		comment
@@ -311,7 +311,7 @@ maarse-core/src/companion.rs	W::b	1	function	f93424fb7a61	b4a6d0e3ffed	read	read
 maarse-core/src/companion.rs	W::done	1	function	902d6eef4844	fffc59fe619c	read	reader-core-D		comment
 maarse-core/src/companion.rs	W::empty	1	function	86d4e542362c	7c86dc3be3e9	read	reader-core-D		comment
 maarse-core/src/companion.rs	W::start	1	function	ad915a7eb7b8	802ed7a4d7a1	read	reader-core-D		comment
-maarse-core/src/companion.rs	WifiSettings	1	type	83e1eb0cdc1c	ea80615758a3	read	reader-core-A		comment
+maarse-core/src/companion.rs	WifiSettings	1	type	83e1eb0cdc1c	ea80615758a3	checked	reader-core-A	checker-L	comment
 maarse-core/src/companion.rs	alert_trust	1	module	7fc5e1db9205	4a55b8ef4409	read	reader-core-A		comment
 maarse-core/src/companion.rs	alert_trust::CERT	1	const	09c0e816b999	53ecdce4432c	read	reader-core-A		comment
 maarse-core/src/companion.rs	alert_trust::KEY	1	const	5aa655e96a42	7c31aedc189d	read	reader-core-A		comment
@@ -496,225 +496,225 @@ maarse-core/src/companion.rs	tests::roundtrip_cmd	1	function	788817199baa	cada08
 maarse-core/src/companion.rs	tests::roundtrip_ev	1	function	455619e0534b	98b6c484280b	read	reader-core-D		not needed	Encodes an event and decodes it back.
 maarse-core/src/companion.rs	tests::the_bluetooth_code_is_set_but_never_read_back	1	function	3d6323c10043	b61f09128b90	read	reader-core-D		not needed	Bluetooth code, name and scan frames round trip; bad codes are refused.
 maarse-core/src/companion.rs	text	1	function	e0de6d3d5430	4a87f9f7dbd6	read	reader-core-D		comment
-maarse-core/src/companion.rs	wifi_state	1	module	831d849b995c	4a55b8ef4409	read	reader-core-A		comment
-maarse-core/src/companion.rs	wifi_state::BAD_SETTINGS	1	const	c77b73efdb7e	d6fa182a400e	read	reader-core-A		comment
-maarse-core/src/companion.rs	wifi_state::DRIVER_FAILED	1	const	876db63ff520	33d1763f5341	read	reader-core-A		comment
-maarse-core/src/companion.rs	wifi_state::JOINING	1	const	11c313afd511	53ecdce4432c	read	reader-core-A		comment
-maarse-core/src/companion.rs	wifi_state::LINKED	1	const	139d4a4ead95	6470db2ac7ef	read	reader-core-A		comment
-maarse-core/src/companion.rs	wifi_state::OFF	1	const	cfe8e6322e56	7c31aedc189d	read	reader-core-A		comment
-maarse-core/src/companion.rs	wifi_state::ONLINE	1	const	ba2dcaf0d55e	2630f9ef7fd9	read	reader-core-A		comment
-maarse-core/src/companion.rs	wifi_state::SKIPPED_AFTER_CRASH	1	const	64204e6bc913	c01c42af684b	read	reader-core-A		comment
-maarse-core/src/content.rs	<top>	1	top	642f3ce7e2d9	e3b0c44298fc	read	reader-core-E		not needed
-maarse-core/src/content.rs	BOARD_POST	1	const	0f8b39d0e20e	01e774cdbf9e	read	reader-core-E		comment
-maarse-core/src/content.rs	CALL	1	const	fc9ba747e9cb	5d056060aabc	read	reader-core-E		not needed
-maarse-core/src/content.rs	CONTROL	1	const	bcb4eff3deeb	a3a8d9c21e30	read	reader-core-E		not needed
-maarse-core/src/content.rs	CONTROL_REPLY	1	const	b8fe50599552	fa2551d34b44	read	reader-core-E		not needed
-maarse-core/src/content.rs	Content	1	type	7e3da82da439	a627739c41ad	read	reader-core-E		comment
-maarse-core/src/content.rs	FILE_CANCEL	1	const	bd1d103fa859	fc1ff0e29400	read	reader-core-E		comment
-maarse-core/src/content.rs	FILE_CANCEL_BY_RECIPIENT	1	const	c20042a591e5	2630f9ef7fd9	read	reader-core-E		not needed
-maarse-core/src/content.rs	FILE_CANCEL_BY_SENDER	1	const	d1f30792d864	53ecdce4432c	read	reader-core-E		not needed
-maarse-core/src/content.rs	FILE_GO	1	const	f5aba9e1c620	8589aee16197	read	reader-core-E		comment
-maarse-core/src/content.rs	FILE_OFFER	1	const	6b2c2436816b	c185c7fba562	read	reader-core-E		not needed
-maarse-core/src/content.rs	FILE_REQUEST	1	const	4d8af4a3e52a	c3697a51da4a	read	reader-core-E		comment
-maarse-core/src/content.rs	FILE_REQUEST_SPAN	1	const	cf9768755925	7f32e0723569	read	reader-core-E		comment
-maarse-core/src/content.rs	FileOffer	1	type	10fc59ccd573	bacb745172ac	read	reader-core-E		comment
-maarse-core/src/content.rs	FileOffer::decode	1	function	764d2ac63090	af5a73305e1c	read	reader-core-E		not needed
-maarse-core/src/content.rs	FileOffer::encode	1	function	284b9bc42b5a	d6e95a214b44	read	reader-core-E		comment
-maarse-core/src/content.rs	GROUP	1	const	28640c3eebad	8a599c5e1d8c	read	reader-core-E		comment
-maarse-core/src/content.rs	IP	1	const	6a15283e31a8	ff86576b2f85	read	reader-core-E		comment
-maarse-core/src/content.rs	MAX_NOTE	1	const	f4d1675493ca	aed9315d447b	read	reader-core-E		comment
-maarse-core/src/content.rs	MAX_PAGE_PATH	1	const	fa501965c554	990f4c6ce7a5	read	reader-core-E		comment
-maarse-core/src/content.rs	OFFER_FIXED	1	const	b754af932dc2	b549c0e19c28	read	reader-core-E		comment
-maarse-core/src/content.rs	PAGE_MIME	1	const	bb00f64bbeec	4f7d0780691b	read	reader-core-E		comment
-maarse-core/src/content.rs	PAGE_REQUEST	1	const	93e18798c81f	aca746b774ad	read	reader-core-E		not needed
-maarse-core/src/content.rs	PERSON	1	const	734943bc871a	b863ee30dc50	read	reader-core-E		comment
-maarse-core/src/content.rs	RESYNC	1	const	11c4378f8a06	4698f89adcac	read	reader-core-E		not needed
-maarse-core/src/content.rs	SENSOR	1	const	4968fe474849	907e71409027	read	reader-core-E		comment
-maarse-core/src/content.rs	SEQ	1	const	7f734d1186e7	cf7006bf0173	read	reader-core-E		comment
-maarse-core/src/content.rs	Small	1	type	15cde5bb9ba9	b325d4e1b301	read	reader-core-E		not needed
-maarse-core/src/content.rs	TEXT	1	const	da8db686c77f	3619884fd2ed	read	reader-core-E		not needed
-maarse-core/src/content.rs	TEXT_Z	1	const	351255b057e9	162e39b31576	read	reader-core-E		comment
-maarse-core/src/content.rs	board_post	1	function	420dbcfb44df	62682dd0c760	read	reader-core-E		comment
-maarse-core/src/content.rs	compress	1	function	e9e28e5272da	42de41065bac	read	reader-core-E		comment
-maarse-core/src/content.rs	control	1	function	c829c6eaa3f2	2be7c74658f6	read	reader-core-E		comment
-maarse-core/src/content.rs	expand	1	function	d476d4e22130	2e949ef994d4	read	reader-core-E		comment
-maarse-core/src/content.rs	file_cancel	1	function	20b953a06809	46b121e74316	read	reader-core-E		comment
-maarse-core/src/content.rs	file_request	1	function	c9867ac92f98	9bd53de29a47	read	reader-core-E		comment
-maarse-core/src/content.rs	impl FileOffer	1	type	9fd442d0fa1c	5d1cccc7e2d1	read	reader-core-E		not needed
-maarse-core/src/content.rs	page_path	1	function	20cbf2d4eedd	65ceed9d7c95	read	reader-core-E		comment
-maarse-core/src/content.rs	page_request	1	function	fd5690ac3ce5	cf3ce1d5e6ab	read	reader-core-E		comment
-maarse-core/src/content.rs	parse	1	function	f273ca81a100	a5a1587b95ee	read	reader-core-E		comment
-maarse-core/src/content.rs	person	1	module	fccfe5ddc005	4a55b8ef4409	read	reader-core-E		not needed
-maarse-core/src/content.rs	person::CERT	1	const	d032b6b3ca8b	53ecdce4432c	read	reader-core-E		comment
-maarse-core/src/content.rs	person::CERT_REQUEST	1	const	9e03d747c55e	2630f9ef7fd9	read	reader-core-E		comment
-maarse-core/src/content.rs	person::DEVICE_INBOX	1	const	348f456054a5	d6fa182a400e	read	reader-core-E		comment
-maarse-core/src/content.rs	person::INBOX_PUB	1	const	dc67165fe3d0	07359e3abf39	read	reader-core-E		comment
-maarse-core/src/content.rs	person::INBOX_STATE	1	const	de47a978f2a1	5519ea2cefde	read	reader-core-E		comment
-maarse-core/src/content.rs	person::LINK_GRANT	1	const	40fd6c6da4dd	f16f4e919580	read	reader-core-E		comment
-maarse-core/src/content.rs	person::LIST	1	const	12084612251d	6470db2ac7ef	read	reader-core-E		comment
-maarse-core/src/content.rs	person::NAMES	1	const	85a1ef57a376	5b581a33ba7e	read	reader-core-E		comment
-maarse-core/src/content.rs	person::REDIRECT	1	const	5140cd2c1375	c01c42af684b	read	reader-core-E		comment
-maarse-core/src/content.rs	person::RELINK	1	const	fa972d40c3dc	b171520ef577	read	reader-core-E		comment
-maarse-core/src/content.rs	person::SESSION_PROBE	1	const	d76162301c5d	33d1763f5341	read	reader-core-E		comment
-maarse-core/src/content.rs	person::SIBLING	1	const	577ea1c4addf	d3fac544d081	read	reader-core-E		comment
-maarse-core/src/content.rs	person::SIBLING_FILE	1	const	4987dd0b9b03	2b5070f3de75	read	reader-core-E		comment
-maarse-core/src/content.rs	person::SIBLING_HEADER	1	const	a39db318426e	25b64db42063	read	reader-core-E		not needed
-maarse-core/src/content.rs	person::SIBLING_OLD_RECEIVED	1	const	888448c10f70	6470db2ac7ef	read	reader-core-E		comment
-maarse-core/src/content.rs	person::SIBLING_OLD_SENT	1	const	6cff431b8e09	f16f4e919580	read	reader-core-E		not needed
-maarse-core/src/content.rs	person::SIBLING_RECEIVED	1	const	e25b57288369	53ecdce4432c	read	reader-core-E		comment
-maarse-core/src/content.rs	person::SIBLING_SENT	1	const	3b33334477cf	2630f9ef7fd9	read	reader-core-E		not needed
-maarse-core/src/content.rs	person::SYNC_DONE	1	const	554e195f0465	94d022f3bcd7	read	reader-core-E		comment
-maarse-core/src/content.rs	person::SYNC_REQUEST	1	const	937c8ffeca31	33a8fef9e5be	read	reader-core-E		comment
+maarse-core/src/companion.rs	wifi_state	1	module	831d849b995c	4a55b8ef4409	checked	reader-core-A	checker-L	comment
+maarse-core/src/companion.rs	wifi_state::BAD_SETTINGS	1	const	c77b73efdb7e	d6fa182a400e	checked	reader-core-A	checker-L	comment
+maarse-core/src/companion.rs	wifi_state::DRIVER_FAILED	1	const	876db63ff520	33d1763f5341	checked	reader-core-A	checker-L	comment
+maarse-core/src/companion.rs	wifi_state::JOINING	1	const	11c313afd511	53ecdce4432c	checked	reader-core-A	checker-L	comment
+maarse-core/src/companion.rs	wifi_state::LINKED	1	const	139d4a4ead95	6470db2ac7ef	checked	reader-core-A	checker-L	comment
+maarse-core/src/companion.rs	wifi_state::OFF	1	const	cfe8e6322e56	7c31aedc189d	checked	reader-core-A	checker-L	comment
+maarse-core/src/companion.rs	wifi_state::ONLINE	1	const	ba2dcaf0d55e	2630f9ef7fd9	checked	reader-core-A	checker-L	comment
+maarse-core/src/companion.rs	wifi_state::SKIPPED_AFTER_CRASH	1	const	64204e6bc913	c01c42af684b	checked	reader-core-A	checker-L	comment
+maarse-core/src/content.rs	<top>	1	top	642f3ce7e2d9	e3b0c44298fc	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	BOARD_POST	1	const	0f8b39d0e20e	01e774cdbf9e	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	CALL	1	const	fc9ba747e9cb	5d056060aabc	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	CONTROL	1	const	bcb4eff3deeb	a3a8d9c21e30	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	CONTROL_REPLY	1	const	b8fe50599552	fa2551d34b44	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	Content	1	type	7e3da82da439	a627739c41ad	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	FILE_CANCEL	1	const	bd1d103fa859	fc1ff0e29400	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	FILE_CANCEL_BY_RECIPIENT	1	const	c20042a591e5	2630f9ef7fd9	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	FILE_CANCEL_BY_SENDER	1	const	d1f30792d864	53ecdce4432c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	FILE_GO	1	const	f5aba9e1c620	8589aee16197	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	FILE_OFFER	1	const	6b2c2436816b	c185c7fba562	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	FILE_REQUEST	1	const	4d8af4a3e52a	c3697a51da4a	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	FILE_REQUEST_SPAN	1	const	cf9768755925	7f32e0723569	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	FileOffer	1	type	10fc59ccd573	bacb745172ac	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	FileOffer::decode	1	function	764d2ac63090	af5a73305e1c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	FileOffer::encode	1	function	284b9bc42b5a	d6e95a214b44	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	GROUP	1	const	28640c3eebad	8a599c5e1d8c	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	IP	1	const	6a15283e31a8	ff86576b2f85	listed	reader-core-E	checker-L	comment	false: IP tunnel: a piece of an IPv6 packet (see maarse-host/src/tunnel.rs). (line 38)
+maarse-core/src/content.rs	MAX_NOTE	1	const	f4d1675493ca	aed9315d447b	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	MAX_PAGE_PATH	1	const	fa501965c554	990f4c6ce7a5	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	OFFER_FIXED	1	const	b754af932dc2	b549c0e19c28	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	PAGE_MIME	1	const	bb00f64bbeec	4f7d0780691b	listed	reader-core-E	checker-L	comment	false: Not HTML: the client only shows text, headings and links, so a page from a stran (line 143)
+maarse-core/src/content.rs	PAGE_REQUEST	1	const	93e18798c81f	aca746b774ad	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	PERSON	1	const	734943bc871a	b863ee30dc50	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	RESYNC	1	const	11c4378f8a06	4698f89adcac	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	SENSOR	1	const	4968fe474849	907e71409027	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	SEQ	1	const	7f734d1186e7	cf7006bf0173	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	Small	1	type	15cde5bb9ba9	b325d4e1b301	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	TEXT	1	const	da8db686c77f	3619884fd2ed	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	TEXT_Z	1	const	351255b057e9	162e39b31576	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	board_post	1	function	420dbcfb44df	62682dd0c760	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	compress	1	function	e9e28e5272da	42de41065bac	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	control	1	function	c829c6eaa3f2	2be7c74658f6	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	expand	1	function	d476d4e22130	2e949ef994d4	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	file_cancel	1	function	20b953a06809	46b121e74316	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	file_request	1	function	c9867ac92f98	9bd53de29a47	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	impl FileOffer	1	type	9fd442d0fa1c	5d1cccc7e2d1	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	page_path	1	function	20cbf2d4eedd	65ceed9d7c95	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	page_request	1	function	fd5690ac3ce5	cf3ce1d5e6ab	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	parse	1	function	f273ca81a100	a5a1587b95ee	listed	reader-core-E	checker-L	comment	false: Lines 240-259: Text, offer, control, call, person, sequence, sensor and group co (line 243); false: It returns: the content; None if empty or a broken offer or field (line 242)
+maarse-core/src/content.rs	person	1	module	fccfe5ddc005	4a55b8ef4409	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	person::CERT	1	const	d032b6b3ca8b	53ecdce4432c	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::CERT_REQUEST	1	const	9e03d747c55e	2630f9ef7fd9	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::DEVICE_INBOX	1	const	348f456054a5	d6fa182a400e	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::INBOX_PUB	1	const	dc67165fe3d0	07359e3abf39	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::INBOX_STATE	1	const	de47a978f2a1	5519ea2cefde	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::LINK_GRANT	1	const	40fd6c6da4dd	f16f4e919580	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::LIST	1	const	12084612251d	6470db2ac7ef	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::NAMES	1	const	85a1ef57a376	5b581a33ba7e	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::REDIRECT	1	const	5140cd2c1375	c01c42af684b	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::RELINK	1	const	fa972d40c3dc	b171520ef577	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::SESSION_PROBE	1	const	d76162301c5d	33d1763f5341	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::SIBLING	1	const	577ea1c4addf	d3fac544d081	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::SIBLING_FILE	1	const	4987dd0b9b03	2b5070f3de75	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::SIBLING_HEADER	1	const	a39db318426e	25b64db42063	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	person::SIBLING_OLD_RECEIVED	1	const	888448c10f70	6470db2ac7ef	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::SIBLING_OLD_SENT	1	const	6cff431b8e09	f16f4e919580	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	person::SIBLING_RECEIVED	1	const	e25b57288369	53ecdce4432c	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::SIBLING_SENT	1	const	3b33334477cf	2630f9ef7fd9	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	person::SYNC_DONE	1	const	554e195f0465	94d022f3bcd7	checked	reader-core-E	checker-L	comment
+maarse-core/src/content.rs	person::SYNC_REQUEST	1	const	937c8ffeca31	33a8fef9e5be	listed	reader-core-E	checker-L	comment	false: The answer: at most 6 [`SIBLING`] copies with the kinds below (their ID field ho (line 108)
 maarse-core/src/content.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	read	reader-core-E		not needed	Tests of the content builders and parser.
 maarse-core/src/content.rs	tests::control_roundtrip	1	function	ebbb96e26d60	ee3974465904	read	reader-core-E		not needed	Control and reply parse back; a missing command is unknown.
-maarse-core/src/content.rs	tests::file_cancel_round_trip	1	function	77e4e154b5d0	03e91587b531	read	reader-core-E		not needed	A file cancel parses back; a short one is unknown.
-maarse-core/src/content.rs	tests::file_request_round_trip	1	function	07029294bcf4	584a87845f40	read	reader-core-E		not needed	A file request parses back; a short one is unknown.
+maarse-core/src/content.rs	tests::file_cancel_round_trip	1	function	77e4e154b5d0	03e91587b531	checked	reader-core-E	checker-L	not needed
+maarse-core/src/content.rs	tests::file_request_round_trip	1	function	07029294bcf4	584a87845f40	checked	reader-core-E	checker-L	not needed
 maarse-core/src/content.rs	tests::offer_roundtrip	1	function	a4774b9b9fcf	090910fe44d1	read	reader-core-E		not needed	A file offer parses back.
 maarse-core/src/content.rs	tests::page_paths	1	function	491b007d611d	c2cdc0949711	read	reader-core-E		not needed	Path cleaning, page requests and board notes.
 maarse-core/src/content.rs	tests::text_and_unknown	1	function	e8aa3f157c21	c28b6fd72196	read	reader-core-E		not needed	Text, unknown, person, sequence and broken content.
-maarse-core/src/content.rs	text	1	function	4d4523248188	6644bf1063a1	read	reader-core-E		comment
-maarse-core/src/dedup.rs	<top>	1	top	3300d92b5492	da09462b6d8b	read	reader-core-E		not needed
-maarse-core/src/dedup.rs	DedupCache	1	type	e2d97c3d2d5f	875dc00392e8	read	reader-core-E		comment
-maarse-core/src/dedup.rs	DedupCache::contains	1	function	1c167a6e03b4	8517339e451b	read	reader-core-E		not needed
-maarse-core/src/dedup.rs	DedupCache::default	1	function	7845d7a27d74	aefc30da52c9	read	reader-core-E		comment
-maarse-core/src/dedup.rs	DedupCache::insert	1	function	dddde8dbb43e	9aed81debbcb	read	reader-core-E		comment
-maarse-core/src/dedup.rs	DedupCache::is_empty	1	function	ebef017be43c	60b1938bf9b4	read	reader-core-E		not needed
-maarse-core/src/dedup.rs	DedupCache::len	1	function	44d2b909784e	6fdd4884ce4d	read	reader-core-E		not needed
-maarse-core/src/dedup.rs	DedupCache::new	1	function	ad80f66567cb	89ec60607d03	read	reader-core-E		not needed
-maarse-core/src/dedup.rs	impl DedupCache	1	type	8e999452e69a	4a329e78a0cd	read	reader-core-E		not needed
-maarse-core/src/dedup.rs	impl Default for DedupCache	1	type	077f22414f64	3c8e9507f35a	read	reader-core-E		not needed
-maarse-core/src/dedup.rs	packet_id	1	function	1a6becc8ae44	002ab0fdd566	read	reader-core-E		comment
+maarse-core/src/content.rs	text	1	function	4d4523248188	6644bf1063a1	checked	reader-core-E	checker-L	comment
+maarse-core/src/dedup.rs	<top>	1	top	3300d92b5492	da09462b6d8b	checked	reader-core-E	checker-L	not needed
+maarse-core/src/dedup.rs	DedupCache	1	type	e2d97c3d2d5f	875dc00392e8	checked	reader-core-E	checker-L	comment
+maarse-core/src/dedup.rs	DedupCache::contains	1	function	1c167a6e03b4	8517339e451b	checked	reader-core-E	checker-L	not needed
+maarse-core/src/dedup.rs	DedupCache::default	1	function	7845d7a27d74	aefc30da52c9	checked	reader-core-E	checker-L	comment
+maarse-core/src/dedup.rs	DedupCache::insert	1	function	dddde8dbb43e	9aed81debbcb	checked	reader-core-E	checker-L	comment
+maarse-core/src/dedup.rs	DedupCache::is_empty	1	function	ebef017be43c	60b1938bf9b4	checked	reader-core-E	checker-L	not needed
+maarse-core/src/dedup.rs	DedupCache::len	1	function	44d2b909784e	6fdd4884ce4d	checked	reader-core-E	checker-L	not needed
+maarse-core/src/dedup.rs	DedupCache::new	1	function	ad80f66567cb	89ec60607d03	checked	reader-core-E	checker-L	not needed
+maarse-core/src/dedup.rs	impl DedupCache	1	type	8e999452e69a	4a329e78a0cd	checked	reader-core-E	checker-L	not needed
+maarse-core/src/dedup.rs	impl Default for DedupCache	1	type	077f22414f64	3c8e9507f35a	checked	reader-core-E	checker-L	not needed
+maarse-core/src/dedup.rs	packet_id	1	function	1a6becc8ae44	002ab0fdd566	checked	reader-core-E	checker-L	comment
 maarse-core/src/dedup.rs	tests	1	module	cf3d9d7d08a0	8cc56f39fcda	read	reader-core-E		not needed	Tests of the duplicate filter.
 maarse-core/src/dedup.rs	tests::detects_duplicates_and_evicts_oldest	1	function	ced0c05fcbb9	b81436f7ed4e	read	reader-core-E		not needed	Duplicates are found and the oldest ID is evicted.
 maarse-core/src/dedup.rs	tests::id_ignores_nothing_it_should_include	1	function	21201d24eacd	fcab6a81490f	read	reader-core-E		not needed	The ID changes with type, destination and payload.
-maarse-core/src/diag.rs	<top>	1	top	50593e9f23a9	230b6992aff3	read	reader-core-E		not needed
-maarse-core/src/diag.rs	HelloSaid	1	type	7274de53cd23	e13eb70eec06	read	reader-core-E		comment
-maarse-core/src/diag.rs	MAX_SNRS	1	const	294d9a1f7e95	8d93a0416f21	read	reader-core-E		comment
-maarse-core/src/diag.rs	Neighbor	1	type	a6740747b4c0	a2bf65e01f84	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable	1	type	f03eeca1e0b1	2d2f53ec8d0b	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::default	1	function	7845d7a27d74	aefc30da52c9	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::doubt	1	function	73598d7b7387	47782ef849d1	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::earliest_doubt	1	function	ee7bf2bdecdc	1b7280a167cc	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::forget_doubted	1	function	01de560f5914	bcc9affc060f	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::get	1	function	1b4d391e37b1	9fe744298003	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::heard	1	function	ef0cb61978f0	7e41d6977828	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::is_empty	1	function	954c497db691	1c4729a97290	read	reader-core-E		not needed
-maarse-core/src/diag.rs	NeighborTable::iter	1	function	cd01fbb0d433	271fd0dd1506	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::len	1	function	044e02f468ff	df126a2d540c	read	reader-core-E		not needed
-maarse-core/src/diag.rs	NeighborTable::mark_covered	1	function	8cac3bd46b3b	136ad9cdd397	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::mark_forwarded	1	function	488ee9476bbe	47e24c1b4b81	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::new	1	function	7811de16eea1	4dd9d03ee6a1	read	reader-core-E		not needed
-maarse-core/src/diag.rs	NeighborTable::set_bridge_choice	1	function	07d7fb7ab095	b8ef5a34f603	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::set_bridges	1	function	b0316452a4ca	102e7786236c	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::set_hello	1	function	559570c07bf0	d63181b00e97	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::set_mail_class	1	function	48d17911077f	3ef822884a74	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::set_mobile	1	function	0f406097ce9a	c4dd5db40d98	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::set_role	1	function	b6a7ce6c652d	4aa66378efa2	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::set_up_snr	1	function	e12e64d85c82	172ce751abc1	read	reader-core-E		comment
-maarse-core/src/diag.rs	NeighborTable::sorted	1	function	fd95a50219ee	37317fceed04	read	reader-core-E		comment
-maarse-core/src/diag.rs	SUM_DB_X10	1	const	d121e565ee99	787d15bda9bf	read	reader-core-E		comment
-maarse-core/src/diag.rs	TRACE_MAGIC	1	const	46a041faa4f7	bab50142f52d	read	reader-core-E		not needed
-maarse-core/src/diag.rs	TRACE_REQUEST	1	const	7888b143b20a	7c31aedc189d	read	reader-core-E		not needed
-maarse-core/src/diag.rs	TRACE_RESPONSE	1	const	d45007061313	53ecdce4432c	read	reader-core-E		not needed
-maarse-core/src/diag.rs	TraceBuf	1	type	d1785db5d612	5dc4af7121c6	read	reader-core-E		comment
-maarse-core/src/diag.rs	TraceResult	1	type	e24c939ba498	d78079b30507	read	reader-core-E		comment
-maarse-core/src/diag.rs	impl Default for NeighborTable	1	type	bf96f131e13c	4ea54129ec65	read	reader-core-E		not needed
-maarse-core/src/diag.rs	impl NeighborTable	1	type	cb17343fdcc0	727b7b8a3e7c	read	reader-core-E		not needed
-maarse-core/src/diag.rs	noise_floor_dbm	1	function	fd42a7d53611	d7496e325cb7	read	reader-core-E		comment
-maarse-core/src/diag.rs	parse_request	1	function	c8f19019334e	cb82ee71fa29	read	reader-core-E		comment
-maarse-core/src/diag.rs	parse_response	1	function	af2ded37ddaf	765a6a86d23c	read	reader-core-E		comment
+maarse-core/src/diag.rs	<top>	1	top	50593e9f23a9	230b6992aff3	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	HelloSaid	1	type	7274de53cd23	e13eb70eec06	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	MAX_SNRS	1	const	294d9a1f7e95	8d93a0416f21	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	Neighbor	1	type	a6740747b4c0	a2bf65e01f84	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable	1	type	f03eeca1e0b1	2d2f53ec8d0b	listed	reader-core-E	checker-L	comment	false: Full: the one not heard for the longest is replaced. (line 176)
+maarse-core/src/diag.rs	NeighborTable::default	1	function	7845d7a27d74	aefc30da52c9	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::doubt	1	function	73598d7b7387	47782ef849d1	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::earliest_doubt	1	function	ee7bf2bdecdc	1b7280a167cc	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::forget_doubted	1	function	01de560f5914	bcc9affc060f	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::get	1	function	1b4d391e37b1	9fe744298003	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::heard	1	function	ef0cb61978f0	7e41d6977828	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::is_empty	1	function	954c497db691	1c4729a97290	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	NeighborTable::iter	1	function	cd01fbb0d433	271fd0dd1506	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::len	1	function	044e02f468ff	df126a2d540c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	NeighborTable::mark_covered	1	function	8cac3bd46b3b	136ad9cdd397	listed	reader-core-E	checker-L	comment	not shown: A repeater re-forwarded a flood from this neighbor. (line 316)
+maarse-core/src/diag.rs	NeighborTable::mark_forwarded	1	function	488ee9476bbe	47e24c1b4b81	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::new	1	function	7811de16eea1	4dd9d03ee6a1	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	NeighborTable::set_bridge_choice	1	function	07d7fb7ab095	b8ef5a34f603	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::set_bridges	1	function	b0316452a4ca	102e7786236c	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::set_hello	1	function	559570c07bf0	d63181b00e97	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::set_mail_class	1	function	48d17911077f	3ef822884a74	listed	reader-core-E	checker-L	comment	not shown: The neighbor's post office class (from its hello). (line 257)
+maarse-core/src/diag.rs	NeighborTable::set_mobile	1	function	0f406097ce9a	c4dd5db40d98	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::set_role	1	function	b6a7ce6c652d	4aa66378efa2	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::set_up_snr	1	function	e12e64d85c82	172ce751abc1	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	NeighborTable::sorted	1	function	fd95a50219ee	37317fceed04	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	SUM_DB_X10	1	const	d121e565ee99	787d15bda9bf	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	TRACE_MAGIC	1	const	46a041faa4f7	bab50142f52d	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	TRACE_REQUEST	1	const	7888b143b20a	7c31aedc189d	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	TRACE_RESPONSE	1	const	d45007061313	53ecdce4432c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	TraceBuf	1	type	d1785db5d612	5dc4af7121c6	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	TraceResult	1	type	e24c939ba498	d78079b30507	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	impl Default for NeighborTable	1	type	bf96f131e13c	4ea54129ec65	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	impl NeighborTable	1	type	cb17343fdcc0	727b7b8a3e7c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/diag.rs	noise_floor_dbm	1	function	fd42a7d53611	d7496e325cb7	listed	reader-core-E	checker-L	comment	not shown: lora-phy gives no access to the instantaneous RSSI while the radio listens. (line 353)
+maarse-core/src/diag.rs	parse_request	1	function	c8f19019334e	cb82ee71fa29	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	parse_response	1	function	af2ded37ddaf	765a6a86d23c	checked	reader-core-E	checker-L	comment
 maarse-core/src/diag.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	read	reader-core-E		not needed	Tests of trace frames, the neighbor table and the noise floor.
 maarse-core/src/diag.rs	tests::neighbors	1	function	149477ca4681	94c5ec5a1192	read	reader-core-E		not needed	The table sorts by last heard and replaces the oldest.
 maarse-core/src/diag.rs	tests::noise	1	function	fca9af703db3	64e454c40066	read	reader-core-E		not needed	Noise floor values from RSSI and SNR.
 maarse-core/src/diag.rs	tests::trace_fits_and_caps	1	function	4100672e6731	3b535fc5a23a	read	reader-core-E		not needed	A full path reply stays small and SNR values are capped.
 maarse-core/src/diag.rs	tests::trace_roundtrip	1	function	06e60327250e	15f85b90fedb	read	reader-core-E		not needed	A trace request and reply keep their SNR values.
-maarse-core/src/diag.rs	trace_append	1	function	9790c94f5266	a6bd4ffb4976	read	reader-core-E		comment
-maarse-core/src/diag.rs	trace_fixed_len	1	function	cad2a273f4a2	45c503b4c5c3	read	reader-core-E		comment
-maarse-core/src/diag.rs	trace_request	1	function	29de67af23a5	9c86373538f2	read	reader-core-E		comment
-maarse-core/src/diag.rs	trace_response	1	function	88aaf83bbed6	904f6f2bd5a0	read	reader-core-E		comment
-maarse-core/src/duty.rs	<top>	1	top	dec5b336cc90	e3b0c44298fc	read	reader-core-E		not needed
-maarse-core/src/duty.rs	DutyCycle	1	type	584242c19a1e	75bcd189da6a	read	reader-core-E		comment
-maarse-core/src/duty.rs	DutyCycle::available_us	1	function	2466b6cd33a3	6e77d610dc68	read	reader-core-E		comment
-maarse-core/src/duty.rs	DutyCycle::new	1	function	f62fc3d9fb45	31be344d9465	read	reader-core-E		comment
-maarse-core/src/duty.rs	DutyCycle::refill	1	function	30e4376810cb	2751232d053b	read	reader-core-E		not needed
-maarse-core/src/duty.rs	DutyCycle::try_consume	1	function	66b04926e4ba	9f14b0f5ca19	read	reader-core-E		comment
-maarse-core/src/duty.rs	DutyCycle::used_permille	1	function	3ef281912809	a8a4665f4b32	read	reader-core-E		comment
-maarse-core/src/duty.rs	DutyCycle::wait_ms	1	function	9771bfc22aac	52f92fb7e7c0	read	reader-core-E		comment
-maarse-core/src/duty.rs	WINDOW_MS	1	const	129ab226b443	386617ea5eec	read	reader-core-E		comment
-maarse-core/src/duty.rs	eu_band_permille	1	function	95ce14c325ac	a40d71b1af54	read	reader-core-E		comment
-maarse-core/src/duty.rs	impl DutyCycle	1	type	89fad55586b8	e435826df16c	read	reader-core-E		not needed
+maarse-core/src/diag.rs	trace_append	1	function	9790c94f5266	a6bd4ffb4976	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	trace_fixed_len	1	function	cad2a273f4a2	45c503b4c5c3	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	trace_request	1	function	29de67af23a5	9c86373538f2	checked	reader-core-E	checker-L	comment
+maarse-core/src/diag.rs	trace_response	1	function	88aaf83bbed6	904f6f2bd5a0	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	<top>	1	top	dec5b336cc90	e3b0c44298fc	checked	reader-core-E	checker-L	not needed
+maarse-core/src/duty.rs	DutyCycle	1	type	584242c19a1e	75bcd189da6a	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	DutyCycle::available_us	1	function	2466b6cd33a3	6e77d610dc68	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	DutyCycle::new	1	function	f62fc3d9fb45	31be344d9465	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	DutyCycle::refill	1	function	30e4376810cb	2751232d053b	checked	reader-core-E	checker-L	not needed
+maarse-core/src/duty.rs	DutyCycle::try_consume	1	function	66b04926e4ba	9f14b0f5ca19	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	DutyCycle::used_permille	1	function	3ef281912809	a8a4665f4b32	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	DutyCycle::wait_ms	1	function	9771bfc22aac	52f92fb7e7c0	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	WINDOW_MS	1	const	129ab226b443	386617ea5eec	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	eu_band_permille	1	function	95ce14c325ac	a40d71b1af54	checked	reader-core-E	checker-L	comment
+maarse-core/src/duty.rs	impl DutyCycle	1	type	89fad55586b8	e435826df16c	checked	reader-core-E	checker-L	not needed
 maarse-core/src/duty.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	read	reader-core-E		not needed	Tests of the airtime budget.
 maarse-core/src/duty.rs	tests::eu_sub_bands	1	function	b0c495d0fe6b	a621b2ea282a	read	reader-core-E		not needed	Limits of the EU sub-bands.
 maarse-core/src/duty.rs	tests::never_exceeds_capacity	1	function	5d5dc5abd587	be1cbda59b10	read	reader-core-E		not needed	The budget never exceeds its capacity.
 maarse-core/src/duty.rs	tests::one_percent_is_36_seconds_per_hour	1	function	03ed8151bd8c	2afd7ffeb612	read	reader-core-E		not needed	One percent is 36 seconds per hour.
 maarse-core/src/duty.rs	tests::spends_and_refills	1	function	e2bec57f468e	e17f2698217d	read	reader-core-E		not needed	The budget is spent and refills.
-maarse-core/src/fastota.rs	<top>	1	top	6e66b00ce3a1	e3b0c44298fc	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	ANSWER_MS	1	const	5e9b444a12d0	38b9544c3477	read	reader-core-E		comment
-maarse-core/src/fastota.rs	BAND_PERMILLE	1	const	2071b69f19ab	a650f9f879e5	read	reader-core-E		comment
-maarse-core/src/fastota.rs	BLOCK	1	const	7ebc61866dd1	2f50617a44e6	read	reader-core-E		comment
-maarse-core/src/fastota.rs	DATA	1	const	e91ea06765f3	6c9821ca7495	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	DATA_HEADER	1	const	ebaab72faf48	3dc939f32006	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	DBM_MAX	1	const	5332661d3377	52495c68f044	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	DBM_MIN	1	const	22aa182b6c07	06f0a5ed4188	read	reader-core-E		comment
-maarse-core/src/fastota.rs	DBM_OWN	1	const	4bc2d7afe42a	a80d11cd3f0b	read	reader-core-E		comment
-maarse-core/src/fastota.rs	End	1	type	3aaa74ddb27b	e9bc6071e59c	read	reader-core-E		comment
-maarse-core/src/fastota.rs	FRAGMENT	1	const	8b5cd0d5d1a7	e8e0ba1e423f	read	reader-core-E		comment
-maarse-core/src/fastota.rs	FREQ_HZ	1	const	91f8a38b8418	f86537e979cb	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Frame	1	type	8c294b3efd01	1441a55828e7	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Frame::decode	1	function	eb61fb8c73d4	843a2020ef90	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	Frame::encode	1	function	4c18e4705e49	f75060ffc58c	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Frame::session	1	function	0f0b9e2bce88	719975ccc5de	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	GAP_MS	1	const	985767e765d0	42b1235e7a75	read	reader-core-E		comment
-maarse-core/src/fastota.rs	IDLE_MS	1	const	7889dc218c33	13accf49c131	read	reader-core-E		comment
-maarse-core/src/fastota.rs	LINGER_MS	1	const	c1b65b33c7bd	8b97358df90f	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Link	1	type	70d58581f727	a57aa5caba90	read	reader-core-E		comment
-maarse-core/src/fastota.rs	LinkError	1	type	120f0fcc8578	641e57adcfe5	read	reader-core-E		comment
-maarse-core/src/fastota.rs	MAX_BLOCK	1	const	dc1f62613b76	147d8a33c3cd	read	reader-core-E		comment
-maarse-core/src/fastota.rs	MAX_FRAME	1	const	e8e3192483fd	6c1479676abf	read	reader-core-E		comment
-maarse-core/src/fastota.rs	POLL	1	const	4ab856600bef	064dea644ef8	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	PROFILES	1	const	12ebb2775636	575d02df8e4a	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Profile	1	type	0da922feef2e	2ce7aa1e8c16	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Profile::airtime_us	1	function	bc3e0047dc3c	340f3b6efc1c	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	Profile::estimate_us	1	function	acce8913dd5f	1b2e0b1b2c29	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Profile::get	1	function	9c3c38d2c6df	7162a85f8c83	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Receiver	1	type	b1800cca5d68	d4e6e149fb00	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Receiver::done	1	function	508854a1c55f	c5ba5e4e162b	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	Receiver::handle	1	function	e0a864cba4f0	0064265635a0	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Receiver::new	1	function	4ed8a462b78d	a5118e779390	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Receiver::next	1	function	906aaa9e88c8	3b4cf73714a9	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	Receiver::ready	1	function	68bfe2e21b0e	ea5097b3df28	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Receiver::reject	1	function	ea8719ec4284	b57d3125bc36	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Receiver::status	1	function	2b990a274c88	8e86b85f6cd1	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Receiver::written	1	function	78a57934228c	b7afd2dd8b75	read	reader-core-E		comment
-maarse-core/src/fastota.rs	STATUS	1	const	8e4486b90068	b5ddea0dfb3d	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	SYNC_WORD	1	const	8a158fff2daf	9e5c53e40b15	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Source	1	type	33fea790f8bf	6efd2b1dbbb0	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Store	1	type	ce7eb56cebf2	b5ee18fd3d08	read	reader-core-E		comment
-maarse-core/src/fastota.rs	Stored	1	type	af013cb8eeb1	da203c67710b	read	reader-core-E		comment
-maarse-core/src/fastota.rs	TOTAL_MS	1	const	ac2c2b27c0c2	da81d7b36ce2	read	reader-core-E		comment
-maarse-core/src/fastota.rs	WIRE	1	const	9994cb51cedf	0a50b7b85d4d	read	reader-core-E		comment
-maarse-core/src/fastota.rs	all	1	function	97069586d3dc	389369174fe4	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	check_bytes	1	function	916e460f32e8	c978e0869eaa	read	reader-core-E		comment
-maarse-core/src/fastota.rs	crc32	1	function	6b95a9931f98	b960310251a8	read	reader-core-E		comment
-maarse-core/src/fastota.rs	fragment	1	function	bce65925ef57	d86c86e561ac	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	fragments	1	function	7316655dd769	365da908600f	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	impl Frame	1	type	f672ca8de371	235ac0b02595	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	impl Profile	1	type	c23297a8afbd	45d3148ea142	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	impl Receiver	1	type	99708bcb4672	45b89313b3fa	read	reader-core-E		not needed
-maarse-core/src/fastota.rs	open	1	function	ed3aa342aca5	d4a58bee0f14	read	reader-core-E		comment
-maarse-core/src/fastota.rs	receive	1	function	e8dee438f002	a0cf774fb4f5	read	reader-core-E		comment
-maarse-core/src/fastota.rs	send	1	function	849469d2cf75	64b3fbee2c77	read	reader-core-E		comment
-maarse-core/src/fastota.rs	session_dbm	1	function	e1e2ed15ba37	5b6277cafd5c	read	reader-core-E		comment
+maarse-core/src/fastota.rs	<top>	1	top	6e66b00ce3a1	e3b0c44298fc	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	ANSWER_MS	1	const	5e9b444a12d0	38b9544c3477	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	BAND_PERMILLE	1	const	2071b69f19ab	a650f9f879e5	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	BLOCK	1	const	7ebc61866dd1	2f50617a44e6	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	DATA	1	const	e91ea06765f3	6c9821ca7495	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	DATA_HEADER	1	const	ebaab72faf48	3dc939f32006	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	DBM_MAX	1	const	5332661d3377	52495c68f044	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	DBM_MIN	1	const	22aa182b6c07	06f0a5ed4188	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	DBM_OWN	1	const	4bc2d7afe42a	a80d11cd3f0b	listed	reader-core-E	checker-L	comment	not shown: On a board with an amplifier that setting is the level into the amplifier, so a  (line 31)
+maarse-core/src/fastota.rs	End	1	type	3aaa74ddb27b	e9bc6071e59c	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	FRAGMENT	1	const	8b5cd0d5d1a7	e8e0ba1e423f	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	FREQ_HZ	1	const	91f8a38b8418	f86537e979cb	listed	reader-core-E	checker-L	comment	not shown: Centre of the 869.4-869.65 MHz band (10 % duty cycle, 500 mW e.r.p.). (line 27)
+maarse-core/src/fastota.rs	Frame	1	type	8c294b3efd01	1441a55828e7	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Frame::decode	1	function	eb61fb8c73d4	843a2020ef90	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	Frame::encode	1	function	4c18e4705e49	f75060ffc58c	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Frame::session	1	function	0f0b9e2bce88	719975ccc5de	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	GAP_MS	1	const	985767e765d0	42b1235e7a75	listed	reader-core-E	checker-L	comment	false: A poll is on the air for under a millisecond, so one sent at once can be over be (line 127)
+maarse-core/src/fastota.rs	IDLE_MS	1	const	7889dc218c33	13accf49c131	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	LINGER_MS	1	const	c1b65b33c7bd	8b97358df90f	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Link	1	type	70d58581f727	a57aa5caba90	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	LinkError	1	type	120f0fcc8578	641e57adcfe5	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	MAX_BLOCK	1	const	dc1f62613b76	147d8a33c3cd	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	MAX_FRAME	1	const	e8e3192483fd	6c1479676abf	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	POLL	1	const	4ab856600bef	064dea644ef8	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	PROFILES	1	const	12ebb2775636	575d02df8e4a	listed	reader-core-E	checker-L	comment	not shown: Profile 0 is the normal one: about 3 dB more link margin than profile 1, which i (line 62)
+maarse-core/src/fastota.rs	Profile	1	type	0da922feef2e	2ce7aa1e8c16	listed	reader-core-E	checker-L	comment	not shown: Chosen from measurements on the bench. (line 55)
+maarse-core/src/fastota.rs	Profile::airtime_us	1	function	bc3e0047dc3c	340f3b6efc1c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	Profile::estimate_us	1	function	acce8913dd5f	1b2e0b1b2c29	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Profile::get	1	function	9c3c38d2c6df	7162a85f8c83	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Receiver	1	type	b1800cca5d68	d4e6e149fb00	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Receiver::done	1	function	508854a1c55f	c5ba5e4e162b	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	Receiver::handle	1	function	e0a864cba4f0	0064265635a0	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Receiver::new	1	function	4ed8a462b78d	a5118e779390	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Receiver::next	1	function	906aaa9e88c8	3b4cf73714a9	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	Receiver::ready	1	function	68bfe2e21b0e	ea5097b3df28	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Receiver::reject	1	function	ea8719ec4284	b57d3125bc36	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Receiver::status	1	function	2b990a274c88	8e86b85f6cd1	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Receiver::written	1	function	78a57934228c	b7afd2dd8b75	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	STATUS	1	const	8e4486b90068	b5ddea0dfb3d	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	SYNC_WORD	1	const	8a158fff2daf	9e5c53e40b15	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Source	1	type	33fea790f8bf	6efd2b1dbbb0	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Store	1	type	ce7eb56cebf2	b5ee18fd3d08	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	Stored	1	type	af013cb8eeb1	da203c67710b	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	TOTAL_MS	1	const	ac2c2b27c0c2	da81d7b36ce2	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	WIRE	1	const	9994cb51cedf	0a50b7b85d4d	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	all	1	function	97069586d3dc	389369174fe4	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	check_bytes	1	function	916e460f32e8	c978e0869eaa	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	crc32	1	function	6b95a9931f98	b960310251a8	listed	reader-core-E	checker-L	comment	not shown: The radio's own 16 bit CRC does not cover a buffer that the next packet overwrot (line 103)
+maarse-core/src/fastota.rs	fragment	1	function	bce65925ef57	d86c86e561ac	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	fragments	1	function	7316655dd769	365da908600f	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	impl Frame	1	type	f672ca8de371	235ac0b02595	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	impl Profile	1	type	c23297a8afbd	45d3148ea142	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	impl Receiver	1	type	99708bcb4672	45b89313b3fa	checked	reader-core-E	checker-L	not needed
+maarse-core/src/fastota.rs	open	1	function	ed3aa342aca5	d4a58bee0f14	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	receive	1	function	e8dee438f002	a0cf774fb4f5	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	send	1	function	849469d2cf75	64b3fbee2c77	checked	reader-core-E	checker-L	comment
+maarse-core/src/fastota.rs	session_dbm	1	function	e1e2ed15ba37	5b6277cafd5c	checked	reader-core-E	checker-L	comment
 maarse-core/src/fastota.rs	tests	1	module	a912634aafd1	45fb0ee27f05	read	reader-core-E		not needed	Tests of the transfer: losses, bad frames and the two session loops.
 maarse-core/src/fastota.rs	tests::Flash	1	type	0d0085090e81	2afe9d2c9cf1	read	reader-core-E		not needed	Test flash store.
 maarse-core/src/fastota.rs	tests::Flash::buffer	1	function	1b1b9a555358	d52f3bc662a9	read	reader-core-E		not needed	The block buffer.
 maarse-core/src/fastota.rs	tests::Flash::store	1	function	b69f07a91d17	83b3bcbf6b39	read	reader-core-E		not needed	Stores, refusing once if asked.
 maarse-core/src/fastota.rs	tests::Host	1	type	641f9cad8998	60f647cffb05	read	reader-core-E		not needed	Test block source.
 maarse-core/src/fastota.rs	tests::Host::block	1	function	97744455d993	56a5b6dfdb87	read	reader-core-E		not needed	The block bytes.
-maarse-core/src/fastota.rs	tests::Host::progress	1	function	269e959f26d0	8d787f83f6cd	read	reader-core-E		not needed	Ignores progress.
+maarse-core/src/fastota.rs	tests::Host::progress	1	function	269e959f26d0	8d787f83f6cd	checked	reader-core-E	checker-L	not needed
 maarse-core/src/fastota.rs	tests::Pipe	1	type	7bf3ad9bf5de	79c44f538d24	read	reader-core-E		not needed	Test link over channels.
 maarse-core/src/fastota.rs	tests::Pipe::now_ms	1	function	a3acb23a8248	66ffb60d2ae0	read	reader-core-E		not needed	Elapsed time of the pipe.
-maarse-core/src/fastota.rs	tests::Pipe::recv	1	function	8151394e8ed0	d12d6e902431	read	reader-core-E		not needed	Receives with a timeout.
+maarse-core/src/fastota.rs	tests::Pipe::recv	1	function	8151394e8ed0	d12d6e902431	checked	reader-core-E	checker-L	not needed
 maarse-core/src/fastota.rs	tests::Pipe::send	1	function	7cf19fa2bf9a	1503b1658d5e	read	reader-core-E		not needed	Sends unless the frame is lost.
 maarse-core/src/fastota.rs	tests::a_damaged_block_is_not_opened	1	function	ad852f967238	ff5d51976210	read	reader-core-E		not needed	CRC check of a block on the air.
 maarse-core/src/fastota.rs	tests::airtime_of_a_whole_image_fits_the_hour	1	function	1bd3199201b7	64b2bae53852	read	reader-core-E		not needed	Airtime of a whole image fits the hourly budget.
@@ -728,91 +728,91 @@ maarse-core/src/fastota.rs	tests::run	1	function	c175fcf25cc9	3aa914ded3ce	read	
 maarse-core/src/fastota.rs	tests::session_power_is_the_radios_own_unless_asked	1	function	f2de69b821ff	36f59051fc6d	read	reader-core-E		not needed	Session power is the radio's own unless asked, and limited to the chip range.
 maarse-core/src/fastota.rs	tests::sessions_move_everything_over_a_lossy_link	1	function	16e874f899c3	775fb766e733	read	reader-core-E		not needed	A whole session over a lossy link moves every block after the resume point.
 maarse-core/src/fastota.rs	tests::transfer	1	function	7b70a552c156	9a77f259a867	read	reader-core-E		not needed	Runs a whole transfer with chosen losses.
-maarse-core/src/fastota.rs	tests::whole_image_arrives_despite_loss	1	function	06d617ba95c0	86821703d189	read	reader-core-E		not needed	The image arrives despite loss.
-maarse-core/src/gpsinfo.rs	<top>	1	top	874a8dd91a76	5e26d443ae41	read	reader-core-E		not needed
-maarse-core/src/gpsinfo.rs	BEIDOU	1	const	51e096d95211	6470db2ac7ef	read	reader-core-E		not needed
-maarse-core/src/gpsinfo.rs	GALILEO	1	const	45c324c91374	2630f9ef7fd9	read	reader-core-E		not needed
-maarse-core/src/gpsinfo.rs	GLONASS	1	const	12b035d8872b	53ecdce4432c	read	reader-core-E		not needed
-maarse-core/src/gpsinfo.rs	GPS	1	const	7365d5dc3b6f	7c31aedc189d	read	reader-core-E		not needed
-maarse-core/src/gpsinfo.rs	Info	1	type	662b3e4bc2e3	f24053248766	read	reader-core-E		comment
-maarse-core/src/gpsinfo.rs	Info::from_bytes	1	function	cebe7f4d66fd	ac569a35de1d	read	reader-core-E		comment
-maarse-core/src/gpsinfo.rs	Info::to_bytes	1	function	e1bd2c4e5ce5	a6380d6c89f7	read	reader-core-E		comment
-maarse-core/src/gpsinfo.rs	MAX_SATS	1	const	f5c065367e7b	eecc8eb29f77	read	reader-core-E		comment
-maarse-core/src/gpsinfo.rs	NO_ALT	1	const	1012cf8f46db	e95cb443c73f	read	reader-core-E		comment
-maarse-core/src/gpsinfo.rs	OTHER	1	const	5f49785986dd	f16f4e919580	read	reader-core-E		not needed
-maarse-core/src/gpsinfo.rs	Sat	1	type	c71d4215933a	db52ced866e8	read	reader-core-E		comment
-maarse-core/src/gpsinfo.rs	impl Info	1	type	8eb0150e88f2	89f5e8acbb76	read	reader-core-E		not needed
+maarse-core/src/fastota.rs	tests::whole_image_arrives_despite_loss	1	function	06d617ba95c0	86821703d189	checked	reader-core-E	checker-L	not needed
+maarse-core/src/gpsinfo.rs	<top>	1	top	874a8dd91a76	5e26d443ae41	checked	reader-core-E	checker-L	not needed
+maarse-core/src/gpsinfo.rs	BEIDOU	1	const	51e096d95211	6470db2ac7ef	checked	reader-core-E	checker-L	not needed
+maarse-core/src/gpsinfo.rs	GALILEO	1	const	45c324c91374	2630f9ef7fd9	checked	reader-core-E	checker-L	not needed
+maarse-core/src/gpsinfo.rs	GLONASS	1	const	12b035d8872b	53ecdce4432c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/gpsinfo.rs	GPS	1	const	7365d5dc3b6f	7c31aedc189d	checked	reader-core-E	checker-L	not needed
+maarse-core/src/gpsinfo.rs	Info	1	type	662b3e4bc2e3	f24053248766	checked	reader-core-E	checker-L	comment
+maarse-core/src/gpsinfo.rs	Info::from_bytes	1	function	cebe7f4d66fd	ac569a35de1d	checked	reader-core-E	checker-L	comment
+maarse-core/src/gpsinfo.rs	Info::to_bytes	1	function	e1bd2c4e5ce5	a6380d6c89f7	checked	reader-core-E	checker-L	comment
+maarse-core/src/gpsinfo.rs	MAX_SATS	1	const	f5c065367e7b	eecc8eb29f77	checked	reader-core-E	checker-L	comment
+maarse-core/src/gpsinfo.rs	NO_ALT	1	const	1012cf8f46db	e95cb443c73f	checked	reader-core-E	checker-L	comment
+maarse-core/src/gpsinfo.rs	OTHER	1	const	5f49785986dd	f16f4e919580	checked	reader-core-E	checker-L	not needed
+maarse-core/src/gpsinfo.rs	Sat	1	type	c71d4215933a	db52ced866e8	checked	reader-core-E	checker-L	comment
+maarse-core/src/gpsinfo.rs	impl Info	1	type	8eb0150e88f2	89f5e8acbb76	checked	reader-core-E	checker-L	not needed
 maarse-core/src/gpsinfo.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-core-E		not needed	Test of the layout.
 maarse-core/src/gpsinfo.rs	tests::roundtrip	1	function	2ee344a985b0	554af8ae6159	read	reader-core-E		not needed	A full list of satellites round trips.
-maarse-core/src/lib.rs	<top>	1	top	071484c0f670	32c27663f5a1	read	reader-core-E		not needed
-maarse-core/src/lib.rs	LOCAL_SCOPE	1	const	e7cbc2e5f93a	33a8fef9e5be	read	reader-core-E		comment
-maarse-core/src/lib.rs	MAX_HOPS	1	const	5724ef76b343	f76c4903ac2b	read	reader-core-E		comment
-maarse-core/src/lib.rs	MAX_PACKET	1	const	5de94dbd10ae	6c1479676abf	read	reader-core-E		comment
-maarse-core/src/lib.rs	MAX_PATH	1	const	e155bc7008c4	373efab05679	read	reader-core-E		comment
-maarse-core/src/mail.rs	<top>	1	top	fe01f7cc57e7	0cce8841a796	read	reader-core-E		not needed
-maarse-core/src/mail.rs	CLASS_LARGE	1	const	f897cdca976e	6470db2ac7ef	read	reader-core-E		not needed
-maarse-core/src/mail.rs	CLASS_MEDIUM	1	const	0c4fd658426a	2630f9ef7fd9	read	reader-core-E		not needed
-maarse-core/src/mail.rs	CLASS_NONE	1	const	e87a371a97c6	7c31aedc189d	read	reader-core-E		comment
-maarse-core/src/mail.rs	CLASS_SMALL	1	const	cfe7ab993cde	53ecdce4432c	read	reader-core-E		not needed
-maarse-core/src/mail.rs	DEPOSIT_AFTER_MS	1	const	85673396d097	ca7e372ce9a9	read	reader-core-E		comment
-maarse-core/src/mail.rs	Deposit	1	type	cf060d0871f0	c7c2a437b9a0	read	reader-core-E		comment
-maarse-core/src/mail.rs	Deposit::asker	1	function	e072460495a1	03676a44a9d2	read	reader-core-E		comment
-maarse-core/src/mail.rs	Deposit::bundle	1	function	b80b85358e7a	61f6af8c20a7	read	reader-core-E		comment
-maarse-core/src/mail.rs	Deposit::ids	1	function	9d6526801c64	144b78076bf4	read	reader-core-E		comment
-maarse-core/src/mail.rs	Deposit::parse	1	function	6e3146d66bd1	9f3d485f83b4	read	reader-core-E		comment
-maarse-core/src/mail.rs	Deposit::receipts	1	function	464d5eb17332	c1b6f6c1dc12	read	reader-core-E		comment
-maarse-core/src/mail.rs	MAIL_SCOPE	1	const	9d310184a912	2630f9ef7fd9	read	reader-core-E		comment
-maarse-core/src/mail.rs	MAX_BUNDLED	1	const	ccbf080fd167	24aa2a776d15	read	reader-core-E		comment
-maarse-core/src/mail.rs	MAX_DEPOSITED	1	const	b68ea72bd01c	fc42441b6b1e	read	reader-core-E		comment
-maarse-core/src/mail.rs	OP_BUNDLE	1	const	4cb98123534e	f16f4e919580	read	reader-core-E		comment
-maarse-core/src/mail.rs	OP_DELIVERED	1	const	366e23d013be	6470db2ac7ef	read	reader-core-E		not needed
-maarse-core/src/mail.rs	OP_FETCH	1	const	a39117d896ab	2630f9ef7fd9	read	reader-core-E		not needed
-maarse-core/src/mail.rs	OP_RECEIPT	1	const	43dd84e8f6b1	d3fac544d081	read	reader-core-E		comment
-maarse-core/src/mail.rs	OP_STORE	1	const	e0329c08d619	7c31aedc189d	read	reader-core-E		not needed
-maarse-core/src/mail.rs	OP_SYNC	1	const	531d4163889a	53ecdce4432c	read	reader-core-E		not needed
-maarse-core/src/mail.rs	REPLICAS	1	const	4b670c98bed0	6658419bb69c	read	reader-core-E		comment
-maarse-core/src/mail.rs	build	1	function	beafc174f739	152ff706bdf6	read	reader-core-E		comment
-maarse-core/src/mail.rs	bundle_push	1	function	d54b62fbec76	1411ede1dbf7	read	reader-core-E		comment
-maarse-core/src/mail.rs	id_body	1	function	8cd2c588a129	e09dc06b80e1	read	reader-core-E		comment
-maarse-core/src/mail.rs	impl Deposit	1	type	acd7b91ab169	dc622b1fbb58	read	reader-core-E		not needed
-maarse-core/src/mail.rs	mail_id	1	function	78def60945c6	7b79e865c2f7	read	reader-core-E		comment
-maarse-core/src/mail.rs	parse_sync	1	function	131c94f5426e	d4ec5ecce496	read	reader-core-E		comment
-maarse-core/src/mail.rs	receipt_id	1	function	0495e81c6a5f	7d21d49ceb83	read	reader-core-E		comment
-maarse-core/src/mail.rs	replicas	1	function	5f44aed43f18	a51f17498cea	read	reader-core-E		comment
-maarse-core/src/mail.rs	score	1	function	54b9d304bb83	4fef1c899df4	read	reader-core-E		comment
+maarse-core/src/lib.rs	<top>	1	top	071484c0f670	32c27663f5a1	checked	reader-core-E	checker-L	not needed
+maarse-core/src/lib.rs	LOCAL_SCOPE	1	const	e7cbc2e5f93a	33a8fef9e5be	listed	reader-core-E	checker-L	comment	false: Default range for flooded channels and announces (hops). (line 326)
+maarse-core/src/lib.rs	MAX_HOPS	1	const	5724ef76b343	f76c4903ac2b	checked	reader-core-E	checker-L	comment
+maarse-core/src/lib.rs	MAX_PACKET	1	const	5de94dbd10ae	6c1479676abf	checked	reader-core-E	checker-L	comment
+maarse-core/src/lib.rs	MAX_PATH	1	const	e155bc7008c4	373efab05679	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	<top>	1	top	fe01f7cc57e7	0cce8841a796	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	CLASS_LARGE	1	const	f897cdca976e	6470db2ac7ef	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	CLASS_MEDIUM	1	const	0c4fd658426a	2630f9ef7fd9	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	CLASS_NONE	1	const	e87a371a97c6	7c31aedc189d	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	CLASS_SMALL	1	const	cfe7ab993cde	53ecdce4432c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	DEPOSIT_AFTER_MS	1	const	85673396d097	ca7e372ce9a9	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	Deposit	1	type	cf060d0871f0	c7c2a437b9a0	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	Deposit::asker	1	function	e072460495a1	03676a44a9d2	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	Deposit::bundle	1	function	b80b85358e7a	61f6af8c20a7	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	Deposit::ids	1	function	9d6526801c64	144b78076bf4	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	Deposit::parse	1	function	6e3146d66bd1	9f3d485f83b4	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	Deposit::receipts	1	function	464d5eb17332	c1b6f6c1dc12	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	MAIL_SCOPE	1	const	9d310184a912	2630f9ef7fd9	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	MAX_BUNDLED	1	const	ccbf080fd167	24aa2a776d15	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	MAX_DEPOSITED	1	const	b68ea72bd01c	fc42441b6b1e	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	OP_BUNDLE	1	const	4cb98123534e	f16f4e919580	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	OP_DELIVERED	1	const	366e23d013be	6470db2ac7ef	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	OP_FETCH	1	const	a39117d896ab	2630f9ef7fd9	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	OP_RECEIPT	1	const	43dd84e8f6b1	d3fac544d081	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	OP_STORE	1	const	e0329c08d619	7c31aedc189d	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	OP_SYNC	1	const	531d4163889a	53ecdce4432c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	REPLICAS	1	const	4b670c98bed0	6658419bb69c	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	build	1	function	beafc174f739	152ff706bdf6	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	bundle_push	1	function	d54b62fbec76	1411ede1dbf7	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	id_body	1	function	8cd2c588a129	e09dc06b80e1	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	impl Deposit	1	type	acd7b91ab169	dc622b1fbb58	checked	reader-core-E	checker-L	not needed
+maarse-core/src/mail.rs	mail_id	1	function	78def60945c6	7b79e865c2f7	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	parse_sync	1	function	131c94f5426e	d4ec5ecce496	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	receipt_id	1	function	0495e81c6a5f	7d21d49ceb83	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	replicas	1	function	5f44aed43f18	a51f17498cea	checked	reader-core-E	checker-L	comment
+maarse-core/src/mail.rs	score	1	function	54b9d304bb83	4fef1c899df4	checked	reader-core-E	checker-L	comment
 maarse-core/src/mail.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	read	reader-core-E		not needed	Tests of mail limits, parsing and replica choice.
 maarse-core/src/mail.rs	tests::deposit_roundtrip_and_ids	1	function	427a6edf0830	0350c9e9e135	read	reader-core-E		not needed	A deposit and its ID list round trip.
 maarse-core/src/mail.rs	tests::receipt_roundtrip	1	function	11c26ddfeeb4	e468f9517da1	read	reader-core-E		not needed	A receipt names the packet ID and only a RECEIPT lists IDs.
 maarse-core/src/mail.rs	tests::replicas_are_stable_and_move_little	1	function	098bb01db2b2	3fcf01cb69f5	read	reader-core-E		not needed	Replica choice does not depend on order and moves little.
 maarse-core/src/mail.rs	tests::size_limits_match_the_packets	1	function	318948461474	8781904693d9	read	reader-core-E		not needed	The limits match what a packet holds.
-maarse-core/src/modemauth.rs	<top>	1	top	6f8a17371aa6	a239ed260f82	read	reader-core-E		not needed
-maarse-core/src/modemauth.rs	CHALLENGE	1	const	6e00d8fc3141	9324ced5f484	read	reader-core-E		comment
-maarse-core/src/modemauth.rs	NONCE_LEN	1	const	f1d7ca009dcc	74dc2a8d81f1	read	reader-core-E		not needed
-maarse-core/src/modemauth.rs	RESPONSE	1	const	1d95360dd943	ea57bdd69585	read	reader-core-E		comment
-maarse-core/src/modemauth.rs	RESPONSE_MARK	1	const	97f3ba539ac1	c90a0cbc37fb	read	reader-core-E		comment
-maarse-core/src/modemauth.rs	TAG_LEN	1	const	7ed66244b530	74dc2a8d81f1	read	reader-core-E		not needed
-maarse-core/src/modemauth.rs	check	1	function	3a16e66bd0e3	b48d6ee93466	read	reader-core-E		comment
-maarse-core/src/modemauth.rs	key	1	function	4b16fafccc50	07f3e2180a46	read	reader-core-E		comment
-maarse-core/src/modemauth.rs	tag	1	function	3fe2bef30c73	a2c80b6bbdaf	read	reader-core-E		comment
+maarse-core/src/modemauth.rs	<top>	1	top	6f8a17371aa6	a239ed260f82	checked	reader-core-E	checker-L	not needed
+maarse-core/src/modemauth.rs	CHALLENGE	1	const	6e00d8fc3141	9324ced5f484	checked	reader-core-E	checker-L	comment
+maarse-core/src/modemauth.rs	NONCE_LEN	1	const	f1d7ca009dcc	74dc2a8d81f1	checked	reader-core-E	checker-L	not needed
+maarse-core/src/modemauth.rs	RESPONSE	1	const	1d95360dd943	ea57bdd69585	checked	reader-core-E	checker-L	comment
+maarse-core/src/modemauth.rs	RESPONSE_MARK	1	const	97f3ba539ac1	c90a0cbc37fb	checked	reader-core-E	checker-L	comment
+maarse-core/src/modemauth.rs	TAG_LEN	1	const	7ed66244b530	74dc2a8d81f1	checked	reader-core-E	checker-L	not needed
+maarse-core/src/modemauth.rs	check	1	function	3a16e66bd0e3	b48d6ee93466	checked	reader-core-E	checker-L	comment
+maarse-core/src/modemauth.rs	key	1	function	4b16fafccc50	07f3e2180a46	checked	reader-core-E	checker-L	comment
+maarse-core/src/modemauth.rs	tag	1	function	3fe2bef30c73	a2c80b6bbdaf	checked	reader-core-E	checker-L	comment
 maarse-core/src/modemauth.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-core-E		not needed	Test of the answer check.
 maarse-core/src/modemauth.rs	tests::answer_matches_only_the_right_key_and_nonce	1	function	f7c107e442a9	72fbc37fe847	read	reader-core-E		not needed	Only the right key and nonce are accepted.
-maarse-core/src/nmea.rs	<top>	1	top	a2a1f22d31cb	59e84588bcb3	read	reader-core-E		not needed
-maarse-core/src/nmea.rs	Parser	1	type	d164f19028be	ec76ad88bec5	read	reader-core-E		comment
-maarse-core/src/nmea.rs	Parser::default	1	function	7845d7a27d74	aefc30da52c9	read	reader-core-E		comment
-maarse-core/src/nmea.rs	Parser::feed	1	function	8109cd86a1a4	d0d36c4c08cd	read	reader-core-E		comment
-maarse-core/src/nmea.rs	Parser::new	1	function	67384ec27fda	c3069d43883e	read	reader-core-E		comment
-maarse-core/src/nmea.rs	Parser::next	1	function	48803d889764	1fb408c5a76c	read	reader-core-E		comment
-maarse-core/src/nmea.rs	QUEUE	1	const	c420ff293632	6b55da527457	read	reader-core-E		not needed
-maarse-core/src/nmea.rs	Sentence	1	type	16852d327aaf	a70871f93353	read	reader-core-E		comment
-maarse-core/src/nmea.rs	coord	1	function	d60ce8189273	12d3514e49b4	read	reader-core-E		comment
-maarse-core/src/nmea.rs	dec10	1	function	ca72b28c2471	a526b4283098	read	reader-core-E		comment
-maarse-core/src/nmea.rs	hex	1	function	bd49d6619616	604d97e86ef7	read	reader-core-E		not needed
-maarse-core/src/nmea.rs	impl Default for Parser	1	type	c9ae3f391033	ae6b0fcdb3d7	read	reader-core-E		not needed
-maarse-core/src/nmea.rs	impl Parser	1	type	d176c2e92941	0b7c40d8cdc3	read	reader-core-E		not needed
-maarse-core/src/nmea.rs	parse	1	function	ef3a670f2403	9667786c901b	read	reader-core-E		comment
-maarse-core/src/nmea.rs	parse_inner	1	function	92214f591595	1febca7b84c6	read	reader-core-E		comment
-maarse-core/src/nmea.rs	push	1	function	5690e2bfa429	a8c892176cfe	read	reader-core-E		not needed
-maarse-core/src/nmea.rs	system	1	function	532bb1d2bef2	6fd783cc1aca	read	reader-core-E		not needed
+maarse-core/src/nmea.rs	<top>	1	top	a2a1f22d31cb	59e84588bcb3	checked	reader-core-E	checker-L	not needed
+maarse-core/src/nmea.rs	Parser	1	type	d164f19028be	ec76ad88bec5	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	Parser::default	1	function	7845d7a27d74	aefc30da52c9	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	Parser::feed	1	function	8109cd86a1a4	d0d36c4c08cd	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	Parser::new	1	function	67384ec27fda	c3069d43883e	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	Parser::next	1	function	48803d889764	1fb408c5a76c	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	QUEUE	1	const	c420ff293632	6b55da527457	checked	reader-core-E	checker-L	not needed
+maarse-core/src/nmea.rs	Sentence	1	type	16852d327aaf	a70871f93353	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	coord	1	function	d60ce8189273	12d3514e49b4	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	dec10	1	function	ca72b28c2471	a526b4283098	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	hex	1	function	bd49d6619616	604d97e86ef7	checked	reader-core-E	checker-L	not needed
+maarse-core/src/nmea.rs	impl Default for Parser	1	type	c9ae3f391033	ae6b0fcdb3d7	checked	reader-core-E	checker-L	not needed
+maarse-core/src/nmea.rs	impl Parser	1	type	d176c2e92941	0b7c40d8cdc3	checked	reader-core-E	checker-L	not needed
+maarse-core/src/nmea.rs	parse	1	function	ef3a670f2403	9667786c901b	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	parse_inner	1	function	92214f591595	1febca7b84c6	checked	reader-core-E	checker-L	comment
+maarse-core/src/nmea.rs	push	1	function	5690e2bfa429	a8c892176cfe	checked	reader-core-E	checker-L	not needed
+maarse-core/src/nmea.rs	system	1	function	532bb1d2bef2	6fd783cc1aca	checked	reader-core-E	checker-L	not needed
 maarse-core/src/nmea.rs	tests	1	module	0ea0a815b04d	8cc56f39fcda	read	reader-core-E		not needed	Tests of the NMEA parser.
 maarse-core/src/nmea.rs	tests::all	1	function	2bf21b0ca398	663b2be7fc70	read	reader-core-E		not needed	All results of the given sentences.
 maarse-core/src/nmea.rs	tests::garbage_is_ignored	1	function	639dca4c30db	af671e4450da	read	reader-core-E		not needed	Garbage and long lines are ignored.
@@ -822,31 +822,31 @@ maarse-core/src/nmea.rs	tests::gsv_satellites	1	function	579bf1f7ae67	d1401c356c
 maarse-core/src/nmea.rs	tests::mk	1	function	4998ba2e4ce5	9b435914288c	read	reader-core-E		not needed	A sentence with its checksum.
 maarse-core/src/nmea.rs	tests::rmc_fix	1	function	c0df749a7a2c	ad251cb16121	read	reader-core-E		not needed	RMC with a fix, and a bad checksum dropped.
 maarse-core/src/nmea.rs	tests::southwest_and_no_fix	1	function	4e9fa3ab4b06	85aecd935be0	read	reader-core-E		not needed	South-west position and no fix.
-maarse-core/src/nmea.rs	uint	1	function	e20812604cd9	2d61051665d5	read	reader-core-E		comment
-maarse-core/src/packet.rs	<top>	1	top	c6e567871ec1	668f8bc2b5ec	read	reader-core-E		not needed
-maarse-core/src/packet.rs	DecodeError	1	type	c02b65a50fa9	cd6da1940db3	read	reader-core-E		comment
-maarse-core/src/packet.rs	EncodeError	1	type	49f99bd6cc6e	2dc390cbbb08	read	reader-core-E		comment
-maarse-core/src/packet.rs	FIXED_HEADER	1	const	c670434af14e	b1cc2fe28317	read	reader-core-E		comment
-maarse-core/src/packet.rs	FLAG_HAS_PATH	1	const	b1b6554b2ee8	25507e485706	read	reader-core-E		not needed
-maarse-core/src/packet.rs	FLAG_REGION	1	const	8eaaaabfa20a	fe3f070e5ae5	read	reader-core-E		not needed
-maarse-core/src/packet.rs	Header	1	type	2893a77d93b1	f8ef6ad3e1c7	read	reader-core-E		comment
-maarse-core/src/packet.rs	Header::decode	1	function	ad0786dd551d	b10f60cd76fd	read	reader-core-E		comment
-maarse-core/src/packet.rs	Header::encode	1	function	eace0102ec48	32f7d9458d7a	read	reader-core-E		comment
-maarse-core/src/packet.rs	Header::encoded_len	1	function	f4b92bd1ffa7	5df24b64c89b	read	reader-core-E		not needed
-maarse-core/src/packet.rs	Header::max_payload	1	function	763fbd2bf4c8	58ba91714893	read	reader-core-E		comment
-maarse-core/src/packet.rs	Header::new	1	function	bd589c59a8f8	03177c2d5aab	read	reader-core-E		not needed
-maarse-core/src/packet.rs	Header::with_path	1	function	7df96e817771	65e9ede3680c	read	reader-core-E		not needed
-maarse-core/src/packet.rs	Header::with_region	1	function	b5c8ba61ff76	3872c39af53c	read	reader-core-E		not needed
-maarse-core/src/packet.rs	Packet	1	type	00f1e4c40c2a	3bd5bd2858cc	read	reader-core-E		comment
-maarse-core/src/packet.rs	Packet::decode	1	function	9f5e51c3daff	1a8c9db864ff	read	reader-core-E		comment
-maarse-core/src/packet.rs	PacketType	1	type	e9b0194ae158	e7ccbfe2d1c7	read	reader-core-E		comment
-maarse-core/src/packet.rs	PacketType::try_from	1	function	350bb098d938	7442ae3e1dfa	read	reader-core-E		not needed
-maarse-core/src/packet.rs	Path	1	type	1c70e8359c89	2ef505384189	read	reader-core-E		comment
-maarse-core/src/packet.rs	VERSION	1	const	300f5451ee00	7c31aedc189d	read	reader-core-E		not needed
-maarse-core/src/packet.rs	encode	1	function	b987f57818d5	34c073326109	read	reader-core-E		comment
-maarse-core/src/packet.rs	impl Header	1	type	244ed8fe18d7	402f542912e6	read	reader-core-E		not needed
-maarse-core/src/packet.rs	impl Packet	1	type	103ccb7538fc	8ebeb5cc5af2	read	reader-core-E		not needed
-maarse-core/src/packet.rs	impl TryFrom for PacketType	1	type	43c622c586d1	f1f09fd8745a	read	reader-core-E		not needed
+maarse-core/src/nmea.rs	uint	1	function	e20812604cd9	2d61051665d5	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	<top>	1	top	c6e567871ec1	668f8bc2b5ec	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	DecodeError	1	type	c02b65a50fa9	cd6da1940db3	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	EncodeError	1	type	49f99bd6cc6e	2dc390cbbb08	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	FIXED_HEADER	1	const	c670434af14e	b1cc2fe28317	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	FLAG_HAS_PATH	1	const	b1b6554b2ee8	25507e485706	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	FLAG_REGION	1	const	8eaaaabfa20a	fe3f070e5ae5	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	Header	1	type	2893a77d93b1	f8ef6ad3e1c7	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	Header::decode	1	function	ad0786dd551d	b10f60cd76fd	listed	reader-core-E	checker-L	comment	false: Lines 245-264: Read the path if flagged. (line 236); false: Lines 265-271: Read the region and return. (line 256)
+maarse-core/src/packet.rs	Header::encode	1	function	eace0102ec48	32f7d9458d7a	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	Header::encoded_len	1	function	f4b92bd1ffa7	5df24b64c89b	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	Header::max_payload	1	function	763fbd2bf4c8	58ba91714893	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	Header::new	1	function	bd589c59a8f8	03177c2d5aab	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	Header::with_path	1	function	7df96e817771	65e9ede3680c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	Header::with_region	1	function	b5c8ba61ff76	3872c39af53c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	Packet	1	type	00f1e4c40c2a	3bd5bd2858cc	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	Packet::decode	1	function	9f5e51c3daff	1a8c9db864ff	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	PacketType	1	type	e9b0194ae158	e7ccbfe2d1c7	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	PacketType::try_from	1	function	350bb098d938	7442ae3e1dfa	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	Path	1	type	1c70e8359c89	2ef505384189	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	VERSION	1	const	300f5451ee00	7c31aedc189d	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	encode	1	function	b987f57818d5	34c073326109	checked	reader-core-E	checker-L	comment
+maarse-core/src/packet.rs	impl Header	1	type	244ed8fe18d7	402f542912e6	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	impl Packet	1	type	103ccb7538fc	8ebeb5cc5af2	checked	reader-core-E	checker-L	not needed
+maarse-core/src/packet.rs	impl TryFrom for PacketType	1	type	43c622c586d1	f1f09fd8745a	checked	reader-core-E	checker-L	not needed
 maarse-core/src/packet.rs	tests	1	module	0ea0a815b04d	8cc56f39fcda	read	reader-core-E		not needed	Tests of the packet format.
 maarse-core/src/packet.rs	tests::all_types_roundtrip	1	function	d9ff81fe1b24	56f2eb95f452	read	reader-core-E		not needed	Types 0 to 9 round trip.
 maarse-core/src/packet.rs	tests::path	1	function	a8f72b5c8bda	8550238c989f	read	reader-core-E		not needed	Path from IDs.
@@ -856,155 +856,155 @@ maarse-core/src/packet.rs	tests::rejects_too_large	1	function	4225f2340f05	aa646
 maarse-core/src/packet.rs	tests::roundtrip_with_full_path	1	function	2c39f4b37e9f	af6fcb330b7e	read	reader-core-E		not needed	Round trip with a full path.
 maarse-core/src/packet.rs	tests::roundtrip_with_region	1	function	754b0703fec8	fc055c907711	read	reader-core-E		not needed	Round trip with a region.
 maarse-core/src/packet.rs	tests::roundtrip_without_path	1	function	643a15f1e20d	7b94477a1087	read	reader-core-E		not needed	Round trip without a path.
-maarse-core/src/qos.rs	<top>	1	top	e45d5f62564c	c8d4f7dd2c40	read	reader-core-E		not needed
-maarse-core/src/qos.rs	BASE_SLOT_MS	1	const	8fc2a3d4dd2a	0deb2517e1f9	read	reader-core-E		comment
-maarse-core/src/qos.rs	ChannelLoad	1	type	7abe17b965d4	164cf0e0148f	read	reader-core-E		comment
-maarse-core/src/qos.rs	ChannelLoad::add	1	function	7e0c22d8aa98	00d7227bdeb2	read	reader-core-E		comment
-maarse-core/src/qos.rs	ChannelLoad::advance	1	function	0b974013b20d	0a51fc116983	read	reader-core-E		comment
-maarse-core/src/qos.rs	ChannelLoad::new	1	function	938ef527e441	61c03fd9baa4	read	reader-core-E		not needed
-maarse-core/src/qos.rs	ChannelLoad::permille	1	function	ff1ecf1b98e5	65b41a15e566	read	reader-core-E		comment
-maarse-core/src/qos.rs	FLAG_HAS_PATH	1	const	b1b6554b2ee8	25507e485706	read	reader-core-E		not needed
-maarse-core/src/qos.rs	LOAD_BUCKETS	1	const	68c6b53c2f5e	64483ae98a15	read	reader-core-E		comment
-maarse-core/src/qos.rs	LOAD_BUCKET_MS	1	const	359cdc251577	13accf49c131	read	reader-core-E		comment
-maarse-core/src/qos.rs	LOAD_HIGH_PERMILLE	1	const	f568139ebb93	c9aa2fc8653b	read	reader-core-E		comment
-maarse-core/src/qos.rs	PATH_QUOTA_PER_MIN	1	const	d5d39938bed1	07359e3abf39	read	reader-core-E		comment
-maarse-core/src/qos.rs	PRIO_BULK	1	const	9b493ffc0628	6470db2ac7ef	read	reader-core-E		comment
-maarse-core/src/qos.rs	PRIO_CHANNEL	1	const	426f94754309	2630f9ef7fd9	read	reader-core-E		comment
-maarse-core/src/qos.rs	PRIO_CONTROL	1	const	d48ae8847140	7c31aedc189d	read	reader-core-E		comment
-maarse-core/src/qos.rs	PRIO_DIRECT	1	const	b364994c675a	53ecdce4432c	read	reader-core-E		comment
-maarse-core/src/qos.rs	PRIO_FLOOD	1	const	10f2cec19d2b	f16f4e919580	read	reader-core-E		comment
-maarse-core/src/qos.rs	PathQuota	1	type	c5d0153df1e4	dc3b37dc4621	read	reader-core-E		comment
-maarse-core/src/qos.rs	PathQuota::new	1	function	3d53ea7c19ea	9c4a3412b447	read	reader-core-E		not needed
-maarse-core/src/qos.rs	PathQuota::take	1	function	e741c63edf20	0bd431c1ff7c	read	reader-core-E		comment
-maarse-core/src/qos.rs	SLOT_PACKET	1	const	c616e2e4e780	b6583bcf8e7e	read	reader-core-E		comment
-maarse-core/src/qos.rs	announce_interval_ms	1	function	b38a4b5330a6	4db77529a979	read	reader-core-E		comment
-maarse-core/src/qos.rs	impl ChannelLoad	1	type	48666ec30a39	28aaac699ff8	read	reader-core-E		not needed
-maarse-core/src/qos.rs	impl PathQuota	1	type	f526991d0de5	4f2f9d2d6149	read	reader-core-E		not needed
-maarse-core/src/qos.rs	priority	1	function	2578988bb5ff	f3ebf7fa8c51	read	reader-core-E		comment
-maarse-core/src/qos.rs	priority_with	1	function	577cab0b02f9	4b620ff945b2	read	reader-core-E		comment
-maarse-core/src/qos.rs	scale_timeout	1	function	97f69b11601c	bb5d9922d7e8	read	reader-core-E		comment
-maarse-core/src/qos.rs	slot_ms	1	function	21710b992ab6	5ec53ffa0a2b	read	reader-core-E		comment
+maarse-core/src/qos.rs	<top>	1	top	e45d5f62564c	c8d4f7dd2c40	checked	reader-core-E	checker-L	not needed
+maarse-core/src/qos.rs	BASE_SLOT_MS	1	const	8fc2a3d4dd2a	0deb2517e1f9	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	ChannelLoad	1	type	7abe17b965d4	164cf0e0148f	listed	reader-core-E	checker-L	comment	not shown: Used by the experimental load control (`Router::load_control`, off by default an (line 117); false: The radio layer adds the airtime of every packet it sends or receives; [`Channel (line 58)
+maarse-core/src/qos.rs	ChannelLoad::add	1	function	7e0c22d8aa98	00d7227bdeb2	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	ChannelLoad::advance	1	function	0b974013b20d	0a51fc116983	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	ChannelLoad::new	1	function	938ef527e441	61c03fd9baa4	checked	reader-core-E	checker-L	not needed
+maarse-core/src/qos.rs	ChannelLoad::permille	1	function	ff1ecf1b98e5	65b41a15e566	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	FLAG_HAS_PATH	1	const	b1b6554b2ee8	25507e485706	checked	reader-core-E	checker-L	not needed
+maarse-core/src/qos.rs	LOAD_BUCKETS	1	const	68c6b53c2f5e	64483ae98a15	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	LOAD_BUCKET_MS	1	const	359cdc251577	13accf49c131	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	LOAD_HIGH_PERMILLE	1	const	f568139ebb93	c9aa2fc8653b	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	PATH_QUOTA_PER_MIN	1	const	d5d39938bed1	07359e3abf39	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	PRIO_BULK	1	const	9b493ffc0628	6470db2ac7ef	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	PRIO_CHANNEL	1	const	426f94754309	2630f9ef7fd9	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	PRIO_CONTROL	1	const	d48ae8847140	7c31aedc189d	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	PRIO_DIRECT	1	const	b364994c675a	53ecdce4432c	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	PRIO_FLOOD	1	const	10f2cec19d2b	f16f4e919580	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	PathQuota	1	type	c5d0153df1e4	dc3b37dc4621	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	PathQuota::new	1	function	3d53ea7c19ea	9c4a3412b447	checked	reader-core-E	checker-L	not needed
+maarse-core/src/qos.rs	PathQuota::take	1	function	e741c63edf20	0bd431c1ff7c	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	SLOT_PACKET	1	const	c616e2e4e780	b6583bcf8e7e	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	announce_interval_ms	1	function	b38a4b5330a6	4db77529a979	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	impl ChannelLoad	1	type	48666ec30a39	28aaac699ff8	checked	reader-core-E	checker-L	not needed
+maarse-core/src/qos.rs	impl PathQuota	1	type	f526991d0de5	4f2f9d2d6149	checked	reader-core-E	checker-L	not needed
+maarse-core/src/qos.rs	priority	1	function	2578988bb5ff	f3ebf7fa8c51	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	priority_with	1	function	577cab0b02f9	4b620ff945b2	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	scale_timeout	1	function	97f69b11601c	bb5d9922d7e8	checked	reader-core-E	checker-L	comment
+maarse-core/src/qos.rs	slot_ms	1	function	21710b992ab6	5ec53ffa0a2b	listed	reader-core-E	checker-L	comment	not shown: In `maarse-sim` (5 seeds) the SF slot alone was worse than the fixed 200 ms (120 (line 82); not shown: 65 % delivered), but with the ack, path retry and hop timeouts scaled by `slot / (line 82); not shown: 79 %) and SF12 (70 % vs. (line 82); not shown: 65 %), and with 200 nodes on 12 km at SF11 (99 % vs. (line 82); not shown: 94 %) and SF12 (86 % vs. (line 82); not shown: 79 %). (line 82); not shown: SF9 was unchanged. (line 82)
 maarse-core/src/qos.rs	tests	1	module	9554b0940779	c6419726511f	read	reader-core-E		not needed	Tests of load control.
 maarse-core/src/qos.rs	tests::announces_slow_down_under_load	1	function	fa405cf15158	52b9e553d705	read	reader-core-E		not needed	Announces slow down under load.
 maarse-core/src/qos.rs	tests::channel_load_follows_a_sliding_window	1	function	e149e746f2b7	d0b49a263e59	read	reader-core-E		not needed	Channel load follows a sliding window.
 maarse-core/src/qos.rs	tests::encoded	1	function	b2b0ee849280	dc89223a3aac	read	reader-core-E		not needed	Header bytes.
-maarse-core/src/qos.rs	tests::path_quota_only_limits_under_load	1	function	cea240c317d2	0b084db6b03c	read	reader-core-E		not needed	The path quota only limits under load.
+maarse-core/src/qos.rs	tests::path_quota_only_limits_under_load	1	function	cea240c317d2	0b084db6b03c	checked	reader-core-E	checker-L	not needed
 maarse-core/src/qos.rs	tests::priorities_follow_packet_type	1	function	10d3b7778ac9	e5c01c725e2b	read	reader-core-E		not needed	Priorities follow the packet type.
-maarse-core/src/qos.rs	tests::slot_follows_spreading_factor	1	function	be07c08e4410	a67f0601d37e	read	reader-core-E		not needed	The slot follows the spreading factor.
+maarse-core/src/qos.rs	tests::slot_follows_spreading_factor	1	function	be07c08e4410	a67f0601d37e	checked	reader-core-E	checker-L	not needed
 maarse-core/src/qos.rs	tests::timeouts_scale_but_never_shrink	1	function	90ccab9b5107	2e9f0dacc882	read	reader-core-E		not needed	Timeouts scale but never shrink.
-maarse-core/src/qos.rs	tests::urgent_channel_goes_before_other_channels	1	function	276f012aedd2	40727243a7cd	read	reader-core-E		not needed	The urgent channel goes before other channels.
-maarse-core/src/radiotrial.rs	<top>	1	top	72ec91b12690	c36f23f61f35	read	reader-core-E		not needed
-maarse-core/src/radiotrial.rs	DEFAULT_MINUTES	1	const	f4a6a48bf7f2	d3fac544d081	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	MAX_MINUTES	1	const	497b17a17dc7	5ecfa8c5c970	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	RadioTrial	1	type	170d551f4964	909bdf16f949	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	RadioTrial::active	1	function	5063dd619363	0f251861f90e	read	reader-core-E		not needed
-maarse-core/src/radiotrial.rs	RadioTrial::clear	1	function	9677c08b8c47	d7a111250b30	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	RadioTrial::confirm	1	function	2a6ff1b6d5d7	d6377ebf8f57	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	RadioTrial::left_s	1	function	896ee4b17152	081dd39ecb4e	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	RadioTrial::new	1	function	bc63f08ee326	027cd5eecf54	read	reader-core-E		not needed
-maarse-core/src/radiotrial.rs	RadioTrial::start	1	function	987f1c28e2d6	62366cac2efb	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	RadioTrial::tick	1	function	8867a91c96fc	9634c1d54cd9	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	Tick	1	type	a04a089f9011	6e1e8b1fd536	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	Trial	1	type	875762ae458b	b4482a6508f9	read	reader-core-E		comment
-maarse-core/src/radiotrial.rs	impl RadioTrial	1	type	bd180e2eaf5f	60c549a8f7af	read	reader-core-E		not needed
+maarse-core/src/qos.rs	tests::urgent_channel_goes_before_other_channels	1	function	276f012aedd2	40727243a7cd	checked	reader-core-E	checker-L	not needed
+maarse-core/src/radiotrial.rs	<top>	1	top	72ec91b12690	c36f23f61f35	checked	reader-core-E	checker-L	not needed
+maarse-core/src/radiotrial.rs	DEFAULT_MINUTES	1	const	f4a6a48bf7f2	d3fac544d081	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	MAX_MINUTES	1	const	497b17a17dc7	5ecfa8c5c970	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	RadioTrial	1	type	170d551f4964	909bdf16f949	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	RadioTrial::active	1	function	5063dd619363	0f251861f90e	checked	reader-core-E	checker-L	not needed
+maarse-core/src/radiotrial.rs	RadioTrial::clear	1	function	9677c08b8c47	d7a111250b30	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	RadioTrial::confirm	1	function	2a6ff1b6d5d7	d6377ebf8f57	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	RadioTrial::left_s	1	function	896ee4b17152	081dd39ecb4e	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	RadioTrial::new	1	function	bc63f08ee326	027cd5eecf54	checked	reader-core-E	checker-L	not needed
+maarse-core/src/radiotrial.rs	RadioTrial::start	1	function	987f1c28e2d6	62366cac2efb	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	RadioTrial::tick	1	function	8867a91c96fc	9634c1d54cd9	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	Tick	1	type	a04a089f9011	6e1e8b1fd536	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	Trial	1	type	875762ae458b	b4482a6508f9	checked	reader-core-E	checker-L	comment
+maarse-core/src/radiotrial.rs	impl RadioTrial	1	type	bd180e2eaf5f	60c549a8f7af	checked	reader-core-E	checker-L	not needed
 maarse-core/src/radiotrial.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	read	reader-core-E		not needed	Tests of the trial.
 maarse-core/src/radiotrial.rs	tests::cfg	1	function	80b124f95364	e7c90d023746	read	reader-core-E		not needed	Radio settings with a spreading factor.
 maarse-core/src/radiotrial.rs	tests::confirmed_change_stays	1	function	acd6a0d8a0b1	3031b25ce254	read	reader-core-E		not needed	A confirmed change stays.
 maarse-core/src/radiotrial.rs	tests::length_is_limited	1	function	0f69e6ec4c1b	b633da6da7d9	read	reader-core-E		not needed	The trial length is limited.
 maarse-core/src/radiotrial.rs	tests::local_change_ends_the_trial	1	function	7742f26d27e8	220882dda3df	read	reader-core-E		not needed	A local change ends the trial.
-maarse-core/src/radiotrial.rs	tests::second_change_still_returns_to_flash	1	function	451a34b1d9e0	14ac8183d0f1	read	reader-core-E		not needed	A second change still returns to flash.
+maarse-core/src/radiotrial.rs	tests::second_change_still_returns_to_flash	1	function	451a34b1d9e0	14ac8183d0f1	checked	reader-core-E	checker-L	not needed
 maarse-core/src/radiotrial.rs	tests::unconfirmed_change_goes_back	1	function	a5e38116d127	96d1ccc7a3fd	read	reader-core-E		not needed	An unconfirmed change goes back.
-maarse-core/src/region.rs	<top>	1	top	0400d238cd4b	e3b0c44298fc	read	reader-core-E		not needed
-maarse-core/src/region.rs	MAX_REGIONS	1	const	1aaf7e4590a9	69edf271d1c7	read	reader-core-E		comment
-maarse-core/src/region.rs	Regions	1	type	6473caad082f	28182ebbb730	read	reader-core-E		not needed
-maarse-core/src/region.rs	forwards	1	function	429491b907c1	c62ea66ddf39	read	reader-core-E		comment
-maarse-core/src/region.rs	names	1	function	1717b338c2ec	1b331880fc13	read	reader-core-E		comment
-maarse-core/src/region.rs	parse_list	1	function	8a13d8020469	3d582371b480	read	reader-core-E		comment
-maarse-core/src/region.rs	region_id	1	function	67e21e386770	cdf3bf375af4	read	reader-core-E		comment
-maarse-core/src/region.rs	split_channel	1	function	ff47c2387f4c	bdf01b507207	read	reader-core-E		comment
+maarse-core/src/region.rs	<top>	1	top	0400d238cd4b	e3b0c44298fc	checked	reader-core-E	checker-L	not needed
+maarse-core/src/region.rs	MAX_REGIONS	1	const	1aaf7e4590a9	69edf271d1c7	checked	reader-core-E	checker-L	comment
+maarse-core/src/region.rs	Regions	1	type	6473caad082f	28182ebbb730	checked	reader-core-E	checker-L	not needed
+maarse-core/src/region.rs	forwards	1	function	429491b907c1	c62ea66ddf39	checked	reader-core-E	checker-L	comment
+maarse-core/src/region.rs	names	1	function	1717b338c2ec	1b331880fc13	checked	reader-core-E	checker-L	comment
+maarse-core/src/region.rs	parse_list	1	function	8a13d8020469	3d582371b480	checked	reader-core-E	checker-L	comment
+maarse-core/src/region.rs	region_id	1	function	67e21e386770	cdf3bf375af4	listed	reader-core-E	checker-L	comment	false: FNV instead of SHA-256, so the core stays free of crypto dependencies. (line 36)
+maarse-core/src/region.rs	split_channel	1	function	ff47c2387f4c	bdf01b507207	checked	reader-core-E	checker-L	comment
 maarse-core/src/region.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	read	reader-core-E		not needed	Tests of regions.
 maarse-core/src/region.rs	tests::forwarding_rule	1	function	8d63c14bbfb8	b515c83b8938	read	reader-core-E		not needed	The forwarding rule.
 maarse-core/src/region.rs	tests::ids_are_stable_and_case_insensitive	1	function	eac811a2a713	2990a152c005	read	reader-core-E		not needed	IDs are stable and ignore case.
-maarse-core/src/region.rs	tests::list_and_channel_parsing	1	function	4d557d2b5528	f1d4341bf78c	read	reader-core-E		not needed	List and channel parsing.
-maarse-core/src/router.rs	<top>	1	top	5f2bbebd62f4	3d0d58d70745	read	reader-core-E		not needed
+maarse-core/src/region.rs	tests::list_and_channel_parsing	1	function	4d557d2b5528	f1d4341bf78c	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	<top>	1	top	5f2bbebd62f4	3d0d58d70745	checked	reader-core-E	checker-L	not needed
 maarse-core/src/router.rs	ANCHOR_REPEATS	1	const	ab974e6fd3d6	fe0e89bbc4a5	read	reader-core-E		comment
 maarse-core/src/router.rs	ANCHOR_TTL_MS	1	const	0aed457696c1	fd5c0c5d28ce	read	reader-core-E		comment
 maarse-core/src/router.rs	ANNOUNCE_SCOPE	1	const	37fa1e7ef927	6470db2ac7ef	read	reader-core-E		comment
 maarse-core/src/router.rs	Action	1	type	ec3fab14ae7e	8b96d200faaa	read	reader-core-E		comment
-maarse-core/src/router.rs	Actions	1	type	d5252b2d16bd	6c4b5b3b0996	read	reader-core-E		comment
+maarse-core/src/router.rs	Actions	1	type	d5252b2d16bd	6c4b5b3b0996	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	Anchored	1	type	90c4b11281c5	3c0732862b5e	read	reader-core-E		comment
 maarse-core/src/router.rs	AwaitAck	1	type	64afe7298029	00cf2f6eaa8c	read	reader-core-E		comment
-maarse-core/src/router.rs	BARE_ATTEMPT	1	const	2bee42a72276	064dea644ef8	read	reader-core-E		comment
-maarse-core/src/router.rs	BRIDGE_ANNOUNCE_S	1	const	5600b57796a0	881236ac9327	read	reader-core-E		comment
-maarse-core/src/router.rs	BRIDGE_WINDOW_MS	1	const	c13cd2d7486a	0d291d5ec639	read	reader-core-E		comment
+maarse-core/src/router.rs	BARE_ATTEMPT	1	const	2bee42a72276	064dea644ef8	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	BRIDGE_ANNOUNCE_S	1	const	5600b57796a0	881236ac9327	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	BRIDGE_WINDOW_MS	1	const	c13cd2d7486a	0d291d5ec639	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	BYPASS_FRESH_MS	1	const	ab4e0858f8d6	fe9fd6be1c59	read	reader-core-E		comment
-maarse-core/src/router.rs	Buf	1	type	1874beddb237	786751ae34de	read	reader-core-E		comment
+maarse-core/src/router.rs	Buf	1	type	1874beddb237	786751ae34de	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	CARRY_ARRIVE_MS	1	const	0d2cb3ab9130	a0b7d4eb02ec	read	reader-core-E		comment
-maarse-core/src/router.rs	CARRY_CAP	1	const	aa9d1716372c	5ef81fa5080e	read	reader-core-E		comment
-maarse-core/src/router.rs	CARRY_CAP	2	const	50f4af3c24eb	4f52ed15eb83	read	reader-core-E		comment
-maarse-core/src/router.rs	CARRY_DONE_MAX	1	const	179ef9bbecb8	d7386ca24afa	read	reader-core-E		comment
-maarse-core/src/router.rs	CARRY_EVERY_MS	1	const	447075828c28	0ff8bee35fee	read	reader-core-E		comment
-maarse-core/src/router.rs	CARRY_FRESH_MS	1	const	cbbf6d24ea1a	a6d02611e2a8	read	reader-core-E		comment
-maarse-core/src/router.rs	CARRY_MAX	1	const	d69fbbb3bd51	ea42c3770b84	read	reader-core-E		comment
+maarse-core/src/router.rs	CARRY_CAP	1	const	aa9d1716372c	5ef81fa5080e	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	CARRY_CAP	2	const	50f4af3c24eb	4f52ed15eb83	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	CARRY_DONE_MAX	1	const	179ef9bbecb8	d7386ca24afa	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	CARRY_EVERY_MS	1	const	447075828c28	0ff8bee35fee	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	CARRY_FRESH_MS	1	const	cbbf6d24ea1a	a6d02611e2a8	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	CARRY_MAX	1	const	d69fbbb3bd51	ea42c3770b84	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	CARRY_REROUTE_MS	1	const	d0f001d1cffb	85c0c8278708	read	reader-core-E		comment
-maarse-core/src/router.rs	CARRY_RETRY_MS	1	const	4d52f0daa484	ed3b6d7b62ab	read	reader-core-E		comment
-maarse-core/src/router.rs	CARRY_TTL_MS	1	const	8b12e4cf6d15	fb3ef3443b19	read	reader-core-E		comment
-maarse-core/src/router.rs	Carried	1	type	2d8b32144c10	7da109bf566a	read	reader-core-E		comment
-maarse-core/src/router.rs	CarryDone	1	type	4469a9ebd205	f755ab3eedbd	read	reader-core-E		comment
+maarse-core/src/router.rs	CARRY_RETRY_MS	1	const	4d52f0daa484	ed3b6d7b62ab	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	CARRY_TTL_MS	1	const	8b12e4cf6d15	fb3ef3443b19	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	Carried	1	type	2d8b32144c10	7da109bf566a	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	CarryDone	1	type	4469a9ebd205	f755ab3eedbd	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	DEAD_HOP_MS	1	const	311667dc767c	85c0c8278708	read	reader-core-E		comment
-maarse-core/src/router.rs	DEFAULT_ACK_TIMEOUT_MS	1	const	887ce576b6cc	b6537fdb2ddd	read	reader-core-E		comment
-maarse-core/src/router.rs	DEFAULT_HOP_TIMEOUT_MS	1	const	b2e880c68b2c	ceee6244fc49	read	reader-core-E		comment
-maarse-core/src/router.rs	DEFAULT_RELAY_HOPS	1	const	6f10985fb2f5	f16f4e919580	read	reader-core-E		comment
-maarse-core/src/router.rs	DEFAULT_SLOT_MS	1	const	412360921b10	0deb2517e1f9	read	reader-core-E		comment
-maarse-core/src/router.rs	DOUBT_MS	1	const	cb8a74736bc2	fcb3bbb7ec29	read	reader-core-E		comment
-maarse-core/src/router.rs	E2E_RETRIES	1	const	ae818fffefcc	2630f9ef7fd9	read	reader-core-E		comment
-maarse-core/src/router.rs	EDGE_WINDOW_MS	1	const	f9e3d9c3651c	da81d7b36ce2	read	reader-core-E		comment
-maarse-core/src/router.rs	EVENT_HELLO_EVERY_MS	1	const	5248c83b9f85	049b991a46c3	read	reader-core-E		comment
+maarse-core/src/router.rs	DEFAULT_ACK_TIMEOUT_MS	1	const	887ce576b6cc	b6537fdb2ddd	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	DEFAULT_HOP_TIMEOUT_MS	1	const	b2e880c68b2c	ceee6244fc49	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	DEFAULT_RELAY_HOPS	1	const	6f10985fb2f5	f16f4e919580	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	DEFAULT_SLOT_MS	1	const	412360921b10	0deb2517e1f9	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	DOUBT_MS	1	const	cb8a74736bc2	fcb3bbb7ec29	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	E2E_RETRIES	1	const	ae818fffefcc	2630f9ef7fd9	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	EDGE_WINDOW_MS	1	const	f9e3d9c3651c	da81d7b36ce2	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	EVENT_HELLO_EVERY_MS	1	const	5248c83b9f85	049b991a46c3	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	EXPIRED	1	const	6e73f0c452da	17c07081205b	read	reader-core-E		comment
 maarse-core/src/router.rs	Energy	1	type	69b0662e298d	6bdeabc34082	read	reader-core-E		comment
 maarse-core/src/router.rs	Energy::penalty_ms	1	function	74292a5ac17a	fc1f16986f6d	read	reader-core-E		comment
-maarse-core/src/router.rs	FIXED_WINDOW_MS	1	const	6b451da7fbae	107a45049feb	read	reader-core-E		comment
+maarse-core/src/router.rs	FIXED_WINDOW_MS	1	const	6b451da7fbae	107a45049feb	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	Forward	1	type	da19486b0895	54d1f753dda6	read	reader-core-E		comment
-maarse-core/src/router.rs	HELLO_MAX_CLIENT_MS	1	const	567e1908841c	0d291d5ec639	read	reader-core-E		not needed
-maarse-core/src/router.rs	HELLO_MAX_MS	1	const	945813443bc5	3e52e83888e9	read	reader-core-E		not needed
-maarse-core/src/router.rs	HELLO_MAX_REPEATER_MS	1	const	eeb8224cffa4	80bbbf2d09e0	read	reader-core-E		not needed
-maarse-core/src/router.rs	HELLO_MIN_MS	1	const	e6db4199d489	13accf49c131	read	reader-core-E		comment
-maarse-core/src/router.rs	HOP_RETRIES	1	const	b5983e58a44d	f16f4e919580	read	reader-core-E		comment
-maarse-core/src/router.rs	INFO_WINDOW_MS	1	const	0c3f8a8e8b95	a6515655edf4	read	reader-core-E		comment
-maarse-core/src/router.rs	INWARD_REPEAT_MS	1	const	6ec9c57252fb	fe9fd6be1c59	read	reader-core-E		comment
+maarse-core/src/router.rs	HELLO_MAX_CLIENT_MS	1	const	567e1908841c	0d291d5ec639	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	HELLO_MAX_MS	1	const	945813443bc5	3e52e83888e9	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	HELLO_MAX_REPEATER_MS	1	const	eeb8224cffa4	80bbbf2d09e0	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	HELLO_MIN_MS	1	const	e6db4199d489	13accf49c131	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	HOP_RETRIES	1	const	b5983e58a44d	f16f4e919580	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	INFO_WINDOW_MS	1	const	0c3f8a8e8b95	a6515655edf4	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	INWARD_REPEAT_MS	1	const	6ec9c57252fb	fe9fd6be1c59	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	MAX_ANCHORED	1	const	36d571bae44c	d7386ca24afa	read	reader-core-E		comment
-maarse-core/src/router.rs	MAX_AWAIT	1	const	6e278fbd9ac9	cd4d10383c2f	read	reader-core-E		not needed
-maarse-core/src/router.rs	MAX_BRIDGES	1	const	d2576c954ebf	3dc939f32006	read	reader-core-E		comment
-maarse-core/src/router.rs	MAX_CHANNELS	1	const	7319dafd3591	c62aa4185cf7	read	reader-core-E		not needed
-maarse-core/src/router.rs	MAX_CHANNELS	2	const	3d113e117e94	4f1323c4604b	read	reader-core-E		not needed
+maarse-core/src/router.rs	MAX_AWAIT	1	const	6e278fbd9ac9	cd4d10383c2f	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	MAX_BRIDGES	1	const	d2576c954ebf	3dc939f32006	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	MAX_CHANNELS	1	const	7319dafd3591	c62aa4185cf7	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	MAX_CHANNELS	2	const	3d113e117e94	4f1323c4604b	checked	reader-core-E	checker-L	not needed
 maarse-core/src/router.rs	MAX_DEAD_HOPS	1	const	53545deb8a46	3dc939f32006	read	reader-core-E		comment
-maarse-core/src/router.rs	MAX_DIRECT_PAYLOAD	1	const	97a11555ea48	101d657c7f12	read	reader-core-E		comment
+maarse-core/src/router.rs	MAX_DIRECT_PAYLOAD	1	const	97a11555ea48	101d657c7f12	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	MAX_EXPECT	1	const	5eca61daf6e9	14be25561cc9	read	reader-core-E		comment
 maarse-core/src/router.rs	MAX_EXPECT_SIGNED	1	const	d23b07bbc7ea	d7386ca24afa	read	reader-core-E		comment
-maarse-core/src/router.rs	MAX_FLOOD_PENDING	1	const	6f54a7bebb67	d7386ca24afa	read	reader-core-E		not needed
-maarse-core/src/router.rs	MAX_FORWARDS	1	const	2974c1a7593b	cd4d10383c2f	read	reader-core-E		not needed
-maarse-core/src/router.rs	MAX_MOBILE	1	const	578825fdbc50	d7386ca24afa	read	reader-core-E		comment
-maarse-core/src/router.rs	MAX_NEIGHBORS	1	const	294e710130f1	cd4d10383c2f	read	reader-core-E		not needed
+maarse-core/src/router.rs	MAX_FLOOD_PENDING	1	const	6f54a7bebb67	d7386ca24afa	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	MAX_FORWARDS	1	const	2974c1a7593b	cd4d10383c2f	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	MAX_MOBILE	1	const	578825fdbc50	d7386ca24afa	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	MAX_NEIGHBORS	1	const	294e710130f1	cd4d10383c2f	checked	reader-core-E	checker-L	not needed
 maarse-core/src/router.rs	MAX_OWED	1	const	dabf073749a7	3dc939f32006	read	reader-core-E		comment
-maarse-core/src/router.rs	MAX_PENDING	1	const	38c257c77fba	3dc939f32006	read	reader-core-E		not needed
-maarse-core/src/router.rs	MAX_QUEUE	1	const	d13905dd4892	3dc939f32006	read	reader-core-E		not needed
-maarse-core/src/router.rs	MAX_RELAY_HOPS	1	const	52c768896008	33d1763f5341	read	reader-core-E		comment
+maarse-core/src/router.rs	MAX_PENDING	1	const	38c257c77fba	3dc939f32006	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	MAX_QUEUE	1	const	d13905dd4892	3dc939f32006	checked	reader-core-E	checker-L	not needed
+maarse-core/src/router.rs	MAX_RELAY_HOPS	1	const	52c768896008	33d1763f5341	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	MAX_SIGN	1	const	b9ac9c638c32	1bac69d6ba27	read	reader-core-E		comment
 maarse-core/src/router.rs	MAX_STORED	1	const	909e2834c596	d7386ca24afa	read	reader-core-E		not needed
 maarse-core/src/router.rs	MAX_STORES	1	const	c0b230d800bc	97cca2a5125c	read	reader-core-E		comment
 maarse-core/src/router.rs	MAX_TRACES	1	const	5b50a8b0fd82	97cca2a5125c	read	reader-core-E		not needed
-maarse-core/src/router.rs	MAX_UNCOVERED	1	const	73cdc7af38aa	fd270eb4d170	read	reader-core-E		comment
-maarse-core/src/router.rs	MAX_WAITING_ASKERS	1	const	069feb45a350	3dc939f32006	read	reader-core-E		comment
-maarse-core/src/router.rs	MOBILE_ROUTE_MS	1	const	fbbd67ee1a12	da81d7b36ce2	read	reader-core-E		comment
+maarse-core/src/router.rs	MAX_UNCOVERED	1	const	73cdc7af38aa	fd270eb4d170	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	MAX_WAITING_ASKERS	1	const	069feb45a350	3dc939f32006	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	MOBILE_ROUTE_MS	1	const	fbbd67ee1a12	da81d7b36ce2	listed	reader-core-E	checker-L	comment	not shown: maarse-sim (E45 car, 8 seeds): 30 s gave 71 % delivered (a path request for near (line 159)
 maarse-core/src/router.rs	MsgInfo	1	type	aef5f6e72015	628b27b49f9f	read	reader-core-E		comment
 maarse-core/src/router.rs	MsgInfo::path_bytes	1	function	8b37bf277eeb	92fda7218c2f	read	reader-core-E		comment
 maarse-core/src/router.rs	Owed	1	type	73c8f100f7a0	25e0e603bb12	read	reader-core-E		comment
-maarse-core/src/router.rs	PACE_MAX	1	const	1dcb7fb51660	50079fc82dfa	read	reader-core-E		comment
-maarse-core/src/router.rs	PACE_PATIENCE	1	const	e74bafd5b5ee	37b48c2161af	read	reader-core-E		comment
-maarse-core/src/router.rs	PACE_SPAN	1	const	3d3e7af418c9	07359e3abf39	read	reader-core-E		comment
-maarse-core/src/router.rs	PACE_WINDOW	1	const	610fc7f3ccfe	697665f2756b	read	reader-core-E		comment
-maarse-core/src/router.rs	PATH_RETRIES	1	const	a1173c1f6c12	2630f9ef7fd9	read	reader-core-E		comment
-maarse-core/src/router.rs	PATH_RETRY_MS	1	const	fba5fc645a7d	134bead624c3	read	reader-core-E		comment
+maarse-core/src/router.rs	PACE_MAX	1	const	1dcb7fb51660	50079fc82dfa	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	PACE_PATIENCE	1	const	e74bafd5b5ee	37b48c2161af	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	PACE_SPAN	1	const	3d3e7af418c9	07359e3abf39	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	PACE_WINDOW	1	const	610fc7f3ccfe	697665f2756b	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	PATH_RETRIES	1	const	a1173c1f6c12	2630f9ef7fd9	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	PATH_RETRY_MS	1	const	fba5fc645a7d	134bead624c3	listed	reader-core-E	checker-L	comment	not shown: If the request is repeated too early, the net is flooded again while the reply i (line 168); not shown: In the simulator this was the main cause of lost acknowledgements in large, spar (line 168)
 maarse-core/src/router.rs	PROOF_LEN	1	const	bb80c8ac4914	69edf271d1c7	read	reader-core-E		comment
 maarse-core/src/router.rs	PROXY_ROUTE_MS	1	const	7b800c332482	da81d7b36ce2	read	reader-core-E		comment
 maarse-core/src/router.rs	Pace	1	type	26e1af5f6ef8	01d3afbf7b70	read	reader-core-E		comment
@@ -1017,14 +1017,14 @@ maarse-core/src/router.rs	PendingRequest	1	type	067773bbb788	d3152325b826	read	r
 maarse-core/src/router.rs	Proof	1	type	fa186fa2b134	b3ed5fb9de80	read	reader-core-E		comment
 maarse-core/src/router.rs	Queued	1	type	dd795d1131e8	375cc3dedc15	read	reader-core-E		comment
 maarse-core/src/router.rs	QuietState	1	type	0dcb030bf2a9	7820557f8be5	read	reader-core-E		comment
-maarse-core/src/router.rs	RELAY_GONE_MS	1	const	cfc8551cad15	e847f73ea101	read	reader-core-E		comment
-maarse-core/src/router.rs	REQUEST_FWD_MIN_NEIGHBORS	1	const	389aee84b269	6658419bb69c	read	reader-core-E		comment
-maarse-core/src/router.rs	REQUEST_FWD_PERMILLE	1	const	8d19210c641d	4a81938ef0df	read	reader-core-E		comment
-maarse-core/src/router.rs	RESPONSE_WAIT_SLOTS	1	const	c6f2aae3069f	1a235c6d0896	read	reader-core-E		comment
-maarse-core/src/router.rs	RETRY_AT_MS	1	const	71253c28474e	9c80b5fb80eb	read	reader-core-E		comment
-maarse-core/src/router.rs	RETRY_HEARD_MS	1	const	b1c9f777c182	ed3b6d7b62ab	read	reader-core-E		comment
-maarse-core/src/router.rs	RETRY_LAST_MS	1	const	e3b9e23e94be	df57f3e1175d	read	reader-core-E		comment
-maarse-core/src/router.rs	RETRY_WINDOW_MS	1	const	698834a0f7d9	f4543573f71b	read	reader-core-E		comment
+maarse-core/src/router.rs	RELAY_GONE_MS	1	const	cfc8551cad15	e847f73ea101	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	REQUEST_FWD_MIN_NEIGHBORS	1	const	389aee84b269	6658419bb69c	listed	reader-core-E	checker-L	comment	not shown: ... (line 172)
+maarse-core/src/router.rs	REQUEST_FWD_PERMILLE	1	const	8d19210c641d	4a81938ef0df	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	RESPONSE_WAIT_SLOTS	1	const	c6f2aae3069f	1a235c6d0896	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	RETRY_AT_MS	1	const	71253c28474e	9c80b5fb80eb	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	RETRY_HEARD_MS	1	const	b1c9f777c182	ed3b6d7b62ab	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	RETRY_LAST_MS	1	const	e3b9e23e94be	df57f3e1175d	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	RETRY_WINDOW_MS	1	const	698834a0f7d9	f4543573f71b	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	RING_MARK	1	const	6e3a83b02e2f	d962debcffa1	read	reader-core-E		not needed
 maarse-core/src/router.rs	RING_RETRY_MS	1	const	63ee5bd0932a	13accf49c131	read	reader-core-E		comment
 maarse-core/src/router.rs	Role	1	type	1fc0419d26c1	f89f8253d25c	read	reader-core-E		comment
@@ -1193,7 +1193,7 @@ maarse-core/src/router.rs	Router::waiting	1	function	276997a9da6e	3ab250499d4b	r
 maarse-core/src/router.rs	Router::window	1	function	b1e08741d2c2	880d6d3968b4	read	reader-core-G		comment
 maarse-core/src/router.rs	RouterStats	1	type	de2931e00e9e	51fc902da961	read	reader-core-E		comment
 maarse-core/src/router.rs	SIGNATURE_LEN	1	const	60077b8ca4fc	af59b6de4ada	read	reader-core-E		comment
-maarse-core/src/router.rs	SOURCE_ROUTE_DELAY_MS	1	const	322894c22a40	f7da54ce9a49	read	reader-core-E		comment
+maarse-core/src/router.rs	SOURCE_ROUTE_DELAY_MS	1	const	322894c22a40	f7da54ce9a49	checked	reader-core-E	checker-L	comment
 maarse-core/src/router.rs	SendError	1	type	ca909849c013	ef03e9e4335a	read	reader-core-E		comment
 maarse-core/src/router.rs	Signature	1	type	00cecbf7b64b	2d83c40a739e	read	reader-core-E		comment
 maarse-core/src/router.rs	VIA_CARRIED	1	const	d8fa135e13c7	6470db2ac7ef	read	reader-core-E		not needed
