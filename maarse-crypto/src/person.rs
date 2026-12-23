@@ -47,6 +47,7 @@ pub const LIST_MAX_LEN: usize = 9 + MAX_DEVICES * 16 + SIGNATURE_LEN;
 /// Bit 7 of the count byte.
 const REMOVALS: u8 = 0x80;
 
+/// Why a certificate or a device list was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PersonError {
     Malformed,
@@ -67,6 +68,7 @@ pub struct DeviceCert {
     pub signature: [u8; SIGNATURE_LEN],
 }
 
+/// The bytes a device certificate's signature covers.
 fn cert_message(master: &Address, device: &Address, index: u8, issued: u32) -> [u8; 16 + 16 + 16 + 1 + 4] {
     let mut m = [0u8; 53];
     m[..16].copy_from_slice(CERT_CONTEXT);
@@ -85,10 +87,12 @@ impl DeviceCert {
         DeviceCert { master: mp, device: *device, index, issued, signature: sig.to_bytes() }
     }
 
+    /// The address of the person (the master identity).
     pub fn person(&self) -> Address {
         self.master.address()
     }
 
+    /// The wire form (the device address is not included).
     pub fn to_bytes(&self) -> [u8; CERT_LEN] {
         let mut b = [0u8; CERT_LEN];
         b[..64].copy_from_slice(&self.master.to_bytes());
@@ -127,6 +131,7 @@ pub struct DeviceList {
 }
 
 impl DeviceList {
+    /// The wire form of a list without the signature.
     fn body(version: u32, issued_until: u32, removals: bool, devices: &[Address]) -> heapless::Vec<u8, LIST_MAX_LEN> {
         let mut v = heapless::Vec::new();
         let _ = v.extend_from_slice(&version.to_le_bytes());
@@ -138,6 +143,7 @@ impl DeviceList {
         v
     }
 
+    /// What the list signature covers: context, master address and body.
     fn signed(person: &Address, body: &[u8]) -> heapless::Vec<u8, { 17 + 16 + LIST_MAX_LEN }> {
         let mut m = heapless::Vec::new();
         let _ = m.extend_from_slice(LIST_CONTEXT);
@@ -162,6 +168,7 @@ impl DeviceList {
         })
     }
 
+    /// The wire form of the list.
     pub fn to_bytes(&self) -> heapless::Vec<u8, LIST_MAX_LEN> {
         let mut v = Self::body(self.version, self.issued_until, self.removals, &self.devices);
         let _ = v.extend_from_slice(&self.signature);
@@ -195,10 +202,12 @@ impl DeviceList {
         Ok(DeviceList { version, issued_until, removals: b[8] & REMOVALS != 0, devices, signature })
     }
 
+    /// Is `a` in the list?
     pub fn contains(&self, a: &Address) -> bool {
         self.devices.contains(a)
     }
 
+    /// The listed device addresses.
     pub fn active(&self) -> impl Iterator<Item = Address> + '_ {
         self.devices.iter().copied()
     }
@@ -244,6 +253,7 @@ pub struct InboxChain {
 }
 
 impl core::fmt::Debug for InboxChain {
+    /// Prints chain and week only, never the secret.
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "InboxChain {{ chain: {}, week: {} }}", self.chain, self.week)
     }
@@ -252,12 +262,14 @@ impl core::fmt::Debug for InboxChain {
 pub const INBOX_STATE_LEN: usize = 1 + 2 + 32;
 
 impl InboxChain {
+    /// A new chain with a random root at `week`.
     pub fn new(rng: &mut impl rand_core::CryptoRngCore, chain: u8, week: u16) -> Self {
         let mut k = [0u8; 32];
         rng.fill_bytes(&mut k);
         InboxChain { chain, week, k }
     }
 
+    /// One HKDF-SHA256 step from `k`, labelled by `info`.
     fn expand(k: &[u8; 32], info: &[u8]) -> [u8; 32] {
         let hk = hkdf::Hkdf::<sha2::Sha256>::new(None, k);
         let mut o = [0u8; 32];
@@ -265,7 +277,8 @@ impl InboxChain {
         o
     }
 
-    /// The chain at a later week (`None` for an earlier one).
+    /// The chain at this or a later week (`None` for an earlier one or more
+    /// than 520 weeks ahead).
     pub fn at(&self, week: u16) -> Option<InboxChain> {
         if week < self.week || week - self.week > 520 {
             return None;
@@ -277,14 +290,17 @@ impl InboxChain {
         Some(InboxChain { chain: self.chain, week, k })
     }
 
+    /// This week's X25519 secret.
     pub fn secret(&self) -> x25519_dalek::StaticSecret {
         x25519_dalek::StaticSecret::from(Self::expand(&self.k, b"maarse/inbox/x25519"))
     }
 
+    /// This week's X25519 public key.
     pub fn public(&self) -> [u8; 32] {
         x25519_dalek::PublicKey::from(&self.secret()).to_bytes()
     }
 
+    /// Stored form: chain, week and the secret.
     pub fn to_bytes(&self) -> [u8; INBOX_STATE_LEN] {
         let mut b = [0u8; INBOX_STATE_LEN];
         b[0] = self.chain;
@@ -293,6 +309,7 @@ impl InboxChain {
         b
     }
 
+    /// Reads the form of `to_bytes` (`None` if too short).
     pub fn from_bytes(b: &[u8]) -> Option<Self> {
         Some(InboxChain { chain: *b.first()?, week: u16::from_le_bytes([*b.get(1)?, *b.get(2)?]), k: b.get(3..35)?.try_into().ok()? })
     }
@@ -307,6 +324,7 @@ pub struct InboxPublic {
 }
 
 impl InboxPublic {
+    /// Chain, week and public key.
     pub fn to_bytes(&self) -> [u8; 35] {
         let mut b = [0u8; 35];
         b[0] = self.chain;
@@ -314,6 +332,7 @@ impl InboxPublic {
         b[3..].copy_from_slice(&self.key);
         b
     }
+    /// Reads the form of `to_bytes` (`None` if too short).
     pub fn from_bytes(b: &[u8]) -> Option<Self> {
         Some(InboxPublic { chain: *b.first()?, week: u16::from_le_bytes([*b.get(1)?, *b.get(2)?]), key: b.get(3..35)?.try_into().ok()? })
     }
@@ -477,6 +496,8 @@ pub fn normalise_code(code: &str, out: &mut heapless::String<128>) {
     }
 }
 
+/// PBKDF2-HMAC-SHA256 of the normalised code, [`BACKUP_ROUNDS`] rounds
+/// (slow on purpose).
 fn backup_key(code: &str, salt: &[u8; 16]) -> [u8; 32] {
     use hmac::{Hmac, Mac};
     type H = Hmac<sha2::Sha256>;

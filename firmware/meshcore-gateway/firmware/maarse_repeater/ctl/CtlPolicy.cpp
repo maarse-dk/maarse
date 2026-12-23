@@ -11,11 +11,13 @@ namespace ctl {
 
 namespace {
 
+// Lower-case copy.
 std::string lower(std::string s) {
   for (char& c : s) c = char(std::tolower((unsigned char)c));
   return s;
 }
 
+// True when s begins with p.
 bool startsWith(const std::string& s, const char* p) { return s.compare(0, strlen(p), p) == 0; }
 
 // Keys the server may never change.
@@ -34,14 +36,18 @@ const char* const kDenyPrefix[] = {
 // Radio commands (only with server_may_set_radio = on).
 const char* const kRadioPrefix[] = {"tempradio", "maarse.radio.trial", "maarse.radio.confirm", "maarse.radio.revert"};
 
+// True when k equals one of the n entries of the table.
 bool tableHas(const char* const* t, size_t n, const std::string& k) {
   for (size_t i = 0; i < n; i++) if (k == t[i]) return true;
   return false;
 }
+// Number of elements of an array.
 #define N(a) (sizeof(a) / sizeof((a)[0]))
 
+// The canonical name of a setting key.
 std::string canon(const std::string& key) { return cfg::Registry::canonicalKey(key); }
 
+// Splits at the first space or tab; blanks before the rest are skipped.
 void splitWord(const std::string& s, std::string& w, std::string& rest) {
   size_t i = s.find_first_of(" \t");
   if (i == std::string::npos) { w = s; rest.clear(); return; }
@@ -52,15 +58,20 @@ void splitWord(const std::string& s, std::string& w, std::string& rest) {
 
 }  // namespace
 
+// True for the keys in kLocalOnly.
 bool isLocalOnlyKey(const std::string& k) { return tableHas(kLocalOnly, N(kLocalOnly), k); }
+// True for the keys in kRadioKeys.
 bool isRadioKey(const std::string& k) { return tableHas(kRadioKeys, N(kRadioKeys), k); }
+// True for wifi.* and tunnel.* keys except tunnel.pair.
 bool isTrialKey(const std::string& k) { return (startsWith(k, "wifi.") || startsWith(k, "tunnel.")) && k != "tunnel.pair"; }
+// True for upstream secrets and registry settings marked secret.
 bool isSecretKey(const std::string& k) {
   if (tableHas(kUpstreamSecrets, N(kUpstreamSecrets), k)) return true;
   const cfg::Setting* s = cfg::Registry::get().find(k);
   return s && s->secret;
 }
 
+// Refuses local-only keys, and radio keys unless radio changes are allowed; reason says why.
 bool keyAllowed(const std::string& key, bool radioAllowed, std::string& reason) {
   const std::string k = canon(key);
   if (isLocalOnlyKey(k)) { reason = k + ": " + kDeniedText; return false; }
@@ -68,6 +79,8 @@ bool keyAllowed(const std::string& key, bool radioAllowed, std::string& reason) 
   return true;
 }
 
+// Run, Deny or Reboot for one line: deny-list by prefix, then radio commands and the keys of set, get and
+// maarse.apply.
 CliVerdict classifyCli(const std::string& raw, bool radioAllowed) {
   CliVerdict v;
   size_t a = raw.find_first_not_of(" \t");
@@ -113,6 +126,8 @@ CliVerdict classifyCli(const std::string& raw, bool radioAllowed) {
   return v;
 }
 
+// Blanks secrets in console output: the whole value for a get of a secret, otherwise every occurrence of the
+// typed or stored secrets of 4 characters or more.
 std::string maskReply(const std::string& line, const std::string& reply, const std::vector<std::string>& secrets) {
   std::string out = reply;
   std::string cmd, rest, key, val;

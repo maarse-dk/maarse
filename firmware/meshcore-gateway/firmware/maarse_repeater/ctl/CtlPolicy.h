@@ -23,7 +23,9 @@ bool isSecretKey(const std::string& canonicalKey);
 // Key policy for CFG_SET and CLI set. `key` may be an alias. False + reason when denied.
 bool keyAllowed(const std::string& key, bool radioAllowed, std::string& reason);
 
+// What to do with a CLI line.
 struct CliVerdict {
+  // Run it, refuse it, or schedule a reboot.
   enum Kind { Run, Deny, Reboot } kind = Run;
   std::string reason;  // for Deny
 };

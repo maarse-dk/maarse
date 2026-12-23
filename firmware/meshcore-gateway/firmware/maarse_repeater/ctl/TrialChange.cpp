@@ -7,6 +7,7 @@
 namespace maarse {
 namespace ctl {
 
+// Stores the previous values and the boot count through the .tmp file; false when writing or renaming fails.
 bool TrialChange::persist() {
   std::string prev = "{";
   bool first = true;
@@ -22,6 +23,7 @@ bool TrialChange::persist() {
   return fs_.write(kTrialTmpPath, body) && fs_.rename(kTrialTmpPath, kTrialPath);
 }
 
+// Ends the trial and removes its record; the applied settings stay.
 void TrialChange::clear() {
   pending_ = false;
   prev_.clear();
@@ -30,6 +32,7 @@ void TrialChange::clear() {
   fs_.remove(kTrialTmpPath);
 }
 
+// Applies the previous values and ends the trial, also when that apply fails; counts as a revert.
 bool TrialChange::restore() {
   std::vector<cfg::Change> ch;
   for (auto& kv : prev_) ch.push_back({kv.first, kv.second});
@@ -39,6 +42,7 @@ bool TrialChange::restore() {
   return ok;
 }
 
+// Reads a stored trial: the first boot restarts the window, the second reverts. True only when it reverted.
 bool TrialChange::onBoot(uint32_t nowMs) {
   std::string body;
   if (!fs_.read(kTrialPath, body)) return false;
@@ -59,6 +63,8 @@ bool TrialChange::onBoot(uint32_t nowMs) {
   return false;
 }
 
+// Applies the changes and, for Wi-Fi and tunnel keys, keeps their first previous values until confirmed.
+// The record is stored before applying; if it cannot be stored nothing is applied.
 cfg::Result TrialChange::start(const std::vector<cfg::Change>& changes, uint32_t nowMs) {
   std::map<std::string, std::string> before = prev_;  // a second trial keeps the first previous values
   bool added = false;
@@ -91,6 +97,7 @@ cfg::Result TrialChange::start(const std::vector<cfg::Change>& changes, uint32_t
   return r;
 }
 
+// Keeps the new values; false when no trial is pending.
 bool TrialChange::confirm() {
   if (!pending_) return false;
   clear();
@@ -98,18 +105,21 @@ bool TrialChange::confirm() {
   return true;
 }
 
+// Restores the previous values now; false when no trial is pending.
 bool TrialChange::revert() {
   if (!pending_) return false;
   restore();
   return true;
 }
 
+// Restores the previous values once the deadline has passed (safe across millis wrap-around).
 bool TrialChange::tick(uint32_t nowMs) {
   if (!pending_ || (int32_t)(nowMs - deadline_) < 0) return false;
   restore();
   return true;
 }
 
+// Seconds left of the window, rounded up; 0 when nothing is pending.
 uint32_t TrialChange::remainingS(uint32_t nowMs) const {
   if (!pending_) return 0;
   const int32_t left = (int32_t)(deadline_ - nowMs);

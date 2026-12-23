@@ -20,6 +20,7 @@ pub const MAGIC: &[u8; 2] = b"C2";
 pub const HEADER: usize = 5;
 pub const SAMPLE_RATE: u32 = 8000;
 
+/// The Codec2 mode for the mode byte of the header; `None` above 5.
 fn mode(m: u8) -> Option<Codec2Mode> {
     Some(match m {
         0 => Codec2Mode::MODE_3200,
@@ -34,6 +35,7 @@ fn mode(m: u8) -> Option<Codec2Mode> {
 
 /// Encodes 8 kHz PCM into a voice message. A last incomplete frame is filled
 /// with silence.
+/// `None` for an unknown mode or more than `u16::MAX` frames.
 pub fn encode(pcm: &[i16], m: u8) -> Option<Vec<u8>> {
     let mut c = Codec2::new(mode(m)?);
     let n = c.samples_per_frame();
@@ -87,11 +89,13 @@ mod wasm {
     /// The result of the last `voice_encode`/`voice_decode`.
     static mut RESULT: Vec<u8> = Vec::new();
 
+    /// Allocates `n` bytes (at least 1, aligned to 8) for the input; give it back with `voice_free`.
     #[unsafe(no_mangle)]
     pub extern "C" fn voice_alloc(n: usize) -> *mut u8 {
         unsafe { alloc(Layout::from_size_align(n.max(1), 8).unwrap()) }
     }
 
+    /// Frees a buffer from `voice_alloc`; `n` must be the size asked for there.
     #[unsafe(no_mangle)]
     pub extern "C" fn voice_free(p: *mut u8, n: usize) {
         unsafe { dealloc(p, Layout::from_size_align(n.max(1), 8).unwrap()) }
@@ -114,11 +118,13 @@ mod wasm {
         set(pcm.iter().flat_map(|s| s.to_le_bytes()).collect())
     }
 
+    /// Where the last result starts; valid until the next encode or decode.
     #[unsafe(no_mangle)]
     pub extern "C" fn voice_result_ptr() -> *const u8 {
         unsafe { (*core::ptr::addr_of!(RESULT)).as_ptr() }
     }
 
+    /// Keeps `v` as the last result and returns its length.
     fn set(v: Vec<u8>) -> usize {
         let n = v.len();
         unsafe { *core::ptr::addr_of_mut!(RESULT) = v };

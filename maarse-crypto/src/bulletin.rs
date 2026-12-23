@@ -39,6 +39,7 @@ pub fn channel() -> Address {
     channel_address(&channel_key())
 }
 
+/// SHA-256 of what is signed: context, channel address, timestamp and text.
 fn digest(channel: &Address, timestamp: u32, text: &[u8]) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(CONTEXT);

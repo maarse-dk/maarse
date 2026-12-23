@@ -7,6 +7,8 @@ use maarse_core::Address;
 
 const CONTEXT: &[u8] = b"maarse/meshcore-access/v1";
 
+/// Signs a linked device's service request for `person`.
+///
 /// The request includes the operation and exact arguments. The server challenge
 /// must be generated for this service, bound to its connection and consumed once.
 pub fn sign_request(

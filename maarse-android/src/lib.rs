@@ -48,6 +48,7 @@ fn phone_model(env: &mut JNIEnv) -> Option<String> {
 
 /// `Voice.encode(short[] pcm, int mode)`: 8 kHz PCM to a Codec2 voice
 /// message (`maarse_voice`, the same format as the web client's).
+/// Returns null if the array cannot be read or encoding fails.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_dk_maarse_app_Voice_encode<'a>(
     env: JNIEnv<'a>,
@@ -65,6 +66,7 @@ pub extern "system" fn Java_dk_maarse_app_Voice_encode<'a>(
 }
 
 /// `Voice.decode(byte[] message)`: a Codec2 voice message to 8 kHz PCM.
+/// Returns null for data that does not decode.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_dk_maarse_app_Voice_decode<'a>(
     env: JNIEnv<'a>,
@@ -168,5 +170,6 @@ mod log {
 
 #[cfg(not(target_os = "android"))]
 mod log {
+    /// Does nothing outside Android.
     pub fn to_logcat() {}
 }

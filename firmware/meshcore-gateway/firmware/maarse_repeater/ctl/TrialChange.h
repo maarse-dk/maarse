@@ -17,9 +17,11 @@ namespace ctl {
 constexpr const char* kTrialPath = "/maarse_trial.json";
 constexpr const char* kTrialTmpPath = "/maarse_trial.json.tmp";
 
+// Trial of Wi-Fi and tunnel changes: previous values are kept until confirmed, else restored.
 class TrialChange {
 public:
   static constexpr uint32_t kWindowMs = 60000;
+  // cfg and fs must outlive the object.
   TrialChange(cfg::ConfigService& cfg, cfg::FileStore& fs) : cfg_(cfg), fs_(fs) {}
 
   // At boot after ConfigService::load(). Returns true when it reverted (settings changed).
@@ -30,9 +32,12 @@ public:
   bool confirm();               // true when a trial was pending
   bool revert();                // true when a trial was pending (previous values restored)
   bool tick(uint32_t nowMs);    // true when the window passed and the settings were reverted
+  // True while a trial waits for confirm.
   bool pending() const { return pending_; }
   uint32_t remainingS(uint32_t nowMs) const;
+  // Trials undone since boot.
   uint32_t revertedCount() const { return reverted_; }
+  // Trials confirmed since boot.
   uint32_t confirmedCount() const { return confirmed_; }
 
 private:

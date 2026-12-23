@@ -55,10 +55,12 @@ pub fn chunk_patience_ms(ack_timeout_ms: u32, hops: usize) -> u64 {
     u64::from(ack_timeout_ms) * (2 + hops as u64) / 8
 }
 
+/// A mask with the lowest `n` bits set (all 64 from `n` = 64).
 fn all_bits(n: u16) -> u64 {
     if n as usize >= 64 { u64::MAX } else { (1u64 << n) - 1 }
 }
 
+/// The first 16 bytes of the SHA-256 of `data`, as carried in the file offer.
 fn hash16(data: &[u8]) -> [u8; 16] {
     let d = Sha256::digest(data);
     let mut h = [0u8; 16];
@@ -83,6 +85,8 @@ pub struct Upload {
 }
 
 impl Upload {
+    /// Starts an empty upload. Fails if `size` is over [`MAX_FILE`]; `mime`
+    /// and `name` are cut to 64 bytes.
     pub fn new(req: u16, dest: Address, size: u32, mime: &[u8], name: &[u8]) -> Result<Self, &'static str> {
         if size as usize > MAX_FILE {
             return Err("The file is too large (at most 8 KB over LoRa)");
@@ -108,6 +112,7 @@ impl Upload {
         true
     }
 
+    /// Have all `size` bytes arrived?
     pub fn complete(&self) -> bool {
         self.len == self.size
     }
@@ -224,6 +229,7 @@ impl Outgoing {
         self.offer_sent = now;
     }
 
+    /// Number of chunks sent and still waiting for an acknowledgement.
     fn chunks_in_flight(&self) -> usize {
         self.in_flight.iter().filter(|(_, s, _)| matches!(s, Slot::Chunk(_))).count()
     }
@@ -254,7 +260,8 @@ impl Outgoing {
         let _ = self.in_flight.push((msg_id, Slot::Chunk(idx), now));
     }
 
-    /// Does the acknowledgement `msg_id` belong to this file?
+    /// Takes the acknowledgement `msg_id` if it belongs to this file (`None`
+    /// if not) and counts it as progress.
     pub fn on_ack(&mut self, msg_id: u64, now: u64) -> Option<AckResult> {
         let pos = self.in_flight.iter().position(|(m, _, _)| *m == msg_id)?;
         let (_, slot, _) = self.in_flight.swap_remove(pos);
@@ -283,13 +290,16 @@ impl Outgoing {
         self.last_progress = now;
     }
 
+    /// Has every chunk been acknowledged?
     pub fn finished(&self) -> bool {
         self.acked == all_bits(self.chunks)
     }
 
     /// Forgets chunks without acknowledgement after the patience or
     /// [`CHUNK_TIMEOUT_MS`] (see [`EARLY_RESENDS`]), so they are sent again. The
-    /// offer is sent again until it is acknowledged.
+    /// offer is sent again until it is acknowledged. `Failed` after
+    /// [`STALL_TIMEOUT_MS`] without progress ([`ANSWER_TIMEOUT_MS`] before
+    /// [`Outgoing::go`]).
     pub fn tick(&mut self, now: u64) -> TickResult {
         let limit = if self.go { STALL_TIMEOUT_MS } else { ANSWER_TIMEOUT_MS };
         if now.saturating_sub(self.last_progress) > limit {
@@ -356,6 +366,7 @@ impl Incoming {
         Ok(Incoming { from, offer, got_bits: 0, got: 0, last_progress: now, accepted: true })
     }
 
+    /// The ID from the offer.
     pub fn file_id(&self) -> u64 {
         self.offer.file_id
     }
@@ -366,7 +377,9 @@ impl Incoming {
         (self.offer.size as usize).saturating_sub(idx as usize * cs).min(cs)
     }
 
-    /// A `Fragment` payload. Decrypted directly into `buf`.
+    /// A `Fragment` payload. Decrypted directly into `buf`; anything that is
+    /// not a new, authentic chunk of this file is ignored. The checksum is
+    /// checked when the last chunk arrives.
     pub fn on_chunk(&mut self, payload: &[u8], buf: &mut [u8], now: u64) -> ChunkResult {
         let Some((id, idx)) = seal::chunk_header(payload) else {
             return ChunkResult::Ignored;
@@ -395,6 +408,7 @@ impl Incoming {
         }
     }
 
+    /// Has nothing arrived for too long (longer while not yet accepted)?
     pub fn stalled(&self, now: u64) -> bool {
         now.saturating_sub(self.last_progress) > if self.accepted { STALL_TIMEOUT_MS } else { ANSWER_TIMEOUT_MS }
     }

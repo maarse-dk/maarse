@@ -14052,6 +14052,7 @@ const VOICE_MODE = 5; // 1200 bit/s
 const VOICE_MAX_S = 20;
 let voiceWasm = null;
 
+// Loads the wasm from the page's own voice-wasm block (raw deflate, base64) on first use and keeps it.
 async function voiceModule() {
   if (voiceWasm) return voiceWasm;
   const b64 = $("voice-wasm").textContent.trim();
@@ -14072,14 +14073,18 @@ async function voiceCall(fn, input, ...args) {
   return new Uint8Array(w.memory.buffer, w.voice_result_ptr(), n).slice();
 }
 
+// PCM (Int16Array, 8 kHz) to a voice message; empty on error.
 const voiceEncode = (pcm) => voiceCall("voice_encode", pcm, VOICE_MODE);
+// Voice message bytes to PCM (Int16Array); empty on error.
 async function voiceDecode(data) {
   const b = await voiceCall("voice_decode", data);
   return new Int16Array(b.buffer, 0, b.length >> 1);
 }
 
+// Wraps 16-bit mono PCM in a WAV header so the browser can play it.
 function wavBlob(pcm, rate = 8000) {
   const h = new DataView(new ArrayBuffer(44));
+  // Writes ASCII text into the header at offset o.
   const str = (o, s) => [...s].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0)));
   str(0, "RIFF"); h.setUint32(4, 36 + pcm.byteLength, true); str(8, "WAVE"); str(12, "fmt ");
   h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, rate, true);
@@ -14090,6 +14095,7 @@ function wavBlob(pcm, rate = 8000) {
 
 const rec = { on: false, stream: null, ctx: null, node: null, chunks: [], started: 0, timer: null };
 
+// Starts recording from the microphone, only in a direct conversation; stops by itself after VOICE_MAX_S.
 async function voiceStart() {
   if (rec.on || !transport || !state.active?.startsWith("dm:")) return;
   try {
@@ -14099,6 +14105,7 @@ async function voiceStart() {
   const src = rec.ctx.createMediaStreamSource(rec.stream);
   rec.node = rec.ctx.createScriptProcessor(4096, 1, 1);
   rec.chunks = [];
+  // Keeps a copy of each block of samples from the microphone.
   rec.node.onaudioprocess = (e) => rec.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
   src.connect(rec.node); rec.node.connect(rec.ctx.destination);
   rec.on = true; rec.started = Date.now();
@@ -14110,6 +14117,7 @@ async function voiceStart() {
   $("btn-voice").textContent = "■ 0 s"; $("btn-voice").classList.add("rec"); $("btn-voice").title = "Stop and send";
 }
 
+// Stops recording, resamples to 8 kHz, normalises, encodes and sends to the conversation open now.
 async function voiceStop() {
   if (!rec.on) return;
   rec.on = false; clearInterval(rec.timer);

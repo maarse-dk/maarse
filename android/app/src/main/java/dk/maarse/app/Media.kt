@@ -24,7 +24,9 @@ object Voice {
 
     init { System.loadLibrary("maarse_android") }
 
+    /** Encodes 8 kHz mono PCM into a voice message; null if the native side fails. */
     @JvmStatic external fun encode(pcm: ShortArray, mode: Int): ByteArray?
+    /** Decodes a voice message to 8 kHz PCM; null for an unknown format or truncated data. */
     @JvmStatic external fun decode(data: ByteArray): ShortArray?
 
     /** Seconds in a voice message (header: "C2" | mode | frame count u16). */
@@ -43,6 +45,10 @@ class VoiceRecorder {
     private val pcm = ByteArrayOutputStream()
     var startedAt = 0L; private set
 
+    /**
+     * Starts recording on its own thread, which ends after [Voice.MAX_S] seconds or [stop]/[cancel].
+     * False if the microphone cannot be opened. The caller checks the permission.
+     */
     @SuppressLint("MissingPermission")
     fun start(): Boolean {
         val min = AudioRecord.getMinBufferSize(Voice.RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -75,6 +81,7 @@ class VoiceRecorder {
         return Voice.encode(s, Voice.MODE)
     }
 
+    /** Ends the recording without encoding it. */
     fun cancel() { on = false }
 }
 
@@ -83,6 +90,10 @@ object VoicePlayer {
     private var track: AudioTrack? = null
     var playing: String? = null; private set
 
+    /**
+     * Stops what is playing and plays the voice message in the file. [done] runs only when the end is reached,
+     * not after [stop] or when the file cannot be read or decoded.
+     */
     fun play(path: String, done: () -> Unit) {
         stop()
         val data = runCatching { File(path).readBytes() }.getOrNull() ?: return
@@ -94,7 +105,9 @@ object VoicePlayer {
         t.write(pcm, 0, pcm.size)
         t.notificationMarkerPosition = pcm.size
         t.setPlaybackPositionUpdateListener(object : AudioTrack.OnPlaybackPositionUpdateListener {
+            /** The last sample was played: release the track and tell the caller. */
             override fun onMarkerReached(a: AudioTrack) { stop(); done() }
+            /** Required by the listener interface; nothing to do. */
             override fun onPeriodicNotification(a: AudioTrack) {}
         })
         track = t
@@ -102,6 +115,7 @@ object VoicePlayer {
         t.play()
     }
 
+    /** Stops and releases the current track, if any. */
     fun stop() {
         track?.let { runCatching { it.stop() }; it.release() }
         track = null
@@ -177,7 +191,7 @@ object Images {
         return Triple(px, w, h)
     }
 
-    /** Grey, small: low-quality WebP of about 1.5 KB at most (text stays readable). */
+    /** Grey and small: WebP at falling quality until 1500 bytes or less, else the smallest tried. */
     fun grey(data: ByteArray): ByteArray? {
         val (g, w, h) = greyPixels(data, 256) ?: return null
         val bmp = Bitmap.createBitmap(IntArray(g.size) { 0xff shl 24 or (g[it] shl 16) or (g[it] shl 8) or g[it] }, w, h, Bitmap.Config.ARGB_8888)
@@ -217,8 +231,10 @@ object Images {
         return pngGrey1(w, h, raw)
     }
 
+    /** A 1-bit greyscale PNG; [raw] holds the rows, each a filter byte followed by the packed pixels. */
     private fun pngGrey1(w: Int, h: Int, raw: ByteArray): ByteArray {
         val out = ByteArrayOutputStream()
+        /** Appends one PNG chunk: length, type, body and CRC. */
         fun chunk(type: String, body: ByteArray) {
             val t = type.toByteArray(Charsets.US_ASCII) + body
             out.write(java.nio.ByteBuffer.allocate(4).putInt(body.size).array())

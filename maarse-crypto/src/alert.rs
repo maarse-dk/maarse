@@ -23,8 +23,9 @@
 //! an issuer whose certificate is signed by a configured root key; a
 //! certificate limits the issuer to some events, a highest severity and a
 //! last day. Replays are stopped by [`ReplayGuard`]: every alert has an
-//! expiry, each (issuer, serial) is shown once, and clockless nodes use the
-//! newest verified issue time as a lower bound on "now".
+//! expiry, each (issuer, serial) is shown once (as long as it is among the
+//! remembered ones), and clockless nodes use the newest verified issue time
+//! as a lower bound on "now".
 
 use crate::{Identity, PublicIdentity};
 use ed25519_dalek::{Signature, Signer, VerifyingKey};
@@ -84,6 +85,7 @@ pub struct Area {
     pub radius_100m: u16,
 }
 
+/// The fields of one alert; `text` borrows from the plaintext.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Alert<'a> {
     pub status: u8,
@@ -108,6 +110,8 @@ impl Alert<'_> {
     }
 }
 
+/// SHA-256 of what is signed: the context, then (for an alert) the bulletin
+/// channel and the issuer address, then the signed bytes.
 fn digest(context: &[u8], issuer: Option<&Address>, signed: &[u8]) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(context);
@@ -214,7 +218,7 @@ pub struct Cert {
     pub name: heapless::String<MAX_NAME>,
 }
 
-/// Builds a certificate, signed by a root key.
+/// Builds a certificate, signed by a root key. `None` if `out` is too small.
 pub fn sign_cert(root: &Identity, c: &Cert, out: &mut [u8]) -> Option<usize> {
     let name = c.name.as_bytes();
     let n = 1 + 64 + 4 + 2 + 1 + 1 + 1 + name.len();
@@ -234,7 +238,8 @@ pub fn sign_cert(root: &Identity, c: &Cert, out: &mut [u8]) -> Option<usize> {
     Some(n + SIG)
 }
 
-/// Verifies a certificate against the root keys.
+/// Verifies a certificate against the root keys. The expiry is not checked
+/// here; [`verify`] compares it with each alert's issue time.
 pub fn verify_cert(plain: &[u8], roots: &[PublicIdentity]) -> Option<Cert> {
     if !is_cert(plain) {
         return None;
@@ -257,6 +262,7 @@ pub fn verify_cert(plain: &[u8], roots: &[PublicIdentity]) -> Option<Cert> {
     })
 }
 
+/// Why [`verify`] refused an alert.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reject {
     Malformed,
@@ -278,7 +284,9 @@ pub enum Via {
     Cert(heapless::String<MAX_NAME>),
 }
 
-/// Verifies an alert from `issuer` (the seal's sender).
+/// Verifies an alert from `issuer` (the seal's sender). A key in `keys` has
+/// no limits; otherwise the first certificate in `certs` for this issuer sets
+/// the allowed events, severity and last issue time.
 pub fn verify<'a>(issuer: &Address, plain: &'a [u8], keys: &[PublicIdentity], certs: &[Cert]) -> Result<(Alert<'a>, Via), Reject> {
     let (a, signed, sig) = parse(plain).ok_or(Reject::Malformed)?;
     let (key, via) = if let Some(k) = keys.iter().find(|k| k.address() == *issuer) {
@@ -323,6 +331,7 @@ pub struct ReplayGuard<const N: usize> {
 }
 
 impl<const N: usize> Default for ReplayGuard<N> {
+    /// An empty guard with a floor of zero.
     fn default() -> Self {
         ReplayGuard { floor: 0, seen: heapless::Vec::new(), next: 0 }
     }
@@ -335,7 +344,8 @@ impl<const N: usize> ReplayGuard<N> {
     }
 
     /// Checks a verified alert and, if it is new, remembers it. `now` is the
-    /// time if this node knows it.
+    /// time if this node knows it. Only the last `N` new alerts are
+    /// remembered. A new alert raises the floor to its issue time.
     pub fn check(&mut self, issuer: &Address, a: &Alert, now: Option<u32>) -> Check {
         if now.is_some_and(|t| a.issued > t.saturating_add(MAX_FUTURE_S)) {
             return Check::Future;
@@ -357,7 +367,9 @@ impl<const N: usize> ReplayGuard<N> {
         Check::New
     }
 
-    /// Stored form: floor (u32) | (address (16) | serial (u32))*.
+    /// Stored form: floor (u32) | (address (16) | serial (u32))*. Returns the
+    /// length; entries that do not fit are left out. Panics if `out` is shorter
+    /// than 4 bytes.
     pub fn to_bytes(&self, out: &mut [u8]) -> usize {
         let mut n = 4;
         out[..4].copy_from_slice(&self.floor.to_be_bytes());
@@ -372,6 +384,8 @@ impl<const N: usize> ReplayGuard<N> {
         n
     }
 
+    /// Restores what [`ReplayGuard::to_bytes`] wrote. Fewer than 4 bytes give
+    /// an empty guard; entries beyond `N` are dropped.
     pub fn from_bytes(b: &[u8]) -> Self {
         let mut g = Self::default();
         if let Some(f) = b.get(..4) {

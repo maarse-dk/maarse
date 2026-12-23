@@ -192,6 +192,7 @@ pub enum Format {
     Ratchet,
 }
 
+/// A decrypted direct message: sender, length and the format it came in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Opened {
     pub from: Address,
@@ -199,6 +200,7 @@ pub struct Opened {
     pub format: Format,
 }
 
+/// The key of a message that was skipped over (`fp`: its ratchet key).
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 struct Skipped {
     used: bool,
@@ -270,6 +272,7 @@ pub const SESSION_LEN: usize = SESSION_LEN_V2 + OLD_INITS * 8;
 const SESSION_VERSION: u8 = 3;
 
 impl Drop for Session {
+    /// Wipes the root, chain, ratchet and skipped message keys.
     fn drop(&mut self) {
         self.rk.zeroize();
         self.cks.zeroize();
@@ -282,6 +285,7 @@ impl Drop for Session {
 }
 
 impl core::fmt::Debug for Session {
+    /// Prints peer and counters only, never keys.
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         // Never keys in logs.
         f.debug_struct("Session")
@@ -312,6 +316,7 @@ pub trait SessionStore {
     fn backup_by_sid(&mut self, sid: &[u8; SID_LEN]) -> Option<&mut Session>;
 }
 
+/// X25519; refuses a public key that gives a non-contributory secret.
 fn dh(secret: &[u8; 32], public: &[u8; 32]) -> Result<[u8; 32], CryptoError> {
     let s = StaticSecret::from(*secret);
     let out = s.diffie_hellman(&XPublic::from(*public));
@@ -321,10 +326,12 @@ fn dh(secret: &[u8; 32], public: &[u8; 32]) -> Result<[u8; 32], CryptoError> {
     Ok(*out.as_bytes())
 }
 
+/// The X25519 public key of `secret`.
 fn public_of(secret: &[u8; 32]) -> [u8; 32] {
     XPublic::from(&StaticSecret::from(*secret)).to_bytes()
 }
 
+/// Cuts 64 bytes of key material into two keys.
 fn split64(okm: &[u8; 64]) -> ([u8; 32], [u8; 32]) {
     let mut a = [0u8; 32];
     let mut b = [0u8; 32];
@@ -333,6 +340,7 @@ fn split64(okm: &[u8; 64]) -> ([u8; 32], [u8; 32]) {
     (a, b)
 }
 
+/// (root key, first chain key) of a new session, from `es || ss`.
 fn kdf_init(
     es: &[u8; 32],
     ss: &[u8; 32],
@@ -355,6 +363,7 @@ fn kdf_init(
     r
 }
 
+/// (new root key, new chain key) after a ratchet step.
 fn kdf_rk(rk: &[u8; 32], dh_out: &[u8; 32]) -> ([u8; 32], [u8; 32]) {
     let mut okm = [0u8; 64];
     let _ = Hkdf::<Sha256>::new(Some(rk), dh_out).expand(b"maarse/fs/v1/root", &mut okm);
@@ -374,6 +383,7 @@ fn kdf_ck(ck: &[u8; 32]) -> ([u8; 32], [u8; 32]) {
     (next, mk)
 }
 
+/// The mask that hides the sender's address in the header.
 fn mask_key(dh_out: &[u8; 32], ratchet_pub: &[u8; 32], recipient: &Address) -> [u8; 16] {
     let mut info = [0u8; 48];
     info[..32].copy_from_slice(ratchet_pub);
@@ -383,6 +393,7 @@ fn mask_key(dh_out: &[u8; 32], ratchet_pub: &[u8; 32], recipient: &Address) -> [
     k
 }
 
+/// The first 8 bytes of a ratchet key, used to recognise it.
 fn fp(public: &[u8; 32]) -> [u8; 8] {
     let mut f = [0u8; 8];
     f.copy_from_slice(&public[..8]);
@@ -397,11 +408,13 @@ fn sid_of(ck: &[u8; 32]) -> [u8; SID_LEN] {
     sid
 }
 
+/// The cipher for one message key.
 fn aead(mk: &[u8; 32]) -> ChaCha20Poly1305 {
     ChaCha20Poly1305::new(Key::from_slice(mk))
 }
 
 impl Session {
+    /// An empty session with `peer`, all keys zero.
     fn blank(peer: Address) -> Self {
         Session {
             peer,
@@ -471,6 +484,7 @@ impl Session {
         Ok(s)
     }
 
+    /// The contact this session is with.
     pub fn peer(&self) -> Address {
         self.peer
     }
@@ -604,6 +618,7 @@ impl Session {
         Ok(total)
     }
 
+    /// Keeps a skipped message key; a full table overwrites in turn.
     fn store_skipped(&mut self, fpr: [u8; 8], n: u16, mk: [u8; 32]) {
         let slot = match self.skipped.iter().position(|s| !s.used) {
             Some(i) => i,
@@ -736,6 +751,7 @@ impl Session {
         self.old_pubs.contains(&f) || f == fp(&self.init_pub)
     }
 
+    /// The stored form, including the secret keys.
     pub fn to_bytes(&self) -> [u8; SESSION_LEN] {
         let mut b = [0u8; SESSION_LEN];
         let mut w = Writer { b: &mut b, i: 0 };
@@ -862,6 +878,7 @@ struct Writer<'a> {
     i: usize,
 }
 impl Writer<'_> {
+    /// Appends `x`.
     fn put(&mut self, x: &[u8]) {
         self.b[self.i..self.i + x.len()].copy_from_slice(x);
         self.i += x.len();
@@ -872,6 +889,7 @@ struct Reader<'a> {
     i: usize,
 }
 impl Reader<'_> {
+    /// Takes the next `N` bytes; panics if there are fewer.
     fn arr<const N: usize>(&mut self) -> [u8; N] {
         let mut a = [0u8; N];
         a.copy_from_slice(&self.b[self.i..self.i + N]);

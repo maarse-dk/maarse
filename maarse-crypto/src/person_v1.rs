@@ -15,6 +15,7 @@ use maarse_core::Address;
 
 pub const CERT_LEN: usize = 64 + 1 + SIGNATURE_LEN;
 
+/// The bytes an old certificate's signature covers.
 fn message(master: &Address, device: &Address, index: u8) -> [u8; 49] {
     let mut m = [0u8; 49];
     m[..16].copy_from_slice(b"maarse/device/v1");

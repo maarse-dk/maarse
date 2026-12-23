@@ -43,10 +43,12 @@ pub const MAX_APP_DATA: usize =
 /// Domain separation, so an announce signature cannot be reused for anything else.
 const ANNOUNCE_CONTEXT: &[u8] = b"maarse/announce/v0";
 
+/// SHA-256 of a DHT route with its own context, for signing.
 fn dht_route_digest(route: &[u8]) -> [u8; 32] {
     Sha256::new().chain_update(b"maarse/dht-route/v1").chain_update(route).finalize().into()
 }
 
+/// SHA-256 of context, challenge, request (length first) and response, for signing.
 fn dht_exchange_digest(context: &[u8], challenge: &[u8; 32], request: &[u8], response: &[u8]) -> [u8; 32] {
     Sha256::new().chain_update(context)
         .chain_update(challenge)
@@ -62,6 +64,7 @@ pub struct PublicIdentity {
 }
 
 impl PublicIdentity {
+    /// The first 16 bytes of SHA-256 over both public keys.
     pub fn address(&self) -> Address {
         let mut h = Sha256::new();
         h.update(self.sign);
@@ -72,33 +75,39 @@ impl PublicIdentity {
         Address(a)
     }
 
-    /// Is `signature` this node's signature on the mail bundle `id`
-    /// addressed to it (see [`Identity::sign_delivery`])?
+    /// Is `signature` this node's signature over a private group's sender
+    /// proof `data` (see [`Identity::sign_group_proof`])?
     pub fn verify_group_proof(&self, data: &[u8], signature: &[u8; SIGNATURE_LEN]) -> bool {
         let Ok(key) = VerifyingKey::from_bytes(&self.sign) else { return false };
         key.verify_strict(&group_proof_digest(data), &Signature::from_bytes(signature)).is_ok()
     }
 
+    /// Is `signature` this node's signature on the mail bundle `id`
+    /// addressed to it (see [`Identity::sign_delivery`])?
     pub fn verify_delivery(&self, id: u64, signature: &maarse_core::router::Signature) -> bool {
         let Ok(key) = VerifyingKey::from_bytes(&self.sign) else { return false };
         key.verify_strict(&delivery_message(&self.address(), id), &Signature::from_bytes(signature)).is_ok()
     }
 
+    /// Is `signature` this node's reply to `request` under this challenge?
     pub fn verify_dht_reply(&self, challenge: &[u8; 32], request: &[u8], response: &[u8], signature: &[u8; SIGNATURE_LEN]) -> bool {
         let Ok(key) = VerifyingKey::from_bytes(&self.sign) else { return false };
         key.verify_strict(&dht_exchange_digest(b"maarse/dht-reply/v1", challenge, request, response), &Signature::from_bytes(signature)).is_ok()
     }
 
+    /// Is `signature` this node's request, bound to both challenges?
     pub fn verify_dht_request(&self, server_challenge: &[u8; 32], client_challenge: &[u8; 32], request: &[u8], signature: &[u8; SIGNATURE_LEN]) -> bool {
         let Ok(key) = VerifyingKey::from_bytes(&self.sign) else { return false };
         key.verify_strict(&dht_exchange_digest(b"maarse/dht-request/v1", server_challenge, request, client_challenge), &Signature::from_bytes(signature)).is_ok()
     }
 
+    /// Is `signature` this node's signature on `route`?
     pub fn verify_dht_route(&self, route: &[u8], signature: &[u8; SIGNATURE_LEN]) -> bool {
         let Ok(key) = VerifyingKey::from_bytes(&self.sign) else { return false };
         key.verify_strict(&dht_route_digest(route), &Signature::from_bytes(signature)).is_ok()
     }
 
+    /// Ed25519 key followed by X25519 key.
     pub fn to_bytes(&self) -> [u8; PUBLIC_IDENTITY_LEN] {
         let mut b = [0u8; PUBLIC_IDENTITY_LEN];
         b[..32].copy_from_slice(&self.sign);
@@ -106,6 +115,8 @@ impl PublicIdentity {
         b
     }
 
+    /// Reads the form of `to_bytes` from the start of `b` (`None` if shorter);
+    /// the keys are not checked and further bytes are ignored.
     pub fn from_bytes(b: &[u8]) -> Option<Self> {
         if b.len() < PUBLIC_IDENTITY_LEN {
             return None;
@@ -124,6 +135,7 @@ pub struct Identity {
 }
 
 impl Identity {
+    /// A new random identity.
     pub fn generate(rng: &mut impl CryptoRngCore) -> Self {
         let sign = SigningKey::generate(rng);
         let mut seed = [0u8; 32];
@@ -146,6 +158,7 @@ impl Identity {
         }
     }
 
+    /// The 64 secret bytes (signing seed, then X25519 secret) to store.
     pub fn to_secret_bytes(&self) -> [u8; 64] {
         let mut b = [0u8; 64];
         b[..32].copy_from_slice(&self.sign.to_bytes());
@@ -153,6 +166,7 @@ impl Identity {
         b
     }
 
+    /// The public keys of this identity.
     pub fn public(&self) -> PublicIdentity {
         PublicIdentity {
             sign: self.sign.verifying_key().to_bytes(),
@@ -160,18 +174,22 @@ impl Identity {
         }
     }
 
+    /// The address of this identity.
     pub fn address(&self) -> Address {
         self.public().address()
     }
 
+    /// Signs a DHT reply to `request` under `challenge`.
     pub fn sign_dht_reply(&self, challenge: &[u8; 32], request: &[u8], response: &[u8]) -> [u8; SIGNATURE_LEN] {
         self.sign.sign(&dht_exchange_digest(b"maarse/dht-reply/v1", challenge, request, response)).to_bytes()
     }
 
+    /// Signs a DHT request, bound to both challenges.
     pub fn sign_dht_request(&self, server_challenge: &[u8; 32], client_challenge: &[u8; 32], request: &[u8]) -> [u8; SIGNATURE_LEN] {
         self.sign.sign(&dht_exchange_digest(b"maarse/dht-request/v1", server_challenge, request, client_challenge)).to_bytes()
     }
 
+    /// Signs a DHT route.
     pub fn sign_dht_route(&self, route: &[u8]) -> [u8; SIGNATURE_LEN] {
         self.sign.sign(&dht_route_digest(route)).to_bytes()
     }
@@ -199,19 +217,20 @@ impl Identity {
         Some(proof)
     }
 
-    /// Our signature that the mail bundle with packet ID `id`, addressed to
-    /// us, has arrived (the payload of its acknowledgement).
-    #[inline(never)]
     /// Signs what a private group's sender proof covers (see
     /// `maarse-host/src/group.rs`); kept apart from every other signature.
+    #[inline(never)]
     pub fn sign_group_proof(&self, data: &[u8]) -> [u8; SIGNATURE_LEN] {
         self.sign.sign(&group_proof_digest(data)).to_bytes()
     }
 
+    /// Our signature that the mail bundle with packet ID `id`, addressed to
+    /// us, has arrived (the payload of its acknowledgement).
     pub fn sign_delivery(&self, id: u64) -> maarse_core::router::Signature {
         self.sign.sign(&delivery_message(&self.address(), id)).to_bytes()
     }
 
+    /// The Ed25519 secret key, for the other signed formats in this crate.
     pub(crate) fn signing_key(&self) -> &SigningKey {
         &self.sign
     }
@@ -264,7 +283,8 @@ pub fn announce_timestamp(verified: &[u8]) -> Option<u32> {
     Some(u32::from_be_bytes(verified.get(64..68)?.try_into().ok()?))
 }
 
-/// Verifies an announce against the packet's destination address.
+/// Verifies an announce against the packet's destination address. The
+/// timestamp is returned unchecked.
 pub fn verify_announce<'a>(
     dest: &Address,
     payload: &'a [u8],
@@ -300,6 +320,8 @@ pub fn verify_announce<'a>(
     })
 }
 
+/// What an announce signature covers: context, address and body. `None` if
+/// it does not fit in 320 bytes.
 fn signed_message(addr: &Address, body: &[u8]) -> Option<heapless::Vec<u8, 320>> {
     let mut m: heapless::Vec<u8, 320> = heapless::Vec::new();
     m.extend_from_slice(ANNOUNCE_CONTEXT).ok()?;
@@ -308,6 +330,7 @@ fn signed_message(addr: &Address, body: &[u8]) -> Option<heapless::Vec<u8, 320>>
     Some(m)
 }
 
+/// SHA-256 of a group sender proof's data with its own context.
 fn group_proof_digest(data: &[u8]) -> [u8; 32] {
     use sha2::{Digest, Sha256};
     let mut h = Sha256::new();
@@ -344,6 +367,7 @@ fn group_signing_key(key: &[u8; 32]) -> SigningKey {
     SigningKey::from_bytes(&seed)
 }
 
+/// The public half of a private group's signing key.
 pub fn group_public(key: &[u8; 32]) -> [u8; 32] {
     group_signing_key(key).verifying_key().to_bytes()
 }
@@ -359,11 +383,13 @@ pub fn group_address(public: &[u8; 32]) -> Address {
     Address(a)
 }
 
+/// Signs `data` with the group's key; the caller puts a context in `data`.
 pub fn sign_group_request(key: &[u8; 32], data: &[u8]) -> [u8; 64] {
     use ed25519_dalek::Signer;
     group_signing_key(key).sign(data).to_bytes()
 }
 
+/// Is `signature` the group key's signature on `data`?
 pub fn verify_group_request(public: &[u8; 32], data: &[u8], signature: &[u8; 64]) -> bool {
     let Ok(public) = ed25519_dalek::VerifyingKey::from_bytes(public) else { return false };
     public.verify_strict(data, &ed25519_dalek::Signature::from_bytes(signature)).is_ok()

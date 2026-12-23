@@ -12,12 +12,14 @@ namespace ctl {
 using namespace wire;
 
 namespace {
+// Cuts bytes up to and including the space character from both ends.
 std::string trimLine(const std::string& s) {
   size_t a = 0, b = s.size();
   while (a < b && (unsigned char)s[a] <= ' ') a++;
   while (b > a && (unsigned char)s[b - 1] <= ' ') b--;
   return s.substr(a, b - a);
 }
+// Checks lead and continuation bytes only; overlong forms and surrogates pass.
 bool validUtf8(const std::string& s) {
   for (size_t i = 0; i < s.size();) {
     unsigned char c = (unsigned char)s[i];
@@ -28,6 +30,7 @@ bool validUtf8(const std::string& s) {
   }
   return true;
 }
+// JSON array of the canonical key names of the changes.
 std::string keyList(const std::vector<cfg::Change>& ch) {
   std::string a = "[";
   for (size_t i = 0; i < ch.size(); i++) { if (i) a += ","; obs::jsonEscapeInto(a, cfg::Registry::canonicalKey(ch[i].key)); }
@@ -35,6 +38,8 @@ std::string keyList(const std::vector<cfg::Change>& ch) {
 }
 }  // namespace
 
+// Handles one control frame (subtype, request id, data) and answers with a reply or an error frame.
+// Reads p[0] without a check, so len must be at least 1. Always returns true.
 bool ControlService::onControl(const uint8_t* p, size_t len) {
   c_.in++;
   const uint8_t sub = p[0];
@@ -53,6 +58,8 @@ bool ControlService::onControl(const uint8_t* p, size_t len) {
   return true;
 }
 
+// Carries out one subtype. Work on settings or the mesh waits for the main loop (3000 ms, 9000 ms when it
+// writes); E_BUSY when the loop does not take it.
 void ControlService::run(uint8_t sub, const uint8_t* d, size_t dl, Out& o) {
   bool ran = true;
   switch (sub) {
@@ -110,6 +117,7 @@ void ControlService::run(uint8_t sub, const uint8_t* d, size_t dl, Out& o) {
   if (!ran) fail(o, E_BUSY, "main loop busy, retry");
 }
 
+// One key as a JSON object, or the whole dump for an empty key. Fails for unknown and write-only keys.
 void ControlService::doGet(const std::string& key, Out& o) {
   if (key.empty()) {
     o.body = cfg_.dumpJson();
@@ -123,6 +131,8 @@ void ControlService::doGet(const std::string& key, Out& o) {
   o.body = obs::JsonObj().str(s->key.c_str(), v).finish();
 }
 
+// Applies a CFG_SET object, on trial when asked and a Wi-Fi or tunnel key is in it. One denied key refuses
+// the whole request; errors go in the reply JSON, not in an error frame.
 void ControlService::doSet(const std::string& json, Out& o) {
   cfg::JVal root;
   std::string e;
@@ -164,6 +174,8 @@ void ControlService::doSet(const std::string& json, Out& o) {
   reply(true, "", r.needsReboot, keyList(ch), trial);
 }
 
+// Runs one console line (local commands, then Må:rse commands, then the repeater's own CLI) and returns the
+// masked output, cut at MAX_CLI_OUT.
 void ControlService::doCli(const std::string& line, Out& o) {
   std::string text;
   const uint32_t now = env_.nowMs();
@@ -176,6 +188,7 @@ void ControlService::doCli(const std::string& line, Out& o) {
   o.body = text;
 }
 
+// Sends an error frame; the text is cut at 60 bytes.
 void ControlService::sendError(uint8_t sub, uint8_t rid, uint8_t code, const std::string& text) {
   uint8_t f[4 + 60];
   f[0] = ERROR; f[1] = sub; f[2] = rid; f[3] = code;
@@ -185,6 +198,7 @@ void ControlService::sendError(uint8_t sub, uint8_t rid, uint8_t code, const std
   if (!env_.sendFrame(f, 4 + n)) c_.sendFailed++;
 }
 
+// Makes body the pending reply, cut at MAX_REPLY, dropping any reply still being sent, and sends the first chunk.
 void ControlService::startReply(uint8_t sub, uint8_t rid, std::string&& body) {
   if (pending_) c_.preempted++;
   if (body.size() > MAX_REPLY) body.resize(MAX_REPLY);
@@ -197,6 +211,7 @@ void ControlService::startReply(uint8_t sub, uint8_t rid, std::string&& body) {
   sendChunk();  // the first chunk leaves at once (a settings change may drop the tunnel right after)
 }
 
+// Sends the next chunk of the pending reply. A send failure drops the whole reply and returns false.
 bool ControlService::sendChunk() {
   size_t n = body_.size() - roff_;
   if (n > MAX_CHUNK) n = MAX_CHUNK;
@@ -216,10 +231,12 @@ bool ControlService::sendChunk() {
   return true;
 }
 
+// Sends up to CHUNKS_PER_PASS more chunks of the pending reply.
 void ControlService::pump() {
   for (size_t i = 0; pending_ && i < CHUNKS_PER_PASS; i++) if (!sendChunk()) break;
 }
 
+// Counters and trial state as one JSON object.
 std::string ControlService::countersJson(uint32_t nowMs) const {
   obs::JsonObj t;
   t.boolean("pending", trial_.pending()).num("remaining_s", trial_.remainingS(nowMs))

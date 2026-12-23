@@ -56,6 +56,7 @@ pub mod board {
     pub const HELTEC_V3: u16 = 7;
     pub const HELTEC_T114: u16 = 8;
 
+    /// Board name of an ID ("unknown" for others).
     pub fn name(id: u16) -> &'static str {
         match id {
             XIAO_NRF52840 => "xiao-nrf52840",
@@ -70,6 +71,7 @@ pub mod board {
         }
     }
 
+    /// Board ID of a name.
     pub fn from_name(s: &str) -> Option<u16> {
         [XIAO_NRF52840, WISMESH_TAG, HELTEC_V4, XIAO_ESP32S3, HELTEC_V4_HYBRID, HELTEC_V4_HYBRID_TFT, HELTEC_V3, HELTEC_T114]
             .into_iter()
@@ -81,6 +83,7 @@ pub mod board {
 /// can sign with it. Use it only in test tooling and test vectors.
 pub const DEV_SEED_TEXT: &[u8] = b"maarse/dev-release-key/NOT-FOR-RELEASES";
 
+/// The development signing key made from [`DEV_SEED_TEXT`].
 pub fn dev_signing_key() -> SigningKey {
     SigningKey::from_bytes(&Sha256::digest(DEV_SEED_TEXT).into())
 }
@@ -90,11 +93,11 @@ pub fn valid_release_key(key: &[u8; 32]) -> bool {
     *key != dev_public_key() && VerifyingKey::from_bytes(key).is_ok_and(|key| !key.is_weak())
 }
 
+/// Public half of [`dev_signing_key`].
 pub fn dev_public_key() -> [u8; 32] {
     dev_signing_key().verifying_key().to_bytes()
 }
 
-/// SHA-256 of an image.
 /// Domain for release signatures (SHA256SUMS), so a signature over a
 /// release can never be confused with a firmware manifest.
 const RELEASE_DOMAIN: &[u8] = b"maarse-release-v1
@@ -119,6 +122,7 @@ pub fn verify_release(public_key: &[u8; 32], sums: &[u8], sig: &[u8; 64]) -> boo
     pk.verify_strict(&release_message(sums), &Signature::from_bytes(sig)).is_ok()
 }
 
+/// SHA-256 of `data` (an image or a release list).
 pub fn sha256(data: &[u8]) -> [u8; 32] {
     Sha256::digest(data).into()
 }
@@ -155,6 +159,7 @@ pub fn parse_hex32(s: &str) -> Option<[u8; 32]> {
     Some(out)
 }
 
+/// The fields of a firmware manifest (see the module doc).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Manifest {
     pub board: u16,
@@ -164,6 +169,7 @@ pub struct Manifest {
     pub signature: [u8; 64],
 }
 
+/// Why a manifest or a transfer step was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OtaError {
     BadManifest,
@@ -182,6 +188,7 @@ pub enum OtaError {
 }
 
 impl OtaError {
+    /// The message shown to the user.
     pub fn text(self) -> &'static str {
         match self {
             OtaError::BadManifest => "Invalid manifest",
@@ -200,6 +207,7 @@ impl OtaError {
 }
 
 impl Manifest {
+    /// Reads a manifest (nothing is verified); the numbers are little endian.
     pub fn parse(b: &[u8]) -> Result<Self, OtaError> {
         if b.len() != MANIFEST_LEN || &b[..4] != MAGIC || b[4] != FORMAT || b[5] != 0 {
             return Err(OtaError::BadManifest);
@@ -222,6 +230,7 @@ impl Manifest {
         Ok(m)
     }
 
+    /// The bytes of the manifest that the signature covers.
     fn signed_part(&self) -> [u8; SIGNED_LEN] {
         let mut b = [0u8; SIGNED_LEN];
         b[..4].copy_from_slice(MAGIC);
@@ -233,6 +242,7 @@ impl Manifest {
         b
     }
 
+    /// What is signed: context followed by [`Manifest::signed_part`].
     fn message(&self) -> [u8; CONTEXT.len() + SIGNED_LEN] {
         let mut m = [0u8; CONTEXT.len() + SIGNED_LEN];
         m[..CONTEXT.len()].copy_from_slice(CONTEXT);
@@ -240,6 +250,7 @@ impl Manifest {
         m
     }
 
+    /// The stored and transferred form of the manifest.
     pub fn to_bytes(&self) -> [u8; MANIFEST_LEN] {
         let mut b = [0u8; MANIFEST_LEN];
         b[..SIGNED_LEN].copy_from_slice(&self.signed_part());
@@ -260,6 +271,7 @@ impl Manifest {
         m
     }
 
+    /// Checks the signature with `public_key`.
     pub fn verify_signature(&self, public_key: &[u8; 32]) -> Result<(), OtaError> {
         let key = VerifyingKey::from_bytes(public_key).map_err(|_| OtaError::BadSignature)?;
         key.verify_strict(&self.message(), &Signature::from_bytes(&self.signature))
@@ -310,6 +322,7 @@ pub trait Staging {
     fn read_meta(&mut self, offset: u32, buf: &mut [u8]) -> Result<(), ()>;
 }
 
+/// Where a [`Receiver`] is in a transfer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
     Idle,
@@ -331,12 +344,14 @@ pub struct Receiver {
 }
 
 impl Default for Receiver {
+    /// Same as [`Receiver::new`].
     fn default() -> Self {
         Self::new()
     }
 }
 
 impl Receiver {
+    /// An idle receiver.
     pub const fn new() -> Self {
         Receiver { manifest: None, state: State::Idle, next: 0, erased: 0 }
     }
@@ -481,6 +496,7 @@ impl Receiver {
         self.end()
     }
 
+    /// Forgets the transfer and its stored progress (a flash error is ignored).
     pub fn abort(&mut self, st: &mut (impl Staging + ?Sized)) {
         let _ = st.erase_meta();
         *self = Receiver::new();
