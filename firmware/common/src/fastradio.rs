@@ -20,7 +20,7 @@ use maarse_core::fastota::{self, End, Link, LinkError, MAX_FRAME, Profile, Sourc
 /// How long the sender waits for the host to deliver a block.
 const HOST_WAIT: Duration = Duration::from_secs(8);
 
-/// A session buffer (see `OtaPort::fast_buffer`).
+/// A session buffer (see `OtaPort::fast_buffers`).
 pub type Buf = &'static mut [u8];
 
 /// Node to radio: switch to GFSK and run a session.
@@ -69,18 +69,23 @@ where
     IV: InterfaceVariant,
     C: Sx126xVariant,
 {
+    /// Sends a raw command to the chip.
     async fn write(&mut self, cmd: &[u8]) -> Result<(), RadioError> {
         self.raw_write(cmd).await
     }
+    /// Sends a raw command followed by data.
     async fn write_payload(&mut self, cmd: &[u8], payload: &[u8]) -> Result<(), RadioError> {
         self.raw_write_payload(cmd, payload).await
     }
+    /// Sends a raw read command and fills `out` with the answer.
     async fn read(&mut self, cmd: &[u8], out: &mut [u8]) -> Result<(), RadioError> {
         self.raw_read(cmd, out).await.map(|_| ())
     }
+    /// Sets the antenna switch (0 = off, 1 = receive, 2 = transmit).
     async fn rf_switch(&mut self, mode: u8) -> Result<(), RadioError> {
         self.raw_rf_switch(mode).await
     }
+    /// Waits until the chip raises its interrupt line.
     async fn wait_irq(&mut self) -> Result<(), RadioError> {
         self.raw_wait_irq().await
     }
@@ -127,6 +132,7 @@ async fn setup<R: RawRadio>(r: &mut R, p: &Profile, dbm: i8) -> Result<(), Radio
     r.write(&[0x93, 0x30]).await
 }
 
+/// The chip in GFSK as the link of a fast update session; `listening` tells whether it is in receive.
 struct Gfsk<'a, R: RawRadio> {
     radio: &'a mut R,
     profile: Profile,
@@ -135,6 +141,7 @@ struct Gfsk<'a, R: RawRadio> {
 }
 
 impl<R: RawRadio> Gfsk<'_, R> {
+    /// Reads and clears the chip's interrupt flags; a failed read gives no flags.
     async fn irq(&mut self) -> u16 {
         let mut b = [0u8; 2];
         let _ = self.radio.read(&[0x12], &mut b).await;
@@ -144,6 +151,7 @@ impl<R: RawRadio> Gfsk<'_, R> {
         flags
     }
 
+    /// Sends one frame and waits up to 100 ms for the chip to finish; no finish is a transmit timeout.
     async fn transmit(&mut self, frame: &[u8]) -> Result<(), RadioError> {
         if self.listening {
             self.listening = false;
@@ -160,6 +168,7 @@ impl<R: RawRadio> Gfsk<'_, R> {
         if done.is_ok() && flags & IRQ_TX_DONE != 0 { Ok(()) } else { Err(RadioError::TransmitTimeout) }
     }
 
+    /// Starts continuous receive.
     async fn arm(&mut self) -> Result<(), RadioError> {
         self.radio.write(&packet_params(&self.profile, 255)).await?;
         self.radio.write(&[0x02, 0xFF, 0xFF]).await?;
@@ -171,10 +180,12 @@ impl<R: RawRadio> Gfsk<'_, R> {
 }
 
 impl<R: RawRadio> Link for Gfsk<'_, R> {
+    /// Uptime in milliseconds.
     fn now_ms(&self) -> u64 {
         Instant::now().as_millis()
     }
 
+    /// Sends one frame within the duty cycle budget (`LinkError::Budget` when it is spent).
     async fn send(&mut self, frame: &[u8]) -> Result<(), LinkError> {
         health::RADIO.expect(health::now_s(), 0);
         // Every transmission counts towards the legal duty cycle.
@@ -184,6 +195,7 @@ impl<R: RawRadio> Link for Gfsk<'_, R> {
         self.transmit(frame).await.map_err(|_| LinkError::Radio)
     }
 
+    /// Waits up to `timeout_ms` for a frame with a good CRC and returns its length; `None` on timeout or a radio error.
     async fn recv(&mut self, buf: &mut [u8; MAX_FRAME], timeout_ms: u32) -> Option<usize> {
         health::RADIO.expect(health::now_s(), 0);
         if !self.listening && self.arm().await.is_err() {
@@ -206,9 +218,11 @@ impl<R: RawRadio> Link for Gfsk<'_, R> {
     }
 }
 
+/// The receiver's side of the block buffer: `None` while the node has it.
 struct NodeStore(Option<Buf>);
 
 impl Store for NodeStore {
+    /// The session buffer, empty while it is with the node.
     fn buffer(&mut self) -> &mut [u8] {
         match &mut self.0 {
             Some(b) => b,
@@ -216,6 +230,7 @@ impl Store for NodeStore {
         }
     }
 
+    /// Hands the finished block to the node and waits for its verdict; `Failed` when there is no buffer.
     async fn store(&mut self, block: u16, len: usize) -> Stored {
         let Some(buf) = self.0.take() else { return Stored::Failed };
         FAST_UP.send(Up::Store { block, len, buf }).await;
@@ -232,9 +247,11 @@ impl Store for NodeStore {
     }
 }
 
+/// The sender's block in hand: number, length and buffer.
 struct NodeSource(Option<(u16, usize, Buf)>);
 
 impl Source for NodeSource {
+    /// The bytes of a block, asked of the node unless already held; `None` if it does not come within `HOST_WAIT`.
     async fn block(&mut self, block: u16) -> Option<&[u8]> {
         if self.0.as_ref().is_none_or(|h| h.0 != block) {
             if let Some((_, _, buf)) = self.0.take() {
@@ -256,6 +273,7 @@ impl Source for NodeSource {
         self.0.as_ref().map(|(_, len, buf)| &buf[..*len])
     }
 
+    /// Passes the sender's progress to the node; dropped if the channel is full.
     fn progress(&mut self, block: u16, sent: u32, again: u32) {
         let _ = FAST_UP.try_send(Up::Progress { block, sent, again });
     }

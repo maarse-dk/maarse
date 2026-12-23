@@ -58,6 +58,7 @@ const SESSIONS: usize = 8;
 /// A new session because of an unreadable message at most this often per contact.
 const RESYNC_EVERY: Duration = Duration::from_secs(60);
 
+/// A channel name.
 type Name = heapless::String<40>;
     /// Region names, comma separated (e.g. `dk,nordjylland`).
 pub type RegionNames = heapless::Vec<u8, 120>;
@@ -132,15 +133,18 @@ pub trait Settings {
     fn save_radio(&mut self, cfg: &RadioConfig);
     fn save_admins(&mut self, admins: &[Address]);
     fn load_admins(&mut self) -> heapless::Vec<Address, 4>;
+    /// The stored last control counters per sender; `None` when they cannot be read (the default).
     fn load_control_limits(&mut self) -> Option<heapless::Vec<(Address, u32), 4>> {
         None
     }
     /// Remembers across the restart who started the update being installed,
     /// and the route to it (`None`: nobody to tell). Default: not stored.
     fn save_update_starter(&mut self, _starter: Option<(Address, Option<&Path>)>) {}
+    /// Who started the update that was installed, and the route to it; `None` (the default) if nobody.
     fn load_update_starter(&mut self) -> Option<(Address, Option<Path>)> {
         None
     }
+    /// Stores the last control counter per sender; `false` if it could not be stored (the default).
     fn save_control_limits(&mut self, _limits: &[(Address, u32)]) -> bool {
         false
     }
@@ -185,16 +189,19 @@ pub trait Settings {
     fn save_modem_key(&mut self, _key: Option<[u8; 32]>) {}
     /// The Bluetooth code (`None` removes it).
     fn save_ble_pin(&mut self, _pin: Option<u32>) {}
+    /// The stored Bluetooth code; `None` (also the default) means the factory code.
     fn load_ble_pin(&mut self) -> Option<u32> {
         None
     }
     /// The Bluetooth name the person chose (empty removes it: the factory name).
     fn save_ble_name(&mut self, _name: &[u8]) {}
+    /// The stored Bluetooth name; empty (also the default) means the factory name.
     fn load_ble_name(&mut self) -> heapless::Vec<u8, { maarse_core::blepair::MAX_NAME }> {
         heapless::Vec::new()
     }
     /// The phones paired with the code.
     fn save_ble_bonds(&mut self, _bonds: &maarse_core::blepair::Bonds) {}
+    /// The stored pairings; none by default.
     fn load_ble_bonds(&mut self) -> maarse_core::blepair::Bonds {
         maarse_core::blepair::Bonds::new()
     }
@@ -228,6 +235,7 @@ pub trait Settings {
     fn save_owners(&mut self, _owners: &[u8]) -> bool {
         false
     }
+    /// The stored sensor owners; empty by default.
     fn load_owners(&mut self) -> heapless::Vec<u8, 816> {
         heapless::Vec::new()
     }
@@ -235,6 +243,7 @@ pub trait Settings {
     fn save_sensor_server(&mut self, _link: &[u8]) -> bool {
         false
     }
+    /// Where a sensor sends its reports; empty (the default) means to its owners.
     fn load_sensor_server(&mut self) -> heapless::Vec<u8, 72> {
         heapless::Vec::new()
     }
@@ -242,6 +251,7 @@ pub trait Settings {
     fn save_sensor_state(&mut self, _state: &[u8]) -> bool {
         false
     }
+    /// The stored sensor state; empty by default.
     fn load_sensor_state(&mut self) -> heapless::Vec<u8, 512> {
         heapless::Vec::new()
     }
@@ -254,6 +264,7 @@ pub trait Settings {
     }
     /// Calls `f(id, message)` for every stored message for `recipient`.
     fn mail_for(&mut self, _recipient: &Address, _f: &mut dyn FnMut(u32, &[u8])) {}
+    /// Removes a stored message by its ID. Default: nothing.
     fn mail_remove(&mut self, _id: u32) {}
     /// (number of recipients, number of messages)
     fn mail_count(&mut self) -> (u32, u32) {
@@ -276,6 +287,7 @@ pub trait Settings {
     }
 }
 
+/// The node on a board: routing, keys, contacts, mail, settings and everything the companion commands change.
 pub struct FwNode<R: RngCore + CryptoRng, S: Settings> {
     /// In its own static (about 53 KB): built inside the node, its temporary
     /// copies overflowed the ESP32-S3's stack at boot.
@@ -410,6 +422,7 @@ pub struct FwNode<R: RngCore + CryptoRng, S: Settings> {
 const PENDING_RX: usize = 4;
 
 
+/// Uptime in milliseconds.
 fn now_ms() -> u64 {
     Instant::now().as_millis()
 }
@@ -437,7 +450,7 @@ fn reply_room() -> bool {
 
 /// The next command from a client. The other tasks get a turn first (a send is
 /// a lot of work, and commands can follow each other without a pause), and the
-/// command waits until its reply can be queued, so that it is not dropped.
+/// command waits, at most [`REPLY_WAIT`], until its reply can be queued, so that it is not dropped.
 /// `since`: when the waiting command was first held back.
 async fn next_command(since: &mut Option<Instant>) -> Frame {
     yield_now().await;
@@ -451,12 +464,14 @@ async fn next_command(since: &mut Option<Instant>) -> Frame {
     frame
 }
 
+/// Sends an event to the Bluetooth and USB clients; dropped for one whose queue is full.
 pub(crate) fn emit(ev: &Event) {
     let f = ev.encode();
     let _ = crate::bus::BLE_OUT.try_send(f.clone());
     let _ = USB_OUT.try_send(f);
 }
 
+/// Sends a log line to the clients.
 pub(crate) fn log(msg: &str) {
     emit(&Event::Log {
         text: text(msg.as_bytes()),
@@ -469,6 +484,7 @@ fn spectrum_info() -> Event {
     Event::SpectrumInfo { min_khz: l.min_khz, max_khz: l.max_khz, design_lo_khz: l.design_lo_khz, design_hi_khz: l.design_hi_khz }
 }
 
+/// Sends an error for request `req` to the clients.
 fn err(req: u16, code: u8, msg: &str) {
     emit(&Event::Error {
         req,
@@ -954,6 +970,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// When the main loop must run `on_timer` next: the earliest of the timers that apply to the current mode (host's modem, sleeping sensor or ordinary node).
     fn next_deadline(&self) -> Instant {
         if self.host_routes() {
             // Only our own timers: the router is not used as the host's modem, so its own would stay due.
@@ -1094,6 +1111,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.update_display_info();
     }
 
+    /// The timer work: screen, radio trial, modem fallback, router, files, power, sensor, scans, mail, roles, announces and updates; as the host's modem only counters, sensor, power and updates.
     fn on_timer(&mut self) {
         if DISPLAY {
             self.update_display_info();
@@ -1203,6 +1221,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Queues a packet for the radio (and at once for the Wi-Fi backbone when linked, unless it is a scan); counted as dropped if the radio queue is full.
     fn transmit(&self, packet: Pkt, delay_ms: u32, id: u64) {
         // The backbone link gets every packet at once; flood delays and
         // cancellation only matter on the shared radio channel.
@@ -1224,6 +1243,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Builds our announce; it is sent by `stamp_step` when its proof-of-work stamp is found.
     fn announce(&mut self) {
         let ts = self.unix_now().unwrap_or((now_ms() / 1000) as u32);
         let app = self.app_data();
@@ -1237,6 +1257,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Carries out what the router asks for: transmit, cancel, deliver, routes, scan answers and acknowledgements.
     fn apply(&mut self, actions: maarse_core::router::Actions) {
         for a in actions {
             match a {
@@ -1299,6 +1320,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// The update's timer work and the reply or report it has ready for an administrator.
     fn ota_timer(&mut self) {
         if let Some(admin) = self.ota.switching_for() {
             self.ota_store(Some(admin));
@@ -1367,6 +1389,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         crate::bus::RESTART.signal(());
     }
 
+    /// The Wi-Fi settings and state as an event for the clients.
     fn wifi_event(&mut self) -> Event {
         let w = self.settings.load_wifi();
         let ip = crate::bus::WIFI_IP.load(Relaxed).to_be_bytes();
@@ -1380,6 +1403,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// A packet heard on LoRa: passed to the host in modem mode, otherwise handled by the router.
     fn on_radio(&mut self, pkt: Pkt, snr: i8) {
         if self.acting_modem() {
             // To the host over Wi-Fi; dropped while the link is down.
@@ -1440,6 +1464,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// `on_deliver_in` for a packet with no region.
     fn on_deliver(&mut self, ptype: PacketType, dest: Address, payload: &[u8], hops: u8) {
         self.on_deliver_in(ptype, dest, payload, hops, 0);
     }
@@ -1601,6 +1626,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         crate::bus::MODEM_HOST_SHORT.store(short, Relaxed);
     }
 
+    /// One frame from a USB or Bluetooth client: `0x41` starts modem mode, `0x40` sends a raw packet, anything else is a companion command. Most commands end modem mode.
     fn on_frame(&mut self, frame: Frame) {
         match frame.first() {
             Some(0x41) => {
@@ -2029,6 +2055,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         Ok(text(&clean))
     }
 
+    /// The chosen Bluetooth name as the text of an event.
     fn ble_name_text(&self) -> maarse_core::companion::Text {
         let mut buf = [0u8; maarse_core::blepair::MAX_NAME];
         let n = crate::bus::ble_name(&mut buf);
@@ -2062,6 +2089,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Unix time, from the client's `SetTime` or else learned from neighbours; `None` if unknown.
     fn unix_now(&self) -> Option<u32> {
         // Set by a phone or PC, or else learned from neighbours' hellos.
         self.boot_unix
@@ -2152,6 +2180,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Seals `plain` to `recipient`, with a session if it can do forward secrecy and in the compact form if it reads that.
     fn seal(
         &mut self,
         recipient: &PublicIdentity,
@@ -2195,6 +2224,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Remembers that `a` can do forward secrecy; when the set (64) is full it is emptied first.
     fn mark_fs(&mut self, a: Address) {
         if self.fs_peers.insert(a).is_err() {
             self.fs_peers.clear();
@@ -2271,7 +2301,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     }
 
     /// A control command over radio. The sender is proven by the encryption
-    /// and must be on the list of administrators.
+    /// and must be on the list of administrators or be a device of an owner.
     fn on_control(&mut self, from: Address, counter: u32, frame: &[u8]) {
         let reply = |node: &mut Self, ev: Event| {
             let f = ev.encode();
@@ -2481,6 +2511,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.region_names = norm;
     }
 
+    /// The region setting as an event.
     fn regions_event(&self) -> Event {
         Event::Regions {
             strict: self.router.strict_region,
@@ -2493,14 +2524,13 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     /// gave +14-16 points delivered for about +10 % airtime. Repeaters and
     /// clients do not carry. Smart carry (copies only to neighbours that
     /// move, routing on arrival, no 5-minute re-route loop): in the crisis
-    /// simulation the same delivery for 31 % less airtime
+    /// simulation the same delivery for 31 % less airtime.
     fn apply_role(&mut self, role: Role) {
         self.router.set_role(role);
         self.router.carry_copies = if role == Role::Relay { RELAY_CARRY_COPIES } else { 0 };
         self.router.carry_smart = true;
     }
 
-    /// Changes role and stores it in flash. Returns a log text.
     /// A direct message (or one taken out of a mail bundle): open, expand
     /// compressed text, and hand it to the app. `false`: it is only kept in
     /// memory (its sender is unknown), so a post office must keep its copy.
@@ -2789,6 +2819,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Gives up a message that is no longer sent and has no copy elsewhere, and tells the client.
     fn give_up_uncopied(&mut self, msg_id: u64) {
         self.router.give_up(msg_id);
         emit(&Event::Undelivered { msg_id });
@@ -3082,6 +3113,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Changes role and stores it in flash. Returns a log text, or an error for an unknown role number.
     fn set_role(&mut self, role: u8) -> Result<&'static str, &'static str> {
         if role != ROLE_AUTO && Role::from_u8(role).is_none() {
             return Err("Unknown role (0 = client, 1 = repeater, 2 = relay, 3 = anchor, 4 = auto)");
@@ -3127,6 +3159,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// The first set of status values: node, router, radio and settings.
     fn stats(&self) -> Stats {
         let r = self.router.stats;
         let rs = &RSTATS;
@@ -3221,6 +3254,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         items
     }
 
+    /// Joins the public channel or a hashtag channel; `name@region` tags what we send there.
     fn join(&mut self, name: &str) {
         // `name@region`: the region tags messages we send to the channel.
         let (lower, region) = maarse_core::region::split_channel(name);
@@ -3270,6 +3304,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.join_key(nm, key);
     }
 
+    /// Adds a channel by its key (at most 8), or renames it if already joined, and tells the client.
     fn join_key(&mut self, nm: Name, key: [u8; 32]) {
         let addr = channel_address(&key);
         if let Some(ch) = self.channels.iter_mut().find(|(a, _, _)| *a == addr) {

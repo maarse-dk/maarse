@@ -92,6 +92,7 @@ struct Stream {
     waiting: bool,
 }
 
+/// The file transfer state: one outgoing and one incoming file and their buffers.
 pub(super) struct Files {
     out_buf: &'static mut [u8; MAX_FILE],
     in_buf: &'static mut [u8; MAX_FILE],
@@ -137,7 +138,7 @@ impl Files {
         }
     }
 
-    /// Does `node` say when it has a whole file (its announce)?
+    /// Records whether `node` says (in its announce) that it confirms a whole file.
     pub(super) fn set_confirmer(&mut self, node: Address, says: bool) {
         self.confirmers.retain(|a| *a != node);
         if says {
@@ -198,6 +199,7 @@ fn clip(b: &[u8], mut n: usize) -> &[u8] {
 impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     // ---------- from the client ----------
 
+    /// The client starts handing over a file for `dest`; refused while one is being sent or recorded.
     pub(super) fn file_begin(&mut self, req: u16, dest: Address, size: u32, mime: &[u8], name: &[u8]) {
         if self.rec_holds_buffers() {
             return err(req, error_code::QUEUE_FULL, "A spectrum recording is running; wait until it is done");
@@ -218,6 +220,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// A piece of the file the client is handing over.
     pub(super) fn file_data(&mut self, req: u16, offset: u32, data: &[u8]) {
         let f = &mut self.files;
         if let Some(u) = f.upload.as_mut()
@@ -227,6 +230,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// The client has handed over the whole file: the offer is sent to the recipient.
     pub(super) fn file_end(&mut self, req: u16) {
         let Some(up) = self.files.upload.take_if(|u| u.req == req) else {
             return err(req, error_code::NO_FILE, "No file being uploaded");

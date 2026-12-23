@@ -10,9 +10,12 @@ use maarse_core::Address;
 use maarse_core::MAX_PACKET;
 use maarse_core::companion::{FrameBuf, MAX_FRAME, RadioConfig};
 
+/// One Må:rse packet.
 pub type Pkt = heapless::Vec<u8, MAX_PACKET>;
+/// One companion frame without its length field.
 pub type Frame = heapless::Vec<u8, MAX_FRAME>;
 
+/// A packet for the radio task: send it after `delay_ms`; `id` is what [`RADIO_CANCEL`] names.
 pub struct TxReq {
     pub packet: Pkt,
     pub delay_ms: u32,
@@ -126,7 +129,7 @@ pub static USB_LAST_RX: AtomicU32 = AtomicU32::new(0);
 /// The board's button asks to switch between Bluetooth and Wi-Fi.
 pub static TOGGLE_RADIO: Signal<M, ()> = Signal::new();
 /// Short note for the display: `code << 24 | until (uptime s)`; see
-/// `NOTE_*`. 0 = none.
+/// the note codes below. 0 = none.
 pub static DISPLAY_NOTE: AtomicU32 = AtomicU32::new(0);
 pub const NOTE_TO_WIFI: u32 = 1;
 pub const NOTE_TO_BLE: u32 = 2;
@@ -191,6 +194,7 @@ pub static RSTATS: RadioStats = RadioStats {
 };
 
 impl RadioStats {
+    /// Counts a received packet and updates the noise floor, the last, lowest and highest RSSI and the moving averages.
     pub fn received(&self, len: usize, rssi: i32, snr: i32) {
         let first = self.rx_ok.fetch_add(1, Relaxed) == 0;
         crate::power::note_packet(rssi, snr);
@@ -222,6 +226,7 @@ impl RadioStats {
 /// For the display: number of known nodes, number of received messages and the latest one.
 pub static KNOWN_NODES: AtomicU32 = AtomicU32::new(0);
 pub static MSG_COUNT: AtomicU32 = AtomicU32::new(0);
+/// The start of a message text for the display, at most 64 bytes.
 pub type Preview = heapless::String<64>;
 pub static LAST_MSG: Mutex<M, RefCell<(u32, Preview)>> =
     Mutex::new(RefCell::new((0, heapless::String::new())));

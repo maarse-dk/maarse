@@ -14,6 +14,7 @@ use rand_core::{CryptoRng, RngCore};
 /// How often the energy status is updated from the battery measurement.
 const POWER_EVERY: Duration = Duration::from_secs(power::SAMPLE_EVERY_S);
 
+/// State of diagnostics, sharing and the energy status.
 pub(super) struct Ext {
     pub(super) sharing: Sharing,
     /// Our display name (empty = none).
@@ -28,6 +29,7 @@ pub(super) struct Ext {
 }
 
 impl Ext {
+    /// Nothing shared or traced; the first battery check is due after 5 s.
     pub(super) fn new() -> Self {
         Ext {
             sharing: Sharing::default(),
@@ -52,6 +54,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         s.position()
     }
 
+    /// The app data of our announce: home post office, position, telemetry, name, role, capabilities and site.
     pub(super) fn app_data(&self) -> AppBuf {
         let s = &self.ext.sharing;
         let tel = s.telemetry.then(|| Telemetry {
@@ -163,6 +166,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         None
     }
 
+    /// A trace reply: passed to the client if it asked for one to `dest`.
     pub(super) fn on_trace(&mut self, dest: Address, payload: &[u8]) {
         let Some(r) = diag::parse_response(payload) else { return };
         let Some(i) = self.ext.traces.iter().position(|t| t.0 == dest) else { return };
@@ -176,6 +180,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         });
     }
 
+    /// Takes in the app data of a verified announce: role, movement, capabilities, coverage and node info.
     pub(super) fn on_app_data(&mut self, from: Address, hops: u8, app_data: &[u8]) {
         let a = appdata::parse(app_data);
         let role = a.role.and_then(maarse_core::router::Role::from_u8);
@@ -228,6 +233,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         put(stat::ENERGY, self.router.energy as i32);
     }
 
+    /// Adds memory and crash figures, temperature, noise floor, neighbour count and position precision.
     pub(super) fn ext_stats(&self, items: &mut Stats) {
         let mut put = |k: u8, v: i32| {
             let _ = items.push((k, v));
@@ -335,7 +341,6 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// Only for a directly attached companion: our own GPS position, for the map.
     /// The neighbours for a remote administrator: the 8 heard most recently, in one frame (small airtime). Out of line
     /// so the command handler's stack frame does not grow.
     #[inline(never)]
@@ -345,6 +350,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         Event::Neighbors { part: 0, last: true, items }
     }
 
+    /// Only for a directly attached companion: our own GPS position, for the map.
     pub(super) fn local_stats(&self) -> Stats {
         let mut items = Stats::new();
         if let Some((lat, lon)) = gps::fix() {

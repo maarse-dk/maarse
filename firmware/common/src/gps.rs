@@ -69,12 +69,14 @@ pub static UTC: AtomicU32 = AtomicU32::new(0);
 /// A satellite is dropped from the list when it was not heard of for this long (s).
 const SAT_MAX_AGE_S: u32 = 30;
 
+/// A satellite in view and when it was last heard of (uptime s).
 #[derive(Clone, Copy)]
 struct Row {
     sat: Sat,
     seen_s: u32,
 }
 
+/// The satellites in view and those used for the fix.
 struct Table {
     rows: heapless::Vec<Row, 40>,
     used: [u8; 12],

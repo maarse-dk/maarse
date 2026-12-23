@@ -21,6 +21,7 @@ const RESTING: u32 = u32::MAX;
 pub struct Beat(AtomicU32);
 
 impl Beat {
+    /// A beat that is not supervised yet.
     pub const fn resting() -> Self {
         Beat(AtomicU32::new(RESTING))
     }
@@ -41,6 +42,7 @@ impl Beat {
         self.0.store(RESTING, Relaxed);
     }
 
+    /// True when the loop is supervised and its deadline has passed.
     pub fn late(&self, now_s: u32) -> bool {
         let by = self.0.load(Relaxed);
         by != RESTING && now_s > by

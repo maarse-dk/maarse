@@ -9,12 +9,14 @@ use maarse_fw_common::bus;
 use trouble_host::prelude::*;
 use trouble_host::{BondInformation, IdentityResolvingKey, LongTermKey};
 
+/// The Bluetooth host stack of either board, with its default packet pool.
 type Stk<'a, C> = Stack<'a, C, DefaultPacketPool>;
 
 /// The client that sends a new code keeps its pairing if the node changes the
 /// code this soon after.
 const CHANGER_WINDOW: Duration = Duration::from_secs(10);
 
+/// A saved pairing in the form the Bluetooth host takes; `None` for a level other than 1 (encrypted) or 2 (with the code).
 fn to_info(b: &Bond) -> Option<BondInformation> {
     let level = match b.level {
         1 => SecurityLevel::Encrypted,
@@ -26,6 +28,7 @@ fn to_info(b: &Bond) -> Option<BondInformation> {
     Some(BondInformation::new(identity, LongTermKey::new(u128::from_le_bytes(b.ltk)), level, true))
 }
 
+/// A pairing of the Bluetooth host in the form the node saves in flash.
 fn from_info(i: &BondInformation) -> Bond {
     let mut addr = [0u8; 6];
     addr.copy_from_slice(i.identity.addr.addr.raw());
@@ -86,6 +89,7 @@ impl Security {
         let _ = conn.request_security();
     }
 
+    /// Counts a failed guess, if a pairing was being tried (passkey shown).
     fn failed(&mut self) {
         if core::mem::take(&mut self.trying) {
             self.guard.failed(Instant::now().as_millis());
