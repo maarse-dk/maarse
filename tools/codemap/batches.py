@@ -258,6 +258,20 @@ def _similar(text, others):
     return max(others, key=overlap, default=None)
 
 
+def _short(piece):
+    """The bare name of a piece: `Socket::write` and `Stream::write` are both `write`,
+    `impl Query` and `Query` both `Query`."""
+    return piece["qualname"].split("::")[-1].split()[-1]
+
+
+def _says_the_same(text, claims):
+    """True when `text` shares half its words or more with one of `claims`: moved
+    onto that piece it would likely be true, and a true statement is no planted mistake."""
+    words = set(WORD.findall(text.lower()))
+    return any(len(words & theirs) / max(1, len(words | theirs)) >= 0.5
+               for theirs in (set(WORD.findall(c.lower())) for c in claims))
+
+
 def _statements(index, batch, pieces):
     rng = random.Random(batch + "".join(p["hash"] for p in pieces))
     def shown(piece):
@@ -276,7 +290,7 @@ def _statements(index, batch, pieces):
         if planted >= want:
             break
         moved = [t for j, t in sources if j != i and not t.startswith(("Lines ", "It is a plain"))
-                 and t not in per_piece[i]]
+                 and _short(pieces[j]) != _short(pieces[i]) and not _says_the_same(t, per_piece[i])]
         # Mostly small changes; a statement moved from elsewhere is the easy kind.
         false = _mutate(text, rng) if planted % 4 != 3 else None
         false = false or _similar(text, moved)
