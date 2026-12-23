@@ -43,7 +43,7 @@ pub const STEP_DB: i16 = 3;
 const HEADER_V1: usize = 24;
 /// Length of the header of the current format, with the floors.
 const HEADER2: usize = 21 + BINS / 2;
-/// Largest file the recorder can make.
+/// Room given to [`Recorder::finish`] for the file; a busy profile that does not fit gives [`TooBig`].
 pub const MAX_FILE: usize = 6400;
 
 /// What to record.
@@ -111,10 +111,12 @@ pub struct Tables<'a> {
     pub work: &'a mut [u8],
 }
 
+/// The 4-bit cell `idx`; even indexes are the low half of a byte.
 fn cell_get(c: &[u8], idx: usize) -> u8 {
     (c[idx >> 1] >> ((idx & 1) * 4)) & 15
 }
 
+/// Sets the 4-bit cell `idx` to `v`, which must be below 16.
 fn cell_set(c: &mut [u8], idx: usize, v: u8) {
     let s = (idx & 1) * 4;
     c[idx >> 1] = (c[idx >> 1] & !(15 << s)) | (v << s);
@@ -126,17 +128,20 @@ trait Sink {
 }
 
 impl<const N: usize> Sink for Vec<u8, N> {
+    /// Appends to the vector; [`TooBig`] when it does not fit.
     fn put(&mut self, bytes: &[u8]) -> Result<(), TooBig> {
         self.extend_from_slice(bytes).map_err(|_| TooBig)
     }
 }
 
+/// A [`Sink`] over a fixed buffer, with the number of bytes written.
 struct SliceSink<'a> {
     buf: &'a mut [u8],
     len: usize,
 }
 
 impl Sink for SliceSink<'_> {
+    /// Appends to the buffer; [`TooBig`], writing nothing, when it does not fit.
     fn put(&mut self, bytes: &[u8]) -> Result<(), TooBig> {
         let end = self.len + bytes.len();
         if end > self.buf.len() {
@@ -152,6 +157,7 @@ impl Sink for SliceSink<'_> {
 
 const PROB_INIT: u16 = 1024;
 
+/// The encoder half of the range coder.
 struct RcEnc<'a, S: Sink> {
     out: &'a mut S,
     low: u64,
@@ -166,10 +172,12 @@ struct RcEnc<'a, S: Sink> {
 }
 
 impl<'a, S: Sink> RcEnc<'a, S> {
+    /// An encoder that writes to `out`.
     fn new(out: &'a mut S) -> Self {
         RcEnc { out, low: 0, range: 0xFFFF_FFFF, cache: 0, cache_size: 1, first: true, zeros: 0, failed: false }
     }
 
+    /// Writes one byte of the stream, leaving out the first one and holding zeros back.
     fn byte(&mut self, b: u8) {
         if self.first {
             self.first = false;
@@ -186,6 +194,7 @@ impl<'a, S: Sink> RcEnc<'a, S> {
         self.failed |= self.out.put(&[b]).is_err();
     }
 
+    /// Moves the top byte of `low` out, adding a carry to the bytes still held.
     fn shift_low(&mut self) {
         if (self.low as u32) < 0xFF00_0000 || (self.low >> 32) != 0 {
             let carry = (self.low >> 32) as u8;
@@ -204,6 +213,7 @@ impl<'a, S: Sink> RcEnc<'a, S> {
         self.low = (self.low & 0x00FF_FFFF) << 8;
     }
 
+    /// Encodes one bit with the probability `p` and adapts it.
     fn bit(&mut self, p: &mut u16, bit: bool) {
         let bound = (self.range >> 11) * (*p as u32);
         if !bit {
@@ -220,6 +230,7 @@ impl<'a, S: Sink> RcEnc<'a, S> {
         }
     }
 
+    /// Writes what is left of the stream; [`TooBig`] if any write failed.
     fn finish(mut self) -> Result<(), TooBig> {
         for _ in 0..5 {
             self.shift_low();
@@ -232,6 +243,7 @@ impl<'a, S: Sink> RcEnc<'a, S> {
     }
 }
 
+/// The decoder half of the range coder.
 struct RcDec<'a> {
     data: &'a [u8],
     pos: usize,
@@ -240,6 +252,7 @@ struct RcDec<'a> {
 }
 
 impl<'a> RcDec<'a> {
+    /// A decoder that has read the first four bytes of `data`.
     fn new(data: &'a [u8]) -> Self {
         let mut d = RcDec { data, pos: 0, range: 0xFFFF_FFFF, code: 0 };
         for _ in 0..4 {
@@ -248,12 +261,14 @@ impl<'a> RcDec<'a> {
         d
     }
 
+    /// The next byte, or 0 past the end.
     fn next(&mut self) -> u8 {
         let b = self.data.get(self.pos).copied().unwrap_or(0);
         self.pos += 1;
         b
     }
 
+    /// Decodes one bit with the probability `p` and adapts it.
     fn bit(&mut self, p: &mut u16) -> bool {
         let bound = (self.range >> 11) * (*p as u32);
         let bit = if self.code < bound {
@@ -301,6 +316,7 @@ pub struct Recorder {
     peak_raw: u8,
 }
 
+/// The value at position 32 of the first [`BINS`] bytes in ascending order.
 fn median64(v: &[u8]) -> u8 {
     let mut s = [0u8; BINS];
     s.copy_from_slice(&v[..BINS]);
@@ -571,6 +587,7 @@ impl Recorder {
         enc.finish()
     }
 
+    /// Writes the header and the coded levels to `out`; [`TooBig`] when they do not fit.
     fn write<S: Sink>(&self, t: &Tables, out: &mut S) -> Result<(), TooBig> {
         let mut file = [0u8; HEADER2 + MAX_BUCKETS / 8];
         let head = self.header(t, &mut file);
@@ -593,7 +610,7 @@ pub struct Event {
 /// Why a file could not be read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ParseError {
-    /// Does not start with `MSR1`, or is too short.
+    /// Does not start with `MSR2` or `MSR1`, or is shorter than the header of an `MSR1` file.
     NotARecording,
     /// The header or a section does not fit the file or the limits.
     Damaged,
@@ -1201,9 +1218,10 @@ mod tests {
         t
     }
 
-    /// Writes the files that ports of the reader and the recorder have to match byte for byte:
-    /// `tests/data/sweeprec-golden-sweeps.bin` (the input: u32 time in ms, 64 bytes, repeated) and
-    /// `sweeprec-golden.msr` (the file). Run with `GOLDEN_WRITE=1 cargo test -p maarse-core golden`.
+    /// Compares with the files that ports of the reader and the recorder have to match byte for byte:
+    /// `tests/data/sweeprec-golden-sweeps.bin` (the input: u32 time in ms, 64 bytes, repeated),
+    /// `sweeprec-golden.msr` (the file) and `sweeprec-golden-groups.txt` (its groups). Write them anew with
+    /// `GOLDEN_WRITE=1 cargo test -p maarse-core golden`.
     #[test]
     fn golden() {
         let rows = scene(300, 100);

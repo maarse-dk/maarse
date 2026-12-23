@@ -70,6 +70,7 @@ pub const fn frequency(midi: u8) -> u32 {
     if octave <= 9 { f >> (9 - octave) } else { f << (octave - 9) }
 }
 
+/// Builds the bytes of a tune from `(MIDI note, milliseconds)` pairs at compile time.
 macro_rules! tune {
     ($(($p:expr, $ms:expr)),*) => {{
         const N: &[[u8; 2]] = &[$(note($p, $ms)),*];
@@ -101,6 +102,7 @@ const SUM_OFF: usize = SLOTS_OFF + SLOTS * SLOT_LEN;
 pub const LEN: usize = SUM_OFF + 4;
 const _: () = assert!(LEN % 4 == 0);
 
+/// FNV-1a (32 bit) of the block up to the checksum, little endian.
 fn checksum(b: &[u8; LEN]) -> [u8; 4] {
     b[..SUM_OFF].iter().fold(0x811C_9DC5u32, |h, &x| (h ^ u32::from(x)).wrapping_mul(0x0100_0193)).to_le_bytes()
 }
@@ -115,6 +117,7 @@ pub fn check(b: &mut [u8; LEN]) {
     }
 }
 
+/// Writes the checksum of the block at its end.
 fn seal(b: &mut [u8; LEN]) {
     let sum = checksum(b);
     b[SUM_OFF..].copy_from_slice(&sum);

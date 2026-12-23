@@ -1828,172 +1828,172 @@ maarse-core/src/stamp.rs	tests::stamp_benchmark	1	function	6e5f7b66c4f6	b92d63d0
 maarse-core/src/stamp.rs	tests::valid_stamp_is_accepted_and_stripped	1	function	a56fbbf85772	302a98139538	read	reader-core-I		not needed	A valid stamp is accepted and stripped.
 maarse-core/src/stamp.rs	tests::wrong_or_missing_stamp_is_rejected	1	function	3070a51791be	f8ca45595112	read	reader-core-I		not needed	A wrong, missing or unknown stamp is refused.
 maarse-core/src/stamp.rs	verify	1	function	ceb6e0f2040c	28a1e9540e55	read	reader-core-I		comment
-maarse-core/src/sweeprec.rs	<top>	1	top	da5be904d911	c308c8aff2d4	listed
-maarse-core/src/sweeprec.rs	BINS	1	const	a3a456f46cf1	af59b6de4ada	listed
-maarse-core/src/sweeprec.rs	CELLS	1	const	e45c87c4076e	53623f900f6d	listed
-maarse-core/src/sweeprec.rs	CELL_BYTES	1	const	33f956be8653	0662b4892528	listed
-maarse-core/src/sweeprec.rs	Config	1	type	6ac7f4587bfb	3d9fce5cc665	listed
-maarse-core/src/sweeprec.rs	Event	1	type	89cb1b430ced	dbd130ac40f4	listed
-maarse-core/src/sweeprec.rs	Group	1	type	6cc15fd59f40	952e3e9e8b98	listed
-maarse-core/src/sweeprec.rs	HEADER2	1	const	0f5489b5c110	03e401659188	listed
-maarse-core/src/sweeprec.rs	HEADER_V1	1	const	9d2d87c4b80c	b6583bcf8e7e	listed
-maarse-core/src/sweeprec.rs	Kind	1	type	a2311768ac36	15ea61235233	listed
-maarse-core/src/sweeprec.rs	MAGIC	1	const	651d36afc3f3	2c9ca8add586	listed
-maarse-core/src/sweeprec.rs	MAGIC2	1	const	c17ccccb4772	63beb4817fde	listed
-maarse-core/src/sweeprec.rs	MAX_BUCKETS	1	const	1074f76b9ebb	479faea438e1	listed
-maarse-core/src/sweeprec.rs	MAX_BUCKETS_V1	1	const	69407a915b02	24e5a3f7879a	listed
-maarse-core/src/sweeprec.rs	MAX_DURATION_S	1	const	2cff4443d50d	deb1e31e33a9	listed
-maarse-core/src/sweeprec.rs	MAX_EVENTS	1	const	07d151709808	34f49a8cd4c5	listed
-maarse-core/src/sweeprec.rs	MAX_FILE	1	const	5464d1788947	0ed38c5e349a	listed
-maarse-core/src/sweeprec.rs	MAX_FILE_IN_PLACE	1	const	5b13c6ffdfd7	fce26f1ee32b	listed
-maarse-core/src/sweeprec.rs	MAX_GROUPS	1	const	3ab25c1b6155	6d5b84245306	listed
-maarse-core/src/sweeprec.rs	MIN_BUCKET_MS	1	const	c08124c81802	db613f0969b8	listed
-maarse-core/src/sweeprec.rs	PROBS	1	const	8ae9ab9d5219	d03dd9273680	listed
-maarse-core/src/sweeprec.rs	PROB_INIT	1	const	b4552e5fd315	2a5b6e633efe	listed
-maarse-core/src/sweeprec.rs	ParseError	1	type	9f4d6bcec0b2	23e5aef3f3d9	listed
-maarse-core/src/sweeprec.rs	RcDec	1	type	b92858e64eb3	81e9884f83ca	listed
-maarse-core/src/sweeprec.rs	RcDec::bit	1	function	4c8a9a6488bb	61682bcc6d9d	listed
-maarse-core/src/sweeprec.rs	RcDec::new	1	function	b0c892b601d4	6c10bb316de0	listed
-maarse-core/src/sweeprec.rs	RcDec::next	1	function	bfe9c5377cf0	86d33dd5a786	listed
-maarse-core/src/sweeprec.rs	RcEnc	1	type	7caa3c548691	f2a8af8a403f	listed
-maarse-core/src/sweeprec.rs	RcEnc::bit	1	function	669b6b1e8f8a	f1c0151e0053	listed
-maarse-core/src/sweeprec.rs	RcEnc::byte	1	function	c1902fd8016a	c439f850aa66	listed
-maarse-core/src/sweeprec.rs	RcEnc::finish	1	function	8717c70e104a	41f03b5a649e	listed
-maarse-core/src/sweeprec.rs	RcEnc::new	1	function	64c89b7230fc	8f272b100be1	listed
-maarse-core/src/sweeprec.rs	RcEnc::shift_low	1	function	2cf2e11b86cc	7548cfeedd9f	listed
-maarse-core/src/sweeprec.rs	Recorder	1	type	4e124df46e69	5499d548c534	listed
-maarse-core/src/sweeprec.rs	Recorder::bucket_ms	1	function	21dfdfd9dc74	64c2da696961	listed
-maarse-core/src/sweeprec.rs	Recorder::buckets	1	function	b8b977b5086d	1f8ec1612056	listed
-maarse-core/src/sweeprec.rs	Recorder::close_bucket	1	function	e40ac3cd4c93	21dc0b42ee86	listed
-maarse-core/src/sweeprec.rs	Recorder::code_profile	1	function	f51b188272ac	f978b3eecf98	listed
-maarse-core/src/sweeprec.rs	Recorder::empty	1	function	12e2da08290f	487660b28dc8	listed
-maarse-core/src/sweeprec.rs	Recorder::end	1	function	8dd1728a8990	5c0d4097dc66	listed
-maarse-core/src/sweeprec.rs	Recorder::finish	1	function	b47788efd030	33dcb0df4cad	listed
-maarse-core/src/sweeprec.rs	Recorder::finish_in_place	1	function	563b6073c081	fce6e1599032	listed
-maarse-core/src/sweeprec.rs	Recorder::finish_warm	1	function	5ec75bf327f0	64a278b5be94	listed
-maarse-core/src/sweeprec.rs	Recorder::floors	1	function	8ec7b538e94f	3e749c56d895	listed
-maarse-core/src/sweeprec.rs	Recorder::header	1	function	d6746f2f3184	91a34e8dfaa7	listed
-maarse-core/src/sweeprec.rs	Recorder::levels	1	function	57912797513f	bbc776ad8c7e	listed
-maarse-core/src/sweeprec.rs	Recorder::push	1	function	1a5f4f8f7d7f	a8be2247c072	listed
-maarse-core/src/sweeprec.rs	Recorder::start	1	function	716ef6e63721	6a591f15df15	listed
-maarse-core/src/sweeprec.rs	Recorder::sweeps	1	function	c5259b24915e	3b4cf73714a9	listed
-maarse-core/src/sweeprec.rs	Recorder::write	1	function	b38105a14f62	c8c70f371386	listed
-maarse-core/src/sweeprec.rs	Recording	1	type	a1cdc983e1e7	72f265c756e5	listed
-maarse-core/src/sweeprec.rs	Recording::cell	1	function	117958963014	7f9b93bbd25a	listed
-maarse-core/src/sweeprec.rs	Recording::find_events	1	function	0c55c59f1808	991a77860b23	listed
-maarse-core/src/sweeprec.rs	Recording::groups	1	function	e7e4cc5bbbad	2b8db355eeb7	listed
-maarse-core/src/sweeprec.rs	Recording::khz	1	function	91e2b7d44ac7	854d468afb04	listed
-maarse-core/src/sweeprec.rs	Recording::length_ms	1	function	19200dd4f84c	6d5b7bf6a9fd	listed
-maarse-core/src/sweeprec.rs	Recording::parse	1	function	21a122efd52c	25940e4994a2	listed
-maarse-core/src/sweeprec.rs	Recording::parse2	1	function	0c1e15509b89	4eabcfbdab10	listed
-maarse-core/src/sweeprec.rs	STEP_DB	1	const	bf6dd8e15fbe	b9878b9e5eae	listed
-maarse-core/src/sweeprec.rs	Severity	1	type	68064b8a03ed	e088ab745e80	listed
-maarse-core/src/sweeprec.rs	Sink	1	type	37f5b031f6fd	25af47ba9230	listed
-maarse-core/src/sweeprec.rs	SliceSink	1	type	77b8c2abe467	728635d99212	listed
-maarse-core/src/sweeprec.rs	SliceSink::put	1	function	8512a6bb9974	5e93036ae4aa	listed
-maarse-core/src/sweeprec.rs	Tables	1	type	04204c6f45f8	658230843b5f	listed
-maarse-core/src/sweeprec.rs	TooBig	1	type	79abe7f42a68	46a0f7d896a6	listed
-maarse-core/src/sweeprec.rs	Vec::put	1	function	e44720e90b54	e448af14d548	listed
-maarse-core/src/sweeprec.rs	WARM	1	const	c9e0b58ce8b6	d7386ca24afa	listed
-maarse-core/src/sweeprec.rs	WORK_LEN	1	const	4d0e2c28a7d0	986f309587f2	listed
-maarse-core/src/sweeprec.rs	W_CUR	1	const	7dcbc646b44f	d16456f65e43	listed
-maarse-core/src/sweeprec.rs	W_FLOOR	1	const	c7d5036f1e86	fd270eb4d170	listed
-maarse-core/src/sweeprec.rs	W_NONE	1	const	ab29c638742a	027d00f07adc	listed
-maarse-core/src/sweeprec.rs	W_OUT	1	const	39974ecb00e6	c2b16e5423a3	listed
-maarse-core/src/sweeprec.rs	W_WARM	1	const	9b711eebd9d9	0bcfc2ae2476	listed
-maarse-core/src/sweeprec.rs	Z_CTX	1	const	90947efd8797	2a402f50383f	listed
-maarse-core/src/sweeprec.rs	cell_get	1	function	b02119a4e98c	b29f7d5a617f	listed
-maarse-core/src/sweeprec.rs	cell_set	1	function	16688c56614a	44bbcc0cc1ec	listed
-maarse-core/src/sweeprec.rs	contexts	1	function	a1a95c58c5cb	8fdd6a894b75	listed
-maarse-core/src/sweeprec.rs	impl RcDec	1	type	a21d1ef31be3	67140824a540	listed
-maarse-core/src/sweeprec.rs	impl RcEnc	1	type	5c660f1e99fd	73a9605ccb1b	listed
-maarse-core/src/sweeprec.rs	impl Recorder	1	type	ca8a047031cc	0496fd4e8598	listed
-maarse-core/src/sweeprec.rs	impl Recording	1	type	9be521969875	6d6dd09db176	listed
-maarse-core/src/sweeprec.rs	impl Sink for SliceSink	1	type	f7479a7a061d	71d43c087737	listed
-maarse-core/src/sweeprec.rs	impl Sink for Vec	1	type	8ca41e562849	40ee44190394	listed
-maarse-core/src/sweeprec.rs	is_overload	1	function	229224e80fef	dda0db409fca	listed
-maarse-core/src/sweeprec.rs	median64	1	function	4ef8c380336c	78fe1ef0faa0	listed
-maarse-core/src/sweeprec.rs	tests	1	module	e66a48c8a66d	ad56c3d87f3b	listed
-maarse-core/src/sweeprec.rs	tests::Rig	1	type	fcc3e0340aed	f7a5f2544029	listed
-maarse-core/src/sweeprec.rs	tests::Rig::finish	1	function	e0b228c54e10	e748ddd8e3d7	listed
-maarse-core/src/sweeprec.rs	tests::Rig::finish_in_place	1	function	b96700592d64	b9701a3a611d	listed
-maarse-core/src/sweeprec.rs	tests::Rig::new	1	function	92cd37ec923b	a88dd341f7a8	listed
-maarse-core/src/sweeprec.rs	tests::Rig::push	1	function	3b20f47a275f	7474f7001760	listed
-maarse-core/src/sweeprec.rs	tests::a_short_recording_works_before_the_usual_peaks_are_known	1	function	aabd719cc704	48ecc680386d	listed
-maarse-core/src/sweeprec.rs	tests::finds_the_three_things	1	function	6e3d4943df3a	c791216a2c61	listed
-maarse-core/src/sweeprec.rs	tests::golden	1	function	9c6cee6cbb2b	0b4250f3906e	listed
-maarse-core/src/sweeprec.rs	tests::groups_text	1	function	e2585a806c7d	b6e86735875e	listed
-maarse-core/src/sweeprec.rs	tests::impl Rig	1	type	201b0dd35af6	655a0188dfa8	listed
-maarse-core/src/sweeprec.rs	tests::in_place_gives_the_same_file	1	function	9b356e936cc5	dedeb6b620d2	listed
-maarse-core/src/sweeprec.rs	tests::masked_sweeps_do_not_make_events	1	function	c28b23d02030	12a4a9e32b0d	listed
-maarse-core/src/sweeprec.rs	tests::nothing_recorded_is_a_valid_file	1	function	c1ac48bcb82e	398a535b87c7	listed
-maarse-core/src/sweeprec.rs	tests::overload_is_recognised	1	function	7915c9914cb5	24cb1617caa3	listed
-maarse-core/src/sweeprec.rs	tests::record	1	function	19bc836755b5	ca5e710d9c63	listed
-maarse-core/src/sweeprec.rs	tests::rejects_bad_input	1	function	2c12f710220a	5d84bc9d86ad	listed
-maarse-core/src/sweeprec.rs	tests::scene	1	function	0e543ff5f216	fdde2f153adf	listed
-maarse-core/src/sweeprec.rs	tests::small_file_and_roundtrip	1	function	2f6e44becc44	211a1f80dbf5	listed
-maarse-core/src/sweeprec.rs	tests::the_file_decodes_to_the_cells_the_recorder_made	1	function	1e36fd0eb03f	4c0a15bbec0c	listed
-maarse-core/src/textz.rs	<top>	1	top	fa18ad79b395	e3b0c44298fc	listed
-maarse-core/src/textz.rs	BOOK	1	const	bcac782e15fd	dab8f3089b90	listed
-maarse-core/src/textz.rs	CODES	1	const	dbaafef55091	a1933fe9c5a7	listed
-maarse-core/src/textz.rs	ESC	1	const	e4a7f8c4415d	63a1fdda0e6f	listed
-maarse-core/src/textz.rs	RUN	1	const	3861ce1e745a	dacb6fd5d7f9	listed
-maarse-core/src/textz.rs	compress	1	function	a63e9ec72fd6	d01cca0ddfc4	listed
-maarse-core/src/textz.rs	decompress	1	function	9bf6a20bce6c	a182793415f6	listed
-maarse-core/src/textz.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	listed
-maarse-core/src/textz.rs	tests::SAMPLES	1	const	b886c1a46632	8d92d413e01b	listed
-maarse-core/src/textz.rs	tests::odd_input_does_not_panic	1	function	d15647c2e622	9da4d5f4b130	listed
-maarse-core/src/textz.rs	tests::roundtrip_and_ratio	1	function	19812e1d7c0d	2868dee670e1	listed
-maarse-core/src/tones.rs	<top>	1	top	1e24052b1599	e3b0c44298fc	listed
-maarse-core/src/tones.rs	BUILT_IN	1	const	3c4671839894	b80c285ba992	listed
-maarse-core/src/tones.rs	DEFAULT_KINDS	1	const	974c35e47495	2233bb37f9d1	listed
-maarse-core/src/tones.rs	KINDS	1	const	96276b80fbf3	69edf271d1c7	listed
-maarse-core/src/tones.rs	KINDS_OFF	1	const	28e5f0d886b4	3dc939f32006	listed
-maarse-core/src/tones.rs	LEN	1	const	5deb5ed0af8e	1ae5e25c209f	listed
-maarse-core/src/tones.rs	MAGIC	1	const	2a34fefbeb8e	499394ce52b5	listed
-maarse-core/src/tones.rs	MAX_BYTES	1	const	0fecc94165a4	cfe1e678ade4	listed
-maarse-core/src/tones.rs	MAX_MS	1	const	b34ac6644128	622326af3fb8	listed
-maarse-core/src/tones.rs	MAX_NAME	1	const	96a248a0a9ae	74dc2a8d81f1	listed
-maarse-core/src/tones.rs	MAX_NOTES	1	const	d67c75978110	af59b6de4ada	listed
-maarse-core/src/tones.rs	NAME_OFF	1	const	2c1658256597	1bac69d6ba27	listed
-maarse-core/src/tones.rs	NOTES_OFF	1	const	56bda3119a7b	87e60ef64aba	listed
-maarse-core/src/tones.rs	OWN	1	const	003485e2c94c	2e69ec5eba76	listed
-maarse-core/src/tones.rs	PLAY_NOTES	1	const	4f370d2f6e59	23c102bd5494	listed
-maarse-core/src/tones.rs	SILENT	1	const	e38da70c1501	7c31aedc189d	listed
-maarse-core/src/tones.rs	SLOTS	1	const	879ad8b28aee	69edf271d1c7	listed
-maarse-core/src/tones.rs	SLOTS_OFF	1	const	c919dd4d1536	34beae310e7e	listed
-maarse-core/src/tones.rs	SLOT_LEN	1	const	1e3a5b4179cc	d2353aef37b2	listed
-maarse-core/src/tones.rs	SUM_OFF	1	const	7972a4796227	e6f8a3a39e3d	listed
-maarse-core/src/tones.rs	_	1	const	7ccfca3026fb	b7f732945676	listed
-maarse-core/src/tones.rs	check	1	function	c14dc2b8c83e	c71c04d2673a	listed
-maarse-core/src/tones.rs	checksum	1	function	ae4c5468dd1e	1d18ab2011bc	listed
-maarse-core/src/tones.rs	frequency	1	function	f1cf09ca3c2e	7391e6e10934	listed
-maarse-core/src/tones.rs	kind	1	module	ba756b02b9fe	4a55b8ef4409	listed
-maarse-core/src/tones.rs	kind::CHANNEL	1	const	b1d82e1273d4	6470db2ac7ef	listed
-maarse-core/src/tones.rs	kind::CHECK_IN	1	const	d1fc2836c8f1	07359e3abf39	listed
-maarse-core/src/tones.rs	kind::DIRECT	1	const	7222624ae659	7c31aedc189d	listed
-maarse-core/src/tones.rs	kind::GROUP	1	const	4d5d71c47638	2630f9ef7fd9	listed
-maarse-core/src/tones.rs	kind::MENTION	1	const	960ce077b45d	53ecdce4432c	listed
-maarse-core/src/tones.rs	kind::MESHCORE	1	const	8a2f21a4714e	5519ea2cefde	listed
-maarse-core/src/tones.rs	kind::SENSOR	1	const	6333c9ce539f	f16f4e919580	listed
-maarse-core/src/tones.rs	kind::WARNING	1	const	19fe14d168aa	d3fac544d081	listed
-maarse-core/src/tones.rs	kinds	1	function	9f02d7f18436	114e16ddceaa	listed
-maarse-core/src/tones.rs	mentions	1	function	62a6c0cea8e2	203b70cfc7e7	listed
-maarse-core/src/tones.rs	note	1	function	8e5d037aacaf	07cf9b1decd5	listed
-maarse-core/src/tones.rs	notes	1	function	bb291c894706	c62cccb35ad1	listed
-maarse-core/src/tones.rs	seal	1	function	0340763132f8	8560320f47e4	listed
-maarse-core/src/tones.rs	set_kinds	1	function	835a37db9843	6b87c00aa85d	listed
-maarse-core/src/tones.rs	set_slot	1	function	25d23f9a0647	848a29e99773	listed
-maarse-core/src/tones.rs	slot	1	function	f3ffad989e1f	93fb08445e41	listed
-maarse-core/src/tones.rs	tests	1	module	8a8d0e9fdc6a	8cc56f39fcda	listed
-maarse-core/src/tones.rs	tests::built_in_tones_are_valid	1	function	6935b072a183	cdc6d963a0f9	listed
-maarse-core/src/tones.rs	tests::empty	1	function	2ebb4b64a464	56cba2b696eb	listed
-maarse-core/src/tones.rs	tests::mention	1	function	a33ed1086e28	ff53411004a4	listed
-maarse-core/src/tones.rs	tests::notes_and_frequencies	1	function	94f5d1d7dfb7	5591deacc747	listed
-maarse-core/src/tones.rs	tests::own_tones_and_choices	1	function	d775d036bbe2	89eb641707e1	listed
-maarse-core/src/tones.rs	tone	1	function	aacb9c96ee74	3fef2fa6b5d0	listed
-maarse-core/src/tones.rs	tune	1	macro	c0281736345c	f9891a6d1590	listed
-maarse-core/src/tones.rs	urgent	1	function	b21d9c2bf3aa	28f83b08030b	listed
-maarse-core/src/tones.rs	valid	1	function	eb8b15e3179b	0d7c6c3b4de9	listed
-maarse-core/tests/region_vectors.rs	<top>	1	top	6138e7cf4eb9	1b79a3107bf6	listed
-maarse-core/tests/region_vectors.rs	region_id_matches_the_shared_vectors	1	function	d5b12d91f863	3fde2cb1e786	listed
+maarse-core/src/sweeprec.rs	<top>	1	top	da5be904d911	c308c8aff2d4	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	BINS	1	const	a3a456f46cf1	af59b6de4ada	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	CELLS	1	const	e45c87c4076e	53623f900f6d	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	CELL_BYTES	1	const	33f956be8653	0662b4892528	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Config	1	type	6ac7f4587bfb	3d9fce5cc665	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Event	1	type	89cb1b430ced	dbd130ac40f4	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Group	1	type	6cc15fd59f40	952e3e9e8b98	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	HEADER2	1	const	0f5489b5c110	03e401659188	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	HEADER_V1	1	const	9d2d87c4b80c	b6583bcf8e7e	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Kind	1	type	a2311768ac36	15ea61235233	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAGIC	1	const	651d36afc3f3	2c9ca8add586	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAGIC2	1	const	c17ccccb4772	63beb4817fde	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAX_BUCKETS	1	const	1074f76b9ebb	479faea438e1	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAX_BUCKETS_V1	1	const	69407a915b02	24e5a3f7879a	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAX_DURATION_S	1	const	2cff4443d50d	deb1e31e33a9	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAX_EVENTS	1	const	07d151709808	34f49a8cd4c5	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAX_FILE	1	const	b7f5151fc652	0ed38c5e349a	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAX_FILE_IN_PLACE	1	const	5b13c6ffdfd7	fce26f1ee32b	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MAX_GROUPS	1	const	3ab25c1b6155	6d5b84245306	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	MIN_BUCKET_MS	1	const	c08124c81802	db613f0969b8	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	PROBS	1	const	8ae9ab9d5219	d03dd9273680	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	PROB_INIT	1	const	b4552e5fd315	2a5b6e633efe	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	ParseError	1	type	500c02c23301	23e5aef3f3d9	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcDec	1	type	12b79b2b6984	81e9884f83ca	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcDec::bit	1	function	267e9223b30b	61682bcc6d9d	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcDec::new	1	function	7e93251f2cc1	6c10bb316de0	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcDec::next	1	function	0be6863f5a0a	86d33dd5a786	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcEnc	1	type	3b4828622926	f2a8af8a403f	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcEnc::bit	1	function	323189e5147d	f1c0151e0053	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcEnc::byte	1	function	fd29e8f89a97	c439f850aa66	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcEnc::finish	1	function	2e7d3b5e011b	41f03b5a649e	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcEnc::new	1	function	3d9e414beb09	8f272b100be1	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	RcEnc::shift_low	1	function	8729a09d412f	7548cfeedd9f	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder	1	type	4e124df46e69	5499d548c534	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::bucket_ms	1	function	21dfdfd9dc74	64c2da696961	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::buckets	1	function	b8b977b5086d	1f8ec1612056	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::close_bucket	1	function	e40ac3cd4c93	21dc0b42ee86	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::code_profile	1	function	f51b188272ac	f978b3eecf98	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::empty	1	function	12e2da08290f	487660b28dc8	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::end	1	function	8dd1728a8990	5c0d4097dc66	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::finish	1	function	b47788efd030	33dcb0df4cad	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::finish_in_place	1	function	563b6073c081	fce6e1599032	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::finish_warm	1	function	5ec75bf327f0	64a278b5be94	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::floors	1	function	8ec7b538e94f	3e749c56d895	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::header	1	function	d6746f2f3184	91a34e8dfaa7	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::levels	1	function	57912797513f	bbc776ad8c7e	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::push	1	function	1a5f4f8f7d7f	a8be2247c072	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::start	1	function	716ef6e63721	6a591f15df15	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::sweeps	1	function	c5259b24915e	3b4cf73714a9	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recorder::write	1	function	57f3abff9ae1	c8c70f371386	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recording	1	type	a1cdc983e1e7	72f265c756e5	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recording::cell	1	function	117958963014	7f9b93bbd25a	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recording::find_events	1	function	0c55c59f1808	991a77860b23	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recording::groups	1	function	e7e4cc5bbbad	2b8db355eeb7	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recording::khz	1	function	91e2b7d44ac7	854d468afb04	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recording::length_ms	1	function	19200dd4f84c	6d5b7bf6a9fd	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recording::parse	1	function	21a122efd52c	25940e4994a2	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Recording::parse2	1	function	0c1e15509b89	4eabcfbdab10	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	STEP_DB	1	const	bf6dd8e15fbe	b9878b9e5eae	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Severity	1	type	68064b8a03ed	e088ab745e80	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Sink	1	type	37f5b031f6fd	25af47ba9230	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	SliceSink	1	type	5bde6049482a	728635d99212	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	SliceSink::put	1	function	33cb3cc708f3	5e93036ae4aa	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Tables	1	type	04204c6f45f8	658230843b5f	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	TooBig	1	type	79abe7f42a68	46a0f7d896a6	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	Vec::put	1	function	6111291e3c89	e448af14d548	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	WARM	1	const	c9e0b58ce8b6	d7386ca24afa	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	WORK_LEN	1	const	4d0e2c28a7d0	986f309587f2	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	W_CUR	1	const	7dcbc646b44f	d16456f65e43	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	W_FLOOR	1	const	c7d5036f1e86	fd270eb4d170	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	W_NONE	1	const	ab29c638742a	027d00f07adc	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	W_OUT	1	const	39974ecb00e6	c2b16e5423a3	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	W_WARM	1	const	9b711eebd9d9	0bcfc2ae2476	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	Z_CTX	1	const	90947efd8797	2a402f50383f	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	cell_get	1	function	54d07ddb15ba	b29f7d5a617f	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	cell_set	1	function	d53ed5e9fb0f	44bbcc0cc1ec	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	contexts	1	function	a1a95c58c5cb	8fdd6a894b75	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	impl RcDec	1	type	a21d1ef31be3	67140824a540	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	impl RcEnc	1	type	5c660f1e99fd	73a9605ccb1b	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	impl Recorder	1	type	ca8a047031cc	0496fd4e8598	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	impl Recording	1	type	9be521969875	6d6dd09db176	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	impl Sink for SliceSink	1	type	f7479a7a061d	71d43c087737	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	impl Sink for Vec	1	type	8ca41e562849	40ee44190394	read	reader-core-K		not needed
+maarse-core/src/sweeprec.rs	is_overload	1	function	229224e80fef	dda0db409fca	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	median64	1	function	f2bd75b7940a	78fe1ef0faa0	read	reader-core-K		comment
+maarse-core/src/sweeprec.rs	tests	1	module	e66a48c8a66d	ad56c3d87f3b	read	reader-core-K		not needed	Tests of the recorder and reader.
+maarse-core/src/sweeprec.rs	tests::Rig	1	type	fcc3e0340aed	f7a5f2544029	read	reader-core-K		comment	A recorder with its tables, for tests.
+maarse-core/src/sweeprec.rs	tests::Rig::finish	1	function	e0b228c54e10	e748ddd8e3d7	read	reader-core-K		not needed	Test helper: finishes into a vector.
+maarse-core/src/sweeprec.rs	tests::Rig::finish_in_place	1	function	b96700592d64	b9701a3a611d	read	reader-core-K		not needed	Test helper: finishes in place and copies the file.
+maarse-core/src/sweeprec.rs	tests::Rig::new	1	function	92cd37ec923b	a88dd341f7a8	read	reader-core-K		not needed	Test helper: a started rig, or None.
+maarse-core/src/sweeprec.rs	tests::Rig::push	1	function	3b20f47a275f	7474f7001760	read	reader-core-K		not needed	Test helper: pushes a sweep.
+maarse-core/src/sweeprec.rs	tests::a_short_recording_works_before_the_usual_peaks_are_known	1	function	aabd719cc704	48ecc680386d	read	reader-core-K		not needed	A recording shorter than the warm-up still shows the carrier.
+maarse-core/src/sweeprec.rs	tests::finds_the_three_things	1	function	6e3d4943df3a	c791216a2c61	read	reader-core-K		not needed	The carrier, the periodic burst and the rising noise are found as groups.
+maarse-core/src/sweeprec.rs	tests::golden	1	function	f6d423567885	0b4250f3906e	read	reader-core-K		comment	The recorder still makes the golden files.
+maarse-core/src/sweeprec.rs	tests::groups_text	1	function	e2585a806c7d	b6e86735875e	read	reader-core-K		comment	Test helper: one line of text per group.
+maarse-core/src/sweeprec.rs	tests::impl Rig	1	type	201b0dd35af6	655a0188dfa8	read	reader-core-K		not needed	Methods of the test rig.
+maarse-core/src/sweeprec.rs	tests::in_place_gives_the_same_file	1	function	9b356e936cc5	dedeb6b620d2	read	reader-core-K		not needed	Finishing in place gives the same bytes as finishing into a vector.
+maarse-core/src/sweeprec.rs	tests::masked_sweeps_do_not_make_events	1	function	c28b23d02030	12a4a9e32b0d	read	reader-core-K		not needed	Masked sweeps make no events and are marked in the file.
+maarse-core/src/sweeprec.rs	tests::nothing_recorded_is_a_valid_file	1	function	c1ac48bcb82e	398a535b87c7	read	reader-core-K		not needed	A recording without sweeps still reads back.
+maarse-core/src/sweeprec.rs	tests::overload_is_recognised	1	function	7915c9914cb5	24cb1617caa3	read	reader-core-K		not needed	Overload needs enough strong valid steps.
+maarse-core/src/sweeprec.rs	tests::record	1	function	19bc836755b5	ca5e710d9c63	read	reader-core-K		not needed	Test helper: records the test scene and returns rig and file.
+maarse-core/src/sweeprec.rs	tests::rejects_bad_input	1	function	2c12f710220a	5d84bc9d86ad	read	reader-core-K		not needed	Bad files and configurations are refused.
+maarse-core/src/sweeprec.rs	tests::scene	1	function	0e543ff5f216	fdde2f153adf	read	reader-core-K		comment	Test helper: a fixed test scene of sweep rows.
+maarse-core/src/sweeprec.rs	tests::small_file_and_roundtrip	1	function	2f6e44becc44	211a1f80dbf5	read	reader-core-K		not needed	A five-minute scene gives a small file that reads back its header and duty.
+maarse-core/src/sweeprec.rs	tests::the_file_decodes_to_the_cells_the_recorder_made	1	function	1e36fd0eb03f	4c0a15bbec0c	read	reader-core-K		not needed	The decoded cells equal those the recorder made.
+maarse-core/src/textz.rs	<top>	1	top	fa18ad79b395	e3b0c44298fc	read	reader-core-K		comment
+maarse-core/src/textz.rs	BOOK	1	const	bcac782e15fd	dab8f3089b90	read	reader-core-K		comment
+maarse-core/src/textz.rs	CODES	1	const	dbaafef55091	a1933fe9c5a7	read	reader-core-K		not needed
+maarse-core/src/textz.rs	ESC	1	const	e4a7f8c4415d	63a1fdda0e6f	read	reader-core-K		not needed
+maarse-core/src/textz.rs	RUN	1	const	3861ce1e745a	dacb6fd5d7f9	read	reader-core-K		not needed
+maarse-core/src/textz.rs	compress	1	function	a63e9ec72fd6	d01cca0ddfc4	read	reader-core-K		comment
+maarse-core/src/textz.rs	decompress	1	function	9bf6a20bce6c	a182793415f6	read	reader-core-K		comment
+maarse-core/src/textz.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	read	reader-core-K		not needed	Tests of the text compression.
+maarse-core/src/textz.rs	tests::SAMPLES	1	const	b886c1a46632	8d92d413e01b	read	reader-core-K		not needed	Sample Danish and English chat messages.
+maarse-core/src/textz.rs	tests::odd_input_does_not_panic	1	function	d15647c2e622	9da4d5f4b130	read	reader-core-K		not needed	All byte values round-trip if shorter, and a cut run is refused.
+maarse-core/src/textz.rs	tests::roundtrip_and_ratio	1	function	19812e1d7c0d	2868dee670e1	read	reader-core-K		not needed	Samples round-trip and the total gets clearly shorter.
+maarse-core/src/tones.rs	<top>	1	top	1e24052b1599	e3b0c44298fc	read	reader-core-K		comment
+maarse-core/src/tones.rs	BUILT_IN	1	const	3c4671839894	b80c285ba992	read	reader-core-K		comment
+maarse-core/src/tones.rs	DEFAULT_KINDS	1	const	974c35e47495	2233bb37f9d1	read	reader-core-K		comment
+maarse-core/src/tones.rs	KINDS	1	const	96276b80fbf3	69edf271d1c7	read	reader-core-K		not needed
+maarse-core/src/tones.rs	KINDS_OFF	1	const	28e5f0d886b4	3dc939f32006	read	reader-core-K		not needed
+maarse-core/src/tones.rs	LEN	1	const	5deb5ed0af8e	1ae5e25c209f	read	reader-core-K		comment
+maarse-core/src/tones.rs	MAGIC	1	const	2a34fefbeb8e	499394ce52b5	read	reader-core-K		not needed
+maarse-core/src/tones.rs	MAX_BYTES	1	const	0fecc94165a4	cfe1e678ade4	read	reader-core-K		not needed
+maarse-core/src/tones.rs	MAX_MS	1	const	b34ac6644128	622326af3fb8	read	reader-core-K		not needed
+maarse-core/src/tones.rs	MAX_NAME	1	const	96a248a0a9ae	74dc2a8d81f1	read	reader-core-K		not needed
+maarse-core/src/tones.rs	MAX_NOTES	1	const	d67c75978110	af59b6de4ada	read	reader-core-K		not needed
+maarse-core/src/tones.rs	NAME_OFF	1	const	2c1658256597	1bac69d6ba27	read	reader-core-K		not needed
+maarse-core/src/tones.rs	NOTES_OFF	1	const	56bda3119a7b	87e60ef64aba	read	reader-core-K		not needed
+maarse-core/src/tones.rs	OWN	1	const	003485e2c94c	2e69ec5eba76	read	reader-core-K		not needed
+maarse-core/src/tones.rs	PLAY_NOTES	1	const	4f370d2f6e59	23c102bd5494	read	reader-core-K		comment
+maarse-core/src/tones.rs	SILENT	1	const	e38da70c1501	7c31aedc189d	read	reader-core-K		comment
+maarse-core/src/tones.rs	SLOTS	1	const	879ad8b28aee	69edf271d1c7	read	reader-core-K		not needed
+maarse-core/src/tones.rs	SLOTS_OFF	1	const	c919dd4d1536	34beae310e7e	read	reader-core-K		not needed
+maarse-core/src/tones.rs	SLOT_LEN	1	const	1e3a5b4179cc	d2353aef37b2	read	reader-core-K		not needed
+maarse-core/src/tones.rs	SUM_OFF	1	const	7972a4796227	e6f8a3a39e3d	read	reader-core-K		not needed
+maarse-core/src/tones.rs	_	1	const	7ccfca3026fb	b7f732945676	read	reader-core-K		not needed
+maarse-core/src/tones.rs	check	1	function	c14dc2b8c83e	c71c04d2673a	read	reader-core-K		comment
+maarse-core/src/tones.rs	checksum	1	function	aafd3a51a1f5	1d18ab2011bc	read	reader-core-K		comment
+maarse-core/src/tones.rs	frequency	1	function	f1cf09ca3c2e	7391e6e10934	read	reader-core-K		comment
+maarse-core/src/tones.rs	kind	1	module	ba756b02b9fe	4a55b8ef4409	read	reader-core-K		comment
+maarse-core/src/tones.rs	kind::CHANNEL	1	const	b1d82e1273d4	6470db2ac7ef	read	reader-core-K		not needed
+maarse-core/src/tones.rs	kind::CHECK_IN	1	const	d1fc2836c8f1	07359e3abf39	read	reader-core-K		not needed
+maarse-core/src/tones.rs	kind::DIRECT	1	const	7222624ae659	7c31aedc189d	read	reader-core-K		not needed
+maarse-core/src/tones.rs	kind::GROUP	1	const	4d5d71c47638	2630f9ef7fd9	read	reader-core-K		not needed
+maarse-core/src/tones.rs	kind::MENTION	1	const	960ce077b45d	53ecdce4432c	read	reader-core-K		not needed
+maarse-core/src/tones.rs	kind::MESHCORE	1	const	8a2f21a4714e	5519ea2cefde	read	reader-core-K		not needed
+maarse-core/src/tones.rs	kind::SENSOR	1	const	6333c9ce539f	f16f4e919580	read	reader-core-K		not needed
+maarse-core/src/tones.rs	kind::WARNING	1	const	19fe14d168aa	d3fac544d081	read	reader-core-K		not needed
+maarse-core/src/tones.rs	kinds	1	function	9f02d7f18436	114e16ddceaa	read	reader-core-K		comment
+maarse-core/src/tones.rs	mentions	1	function	62a6c0cea8e2	203b70cfc7e7	read	reader-core-K		comment
+maarse-core/src/tones.rs	note	1	function	8e5d037aacaf	07cf9b1decd5	read	reader-core-K		comment
+maarse-core/src/tones.rs	notes	1	function	bb291c894706	c62cccb35ad1	read	reader-core-K		comment
+maarse-core/src/tones.rs	seal	1	function	5c4dd8add9b7	8560320f47e4	read	reader-core-K		comment
+maarse-core/src/tones.rs	set_kinds	1	function	835a37db9843	6b87c00aa85d	read	reader-core-K		comment
+maarse-core/src/tones.rs	set_slot	1	function	25d23f9a0647	848a29e99773	read	reader-core-K		comment
+maarse-core/src/tones.rs	slot	1	function	f3ffad989e1f	93fb08445e41	read	reader-core-K		comment
+maarse-core/src/tones.rs	tests	1	module	8a8d0e9fdc6a	8cc56f39fcda	read	reader-core-K		not needed	Tests of the tones.
+maarse-core/src/tones.rs	tests::built_in_tones_are_valid	1	function	6935b072a183	cdc6d963a0f9	read	reader-core-K		not needed	Built-in tones are valid and every default kind holds a tone.
+maarse-core/src/tones.rs	tests::empty	1	function	2ebb4b64a464	56cba2b696eb	read	reader-core-K		not needed	Test helper: a checked empty block.
+maarse-core/src/tones.rs	tests::mention	1	function	a33ed1086e28	ff53411004a4	read	reader-core-K		not needed	Name mentions with and without brackets.
+maarse-core/src/tones.rs	tests::notes_and_frequencies	1	function	94f5d1d7dfb7	5591deacc747	read	reader-core-K		not needed	Note encoding, validity limits and frequencies.
+maarse-core/src/tones.rs	tests::own_tones_and_choices	1	function	d775d036bbe2	89eb641707e1	read	reader-core-K		not needed	Own slots, kind choices and checksum recovery.
+maarse-core/src/tones.rs	tone	1	function	aacb9c96ee74	3fef2fa6b5d0	read	reader-core-K		comment
+maarse-core/src/tones.rs	tune	1	macro	0e5b9451449f	f9891a6d1590	read	reader-core-K		comment
+maarse-core/src/tones.rs	urgent	1	function	b21d9c2bf3aa	28f83b08030b	read	reader-core-K		comment
+maarse-core/src/tones.rs	valid	1	function	eb8b15e3179b	0d7c6c3b4de9	read	reader-core-K		comment
+maarse-core/tests/region_vectors.rs	<top>	1	top	6138e7cf4eb9	1b79a3107bf6	read	reader-core-K		not needed	Region ids against the shared vector file.
+maarse-core/tests/region_vectors.rs	region_id_matches_the_shared_vectors	1	function	d5b12d91f863	3fde2cb1e786	read	reader-core-K		not needed	Every region name in the vector file gives its id.
