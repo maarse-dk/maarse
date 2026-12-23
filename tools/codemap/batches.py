@@ -67,8 +67,8 @@ def _wants(piece, row, role):
     if role == "read":
         if not row or row["status"] == "listed":
             return True
-        return row["code_hash"] != piece["code_hash"]
-    if not row or row["status"] != "read" or row["code_hash"] != piece["code_hash"]:
+        return row["hash"] != piece["hash"]  # stale: the code or only its comment changed
+    if not row or row["status"] != "read" or row["hash"] != piece["hash"]:
         return False
     return not piece["test"] or int(piece["hash"], 16) % TEST_SAMPLE == 0
 

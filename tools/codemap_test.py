@@ -310,6 +310,13 @@ class Batches(Repo):
         self.submit({"role": "read", "component": "lib", "by": "a",
                      "rows": [self.reader_row(long_one, ranges=[[1, 33, "Sets values from 100."]])]})
 
+    def test_edited_comment_is_handed_out_again(self):
+        self.read_everything()
+        text = (self.root / "src/lib.rs").read_text(encoding="utf-8")
+        for path in ("src/lib.rs", "web/copy.rs"):
+            self.write(path, text.replace("Adds one.", "Adds one to x."))
+        self.assertIn("add_one", batches.next_batch(self.index(), "lib", "read"))
+
     def test_record_refuses_changed_code(self):
         batch = batches.next_batch(self.index(), "lib", "read").split()[1]
         handed = batches.load_claims(self.index())["batches"][batch]["handed"]
