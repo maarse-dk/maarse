@@ -47,6 +47,7 @@ const QUEUE: usize = 4;
 /// command that waits for the node (the host sends it after a report) can arrive.
 const OUTPUT_LISTEN: Duration = Duration::from_secs(12);
 const CHUNK: usize = 180;
+/// Room for the stored owners: up to four of flag, slot, master identity, list length and device list.
 pub(super) const OWNERS_MAX: usize = 4 * (2 + 64 + 1 + 137);
 /// The `uid` of the calibration message in `pending`.
 const CALIB: u8 = 0;
@@ -58,6 +59,7 @@ const SERVER_BIT: u8 = 1 << SERVER;
 /// Without an acknowledgement from the server this long, the owners get it.
 const SERVER_WAIT: Duration = Duration::from_secs(20);
 
+/// An owner of the node: the person's master identity and their newest device list, if one has arrived.
 #[derive(Clone)]
 pub(super) struct Owner {
     master: PublicIdentity,
@@ -65,14 +67,17 @@ pub(super) struct Owner {
 }
 
 impl Owner {
+    /// The owner's person address.
     fn person(&self) -> Address {
         self.master.address()
     }
+    /// Is `device` on the owner's list of active devices?
     fn has(&self, device: &Address) -> bool {
         self.list.as_ref().is_some_and(|l| l.active().any(|d| d == *device))
     }
 }
 
+/// Where the measuring cycle stands.
 enum Phase {
     Idle,
     Sampling(Instant),
@@ -113,6 +118,7 @@ fn out_until(now: Instant, since: Instant, secs: u16, max_s: u16) -> Option<Inst
     }
 }
 
+/// A message sent to a recipient slot that waits for its acknowledgement.
 struct Pending {
     id: u64,
     owner: u8,
@@ -122,6 +128,7 @@ struct Pending {
     late: bool,
 }
 
+/// The sensor state of the node: owners, program, running cycle and what waits to be sent.
 pub(super) struct Sensor {
     owners: [Option<Owner>; 4],
     program: Vec<u8, MAX_RECIPE>,
@@ -194,11 +201,13 @@ fn slot(now_s: u32, interval_s: u32) -> u32 {
     (now_s + interval_s / 2) / interval_s.max(1)
 }
 
+/// Seconds of the sensor clock: the time since boot added to `bus::MONO_BASE_S`.
 pub(super) fn mono_s() -> u32 {
     bus::MONO_BASE_S.load(Relaxed).wrapping_add(Instant::now().as_secs() as u32)
 }
 
 impl Sensor {
+    /// No program and no owners; the first cycle is due in 10 s.
     pub(super) fn new() -> Self {
         Sensor {
             owners: [None, None, None, None],
@@ -234,14 +243,17 @@ impl Sensor {
         }
     }
 
+    /// Is any output switched on?
     fn any_output_on(&self) -> bool {
         self.outs.iter().any(|o| o.on)
     }
 
+    /// Does the program have outputs?
     fn has_outputs(&self) -> bool {
         self.parsed().is_some_and(|p| !p.outputs().is_empty())
     }
 
+    /// The stored program, parsed; `None` if there is none or it is not valid.
     fn parsed(&self) -> Option<Program<'_>> {
         Program::parse(&self.program).ok()
     }
@@ -259,6 +271,7 @@ impl Sensor {
         self.owners.iter().flatten().find(|o| o.has(device)).map(|o| o.person())
     }
 
+    /// Is `person` one of the owners?
     pub(super) fn is_owner_person(&self, person: &Address) -> bool {
         if !SENSOR {
             return false;
@@ -266,6 +279,7 @@ impl Sensor {
         self.owners.iter().flatten().any(|o| o.person() == *person)
     }
 
+    /// How many owners there are.
     pub(super) fn owner_count(&self) -> u8 {
         if !SENSOR {
             return 0;
@@ -291,6 +305,7 @@ impl Sensor {
         Some(self.outs.iter().filter_map(|o| o.until).fold(next, Instant::min))
     }
 
+    /// The stored form of the owners (see [`OWNERS_MAX`]).
     fn owners_blob(&self) -> Vec<u8, OWNERS_MAX> {
         let mut v = Vec::new();
         for (slot, o) in self.owners.iter().enumerate() {
@@ -304,6 +319,7 @@ impl Sensor {
         v
     }
 
+    /// Reads what `owners_blob` made; a device list that is not signed by its owner is left out.
     fn load_owners(&mut self, mut b: &[u8]) {
         self.owners = [None, None, None, None];
         while b.len() >= 2 + 64 + 1 {
@@ -421,6 +437,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         bus::SENSOR_STATE.lock(|st| *st.borrow_mut() = blob);
     }
 
+    /// The status told to clients and owners.
     fn sensor_status(&self) -> Status {
         let s = &self.sensor;
         let mut flags = 0;
@@ -448,8 +465,9 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// A sensor command from the connected client (`local`) or from an owner
-    /// far away. Returns the answers as (`op::EV_*`, data).
+    /// A sensor command from the connected client (`local`) or, far away, from
+    /// an owner or another administrator of the node. `local` changes nothing.
+    /// Returns the answers as (`op::EV_*`, data).
     pub(super) fn sensor_exec(&mut self, local: bool, op: u8, data: &[u8]) -> Vec<(u8, Text), 6> {
         if !SENSOR {
             return Default::default();
@@ -667,11 +685,13 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Writes the owners to flash and returns the sensor error code.
     fn sensor_save_owners(&mut self) -> u8 {
         let blob = self.sensor.owners_blob();
         if self.settings.save_owners(&blob) { sensor::error::NONE } else { sensor::error::STORAGE }
     }
 
+    /// The owners as an `EV_OWNERS` answer: slot, person, list version and number of devices of each.
     fn owners_event(&self) -> (u8, Text) {
         let mut d = Text::new();
         for (slot, o) in self.sensor.owners.iter().enumerate() {
@@ -883,10 +903,12 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.sensor_send_all();
     }
 
+    /// Sends a sensor message to the connected clients.
     fn sensor_emit(&self, msg: &[u8]) {
         emit(&Event::Sensor { node: Address([0; 16]), op: op::EV_MESSAGE, data: Text::from_slice(msg).unwrap_or_default() });
     }
 
+    /// The calibration message: its type, the program's checksum and the calibration bytes.
     fn sensor_calib(&self) -> Vec<u8, { 3 + MAX_CAL }> {
         let mut v = Vec::new();
         let _ = v.push(OP_CALIB);
@@ -943,6 +965,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         best
     }
 
+    /// Is message `uid` already on its way to recipient slot `owner`?
     fn sensor_in_flight(&self, owner: usize, uid: u8) -> bool {
         self.sensor.pending.iter().any(|p| !p.late && p.owner as usize == owner && p.uid == uid)
     }

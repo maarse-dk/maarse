@@ -25,12 +25,14 @@ const PROBE_LIFETIME: Duration = Duration::from_secs(3600);
 /// Packets remembered (also the number read back from flash at start).
 const SEEN: usize = 24;
 
+/// A probe that is waiting for its acknowledgement: the contact, when it was sent and its message ID.
 struct Suspect {
     peer: Address,
     since: Instant,
     msg_id: u64,
 }
 
+/// The probes under way and the packets opened lately.
 #[derive(Default)]
 pub(super) struct Guard {
     suspects: heapless::Vec<Suspect, 4>,

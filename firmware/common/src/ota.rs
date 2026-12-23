@@ -78,6 +78,7 @@ pub fn fw_version() -> u32 {
 const INSTALL_DELAY_LOCAL: Duration = Duration::from_secs(2);
 const INSTALL_DELAY_REMOTE: Duration = Duration::from_secs(10);
 
+/// The node's state of a firmware update: the transfer, a pending install or rollback, the trial and who to report to.
 pub struct OtaManager {
     rx: Receiver,
     key: Option<[u8; 32]>,
@@ -101,12 +102,14 @@ pub struct OtaManager {
 }
 
 impl Default for OtaManager {
+    /// The same as [`OtaManager::new`].
     fn default() -> Self {
         Self::new()
     }
 }
 
 impl OtaManager {
+    /// No update under way; reads the built-in release key.
     pub fn new() -> Self {
         OtaManager {
             rx: Receiver::new(),
@@ -139,6 +142,7 @@ impl OtaManager {
         self.trial_until.is_some()
     }
 
+    /// The earliest time [`Self::on_timer`] has something to do.
     pub fn deadline(&self) -> Option<Instant> {
         [self.install_at, self.trial_until, self.reject_at, self.report_at, self.fast.deadline()].into_iter().flatten().min()
     }
@@ -184,6 +188,7 @@ impl OtaManager {
         Some((self.by?, self.current(0, "Running again")))
     }
 
+    /// An `OtaState` reply with state `code` and `msg`; during a trial `next` is the seconds left.
     fn state(&self, req: u16, code: u8, msg: &str) -> Event {
         let m = self.rx.manifest;
         // On trial, `next` holds the seconds left.
@@ -208,6 +213,7 @@ impl OtaManager {
         (self.board != 0).then_some(Event::OtaInfo { board: self.board })
     }
 
+    /// An `OtaState` reply for where the update stands now.
     fn current(&self, req: u16, msg: &str) -> Event {
         let code = if self.install_at.is_some() {
             ota_state::INSTALLING

@@ -10,6 +10,8 @@ use maarse_crypto::ratchet::FixedStore;
 use rand_core::{CryptoRng, RngCore};
 
 impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
+    /// Replaces the identity with the 64 stored bytes `secret` (needs `confirm`), saves it, drops the state tied to the
+    /// old address and announces; with the same address it only answers and announces.
     pub(super) fn set_identity(&mut self, confirm: bool, secret: &[u8; 64]) {
         if !confirm {
             return err(0, error_code::BAD_FRAME, "Replacing the identity must be confirmed");

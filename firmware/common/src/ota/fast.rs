@@ -13,6 +13,7 @@ use maarse_crypto::ota::{Manifest, OtaError, Policy, State as Rx, board};
 
 /// Time from "ready" to the radio switch, so that the reply gets out first.
 const SWITCH_LOCAL: Duration = Duration::from_millis(300);
+/// Like [`SWITCH_LOCAL`], when the command came over the radio.
 const SWITCH_REMOTE: Duration = Duration::from_secs(8);
 /// The wanted block is asked for again when the host has been quiet this long.
 const NUDGE: Duration = Duration::from_secs(1);
@@ -28,6 +29,7 @@ struct Plan {
     remote: Option<(Address, u32)>,
 }
 
+/// The block being received from the host, part by part.
 struct Filling {
     block: u16,
     buf: Buf,
@@ -35,6 +37,7 @@ struct Filling {
     len: usize,
 }
 
+/// The sender's session: progress, the blocks held and what the radio waits for.
 struct Sending {
     req: u16,
     session: u16,
@@ -51,6 +54,7 @@ struct Sending {
     nudge: Instant,
 }
 
+/// Where a fast update stands.
 enum Phase {
     Idle,
     Erasing(Plan),
@@ -59,6 +63,7 @@ enum Phase {
     Sending(Sending),
 }
 
+/// The state of the fast update.
 pub(super) struct State {
     phase: Phase,
     /// The buffers not lent to the radio.
@@ -68,14 +73,17 @@ pub(super) struct State {
 }
 
 impl State {
+    /// Idle, with no buffers yet.
     pub(super) fn new() -> Self {
         State { phase: Phase::Idle, spare: [None, None], have_buffers: false, reply: None }
     }
 
+    /// Is a fast update under way, as sender or target?
     pub(super) fn busy(&self) -> bool {
         !matches!(self.phase, Phase::Idle)
     }
 
+    /// When the fast update next needs [`OtaManager::fast_timer`].
     pub(super) fn deadline(&self) -> Option<Instant> {
         match &self.phase {
             Phase::Erasing(_) => Some(Instant::now()),
@@ -85,10 +93,12 @@ impl State {
         }
     }
 
+    /// Takes one of the spare buffers.
     fn take(&mut self) -> Option<Buf> {
         self.spare.iter_mut().find_map(Option::take)
     }
 
+    /// Gives a buffer back.
     fn put(&mut self, buf: Buf) {
         if let Some(slot) = self.spare.iter_mut().find(|s| s.is_none()) {
             *slot = Some(buf);
@@ -108,6 +118,7 @@ impl State {
     }
 }
 
+/// The message shown for how a session ended.
 fn end_text(end: End) -> &'static str {
     match end {
         End::Done => "The whole image has arrived",
@@ -119,6 +130,7 @@ fn end_text(end: End) -> &'static str {
     }
 }
 
+/// A `FastOta` event with the sender's progress and the part of a block it wants from the host.
 fn sender_event(s: &Sending, state: u8, msg: &str) -> Event {
     let (want, have) = s.filling.as_ref().map_or((FAST_NONE, 0), |f| (f.block, f.have as u16));
     Event::FastOta {

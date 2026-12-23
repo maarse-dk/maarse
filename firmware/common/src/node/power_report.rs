@@ -10,6 +10,7 @@ use maarse_core::battery;
 use maarse_core::companion::{Command, Event, PowerReport};
 use rand_core::{CryptoRng, RngCore};
 
+/// The running account behind the power report.
 pub(super) struct Usage {
     /// Uptime and the radio's airtime counter at the last count.
     acc_at_ms: u64,
@@ -21,6 +22,7 @@ pub(super) struct Usage {
 }
 
 impl Usage {
+    /// An empty account that starts counting now.
     pub(super) fn new() -> Self {
         Usage { acc_at_ms: now_ms(), acc_tx_ms: 0, ms: 0, tx_ms: 0, charge: 0 }
     }
@@ -60,6 +62,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         );
     }
 
+    /// The report built from the account, the board's current profile and the radio counters; values too large for a
+    /// field are capped.
     fn power_report(&self) -> PowerReport {
         let u = &self.usage;
         let c = |v: u32| v.min(u16::MAX as u32) as u16;

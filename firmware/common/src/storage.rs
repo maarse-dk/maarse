@@ -108,7 +108,7 @@ const SITE_OFF: usize = 0x450;
 const SITE_LEN: usize = 4 + 1 + maarse_core::appdata::SITE_FIXED + maarse_core::appdata::MAX_OWNER;
 const _: () = assert!(MODEM_KEY_OFF + MODEM_KEY_LEN <= SITE_OFF);
 const _: () = assert!(WIFI_OFF + WIFI_LEN <= MODEM_KEY_OFF);
-/// Used part of the page, rounded up to whole words.
+/// Where the remote command counter ceilings are.
 const CONTROL_OFF: usize = 0x500;
 const CONTROL_MAGIC: &[u8; 4] = b"CTL1";
 const CONTROL_LEN: usize = 5 + 4 * 20;
@@ -122,6 +122,7 @@ const BLE_NAME_OFF: usize = 0x4C0;
 const _: () = assert!(SITE_OFF + SITE_LEN <= BLE_NAME_OFF && BLE_NAME_OFF + 5 + maarse_core::blepair::MAX_NAME <= CONTROL_OFF);
 const MAIL_KEYS_MAGIC: &[u8; 4] = b"MBX1";
 const MAIL_KEYS_OFF: usize = 0x620;
+/// Used part of the page, rounded up to whole words.
 const USED: usize = (MAIL_KEYS_OFF + 4 + MAIL_KEYS_LEN).div_ceil(4) * 4;
 const _: () = assert!(BLE_BONDS_OFF + 4 + BONDS_LEN <= MAIL_KEYS_OFF);
 const _: () = assert!(SITE_OFF + SITE_LEN <= CONTROL_OFF && USED <= PAGE as usize);
@@ -203,6 +204,7 @@ pub const MAIL_MAX: usize = 256;
 /// The compaction buffer must be at least as large as the mailbox area.
 pub const MAIL_AREA: usize = 8192;
 
+/// Bytes a mailbox entry with a `msg` byte message takes: header, recipient and message in whole words.
 fn rec_len(msg: usize) -> u32 {
     (4 + 16 + msg).div_ceil(4) as u32 * 4
 }
@@ -251,6 +253,7 @@ pub struct OtaConfig<F> {
 }
 
 impl<F: NorFlash> FlashSettings<F> {
+    /// Flash settings with the given areas; contacts, sensor, tones and updates are off until added.
     pub fn new(flash: F, cfg: u32, spare: u32, mail: u32, buf: &'static mut [u8; MAIL_AREA]) -> Self {
         Self {
             flash,
@@ -338,6 +341,7 @@ impl<F: NorFlash> FlashSettings<F> {
         self
     }
 
+    /// The contacts sector, given its marker (erasing it) when it has none; `None` without one or on a flash error.
     fn known_start(&mut self) -> Option<u32> {
         let a = self.known?;
         let mut m = [0u8; 4];
@@ -357,6 +361,7 @@ impl<F: NorFlash> FlashSettings<F> {
         self
     }
 
+    /// The address right after the mailbox.
     fn mail_end(&self) -> u32 {
         self.mail + MAIL_AREA as u32
     }
@@ -426,6 +431,7 @@ impl<F: NorFlash> FlashSettings<F> {
         put_sector(flash, spare, &copy[..SEALED], back) && self.settle()
     }
 
+    /// The stored identity, else a new one, which is saved unless the page is unreadable or a damaged page of ours.
     pub fn load_or_create_identity(&mut self, rng: &mut (impl RngCore + CryptoRng)) -> Identity {
         let mut buf = [0xFFu8; USED];
         let at = self.page_addr();
@@ -461,6 +467,7 @@ impl<F: NorFlash> FlashSettings<F> {
         default
     }
 
+    /// Walks the mailbox entries with `f`; returns the address right after the last one.
     fn scan(&mut self, f: impl FnMut(&mut F, u32, bool, Address, usize)) -> u32 {
         let end = self.mail_end();
         scan(&mut self.flash, self.mail, end, f)
@@ -512,6 +519,7 @@ fn scan<F: NorFlash>(
 }
 
 impl<F: NorFlash> maarse_crypto::ota::Staging for FlashSettings<F> {
+    /// Erases one sector of the update staging area.
     fn erase_block(&mut self, offset: u32) -> Result<(), ()> {
         let o = self.ota.as_ref().ok_or(())?;
         if offset + PAGE > o.capacity {
@@ -533,6 +541,7 @@ impl<F: NorFlash> maarse_crypto::ota::Staging for FlashSettings<F> {
         self.flash.erase(a, a + LARGE).map_err(|_| ())?;
         Ok(LARGE / PAGE)
     }
+    /// Writes into the update staging area, within its capacity.
     fn write(&mut self, offset: u32, data: &[u8]) -> Result<(), ()> {
         let o = self.ota.as_ref().ok_or(())?;
         if offset + data.len() as u32 > o.capacity {
@@ -541,6 +550,7 @@ impl<F: NorFlash> maarse_crypto::ota::Staging for FlashSettings<F> {
         let a = o.staging + offset;
         self.flash.write(a, data).map_err(|_| ())
     }
+    /// Reads from the update staging area, within its capacity.
     fn read(&mut self, offset: u32, buf: &mut [u8]) -> Result<(), ()> {
         let o = self.ota.as_ref().ok_or(())?;
         if offset + buf.len() as u32 > o.capacity {
@@ -549,10 +559,12 @@ impl<F: NorFlash> maarse_crypto::ota::Staging for FlashSettings<F> {
         let a = o.staging + offset;
         self.flash.read(a, buf).map_err(|_| ())
     }
+    /// Erases the update's meta page.
     fn erase_meta(&mut self) -> Result<(), ()> {
         let a = self.ota.as_ref().ok_or(())?.meta;
         self.flash.erase(a, a + PAGE).map_err(|_| ())
     }
+    /// Writes into the update's meta page.
     fn write_meta(&mut self, offset: u32, data: &[u8]) -> Result<(), ()> {
         let a = self.ota.as_ref().ok_or(())?.meta;
         if offset + data.len() as u32 > PAGE {
@@ -560,6 +572,7 @@ impl<F: NorFlash> maarse_crypto::ota::Staging for FlashSettings<F> {
         }
         self.flash.write(a + offset, data).map_err(|_| ())
     }
+    /// Reads from the update's meta page.
     fn read_meta(&mut self, offset: u32, buf: &mut [u8]) -> Result<(), ()> {
         let a = self.ota.as_ref().ok_or(())?.meta;
         if offset + buf.len() as u32 > PAGE {
@@ -570,12 +583,15 @@ impl<F: NorFlash> maarse_crypto::ota::Staging for FlashSettings<F> {
 }
 
 impl<F: NorFlash> crate::ota::OtaPort for FlashSettings<F> {
+    /// The board ID for updates, 0 without them.
     fn board(&self) -> u16 {
         self.ota.as_ref().map_or(0, |o| o.board)
     }
+    /// Size of the staging area, 0 without updates.
     fn capacity(&self) -> u32 {
         self.ota.as_ref().map_or(0, |o| o.capacity)
     }
+    /// Installs the staged image with the board's routine; only returns an error text.
     fn install(&mut self, m: &maarse_crypto::ota::Manifest) -> &'static str {
         let Some(o) = self.ota.take() else {
             return "Updates are not enabled";
@@ -584,18 +600,23 @@ impl<F: NorFlash> crate::ota::OtaPort for FlashSettings<F> {
         self.ota = Some(o);
         err
     }
+    /// Can the board roll a new firmware back?
     fn has_rollback(&self) -> bool {
         self.ota.as_ref().is_some_and(|o| o.finish.is_some())
     }
+    /// Is this run a trial of new firmware?
     fn on_trial(&self) -> bool {
         self.ota.as_ref().is_some_and(|o| o.trial)
     }
+    /// Was the last update rolled back?
     fn rolled_back(&self) -> bool {
         self.ota.as_ref().is_some_and(|o| o.rolled_back)
     }
+    /// The board's buffers for a fast update, if it has them.
     fn fast_buffers(&mut self) -> Option<[crate::fastradio::Buf; 2]> {
         (self.ota.as_ref()?.buffers)()
     }
+    /// Ends the trial with the board's routine; `false` without one or if the mark was not written.
     fn confirm(&mut self, keep: bool) -> bool {
         if let Some(o) = self.ota.as_mut()
             && let Some(f) = o.finish
@@ -611,10 +632,12 @@ impl<F: NorFlash> crate::ota::OtaPort for FlashSettings<F> {
 }
 
 impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
+    /// This store as the update port, if updates are enabled.
     fn ota(&mut self) -> Option<&mut dyn crate::ota::OtaPort> {
         if self.ota.is_some() { Some(self) } else { None }
     }
 
+    /// Writes the secret key to the settings page; `false` if that failed.
     fn save_identity(&mut self, secret: &[u8; 64]) -> bool {
         let mut buf = self.read_page();
         buf[..4].copy_from_slice(ID_MAGIC);
@@ -622,6 +645,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf)
     }
 
+    /// Stores the radio settings.
     fn save_radio(&mut self, cfg: &RadioConfig) {
         let mut buf = self.read_page();
         buf[RADIO_OFF..RADIO_OFF + 4].copy_from_slice(RADIO_MAGIC);
@@ -629,6 +653,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf);
     }
 
+    /// Stores the node's role.
     fn save_role(&mut self, role: u8) {
         let mut buf = self.read_page();
         buf[ROLE_OFF..ROLE_OFF + 4].copy_from_slice(ROLE_MAGIC);
@@ -636,6 +661,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf);
     }
 
+    /// The stored role, or automatic when none is stored.
     fn load_role(&mut self) -> u8 {
         let buf = self.read_page();
         if &buf[ROLE_OFF..ROLE_OFF + 4] == ROLE_MAGIC && buf[ROLE_OFF + 4] <= crate::node::ROLE_AUTO {
@@ -645,6 +671,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         crate::node::ROLE_AUTO
     }
 
+    /// Stores the region names (cut at [`REGION_MAX`] bytes) and whether only they are forwarded.
     fn save_regions(&mut self, strict: bool, names: &[u8]) {
         let mut buf = self.read_page();
         let n = names.len().min(REGION_MAX);
@@ -655,6 +682,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf);
     }
 
+    /// The stored strict flag and region names; none when not set.
     fn load_regions(&mut self) -> (bool, crate::node::RegionNames) {
         let buf = self.read_page();
         if &buf[REGION_OFF..REGION_OFF + 4] != REGION_MAGIC {
@@ -666,6 +694,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         (buf[REGION_OFF + 4] == 1, names)
     }
 
+    /// Stores the sharing settings.
     fn save_sharing(&mut self, s: &maarse_core::companion::Sharing) {
         let mut buf = self.read_page();
         buf[SHARING_OFF..SHARING_OFF + 4].copy_from_slice(SHARING_MAGIC);
@@ -673,6 +702,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf);
     }
 
+    /// The stored sharing settings, or the default (nothing shared).
     fn load_sharing(&mut self) -> maarse_core::companion::Sharing {
         let buf = self.read_page();
         if &buf[SHARING_OFF..SHARING_OFF + 4] == SHARING_MAGIC {
@@ -682,6 +712,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
     }
 
+    /// Stores the display name, cut at `MAX_NAME` bytes.
     fn save_name(&mut self, name: &[u8]) {
         let mut buf = self.read_page();
         let n = name.len().min(maarse_core::appdata::MAX_NAME);
@@ -691,6 +722,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf);
     }
 
+    /// Stores the Wi-Fi settings (the modem key is stored on its own).
     #[cfg(feature = "wifi")]
     fn save_wifi(&mut self, w: &maarse_core::companion::WifiSettings) {
         let mut buf = self.read_page();
@@ -707,6 +739,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         put(5 + 33 + 65, &w.peer);
         self.write_page(&buf);
     }
+    /// The stored Wi-Fi settings with the modem key, or the default.
     #[cfg(feature = "wifi")]
     fn load_wifi(&mut self) -> maarse_core::companion::WifiSettings {
         let buf = self.read_page();
@@ -714,6 +747,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         if &b[..4] != WIFI_MAGIC {
             return Default::default();
         }
+        /// The text stored at `at` behind its length, at most `N` bytes.
         fn get<const N: usize>(b: &[u8], at: usize) -> heapless::Vec<u8, N> {
             let n = (b[at] as usize).min(N);
             heapless::Vec::from_slice(&b[at + 1..at + 1 + n]).unwrap_or_default()
@@ -727,6 +761,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
             modem_key: self.load_modem_key(),
         }
     }
+    /// Stores the node's own Bluetooth code; `None` removes it.
     fn save_ble_pin(&mut self, pin: Option<u32>) {
         let mut buf = self.read_page();
         let b = &mut buf[BLE_PIN_OFF..BLE_PIN_OFF + 8];
@@ -737,11 +772,13 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
         self.write_page(&buf);
     }
+    /// The stored Bluetooth code, if it is one a node may use.
     fn load_ble_pin(&mut self) -> Option<u32> {
         let buf = self.read_page();
         let b = &buf[BLE_PIN_OFF..BLE_PIN_OFF + 8];
         (&b[..4] == BLE_PIN_MAGIC).then(|| u32::from_le_bytes([b[4], b[5], b[6], b[7]])).filter(|p| is_own_pin(*p))
     }
+    /// Stores the Bluetooth name (at most `MAX_NAME` bytes, cleaned by the caller); empty removes it.
     fn save_ble_name(&mut self, name: &[u8]) {
         let mut buf = self.read_page();
         let b = &mut buf[BLE_NAME_OFF..BLE_NAME_OFF + 5 + maarse_core::blepair::MAX_NAME];
@@ -753,6 +790,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
         self.write_page(&buf);
     }
+    /// The stored Bluetooth name, cleaned; empty when none.
     fn load_ble_name(&mut self) -> heapless::Vec<u8, { maarse_core::blepair::MAX_NAME }> {
         let buf = self.read_page();
         let b = &buf[BLE_NAME_OFF..BLE_NAME_OFF + 5 + maarse_core::blepair::MAX_NAME];
@@ -762,12 +800,14 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         let n = (b[4] as usize).min(maarse_core::blepair::MAX_NAME);
         maarse_core::blepair::clean_name(&b[5..5 + n]).unwrap_or_default()
     }
+    /// Stores the paired phones.
     fn save_ble_bonds(&mut self, bonds: &Bonds) {
         let mut buf = self.read_page();
         buf[BLE_BONDS_OFF..BLE_BONDS_OFF + 4].copy_from_slice(BLE_BONDS_MAGIC);
         buf[BLE_BONDS_OFF + 4..BLE_BONDS_OFF + 4 + BONDS_LEN].copy_from_slice(&bonds.to_bytes());
         self.write_page(&buf);
     }
+    /// The stored paired phones, none when not set.
     fn load_ble_bonds(&mut self) -> Bonds {
         let buf = self.read_page();
         if &buf[BLE_BONDS_OFF..BLE_BONDS_OFF + 4] != BLE_BONDS_MAGIC {
@@ -775,6 +815,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
         Bonds::from_bytes(&buf[BLE_BONDS_OFF + 4..BLE_BONDS_OFF + 4 + BONDS_LEN])
     }
+    /// Stores the Wi-Fi modem key; `None` removes it.
     #[cfg(feature = "wifi")]
     fn save_modem_key(&mut self, key: Option<[u8; 32]>) {
         let mut buf = self.read_page();
@@ -786,6 +827,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
         self.write_page(&buf);
     }
+    /// Reads the stored buzzer tones into `out`; unchanged on a board without a tones sector.
     #[cfg(feature = "tones")]
     fn load_tones(&mut self, out: &mut [u8; maarse_core::tones::LEN]) {
         if let Some(at) = self.tones {
@@ -793,18 +835,21 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
     }
 
+    /// Writes the buzzer tones to their sector; `false` without one or if the write did not hold.
     #[cfg(feature = "tones")]
     fn save_tones(&mut self, block: &[u8; maarse_core::tones::LEN]) -> bool {
         let Some(at) = self.tones else { return false };
         put_sector(&mut self.flash, at, block, &mut self.buf[..])
     }
 
+    /// The stored Wi-Fi modem key, if any.
     #[cfg(feature = "wifi")]
     fn load_modem_key(&mut self) -> Option<[u8; 32]> {
         let buf = self.read_page();
         let b = &buf[MODEM_KEY_OFF..MODEM_KEY_OFF + MODEM_KEY_LEN];
         (&b[..4] == MODEM_KEY_MAGIC).then(|| b[4..].try_into().unwrap())
     }
+    /// Stores the site description.
     fn save_site(&mut self, site: &maarse_core::appdata::Site) {
         let mut buf = self.read_page();
         let b = &mut buf[SITE_OFF..SITE_OFF + SITE_LEN];
@@ -815,6 +860,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         b[5..5 + w.len()].copy_from_slice(&w);
         self.write_page(&buf);
     }
+    /// The stored site description, or the default.
     fn load_site(&mut self) -> maarse_core::appdata::Site {
         let buf = self.read_page();
         let b = &buf[SITE_OFF..SITE_OFF + SITE_LEN];
@@ -824,6 +870,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         let n = (b[4] as usize).min(SITE_LEN - 5);
         maarse_core::appdata::Site::from_bytes(&b[5..5 + n]).unwrap_or_default()
     }
+    /// The stored display name, cleaned; empty when none.
     fn load_name(&mut self) -> maarse_core::appdata::Name {
         let buf = self.read_page();
         if &buf[NAME_OFF..NAME_OFF + 4] != NAME_MAGIC {
@@ -833,6 +880,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         maarse_core::appdata::clean_name(&buf[NAME_OFF + 5..NAME_OFF + 5 + n]).unwrap_or_default()
     }
 
+    /// Stores the weekly mail keys; `false` if the write failed.
     fn save_mail_keys(&mut self, keys: &[u8; MAIL_KEYS_LEN]) -> bool {
         let mut buf = self.read_page();
         buf[MAIL_KEYS_OFF..MAIL_KEYS_OFF + 4].copy_from_slice(MAIL_KEYS_MAGIC);
@@ -840,6 +888,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf)
     }
 
+    /// The stored weekly mail keys; zeros when none.
     fn load_mail_keys(&mut self) -> [u8; MAIL_KEYS_LEN] {
         let buf = self.read_page();
         let mut keys = [0u8; MAIL_KEYS_LEN];
@@ -849,6 +898,8 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         keys
     }
 
+    /// Appends an opened packet to the replay slots of the sensor sector; when they are full the sector is rewritten
+    /// with the newest [`REPLAY_KEEP`]. Does nothing without that sector.
     fn replay_add(&mut self, id: u64, proof: &[u8; 8]) {
         let Some(a) = self.sensor else { return };
         let mut entry = [0u8; REPLAY_SLOT];
@@ -877,6 +928,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.sector_rewrite(a);
     }
 
+    /// Calls `f` with each stored replay entry, oldest first.
     fn replay_load(&mut self, f: &mut dyn FnMut(u64, [u8; 8])) {
         let Some(a) = self.sensor else { return };
         for k in 0..REPLAY_SLOTS {
@@ -892,6 +944,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
     }
 
+    /// Stores who started an update and the route to it, or clears the record.
     #[inline(never)]
     fn save_update_starter(&mut self, starter: Option<(Address, Option<&Path>)>) {
         // Not worth a flash write when there is nothing to forget.
@@ -914,6 +967,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf);
     }
 
+    /// Who started the update and the route, if recorded.
     #[inline(never)]
     fn load_update_starter(&mut self) -> Option<(Address, Option<Path>)> {
         let mut b = [0xFFu8; UPDATE_LEN.div_ceil(4) * 4];
@@ -928,6 +982,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         Some((Address::from_slice(&b[4..20])?, path))
     }
 
+    /// Stores up to four administrators.
     fn save_admins(&mut self, admins: &[Address]) {
 
         let mut buf = self.read_page();
@@ -941,6 +996,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf);
     }
 
+    /// The stored administrators.
     fn load_admins(&mut self) -> heapless::Vec<Address, 4> {
         let buf = self.read_page();
         let mut v = heapless::Vec::new();
@@ -955,46 +1011,55 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         v
     }
 
+    /// Stores the sensor recipe.
     #[cfg(feature = "sensor")]
     fn save_sensor_recipe(&mut self, recipe: &[u8]) -> bool {
         self.sensor_put(0, SEN_MAGIC, SEN_MAX, recipe)
     }
 
+    /// The stored sensor recipe, empty when none.
     #[cfg(feature = "sensor")]
     fn load_sensor_recipe(&mut self) -> heapless::Vec<u8, 256> {
         self.sensor_get(0, SEN_MAGIC)
     }
 
+    /// Stores the state a deep sleep must keep.
     #[cfg(feature = "sensor")]
     fn save_sensor_state(&mut self, state: &[u8]) -> bool {
         self.sensor_put(STA_OFF, STA_MAGIC, STA_MAX, state)
     }
 
+    /// The stored deep sleep state, empty when none.
     #[cfg(feature = "sensor")]
     fn load_sensor_state(&mut self) -> heapless::Vec<u8, 512> {
         self.sensor_get(STA_OFF, STA_MAGIC)
     }
 
+    /// Stores the owners.
     #[cfg(feature = "sensor")]
     fn save_owners(&mut self, owners: &[u8]) -> bool {
         self.sensor_put(OWN_OFF, OWN_MAGIC, OWN_MAX, owners)
     }
 
+    /// The stored owners, empty when none.
     #[cfg(feature = "sensor")]
     fn load_owners(&mut self) -> heapless::Vec<u8, 816> {
         self.sensor_get(OWN_OFF, OWN_MAGIC)
     }
 
+    /// Stores the report server link.
     #[cfg(feature = "sensor")]
     fn save_sensor_server(&mut self, link: &[u8]) -> bool {
         self.sensor_put(SRV_OFF, SRV_MAGIC, SRV_MAX, link)
     }
 
+    /// The stored report server link, empty when none.
     #[cfg(feature = "sensor")]
     fn load_sensor_server(&mut self) -> heapless::Vec<u8, 72> {
         self.sensor_get(SRV_OFF, SRV_MAGIC)
     }
 
+    /// The stored remote command counter ceilings; `None` if they cannot be read or the record is damaged.
     fn load_control_limits(&mut self) -> Option<heapless::Vec<(Address, u32), 4>> {
         let mut buf = [0xff; CONTROL_LEN.div_ceil(4) * 4];
         let at = self.page_addr();
@@ -1014,6 +1079,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         Some(limits)
     }
 
+    /// Stores up to four counter ceilings; `false` if there are more or the write failed.
     fn save_control_limits(&mut self, limits: &[(Address, u32)]) -> bool {
         if limits.len() > 4 {
             return false;
@@ -1030,6 +1096,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         self.write_page(&buf)
     }
 
+    /// Calls `f` with each stored contact identity.
     fn known_load(&mut self, f: &mut dyn FnMut(&[u8; 64])) {
         let Some(a) = self.known else { return };
         let mut m = [0u8; 4];
@@ -1044,6 +1111,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
     }
 
+    /// Adds a contact identity to the first erased slot; `false` when the sector is full, missing or unreadable.
     fn known_add(&mut self, id: &[u8; 64]) -> bool {
         let Some(a) = self.known_start() else { return false };
         let mut slot = [0u8; 64];
@@ -1062,6 +1130,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         false
     }
 
+    /// Erases the contacts sector and writes `ids` into it.
     fn known_reset(&mut self, ids: &mut dyn Iterator<Item = [u8; 64]>) {
         let Some(a) = self.known else { return };
         if self.flash.erase(a, a + PAGE).is_err() || self.flash.write(a, KNOWN_MAGIC).is_err() {

@@ -21,6 +21,7 @@ pub struct Reading {
     pub failed: u16,
 }
 
+/// What a board gives a sensor program: pins, analogue inputs, outputs and its I2C bus.
 #[allow(async_fn_in_trait)]
 pub trait Board {
     type Bus: I2c;
@@ -40,6 +41,8 @@ fn test_clock() -> u32 {
     embassy_time::Instant::now().as_secs() as u32
 }
 
+/// Runs the steps of `program` once. A step that fails gives zeros and sets its bit in `failed`; an I2C chip that did
+/// not take a write is not read afterwards. An invalid program gives an empty reading.
 pub async fn run<B: Board>(program: &[u8], board: &mut B) -> Reading {
     let mut r = Reading::default();
     let Ok(p) = Program::parse(program) else { return r };

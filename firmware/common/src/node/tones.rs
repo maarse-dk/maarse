@@ -70,6 +70,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     }
 }
 
+/// Sends every built-in and own tone to the clients, then the tone of each kind.
 fn send_tones(block: &[u8; LEN]) {
     let ids = (1..=tones::BUILT_IN.len() as u8).chain(tones::OWN..tones::OWN + tones::SLOTS as u8);
     for id in ids {

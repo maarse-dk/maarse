@@ -437,6 +437,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
 
     // ---------- receiving ----------
 
+    /// A file is offered by `from`: it is taken at once from a friend, else the client is asked; it is refused while the
+    /// node is busy or recording, or if the offer is invalid or too large.
     pub(super) fn file_offer(&mut self, from: Address, offer: FileOffer) {
         if self.files.received == Some(offer.file_id) {
             // Offered again: our word that we have it may have been lost.
@@ -521,6 +523,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Takes one received chunk of the incoming file. When it is complete the sender is told and the file is handed to
+    /// the client; a checksum mismatch refuses it.
     pub(super) fn file_chunk(&mut self, payload: &[u8]) {
         let f = &mut self.files;
         let Some(inc) = f.incoming.as_mut() else {
@@ -606,6 +610,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
 
     // ---------- timer ----------
 
+    /// The periodic step of file transfer: sends a queued answer, resends or gives up on the outgoing file, drops a
+    /// stalled incoming one and goes on handing a received file to the client.
     pub(super) fn file_tick(&mut self) {
         let now = now_ms();
         if let Some((to, said)) = self.files.answer.take() {

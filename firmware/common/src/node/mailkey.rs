@@ -38,6 +38,7 @@ const SAVE_RETRY: Duration = Duration::from_secs(600);
 /// A key that was not acknowledged is sent again after this long.
 const RETRY: Duration = Duration::from_secs(3600);
 
+/// What we last sent `peer`: the week, when, the message ID and whether it was acknowledged.
 struct Told {
     peer: Address,
     week: u16,
@@ -46,6 +47,7 @@ struct Told {
     acked: bool,
 }
 
+/// Our weekly chain, the contacts' keys and who still needs to be told ours.
 #[derive(Default)]
 pub(super) struct MailKeys {
     chain: Option<InboxChain>,
@@ -60,6 +62,7 @@ pub(super) struct MailKeys {
 }
 
 impl MailKeys {
+    /// Reads the stored form; parts that do not parse are left out.
     pub(super) fn load(b: &[u8; STORED_LEN]) -> Self {
         let mut m = MailKeys::default();
         if b[0] == 1 {
@@ -74,6 +77,7 @@ impl MailKeys {
         m
     }
 
+    /// The stored form (see [`STORED_LEN`]).
     fn to_bytes(&self) -> [u8; STORED_LEN] {
         let mut b = [0u8; STORED_LEN];
         if let Some(c) = &self.chain {
@@ -88,6 +92,7 @@ impl MailKeys {
         b
     }
 
+    /// Notes from `peer`'s announce whether it takes weekly keys; with a full list the oldest entry goes.
     pub(super) fn set_capable(&mut self, peer: Address, capable: bool) {
         let at = self.capable.iter().position(|a| *a == peer);
         match (at, capable) {
@@ -122,6 +127,7 @@ impl MailKeys {
         }
     }
 
+    /// Should `peer` get the key of `week`: not sent for that week yet, or sent but unacknowledged for [`RETRY`].
     fn should_tell(&self, peer: &Address, week: u16) -> bool {
         self.told.iter().find(|t| t.peer == *peer).is_none_or(|t| t.week != week || (!t.acked && t.sent.elapsed() >= RETRY))
     }
@@ -151,10 +157,12 @@ impl MailKeys {
 }
 
 impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
+    /// This week's number, if the node knows the time.
     fn mail_week(&self) -> Option<u16> {
         self.unix_now().map(pc::week_of)
     }
 
+    /// Writes the mail keys to flash; `false` if that failed.
     fn save_mail_keys(&mut self) -> bool {
         let b = self.mailkeys.to_bytes();
         self.settings.save_mail_keys(&b)
@@ -186,6 +194,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Sends this week's public key to `peer`, a known node, over the encrypted session, unless it already has it or the
+    /// node is only a modem. A chain is made first if there is none, and used only if it could be saved.
     #[inline(never)]
     fn mailkey_tell(&mut self, peer: Address, week: u16) {
         if self.modem || !self.known.contains_key(&peer) || !self.mailkeys.should_tell(&peer, week) {

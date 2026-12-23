@@ -38,6 +38,7 @@ pub fn staircase(t: u32, period: u32, lo: i32, hi: i32, steps: u32) -> i32 {
     lo + ((hi - lo) as i64 * k as i64 / (steps - 1) as i64) as i32
 }
 
+/// The made-up battery voltage in mV at time `t` (seconds).
 pub fn battery_mv(t: u32) -> u16 {
     triangle(t, 600, 3300, 4200) as u16
 }
@@ -47,6 +48,7 @@ pub fn chip_temp_dc(t: u32) -> i16 {
     triangle(t, 900, -100, 400) as i16
 }
 
+/// The made-up millivolts of an analogue input at time `t`; the sweep depends on the pin id.
 pub fn analog_mv(pin: u8, t: u32) -> u16 {
     (match pin % 3 {
         0 => triangle(t, 600, 0, 2400),
@@ -55,6 +57,7 @@ pub fn analog_mv(pin: u8, t: u32) -> u16 {
     }) as u16
 }
 
+/// The made-up digital input at time `t`: high for 30 s, then low for 30 s.
 pub fn digital(t: u32) -> bool {
     t % 60 < 30
 }

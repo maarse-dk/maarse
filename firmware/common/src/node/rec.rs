@@ -18,7 +18,6 @@ use rand_core::{CryptoRng, RngCore};
 
 const MIME: &[u8] = b"application/x-maarse-msr";
 const NAME: &[u8] = b"Spectrum.msr";
-/// The radio chips cover roughly this range.
 /// Default time between two sweeps, in tenths of a second: back to back, 10 sweeps a second. The radio hears nothing (and
 /// sends nothing) while it records; with a sweep now and then the strongest value of a cell is mostly noise.
 const DEFAULT_INTERVAL_DS: u8 = 1;
@@ -27,6 +26,7 @@ const MAX_RECORDING_S: u16 = 600;
 /// The radio task may still be measuring when the time is up: rows that come this late are taken too.
 const GRACE: Duration = Duration::from_millis(300);
 
+/// Where a recording made on the radio stands.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Phase {
     Idle,
@@ -40,6 +40,7 @@ enum Phase {
     Failed,
 }
 
+/// The state of the spectrum recording.
 pub(super) struct Rec {
     phase: Phase,
     recorder: Recorder,
@@ -54,6 +55,7 @@ pub(super) struct Rec {
 }
 
 impl Rec {
+    /// No recording.
     pub(super) fn new() -> Self {
         Rec { phase: Phase::Idle, recorder: Recorder::empty(), began: Instant::from_ticks(0), duration_s: 0, len: 0, dest: None, counter: 0 }
     }

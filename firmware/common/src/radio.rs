@@ -20,8 +20,10 @@ use maarse_core::companion::RadioConfig;
 use maarse_core::duty::{DutyCycle, eu_band_permille};
 use maarse_core::fastota::BAND_PERMILLE;
 
+/// Packets the radio loop can hold while they wait to be sent.
 const QUEUE: usize = 16;
 
+/// A packet waiting to be sent.
 struct Planned {
     due: Instant,
     req: TxReq,
@@ -49,12 +51,14 @@ const TX_RETRIES: u8 = 2;
 /// packets; the rest goes at normal channel priority.
 const BOOSTS_PER_MIN: u8 = 8;
 
+/// How many bulletin packets have jumped the queue in the current minute.
 struct BoostQuota {
     window: Instant,
     used: u8,
 }
 
 impl BoostQuota {
+    /// Uses one of the minute's [`BOOSTS_PER_MIN`]; `false` when they are used up.
     fn take(&mut self) -> bool {
         let now = Instant::now();
         if now >= self.window + Duration::from_secs(60) {
@@ -71,6 +75,7 @@ impl BoostQuota {
 /// Small xorshift for backoff (does not need to be cryptographic).
 struct Jitter(u64);
 impl Jitter {
+    /// A pseudo-random number below `max` (0 if `max` is 0).
     fn next(&mut self, max: u64) -> u64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
@@ -79,6 +84,7 @@ impl Jitter {
     }
 }
 
+/// The driver's bandwidth for `hz`; an unknown value gives 125 kHz.
 fn bandwidth(hz: u32) -> Bandwidth {
     match hz {
         7800 => Bandwidth::_7KHz,
@@ -94,6 +100,7 @@ fn bandwidth(hz: u32) -> Bandwidth {
     }
 }
 
+/// The driver's spreading factor for `sf`; an unknown value gives SF9.
 fn spreading(sf: u8) -> SpreadingFactor {
     match sf {
         5 => SpreadingFactor::_5,
@@ -107,6 +114,7 @@ fn spreading(sf: u8) -> SpreadingFactor {
     }
 }
 
+/// The driver's coding rate for 4/`cr`; an unknown value gives 4/5.
 fn coding(cr: u8) -> CodingRate {
     match cr {
         6 => CodingRate::_4_6,
@@ -116,6 +124,7 @@ fn coding(cr: u8) -> CodingRate {
     }
 }
 
+/// The radio settings and the driver parameters made from them.
 struct Params {
     cfg: RadioConfig,
     mdltn: ModulationParams,
@@ -123,6 +132,7 @@ struct Params {
     rx: PacketParams,
 }
 
+/// Makes the driver parameters for `cfg`; `None` if the driver refuses one.
 fn params<RK: RadioKind, D: DelayNs>(lora: &mut LoRa<RK, D>, cfg: RadioConfig) -> Option<Params> {
     let mdltn = lora
         .create_modulation_params(
@@ -538,6 +548,7 @@ struct RecRun {
     step_khz: u16,
 }
 
+/// The plan of a recording: it starts after [`REC_START_DELAY_MS`], one sweep every `interval_ms`, held within 100 to 25_500 ms.
 fn rec_begin(r: RecReq) -> RecRun {
     let now = Instant::now();
     RecRun {
@@ -580,6 +591,8 @@ fn stage(n: u32) {
     RSTATS.stage.store(n, Relaxed);
 }
 
+/// Puts a packet in the send queue with its priority and due time. A packet already waiting is not queued twice, and
+/// with a full queue the least urgent one is dropped.
 fn plan(queue: &mut heapless::Vec<Planned, QUEUE>, req: TxReq, urgent: &maarse_core::Address, boost: &mut BoostQuota) {
     let plain = maarse_core::qos::priority(&req.packet);
     let mut prio = maarse_core::qos::priority_with(&req.packet, urgent);
