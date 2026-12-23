@@ -30,7 +30,8 @@ pub fn page_candidates(path: &str) -> [String; 2] {
     [format!("{path}.mu"), format!("{path}/index.mu")]
 }
 
-/// A page or a picture on a page (`_style/file`), by its offer.
+/// A page or a picture on a page, by its offer: the page MIME type, or a name
+/// that starts with `_` and has a `/` (the picture style folder).
 pub fn is_page_file(mime: &[u8], name: &[u8]) -> bool {
     mime == content::PAGE_MIME || (name.first() == Some(&b'_') && name.contains(&b'/'))
 }

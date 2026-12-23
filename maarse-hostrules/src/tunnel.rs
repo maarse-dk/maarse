@@ -97,7 +97,9 @@ pub fn compress(p: &[u8], src: &[u8; 16], dst: &[u8; 16]) -> Vec<u8> {
     v
 }
 
-/// Restores the IPv6 packet.
+/// Restores the IPv6 packet. `None` for a form it does not know, a cut header
+/// or a body too large for [`MTU`]; a packet that was sent whole (0x00) is
+/// returned as it came, unchecked.
 pub fn decompress(c: &[u8], src: &[u8; 16], dst: &[u8; 16]) -> Option<Vec<u8>> {
     let (&flags, rest) = c.split_first()?;
     if flags == 0x00 {
@@ -188,7 +190,8 @@ pub fn clamp_mss(p: &mut [u8], mss: u16) -> bool {
     changed
 }
 
-/// Checksum for TCP/UDP/ICMPv6 with the IPv6 pseudo header.
+/// Checksum for TCP/UDP/ICMPv6 with the IPv6 pseudo header. `p` must hold at
+/// least the 40 byte IPv6 header.
 pub fn l4_checksum(p: &[u8], next_header: u8) -> u16 {
     let body = &p[40..];
     let mut sum: u32 = 0;
@@ -257,7 +260,7 @@ pub fn nack(pkt: u8, mask: u16) -> Vec<u8> {
     plain
 }
 
-/// The bitmask of the pieces still missing.
+/// The bitmask of the pieces still missing, for at most [`MAX_PIECES`] parts.
 pub fn missing_mask<T>(parts: &[Option<T>]) -> u16 {
     parts.iter().enumerate().filter(|(_, x)| x.is_none()).fold(0u16, |m, (i, _)| m | 1 << i)
 }

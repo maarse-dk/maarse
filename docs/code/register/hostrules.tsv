@@ -602,158 +602,158 @@ maarse-hostrules/src/pagelock.rs	preview_from_pixels	1	function	460edd1cfaa6	350
 maarse-hostrules/src/pagelock.rs	refused_page	1	function	998af9dc5bda	c3ca906eaacb	read	reader-F		comment
 maarse-hostrules/src/pagelock.rs	strip_locks	1	function	47d4c9dbd5d4	93e450049ba5	read	reader-F		comment
 maarse-hostrules/src/pagelock.rs	tests	1	module	b7d4551d8533	8cc56f39fcda	read	reader-F		not needed	Page lock tests.
-maarse-hostrules/src/pagelock.rs	tests::boards_and_notes	1	function	8d5b4ab6eedf	7f86759ba7e5	listed
+maarse-hostrules/src/pagelock.rs	tests::boards_and_notes	1	function	8d5b4ab6eedf	7f86759ba7e5	read	reader-H		not needed	Tests board detection, the board line count, note lines, note recognition and the pause between notes.
 maarse-hostrules/src/pagelock.rs	tests::dates	1	function	d0f1ceea6a88	c767249a0b8e	read	reader-F		not needed	Dates.
 maarse-hostrules/src/pagelock.rs	tests::examples_in_code_blocks_are_not_settings	1	function	742e026bb4aa	4110ebff4f1d	read	reader-F		not needed	Code blocks are not settings.
 maarse-hostrules/src/pagelock.rs	tests::folders_of_a_path	1	function	3268a0120efc	179cdf53b327	read	reader-F		not needed	Folders of a path.
-maarse-hostrules/src/pagelock.rs	tests::hex_addresses	1	function	436fcfe46bf7	322ca797c930	listed
-maarse-hostrules/src/pagelock.rs	tests::notes_are_one_clean_line	1	function	76a8a1c7834a	ed08e3069b1f	listed
-maarse-hostrules/src/pagelock.rs	tests::picture_lines_get_a_preview	1	function	421610bf9951	063090aee149	listed
-maarse-hostrules/src/pagelock.rs	tests::preview_token_shape	1	function	a1eda749969d	0e268998306f	listed
+maarse-hostrules/src/pagelock.rs	tests::hex_addresses	1	function	436fcfe46bf7	322ca797c930	read	reader-H		not needed	Tests that an address survives hex and back and that short text is refused.
+maarse-hostrules/src/pagelock.rs	tests::notes_are_one_clean_line	1	function	76a8a1c7834a	ed08e3069b1f	read	reader-H		not needed	Tests that a note is made one trimmed line and a blank one is refused.
+maarse-hostrules/src/pagelock.rs	tests::picture_lines_get_a_preview	1	function	421610bf9951	063090aee149	read	reader-H		not needed	Tests that picture lines get a preview token and code blocks are left alone.
+maarse-hostrules/src/pagelock.rs	tests::preview_token_shape	1	function	a1eda749969d	0e268998306f	read	reader-H		not needed	Tests the shape of the preview token and base64url without padding.
 maarse-hostrules/src/pagelock.rs	tests::reads_lock_lines	1	function	e2e1ed27e1a1	5bdb7980b450	read	reader-F		not needed	Lock lines are read.
 maarse-hostrules/src/pagelock.rs	tests::strips_lock_lines	1	function	840f229ce359	250aa4dfd872	read	reader-F		not needed	Lock lines are cut.
 maarse-hostrules/src/pagelock.rs	with_previews	1	function	329aa072efd4	13e2848b6d32	read	reader-F		comment
-maarse-hostrules/src/pages.rs	<top>	1	top	fe10b2b6e2dc	dd4192b38bea	listed
-maarse-hostrules/src/pages.rs	ASKED_KEEP_MS	1	const	506895e22e10	1da0201b97c6	listed
-maarse-hostrules/src/pages.rs	BAYER4	1	const	1ce5edbe9f69	1c10ebeff350	listed
-maarse-hostrules/src/pages.rs	BURST_LORA	1	const	0002bc90a2ab	89eec215a0d7	listed
-maarse-hostrules/src/pages.rs	BURST_NET	1	const	ae41c62592b3	990f4c6ce7a5	listed
-maarse-hostrules/src/pages.rs	Burst	1	type	ef14a03fee6f	ced5f31912c5	listed
-maarse-hostrules/src/pages.rs	COLOUR4_MAX	1	const	43e68973d8e2	f0fa12a42644	listed
-maarse-hostrules/src/pages.rs	GREY_TARGET	1	const	524b25b7734f	c265263781e1	listed
-maarse-hostrules/src/pages.rs	LORA_PICTURE_MAX	1	const	13cf078ae637	c50dc93da5de	listed
-maarse-hostrules/src/pages.rs	PicStyle	1	type	d4216bd101a5	7a8e7490faf0	listed
-maarse-hostrules/src/pages.rs	WINDOW_MS	1	const	30b34b768df9	b6571b18c2c8	listed
-maarse-hostrules/src/pages.rs	burst	1	function	c62ac5909a73	fcdc85701450	listed
-maarse-hostrules/src/pages.rs	dot_on	1	function	201c594651f2	1d38cc3f8aff	listed
-maarse-hostrules/src/pages.rs	is_page_file	1	function	66a8bbfe0210	d5b316df391b	listed
-maarse-hostrules/src/pages.rs	page_candidates	1	function	f0500c745a77	58bc4fd90733	listed
-maarse-hostrules/src/pages.rs	page_max	1	function	9809969c364a	90bb9e5fd7c9	listed
-maarse-hostrules/src/pages.rs	picture_path	1	function	4e4c47ad1540	690075bc70d8	listed
-maarse-hostrules/src/pages.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	listed
-maarse-hostrules/src/pages.rs	tests::burst_window	1	function	aceaf443d146	3ad506bc7764	listed
-maarse-hostrules/src/pages.rs	tests::dithering_covers_the_grey_scale	1	function	0e1f6d772a1f	fff517b4d5ed	listed
-maarse-hostrules/src/pages.rs	tests::page_files_by_offer	1	function	eddda03e24a3	9617f6879abf	listed
-maarse-hostrules/src/pages.rs	tests::page_lookup_order	1	function	c9f41c70bc00	6ffed964b502	listed
-maarse-hostrules/src/pages.rs	tests::picture_paths_and_styles	1	function	e0dd778ddb73	156b1ccfbdf3	listed
-maarse-hostrules/src/pages.rs	tests::size_limits	1	function	aa831f0bd150	50bb687723d9	listed
-maarse-hostrules/src/rules.rs	<top>	1	top	2e1b1a9a2b52	c92127acd63f	listed
-maarse-hostrules/src/rules.rs	Rules	1	type	ee687b083d26	306cc4cdcb83	listed
-maarse-hostrules/src/rules.rs	Rules::STANDARD	1	const	c997ac0bd61f	ae16b3868d5d	listed
-maarse-hostrules/src/rules.rs	Rules::STANDARD_NAME	1	const	4dd2b2bea7bb	190b21253df4	listed
-maarse-hostrules/src/rules.rs	Rules::default	1	function	43976d327a71	cf5bb7ff885f	listed
-maarse-hostrules/src/rules.rs	Rules::mail_retry_after	1	function	5ee6ff758ae5	2afdeeb28631	listed
-maarse-hostrules/src/rules.rs	impl Default for Rules	1	type	9d9d8bbdbca4	11ad1ba14019	listed
-maarse-hostrules/src/rules.rs	impl Rules	1	type	cab2f5de829c	38ba24f5e3c9	listed
-maarse-hostrules/src/rules.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	listed
-maarse-hostrules/src/rules.rs	tests::profiles_roundtrip_and_fill_missing_fields	1	function	0f3cced1d16a	a4483423f8a8	listed
-maarse-hostrules/src/rules.rs	tests::retry_doubles_then_stops	1	function	5f8923d4efaa	446c6113beaf	listed
-maarse-hostrules/src/rules.rs	tests::standard_is_todays_host	1	function	019637e5b0b9	6d33ad0b2731	listed
-maarse-hostrules/src/satlink.rs	<top>	1	top	c3ba477234d0	5e23292d2681	listed
-maarse-hostrules/src/satlink.rs	Box::can_send	1	function	736b880a7ce8	b0b8a6b40af3	listed
-maarse-hostrules/src/satlink.rs	Box::caps	1	function	153af871a246	7b27dfab89e5	listed
-maarse-hostrules/src/satlink.rs	Box::poll	1	function	d74e8df709e8	ac1bb53787c2	listed
-maarse-hostrules/src/satlink.rs	Box::send	1	function	0a6f0efffc9c	7938aa0f617a	listed
-maarse-hostrules/src/satlink.rs	Budget	1	type	cb8ca818c4b6	bb658790411c	listed
-maarse-hostrules/src/satlink.rs	HEADER	1	const	2ad866ce3686	97cca2a5125c	listed
-maarse-hostrules/src/satlink.rs	InFlight	1	type	61a58e385e62	17a464c1060e	listed
-maarse-hostrules/src/satlink.rs	MAGIC	1	const	e78b8298a0a8	09e8d9b91270	listed
-maarse-hostrules/src/satlink.rs	OUTBOX_MAX	1	const	ae8c9b4b03d1	fd270eb4d170	listed
-maarse-hostrules/src/satlink.rs	Partial	1	type	907c415ad34c	cad621ef6fce	listed
-maarse-hostrules/src/satlink.rs	PassSchedule	1	type	950abc3b98c8	0a7a084512d3	listed
-maarse-hostrules/src/satlink.rs	PassSchedule::open	1	function	b4ec2ef7c14e	2636707e7e6d	listed
-maarse-hostrules/src/satlink.rs	Queued	1	type	6beb8a5dc28b	85c2c683a224	listed
-maarse-hostrules/src/satlink.rs	REASSEMBLY_TIMEOUT_S	1	const	a10a8625869f	955f2e39dd51	listed
-maarse-hostrules/src/satlink.rs	SatCaps	1	type	e51bdb7b67e2	e4a3a89a0252	listed
-maarse-hostrules/src/satlink.rs	SatError	1	type	f80781156243	bb215be698f5	listed
-maarse-hostrules/src/satlink.rs	SatLink	1	type	77164e05163b	e06702824b52	listed
-maarse-hostrules/src/satlink.rs	SatLink::accept	1	function	b317f5e24b4e	c33bd094d328	listed
-maarse-hostrules/src/satlink.rs	SatLink::new	1	function	89ce51a9fb72	1b14fd0a0a47	listed
-maarse-hostrules/src/satlink.rs	SatLink::queued	1	function	240249efe15c	fcdf3e841847	listed
-maarse-hostrules/src/satlink.rs	SatLink::queued_fragments	1	function	efdcb7fb1ec9	d54f7084e6bb	listed
-maarse-hostrules/src/satlink.rs	SatLink::submit	1	function	43e86ef6eb7e	ad47608bce69	listed
-maarse-hostrules/src/satlink.rs	SatLink::submit_with	1	function	e39324ee6391	4e1a36e3c077	listed
-maarse-hostrules/src/satlink.rs	SatLink::tick	1	function	7d8bbd7e95c4	75bbcfbf4b39	listed
-maarse-hostrules/src/satlink.rs	SatLink::used	1	function	bf06cc368841	64c2da696961	listed
-maarse-hostrules/src/satlink.rs	SatModem	1	type	8a477f0ff03f	c6d886dcd7d3	listed
-maarse-hostrules/src/satlink.rs	Side	1	type	033c6d9164b6	7ce07b10f0d3	listed
-maarse-hostrules/src/satlink.rs	SimModem	1	type	4ef17b1d701d	3812c68617c1	listed
-maarse-hostrules/src/satlink.rs	SimModem::can_send	1	function	0bc120749851	c7e1a4620775	listed
-maarse-hostrules/src/satlink.rs	SimModem::caps	1	function	23628726b028	e2b385597924	listed
-maarse-hostrules/src/satlink.rs	SimModem::poll	1	function	c8bc91086632	bbea136b36b5	listed
-maarse-hostrules/src/satlink.rs	SimModem::send	1	function	3a38c437bf08	36a6a25072a0	listed
-maarse-hostrules/src/satlink.rs	SimSky	1	type	16e3fc851ba3	762d33490c2d	listed
-maarse-hostrules/src/satlink.rs	SimSky::lost	1	function	770efb5ec6ed	4d194e15d0af	listed
-maarse-hostrules/src/satlink.rs	SimSky::modem	1	function	5fecac0a3d13	cbb4ed04d65f	listed
-maarse-hostrules/src/satlink.rs	SimSky::new	1	function	089b4949866c	861aca35ca2f	listed
-maarse-hostrules/src/satlink.rs	SkyConfig	1	type	7d5e80eeaa57	7d28a18a6779	listed
-maarse-hostrules/src/satlink.rs	SkyState	1	type	96675e9fc56c	6cedb17270c4	listed
-maarse-hostrules/src/satlink.rs	allowed	1	function	3f5d879a4126	e01318bb60ac	listed
-maarse-hostrules/src/satlink.rs	fragment	1	function	ba794a39afc6	e3450c89fa9b	listed
-maarse-hostrules/src/satlink.rs	impl PassSchedule	1	type	50916b5928d0	f199894c9ef9	listed
-maarse-hostrules/src/satlink.rs	impl SatLink	1	type	3c56ef10fb79	efa6b317362d	listed
-maarse-hostrules/src/satlink.rs	impl SatModem for Box	1	type	5b23deb7dd04	f52f4d0cc502	listed
-maarse-hostrules/src/satlink.rs	impl SatModem for SimModem	1	type	bdba9209ca5e	cf394f165ad8	listed
-maarse-hostrules/src/satlink.rs	impl SimSky	1	type	c9eccea0fab4	65282fa79328	listed
-maarse-hostrules/src/satlink.rs	tests	1	module	854f3056075f	61963721f129	listed
-maarse-hostrules/src/satlink.rs	tests::BUDGET	1	const	55b6fd5dbd04	cedc7571e2ae	listed
-maarse-hostrules/src/satlink.rs	tests::alerts_go_first	1	function	722d7c508f65	46d2f4698688	listed
-maarse-hostrules/src/satlink.rs	tests::budget_resets_each_window	1	function	b5d94c99a0cc	0e5e73446f36	listed
-maarse-hostrules/src/satlink.rs	tests::fragments_fit_the_modem_and_reassemble	1	function	7b2d545e67a0	da569c0fff7e	listed
-maarse-hostrules/src/satlink.rs	tests::full_outbox_drops_the_least_important	1	function	71e0025c337a	5037a5d661a9	listed
-maarse-hostrules/src/satlink.rs	tests::important_packets_go_first	1	function	bbdab63d4162	4ad420340c91	listed
-maarse-hostrules/src/satlink.rs	tests::lost_fragment_never_completes_and_is_cleaned_up	1	function	f46aa0d02e5f	f457bd659863	listed
-maarse-hostrules/src/satlink.rs	tests::nothing_leaves_without_a_pass	1	function	77243d1dd082	314d0bf109cd	listed
-maarse-hostrules/src/satlink.rs	tests::only_priority_traffic_may_use_a_satellite_link	1	function	4e6fb90b1396	7265cca78bcf	listed
-maarse-hostrules/src/satlink.rs	tests::packet	1	function	432c8e45cdd8	473af0a7f8db	listed
-maarse-hostrules/src/satlink.rs	tests::run	1	function	6308142007df	7f89e4f69e6e	listed
-maarse-hostrules/src/satlink.rs	tests::same_seed_same_losses	1	function	7fb4c5501ebb	39ce514c231f	listed
-maarse-hostrules/src/satlink.rs	tests::sky	1	function	ee7c3831341d	c4b12a9ea251	listed
-maarse-hostrules/src/satlink.rs	tests::works_both_ways_and_downlink_waits_for_a_pass	1	function	f4aedb7fcccd	33710db84e83	listed
-maarse-hostrules/src/seq.rs	<top>	1	top	6d1a99b3817e	e3b0c44298fc	listed
-maarse-hostrules/src/seq.rs	Seen	1	type	ad7d738b1c88	8274907690aa	listed
-maarse-hostrules/src/seq.rs	check	1	function	a7814515f698	ca9716e93569	listed
-maarse-hostrules/src/seq.rs	gap_notice	1	function	a1c53dca29e8	0c25a8e8b3df	listed
-maarse-hostrules/src/seq.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	listed
-maarse-hostrules/src/seq.rs	tests::gaps_and_late_messages	1	function	07b5d17cbc24	1c30bb6dacde	listed
-maarse-hostrules/src/tunnel.rs	<top>	1	top	fdce9f11f9fe	1155c68e2e97	listed
-maarse-hostrules/src/tunnel.rs	DG_OVERHEAD	1	const	d8e54e158fa7	75eae51321bd	listed
-maarse-hostrules/src/tunnel.rs	EARLY_KEEP_MS	1	const	34cbec9e98ba	13accf49c131	listed
-maarse-hostrules/src/tunnel.rs	EARLY_MAX	1	const	e28cc4d8db46	826503726fde	listed
-maarse-hostrules/src/tunnel.rs	FRAG_DATA	1	const	bce44d91e0f8	aafd63ab62c9	listed
-maarse-hostrules/src/tunnel.rs	GIVE_UP_MS	1	const	0a5890b368f7	7d6de94c7039	listed
-maarse-hostrules/src/tunnel.rs	KEEP_SENT_MS	1	const	7ee4dbeeccab	4abe8e798ad9	listed
-maarse-hostrules/src/tunnel.rs	MAX_NACKS	1	const	4329be7a74a4	6470db2ac7ef	listed
-maarse-hostrules/src/tunnel.rs	MAX_PIECES	1	const	b7ce0e2221d7	74dc2a8d81f1	listed
-maarse-hostrules/src/tunnel.rs	MTU	1	const	450b6f79e99b	8331cf1d8377	listed
-maarse-hostrules/src/tunnel.rs	NACK	1	const	bd08a2280c9d	2630f9ef7fd9	listed
-maarse-hostrules/src/tunnel.rs	NACK_AFTER_MS	1	const	b3612a82b91a	b7ff67341060	listed
-maarse-hostrules/src/tunnel.rs	PIECE	1	const	3d446c4d6b54	53ecdce4432c	listed
-maarse-hostrules/src/tunnel.rs	REKEY_AFTER_MS	1	const	17183bc9c526	da81d7b36ce2	listed
-maarse-hostrules/src/tunnel.rs	ReplayWindow	1	type	4d1765b84d45	7b81449c8b27	listed
-maarse-hostrules/src/tunnel.rs	ReplayWindow::accept	1	function	4ad5d90994e0	bc7d13142136	listed
-maarse-hostrules/src/tunnel.rs	TUN_MSS	1	const	793f685a8862	488bbb68d0d5	listed
-maarse-hostrules/src/tunnel.rs	asked_pieces	1	function	45a044b934b4	d1fe7cc29b06	listed
-maarse-hostrules/src/tunnel.rs	clamp_mss	1	function	605e10f7ead6	482c2e88f6d6	listed
-maarse-hostrules/src/tunnel.rs	compress	1	function	faf1640b5619	2d41efb651b6	listed
-maarse-hostrules/src/tunnel.rs	decompress	1	function	28833fdad756	50e4843a261b	listed
-maarse-hostrules/src/tunnel.rs	echo_reply	1	function	3a0b746b9fad	4f349e4811c3	listed
-maarse-hostrules/src/tunnel.rs	impl ReplayWindow	1	type	28731443b600	64cf6f84cf0a	listed
-maarse-hostrules/src/tunnel.rs	ip_of	1	function	75acc82d5a85	1ddb263191e5	listed
-maarse-hostrules/src/tunnel.rs	ipv6_dst	1	function	dc25cc2a3398	24337e5fb173	listed
-maarse-hostrules/src/tunnel.rs	l4_checksum	1	function	835fa78b01b8	710c9adfba51	listed
-maarse-hostrules/src/tunnel.rs	missing_mask	1	function	b34ed5e7c976	35307c2acc40	listed
-maarse-hostrules/src/tunnel.rs	nack	1	function	c4fb86e9c8c1	bb6694be7a23	listed
-maarse-hostrules/src/tunnel.rs	nack_due	1	function	c55fa1d6b216	cde48aeb5de7	listed
-maarse-hostrules/src/tunnel.rs	pieces	1	function	2143ef0ca962	32442b74478e	listed
-maarse-hostrules/src/tunnel.rs	tests	1	module	b7d4551d8533	8cc56f39fcda	listed
-maarse-hostrules/src/tunnel.rs	tests::a	1	function	837385215a39	55febe4d8eaf	listed
-maarse-hostrules/src/tunnel.rs	tests::address_is_ula_from_the_maarse_address	1	function	6cc3f30fe4c5	8132115e6509	listed
-maarse-hostrules/src/tunnel.rs	tests::answers_ping_with_valid_checksum	1	function	2cd250b38182	fa58e32b5afb	listed
-maarse-hostrules/src/tunnel.rs	tests::compression_roundtrips_and_saves	1	function	cc9ad15a5f40	ace7941f2d70	listed
-maarse-hostrules/src/tunnel.rs	tests::ipv6	1	function	c28f255041d1	57ca0c22ace8	listed
-maarse-hostrules/src/tunnel.rs	tests::mss_is_clamped_with_valid_checksum	1	function	40d7c51266be	1d3a1a390bdf	listed
-maarse-hostrules/src/tunnel.rs	tests::nack_timing	1	function	5964bd2db73b	4e0206887b91	listed
-maarse-hostrules/src/tunnel.rs	tests::pieces_and_nack_masks	1	function	6fc2de25bdff	29c8ede5ec9e	listed
-maarse-hostrules/src/tunnel.rs	tests::ping	1	function	e31768e676f5	ff16baf890fc	listed
-maarse-hostrules/src/tunnel.rs	tests::replay_window	1	function	f453d9c3b0a0	f3234b87b96c	listed
+maarse-hostrules/src/pages.rs	<top>	1	top	fe10b2b6e2dc	dd4192b38bea	read	reader-H		not needed
+maarse-hostrules/src/pages.rs	ASKED_KEEP_MS	1	const	506895e22e10	1da0201b97c6	read	reader-H		comment
+maarse-hostrules/src/pages.rs	BAYER4	1	const	1ce5edbe9f69	1c10ebeff350	read	reader-H		comment
+maarse-hostrules/src/pages.rs	BURST_LORA	1	const	0002bc90a2ab	89eec215a0d7	read	reader-H		comment
+maarse-hostrules/src/pages.rs	BURST_NET	1	const	ae41c62592b3	990f4c6ce7a5	read	reader-H		comment
+maarse-hostrules/src/pages.rs	Burst	1	type	ef14a03fee6f	ced5f31912c5	read	reader-H		comment
+maarse-hostrules/src/pages.rs	COLOUR4_MAX	1	const	43e68973d8e2	f0fa12a42644	read	reader-H		comment
+maarse-hostrules/src/pages.rs	GREY_TARGET	1	const	524b25b7734f	c265263781e1	read	reader-H		comment
+maarse-hostrules/src/pages.rs	LORA_PICTURE_MAX	1	const	13cf078ae637	c50dc93da5de	read	reader-H		comment
+maarse-hostrules/src/pages.rs	PicStyle	1	type	d4216bd101a5	7a8e7490faf0	read	reader-H		comment
+maarse-hostrules/src/pages.rs	WINDOW_MS	1	const	30b34b768df9	b6571b18c2c8	read	reader-H		comment
+maarse-hostrules/src/pages.rs	burst	1	function	c62ac5909a73	fcdc85701450	read	reader-H		comment
+maarse-hostrules/src/pages.rs	dot_on	1	function	201c594651f2	1d38cc3f8aff	read	reader-H		comment
+maarse-hostrules/src/pages.rs	is_page_file	1	function	3f8d3e845ae9	d5b316df391b	read	reader-H		comment
+maarse-hostrules/src/pages.rs	page_candidates	1	function	f0500c745a77	58bc4fd90733	read	reader-H		comment
+maarse-hostrules/src/pages.rs	page_max	1	function	9809969c364a	90bb9e5fd7c9	read	reader-H		comment
+maarse-hostrules/src/pages.rs	picture_path	1	function	4e4c47ad1540	690075bc70d8	read	reader-H		comment
+maarse-hostrules/src/pages.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	read	reader-H		not needed	Tests of the page rules.
+maarse-hostrules/src/pages.rs	tests::burst_window	1	function	aceaf443d146	3ad506bc7764	read	reader-H		not needed	Tests serve, slow down, quiet and the end of the window.
+maarse-hostrules/src/pages.rs	tests::dithering_covers_the_grey_scale	1	function	0e1f6d772a1f	fff517b4d5ed	read	reader-H		not needed	Tests the share of dots at black, white and mid grey and that the pattern repeats.
+maarse-hostrules/src/pages.rs	tests::page_files_by_offer	1	function	eddda03e24a3	9617f6879abf	read	reader-H		not needed	Tests which offers are page files.
+maarse-hostrules/src/pages.rs	tests::page_lookup_order	1	function	c9f41c70bc00	6ffed964b502	read	reader-H		not needed	Tests the order of the files tried for a page path.
+maarse-hostrules/src/pages.rs	tests::picture_paths_and_styles	1	function	e0dd778ddb73	156b1ccfbdf3	read	reader-H		not needed	Tests how picture paths split into style and file.
+maarse-hostrules/src/pages.rs	tests::size_limits	1	function	aa831f0bd150	50bb687723d9	read	reader-H		not needed	Tests the size limit of a page answer and the order of the size targets.
+maarse-hostrules/src/rules.rs	<top>	1	top	154bb6fd46c3	c92127acd63f	read	reader-H		not needed
+maarse-hostrules/src/rules.rs	Rules	1	type	ee687b083d26	306cc4cdcb83	read	reader-H		comment
+maarse-hostrules/src/rules.rs	Rules::STANDARD	1	const	c997ac0bd61f	ae16b3868d5d	read	reader-H		comment
+maarse-hostrules/src/rules.rs	Rules::STANDARD_NAME	1	const	4dd2b2bea7bb	190b21253df4	read	reader-H		comment
+maarse-hostrules/src/rules.rs	Rules::default	1	function	fc4a038d5b9a	cf5bb7ff885f	read	reader-H		not needed
+maarse-hostrules/src/rules.rs	Rules::mail_retry_after	1	function	5ee6ff758ae5	2afdeeb28631	read	reader-H		comment
+maarse-hostrules/src/rules.rs	impl Default for Rules	1	type	9d9d8bbdbca4	11ad1ba14019	read	reader-H		not needed
+maarse-hostrules/src/rules.rs	impl Rules	1	type	cab2f5de829c	38ba24f5e3c9	read	reader-H		comment
+maarse-hostrules/src/rules.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	read	reader-H		not needed	Tests of the timing profile.
+maarse-hostrules/src/rules.rs	tests::profiles_roundtrip_and_fill_missing_fields	1	function	0f3cced1d16a	a4483423f8a8	read	reader-H		not needed	Tests that a profile survives serde and missing fields take the standard values.
+maarse-hostrules/src/rules.rs	tests::retry_doubles_then_stops	1	function	5f8923d4efaa	446c6113beaf	read	reader-H		not needed	Tests that retry delays double, stop and do not overflow.
+maarse-hostrules/src/rules.rs	tests::standard_is_todays_host	1	function	019637e5b0b9	6d33ad0b2731	read	reader-H		not needed	Tests that the default profile holds today's values.
+maarse-hostrules/src/satlink.rs	<top>	1	top	c3ba477234d0	5e23292d2681	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	Box::can_send	1	function	63378139e55e	b0b8a6b40af3	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	Box::caps	1	function	233e6b2ddfad	7b27dfab89e5	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	Box::poll	1	function	17a65eaede71	ac1bb53787c2	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	Box::send	1	function	4b9c95f6795a	7938aa0f617a	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	Budget	1	type	cb8ca818c4b6	bb658790411c	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	HEADER	1	const	2ad866ce3686	97cca2a5125c	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	InFlight	1	type	ce47c2538ae9	17a464c1060e	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	MAGIC	1	const	16f4f722b03f	09e8d9b91270	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	OUTBOX_MAX	1	const	ae8c9b4b03d1	fd270eb4d170	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	Partial	1	type	d19d8281d4c3	cad621ef6fce	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	PassSchedule	1	type	950abc3b98c8	0a7a084512d3	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	PassSchedule::open	1	function	81c597400460	2636707e7e6d	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	Queued	1	type	8c49468af204	85c2c683a224	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	REASSEMBLY_TIMEOUT_S	1	const	a10a8625869f	955f2e39dd51	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SatCaps	1	type	e51bdb7b67e2	e4a3a89a0252	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SatError	1	type	ba1f97a3cc0a	bb215be698f5	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SatLink	1	type	a0a37011875e	e06702824b52	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SatLink::accept	1	function	638d10795820	c33bd094d328	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SatLink::new	1	function	ecdb4775c569	1b14fd0a0a47	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SatLink::queued	1	function	065fda3f8fb0	fcdf3e841847	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SatLink::queued_fragments	1	function	efdcb7fb1ec9	d54f7084e6bb	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SatLink::submit	1	function	43e86ef6eb7e	ad47608bce69	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SatLink::submit_with	1	function	e39324ee6391	4e1a36e3c077	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SatLink::tick	1	function	7d8bbd7e95c4	75bbcfbf4b39	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SatLink::used	1	function	bf06cc368841	64c2da696961	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SatModem	1	type	04cfbf2fc57c	c6d886dcd7d3	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	Side	1	type	e4f5bcacc160	7ce07b10f0d3	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SimModem	1	type	4ef17b1d701d	3812c68617c1	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SimModem::can_send	1	function	126324ae3424	c7e1a4620775	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SimModem::caps	1	function	953d015c8c1d	e2b385597924	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SimModem::poll	1	function	467ad4f7fe23	bbea136b36b5	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SimModem::send	1	function	d760a7775a0d	36a6a25072a0	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SimSky	1	type	16e3fc851ba3	762d33490c2d	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SimSky::lost	1	function	591dfc6a38e2	4d194e15d0af	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SimSky::modem	1	function	b9358c5e91ae	cbb4ed04d65f	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SimSky::new	1	function	5b76e4b9b000	861aca35ca2f	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	SkyConfig	1	type	023f9b82930f	7d28a18a6779	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	SkyState	1	type	8b7b89f6e06f	6cedb17270c4	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	allowed	1	function	3f5d879a4126	e01318bb60ac	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	fragment	1	function	dfec7e463993	e3450c89fa9b	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	impl PassSchedule	1	type	50916b5928d0	f199894c9ef9	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	impl SatLink	1	type	3c56ef10fb79	efa6b317362d	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	impl SatModem for Box	1	type	5b23deb7dd04	f52f4d0cc502	read	reader-H		comment
+maarse-hostrules/src/satlink.rs	impl SatModem for SimModem	1	type	bdba9209ca5e	cf394f165ad8	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	impl SimSky	1	type	c9eccea0fab4	65282fa79328	read	reader-H		not needed
+maarse-hostrules/src/satlink.rs	tests	1	module	854f3056075f	61963721f129	read	reader-H		not needed	Tests of the satellite link.
+maarse-hostrules/src/satlink.rs	tests::BUDGET	1	const	55b6fd5dbd04	cedc7571e2ae	read	reader-H		not needed	A message budget large enough not to limit the tests.
+maarse-hostrules/src/satlink.rs	tests::alerts_go_first	1	function	722d7c508f65	46d2f4698688	read	reader-H		comment	Tests that an alert on the urgent channel leaves before an older direct message and path request.
+maarse-hostrules/src/satlink.rs	tests::budget_resets_each_window	1	function	b5d94c99a0cc	0e5e73446f36	read	reader-H		not needed	Tests that the message budget allows one message per window.
+maarse-hostrules/src/satlink.rs	tests::fragments_fit_the_modem_and_reassemble	1	function	7b2d545e67a0	da569c0fff7e	read	reader-H		not needed	Tests that fragments fit the modem and that a modem without room is refused.
+maarse-hostrules/src/satlink.rs	tests::full_outbox_drops_the_least_important	1	function	71e0025c337a	5037a5d661a9	read	reader-H		not needed	Tests that a full outbox drops packets and counts them.
+maarse-hostrules/src/satlink.rs	tests::important_packets_go_first	1	function	bbdab63d4162	4ad420340c91	read	reader-H		not needed	Tests that with a budget of one message only the most urgent packet goes.
+maarse-hostrules/src/satlink.rs	tests::lost_fragment_never_completes_and_is_cleaned_up	1	function	f46aa0d02e5f	f457bd659863	read	reader-H		not needed	Tests that with loss only whole packets are delivered and half-built ones are forgotten.
+maarse-hostrules/src/satlink.rs	tests::nothing_leaves_without_a_pass	1	function	77243d1dd082	314d0bf109cd	read	reader-H		not needed	Tests that nothing is sent or delivered before the first pass.
+maarse-hostrules/src/satlink.rs	tests::only_priority_traffic_may_use_a_satellite_link	1	function	4e6fb90b1396	7265cca78bcf	read	reader-H		not needed	Tests which packet kinds may cross a satellite link.
+maarse-hostrules/src/satlink.rs	tests::packet	1	function	432c8e45cdd8	473af0a7f8db	read	reader-H		not needed	Test helper: a packet of one repeated priority byte.
+maarse-hostrules/src/satlink.rs	tests::run	1	function	6308142007df	7f89e4f69e6e	read	reader-H		not needed	Test helper: ticks both ends every 10 s and collects what each receives.
+maarse-hostrules/src/satlink.rs	tests::same_seed_same_losses	1	function	7fb4c5501ebb	39ce514c231f	read	reader-H		not needed	Tests that the same seed gives the same losses.
+maarse-hostrules/src/satlink.rs	tests::sky	1	function	ee7c3831341d	c4b12a9ea251	read	reader-H		not needed	Test helper: a sky with passes of 600 s every 5400 s from 1000 s and 60 s latency.
+maarse-hostrules/src/satlink.rs	tests::works_both_ways_and_downlink_waits_for_a_pass	1	function	f4aedb7fcccd	33710db84e83	read	reader-H		not needed	Tests that a downlink message waits in the sky until a pass.
+maarse-hostrules/src/seq.rs	<top>	1	top	6d1a99b3817e	e3b0c44298fc	read	reader-H		not needed
+maarse-hostrules/src/seq.rs	Seen	1	type	ad7d738b1c88	8274907690aa	read	reader-H		comment
+maarse-hostrules/src/seq.rs	check	1	function	a7814515f698	ca9716e93569	read	reader-H		comment
+maarse-hostrules/src/seq.rs	gap_notice	1	function	a1c53dca29e8	0c25a8e8b3df	read	reader-H		comment
+maarse-hostrules/src/seq.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-H		not needed	Tests of gap detection.
+maarse-hostrules/src/seq.rs	tests::gaps_and_late_messages	1	function	07b5d17cbc24	1c30bb6dacde	read	reader-H		not needed	Tests first, in order, gap, late and repeat, and the gap notice.
+maarse-hostrules/src/tunnel.rs	<top>	1	top	fdce9f11f9fe	1155c68e2e97	read	reader-H		not needed
+maarse-hostrules/src/tunnel.rs	DG_OVERHEAD	1	const	d8e54e158fa7	75eae51321bd	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	EARLY_KEEP_MS	1	const	34cbec9e98ba	13accf49c131	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	EARLY_MAX	1	const	e28cc4d8db46	826503726fde	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	FRAG_DATA	1	const	bce44d91e0f8	aafd63ab62c9	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	GIVE_UP_MS	1	const	0a5890b368f7	7d6de94c7039	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	KEEP_SENT_MS	1	const	7ee4dbeeccab	4abe8e798ad9	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	MAX_NACKS	1	const	4329be7a74a4	6470db2ac7ef	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	MAX_PIECES	1	const	b7ce0e2221d7	74dc2a8d81f1	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	MTU	1	const	450b6f79e99b	8331cf1d8377	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	NACK	1	const	bd08a2280c9d	2630f9ef7fd9	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	NACK_AFTER_MS	1	const	b3612a82b91a	b7ff67341060	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	PIECE	1	const	3d446c4d6b54	53ecdce4432c	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	REKEY_AFTER_MS	1	const	17183bc9c526	da81d7b36ce2	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	ReplayWindow	1	type	4d1765b84d45	7b81449c8b27	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	ReplayWindow::accept	1	function	4ad5d90994e0	bc7d13142136	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	TUN_MSS	1	const	793f685a8862	488bbb68d0d5	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	asked_pieces	1	function	45a044b934b4	d1fe7cc29b06	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	clamp_mss	1	function	605e10f7ead6	482c2e88f6d6	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	compress	1	function	faf1640b5619	2d41efb651b6	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	decompress	1	function	39f19f67c0d2	50e4843a261b	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	echo_reply	1	function	3a0b746b9fad	4f349e4811c3	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	impl ReplayWindow	1	type	28731443b600	64cf6f84cf0a	read	reader-H		not needed
+maarse-hostrules/src/tunnel.rs	ip_of	1	function	75acc82d5a85	1ddb263191e5	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	ipv6_dst	1	function	dc25cc2a3398	24337e5fb173	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	l4_checksum	1	function	c3cc6ec8ec02	710c9adfba51	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	missing_mask	1	function	5000f22ccab9	35307c2acc40	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	nack	1	function	c4fb86e9c8c1	bb6694be7a23	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	nack_due	1	function	c55fa1d6b216	cde48aeb5de7	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	pieces	1	function	2143ef0ca962	32442b74478e	read	reader-H		comment
+maarse-hostrules/src/tunnel.rs	tests	1	module	b7d4551d8533	8cc56f39fcda	read	reader-H		not needed	Tests of the tunnel rules.
+maarse-hostrules/src/tunnel.rs	tests::a	1	function	837385215a39	55febe4d8eaf	read	reader-H		not needed	Test helper: an address of one repeated byte.
+maarse-hostrules/src/tunnel.rs	tests::address_is_ula_from_the_maarse_address	1	function	6cc3f30fe4c5	8132115e6509	read	reader-H		not needed	Tests the IPv6 address made from a Må:rse address and reading a destination.
+maarse-hostrules/src/tunnel.rs	tests::answers_ping_with_valid_checksum	1	function	2cd250b38182	fa58e32b5afb	read	reader-H		not needed	Tests the ping reply and that another address gets none.
+maarse-hostrules/src/tunnel.rs	tests::compression_roundtrips_and_saves	1	function	cc9ad15a5f40	ace7941f2d70	read	reader-H		not needed	Tests that compression round trips for ICMP, UDP, foreign addresses, hop limit and flow label.
+maarse-hostrules/src/tunnel.rs	tests::ipv6	1	function	c28f255041d1	57ca0c22ace8	read	reader-H		not needed	Test helper: builds an IPv6 packet with hop limit 64.
+maarse-hostrules/src/tunnel.rs	tests::mss_is_clamped_with_valid_checksum	1	function	40d7c51266be	1d3a1a390bdf	read	reader-H		not needed	Tests MSS clamping and the recomputed checksum.
+maarse-hostrules/src/tunnel.rs	tests::nack_timing	1	function	5964bd2db73b	4e0206887b91	read	reader-H		not needed	Tests NACK timing and the rekey and give up times.
+maarse-hostrules/src/tunnel.rs	tests::pieces_and_nack_masks	1	function	6fc2de25bdff	29c8ede5ec9e	read	reader-H		not needed	Tests piece splitting, the missing mask, the NACK bytes and the asked pieces.
+maarse-hostrules/src/tunnel.rs	tests::ping	1	function	e31768e676f5	ff16baf890fc	read	reader-H		not needed	Test helper: builds an ICMPv6 echo request with a checksum.
+maarse-hostrules/src/tunnel.rs	tests::replay_window	1	function	f453d9c3b0a0	f3234b87b96c	read	reader-H		not needed	Tests replay, late and too old counters.

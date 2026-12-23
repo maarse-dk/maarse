@@ -1,9 +1,9 @@
 //! Post office and backbone timings as one editable profile.
 //!
-//! [`Rules::STANDARD`] (also `Rules::default()`) holds the values the host
-//! runs with today, the profile "Standard (as built)". The simulator can
-//! load, copy and change profiles (serde); `maarse-host` always uses the
-//! standard.
+//! [`Rules::STANDARD`] (also `Rules::default()`) holds the values the host runs
+//! with today, the profile "Standard (as built)". The simulator can load, copy
+//! and change profiles (serde); `maarse-host` takes its timings from the
+//! standard, while its file and page limits are host settings.
 
 use serde::{Deserialize, Serialize};
 
@@ -80,6 +80,7 @@ impl Rules {
 }
 
 impl Default for Rules {
+    /// The standard profile.
     fn default() -> Self {
         Rules::STANDARD
     }

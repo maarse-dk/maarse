@@ -31,6 +31,7 @@ pub struct SatCaps {
     pub max_down: usize,
 }
 
+/// Why a modem did not take a message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SatError {
     /// No satellite in view (or no network): try again later.
@@ -40,9 +41,11 @@ pub enum SatError {
 
 /// The interface of a satellite modem driver. All times are seconds on one clock.
 pub trait SatModem {
+    /// The message sizes this modem takes.
     fn caps(&self) -> SatCaps;
     /// True when a message sent now has a chance to go out.
     fn can_send(&self, now: u64) -> bool;
+    /// Hands one message to the modem; `Err` when it was not taken.
     fn send(&mut self, now: u64, data: &[u8]) -> Result<(), SatError>;
     /// Messages that have arrived since the last call.
     fn poll(&mut self, now: u64) -> Vec<Vec<u8>>;
@@ -50,15 +53,19 @@ pub trait SatModem {
 
 /// A boxed driver is a driver, so the host can choose one at run time.
 impl<T: SatModem + ?Sized> SatModem for Box<T> {
+    /// Asks the boxed driver for its sizes.
     fn caps(&self) -> SatCaps {
         (**self).caps()
     }
+    /// Asks the boxed driver whether it can send now.
     fn can_send(&self, now: u64) -> bool {
         (**self).can_send(now)
     }
+    /// Sends through the boxed driver.
     fn send(&mut self, now: u64, data: &[u8]) -> Result<(), SatError> {
         (**self).send(now, data)
     }
+    /// Takes the arrived messages from the boxed driver.
     fn poll(&mut self, now: u64) -> Vec<Vec<u8>> {
         (**self).poll(now)
     }
@@ -100,10 +107,14 @@ pub fn allowed(packet: &[u8], urgent_channel: &maarse_core::Address, own: &maars
 
 // ---------- fragmentation ----------
 
+/// First byte of every fragment.
 const MAGIC: u8 = 0x5A;
 /// Magic, message number, fragment index, fragment count.
 const HEADER: usize = 4;
 
+/// Splits a packet into messages of at most `max` bytes, each with the
+/// 4-byte header (magic, `msg_no`, index, count). `None` when `max` leaves no
+/// room for data or more than 255 fragments are needed.
 fn fragment(msg_no: u8, pkt: &[u8], max: usize) -> Option<Vec<Vec<u8>>> {
     let room = max.checked_sub(HEADER).filter(|r| *r > 0)?;
     let n = pkt.len().div_ceil(room).max(1);
@@ -122,6 +133,7 @@ fn fragment(msg_no: u8, pkt: &[u8], max: usize) -> Option<Vec<Vec<u8>>> {
     )
 }
 
+/// A packet of which only some fragments have arrived; `started` is in seconds.
 struct Partial {
     parts: Vec<Option<Vec<u8>>>,
     started: u64,
@@ -132,6 +144,7 @@ const REASSEMBLY_TIMEOUT_S: u64 = 6 * 3600;
 
 // ---------- the store-and-forward layer ----------
 
+/// A packet waiting in the outbox; `next` is the first fragment not yet sent.
 struct Queued {
     prio: u8,
     seq: u64,
@@ -146,6 +159,8 @@ pub struct Budget {
     pub window_s: u64,
 }
 
+/// Store-and-forward on top of a [`SatModem`]: a priority outbox, the message
+/// budget and reassembly of what arrives.
 pub struct SatLink<M: SatModem> {
     pub modem: M,
     outbox: Vec<Queued>,
@@ -169,6 +184,7 @@ pub struct SatLink<M: SatModem> {
 const OUTBOX_MAX: usize = 64;
 
 impl<M: SatModem> SatLink<M> {
+    /// A link with an empty outbox and no urgent channel.
     pub fn new(modem: M, budget: Budget) -> Self {
         SatLink { modem, outbox: Vec::new(), next_msg: 0, seq: 0, reasm: HashMap::new(), budget, window_start: 0, used: 0, dropped: 0, sent_messages: 0, received: 0, urgent_channel: None }
     }
@@ -201,6 +217,7 @@ impl<M: SatModem> SatLink<M> {
         true
     }
 
+    /// Packets waiting in the outbox.
     pub fn queued(&self) -> usize {
         self.outbox.len()
     }
@@ -251,6 +268,10 @@ impl<M: SatModem> SatLink<M> {
         done
     }
 
+    /// Takes in one arrived message and returns the packet when this was its last
+    /// missing fragment. Messages without the magic byte or with an index outside
+    /// the count are ignored, as is a finished packet that is empty or longer than
+    /// `MAX_PACKET`.
     fn accept(&mut self, now: u64, m: &[u8]) -> Option<Vec<u8>> {
         let [magic, no, idx, n, body @ ..] = m else { return None };
         if *magic != MAGIC || *n == 0 || idx >= n {
@@ -283,11 +304,13 @@ pub struct PassSchedule {
 }
 
 impl PassSchedule {
+    /// Is a satellite overhead at `now` (seconds)? Never before `offset_s`.
     pub fn open(&self, now: u64) -> bool {
         now >= self.offset_s && (now - self.offset_s) % self.period_s < self.length_s
     }
 }
 
+/// The settings of a simulated sky.
 #[derive(Clone, Copy, Debug)]
 pub struct SkyConfig {
     pub caps: SatCaps,
@@ -299,11 +322,13 @@ pub struct SkyConfig {
     pub seed: u64,
 }
 
+/// A message on its way, delivered from `due` (seconds) on.
 struct InFlight {
     due: u64,
     data: Vec<u8>,
 }
 
+/// The messages in the air, the loss generator and the count of lost messages.
 #[derive(Default)]
 struct SkyState {
     to_ground: Vec<InFlight>,
@@ -319,6 +344,7 @@ pub struct SimSky {
     state: Arc<Mutex<SkyState>>,
 }
 
+/// Which end of the simulated link a modem is.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Side {
     Device,
@@ -326,14 +352,17 @@ pub enum Side {
 }
 
 impl SimSky {
+    /// An empty sky; the loss generator starts from `cfg.seed`.
     pub fn new(cfg: SkyConfig) -> Self {
         SimSky { cfg, state: Arc::new(Mutex::new(SkyState { rng: cfg.seed | 1, ..Default::default() })) }
     }
 
+    /// A modem for one end of this sky; all of them share its state.
     pub fn modem(&self, side: Side) -> SimModem {
         SimModem { sky: self.clone(), side }
     }
 
+    /// Messages the sky has lost so far.
     pub fn lost(&self) -> u32 {
         self.state.lock().unwrap().lost
     }
@@ -348,14 +377,18 @@ pub struct SimModem {
 }
 
 impl SatModem for SimModem {
+    /// The sizes set for the simulated sky.
     fn caps(&self) -> SatCaps {
         self.sky.cfg.caps
     }
 
+    /// The ground end can always send, the device end only during a pass.
     fn can_send(&self, now: u64) -> bool {
         self.side == Side::Ground || self.sky.cfg.passes.open(now)
     }
 
+    /// Puts a message in the air. It is refused when too big for this direction or
+    /// outside a pass; a lost one still returns `Ok`.
     fn send(&mut self, now: u64, data: &[u8]) -> Result<(), SatError> {
         let cfg = self.sky.cfg;
         let max = if self.side == Side::Device { cfg.caps.max_up } else { cfg.caps.max_down };
@@ -382,6 +415,8 @@ impl SatModem for SimModem {
         Ok(())
     }
 
+    /// Returns the messages that have reached this end; the device end gets none
+    /// outside a pass.
     fn poll(&mut self, now: u64) -> Vec<Vec<u8>> {
         let open = self.can_send(now);
         let mut s = self.sky.state.lock().unwrap();
