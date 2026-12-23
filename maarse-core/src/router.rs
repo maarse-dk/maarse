@@ -105,7 +105,9 @@ use crate::stamp;
 use crate::diag;
 use crate::{LOCAL_SCOPE, MAX_HOPS, MAX_PACKET, MAX_PATH};
 
+/// A buffer that holds one packet or its payload.
 pub type Buf = heapless::Vec<u8, MAX_PACKET>;
+/// What one call on the router asks the layer below to do, at most 8 actions.
 pub type Actions = heapless::Vec<Action, 8>;
 
 /// Delay before a repeater forwards a source-routed packet (ms).
@@ -222,7 +224,7 @@ pub const BRIDGE_ANNOUNCE_S: u32 = 600;
 /// edge bridge rule (ms).
 pub const EDGE_WINDOW_MS: u64 = 300_000;
 /// Messages a node carries at most (see "Carry"): 32 on a radio with RAM to spare (`carry32`), 16 where
-/// the stack is tight (`carry16`).
+/// the stack is tight (`carry16`), 8 without either feature.
 pub const CARRY_MAX: usize = if cfg!(feature = "carry32") {
     32
 } else if cfg!(feature = "carry16") {
@@ -335,6 +337,7 @@ const DEAD_HOP_MS: u64 = 300_000;
 /// used for local repair.
 const BYPASS_FRESH_MS: u64 = 120_000;
 
+/// What kind of node this is, which decides whether and how it forwards for others.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
     /// Mobile node, or node on battery without charging. Does not forward.
@@ -362,6 +365,7 @@ impl Role {
         }
     }
 
+    /// The role with number `v`, as [`Role::as_u8`] gives it.
     pub fn from_u8(v: u8) -> Option<Self> {
         match v {
             0 => Some(Role::Client),
@@ -417,6 +421,7 @@ struct QuietState {
     last_hello_ms: Option<u64>,
 }
 
+/// Something the router asks the layer below to send, cancel, deliver or report.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
     /// Send the packet after `delay_ms`. The layer below handles duty cycle and CAD.
@@ -466,6 +471,7 @@ pub enum Waiting {
     NoRoute { msg_id: u64, ptype: PacketType, dest: Address },
 }
 
+/// Why the router could not send.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SendError {
     TooLarge,
@@ -475,6 +481,7 @@ pub enum SendError {
     TooManyChannels,
 }
 
+/// A route search of ours that waits for its reply.
 struct PendingRequest {
     token: Address,
     /// Tokens from earlier attempts, a late reply to them still counts, and
@@ -497,6 +504,7 @@ struct PendingRequest {
     sent: bool,
 }
 
+/// A message that waits for a route to its destination.
 struct Queued {
     ptype: PacketType,
     dest: Address,
@@ -534,6 +542,7 @@ struct Anchored {
     repeats: u8,
 }
 
+/// A message to us that waits for, or has had, the app's acknowledgement.
 struct Owed {
     id: u64,
     /// The way back, for a message that came along a source route.
@@ -545,6 +554,7 @@ struct Owed {
     proof: Option<Proof>,
 }
 
+/// A message we have sent (or hold) that waits for its acknowledgement.
 struct AwaitAck {
     msg_id: u64,
     ptype: PacketType,
@@ -644,6 +654,7 @@ pub const PROOF_LEN: usize = 8;
 pub type Proof = [u8; PROOF_LEN];
 /// The recipient's signature on a mail bundle (Ed25519).
 pub const SIGNATURE_LEN: usize = 64;
+/// A recipient's signature.
 pub type Signature = [u8; SIGNATURE_LEN];
 /// Proofs kept for messages that wait for a route or are carried (one that is
 /// awaiting its acknowledgement keeps its own): room for all of them.
@@ -667,6 +678,7 @@ pub fn ack_token(msg_id: u64) -> Address {
     Address(b)
 }
 
+/// The path the other way round.
 fn reversed(path: &Path) -> Path {
     let mut p = Path::new();
     for id in path.iter().rev() {

@@ -68,7 +68,7 @@ pub fn priority_with(packet: &[u8], urgent_channel: &Address) -> u8 {
 const SLOT_PACKET: usize = 24;
 
 /// Flood slot length for these radio settings: about the airtime of a short
-/// packet. About 200 ms at SF9/125 kHz (the fixed default) and 1.3 s at SF12.
+/// packet. About 200 ms at SF9/125 kHz (the fixed default) and 1.5 s at SF12.
 ///
 /// Used by the firmware together with scaled timeouts (`Router::set_slot`,
 /// [`scale_timeout`]). In `maarse-sim` (5 seeds) the SF slot alone was worse
@@ -117,10 +117,12 @@ pub struct ChannelLoad {
 }
 
 impl ChannelLoad {
+    /// No airtime recorded.
     pub const fn new() -> Self {
         ChannelLoad { busy_ms: [0; LOAD_BUCKETS], head: 0 }
     }
 
+    /// Moves the window to `now_ms`, emptying the buckets that have passed.
     fn advance(&mut self, now_ms: u64) {
         let idx = now_ms / LOAD_BUCKET_MS;
         if idx <= self.head {
@@ -160,6 +162,7 @@ pub struct PathQuota {
 }
 
 impl PathQuota {
+    /// Nothing counted yet.
     pub const fn new() -> Self {
         PathQuota { minute: 0, used: 0 }
     }

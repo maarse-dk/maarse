@@ -37,12 +37,14 @@ pub struct DedupCache<const N: usize> {
 }
 
 impl<const N: usize> Default for DedupCache<N> {
+    /// Same as `new`.
     fn default() -> Self {
         Self::new()
     }
 }
 
 impl<const N: usize> DedupCache<N> {
+    /// An empty filter.
     pub const fn new() -> Self {
         DedupCache {
             ids: [0; N],
@@ -51,6 +53,7 @@ impl<const N: usize> DedupCache<N> {
         }
     }
 
+    /// Whether the ID is among those kept.
     pub fn contains(&self, id: u64) -> bool {
         self.ids[..self.len].contains(&id)
     }
@@ -66,10 +69,12 @@ impl<const N: usize> DedupCache<N> {
         true
     }
 
+    /// The number of IDs kept, at most `N`.
     pub fn len(&self) -> usize {
         self.len
     }
 
+    /// Whether no ID is kept.
     pub fn is_empty(&self) -> bool {
         self.len == 0
     }

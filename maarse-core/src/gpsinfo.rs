@@ -19,6 +19,7 @@ pub const GALILEO: u8 = 2;
 pub const BEIDOU: u8 = 3;
 pub const OTHER: u8 = 4;
 
+/// One satellite in view.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sat {
     pub sys: u8,
@@ -30,6 +31,7 @@ pub struct Sat {
     pub used: bool,
 }
 
+/// The content of the `Gps` event: state, position, motion, time and the satellites.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Info {
     /// 0 off, 1 silent, 2 searching, 3 has a position (as `stat::GPS_STATE`).
@@ -47,6 +49,8 @@ pub struct Info {
 }
 
 impl Info {
+    /// Writes the layout of the module comment; satellites that would pass `MAX_TEXT` bytes are left out
+    /// (the count byte still says all of them).
     pub fn to_bytes(&self) -> Text {
         let mut v = Text::new();
         let _ = v.extend_from_slice(&[self.state, self.used, self.view]);
@@ -69,6 +73,8 @@ impl Info {
         v
     }
 
+    /// Reads the layout `to_bytes` writes; `None` if it is shorter than 26 bytes, shorter than its
+    /// satellite count says, or has more than `MAX_SATS` satellites.
     pub fn from_bytes(b: &[u8]) -> Option<Info> {
         if b.len() < 26 {
             return None;

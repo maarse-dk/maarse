@@ -43,12 +43,14 @@ pub struct Parser {
 }
 
 impl Default for Parser {
+    /// Same as `new`.
     fn default() -> Self {
         Self::new()
     }
 }
 
 impl Parser {
+    /// A parser with nothing collected.
     pub const fn new() -> Self {
         Parser { line: heapless::Vec::new(), overflow: false, queue: heapless::Deque::new() }
     }
@@ -86,10 +88,12 @@ impl Parser {
     }
 }
 
+/// The value of a hexadecimal digit.
 fn hex(c: u8) -> Option<u8> {
     (c as char).to_digit(16).map(|d| d as u8)
 }
 
+/// Queues a result; a full queue drops it.
 fn push(q: &mut heapless::Deque<Sentence, QUEUE>, s: Sentence) {
     let _ = q.push_back(s);
 }
@@ -123,6 +127,7 @@ fn dec10(f: &[u8]) -> Option<i32> {
     Some(if neg { -v } else { v })
 }
 
+/// The satellite system of a talker ID.
 fn system(talker: &[u8]) -> u8 {
     match talker {
         b"GP" => GPS,
@@ -138,6 +143,8 @@ fn parse(s: &[u8], q: &mut heapless::Deque<Sentence, QUEUE>) {
     let _ = parse_inner(s, q);
 }
 
+/// Checks the checksum of one sentence and queues what RMC, GGA, GSV or GSA say; `None` when the
+/// sentence is dropped or cut short (results queued before that stay).
 fn parse_inner(s: &[u8], q: &mut heapless::Deque<Sentence, QUEUE>) -> Option<()> {
     let star = s.iter().position(|c| *c == b'*')?;
     let (body, sum) = (&s[..star], s.get(star + 1..star + 3)?);
@@ -236,7 +243,7 @@ fn parse_inner(s: &[u8], q: &mut heapless::Deque<Sentence, QUEUE>) -> Option<()>
     Some(())
 }
 
-/// `ddmm.mmmm` (or `dddmm.mmmm`) to degrees × 10^7.
+/// Degrees and minutes in one field (`deg_digits` digits of degrees, then minutes) to degrees × 10^7.
 fn coord(f: &[u8], deg_digits: usize) -> Option<i32> {
     if f.len() < deg_digits + 3 {
         return None;

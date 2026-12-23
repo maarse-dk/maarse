@@ -65,6 +65,7 @@ pub const PROFILES: [Profile; 2] = [
 pub const SYNC_WORD: [u8; 4] = [0x6A, 0xD3, 0x1C, 0xE5];
 
 impl Profile {
+    /// The profile with number `id`, if there is one.
     pub fn get(id: u8) -> Option<Profile> {
         PROFILES.get(id as usize).copied()
     }
@@ -127,6 +128,7 @@ const GAP_MS: u32 = 2;
 /// How long the sender waits for the answer to a poll.
 const ANSWER_MS: u32 = 150;
 
+/// How a transfer session ended.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum End {
     /// Every block has arrived and is stored.
@@ -143,6 +145,7 @@ pub enum End {
     Failed,
 }
 
+/// Why a frame could not be sent: no duty cycle budget, or the radio failed.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum LinkError {
     Budget,
@@ -289,6 +292,7 @@ const DATA: u8 = 1;
 const POLL: u8 = 2;
 const STATUS: u8 = 3;
 
+/// The three frames of the transfer: a fragment, the sender's poll and the receiver's status.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Frame<'a> {
     /// One fragment: `len` is the length of the whole block on the air.
@@ -310,11 +314,13 @@ pub fn fragment(block: &[u8], i: usize) -> &[u8] {
     &block[i * FRAGMENT..block.len().min((i + 1) * FRAGMENT)]
 }
 
+/// A fragment mask with the lowest `n` bits set (all 128 from 128 up).
 fn all(n: usize) -> u128 {
     if n >= 128 { u128::MAX } else { (1 << n) - 1 }
 }
 
 impl<'a> Frame<'a> {
+    /// The session number of the frame.
     pub fn session(&self) -> u16 {
         match *self {
             Frame::Data { session, .. } | Frame::Poll { session } | Frame::Status { session, .. } => session,
@@ -349,6 +355,7 @@ impl<'a> Frame<'a> {
         }
     }
 
+    /// Reads a frame; `None` for an unknown type or a length that does not fit the type.
     pub fn decode(b: &'a [u8]) -> Option<Self> {
         let u16_at = |i: usize| Some(u16::from_le_bytes([*b.get(i)?, *b.get(i + 1)?]));
         let session = u16_at(1)?;
@@ -392,6 +399,7 @@ impl Receiver {
         self.next
     }
 
+    /// Whether every block has been written.
     pub fn done(&self) -> bool {
         self.next == self.blocks
     }
@@ -427,6 +435,7 @@ impl Receiver {
         (self.len > 0 && self.have == all(fragments(self.len))).then_some(self.len)
     }
 
+    /// The block in the buffer is stored: go on to the next one.
     pub fn written(&mut self) {
         self.next += 1;
         self.len = 0;
@@ -439,6 +448,7 @@ impl Receiver {
         self.have = 0;
     }
 
+    /// The `Status` answer: the wanted block and its missing fragments.
     pub fn status(&self) -> Frame<'static> {
         // Nothing received yet: the length is unknown, so everything is missing.
         let missing = match self.len {

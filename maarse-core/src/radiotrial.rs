@@ -29,10 +29,12 @@ pub enum Tick {
     Revert(RadioConfig),
 }
 
+/// The radio change on trial, if any.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct RadioTrial(Option<Trial>);
 
 impl RadioTrial {
+    /// No trial.
     pub const fn new() -> Self {
         Self(None)
     }
@@ -72,6 +74,7 @@ impl RadioTrial {
         self.0.map_or(0, |t| (t.deadline_ms.saturating_sub(now_ms) / 1000) as u32)
     }
 
+    /// Whether a trial is running.
     pub fn active(&self) -> bool {
         self.0.is_some()
     }

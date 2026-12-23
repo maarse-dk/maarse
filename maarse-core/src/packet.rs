@@ -34,8 +34,10 @@ pub const FIXED_HEADER: usize = 18;
 const FLAG_HAS_PATH: u8 = 0b10;
 const FLAG_REGION: u8 = 0b01;
 
+/// A list of path IDs, at most `MAX_PATH` hops.
 pub type Path = heapless::Vec<PathId, MAX_PATH>;
 
+/// The packet type, 4 bits of the flags byte.
 #[repr(u8)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PacketType {
@@ -95,6 +97,7 @@ pub enum PacketType {
 
 impl TryFrom<u8> for PacketType {
     type Error = DecodeError;
+    /// The type with number `v`; `UnknownType` above 15.
     fn try_from(v: u8) -> Result<Self, DecodeError> {
         use PacketType::*;
         Ok(match v {
@@ -119,6 +122,7 @@ impl TryFrom<u8> for PacketType {
     }
 }
 
+/// Why bytes could not be read as a packet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DecodeError {
     TooShort,
@@ -128,6 +132,7 @@ pub enum DecodeError {
     HopLimit(u8),
 }
 
+/// Why a packet could not be written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EncodeError {
     /// Header + payload is larger than a LoRa packet.
@@ -136,6 +141,7 @@ pub enum EncodeError {
     BufferTooSmall,
 }
 
+/// The header of a packet: type, hop count, destination and the optional path and region.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Header {
     pub ptype: PacketType,
@@ -147,6 +153,7 @@ pub struct Header {
 }
 
 impl Header {
+    /// A header with zero hops, no path and no region.
     pub fn new(ptype: PacketType, dest: Address) -> Self {
         Header {
             ptype,
@@ -157,16 +164,19 @@ impl Header {
         }
     }
 
+    /// The header with this region (0 = none).
     pub fn with_region(mut self, region: u16) -> Self {
         self.region = region;
         self
     }
 
+    /// The header with this path.
     pub fn with_path(mut self, path: Path) -> Self {
         self.path = Some(path);
         self
     }
 
+    /// The number of bytes the header takes on the air.
     pub fn encoded_len(&self) -> usize {
         FIXED_HEADER
             + self.path.as_ref().map_or(0, |p| 1 + 2 * p.len())
@@ -178,6 +188,7 @@ impl Header {
         MAX_PACKET - self.encoded_len()
     }
 
+    /// Writes the header into `out` and returns its length; `BufferTooSmall` if it does not fit.
     pub fn encode(&self, out: &mut [u8]) -> Result<usize, EncodeError> {
         let len = self.encoded_len();
         if out.len() < len {
@@ -268,6 +279,7 @@ pub struct Packet<'a> {
 }
 
 impl<'a> Packet<'a> {
+    /// Decodes a packet; a buffer longer than `MAX_PACKET` is refused with `TooShort`.
     pub fn decode(buf: &'a [u8]) -> Result<Self, DecodeError> {
         if buf.len() > MAX_PACKET {
             return Err(DecodeError::TooShort);

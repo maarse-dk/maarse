@@ -34,6 +34,7 @@ pub const TRACE_RESPONSE: u8 = 1;
 /// At most this many SNR values per direction (path + the recipient).
 pub const MAX_SNRS: usize = MAX_PATH + 1;
 
+/// The payload of a trace, at most 96 bytes.
 pub type TraceBuf = heapless::Vec<u8, 96>;
 
 /// The length of the part of a trace payload that the packet ID is computed over.
@@ -94,6 +95,8 @@ pub fn trace_response(path: &[PathId], snrs_out: &[u8]) -> TraceBuf {
     v
 }
 
+/// Decodes a reply; `None` if it is not a trace reply or the fixed part is shorter than its counts say.
+/// The SNR values after the fixed part are the ones added on the way back.
 pub fn parse_response(payload: &[u8]) -> Option<TraceResult> {
     let n = trace_fixed_len(payload)?;
     if payload[1] != TRACE_RESPONSE {
@@ -173,16 +176,20 @@ pub struct NeighborTable<const N: usize> {
 }
 
 impl<const N: usize> Default for NeighborTable<N> {
+    /// Same as `new`.
     fn default() -> Self {
         Self::new()
     }
 }
 
 impl<const N: usize> NeighborTable<N> {
+    /// An empty table.
     pub const fn new() -> Self {
         NeighborTable { items: heapless::Vec::new() }
     }
 
+    /// Records that the neighbor was heard now: updates signal, time and count, and ends a doubt; a new
+    /// neighbor is added. A full table drops the one heard longest ago, repeaters and anchors last.
     pub fn heard(&mut self, id: PathId, addr: Option<Address>, snr: i8, rssi: i16, now_ms: u64) {
         if let Some(n) = self.items.iter_mut().find(|n| n.id == id) {
             n.snr = snr;
@@ -289,6 +296,7 @@ impl<const N: usize> NeighborTable<N> {
         self.items.iter().filter_map(|n| n.doubt_ms).min()
     }
 
+    /// The neighbor with this path ID, if it is in the table.
     pub fn get(&self, id: PathId) -> Option<&Neighbor> {
         self.items.iter().find(|n| n.id == id)
     }
@@ -307,6 +315,7 @@ impl<const N: usize> NeighborTable<N> {
         }
     }
 
+    /// The neighbors, in no particular order.
     pub fn iter(&self) -> impl Iterator<Item = &Neighbor> {
         self.items.iter()
     }
@@ -318,10 +327,12 @@ impl<const N: usize> NeighborTable<N> {
         v
     }
 
+    /// The number of neighbors in the table.
     pub fn len(&self) -> usize {
         self.items.len()
     }
 
+    /// Whether the table holds no neighbor.
     pub fn is_empty(&self) -> bool {
         self.items.is_empty()
     }

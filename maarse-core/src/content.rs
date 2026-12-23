@@ -26,6 +26,7 @@
 //!            | MIME length (u8) | MIME | name
 //! ```
 
+/// Type byte of a text message.
 pub const TEXT: u8 = 0x00;
 pub const FILE_OFFER: u8 = 0x01;
 pub const CONTROL: u8 = 0x02;
@@ -42,7 +43,7 @@ pub const TEXT_Z: u8 = 0x08;
 /// the `person` module below.
 pub const PERSON: u8 = 0x09;
 
-/// A sequence number in front of other content: `SEQ | n (u32 LE) | content`.
+/// A sequence number in front of other content: `SEQ | n (u32, little-endian) | content`.
 /// The sender numbers its messages to each contact (1, 2, 3 …), so the
 /// receiver can show "messages missing" instead of a silent gap. Sent only to
 /// nodes whose announce has `appdata::CAP_SEQ`.
@@ -146,8 +147,10 @@ pub const MAX_PAGE_PATH: usize = 60;
 /// Fixed part of a file offer.
 pub const OFFER_FIXED: usize = 1 + 8 + 4 + 2 + 1 + 32 + 16 + 1;
 
+/// A short byte string of at most 64 bytes (MIME type, file name, page path).
 pub type Small = heapless::Vec<u8, 64>;
 
+/// The offer of a file: what the recipient needs to receive, decrypt and check the chunks that follow.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileOffer {
     pub file_id: u64,
@@ -160,6 +163,7 @@ pub struct FileOffer {
     pub name: Small,
 }
 
+/// A decrypted direct message by type, as returned by [`parse`]; `Unknown` carries a type byte that could not be read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Content<'a> {
     Text(&'a [u8]),
@@ -194,6 +198,8 @@ pub enum Content<'a> {
 }
 
 impl FileOffer {
+    /// The offer as content bytes (layout in the module comment). The buffer holds 160 bytes; a MIME type
+    /// or name that does not fit in the rest of it is left out without an error.
     pub fn encode(&self) -> heapless::Vec<u8, 160> {
         let mut v = heapless::Vec::new();
         let _ = v.push(FILE_OFFER);
@@ -209,6 +215,8 @@ impl FileOffer {
         v
     }
 
+    /// Reads a file offer; `None` if it is too short, has the wrong type or the MIME type does not fit.
+    /// A name longer than 64 bytes is cut.
     fn decode(b: &[u8]) -> Option<Self> {
         if b.len() < OFFER_FIXED || b[0] != FILE_OFFER {
             return None;
@@ -336,7 +344,6 @@ pub fn board_post(path: &[u8], text: &[u8]) -> Option<heapless::Vec<u8, 192>> {
     Some(v)
 }
 
-/// Builds a text message.
 /// A text content compressed if that makes it shorter (`[TEXT_Z] + z`);
 /// other content is returned unchanged.
 pub fn compress(plain: &[u8]) -> heapless::Vec<u8, 256> {
@@ -391,6 +398,7 @@ pub fn file_cancel(file_id: u64, by_recipient: bool) -> [u8; 10] {
     v
 }
 
+/// Builds a text message; text past 255 bytes is cut.
 pub fn text(t: &[u8]) -> heapless::Vec<u8, 256> {
     let mut v = heapless::Vec::new();
     let _ = v.push(TEXT);

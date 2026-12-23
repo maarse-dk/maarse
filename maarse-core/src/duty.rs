@@ -7,6 +7,7 @@
 /// Vinduet, budgettet regnes over (1 time).
 pub const WINDOW_MS: u64 = 3_600_000;
 
+/// The airtime budget of one band: it holds at most one window's share and refills evenly.
 #[derive(Clone, Debug)]
 pub struct DutyCycle {
     /// Limit in permille (10 = 1 %, 100 = 10 %).
@@ -29,6 +30,7 @@ impl DutyCycle {
         }
     }
 
+    /// Adds the airtime earned since the last call, up to the capacity.
     fn refill(&mut self, now_ms: u64) {
         let elapsed = now_ms.saturating_sub(self.last_ms);
         // elapsed ms * ‰ / 1000 = ms airtime = elapsed * ‰ µs

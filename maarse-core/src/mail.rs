@@ -51,7 +51,7 @@ pub const OP_DELIVERED: u8 = 3;
 /// covers the bundle. Only to nodes that announce `appdata::CAP_BUNDLE`.
 pub const OP_BUNDLE: u8 = 4;
 /// Delivery receipt, sent by a recipient to the original sender after it read
-/// mail that a post office delivered (a `BUNDLE`): body = n × [`receipt_id`]
+/// mail that a post office delivered (an [`OP_BUNDLE`]): body = n × [`receipt_id`]
 /// (u64 LE). The `recipient` field of the `Deposit` is the sender.
 pub const OP_RECEIPT: u8 = 5;
 
@@ -98,13 +98,15 @@ pub struct Deposit<'a> {
 }
 
 impl<'a> Deposit<'a> {
+    /// Splits a payload into recipient, op and body; `None` if it is shorter than 17 bytes or the op is
+    /// unknown.
     pub fn parse(p: &'a [u8]) -> Option<Deposit<'a>> {
         let recipient = Address::from_slice(p.get(..16)?)?;
         let op = *p.get(16)?;
         (op <= OP_RECEIPT).then_some(Deposit { recipient, op, body: &p[17..] })
     }
 
-    /// The receipt IDs of a `RECEIPT` (see [`receipt_id`]).
+    /// The receipt IDs of an [`OP_RECEIPT`] deposit (see [`receipt_id`]).
     pub fn receipts(&self) -> impl Iterator<Item = u64> + '_ {
         let body = if self.op == OP_RECEIPT { self.body } else { &[] };
         body.chunks_exact(8).map(|c| u64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]))
@@ -117,7 +119,7 @@ impl<'a> Deposit<'a> {
         self.body.get(skip..).unwrap_or(&[]).chunks_exact(4).map(|c| u32::from_be_bytes([c[0], c[1], c[2], c[3]]))
     }
 
-    /// The sealed messages of a `BUNDLE`.
+    /// The sealed messages of an [`OP_BUNDLE`] deposit.
     pub fn bundle(&self) -> impl Iterator<Item = &'a [u8]> + 'a {
         let mut rest = if self.op == OP_BUNDLE { self.body } else { &[] };
         core::iter::from_fn(move || {
@@ -160,7 +162,8 @@ pub fn id_body<const N: usize>(out: &mut heapless::Vec<u8, N>, ids: impl Iterato
 }
 
 /// Parses a `MailSync` payload: the asker's home post office and the IDs it
-/// already has.
+/// already has (at most 8). Home 0xFFFF means none; the last 2 bytes, a
+/// counter of the sender, are skipped.
 pub fn parse_sync(p: &[u8]) -> (Option<u16>, heapless::Vec<u32, 8>) {
     let home = p.get(..2).map(|b| u16::from_be_bytes([b[0], b[1]])).filter(|&h| h != 0xFFFF);
     let ids = p.get(2..p.len().saturating_sub(2)).unwrap_or(&[]);
