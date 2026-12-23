@@ -26,7 +26,10 @@ pub struct Callsign {
     pub ssid: u8,
 }
 
+/// Text parsing and AX.25 encoding of a callsign.
 impl Callsign {
+    /// Reads `CALL` or `CALL-SSID`, upper-cased; no SSID means 0. Errors unless the
+    /// call is 1-6 ASCII letters or digits and the SSID is 0-15.
     pub fn parse(s: &str) -> Result<Callsign, String> {
         let s = s.trim().to_ascii_uppercase();
         let (call, ssid) = match s.split_once('-') {
@@ -42,6 +45,8 @@ impl Callsign {
         Ok(Callsign { call, ssid })
     }
 
+    /// Appends the 7-byte AX.25 address field; `last` sets the end-of-addresses bit.
+    /// Panics if the call is longer than 6 bytes.
     pub fn encode(&self, last: bool, out: &mut Vec<u8>) {
         let mut c = [b' '; 6];
         c[..self.call.len()].copy_from_slice(self.call.as_bytes());
@@ -68,6 +73,7 @@ pub enum Body {
     Other(String),
 }
 
+/// One APRS packet: sender, destination, digipeater path and decoded body.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Packet {
     pub from: String,
@@ -78,6 +84,7 @@ pub struct Packet {
 
 // ---------- positions ----------
 
+/// Latitude in degrees as the APRS degrees-and-minutes field with `N` or `S`.
 fn lat_text(lat: f64) -> String {
     let h = if lat < 0.0 { 'S' } else { 'N' };
     let a = lat.abs();
@@ -90,6 +97,7 @@ fn lat_text(lat: f64) -> String {
     format!("{d:02}{m:05.2}{h}")
 }
 
+/// Longitude in degrees as the APRS degrees-and-minutes field with `E` or `W`.
 fn lon_text(lon: f64) -> String {
     let h = if lon < 0.0 { 'W' } else { 'E' };
     let a = lon.abs();
@@ -102,6 +110,7 @@ fn lon_text(lon: f64) -> String {
     format!("{d:03}{m:05.2}{h}")
 }
 
+/// Reads an 8-character latitude field into degrees (south is negative).
 fn parse_lat(s: &str) -> Option<f64> {
     let b = s.as_bytes();
     if b.len() != 8 || b[4] != b'.' {
@@ -117,6 +126,7 @@ fn parse_lat(s: &str) -> Option<f64> {
     }
 }
 
+/// Reads a 9-character longitude field into degrees (west is negative).
 fn parse_lon(s: &str) -> Option<f64> {
     let b = s.as_bytes();
     if b.len() != 9 || b[5] != b'.' {
@@ -132,6 +142,7 @@ fn parse_lon(s: &str) -> Option<f64> {
     }
 }
 
+/// Decodes base-91 characters (`!` to `|`); `None` on any other byte.
 fn base91(s: &[u8]) -> Option<u32> {
     let mut v = 0u32;
     for &c in s {
@@ -164,7 +175,8 @@ fn parse_position(s: &str) -> Option<(f64, f64, (char, char), &str)> {
     None
 }
 
-/// Parses an APRS information field.
+/// Parses an APRS information field. A field it cannot read is `Body::Other`.
+/// A message text that begins with `ack` or `rej` is taken as an ack or reject.
 pub fn parse_info(info: &str) -> Body {
     let other = || Body::Other(info.to_string());
     let Some(kind) = info.chars().next() else { return other() };
@@ -215,7 +227,8 @@ pub fn parse_info(info: &str) -> Body {
 
 // ---------- TNC2 lines (APRS-IS) ----------
 
-/// `SRC>DEST,PATH:info`.
+/// Reads a TNC2 line `sender>destination,path:info`; `None` without `>`, `:`, a sender or
+/// a destination.
 pub fn parse_tnc2(line: &str) -> Option<Packet> {
     let line = line.trim_end_matches(['\r', '\n']);
     let (head, info) = line.split_once(':')?;
@@ -228,6 +241,7 @@ pub fn parse_tnc2(line: &str) -> Option<Packet> {
     Some(Packet { from: from.to_string(), dest, path: parts.map(str::to_string).collect(), body: parse_info(info) })
 }
 
+/// A TNC2 line from `from` to [`TOCALL`] through `path`.
 pub fn tnc2_line(from: &Callsign, path: &[&str], info: &str) -> String {
     let mut s = format!("{}>{TOCALL}", call_text(from));
     for p in path {
@@ -239,12 +253,15 @@ pub fn tnc2_line(from: &Callsign, path: &[&str], info: &str) -> String {
     s
 }
 
+/// The callsign as text; SSID 0 is left out.
 pub fn call_text(c: &Callsign) -> String {
     if c.ssid == 0 { c.call.clone() } else { format!("{}-{}", c.call, c.ssid) }
 }
 
 // ---------- information fields we send ----------
 
+/// Keeps at most `max` characters for an APRS field: anything that is not
+/// printable ASCII becomes `?`, and `|` and `~` are dropped.
 fn ascii_clean(s: &str, max: usize) -> String {
     s.chars().map(|c| if c.is_ascii_graphic() || c == ' ' { c } else { '?' }).filter(|c| *c != '|' && *c != '~').take(max).collect()
 }
@@ -257,7 +274,8 @@ pub fn object_name(addr_hex: &str) -> String {
     format!("{n:<9}")
 }
 
-/// A live object report: `;NAME*HHMMSSh<position><comment>`.
+/// A live object report: `;`, name, `*`, time, position and comment. `None` when the
+/// position is off or its coordinates are invalid.
 pub fn object_info(addr_hex: &str, name: &str, p: &Position, now_unix: u64, symbol: (char, char)) -> Option<String> {
     let q = p.quantised()?;
     let s = now_unix % 86_400;
@@ -275,6 +293,8 @@ pub fn object_info(addr_hex: &str, name: &str, p: &Position, now_unix: u64, symb
     ))
 }
 
+/// An APRS message with addressee, text and optional id; the text is cut at [`MAX_TEXT`] and the
+/// addressee and id are cut to 9 and 5 characters.
 pub fn message_info(to: &str, text: &str, id: Option<&str>) -> String {
     let mut s = format!(":{:<9}:{}", ascii_clean(to, 9), ascii_clean(text, MAX_TEXT));
     if let Some(id) = id {
@@ -284,6 +304,7 @@ pub fn message_info(to: &str, text: &str, id: Option<&str>) -> String {
     s
 }
 
+/// The ack for message number `id`, addressed to `to`.
 pub fn ack_info(to: &str, id: &str) -> String {
     format!(":{:<9}:ack{}", ascii_clean(to, 9), ascii_clean(id, 5))
 }
@@ -313,6 +334,8 @@ pub fn ax25_encode(from: &Callsign, dest: &Callsign, digis: &[Callsign], info: &
     f
 }
 
+/// Reads a 7-byte AX.25 address as `CALL` or `CALL-SSID`; `None` if the call is
+/// empty or not letters and digits. `b` must hold 7 bytes.
 fn ax25_call(b: &[u8]) -> Option<String> {
     let name: String = b[..6].iter().map(|c| (c >> 1) as char).collect::<String>().trim_end().to_string();
     if name.is_empty() || !name.chars().all(|c| c.is_ascii_alphanumeric()) {
@@ -322,6 +345,8 @@ fn ax25_call(b: &[u8]) -> Option<String> {
     Some(if ssid == 0 { name } else { format!("{name}-{ssid}") })
 }
 
+/// Reads a UI frame (without KISS framing). `None` if it is cut short, has fewer
+/// than 2 or more than 10 addresses, or is not a UI frame with PID 0xF0.
 pub fn ax25_decode(f: &[u8]) -> Option<Packet> {
     let mut calls = Vec::new();
     let mut i = 0;
@@ -353,11 +378,14 @@ pub struct GatewayConfig {
     pub finest: Precision,
     /// Minimum time between two reports of one node.
     pub min_interval_ms: u64,
-    /// APRS symbol: table and code (default: a small radio, `/r`... here `/[` human).
+    /// APRS symbol: table and code (default: `/[`, a person).
     pub symbol: (char, char),
 }
 
+/// Default settings for a gateway.
 impl GatewayConfig {
+    /// The defaults: positions no finer than 1 km, one report per node per
+    /// 10 minutes, symbol `/[`.
     pub fn new(call: Callsign) -> Self {
         GatewayConfig { call, finest: Precision::Km1, min_interval_ms: 600_000, symbol: ('/', '[') }
     }
@@ -369,11 +397,14 @@ pub struct Gateway {
     last: HashMap<String, u64>,
 }
 
+/// Position reports out and messages in both directions.
 impl Gateway {
+    /// A gateway with no node reported yet.
     pub fn new(cfg: GatewayConfig) -> Self {
         Gateway { cfg, last: HashMap::new() }
     }
 
+    /// Is precision `p` shared, and no finer than the configured limit?
     fn allowed(&self, p: Precision) -> bool {
         p != Precision::Off && (p as u8) <= (self.cfg.finest as u8)
     }
@@ -405,7 +436,9 @@ impl Gateway {
         Some((pkt.from.clone(), text.clone(), ack))
     }
 
-    /// A Må:rse text for an APRS station, split into 67-character messages.
+    /// A Må:rse text for an APRS station, split into 67-character messages
+    /// numbered from `first_id`. Text past `4 * MAX_TEXT` characters is dropped, and
+    /// non-ASCII characters are sent as `?`.
     pub fn outbound_message(&self, to: &str, text: &str, first_id: u32) -> Vec<String> {
         let clean = ascii_clean(text, 4 * MAX_TEXT);
         let chars: Vec<char> = clean.chars().collect();

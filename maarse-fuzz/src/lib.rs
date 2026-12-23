@@ -12,9 +12,11 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 pub struct Rng(u64);
 
 impl Rng {
+    /// A generator from `seed`; the state is never zero.
     pub fn new(seed: u64) -> Self {
         Rng((seed ^ 0x9e37_79b9_7f4a_7c15) | 1)
     }
+    /// The next 64 random bits.
     pub fn next_u64(&mut self) -> u64 {
         let mut x = self.0;
         x ^= x >> 12;
@@ -23,12 +25,15 @@ impl Rng {
         self.0 = x;
         x.wrapping_mul(0x2545_f491_4f6c_dd1d)
     }
+    /// A number below `n`, or 0 when `n` is 0.
     pub fn below(&mut self, n: usize) -> usize {
         if n == 0 { 0 } else { (self.next_u64() % n as u64) as usize }
     }
+    /// One random byte.
     pub fn byte(&mut self) -> u8 {
         self.next_u64() as u8
     }
+    /// `n` random bytes.
     pub fn bytes(&mut self, n: usize) -> Vec<u8> {
         (0..n).map(|_| self.byte()).collect()
     }
@@ -82,6 +87,7 @@ pub fn mutate(rng: &mut Rng, v: &mut Vec<u8>, max_len: usize) {
     v.truncate(max_len);
 }
 
+/// The environment variable as a number, or `default` when unset or unreadable.
 fn env_u64(name: &str, default: u64) -> u64 {
     std::env::var(name).ok().and_then(|s| s.parse().ok()).unwrap_or(default)
 }
@@ -92,6 +98,7 @@ pub fn iterations() -> u64 {
     env_u64("MAARSE_FUZZ_ITERS", if cfg!(debug_assertions) { 5_000 } else { 100_000 })
 }
 
+/// Lower-case hex of the bytes.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }

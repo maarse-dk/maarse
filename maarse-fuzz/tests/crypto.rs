@@ -123,7 +123,7 @@ fn fuzz_open_ratchet() {
 }
 
 /// Compact messages (`0xF2`): the parser and the session-id lookup must never
-/// panic on any input, and no mutated message may open.
+/// panic on any input, and a changed message must not open as the genuine one.
 #[test]
 fn fuzz_open_compact() {
     use maarse_crypto::ratchet::{self, FixedStore, SessionStore};

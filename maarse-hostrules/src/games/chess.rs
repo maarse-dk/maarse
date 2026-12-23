@@ -35,6 +35,7 @@ const KING_STEPS: [(i8, i8); 8] = [(1, 1), (1, -1), (-1, -1), (-1, 1), (0, 1), (
 const DIAGONAL: [(i8, i8); 4] = [(1, 1), (1, -1), (-1, -1), (-1, 1)];
 const STRAIGHT: [(i8, i8); 4] = [(0, 1), (1, 0), (0, -1), (-1, 0)];
 
+/// One move: from and to square, and the promotion piece.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Move {
     from: u8,
@@ -43,15 +44,19 @@ struct Move {
     promo: i8,
 }
 
+/// The two-byte and text forms of a move.
 impl Move {
+    /// From, to and promotion packed into one number; the draw offer bit is not set.
     fn pack(self) -> u16 {
         self.from as u16 | (self.to as u16) << 6 | (self.promo as u16) << 12
     }
 
+    /// Reads the move bits of `v`; the draw offer bit is ignored.
     fn unpack(v: u16) -> Move {
         Move { from: (v & 63) as u8, to: (v >> 6 & 63) as u8, promo: (v >> 12 & 7) as i8 }
     }
 
+    /// The move as text: the two squares, then the promotion letter if any.
     fn text(self) -> String {
         let sq = |s: u8| format!("{}{}", (b'a' + s % 8) as char, s / 8 + 1);
         let promo = match self.promo {
@@ -77,12 +82,15 @@ struct Pos {
     quiet: u16,
 }
 
+/// The square `df` files and `dr` ranks away; `None` off the board.
 fn step(sq: u8, df: i8, dr: i8) -> Option<u8> {
     let (f, r) = ((sq % 8) as i8 + df, (sq / 8) as i8 + dr);
     ((0..8).contains(&f) && (0..8).contains(&r)).then(|| (r * 8 + f) as u8)
 }
 
+/// Move generation and the rules that depend on one position.
 impl Pos {
+    /// The starting position.
     fn start() -> Pos {
         let mut board = [0i8; 64];
         for (f, p) in [ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK].iter().enumerate() {
@@ -94,6 +102,7 @@ impl Pos {
         Pos { board, white: true, castle: WK | WQ | BK | BQ, ep: None, quiet: 0 }
     }
 
+    /// The piece on square `s` (0 when empty).
     fn at(&self, s: u8) -> i8 {
         self.board[s as usize]
     }
@@ -130,11 +139,13 @@ impl Pos {
         false
     }
 
+    /// The square of the king of that colour.
     fn king(&self, white: bool) -> Option<u8> {
         let k = if white { KING } else { -KING };
         (0..64u8).find(|s| self.at(*s) == k)
     }
 
+    /// Is the king of that colour attacked?
     fn in_check(&self, white: bool) -> bool {
         self.king(white).is_some_and(|k| self.attacked(k, !white))
     }
@@ -186,6 +197,8 @@ impl Pos {
         }
     }
 
+    /// Adds the pawn moves from `from`: one or two ahead, captures, en passant and
+    /// the four promotions.
     fn pawn(&self, from: u8, sign: i8, out: &mut Vec<Move>) {
         let mut push = |to: u8| {
             if to / 8 == 0 || to / 8 == 7 {
@@ -271,6 +284,7 @@ impl Pos {
         n
     }
 
+    /// All legal moves of the side to move.
     fn legal(&self) -> Vec<Move> {
         let mut all = Vec::with_capacity(48);
         self.pseudo(&mut all);
@@ -306,6 +320,7 @@ fn player(white: bool) -> u8 {
     u8::from(white)
 }
 
+/// A chess game: the moves so far and the state of a draw offer.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Chess {
     moves: Vec<u16>,
@@ -314,6 +329,7 @@ pub struct Chess {
     agreed: bool,
 }
 
+/// Replaying the moves and making new ones.
 impl Chess {
     /// The position now and how often it has been there.
     fn replay(&self) -> (Pos, usize) {
@@ -332,6 +348,7 @@ impl Chess {
         (p, seen)
     }
 
+    /// How the game ended, or `None` while it goes on.
     fn end(&self) -> Option<End> {
         if self.agreed {
             return Some((None, "agreed"));
@@ -352,10 +369,13 @@ impl Chess {
         Some((None, why))
     }
 
+    /// The player whose move it is (white moves first).
     fn to_move(&self) -> u8 {
         player(self.moves.len().is_multiple_of(2))
     }
 
+    /// Makes the move of `who`, with or without a draw offer. Errors, changing
+    /// nothing, when it is not their turn or the move is not legal.
     fn make(&mut self, who: u8, m: Move, offer: bool) -> Result<(), &'static str> {
         if self.end().is_some() || self.to_move() != who {
             return Err("It is not your turn");
@@ -368,6 +388,8 @@ impl Chess {
         Ok(())
     }
 
+    /// Ends the game as a draw; errors unless the other player offered one and it
+    /// is `who`'s turn.
     fn accept(&mut self, who: u8) -> Result<(), &'static str> {
         if self.end().is_some() || self.to_move() != who || self.offer != Some(1 - who) {
             return Err("No draw has been offered");
@@ -377,24 +399,30 @@ impl Chess {
     }
 }
 
+/// The game protocol for chess; the challenge carries no data.
 impl Rules for Chess {
+    /// The challenge is empty.
     fn open(&mut self, _ctx: Ctx, _choice: &str, _rng: &mut dyn FnMut(&mut [u8])) -> Result<Vec<u8>, &'static str> {
         Ok(Vec::new())
     }
 
+    /// Errors unless the challenge is empty.
     fn opened(&mut self, _ctx: Ctx, payload: &[u8]) -> Result<(), &'static str> {
         if payload.is_empty() { Ok(()) } else { Err("Not a valid challenge") }
     }
 
+    /// Who moves; `None` once the game has ended.
     fn turn(&self) -> Option<u8> {
         self.end().is_none().then(|| self.to_move())
     }
 
+    /// The winner or a draw, once the game has ended.
     fn outcome(&self) -> Option<Option<u8>> {
         self.end().map(|e| e.0)
     }
 
-    /// `choice`: `e2e4`, `e7e8q`, the same with `=` to offer a draw, or `draw`.
+    /// `choice`: a move as [`Move::text`] writes it, the same with `=` to offer a
+    /// draw, or `draw`.
     fn compose(&mut self, _ctx: Ctx, me: u8, choice: &str, _rng: &mut dyn FnMut(&mut [u8])) -> Result<Vec<u8>, &'static str> {
         if choice == "draw" {
             self.accept(me)?;
@@ -409,6 +437,7 @@ impl Rules for Chess {
         Ok((m.pack() | if offer { OFFER } else { 0 }).to_le_bytes().to_vec())
     }
 
+    /// Checks and applies the other player's two-byte move or draw accept.
     fn apply(&mut self, _ctx: Ctx, who: u8, payload: &[u8]) -> Result<(), &'static str> {
         match *payload {
             [ACCEPT_DRAW] => self.accept(who),

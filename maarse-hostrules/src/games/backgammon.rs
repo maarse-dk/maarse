@@ -26,16 +26,19 @@ const CHECKERS: u8 = 15;
 
 /// Checkers of one player by point, from that player's own side.
 type Side = [u8; 26];
+/// Both players' checkers: index 0 is the challenger, 1 the challenged.
 type Pts = [Side; 2];
 /// (from, die)
 type Step = (u8, u8);
 
+/// The opening position of one side.
 fn start() -> Side {
     let mut s = [0; 26];
     (s[24], s[13], s[8], s[6]) = (2, 5, 3, 5);
     s
 }
 
+/// The point a die reaches from `from`; [`OFF`] at most.
 fn target(from: u8, die: u8) -> u8 {
     from.saturating_sub(die)
 }
@@ -70,10 +73,12 @@ fn single(pts: &Pts, p: usize, (from, die): Step) -> Option<Pts> {
     Some(n)
 }
 
+/// Has player `p` borne off every checker?
 fn won(pts: &Pts, p: usize) -> bool {
     pts[p][OFF as usize] == CHECKERS
 }
 
+/// The dice left after using the one in place `i`.
 fn without(dice: &[u8], i: usize) -> Vec<u8> {
     let mut v = dice.to_vec();
     v.remove(i);
@@ -155,6 +160,7 @@ fn dice(id: u32, n: u16, roller: &fair::Link, other: &fair::Link) -> [u8; 2] {
     }
 }
 
+/// The last turn made: who moved, the dice and the steps.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Last {
     by: u8,
@@ -162,6 +168,7 @@ struct Last {
     steps: Vec<Step>,
 }
 
+/// One player's view of a backgammon game.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Backgammon {
     me: u8,
@@ -181,19 +188,23 @@ pub struct Backgammon {
     last: Option<Last>,
 }
 
+/// The state before the challenge is accepted.
 impl Default for Backgammon {
+    /// A new board, waiting for the challenged player to accept.
     fn default() -> Self {
         // The challenged player acts first, by accepting.
         Backgammon { me: 1, seed: None, sent: 0, theirs: [0; fair::LINK], pts: [start(), start()], accepted: false, to_move: 1, turns: 0, roll: None, last: None }
     }
 }
 
+/// A new secret seed from `rng`.
 fn seed(rng: &mut dyn FnMut(&mut [u8])) -> [u8; 32] {
     let mut s = [0; 32];
     rng(&mut s);
     s
 }
 
+/// Reads a chain value; errors unless `v` is exactly one value long.
 fn link_of(v: &[u8]) -> Result<fair::Link, &'static str> {
     v.try_into().map_err(|_| "Not a valid move")
 }
@@ -214,7 +225,9 @@ fn parse(choice: &str) -> Result<Vec<Step>, &'static str> {
         .ok_or("That move is not allowed")
 }
 
+/// Turns, dice and the board picture.
 impl Backgammon {
+    /// The player who has borne off all checkers, if any.
     fn winner(&self) -> Option<u8> {
         (0..2).find(|p| won(&self.pts, *p as usize))
     }
@@ -232,6 +245,8 @@ impl Backgammon {
         };
     }
 
+    /// Applies a complete turn of `player`, records it and passes the move. Errors,
+    /// changing nothing, unless the steps are allowed and finish the turn.
     fn finish(&mut self, player: u8, roll: [u8; 2], steps: &[Step]) -> Result<(), &'static str> {
         let t = turn(&self.pts, player as usize, roll, steps).filter(|t| t.done).ok_or("That move is not allowed")?;
         self.pts = t.pts;
@@ -241,6 +256,7 @@ impl Backgammon {
         Ok(())
     }
 
+    /// The board `pts` as the screen shows it to `me`, with the last turn.
     fn picture(&self, me: u8, pts: &Pts) -> Value {
         let (mine, theirs) = (&pts[me as usize], &pts[1 - me as usize]);
         // Points 1-24 from our side: ours positive, theirs negative.
@@ -281,23 +297,29 @@ impl Backgammon {
     }
 }
 
+/// The game protocol: challenge, accept, then turns that carry chain values.
 impl Rules for Backgammon {
+    /// The challenger's side of a new game: makes a seed and sends its anchor.
     fn open(&mut self, _ctx: Ctx, _choice: &str, rng: &mut dyn FnMut(&mut [u8])) -> Result<Vec<u8>, &'static str> {
         self.me = 0;
         self.seed = Some(seed(rng));
         Ok(self.value(0)?.to_vec())
     }
 
+    /// The challenged side keeps the challenger's anchor; errors if it has the
+    /// wrong length.
     fn opened(&mut self, _ctx: Ctx, payload: &[u8]) -> Result<(), &'static str> {
         self.me = 1;
         self.theirs = payload.try_into().map_err(|_| "Not a valid challenge")?;
         Ok(())
     }
 
+    /// Who moves; `None` once the game is won.
     fn turn(&self) -> Option<u8> {
         self.winner().is_none().then_some(self.to_move)
     }
 
+    /// The winner, when there is one.
     fn outcome(&self) -> Option<Option<u8>> {
         self.winner().map(Some)
     }
@@ -327,6 +349,9 @@ impl Rules for Backgammon {
         Ok(payload)
     }
 
+    /// Checks and applies the other player's accept or turn. The chain value must
+    /// follow their previous one, and the dice are worked out here, not taken from
+    /// them.
     fn apply(&mut self, ctx: Ctx, player: u8, payload: &[u8]) -> Result<(), &'static str> {
         if self.winner().is_some() || self.to_move != player || player == self.me {
             return Err("It is not your turn");
@@ -364,10 +389,12 @@ impl Rules for Backgammon {
         turn(&self.pts, me as usize, roll, &[])?.done.then_some("pass")
     }
 
+    /// The board seen from `me`, with no steps made.
     fn view(&self, me: u8) -> Value {
         self.shown(me, &[]).unwrap_or(Value::Null)
     }
 
+    /// The board with the steps in `choice` made; `None` when they are not allowed.
     fn preview(&self, me: u8, choice: &str) -> Option<Value> {
         self.shown(me, &parse(choice).ok()?)
     }

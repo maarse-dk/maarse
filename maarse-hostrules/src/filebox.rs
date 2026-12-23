@@ -40,6 +40,7 @@ pub const FILEBOX_TTL_MS: u64 = 7 * 24 * 3600 * 1000;
 /// Largest file over the internet by default (`--max-file`, 1 MB).
 pub const MAX_FILE_DEFAULT: u32 = 1024 * 1024;
 
+/// Kind of route to a recipient; see [`classify`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PathKind {
     Tcp,
@@ -60,6 +61,8 @@ pub struct PathFacts<'a> {
     pub host_ids: &'a HashSet<u16>,
 }
 
+/// Says whether the recipient is reached over TCP all the way. TCP only when it
+/// is a known host and so is every hop of the route (no route counts as none).
 pub fn classify(f: &PathFacts) -> PathKind {
     match f.heard_tcp {
         None => PathKind::Unknown,
@@ -75,7 +78,7 @@ pub fn classify(f: &PathFacts) -> PathKind {
     }
 }
 
-/// Limit for a file along a route of type `kind`.
+/// What may be sent along a route, and the airtime it would take.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Limit {
     pub max_bytes: u32,
@@ -84,6 +87,9 @@ pub struct Limit {
     pub est_airtime_s: u32,
 }
 
+/// The file limit for a route of type `kind`: `max_file` over TCP, at most
+/// [`LORA_MAX_FILE`] over LoRa. An unknown route allows `max_file` when the file
+/// mailbox is on, with the airtime estimated for the LoRa size.
 pub fn limit(kind: PathKind, max_file: u32, filebox_on: bool, radio: &RadioConfig) -> Limit {
     let lora = |mailbox| {
         let max = LORA_MAX_FILE.min(max_file);
