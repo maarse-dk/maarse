@@ -1,0 +1,32 @@
+name: Code documentation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      CODEMAP_REQUIRE_TOOLS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test the tool
+        run: |
+          python tools/codemap_test.py
+          python tools/codemap_parsers_test.py
+      - name: Check (warnings only for unfinished pieces outside main)
+        run: python tools/codemap.py check ${{ github.ref != 'refs/heads/main' && '--branch' || '' }}

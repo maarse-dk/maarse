@@ -1,0 +1,19 @@
+# One row per component. Prefixes are separated by commas; a folder ends in /, * is everything else.
+# The longest matching prefix wins. state: pending, started or finished.
+name	prefixes	phase	state
+crypto	maarse-crypto/	pilot	started
+voice	maarse-android/, maarse-voice/, tools/build_voice.py, android/app/src/main/java/dk/maarse/app/Media.kt	pilot	started
+gateway-ctl	firmware/meshcore-gateway/firmware/maarse_repeater/ctl/, firmware/meshcore-gateway/tests/ctl/	pilot	started
+core	maarse-core/	2	pending
+hostrules	maarse-hostrules/	2	pending
+nrfboot	maarse-nrfboot/	2	pending
+uf2	maarse-uf2/	2	pending
+fuzz	maarse-fuzz/	2	pending
+fw-common	firmware/common/	3	pending
+fw-nrf	firmware/nrf/	3	pending
+fw-nrf-boot	firmware/nrf-boot/	3	pending
+fw-esp	firmware/esp/	3	pending
+host	maarse-host/	4	pending
+web	maarse-client/	5	pending
+android	android/	5	pending
+rest	*	6	pending

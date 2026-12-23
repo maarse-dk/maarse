@@ -1,0 +1,192 @@
+path	qualname	verdict	reason
+android/app/src/main/java/dk/maarse/app/Aprs.kt	AprsStations::Station::ageNow	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/BoardZoom.kt	BoardZoom::same	maybe	unreachable, but the name occurs elsewhere
+android/app/src/main/java/dk/maarse/app/Node.kt	Node::setModemRadio	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::setModemKey	maybe	unreachable, but the name occurs elsewhere
+android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::sendAlert	maybe	unreachable, but the name occurs elsewhere
+android/app/src/main/java/dk/maarse/app/ui/AreasUi.kt	AreaChip	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/AreasUi.kt	AreaFilterRow	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Common.kt	StatusStrip	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Common.kt	readableTone	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Common.kt	AlertBar	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Design.kt	connectionSummary	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Design.kt	SafeInsets::barTop	test-only	reached only from tests
+android/app/src/main/java/dk/maarse/app/ui/Guide.kt	ProgressRing	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Guide.kt	GuideReview	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Kit.kt	StatusPill	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MapTilesUi.kt	OfflineMapDialog	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeParts.kt	ColorIcon	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeParts.kt	GroupNote	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeshCore.kt	listTime	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeshCore.kt	ChannelDisc	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeshCore.kt	McChatRow	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeshCore.kt	McSendingRow	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeshCore.kt	McSendingSettings	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeshCore.kt	McNodeChips	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/MeshCore.kt	McChips	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Network.kt	NetworkNumbers	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/NodeKit.kt	agoText	maybe	unreachable, but the name occurs elsewhere
+android/app/src/main/java/dk/maarse/app/ui/NodeKit.kt	Panel	maybe	unreachable, but the name occurs elsewhere
+android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	parseMarkup	maybe	unreachable, but the name occurs elsewhere
+android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	Markup	maybe	unreachable, but the name occurs elsewhere
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Section	maybe	unreachable, but the name occurs elsewhere
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Kw	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorSummary	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	StatePill	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BleSection	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	AppSection	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	languageOptions	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	LanguageRow	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundPickers	dead	unreachable and the name is used nowhere else
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::contrast	test-only	reached only from tests
+android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	WarFoundCard	dead	unreachable and the name is used nowhere else
+docs/denmark/app.js	<anon call>::window.DKSim.observedView	dead	unreachable and the name is used nowhere else
+docs/denmark/app.js	<anon call>::window.DkSim.engine	maybe	unreachable, but the name occurs elsewhere
+docs/denmark/app.js	<anon call>::window.DkSim.presetKey	maybe	unreachable, but the name occurs elsewhere
+docs/denmark/app.js	<anon call>::window.DkSim.track	maybe	unreachable, but the name occurs elsewhere
+docs/denmark/app.js	<anon call>::window.DkSim.showMessageOnMap	dead	unreachable and the name is used nowhere else
+docs/denmark/app.js	<anon call>::window.DkSim.story	maybe	unreachable, but the name occurs elsewhere
+docs/denmark/maarse-sim.js	<anon call>::load::Sim::runToEnd	test-only	reached only from tests
+docs/denmark/overview.js	<anon call>::groupTime	dead	unreachable and the name is used nowhere else
+docs/denmark/phone.js	<anon call>::shim::SimSocket::constructor	maybe	unreachable, but the name occurs elsewhere
+docs/denmark/shell.js	<anon call>::window.DKShell.palette	maybe	unreachable, but the name occurs elsewhere
+docs/denmark/terrain.js	<anon call>::createTile	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::injectSent	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::injectExpired	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::echoSuppressed	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::txSeen	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::txFailed	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/RingBuffers.h	maarse::DropOldestRing::pushed	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/RingBuffers.h	maarse::DropOldestRing::popped	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/ControlService.h	maarse::ctl::ControlService::replyPending	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/glue/OtaGlue.cpp	maarse::glue::versionText	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/net/Backoff.h	maarse::net::Backoff::step	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/net/NetSettings.cpp	maarse::net::validDnsName	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/net/NetTask.h	maarse::net::NetTask::apActive	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/net/NetTask.h	maarse::net::NetTask::tunnelUp	dead	unreachable and the name is used nowhere else
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Json.h	maarse::obs::JsonObj::null	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Messages.cpp	maarse::obs::buildNeighborsJson	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Mqtt.cpp	maarse::obs::mqtt::encodePubAck	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Mqtt.cpp	maarse::obs::mqtt::encodePingResp	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Mqtt.cpp	maarse::obs::mqtt::encodeConnAck	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Mqtt.cpp	maarse::obs::mqtt::getStr	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Mqtt.cpp	maarse::obs::mqtt::parseConnect	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Mqtt.cpp	maarse::obs::mqtt::parsePublish	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Publisher.cpp	maarse::obs::ObserverPublisher::reconfigure	maybe	unreachable, but the name occurs elsewhere
+firmware/meshcore-gateway/firmware/maarse_repeater/observer/Publisher.cpp	maarse::obs::ObserverPublisher::publishNeighbors	maybe	unreachable, but the name occurs elsewhere
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaProtocol.cpp	maarse::ota::encodeOffer	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaProtocol.cpp	maarse::ota::encodeChunk	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaProtocol.cpp	maarse::ota::encodeKeep	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaProtocol.cpp	maarse::ota::encodeRevert	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaProtocol.cpp	maarse::ota::encodeStatusQuery	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaProtocol.cpp	maarse::ota::decodeGet	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaProtocol.cpp	maarse::ota::decodeDone	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaReceiver.h	maarse::ota::OtaReceiver::duplicates	test-only	reached only from tests
+firmware/meshcore-gateway/firmware/maarse_repeater/ota/OtaReceiver.h	maarse::ota::OtaReceiver::gateWaits	test-only	reached only from tests
+maarse-client/flash.html	<anon>::<anon guarded>::terminal.writeLine	dead	unreachable and the name is used nowhere else
+maarse-client/flash.html	<anon>::<anon guarded>::reportProgress	dead	unreachable and the name is used nowhere else
+maarse-client/i18n.js	<anon call>::window.I18N.untranslated	maybe	unreachable, but the name occurs elsewhere
+maarse-client/index.html	window.I18N.untranslated	maybe	unreachable, but the name occurs elsewhere
+maarse-client/index.html	fwRadioName	dead	unreachable and the name is used nowhere else
+maarse-client/index.html	wzMark	dead	unreachable and the name is used nowhere else
+maarse-client/index.html	gdDraw::h.checks	test-only	reached only from tests
+maarse-client/index.html	picProgress	dead	unreachable and the name is used nowhere else
+maarse-client/index.html	gmHash	dead	unreachable and the name is used nowhere else
+maarse-client/index.html	GM_BOARDS.words::slotOf	dead	unreachable and the name is used nowhere else
+maarse-client/index.html	addrSafe	dead	unreachable and the name is used nowhere else
+maarse-client/server.html	render::meshcore	maybe	unreachable, but the name occurs elsewhere
+maarse-client/server.html	yesNo	dead	unreachable and the name is used nowhere else
+maarse-client/server.html	<anon call>::thisName	dead	unreachable and the name is used nowhere else
+maarse-core/src/autorole.rs	AutoRole::next_check_ms	maybe	unreachable, but the name occurs elsewhere
+maarse-core/src/clock.rs	Clock::stratum	maybe	unreachable, but the name occurs elsewhere
+maarse-core/src/qos.rs	announce_interval_ms	test-only	reached only from tests
+maarse-core/src/router.rs	Router::load_permille	maybe	unreachable, but the name occurs elsewhere
+maarse-core/src/router.rs	Router::bridge_neighbor	dead	unreachable and the name is used nowhere else
+maarse-core/src/router.rs	Router::needs_bridge	dead	unreachable and the name is used nowhere else
+maarse-core/src/router.rs	Router::forwarding_neighbors	test-only	reached only from tests
+maarse-core/src/router.rs	Router::is_queued	test-only	reached only from tests
+maarse-core/src/router.rs	Router::stop_resending	test-only	reached only from tests
+maarse-core/src/sensor.rs	Input::i2c_desc	dead	unreachable and the name is used nowhere else
+maarse-core/src/sensor.rs	Engine::recipe	maybe	unreachable, but the name occurs elsewhere
+maarse-core/src/sensor.rs	Engine::save_state	test-only	reached only from tests
+maarse-core/src/sensor.rs	Engine::restore_state	test-only	reached only from tests
+maarse-core/src/sensor/program.rs	Program::output_byte	test-only	reached only from tests
+maarse-core/src/spectrum.rs	Plan::estimate_ms	test-only	reached only from tests
+maarse-core/src/stamp.rs	StampSearch::tries	maybe	unreachable, but the name occurs elsewhere
+maarse-core/src/sweeprec.rs	Recorder::bucket_ms	maybe	unreachable, but the name occurs elsewhere
+maarse-core/src/sweeprec.rs	Recorder::buckets	maybe	unreachable, but the name occurs elsewhere
+maarse-core/src/sweeprec.rs	Recording::khz	test-only	reached only from tests
+maarse-core/src/sweeprec.rs	Recording::length_ms	test-only	reached only from tests
+maarse-core/src/sweeprec.rs	Recording::groups	test-only	reached only from tests
+maarse-crypto/src/lib.rs	safety_fingerprint	test-only	reached only from tests
+maarse-crypto/src/lib.rs	safety_number	test-only	reached only from tests
+maarse-crypto/src/person_v1.rs	issue_cert	test-only	reached only from tests
+maarse-crypto/src/ratchet.rs	Session::established	test-only	reached only from tests
+maarse-crypto/src/ratchet.rs	forge_sender_for_test	test-only	reached only from tests
+maarse-host/src/access/routes.rs	gateway_parts	test-only	reached only from tests
+maarse-host/src/access/store.rs	Store::owner_guard	test-only	reached only from tests
+maarse-host/src/accounts.rs	Auth::dir	maybe	unreachable, but the name occurs elsewhere
+maarse-host/src/accounts.rs	Auth::damaged	test-only	reached only from tests
+maarse-host/src/accounts.rs	principal_from_head	test-only	reached only from tests
+maarse-host/src/admin.rs	create_readonly_token	test-only	reached only from tests
+maarse-host/src/admin.rs	readonly_token_ok	test-only	reached only from tests
+maarse-host/src/app.rs	main	maybe	unreachable, but the name occurs elsewhere
+maarse-host/src/audit.rs	AuditLog::trim_now	test-only	reached only from tests
+maarse-host/src/hub/read.rs	ask	test-only	reached only from tests
+maarse-host/src/hubs/read.rs	choice	test-only	reached only from tests
+maarse-host/src/hubs/read.rs	text_arg	test-only	reached only from tests
+maarse-host/src/hubs/read.rs	query	test-only	reached only from tests
+maarse-host/src/totp.rs	base32_decode	test-only	reached only from tests
+maarse-hostrules/src/games/words.rs	word_list_fingerprint	test-only	reached only from tests
+maarse-hostrules/src/games/words.rs	languages	test-only	reached only from tests
+maarse-hostrules/src/guard.rs	Net::contains::bits	maybe	unreachable, but the name occurs elsewhere
+maarse-hostrules/src/pages.rs	page_candidates	test-only	reached only from tests
+maarse-service/src/svc.rs	service_main	maybe	unreachable, but the name occurs elsewhere
+maarse-sim-wasm/src/engine.rs	Engine::say_public	test-only	reached only from tests
+maarse-sim-wasm/src/engine.rs	Engine::links_peer	test-only	reached only from tests
+maarse-sim-wasm/src/lib.rs	no_entropy	maybe	unreachable, but the name occurs elsewhere
+maarse-sim-wasm/src/phone.rs	Engine::phone_cmd	test-only	reached only from tests
+maarse-sim-wasm/src/phone.rs	Engine::phone_events	test-only	reached only from tests
+maarse-sim-wasm/src/phone.rs	Engine::phone_detach	maybe	unreachable, but the name occurs elsewhere
+maarse-sim-wasm/src/transfer.rs	Engine::xf_call	test-only	reached only from tests
+tools/maarse-mcp/maarse_mcp.py	ago	maybe	unreachable, but the name occurs elsewhere
+tools/meshcore-host/app/ConfigRpc.h	cfg::Manager::hybrid	test-only	reached only from tests
+tools/meshcore-host/app/ConfigRpc.h	cfg::Manager::trialActive	test-only	reached only from tests
+tools/meshcore-host/app/ConfigRpc.h	cfg::Manager::rpcFolder	test-only	reached only from tests
+tools/meshcore-host/app/RadioUse.h	RadioUse::windowAirMs	test-only	reached only from tests
+tools/meshcore-host/app/crypto_rng_stub.cpp	RNGClass::rand	test-only	reached only from tests
+tools/meshcore-host/app/main.cpp	randomSeed	maybe	unreachable, but the name occurs elsewhere
+tools/meshcore-host/shim/Arduino.h	ltoa	dead	unreachable and the name is used nowhere else
+tools/meshcore-host/shim/Stream.h	Stream::readBytes	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/airshare.mjs	cases.national	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/airtime_round.mjs	CONFIGS.legacy	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/airtime_round.mjs	CONFIGS.honest	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/airtime_round.mjs	CONFIGS.legacy_tcponly	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.preamble8	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.lean_header	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/airtime_round.mjs	CONFIGS.session16	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.scope2	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.warmup1800	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.req_jit1s	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.req_jit3s	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.req_fwd80	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.req_fwd60	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.retry90	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.retry20	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.tcpmail	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.compact	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/airtime_round.mjs	CONFIGS.c_old	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/airtime_round.mjs	CONFIGS.c_new	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/airtime_round.mjs	CONFIGS.c_req	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.c_req80	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.c_retry20	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.c_pre8	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.c_pre8_req	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.c_pre8_req_lean	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/airtime_round.mjs	CONFIGS.secure_all	dead	unreachable and the name is used nowhere else
+tools/sim-experiments/quiet.mjs	SCENARIOS.national	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/quiet.mjs	SCENARIOS.car	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/quiet.mjs	SCENARIOS.outage	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/regress.mjs	SCENARIOS.national	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/regress.mjs	SCENARIOS.car	maybe	unreachable, but the name occurs elsewhere
+tools/sim-experiments/regress.mjs	SCENARIOS.outage	maybe	unreachable, but the name occurs elsewhere

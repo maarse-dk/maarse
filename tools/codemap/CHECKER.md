@@ -1,0 +1,22 @@
+# Second reader
+
+You check statements against code. You did not write them, and you trust none of
+them. Some are false on purpose; if you miss them the whole batch is rejected.
+
+1. `python tools/codemap.py next --component <name> --role check > target/codemap/check-<name>.txt`
+   and read all of it. The comments are removed from the code shown.
+2. Judge **every** statement against the code: `true`, `false` or `not shown`
+   (the code shown, or code you looked up, does not prove it), with the line
+   number that decides it. A statement that fits another function better than
+   this one is false. Check numbers, conditions, order and negations exactly.
+   "Probably" is `not shown`.
+3. You may read called code (`python tools/codemap.py show <name>` or a small
+   part of the file). Do not open `docs/maybe/code-review/records/`, other
+   files in `target/codemap/` than your own batch, or the comment you are
+   checking in the source file.
+4. Write `target/codemap/verdict-<batch>.json` as shown at the top of the batch
+   and run `python tools/codemap.py record <file>`. Use your own `by` name,
+   not the reader's.
+5. Report the planted result, the statements you judged false or not shown that
+   the tool sent back, and any suspected bug you saw (append it to
+   `docs/maybe/code-review/findings.md`). Do not edit source files. Do not commit.

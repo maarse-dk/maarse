@@ -1,0 +1,89 @@
+# Classes of the tracked files: code, third-party, generated, copy, data, documentation.
+# A row without wildcards beats wildcard rows; among wildcard rows the last match wins.
+# ** crosses folders, * does not. A file that matches no row fails `codemap check`.
+pattern	class	source	note
+**/*.rs	code
+**/*.kt	code
+**/*.kts	code
+**/*.js	code
+**/*.mjs	code
+**/*.html	code
+**/*.c	code
+**/*.java	code
+**/*.h	code
+**/*.cpp	code
+**/*.hpp	code
+**/*.py	code
+**/*.sh	code
+**/*.ps1	code
+**/*.bat	code
+**/*.css	code
+**/*.toml	code
+**/*.yml	code
+**/*.yaml	code
+**/*.ini	code
+**/*.iss	code
+**/*.service	code
+**/*.pro	code
+android/**/*.xml	code
+android/gradle.properties	code
+**/Dockerfile	code
+**/CMakeLists.txt	code
+**/*.gitignore	code
+**/*.gitattributes	code
+firmware/esp/ld/*.x	code
+**/AndroidManifest.xml	code
+**/*.json	data
+**/*.webmanifest	data
+**/*.geojson	data
+**/*.csv	data
+**/*.png	data
+**/*.jpg	data
+**/*.jpeg	data
+**/*.avif	data
+**/*.ico	data
+**/*.icns	data
+**/*.rgba	data
+**/*.wav	data
+**/*.bin	data
+**/*.msr	data
+**/*.pbf	data
+**/*.gz	data
+**/*.pid	data
+**/*.stl	data
+**/*.step	data
+**/*.svg	data
+version.txt	data
+**/HYBRID_VERSION	data
+**/MESHCORE_REVISION	data
+maarse-crypto/src/bip39_english.txt	data
+maarse-core/tests/data/**	data
+maarse-hostrules/data/**	data
+**/*.md	documentation
+**/*.mu	documentation
+LICENSE*	documentation
+hardware/antenna-box/inspiration/**	documentation
+docs/**/*.txt	documentation
+docs/img/**	documentation
+docs/design/**	documentation
+docs/sample-pages/**	documentation
+docs/handbook/*.html	documentation		written pages
+docs/manual/*.html	documentation		written pages
+docs/site/*.html	documentation		written pages
+docs/code/*.tsv	data		codemap's own records
+docs/code/register/*.tsv	data		codemap's own records
+**/Cargo.lock	generated		lock files
+skills-lock.json	generated		lock files
+firmware/meshcore-gateway/firmware/maarse_repeater/glue/CaBundleData.cpp	generated		glue/tools/gen_ca_bundle.py
+firmware/meshcore-gateway/firmware/maarse_repeater/glue/DefaultsData.h	generated		glue/tools/gen_defaults_header.py
+firmware/esp/src/art.rs	generated		tools/make_display_art.py
+docs/denmark/maarse_sim_wasm.wasm	generated		tools/build_denmark_sim.py
+firmware/vendor/**	third-party		vendored
+third-party/**	third-party		vendored
+tools/meshcore-host/third_party/**	third-party		vendored
+maarse-client/map/**	third-party		vendored
+tools/codemap/**/vendor/**	third-party		vendored
+android/gradlew	third-party		Gradle wrapper
+android/gradlew.bat	third-party		Gradle wrapper
+android/gradle/wrapper/**	third-party		Gradle wrapper
+docs/denmark/client.html	copy	maarse-client/index.html	the simulator serves the web client

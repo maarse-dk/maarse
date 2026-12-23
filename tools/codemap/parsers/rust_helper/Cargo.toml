@@ -1,0 +1,14 @@
+# Helper of tools/codemap: lists the pieces and calls of Rust files with syn.
+[workspace]
+
+[package]
+name = "codemap-rust-parser"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+serde_json = "1"

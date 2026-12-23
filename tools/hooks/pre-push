@@ -1,0 +1,10 @@
+#!/bin/sh
+# Stops a push with undocumented or new dead code. Enable once per clone:
+#   git config core.hooksPath tools/hooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+py=python3; command -v python3 >/dev/null 2>&1 && python3 -c "" >/dev/null 2>&1 || py=python
+branch_only=--branch
+while read -r _local _sha remote_ref _old; do
+  [ "$remote_ref" = refs/heads/main ] && branch_only=
+done
+exec "$py" tools/codemap.py check $branch_only
