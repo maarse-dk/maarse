@@ -9,10 +9,10 @@ hostrules	maarse-hostrules/	2	started
 nrfboot	maarse-nrfboot/	2	started
 uf2	maarse-uf2/	2	started
 fuzz	maarse-fuzz/	2	started
-fw-common	firmware/common/	3	started
-fw-nrf	firmware/nrf/	3	started
-fw-nrf-boot	firmware/nrf-boot/	3	started
-fw-esp	firmware/esp/	3	started
+fw-common	firmware/common/	3	finished
+fw-nrf	firmware/nrf/	3	finished
+fw-nrf-boot	firmware/nrf-boot/	3	finished
+fw-esp	firmware/esp/	3	finished
 host	maarse-host/	4	pending
 web	maarse-client/	5	pending
 android	android/	5	pending

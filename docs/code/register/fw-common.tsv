@@ -21,9 +21,9 @@ firmware/common/ble_security.rs	to_info	1	function	84c451089bbc	9b448478e53e	che
 firmware/common/src/bus.rs	<top>	1	top	7a055cc58e0c	bce75730cc3e	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/bus.rs	ADC_REQ	1	const	b3759387409d	ad22dc14be29	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	ADC_USER_MV	1	const	a081cc26206d	7a7b0e3ff000	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	BLE_ACTIVE	1	const	c138fd41d0a6	80884e6aad10	read	fix4-fwc		comment
+firmware/common/src/bus.rs	BLE_ACTIVE	1	const	c138fd41d0a6	80884e6aad10	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	BLE_BOND	1	const	20c3e2703a35	85a1947c606b	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	BLE_BYTES_IN	1	const	4d3b52e887d5	e07f377e0222	read	fix4-fwc		comment
+firmware/common/src/bus.rs	BLE_BYTES_IN	1	const	4d3b52e887d5	e07f377e0222	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	BLE_BYTES_OUT	1	const	199f80c92b8a	e07f377e0222	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/bus.rs	BLE_CONNECTED	1	const	5d096ce5afc0	80884e6aad10	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/bus.rs	BLE_LOST	1	const	084327635bb9	80884e6aad10	checked	fwc-A	checker-fwS	comment
@@ -41,20 +41,20 @@ firmware/common/src/bus.rs	DISPLAY_NOTE	1	const	5314ae7c34d4	e07f377e0222	checke
 firmware/common/src/bus.rs	Frame	1	type	356148d24c37	65adc54013e8	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	HEAP_FREE	1	const	c21e3a9a64c8	e07f377e0222	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/bus.rs	HEAP_MIN_FREE	1	const	b97f716d9735	e07f377e0222	checked	fwc-A	checker-fwS	not needed
-firmware/common/src/bus.rs	KNOWN_NODES	1	const	228a688b8d55	e07f377e0222	read	fix4-fwc		comment
+firmware/common/src/bus.rs	KNOWN_NODES	1	const	228a688b8d55	e07f377e0222	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	LAST_MSG	1	const	6b1340272517	b5cb2c78bdd6	checked	fwc-A	checker-fwS	not needed
-firmware/common/src/bus.rs	MODEM_FALLBACK	1	const	05bf961b9664	80884e6aad10	read	fix4-fwc		comment
+firmware/common/src/bus.rs	MODEM_FALLBACK	1	const	05bf961b9664	80884e6aad10	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	MODEM_HOST_SHORT	1	const	5414ce2c33df	e07f377e0222	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	MONO_BASE_S	1	const	c7c43ca11f29	e07f377e0222	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	MSG_COUNT	1	const	5a229233305d	e07f377e0222	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/bus.rs	MY_SHORT	1	const	b7c9370a9191	e07f377e0222	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	NEIGHBORS_SHOW	1	const	f6e843b57926	61d3b83febee	read	fix4-fwc		comment
+firmware/common/src/bus.rs	NEIGHBORS_SHOW	1	const	f6e843b57926	61d3b83febee	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	NET_EVT	1	const	a9081e212a9c	a9755fd85765	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	NET_RX	1	const	36a7776add0a	7089f0fc7cc2	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	NET_STATS	1	const	deef4dc159a4	c3d24b635d26	read	fix4-fwc		comment
+firmware/common/src/bus.rs	NET_STATS	1	const	deef4dc159a4	c3d24b635d26	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	NET_TX	1	const	2c3220fb3f6b	bc1f00dab64b	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	NODE_NAME	1	const	8fdb57323852	c8d1e2cde1cc	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	NOTE_ONE_RADIO	1	const	b09d98130213	37b48c2161af	read	fix4-fwc		not needed
+firmware/common/src/bus.rs	NOTE_ONE_RADIO	1	const	b09d98130213	37b48c2161af	checked	fix4-fwc	checker-fwW	not needed
 firmware/common/src/bus.rs	NOTE_TO_BLE	1	const	8018295a5748	ec8197c4c083	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/bus.rs	NOTE_TO_WIFI	1	const	5c40381cc8f8	2e654723da1c	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/bus.rs	NOTE_WIFI_NOT_SET_UP	1	const	97ac044aaa0c	961b141b3834	checked	fwc-A	checker-fwS	not needed
@@ -70,18 +70,18 @@ firmware/common/src/bus.rs	RADIO_BW	1	const	a46c49223b28	e07f377e0222	checked	fw
 firmware/common/src/bus.rs	RADIO_CANCEL	1	const	749af0d8b45e	d00ff729ef22	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	RADIO_CFG	1	const	a4f18ebdfdf6	660b1b8d8bcf	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	RADIO_DIAG	1	const	f35ae6e1a9fb	7f9f93721990	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	RADIO_FREQ	1	const	ce0b8113d508	e07f377e0222	read	fix4-fwc		comment
+firmware/common/src/bus.rs	RADIO_FREQ	1	const	ce0b8113d508	e07f377e0222	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	RADIO_MISC	1	const	5de370e32e57	e07f377e0222	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/bus.rs	RADIO_RX	1	const	e9b3253cbb8b	6ff25e4998b4	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	RADIO_SLEEP	1	const	560c942b14bc	9facc31e43c1	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	RADIO_TX	1	const	74e9250ec55d	d2849e2165d0	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	RECENT_MSGS	1	const	051ff4378ade	9d95a21f2bfc	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	REC_REQ	1	const	a6c00f724502	2352b812a6b3	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	REC_ROWS	1	const	9f8ff901b1c6	72fc8538678c	read	fix4-fwc		comment
-firmware/common/src/bus.rs	REC_START_DELAY_MS	1	const	7f9d6261ea34	a02132f69050	read	fix4-fwc		comment
-firmware/common/src/bus.rs	RESTART	1	const	36ae3354df77	ad22dc14be29	read	fix4-fwc		comment
+firmware/common/src/bus.rs	REC_ROWS	1	const	9f8ff901b1c6	72fc8538678c	checked	fix4-fwc	checker-fwW	comment
+firmware/common/src/bus.rs	REC_START_DELAY_MS	1	const	7f9d6261ea34	a02132f69050	checked	fix4-fwc	checker-fwW	comment
+firmware/common/src/bus.rs	RESTART	1	const	36ae3354df77	ad22dc14be29	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	ROLE_SHOW	1	const	b9148bb6e883	e07f377e0222	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	RSTATS	1	const	8da09e7ae791	e147fb34b47b	read	fix4-fwc		not needed
+firmware/common/src/bus.rs	RSTATS	1	const	8da09e7ae791	e147fb34b47b	checked	fix4-fwc	checker-fwW	not needed
 firmware/common/src/bus.rs	RadioStats	1	type	21a8c57c5656	95b49429032b	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	RadioStats::received	1	function	f474f0a6fb76	7bf998886a9c	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	RecReq	1	type	b4ad43e353bf	acde24cbd47d	checked	fwc-A	checker-fwS	comment
@@ -90,7 +90,7 @@ firmware/common/src/bus.rs	SENSE_DONE	1	const	53db39190d4c	86c1633f423e	checked	
 firmware/common/src/bus.rs	SENSE_REQ	1	const	8126b10d8c46	55c6b34777d2	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	SENSOR_GRACE_S	1	const	1d1adaed5886	e07f377e0222	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	SENSOR_PERSIST	1	const	9ead88a2a2e3	80884e6aad10	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	SENSOR_STATE	1	const	947c77200abc	6755f0b87e72	read	fix4-fwc		comment
+firmware/common/src/bus.rs	SENSOR_STATE	1	const	947c77200abc	6755f0b87e72	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/bus.rs	SLEEP_REQ	1	const	f373786050a8	1a653a6b1581	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	STACK_FREE	1	const	ee73241cbc87	e07f377e0222	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	SWEEP	1	const	2f52c170368f	9020fc5a19bb	checked	fwc-A	checker-fwS	not needed
@@ -117,7 +117,7 @@ firmware/common/src/bus.rs	note	1	function	40d3f2fe9443	22ea6483d094	checked	fwc
 firmware/common/src/bus.rs	note_message	1	function	13b756487296	837fb67ab784	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	set_ble_name	1	function	5c09bbc2817e	449497abf56b	checked	fwc-A	checker-fwS	comment
 firmware/common/src/bus.rs	set_ble_pin	1	function	fb44051b878c	c9df3926965e	checked	fwc-A	checker-fwS	comment
-firmware/common/src/bus.rs	wake_radio_loop	1	function	bab9e9c0f24e	cedda55e007c	read	fix4-fwc		comment
+firmware/common/src/bus.rs	wake_radio_loop	1	function	bab9e9c0f24e	cedda55e007c	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/fastradio.rs	<top>	1	top	42d5404afe86	021f85c07085	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/fastradio.rs	Buf	1	type	9617c9ed5f33	76671da4edd0	checked	fwc-A	checker-fwS	comment
 firmware/common/src/fastradio.rs	Down	1	type	56de95038fb1	64f4cc47ea1b	checked	fwc-A	checker-fwS	comment
@@ -159,7 +159,7 @@ firmware/common/src/fastradio.rs	packet_params	1	function	784eb72fbcf5	173cd0dec
 firmware/common/src/fastradio.rs	run	1	function	67dc902f2604	696e3c89d243	checked	fwc-A	checker-fwS	comment
 firmware/common/src/fastradio.rs	setup	1	function	228e65ab89ba	2a2d229327b8	checked	fwc-A	checker-fwS	comment
 firmware/common/src/gps.rs	<top>	1	top	478863640ec2	c00ad4ba8cf5	checked	fwc-A	checker-fwS	not needed
-firmware/common/src/gps.rs	ALT_DM	1	const	cce786eeb36c	80804fc3a82e	read	fix4-fwc		comment
+firmware/common/src/gps.rs	ALT_DM	1	const	cce786eeb36c	80804fc3a82e	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/gps.rs	BYTES	1	const	fbb3fa150c08	e07f377e0222	checked	fwc-A	checker-fwS	comment
 firmware/common/src/gps.rs	COURSE	1	const	10016245be67	e07f377e0222	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/gps.rs	FIX_AT_S	1	const	341967fdec43	e07f377e0222	checked	fwc-A	checker-fwS	comment
@@ -184,7 +184,7 @@ firmware/common/src/gps.rs	info	1	function	bed786784a32	b773d051191f	checked	fwc
 firmware/common/src/gps.rs	note_sat	1	function	2a60fd0d87c0	15b39147cdd4	checked	fwc-A	checker-fwS	comment
 firmware/common/src/gps.rs	note_used	1	function	b9686d1f1b5a	ae896f2ab0f8	checked	fwc-A	checker-fwS	comment
 firmware/common/src/gps.rs	state	1	function	6c0a441bdf32	88b973219ea0	checked	fwc-A	checker-fwS	comment
-firmware/common/src/gps.rs	store_fix	1	function	db8db6b55686	97952890452b	read	fix4-fwc		comment
+firmware/common/src/gps.rs	store_fix	1	function	db8db6b55686	97952890452b	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/health.rs	<top>	1	top	271e311d242a	664ef73bd93c	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/health.rs	Beat	1	type	32923a1a3239	3cb43a12daa3	checked	fwc-A	checker-fwS	comment
 firmware/common/src/health.rs	Beat::due_by	1	function	b06b7dee481b	6133d2813be3	checked	fwc-A	checker-fwS	comment
@@ -219,17 +219,17 @@ firmware/common/src/node.rs	FwNode::acting_modem	1	function	5b0e6875e376	baa0b5d
 firmware/common/src/node.rs	FwNode::announce	1	function	03eee3acf826	af9bc1ab3861	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::answer_bundles	1	function	c7477f052945	0863430d5733	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::answer_stores	1	function	ef810d2fca1e	c6997ebfc975	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::apply	1	function	8ca877544949	9f58c5f51e2a	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::apply	1	function	8ca877544949	9f58c5f51e2a	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::apply_radio_timing	1	function	7e0e89454782	96528920c8e8	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::apply_regions	1	function	75a519e5eeae	999ff392dd94	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::apply_role	1	function	47c150fa070e	e686717a1d2b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::apply_role_value	1	function	eb631db71476	8774c1e75be5	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::ask_key	1	function	cfd4ab9525d3	8e655c3eca08	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::ask_key	1	function	cfd4ab9525d3	8e655c3eca08	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::auto_role_step	1	function	8e2e1505196e	f303402d9866	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ble_name_text	1	function	9e1cbf3eb723	569b3d2075f1	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::cancel_offers	1	function	bdf8619d2925	40e1083cc117	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::check_settled	1	function	b7b8346a1828	ac201386b5a3	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::client_present	1	function	3bc25bdbab24	46d9dbbc57a6	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::client_present	1	function	3bc25bdbab24	46d9dbbc57a6	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::confirm_chain	1	function	bc55261cea5c	d79760e01ffe	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::confirm_radio	1	function	71dc7f9a8bab	2295ca2d08fb	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::emit_info	1	function	87fff178503d	de39785fa764	checked	fwc-A	checker-fwT	comment
@@ -241,21 +241,21 @@ firmware/common/src/node.rs	FwNode::host_routes	1	function	6a4afd93abd5	369de3f8
 firmware/common/src/node.rs	FwNode::jittered	1	function	9265bd1b400b	93fbf29ee999	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::join	1	function	768d116531ed	602e50d5a105	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::join_key	1	function	c8bd2680a9b2	995b39e28187	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::join_private	1	function	d0b28e07b0c5	f9915ec68788	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::join_private	1	function	d0b28e07b0c5	f9915ec68788	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::keep_bond	1	function	9995b062913f	7a006aece79e	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::mail_step	1	function	49642e6b21d1	0d17c1833d96	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::mail_sync	1	function	749f267282be	1f6732ab5c42	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::mark_fs	1	function	f214c6600b1a	b3d5bc89a625	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::mobile_step	1	function	8752137107bf	26d605080e57	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::mobile_step	1	function	8752137107bf	26d605080e57	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::modem_fallback_step	1	function	db257f8d85b9	1f2a992c124a	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::more_stats	1	function	e5ce07bd6dad	64507064ce7c	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::new	1	function	99d2a30e5f93	a273e42f2f6b	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::new_in	1	function	ea3ed312b128	86e3eecfaf28	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::new_in	1	function	ea3ed312b128	86e3eecfaf28	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::next_deadline	1	function	dab71235b99f	4e21ac5f14e6	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::no_copy_left	1	function	472af536f79d	cc8a4e4ab80d	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::note_chain	1	function	81fa4ce76b1d	ed33a8b8aba0	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::offer_deposit	1	function	cbf384a188cd	793de249bfef	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::on_control	1	function	4c195b185a52	aba5ff7b020e	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::on_control	1	function	4c195b185a52	aba5ff7b020e	read	checker-fwW		comment
 firmware/common/src/node.rs	FwNode::on_data	1	function	f8194c5e5a39	c81e06060d8b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_deliver	1	function	6336b62f72d6	0a0ba8a1823e	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_deliver_in	1	function	0940894ec4c3	4abc23e6c1e7	checked	fwc-A	checker-fwT	comment
@@ -268,7 +268,7 @@ firmware/common/src/node.rs	FwNode::on_timer	1	function	02cc26ef5562	402a774e327
 firmware/common/src/node.rs	FwNode::open_pending	1	function	a97a51da63b6	63a936538519	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ota_boot	1	function	85d48fa73726	c0c9681a6001	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ota_remember	1	function	1f8e14891c8b	6075606be49b	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::ota_report	1	function	c39560cb3933	97b88769b324	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::ota_report	1	function	c39560cb3933	97b88769b324	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::ota_store	1	function	c48f28bc1039	8c0b9a14cf95	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ota_timer	1	function	2b2b8fe25f5a	5d37d93eab2c	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::pin	1	function	4c2ac1e34b63	5088e47f5cf4	checked	fwc-A	checker-fwT	comment
@@ -283,9 +283,9 @@ firmware/common/src/node.rs	FwNode::regions_event	1	function	f0c0a28095b5	a6a546
 firmware/common/src/node.rs	FwNode::release_await_key	1	function	b7167426ce7a	6d1da6857df0	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::release_await_key_expired	1	function	a306f8d35e72	be6df2a8df76	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::reschedule_announce	1	function	36140231f2c3	786c23d9583e	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::reserve_control_counter	1	function	856c5aa024a1	931eccb6375d	read	fix4-fwc		comment
-firmware/common/src/node.rs	FwNode::resync	1	function	cb9436b0703b	fabff93e22ae	read	fix4-fwc		comment
-firmware/common/src/node.rs	FwNode::run	1	function	7390ca8f60f8	6d479ffaddc1	read	fix4-fwc		comment
+firmware/common/src/node.rs	FwNode::reserve_control_counter	1	function	856c5aa024a1	931eccb6375d	checked	fix4-fwc	checker-fwW	comment
+firmware/common/src/node.rs	FwNode::resync	1	function	cb9436b0703b	fabff93e22ae	checked	fix4-fwc	checker-fwW	comment
+firmware/common/src/node.rs	FwNode::run	1	function	7390ca8f60f8	6d479ffaddc1	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::seal	1	function	d145fb7c8a33	6739bc3d7ccb	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::send_content	1	function	69be21621ab8	df291f74dbb9	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::send_content_ret	1	function	c379b777ec87	fe05f11fb7ba	checked	fwc-A	checker-fwT	comment
@@ -308,17 +308,17 @@ firmware/common/src/node.rs	FwNode::wifi_event	1	function	efb050a4caf3	fd6712455
 firmware/common/src/node.rs	FwNode::wifi_modem	1	function	485cf7a7b22f	d9798ba6873b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	KEY_WAIT	1	const	1ab0dc216586	bbaa24ff5f7c	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	MAIL_SYNC_EVERY	1	const	0d5e68f2753f	81478a60bb5a	checked	fwc-A	checker-fwT	not needed
-firmware/common/src/node.rs	MAIL_SYNC_MIN	1	const	2a08f2a01797	bbaa24ff5f7c	read	fix4-fwc		not needed
+firmware/common/src/node.rs	MAIL_SYNC_MIN	1	const	2a08f2a01797	bbaa24ff5f7c	checked	fix4-fwc	checker-fwW	not needed
 firmware/common/src/node.rs	MOBILE_CALM	1	const	446fa9c07585	eacd6275a39f	checked	fwc-A	checker-fwT	not needed
 firmware/common/src/node.rs	MOBILE_HANDOVERS	1	const	9a413983429a	3ea1e886dd29	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	MOBILE_WINDOW	1	const	981755cdba36	5a7edbe78929	checked	fwc-A	checker-fwT	not needed
 firmware/common/src/node.rs	MODEM_FALLBACK_AFTER	1	const	3a0aec2cd8dc	bbaa24ff5f7c	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	NET_SNR	1	const	a2d259f4bbcb	65628e606689	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	Name	1	type	1a4756d2b286	9e23c5b4afef	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	OUTBOX	1	const	ca6b7484d30e	bf0a2f2bcbaa	read	fix4-fwc		comment
+firmware/common/src/node.rs	OUTBOX	1	const	ca6b7484d30e	bf0a2f2bcbaa	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	OUTBOX_GIVE_UP	1	const	5d560747490b	5a7edbe78929	checked	fwc-A	checker-fwT	not needed
 firmware/common/src/node.rs	PENDING_RX	1	const	5c0d050ed3ed	97cca2a5125c	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	PINNED_MAX	1	const	14178cf12746	cd4d10383c2f	read	fix4-fwc		comment
+firmware/common/src/node.rs	PINNED_MAX	1	const	14178cf12746	cd4d10383c2f	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	POSTED	1	const	42a7f3ea0517	d7386ca24afa	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	Posted	1	type	f0b51cd8adc3	6bd9b93b64a0	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	REPLY_ROOM	1	const	87af147a5772	97cca2a5125c	checked	fwc-A	checker-fwT	comment
@@ -326,8 +326,8 @@ firmware/common/src/node.rs	REPLY_WAIT	1	const	d592f400f295	56253fbd82be	checked
 firmware/common/src/node.rs	RESYNC_EVERY	1	const	281ffa07debd	bbaa24ff5f7c	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	RegionNames	1	type	90f48a1348cb	8e1262ae5d15	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	SENSOR	1	const	40331bbf9744	1ae6e9016dc2	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	SESSIONS	1	const	49fa7c27d3b7	3dc939f32006	read	fix4-fwc		comment
-firmware/common/src/node.rs	STAMP_CHUNK	1	const	f4ecef2c5de1	c6b3decaf8e0	read	fix4-fwc		comment
+firmware/common/src/node.rs	SESSIONS	1	const	49fa7c27d3b7	3dc939f32006	checked	fix4-fwc	checker-fwW	comment
+firmware/common/src/node.rs	STAMP_CHUNK	1	const	f4ecef2c5de1	c6b3decaf8e0	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	Sensed	1	type	c12442766d71	88feeb67802a	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	Settings	1	type	a509ee0afd6b	cdb2aa8db42b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	Settings::known_add	1	function	4549f0508701	10257b7e7e64	checked	fwc-A	checker-fwT	comment
@@ -342,7 +342,7 @@ firmware/common/src/node.rs	Settings::load_modem_key	1	function	59b4806152ff	36e
 firmware/common/src/node.rs	Settings::load_name	1	function	ac17317d565d	fb036fae02dc	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	Settings::load_owners	1	function	37c11ca834f7	af5e06b48758	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	Settings::load_regions	1	function	8f2c37d9ff92	573be1f4ca50	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	Settings::load_role	1	function	404b4609d8b1	8c0d97feccc3	read	fix4-fwc		comment
+firmware/common/src/node.rs	Settings::load_role	1	function	404b4609d8b1	8c0d97feccc3	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	Settings::load_sensor_recipe	1	function	9c0538021333	4ff4d75bfd25	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	Settings::load_sensor_server	1	function	9bd26cde659f	912e29cac2e3	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	Settings::load_sensor_state	1	function	10286d8c9fe1	4a29b6255e3f	checked	fwc-A	checker-fwT	comment
@@ -394,7 +394,7 @@ firmware/common/src/node.rs	sense_done	1	function	10cce5339440	747051560350	chec
 firmware/common/src/node.rs	spectrum_info	1	function	99865621028c	2c2b9f1b9953	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	toggle_wanted	1	function	9f00edd00a3f	f7bd3ce0934d	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	usb_host_gone	1	function	04d2f4ab3fc5	6523f6db98b8	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	wifi_is	1	function	831c7fcf0428	d88f22195ac7	read	fix4-fwc		comment
+firmware/common/src/node.rs	wifi_is	1	function	831c7fcf0428	d88f22195ac7	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node/ext.rs	<top>	1	top	f274e7bb539c	01f28319bcf2	checked	fwc-A	checker-fwT	not needed
 firmware/common/src/node/ext.rs	Ext	1	type	f2c912cd5581	f0c261a841c3	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node/ext.rs	Ext::new	1	function	2dde23c6d577	305c516340cf	checked	fwc-A	checker-fwT	comment
@@ -404,7 +404,7 @@ firmware/common/src/node/ext.rs	FwNode::ext_command	1	function	39a4f83d7361	671a
 firmware/common/src/node/ext.rs	FwNode::ext_stats	1	function	dc2465d54e79	6fc102ba9468	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node/ext.rs	FwNode::link_stats	1	function	720b9497b341	a006cfc844bd	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node/ext.rs	FwNode::local_stats	1	function	d99b0186d42f	425dc335ed95	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node/ext.rs	FwNode::on_app_data	1	function	3fc62c5e7f8a	ccaf1e83bfd0	read	fix4-fwc		comment
+firmware/common/src/node/ext.rs	FwNode::on_app_data	1	function	3fc62c5e7f8a	ccaf1e83bfd0	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node/ext.rs	FwNode::on_trace	1	function	6033f5df7b2c	7f69bd4ab3bd	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node/ext.rs	FwNode::power_stats	1	function	c5455f4fa49e	3eff87d5f032	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node/ext.rs	FwNode::power_tick	1	function	48099f201a33	3bc9f58b8e6b	checked	fwc-A	checker-fwT	comment
@@ -467,7 +467,7 @@ firmware/common/src/node/guard.rs	Guard::opened	1	function	9a51417be68c	bc0d7ae9
 firmware/common/src/node/guard.rs	Guard::restore	1	function	1986c60abb52	b39ab4a1c982	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/guard.rs	PROBE_LIFETIME	1	const	2de1ef9b86a0	1e73a6d836fe	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/guard.rs	PROBE_WAIT	1	const	89e22b0f341c	bbaa24ff5f7c	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/guard.rs	SEEN	1	const	0e9ae78216dc	b6583bcf8e7e	read	fix4-fwc		not needed
+firmware/common/src/node/guard.rs	SEEN	1	const	0e9ae78216dc	b6583bcf8e7e	checked	fix4-fwc	checker-fwW	not needed
 firmware/common/src/node/guard.rs	Suspect	1	type	86b66b4f674d	264ae78948c5	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/guard.rs	impl FwNode	1	type	53ff402862af	596b5c199a2b	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/guard.rs	impl Guard	1	type	659081ac5ccf	b9aa750c81c2	checked	fwc-C	checker-fwV	not needed
@@ -511,7 +511,7 @@ firmware/common/src/node/power_report.rs	Usage::new	1	function	7e64540b6069	df68
 firmware/common/src/node/power_report.rs	impl FwNode	1	type	6a0797960536	596b5c199a2b	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/power_report.rs	impl Usage	1	type	b1f65262daad	3619674240f0	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/rec.rs	<top>	1	top	d496646bbbef	1724de95c790	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/rec.rs	DEFAULT_INTERVAL_DS	1	const	1a3d85f476fc	6c9821ca7495	read	fix4-fwc		comment
+firmware/common/src/node/rec.rs	DEFAULT_INTERVAL_DS	1	const	1a3d85f476fc	6c9821ca7495	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node/rec.rs	FwNode::rec_holds_buffers	1	function	71a1ea5dac55	650c98bae3ec	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/rec.rs	FwNode::rec_notify	1	function	3f0e1a148181	126f121a4839	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/rec.rs	FwNode::rec_start	1	function	069bd787811b	2573d88a8b90	checked	fwc-C	checker-fwV	comment
@@ -552,7 +552,7 @@ firmware/common/src/node/sensor.rs	FwNode::sensor_pin_wake	1	function	d94260d13f
 firmware/common/src/node/sensor.rs	FwNode::sensor_recipients	1	function	04df8cdac0a8	435b39c3771f	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_restore	1	function	42047d2844ef	1e49d6223b46	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_samples	1	function	9c607f4533c4	ba771a7f612b	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/sensor.rs	FwNode::sensor_save	1	function	766678503d39	502caef724a6	read	fix4-fwc		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_save	1	function	766678503d39	502caef724a6	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_save_owners	1	function	7fac4cadda05	d1b7df81a674	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	FwNode::sensor_send	1	function	4f31c3ccdaa7	a94bbe71572c	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_send_all	1	function	0b618b6a0abf	a1a996b55b6b	checked	fwc-C	checker-fwV	comment
@@ -608,7 +608,7 @@ firmware/common/src/node/sensor.rs	impl Owner	1	type	6d3509d24db5	6f603a83551e	c
 firmware/common/src/node/sensor.rs	impl Sensor	1	type	e889659245b0	0722fc661512	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	mono_s	1	function	8ab266da1100	a0cc31832e4e	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	out_until	1	function	5a15cce3a624	00ae332625c7	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/sensor.rs	significant	1	function	e398dcc8e49e	247c04557cb9	read	fix4-fwc		comment
+firmware/common/src/node/sensor.rs	significant	1	function	e398dcc8e49e	247c04557cb9	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node/sensor.rs	slot	1	function	5823eea7463d	3c9ad558cf61	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	tests	1	module	cd76c327d46d	0abdc17b274e	read	fwc-C		not needed	Tests of the sensor cycle helpers
 firmware/common/src/node/sensor.rs	tests::the_count_past_a_limit_survives_a_sleep	1	function	04ebb680b765	92b7bef1409f	read	fwc-C		not needed	Test: the limit count is written to flash, the sequence number is not
@@ -755,7 +755,7 @@ firmware/common/src/ota.rs	OtaManager::on_timer	1	function	6f13828f07f1	2b6e1170
 firmware/common/src/ota.rs	OtaManager::on_trial	1	function	d895a49a1b04	cbf184f5d638	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/ota.rs	OtaManager::report_to	1	function	7b45341327b8	9a1eda85094d	checked	fwc-C	checker-fwV	comment
 firmware/common/src/ota.rs	OtaManager::start	1	function	614e7d4556e6	836f946913f8	checked	fwc-C	checker-fwV	comment
-firmware/common/src/ota.rs	OtaManager::started_by	1	function	91f1693f3e11	d49aa1b31a11	read	fix4-fwc		comment
+firmware/common/src/ota.rs	OtaManager::started_by	1	function	91f1693f3e11	d49aa1b31a11	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/ota.rs	OtaManager::state	1	function	aba553f5b062	fe724aba0e67	checked	fwc-C	checker-fwV	comment
 firmware/common/src/ota.rs	OtaManager::take_report	1	function	28910ef7c462	35667ac3dd07	checked	fwc-C	checker-fwV	comment
 firmware/common/src/ota.rs	OtaPort	1	type	121de0221ae7	3b0ad9e1fcb6	checked	fwc-C	checker-fwV	comment
@@ -782,7 +782,7 @@ firmware/common/src/ota/fast.rs	OtaManager::on_fast	1	function	8defdc50bacc	013d
 firmware/common/src/ota/fast.rs	OtaManager::switching_for	1	function	f07d690c1f8c	4a4263afe1b6	checked	fwc-C	checker-fwV	comment
 firmware/common/src/ota/fast.rs	OtaManager::take_remote_reply	1	function	ef614bdce8b1	ca94dd6a94e2	checked	fwc-C	checker-fwV	comment
 firmware/common/src/ota/fast.rs	Phase	1	type	28d372bb4bc6	2b8b53620d71	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/ota/fast.rs	Plan	1	type	05425217016d	fe5ca484092f	read	fix4-fwc		comment
+firmware/common/src/ota/fast.rs	Plan	1	type	05425217016d	fe5ca484092f	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/ota/fast.rs	SWITCH_LOCAL	1	const	a30ad2bed130	7a041df25143	checked	fwc-C	checker-fwV	comment
 firmware/common/src/ota/fast.rs	SWITCH_REMOTE	1	const	4c7e6529206f	a36a4ea372b9	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/ota/fast.rs	Sending	1	type	67743e332be4	8cfd9f82f2c5	checked	fwc-C	checker-fwV	not needed
@@ -811,7 +811,7 @@ firmware/common/src/power.rs	NOISE_X16	1	const	e2874c0bec05	227c722e9458	checked
 firmware/common/src/power.rs	RX_MA_X10	1	const	7148f930de1d	15d09f9fae13	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/power.rs	SAMPLES	1	const	782e77560043	69edf271d1c7	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/power.rs	SAMPLE_EVERY_S	1	const	c15695d834d0	85f7c7f13606	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/power.rs	TEMP_DC	1	const	584f65d18b68	dc58bbebfe8b	read	fix4-fwc		comment
+firmware/common/src/power.rs	TEMP_DC	1	const	584f65d18b68	dc58bbebfe8b	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/power.rs	TX_EXTRA_MA_X10	1	const	96b7cbd664f4	e07f377e0222	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/power.rs	noise_floor	1	function	2fa656b998ba	b14e3b26d808	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/power.rs	note_packet	1	function	0e92b19ec182	04a85e389231	checked	fwc-C	checker-fwV	not needed
@@ -824,7 +824,7 @@ firmware/common/src/radio.rs	BOOSTS_PER_MIN	1	const	0ab6fc92e0b2	fe0e89bbc4a5	ch
 firmware/common/src/radio.rs	BoostQuota	1	type	46140eedc1e7	45eb969a0db1	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/radio.rs	BoostQuota::take	1	function	8190f94b3ad0	3dd7eec24533	checked	fwc-C	checker-fwV	comment
 firmware/common/src/radio.rs	CHECK_RETRIES	1	const	5ed2c83d4616	b5ddea0dfb3d	checked	fwc-C	checker-fwV	comment
-firmware/common/src/radio.rs	HOLD_SPREAD_MS	1	const	f33984637c10	6b7f99ecca58	read	fix4-fwc		comment
+firmware/common/src/radio.rs	HOLD_SPREAD_MS	1	const	f33984637c10	6b7f99ecca58	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/radio.rs	Jitter	1	type	cd602213423a	8206f483ceba	checked	fwc-C	checker-fwV	comment
 firmware/common/src/radio.rs	Jitter::next	1	function	266fa965c8be	2c7da2b72e79	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/radio.rs	Params	1	type	724f950f0ed0	2993a4d09851	checked	fwc-C	checker-fwV	not needed
@@ -832,7 +832,7 @@ firmware/common/src/radio.rs	Planned	1	type	1e68f3a5234f	dcf9e5bb7254	checked	fw
 firmware/common/src/radio.rs	QUEUE	1	const	b8fa7e83f920	d7386ca24afa	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/radio.rs	RecRun	1	type	2fcec1b1ce3e	642f23f01a1c	checked	fwc-C	checker-fwV	comment
 firmware/common/src/radio.rs	SWEEP_MAX	1	const	ae5e38c07a90	1297ab6fd252	checked	fwc-C	checker-fwV	comment
-firmware/common/src/radio.rs	SWEEP_SETTLE_US	1	const	8d14df10c7ab	822a04e74461	read	fix4-fwc		comment
+firmware/common/src/radio.rs	SWEEP_SETTLE_US	1	const	8d14df10c7ab	822a04e74461	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/radio.rs	TX_RETRIES	1	const	959e784cdbad	064dea644ef8	checked	fwc-C	checker-fwV	comment
 firmware/common/src/radio.rs	bandwidth	1	function	111e64f4bc4f	4e251bbdcd84	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/radio.rs	coding	1	function	82b01ca6cd7d	e4d3c09f071b	checked	fwc-C	checker-fwV	not needed
@@ -845,7 +845,7 @@ firmware/common/src/radio.rs	plan	1	function	3894156812b1	17540a26fd71	checked	f
 firmware/common/src/radio.rs	radio_loop	1	function	8d87f1603c8b	85fe859ca5b3	checked	fwc-C	checker-fwV	comment
 firmware/common/src/radio.rs	rec_begin	1	function	f29fff328f32	911c8aa626ab	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/radio.rs	rec_step	1	function	fca6f851c1ab	1f6e57539972	checked	fwc-C	checker-fwV	comment
-firmware/common/src/radio.rs	restore	1	function	b8c591f2baaa	9ca444f86a6b	read	fix4-fwc		comment
+firmware/common/src/radio.rs	restore	1	function	b8c591f2baaa	9ca444f86a6b	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/radio.rs	spreading	1	function	2592b1ccdc02	9c7cd742511c	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/radio.rs	stage	1	function	b8c945d18448	1b83a90b4420	checked	fwc-C	checker-fwV	comment
 firmware/common/src/radio.rs	sweep	1	function	729e557f0d21	b46cbf9275c7	checked	fwc-C	checker-fwV	comment
@@ -886,7 +886,7 @@ firmware/common/src/storage.rs	FlashSettings::capacity	1	function	d473091bcfbf	1
 firmware/common/src/storage.rs	FlashSettings::compact	1	function	b667a871a873	68e2a4a6f038	checked	fwc-C	checker-fwV	comment
 firmware/common/src/storage.rs	FlashSettings::confirm	1	function	daf20bd73032	324ca201c34b	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/storage.rs	FlashSettings::erase_block	1	function	63ff218a62d3	876f8b6352d9	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/storage.rs	FlashSettings::erase_blocks	1	function	fe01f4d75b94	de062471470c	read	fix4-fwc		comment
+firmware/common/src/storage.rs	FlashSettings::erase_blocks	1	function	fe01f4d75b94	de062471470c	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/storage.rs	FlashSettings::erase_meta	1	function	a6c7f2e1d63c	ffbcd847437b	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/storage.rs	FlashSettings::fast_buffers	1	function	5db6186511f3	9cf3455cbc50	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/storage.rs	FlashSettings::has_rollback	1	function	d8672e2ec52f	125328d1195a	checked	fwc-C	checker-fwV	not needed
@@ -929,7 +929,7 @@ firmware/common/src/storage.rs	FlashSettings::ota	1	function	14193f45800c	23c6a5
 firmware/common/src/storage.rs	FlashSettings::page_addr	1	function	1c3d57580abb	301cd3987cc0	checked	fwc-C	checker-fwV	comment
 firmware/common/src/storage.rs	FlashSettings::read	1	function	cc097f0c2032	cfac22e0af76	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/storage.rs	FlashSettings::read_meta	1	function	1113182f6f45	e6f4ad1cf409	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/storage.rs	FlashSettings::read_page	1	function	6f9d11110753	143ec5d808ae	read	fix4-fwc		comment
+firmware/common/src/storage.rs	FlashSettings::read_page	1	function	6f9d11110753	143ec5d808ae	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/storage.rs	FlashSettings::replay_add	1	function	1e36a8394d67	4c537ee7014a	checked	fwc-C	checker-fwV	comment
 firmware/common/src/storage.rs	FlashSettings::replay_load	1	function	c93c38e0ebb8	eb7cb4cff494	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/storage.rs	FlashSettings::rolled_back	1	function	62f1b6a2894d	59df9be9fe4a	checked	fwc-C	checker-fwV	not needed

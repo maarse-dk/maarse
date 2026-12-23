@@ -86,7 +86,7 @@ firmware/nrf/src/storage.rs	CFG_ADDR	1	const	b97921427bd4	eec8c8095fb5	checked	r
 firmware/nrf/src/storage.rs	Flash	1	type	5d778ae6935a	8de62db64037	checked	reader-fwb-B	checker-fwR	comment
 firmware/nrf/src/storage.rs	KNOWN_ADDR	1	const	7ad76278ea9c	11cf22564b14	checked	reader-fwb-B	checker-fwR	not needed
 firmware/nrf/src/storage.rs	MAIL_START	1	const	d6d351913d47	c3c45900e47e	checked	reader-fwb-B	checker-fwR	not needed
-firmware/nrf/src/storage.rs	SENSOR_ADDR	1	const	df50a7862d81	4714a186d9f5	read	reader-fix-fw-nrfesp		comment
+firmware/nrf/src/storage.rs	SENSOR_ADDR	1	const	df50a7862d81	4714a186d9f5	checked	reader-fix-fw-nrfesp	checker-fwW	comment
 firmware/nrf/src/storage.rs	SPARE_ADDR	1	const	1959bf26354b	e4ae850645e2	checked	reader-fwb-B	checker-fwR	comment
 firmware/nrf/src/storage.rs	TONES_ADDR	1	const	6b5ca15b616c	06bd1d621501	checked	reader-fwb-B	checker-fwR	comment
 firmware/nrf/src/storage.rs	_	1	const	acf2477d3fe3	e44c971f642d	checked	reader-fwb-B	checker-fwR	not needed
