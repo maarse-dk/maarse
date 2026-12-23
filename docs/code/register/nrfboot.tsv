@@ -1,0 +1,114 @@
+path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
+maarse-nrfboot/Cargo.toml	<file>	1	file	8392295e7d8c	8392295e7d8c	listed
+maarse-nrfboot/src/lib.rs	<top>	1	top	901fa9bd9fdf	a2396fccd91f	listed
+maarse-nrfboot/src/lib.rs	Aligned	1	type	c2bf0648d807	bc1496f8e447	listed
+maarse-nrfboot/src/lib.rs	Area	1	type	7327b3e3dade	06841ee0414d	listed
+maarse-nrfboot/src/lib.rs	Area::ERASE_SIZE	1	const	435c34d8f5b3	33b2bfd53dba	listed
+maarse-nrfboot/src/lib.rs	Area::READ_SIZE	1	const	a3e62b970d6e	33b2bfd53dba	listed
+maarse-nrfboot/src/lib.rs	Area::WRITE_SIZE	1	const	2d7429ece9b9	33b2bfd53dba	listed
+maarse-nrfboot/src/lib.rs	Area::capacity	1	function	43cb7b70cb63	f60ba02b2026	listed
+maarse-nrfboot/src/lib.rs	Area::check	1	function	db2979a4e525	d3d1c368a1c4	listed
+maarse-nrfboot/src/lib.rs	Area::erase	1	function	5fdf724dbadb	faac6bf158c1	listed
+maarse-nrfboot/src/lib.rs	Area::read	1	function	acd04a37c52c	4053731212ab	listed
+maarse-nrfboot/src/lib.rs	Area::write	1	function	97199beed077	a958eae26db7	listed
+maarse-nrfboot/src/lib.rs	BOOT_MAGIC	1	const	d8c7bc0b6422	6f8d0a811c0c	listed
+maarse-nrfboot/src/lib.rs	BOOT_TRIES	1	const	9b285e974217	8193e1de5788	listed
+maarse-nrfboot/src/lib.rs	Error	1	type	0e6e7246cd77	5098a75bc580	listed
+maarse-nrfboot/src/lib.rs	Error::kind	1	function	584b5304d434	9db518aa989a	listed
+maarse-nrfboot/src/lib.rs	LAYOUT	1	const	d30179209a31	7d67ff828e93	listed
+maarse-nrfboot/src/lib.rs	LOG_WORDS	1	const	3560538354d4	34452bffc7b5	listed
+maarse-nrfboot/src/lib.rs	Layout	1	type	0592995990f6	ee4fda730ccc	listed
+maarse-nrfboot/src/lib.rs	REVERT_MAGIC	1	const	1a763d65e3e5	dfb162f001eb	listed
+maarse-nrfboot/src/lib.rs	STARTED	1	const	5b41d40ccbab	5ccbef0243b9	listed
+maarse-nrfboot/src/lib.rs	SWAP_MAGIC	1	const	5cfc26be4b77	67adbc432914	listed
+maarse-nrfboot/src/lib.rs	State	1	type	9c570660a848	5f710b38cf4f	listed
+maarse-nrfboot/src/lib.rs	UP_AFTER_S	1	const	277758fb48c3	1a235c6d0896	listed
+maarse-nrfboot/src/lib.rs	WATCHDOG_S	1	const	1365f2a99ec8	83eafd9d481f	listed
+maarse-nrfboot/src/lib.rs	WORD	1	const	a8d1819f7306	97cca2a5125c	listed
+maarse-nrfboot/src/lib.rs	area	1	function	681fcab09161	a2ebd85386a1	listed
+maarse-nrfboot/src/lib.rs	confirm	1	function	97f557df33f0	8e7333f075c6	listed
+maarse-nrfboot/src/lib.rs	confirm_at	1	function	a4e430cf628e	138be9c144ee	listed
+maarse-nrfboot/src/lib.rs	impl Area	1	type	77b18c56142f	c7912230697e	listed
+maarse-nrfboot/src/lib.rs	impl ErrorType for Area	1	type	55b6f674f18d	744c57d2edfb	listed
+maarse-nrfboot/src/lib.rs	impl NorFlash for Area	1	type	9df93bbb7221	018b5e108cb9	listed
+maarse-nrfboot/src/lib.rs	impl NorFlashError for Error	1	type	45fd97d577f1	ddc240538bf5	listed
+maarse-nrfboot/src/lib.rs	impl ReadNorFlash for Area	1	type	c9494f2cb80e	79f90d52ff8f	listed
+maarse-nrfboot/src/lib.rs	log_len	1	function	10894ea20cc4	300153c939db	listed
+maarse-nrfboot/src/lib.rs	map	1	module	d6d034c91453	4a55b8ef4409	listed
+maarse-nrfboot/src/lib.rs	map::APP	1	const	bc6285316dd1	6df63bacacd8	listed
+maarse-nrfboot/src/lib.rs	map::APP_SIZE	1	const	3d688289ac6a	56c842725268	listed
+maarse-nrfboot/src/lib.rs	map::BOOTLOADER	1	const	3066ba711704	eabe494c6898	listed
+maarse-nrfboot/src/lib.rs	map::BOOT_LOG	1	const	ef6efaa0be3f	010f25211c06	listed
+maarse-nrfboot/src/lib.rs	map::DATA	1	const	8597600a60da	fb04f07301b6	listed
+maarse-nrfboot/src/lib.rs	map::GUARD	1	const	847a3d967651	6fb7bcaadfca	listed
+maarse-nrfboot/src/lib.rs	map::GUARD_SIZE	1	const	85b808b110fe	1a3a5a2e743e	listed
+maarse-nrfboot/src/lib.rs	map::MAIL	1	const	ed1feb31137b	2d6b16fa7adf	listed
+maarse-nrfboot/src/lib.rs	map::OTA_META	1	const	afaeed84fa9c	28a1a3bdc8a8	listed
+maarse-nrfboot/src/lib.rs	map::PAGE	1	const	9c304de4e02d	ef0db8b79897	listed
+maarse-nrfboot/src/lib.rs	map::SETTINGS	1	const	bf5bcdd18d64	369068a17e8f	listed
+maarse-nrfboot/src/lib.rs	map::STAGING	1	const	04b313e2548a	7ab07fb5b39f	listed
+maarse-nrfboot/src/lib.rs	map::STAGING_SIZE	1	const	edb5b5fac1f3	d036a7d11d0e	listed
+maarse-nrfboot/src/lib.rs	map::STATE	1	const	e538abc65a77	0cd16af3befe	listed
+maarse-nrfboot/src/lib.rs	map::STATE_SIZE	1	const	31f183c291aa	1a3a5a2e743e	listed
+maarse-nrfboot/src/lib.rs	map::WIPE_MAGIC	1	const	518ca00821c5	ea8b823e951c	listed
+maarse-nrfboot/src/lib.rs	map::WIPE_MARK	1	const	b77bfe5288da	74f00ba92ae3	listed
+maarse-nrfboot/src/lib.rs	map::_	1	const	17317cbd82c4	32076de4a06c	listed
+maarse-nrfboot/src/lib.rs	map::_	2	const	88990d1a19ea	04f7de21dbf2	listed
+maarse-nrfboot/src/lib.rs	map::_	3	const	bc0bcdca862b	8e259f364098	listed
+maarse-nrfboot/src/lib.rs	map::_	4	const	0b72da76b1fd	236758efb690	listed
+maarse-nrfboot/src/lib.rs	mark_updated	1	function	7363f1e305b4	9feaa039be39	listed
+maarse-nrfboot/src/lib.rs	mark_updated_at	1	function	5d355f30cfa1	cf69bc80e6c3	listed
+maarse-nrfboot/src/lib.rs	note_start	1	function	352d44b51545	07aa20a8aeab	listed
+maarse-nrfboot/src/lib.rs	prepare_boot	1	function	9ee766638eeb	eb36bafee335	listed
+maarse-nrfboot/src/lib.rs	prepare_boot_at	1	function	12bbebe7759a	b3fbc4e07a54	listed
+maarse-nrfboot/src/lib.rs	state	1	function	4ec938452772	69fabf5863af	listed
+maarse-nrfboot/src/lib.rs	state_at	1	function	4a71214981f7	6230c7cea74a	listed
+maarse-nrfboot/src/lib.rs	up_address	1	function	e50484c9438a	33a4d34c323d	listed
+maarse-nrfboot/src/lib.rs	vectors_ok	1	function	5d509672e1b5	8281a538702b	listed
+maarse-nrfboot/src/lib.rs	wipe_if_asked	1	function	b62d1c299037	882738745476	listed
+maarse-nrfboot/src/tests.rs	<top>	1	top	89c3bfea007b	536533a23a2c	listed
+maarse-nrfboot/src/tests.rs	Flash	1	type	6b30af25333e	beccd2334e41	listed
+maarse-nrfboot/src/tests.rs	Flash::ERASE_SIZE	1	const	70927a52ddd4	aeb26d54668b	listed
+maarse-nrfboot/src/tests.rs	Flash::READ_SIZE	1	const	36a4e84eb8d3	cce4d7e3eff0	listed
+maarse-nrfboot/src/tests.rs	Flash::WRITE_SIZE	1	const	b6cf136469a1	97cca2a5125c	listed
+maarse-nrfboot/src/tests.rs	Flash::capacity	1	function	0f820c1658ff	8e00f0440636	listed
+maarse-nrfboot/src/tests.rs	Flash::erase	1	function	3272c499f7cf	b901d3190938	listed
+maarse-nrfboot/src/tests.rs	Flash::new	1	function	7d2c0400e8b2	cc7e7cbda334	listed
+maarse-nrfboot/src/tests.rs	Flash::power_on	1	function	05f682f788b9	3ac5a1c712dd	listed
+maarse-nrfboot/src/tests.rs	Flash::read	1	function	b44685fdaf6f	4bfe8abf7a41	listed
+maarse-nrfboot/src/tests.rs	Flash::step	1	function	a68dc7e3eddc	0b1731b0c313	listed
+maarse-nrfboot/src/tests.rs	Flash::write	1	function	0db8566eff6c	d3eb091ab141	listed
+maarse-nrfboot/src/tests.rs	PAGE	1	const	536a2ce3c103	1ce028097c45	listed
+maarse-nrfboot/src/tests.rs	SMALL	1	const	85da3ea3f70e	421ee1f75a5b	listed
+maarse-nrfboot/src/tests.rs	TORN	1	const	d0ec96cd00cc	39f16807b04e	listed
+maarse-nrfboot/src/tests.rs	Torn	1	type	bbfd3e6bd70d	ed447aa6f2c5	listed
+maarse-nrfboot/src/tests.rs	a_cable_file_can_ask_for_everything_to_be_erased	1	function	92ab7de24619	3a9e4da8fcaf	listed
+maarse-nrfboot/src/tests.rs	board	1	function	eb473b0f722e	75602f6bde33	listed
+maarse-nrfboot/src/tests.rs	boot	1	function	ab2d730addbd	ff35dd9e6ef3	listed
+maarse-nrfboot/src/tests.rs	boot_cut	1	function	4ad8bf9b8253	20d3776bf46a	listed
+maarse-nrfboot/src/tests.rs	check_after_swap	1	function	5790d224ba6d	dc2a63bd5674	listed
+maarse-nrfboot/src/tests.rs	clone	1	function	edfc6de72eb7	d48c40b0f6ad	listed
+maarse-nrfboot/src/tests.rs	confirm_without_a_trial_writes_nothing	1	function	e59abe73d1e6	eb46a31d0009	listed
+maarse-nrfboot/src/tests.rs	cut_everywhere	1	function	01bb69a696e6	93e336f0cbb2	listed
+maarse-nrfboot/src/tests.rs	image	1	function	7f73d0f8d82b	b6e64e229bbd	listed
+maarse-nrfboot/src/tests.rs	impl ErrorType for Flash	1	type	7068584a98e8	c9e17c66924f	listed
+maarse-nrfboot/src/tests.rs	impl Flash	1	type	43c8de416081	4fdf790119cf	listed
+maarse-nrfboot/src/tests.rs	impl NorFlash for Flash	1	type	35da35a9ed3d	4fe269673fff	listed
+maarse-nrfboot/src/tests.rs	impl ReadNorFlash for Flash	1	type	6d392ba0a24e	1b0ba9b88fd9	listed
+maarse-nrfboot/src/tests.rs	noise	1	function	4f833526b7d5	7ac57622b7ab	listed
+maarse-nrfboot/src/tests.rs	only_images_for_slot_a_are_accepted	1	function	cc2bc5bb95d2	9bd70c30921f	listed
+maarse-nrfboot/src/tests.rs	plan	1	function	aa612e87c9e2	2f08df06956c	listed
+maarse-nrfboot/src/tests.rs	power_cut_at_every_operation	1	function	3a72053e7558	f52d7289da36	listed
+maarse-nrfboot/src/tests.rs	power_cut_on_the_real_map	1	function	c8d19e2140e1	d2816279fc0b	listed
+maarse-nrfboot/src/tests.rs	power_cut_twice	1	function	777b120bede6	8c082eb34e45	listed
+maarse-nrfboot/src/tests.rs	power_cut_while_confirming	1	function	2bc5e3b53c7d	250557ab2adb	listed
+maarse-nrfboot/src/tests.rs	power_cut_while_erasing_everything	1	function	876c674e2e97	e42da1ef7a1a	listed
+maarse-nrfboot/src/tests.rs	power_cut_while_marking_the_update	1	function	37542a767dfe	12b64fcd1c4b	listed
+maarse-nrfboot/src/tests.rs	slot_a	1	function	e025dde265eb	1fabd676c163	listed
+maarse-nrfboot/src/tests.rs	the_boot_log_gives_up_after_eight_failed_starts_and_then_tries_again	1	function	f03911f7c4de	ecaad040aeaf	listed
+maarse-nrfboot/src/tests.rs	the_boot_log_gives_up_after_eight_failed_starts_and_then_tries_again::up	1	function	45bdf2993363	1a954d9d3759	listed
+maarse-nrfboot/src/tests.rs	the_boot_log_gives_up_after_eight_failed_starts_and_then_tries_again::word	1	function	d5f63864b7ce	83d0f71b1e42	listed
+maarse-nrfboot/src/tests.rs	to_wipe	1	function	df0dda2746a3	4ec21a87972f	listed
+maarse-nrfboot/src/tests.rs	update_trial_confirm_and_the_next_update	1	function	71fb3c7b9a69	fc8d6f40a07e	listed
+maarse-nrfboot/src/tests.rs	wiped	1	function	71c6d9e7f483	b5861e8e7113	listed
+maarse-nrfboot/src/tests.rs	without_the_request_nothing_is_erased	1	function	f8067a3c8dc8	4977faab2a7b	listed

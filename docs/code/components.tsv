@@ -4,11 +4,11 @@ name	prefixes	phase	state
 crypto	maarse-crypto/	pilot	started
 voice	maarse-android/, maarse-voice/, tools/build_voice.py, android/app/src/main/java/dk/maarse/app/Media.kt	pilot	started
 gateway-ctl	firmware/meshcore-gateway/firmware/maarse_repeater/ctl/, firmware/meshcore-gateway/tests/ctl/	pilot	started
-core	maarse-core/	2	pending
-hostrules	maarse-hostrules/	2	pending
-nrfboot	maarse-nrfboot/	2	pending
-uf2	maarse-uf2/	2	pending
-fuzz	maarse-fuzz/	2	pending
+core	maarse-core/	2	started
+hostrules	maarse-hostrules/	2	started
+nrfboot	maarse-nrfboot/	2	started
+uf2	maarse-uf2/	2	started
+fuzz	maarse-fuzz/	2	started
 fw-common	firmware/common/	3	pending
 fw-nrf	firmware/nrf/	3	pending
 fw-nrf-boot	firmware/nrf-boot/	3	pending

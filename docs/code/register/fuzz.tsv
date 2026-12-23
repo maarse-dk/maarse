@@ -1,0 +1,44 @@
+path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
+maarse-fuzz/Cargo.toml	<file>	1	file	7d0f19c1272b	7d0f19c1272b	listed
+maarse-fuzz/src/lib.rs	<top>	1	top	3dec6ca054e8	26aaec5b78ba	listed
+maarse-fuzz/src/lib.rs	MAGIC	1	const	89314fb40f91	18a7e43717b9	listed
+maarse-fuzz/src/lib.rs	Rng	1	type	204a6a088057	a935b1e44d3b	listed
+maarse-fuzz/src/lib.rs	Rng::below	1	function	706c8046b283	a39261bb5393	listed
+maarse-fuzz/src/lib.rs	Rng::byte	1	function	a1a1addfe245	4aaf2fb4c8bd	listed
+maarse-fuzz/src/lib.rs	Rng::bytes	1	function	8719a60abe52	3050c5cb4f68	listed
+maarse-fuzz/src/lib.rs	Rng::new	1	function	320c87165ff4	6d93fdbc4365	listed
+maarse-fuzz/src/lib.rs	Rng::next_u64	1	function	6a231c979a75	068d140a3383	listed
+maarse-fuzz/src/lib.rs	env_u64	1	function	0e52f194dfe8	5f90f09f5de4	listed
+maarse-fuzz/src/lib.rs	hex	1	function	42d6b7417824	155aa6a211a2	listed
+maarse-fuzz/src/lib.rs	impl Rng	1	type	6a2ccaaeca35	7967f2e568ee	listed
+maarse-fuzz/src/lib.rs	iterations	1	function	b1ee8887d204	cc857c509487	listed
+maarse-fuzz/src/lib.rs	mutate	1	function	7982e9bd9691	bfbd84517cc3	listed
+maarse-fuzz/src/lib.rs	run	1	function	58b091f80122	aa32101d8bad	listed
+maarse-fuzz/tests/core.rs	<top>	1	top	c91f80293cb2	6c7ee5bdcaf5	listed
+maarse-fuzz/tests/core.rs	fuzz_companion_command	1	function	837c35d5f569	5a031e54d462	listed
+maarse-fuzz/tests/core.rs	fuzz_companion_event	1	function	99e81cfc65c6	6b829d3054a2	listed
+maarse-fuzz/tests/core.rs	fuzz_content_parse	1	function	6dd62930772e	fd82d1a70969	listed
+maarse-fuzz/tests/core.rs	fuzz_frame_decoder_stream	1	function	7855037ce4fa	be28f852a222	listed
+maarse-fuzz/tests/core.rs	fuzz_packet_decode	1	function	8b27900020d7	36a64e2b64f0	listed
+maarse-fuzz/tests/core.rs	fuzz_radio_config	1	function	fe2f78403af7	110a41343c62	listed
+maarse-fuzz/tests/core.rs	fuzz_router_on_receive	1	function	84a5d63cec19	b822b9baa9ce	listed
+maarse-fuzz/tests/core.rs	text	1	function	d9b60c0f20d9	d5fb8e3a4cdd	listed
+maarse-fuzz/tests/crypto.rs	<top>	1	top	146bcd86057c	17aeb1b79016	listed
+maarse-fuzz/tests/crypto.rs	fuzz_open_channel	1	function	56c98febc761	c3db3f837db0	listed
+maarse-fuzz/tests/crypto.rs	fuzz_open_chunk	1	function	450e018e20a0	94c5264a991b	listed
+maarse-fuzz/tests/crypto.rs	fuzz_open_compact	1	function	cb866f8ad3d3	ba7eca637419	listed
+maarse-fuzz/tests/crypto.rs	fuzz_open_direct	1	function	cf487cfd95a0	e6d3d9479cef	listed
+maarse-fuzz/tests/crypto.rs	fuzz_open_ratchet	1	function	33ec4d8c66ce	1426af7c9d94	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_manifest	1	function	7fef59b01d51	7d4bae5e8695	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver	1	function	2e67ce357276	23d471aeb976	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram	1	type	93ff20f8bb15	ea55664f7732	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram::erase_block	1	function	b0a22003dff3	f4e10a529a5e	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram::erase_meta	1	function	6a1347cf3e52	979d8c2f2b8c	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram::read	1	function	c6a619b60c49	d4fc3104d825	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram::read_meta	1	function	5aa93edc07d5	31a1fa5c11fe	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram::write	1	function	79571df425d5	07b52b6bb2b4	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram::write_meta	1	function	53e0bcb3537b	c28bae4a4bae	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::impl Staging for Ram	1	type	a505f3b1bda2	85a823c400b9	listed
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::nor	1	function	157bfff1d1fd	5d54ee115b4e	listed
+maarse-fuzz/tests/crypto.rs	fuzz_verify_announce	1	function	495fd8a9f34d	928f76a19e59	listed
+maarse-fuzz/tests/crypto.rs	ids	1	function	8619ac5a6b43	d3fe5b3597bc	listed
