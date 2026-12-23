@@ -1,125 +1,125 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-maarse-crypto/Cargo.toml	<file>	1	file	4b767795ce30	4b767795ce30	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	<top>	1	top	16a1f5813253	d05aa95a5586	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	Alert	1	type	9b70934beea9	635750f9c28b	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	Alert::ends	1	function	2e58dec29ac0	e175e5bf77e5	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	Area	1	type	d8a3be1719ab	a00146f5cd5d	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	CERT_CONTEXT	1	const	7042ccf7fe38	b116c0ce0074	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	CERT_TAG	1	const	4f4758803a45	5a129281338e	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	CONTEXT	1	const	f767b44c8839	14a063472abf	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	Cert	1	type	ec69dc4a8a47	8b76a5f96dfb	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	Check	1	type	9470d851cec5	dffc0ece181f	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	HEADER	1	const	5035851018a2	344765464b74	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	MAX_FUTURE_S	1	const	e42ff319b2f2	881236ac9327	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	MAX_NAME	1	const	8b64bb68f3c1	eecc8eb29f77	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	Reject	1	type	bd9f2b1af43b	be2aea5b12d0	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	ReplayGuard	1	type	c24fc7d3c853	a81befb037b6	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	ReplayGuard::check	1	function	69e545379715	3336a52021fc	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	ReplayGuard::default	1	function	f83be6cffe53	36192288f8d5	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	ReplayGuard::floor	1	function	cb47eb368913	64c2da696961	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	ReplayGuard::from_bytes	1	function	2b4e6ee57f02	8816e05bbe19	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	ReplayGuard::to_bytes	1	function	5fca5d34e20f	46483cb74c4f	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	SEVERITY_NAMES	1	const	8481bb8f1046	c50dff77921c	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	SIG	1	const	3b4d05c3ac29	fd270eb4d170	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	TAG	1	const	e4af059eb482	c4d7a83cc14e	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	Via	1	type	5958db84b8cf	242981267e14	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	digest	1	function	2ba0fee80dd1	52b4994f5958	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event	1	module	0992d0c357a2	4a55b8ef4409	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::CHEMICAL	1	const	118021fb7571	07359e3abf39	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::EVACUATE	1	const	a73165eb1dea	53ecdce4432c	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::FIRE	1	const	457aa1c86ada	6470db2ac7ef	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::FLOOD	1	const	892e0d7e5714	f16f4e919580	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::INFO	1	const	1858b7b16a90	7c31aedc189d	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::MISSING	1	const	71cb5dca6c0b	94d022f3bcd7	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::NAMES	1	const	17e1a5257019	f8daf4663a73	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::POWER	1	const	7909c80dda61	5519ea2cefde	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::SHELTER	1	const	136f3afa72e8	2630f9ef7fd9	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::WATER	1	const	29fbc29084b9	d3fac544d081	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	event::WEATHER	1	const	82dd2e1e8a58	33a8fef9e5be	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	impl Alert	1	type	3f0f02da4b54	27401e974afc	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	impl Default for ReplayGuard	1	type	18acece647b9	42d675f82118	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	impl ReplayGuard	1	type	116d01565394	482a87132932	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	is_alert	1	function	49c4085766d8	c8b4fe93f75f	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	is_cert	1	function	edbb542813a7	1e86b95444b5	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	kind	1	module	2eff1aa834ac	4a55b8ef4409	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	kind::ALERT	1	const	aa260147e1bf	7c31aedc189d	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	kind::CANCEL	1	const	601a4b3718cd	2630f9ef7fd9	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	kind::UPDATE	1	const	b9ccfa953f32	53ecdce4432c	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	parse	1	function	ba1d10fa10eb	bba344c83e99	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	sign	1	function	b955a3d7cb67	c5d213064801	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	sign_cert	1	function	78257aff0eed	d2f2f0cfb8ff	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	status	1	module	a747785d50a4	4a55b8ef4409	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	status::ACTUAL	1	const	ca135674a31e	7c31aedc189d	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	status::EXERCISE	1	const	dc5198c108de	53ecdce4432c	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	status::SYSTEM	1	const	73935e5ffca6	6470db2ac7ef	read	reader-crypto		not needed
-maarse-crypto/src/alert.rs	status::TEST	1	const	dce335cd5318	2630f9ef7fd9	read	reader-crypto		not needed
+maarse-crypto/Cargo.toml	<file>	1	file	4b767795ce30	4b767795ce30	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	<top>	1	top	16a1f5813253	d05aa95a5586	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	Alert	1	type	9b70934beea9	635750f9c28b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	Alert::ends	1	function	2e58dec29ac0	e175e5bf77e5	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	Area	1	type	d8a3be1719ab	a00146f5cd5d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	CERT_CONTEXT	1	const	7042ccf7fe38	b116c0ce0074	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	CERT_TAG	1	const	4f4758803a45	5a129281338e	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	CONTEXT	1	const	f767b44c8839	14a063472abf	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	Cert	1	type	ec69dc4a8a47	8b76a5f96dfb	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	Check	1	type	9470d851cec5	dffc0ece181f	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	HEADER	1	const	5035851018a2	344765464b74	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	MAX_FUTURE_S	1	const	e42ff319b2f2	881236ac9327	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	MAX_NAME	1	const	8b64bb68f3c1	eecc8eb29f77	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	Reject	1	type	bd9f2b1af43b	be2aea5b12d0	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	ReplayGuard	1	type	c24fc7d3c853	a81befb037b6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	ReplayGuard::check	1	function	69e545379715	3336a52021fc	listed	reader-crypto	checker-crypto	comment	false: Only the last `N` new alerts are remembered. (line 364)
+maarse-crypto/src/alert.rs	ReplayGuard::default	1	function	f83be6cffe53	36192288f8d5	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	ReplayGuard::floor	1	function	cb47eb368913	64c2da696961	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	ReplayGuard::from_bytes	1	function	2b4e6ee57f02	8816e05bbe19	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	ReplayGuard::to_bytes	1	function	5fca5d34e20f	46483cb74c4f	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	SEVERITY_NAMES	1	const	8481bb8f1046	c50dff77921c	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	SIG	1	const	3b4d05c3ac29	fd270eb4d170	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	TAG	1	const	e4af059eb482	c4d7a83cc14e	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	Via	1	type	5958db84b8cf	242981267e14	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	digest	1	function	2ba0fee80dd1	52b4994f5958	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event	1	module	0992d0c357a2	4a55b8ef4409	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::CHEMICAL	1	const	118021fb7571	07359e3abf39	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::EVACUATE	1	const	a73165eb1dea	53ecdce4432c	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::FIRE	1	const	457aa1c86ada	6470db2ac7ef	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::FLOOD	1	const	892e0d7e5714	f16f4e919580	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::INFO	1	const	1858b7b16a90	7c31aedc189d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::MISSING	1	const	71cb5dca6c0b	94d022f3bcd7	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::NAMES	1	const	17e1a5257019	f8daf4663a73	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::POWER	1	const	7909c80dda61	5519ea2cefde	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::SHELTER	1	const	136f3afa72e8	2630f9ef7fd9	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::WATER	1	const	29fbc29084b9	d3fac544d081	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	event::WEATHER	1	const	82dd2e1e8a58	33a8fef9e5be	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	impl Alert	1	type	3f0f02da4b54	27401e974afc	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	impl Default for ReplayGuard	1	type	18acece647b9	42d675f82118	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	impl ReplayGuard	1	type	116d01565394	482a87132932	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	is_alert	1	function	49c4085766d8	c8b4fe93f75f	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	is_cert	1	function	edbb542813a7	1e86b95444b5	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	kind	1	module	2eff1aa834ac	4a55b8ef4409	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	kind::ALERT	1	const	aa260147e1bf	7c31aedc189d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	kind::CANCEL	1	const	601a4b3718cd	2630f9ef7fd9	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	kind::UPDATE	1	const	b9ccfa953f32	53ecdce4432c	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	parse	1	function	ba1d10fa10eb	bba344c83e99	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	sign	1	function	b955a3d7cb67	c5d213064801	listed	reader-crypto	checker-crypto	comment	false: Lines 136-143: field range check (line 139)
+maarse-crypto/src/alert.rs	sign_cert	1	function	78257aff0eed	d2f2f0cfb8ff	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	status	1	module	a747785d50a4	4a55b8ef4409	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	status::ACTUAL	1	const	ca135674a31e	7c31aedc189d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	status::EXERCISE	1	const	dc5198c108de	53ecdce4432c	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	status::SYSTEM	1	const	73935e5ffca6	6470db2ac7ef	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/alert.rs	status::TEST	1	const	dce335cd5318	2630f9ef7fd9	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/alert.rs	tests	1	module	8112b4a489f6	ccf2fb4d6e32	read	reader-crypto		not needed	Tests of alerts
 maarse-crypto/src/alert.rs	tests::alert	1	function	3e5256284965	72b368c0aa5e	read	reader-crypto		comment	Test helper: a flood alert with an area
 maarse-crypto/src/alert.rs	tests::certificates_scope_the_issuer	1	function	9a0b0f48e5c7	1ea5035c041a	read	reader-crypto		comment	A certificate limits event, severity and last day
 maarse-crypto/src/alert.rs	tests::replays_are_refused	1	function	3b22c6844edb	bfb29f30e838	read	reader-crypto		comment	Replay guard refuses repeats, expired and future alerts and survives storage
 maarse-crypto/src/alert.rs	tests::signed_alert_round_trips_and_forgeries_fail	1	function	d2f39e7768c8	8d293da81f4d	read	reader-crypto		comment	A signed alert round-trips; untrusted, wrong sender and tampered ones fail
-maarse-crypto/src/alert.rs	verify	1	function	43956f6febe4	fad7dadb5488	read	reader-crypto		comment
-maarse-crypto/src/alert.rs	verify_cert	1	function	8fa714273a00	7447c11e3fd1	read	reader-crypto		comment
-maarse-crypto/src/bulletin.rs	<top>	1	top	b089026d38ca	6922ec966441	read	reader-crypto		not needed
-maarse-crypto/src/bulletin.rs	CHANNEL_NAME	1	const	cc3e489fe608	389f4742955d	read	reader-crypto		not needed
-maarse-crypto/src/bulletin.rs	CONTEXT	1	const	aa9b18120252	e60b84fc9945	read	reader-crypto		not needed
-maarse-crypto/src/bulletin.rs	OVERHEAD	1	const	f05af0fe487e	e2edc12d2924	read	reader-crypto		not needed
-maarse-crypto/src/bulletin.rs	TAG	1	const	d57bca73e8ce	85cd1162d1d5	read	reader-crypto		not needed
-maarse-crypto/src/bulletin.rs	Verified	1	type	013a457992c2	ca7918be37d6	read	reader-crypto		not needed
-maarse-crypto/src/bulletin.rs	channel	1	function	e4120d34c918	3ca12b645d49	read	reader-crypto		comment
-maarse-crypto/src/bulletin.rs	channel_key	1	function	9b0873c51d5e	ee458c1638d9	read	reader-crypto		comment
-maarse-crypto/src/bulletin.rs	digest	1	function	09450fd825f7	e5b94c34aff5	read	reader-crypto		not needed
-maarse-crypto/src/bulletin.rs	is_bulletin	1	function	03564906029b	97bb7c0481a9	read	reader-crypto		comment
-maarse-crypto/src/bulletin.rs	sign	1	function	e317a4da0b6c	a804f8a889e6	read	reader-crypto		comment
+maarse-crypto/src/alert.rs	verify	1	function	43956f6febe4	fad7dadb5488	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/alert.rs	verify_cert	1	function	8fa714273a00	7447c11e3fd1	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/bulletin.rs	<top>	1	top	b089026d38ca	6922ec966441	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/bulletin.rs	CHANNEL_NAME	1	const	cc3e489fe608	389f4742955d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/bulletin.rs	CONTEXT	1	const	aa9b18120252	e60b84fc9945	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/bulletin.rs	OVERHEAD	1	const	f05af0fe487e	e2edc12d2924	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/bulletin.rs	TAG	1	const	d57bca73e8ce	85cd1162d1d5	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/bulletin.rs	Verified	1	type	013a457992c2	ca7918be37d6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/bulletin.rs	channel	1	function	e4120d34c918	3ca12b645d49	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/bulletin.rs	channel_key	1	function	9b0873c51d5e	ee458c1638d9	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/bulletin.rs	digest	1	function	09450fd825f7	e5b94c34aff5	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/bulletin.rs	is_bulletin	1	function	03564906029b	97bb7c0481a9	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/bulletin.rs	sign	1	function	e317a4da0b6c	a804f8a889e6	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/bulletin.rs	tests	1	module	2957361acbd0	ccf2fb4d6e32	read	reader-crypto		not needed	Tests of bulletins
 maarse-crypto/src/bulletin.rs	tests::round_trip_and_rejections	1	function	12bbd0d2484c	74f9cba3a8e9	read	reader-crypto		comment	Bulletin round trip; untrusted, spoofed, tampered and plain text are refused
-maarse-crypto/src/bulletin.rs	verify	1	function	89ecd516cc36	d6d64c9680fc	read	reader-crypto		comment
-maarse-crypto/src/files.rs	<top>	1	top	a344507b73ee	24e163bed421	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	ANSWER_TIMEOUT_MS	1	const	326d7af0f1dc	1da0201b97c6	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	AckResult	1	type	52dbd83699d4	10638180608e	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	CHUNK_TIMEOUT_MS	1	const	4e4600fa24be	b6571b18c2c8	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	ChunkResult	1	type	2fe3a9463da5	fa2b372932bf	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	EARLY_RESENDS	1	const	90b24e1345ab	f16f4e919580	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Incoming	1	type	abc18848d9cf	2771d53d9c92	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Incoming::accept	1	function	059bc9294eff	a9b7c9693ea7	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Incoming::chunk_len	1	function	3169e1b23f0b	5d230e46606d	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Incoming::file_id	1	function	25c14f28f206	842f583a7e71	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Incoming::on_chunk	1	function	6657c539c9d0	2934db33ea39	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Incoming::stalled	1	function	778f12034eb0	18d84dabef6f	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	MAX_CHUNKS	1	const	862662801243	af59b6de4ada	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	MAX_FILE	1	const	c1f7fe2c2538	c50dc93da5de	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Outgoing	1	type	b2c46bcc8cf3	7d7a7b9959a6	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Outgoing::chunk_sent	1	function	e7e183e7cad5	c2dbe8fdbcca	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Outgoing::chunks_in_flight	1	function	90f121322c70	620b6380dd10	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Outgoing::finished	1	function	d9b762df7d3f	0d27ed66ef5e	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Outgoing::go	1	function	419167983c03	7f110ed1b40c	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Outgoing::new	1	function	04419d1ec3bc	ad668cd1a9fa	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Outgoing::next_chunk	1	function	53fbf8fb56e8	734878687c53	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Outgoing::offer_sent	1	function	580bcfc14231	77e03f71ae85	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Outgoing::on_ack	1	function	b49c1e02b988	210e89b49b21	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Outgoing::seal_chunk	1	function	0e5b8bc2e2be	921c5a21df13	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Outgoing::set_patience	1	function	197b18e924eb	dad84c94529b	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Outgoing::tick	1	function	548538f25fac	9adafbfab2a4	read	reader-crypto		comment
-maarse-crypto/src/files.rs	STALL_TIMEOUT_MS	1	const	bc7e8e9defde	da81d7b36ce2	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Slot	1	type	77bd27086eb9	c44c53685711	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	TickResult	1	type	8c1ac713e791	0aa2143d3775	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Upload	1	type	d3111ea243a6	791b4f586855	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Upload::complete	1	function	67945b339066	8889b5b590a2	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	Upload::new	1	function	48e430682165	3d98c803ace4	read	reader-crypto		comment
-maarse-crypto/src/files.rs	Upload::push	1	function	eff0bf9439d5	3c129e374155	read	reader-crypto		comment
-maarse-crypto/src/files.rs	WINDOW	1	const	cd56b0b2fd08	0f71b44635e1	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	_	1	const	260c63d378ce	d45609d4c41b	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	all_bits	1	function	c73fecfefb97	998c5f2ce487	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	chunk_patience_ms	1	function	7cfadee05775	f4e6becb23fa	read	reader-crypto		comment
-maarse-crypto/src/files.rs	chunks_for	1	function	feb3c8a02e88	b00f7b1d908a	read	reader-crypto		comment
-maarse-crypto/src/files.rs	hash16	1	function	7a0ec96a5d7e	1da2e979ac2a	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	impl Incoming	1	type	2816fbdad2f9	3eed8f37ac68	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	impl Outgoing	1	type	e960665ae3d0	a01b4b667983	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	impl Upload	1	type	8731b0357d14	73990b42e214	read	reader-crypto		not needed
-maarse-crypto/src/files.rs	tests	1	module	0314d7d3bcd0	4afaff0f1903	read	reader-crypto		not needed	Tests of file transfer
-maarse-crypto/src/files.rs	tests::a_chunk_is_sent_again_early_a_few_times_and_then_waits_the_full_time	1	function	0e2d8f85f2bc	1b81776c6e86	read	reader-crypto		comment	Early resends are limited and come back after an acknowledgement
+maarse-crypto/src/bulletin.rs	verify	1	function	89ecd516cc36	d6d64c9680fc	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	<top>	1	top	a344507b73ee	24e163bed421	listed	reader-crypto	checker-crypto	not needed	false: Lines 1-409: module doc, imports and the items below (line 416)
+maarse-crypto/src/files.rs	ANSWER_TIMEOUT_MS	1	const	326d7af0f1dc	1da0201b97c6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	AckResult	1	type	52dbd83699d4	10638180608e	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	CHUNK_TIMEOUT_MS	1	const	4e4600fa24be	b6571b18c2c8	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	ChunkResult	1	type	2fe3a9463da5	fa2b372932bf	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	EARLY_RESENDS	1	const	90b24e1345ab	f16f4e919580	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Incoming	1	type	abc18848d9cf	2771d53d9c92	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Incoming::accept	1	function	059bc9294eff	a9b7c9693ea7	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Incoming::chunk_len	1	function	3169e1b23f0b	5d230e46606d	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Incoming::file_id	1	function	25c14f28f206	842f583a7e71	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Incoming::on_chunk	1	function	6657c539c9d0	2934db33ea39	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Incoming::stalled	1	function	778f12034eb0	18d84dabef6f	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	MAX_CHUNKS	1	const	862662801243	af59b6de4ada	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	MAX_FILE	1	const	c1f7fe2c2538	c50dc93da5de	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Outgoing	1	type	b2c46bcc8cf3	7d7a7b9959a6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Outgoing::chunk_sent	1	function	e7e183e7cad5	c2dbe8fdbcca	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Outgoing::chunks_in_flight	1	function	90f121322c70	620b6380dd10	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Outgoing::finished	1	function	d9b762df7d3f	0d27ed66ef5e	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Outgoing::go	1	function	419167983c03	7f110ed1b40c	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Outgoing::new	1	function	04419d1ec3bc	ad668cd1a9fa	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Outgoing::next_chunk	1	function	53fbf8fb56e8	734878687c53	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Outgoing::offer_sent	1	function	580bcfc14231	77e03f71ae85	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Outgoing::on_ack	1	function	b49c1e02b988	210e89b49b21	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Outgoing::seal_chunk	1	function	0e5b8bc2e2be	921c5a21df13	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Outgoing::set_patience	1	function	197b18e924eb	dad84c94529b	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Outgoing::tick	1	function	548538f25fac	9adafbfab2a4	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	STALL_TIMEOUT_MS	1	const	bc7e8e9defde	da81d7b36ce2	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Slot	1	type	77bd27086eb9	c44c53685711	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	TickResult	1	type	8c1ac713e791	0aa2143d3775	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Upload	1	type	d3111ea243a6	791b4f586855	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Upload::complete	1	function	67945b339066	8889b5b590a2	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	Upload::new	1	function	48e430682165	3d98c803ace4	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	Upload::push	1	function	eff0bf9439d5	3c129e374155	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	WINDOW	1	const	cd56b0b2fd08	0f71b44635e1	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	_	1	const	260c63d378ce	d45609d4c41b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	all_bits	1	function	c73fecfefb97	998c5f2ce487	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	chunk_patience_ms	1	function	7cfadee05775	f4e6becb23fa	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	chunks_for	1	function	feb3c8a02e88	b00f7b1d908a	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/files.rs	hash16	1	function	7a0ec96a5d7e	1da2e979ac2a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	impl Incoming	1	type	2816fbdad2f9	3eed8f37ac68	listed	reader-crypto	checker-crypto	not needed	false: Lines 356-415: check the offer, take chunks, detect a stall (line 353)
+maarse-crypto/src/files.rs	impl Outgoing	1	type	e960665ae3d0	a01b4b667983	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	impl Upload	1	type	8731b0357d14	73990b42e214	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	tests	1	module	0314d7d3bcd0	4afaff0f1903	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/files.rs	tests::a_chunk_is_sent_again_early_a_few_times_and_then_waits_the_full_time	1	function	0e2d8f85f2bc	1b81776c6e86	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/files.rs	tests::data	1	function	b21a51838b63	e7b990d4c806	read	reader-crypto		comment	Test helper: patterned data of n bytes
-maarse-crypto/src/files.rs	tests::full_transfer_with_losses	1	function	544d45749870	e0298e624441	read	reader-crypto		comment	A whole file arrives despite lost chunks
+maarse-crypto/src/files.rs	tests::full_transfer_with_losses	1	function	544d45749870	e0298e624441	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/files.rs	tests::no_early_resend_without_a_patience_shorter_than_the_timeout	1	function	64b805106a07	d290a989ffbf	read	reader-crypto		comment	No early resend without a shorter patience
 maarse-crypto/src/files.rs	tests::patience_grows_with_the_airtime_and_the_route	1	function	2fe1075c7644	bff4621dc41e	read	reader-crypto		comment	Patience follows the ack timeout and the number of repeaters
 maarse-crypto/src/files.rs	tests::rejects_bad_offers_and_tampering	1	function	f973d3b1ef38	190eb5576c42	read	reader-crypto		comment	Bad offers and tampered chunks are refused; a wrong checksum is reported
@@ -127,59 +127,59 @@ maarse-crypto/src/files.rs	tests::the_next_chunk_waits_for_the_acknowledgement_o
 maarse-crypto/src/files.rs	tests::transfer	1	function	b5e88ebea791	7b7ef2819b15	read	reader-crypto		comment	Test helper: transfers a file with chosen chunks lost once
 maarse-crypto/src/files.rs	tests::upload_in_order	1	function	a568347bc73f	f0638c4ef65e	read	reader-crypto		comment	Upload accepts chunks only in order
 maarse-crypto/src/files.rs	tests::window_and_retry	1	function	2e2bf55e8bb5	62ee0fc20fc7	read	reader-crypto		comment	Offer resend, window of one, chunk resend and stall failure
-maarse-crypto/src/lib.rs	<top>	1	top	207ad217bcbd	a10f71313f50	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	ANNOUNCE_CONTEXT	1	const	6ee736a8dcf3	9998b8645b70	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	ANNOUNCE_FIXED	1	const	14d08170c7b6	5ca2c79d09f2	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Announce	1	type	0003d8fcf7d9	a17ee313df60	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	AnnounceBuf	1	type	9b8566c4c616	a01cd933602a	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	AnnounceError	1	type	c815b078d3e3	00fa44bda3cc	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity	1	type	85f8f0bd95d6	7f04fa354fa1	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::address	1	function	4713d4816ba5	e9bf3a975451	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::announce	1	function	abe6c1ab524c	3bb3776b7234	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	Identity::from_secret_bytes	1	function	faa631cd74cb	ee8df0d6b3ad	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	Identity::generate	1	function	04f15d74be1a	d96f8e5f9a47	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::public	1	function	97b9a6a92613	f4bb49e4ed1a	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::receipt_proof	1	function	75df9a30b668	9b7f7bea2bab	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	Identity::sign_delivery	1	function	461c9913f0a0	6387042e871c	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::sign_dht_reply	1	function	0e061827e661	2266ad37b7d3	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::sign_dht_request	1	function	9539dd66c1cc	091780e24605	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::sign_dht_route	1	function	5111493ca48e	105738af5c44	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::sign_group_proof	1	function	81a39b364487	e74a57e51810	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	Identity::signing_key	1	function	cdeb46332307	7cf61509a653	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	Identity::to_secret_bytes	1	function	c26330ef4eaa	e621a4376202	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	MAX_APP_DATA	1	const	bd63101c7c7d	2ba7beda4931	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PUBLIC_IDENTITY_LEN	1	const	28676e84e47c	af59b6de4ada	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PublicIdentity	1	type	789ef23f1144	646e02015c69	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PublicIdentity::address	1	function	21614fedc7bb	eacd07600330	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	PublicIdentity::from_bytes	1	function	8fa68b84d3e7	eda1ba38f653	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PublicIdentity::to_bytes	1	function	37ce88f3babd	58ee09a2a2cb	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PublicIdentity::verify_delivery	1	function	03960607b185	32a0f9a49ab6	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PublicIdentity::verify_dht_reply	1	function	84f7b1264960	1d7d939233b4	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PublicIdentity::verify_dht_request	1	function	25a4985e39d5	9162a7b52568	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PublicIdentity::verify_dht_route	1	function	2b6a13f20cb2	21429328bf8a	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	PublicIdentity::verify_group_proof	1	function	af617633a79c	d2819bbf01b5	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	SAFETY_CONTEXT	1	const	02043eb145ab	c09df6ca465b	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	SAFETY_ITERATIONS	1	const	cf2575992fd6	f8b97aea1e1c	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	SIGNATURE_LEN	1	const	f51dc44bbaf5	af59b6de4ada	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	announce_timestamp	1	function	cc2cd6c47089	a7f7bc10ccbe	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	channel_address	1	function	98a020154e19	6bd0e4912c60	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	delivery_message	1	function	9aad4ee7568c	d6a46ccccb96	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	dht_exchange_digest	1	function	f36ae3c188fa	e707fb10107b	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	dht_route_digest	1	function	2262feb9e784	b207c8009965	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	group_address	1	function	aae0e4364c87	7cc750d070a0	read	reader-crypto		comment
+maarse-crypto/src/lib.rs	<top>	1	top	207ad217bcbd	a10f71313f50	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	ANNOUNCE_CONTEXT	1	const	6ee736a8dcf3	9998b8645b70	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	ANNOUNCE_FIXED	1	const	14d08170c7b6	5ca2c79d09f2	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Announce	1	type	0003d8fcf7d9	a17ee313df60	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	AnnounceBuf	1	type	9b8566c4c616	a01cd933602a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	AnnounceError	1	type	c815b078d3e3	00fa44bda3cc	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity	1	type	85f8f0bd95d6	7f04fa354fa1	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::address	1	function	4713d4816ba5	e9bf3a975451	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::announce	1	function	abe6c1ab524c	3bb3776b7234	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	Identity::from_secret_bytes	1	function	faa631cd74cb	ee8df0d6b3ad	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	Identity::generate	1	function	04f15d74be1a	d96f8e5f9a47	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::public	1	function	97b9a6a92613	f4bb49e4ed1a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::receipt_proof	1	function	75df9a30b668	9b7f7bea2bab	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	Identity::sign_delivery	1	function	461c9913f0a0	6387042e871c	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::sign_dht_reply	1	function	0e061827e661	2266ad37b7d3	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::sign_dht_request	1	function	9539dd66c1cc	091780e24605	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::sign_dht_route	1	function	5111493ca48e	105738af5c44	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::sign_group_proof	1	function	81a39b364487	e74a57e51810	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	Identity::signing_key	1	function	cdeb46332307	7cf61509a653	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	Identity::to_secret_bytes	1	function	c26330ef4eaa	e621a4376202	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	MAX_APP_DATA	1	const	bd63101c7c7d	2ba7beda4931	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PUBLIC_IDENTITY_LEN	1	const	28676e84e47c	af59b6de4ada	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PublicIdentity	1	type	789ef23f1144	646e02015c69	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PublicIdentity::address	1	function	21614fedc7bb	eacd07600330	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	PublicIdentity::from_bytes	1	function	8fa68b84d3e7	eda1ba38f653	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PublicIdentity::to_bytes	1	function	37ce88f3babd	58ee09a2a2cb	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PublicIdentity::verify_delivery	1	function	03960607b185	32a0f9a49ab6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PublicIdentity::verify_dht_reply	1	function	84f7b1264960	1d7d939233b4	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PublicIdentity::verify_dht_request	1	function	25a4985e39d5	9162a7b52568	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PublicIdentity::verify_dht_route	1	function	2b6a13f20cb2	21429328bf8a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	PublicIdentity::verify_group_proof	1	function	af617633a79c	d2819bbf01b5	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	SAFETY_CONTEXT	1	const	02043eb145ab	c09df6ca465b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	SAFETY_ITERATIONS	1	const	cf2575992fd6	f8b97aea1e1c	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	SIGNATURE_LEN	1	const	f51dc44bbaf5	af59b6de4ada	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	announce_timestamp	1	function	cc2cd6c47089	a7f7bc10ccbe	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	channel_address	1	function	98a020154e19	6bd0e4912c60	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	delivery_message	1	function	9aad4ee7568c	d6a46ccccb96	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	dht_exchange_digest	1	function	f36ae3c188fa	e707fb10107b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	dht_route_digest	1	function	2262feb9e784	b207c8009965	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	group_address	1	function	aae0e4364c87	7cc750d070a0	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/lib.rs	group_key_tests	1	module	98b08440f19c	8cc56f39fcda	read	reader-crypto		not needed	Tests of group keys
 maarse-crypto/src/lib.rs	group_key_tests::a_group_request_opens_only_its_own_group	1	function	e60c93401f58	c9ace7fe75a4	read	reader-crypto		comment	A group request opens only its own group
-maarse-crypto/src/lib.rs	group_proof_digest	1	function	83806631bb96	2c1fdb0d76a8	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	group_public	1	function	78ca1218f0b5	12eabb432c60	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	group_signing_key	1	function	0d5f25c2bf2e	b74b9ab71bef	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	hashtag_key	1	function	f18406c3bc1d	df4940b22773	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	impl Identity	1	type	1f20cf816588	44206ea77335	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	impl PublicIdentity	1	type	196220232186	7cfbe6bb08a6	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	public_channel_key	1	function	1ca6a9ffeaa9	c0dad2d64570	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	safety_fingerprint	1	function	5a3cb6b7df5a	47f2848557ff	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	safety_number	1	function	a4f40c6cfc2b	85823d3b3b37	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	sign_group_request	1	function	d2c352f99bfb	444585a3d14a	read	reader-crypto		not needed
-maarse-crypto/src/lib.rs	signed_message	1	function	7b13c6606651	2069c9119650	read	reader-crypto		not needed
+maarse-crypto/src/lib.rs	group_proof_digest	1	function	83806631bb96	2c1fdb0d76a8	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	group_public	1	function	78ca1218f0b5	12eabb432c60	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	group_signing_key	1	function	0d5f25c2bf2e	b74b9ab71bef	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	hashtag_key	1	function	f18406c3bc1d	df4940b22773	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	impl Identity	1	type	1f20cf816588	44206ea77335	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	impl PublicIdentity	1	type	196220232186	7cfbe6bb08a6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	public_channel_key	1	function	1ca6a9ffeaa9	c0dad2d64570	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	safety_fingerprint	1	function	5a3cb6b7df5a	47f2848557ff	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	safety_number	1	function	a4f40c6cfc2b	85823d3b3b37	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	sign_group_request	1	function	d2c352f99bfb	444585a3d14a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/lib.rs	signed_message	1	function	7b13c6606651	2069c9119650	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/lib.rs	tests	1	module	2c959dbcd5ec	ccf2fb4d6e32	read	reader-crypto		not needed	Tests of identities and announces
 maarse-crypto/src/lib.rs	tests::address_is_stable_and_restorable	1	function	2efb766459cc	809ad897883e	read	reader-crypto		comment	An identity restored from secret bytes keeps its address
 maarse-crypto/src/lib.rs	tests::announce_fits_in_one_packet	1	function	3a614535dbd3	aed3ddba6aa2	read	reader-crypto		comment	The largest announce with a stamp fills exactly one packet
@@ -190,73 +190,73 @@ maarse-crypto/src/lib.rs	tests::only_sender_and_recipient_compute_the_delivery_p
 maarse-crypto/src/lib.rs	tests::rejects_forged_announces	1	function	c921c6ca2c9d	3a3db1eedac7	read	reader-crypto		comment	Wrong address, changed app data and truncated announces are refused
 maarse-crypto/src/lib.rs	tests::safety_number_changes_with_key	1	function	ae3168bb5781	2cec8dc1d4c8	read	reader-crypto		comment	The safety number changes with the key
 maarse-crypto/src/lib.rs	tests::safety_number_vector	1	function	e6a746392300	3defe1786735	read	reader-crypto		comment	Safety number test vector shared with the web client
-maarse-crypto/src/lib.rs	verify_announce	1	function	1317386ad836	94c9bb1ae5f1	read	reader-crypto		comment
-maarse-crypto/src/lib.rs	verify_group_request	1	function	3e37e36b0b7d	b9403ff21ce8	read	reader-crypto		not needed
-maarse-crypto/src/meshcore_access.rs	<top>	1	top	a3274826a266	79073a113902	read	reader-crypto		not needed
-maarse-crypto/src/meshcore_access.rs	AuthorizedDevice	1	type	6091519db12c	fa1ca919f6eb	read	reader-crypto		not needed
-maarse-crypto/src/meshcore_access.rs	CONTEXT	1	const	3fe280d57824	e007be8456a3	read	reader-crypto		not needed
-maarse-crypto/src/meshcore_access.rs	sign_request	1	function	7f63837abe67	c193a716b881	read	reader-crypto		comment
+maarse-crypto/src/lib.rs	verify_announce	1	function	1317386ad836	94c9bb1ae5f1	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/lib.rs	verify_group_request	1	function	3e37e36b0b7d	b9403ff21ce8	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/meshcore_access.rs	<top>	1	top	a3274826a266	79073a113902	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/meshcore_access.rs	AuthorizedDevice	1	type	6091519db12c	fa1ca919f6eb	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/meshcore_access.rs	CONTEXT	1	const	3fe280d57824	e007be8456a3	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/meshcore_access.rs	sign_request	1	function	7f63837abe67	c193a716b881	listed	reader-crypto	checker-crypto	comment	false: Lines 12-20: signature (line 20)
 maarse-crypto/src/meshcore_access.rs	tests	1	module	2957361acbd0	ccf2fb4d6e32	read	reader-crypto		not needed	Tests of MeshCore access
 maarse-crypto/src/meshcore_access.rs	tests::linked_device_proof_binds_the_operation_and_challenge	1	function	a577c68e0e69	c5335fd950af	read	reader-crypto		comment	The proof is bound to the operation, the challenge and the device list
-maarse-crypto/src/meshcore_access.rs	verify_request	1	function	fbeb96ac5799	5323a8a24e28	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	<top>	1	top	b41f183932d7	227cba85ee3b	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	BLOCK	1	const	7aa44303500a	ef0db8b79897	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	CONTEXT	1	const	a7bd4d0685d8	dfa50218f9c8	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	DEV_SEED_TEXT	1	const	38ff22130c21	84e01bbad0e2	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	FORMAT	1	const	9f24d01d65df	6c9821ca7495	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	MAGIC	1	const	130296d7caed	1cfc0f386781	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	MANIFEST_LEN	1	const	3610682a1e34	e29326e34b82	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	MAX_BLOCKS	1	const	035b191a1b05	df0031dbfb21	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	META_BITMAP	1	const	fccd8e192c59	aebbda57f12e	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	META_MAGIC	1	const	5871f375c2fe	7138b7fd8e38	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Manifest	1	type	76a9ab765aaa	e05aa8908381	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Manifest::check	1	function	f341b765a3d4	53cf69da41a3	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	Manifest::message	1	function	372bb01d615d	c043b52d04cf	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Manifest::parse	1	function	eebd02edf0be	3f32562ccb8d	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Manifest::sign	1	function	de00564132fe	ada80d2f3606	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	Manifest::signed_part	1	function	e19f833387ec	99e3ec2d3110	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Manifest::to_bytes	1	function	8d1801283af0	a844754a6557	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Manifest::verify_signature	1	function	2ab48b057d68	47571477dd1a	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	OtaError	1	type	0bdc0df5b009	bd5fb1b33c10	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	OtaError::text	1	function	bee3aae100b1	5bb229fe9455	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Policy	1	type	51e0e6eb0231	b6303089fabd	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	RELEASE_DOMAIN	1	const	4bc2acfe72de	b56fea89f192	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Receiver	1	type	9cbb195e5b68	c081e5af1be6	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Receiver::abort	1	function	f4db1dad5c69	54dd28468ea7	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Receiver::begin	1	function	ac3f4b154c10	5a1961036821	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	Receiver::chunk	1	function	612d2f4b4a5b	cb1391d36a2c	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	Receiver::default	1	function	a08340e96704	aefc30da52c9	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Receiver::end	1	function	f69e9b6eb6e1	3fb1d6e26bb9	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	Receiver::erase_ahead	1	function	ac390959165d	f66261f07b07	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	Receiver::finish	1	function	0d16e8dc4f54	c8f064964885	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	Receiver::new	1	function	2d7f0530740b	af5973105f4b	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Receiver::recheck	1	function	2b8a6231e9f1	3058235eb6bd	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	SIGNED_LEN	1	const	0769977a191c	d5fadc4a8805	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Staging	1	type	1134df6844d0	51cacad650b0	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	Staging::erase_blocks	1	function	5f1ea746d149	a94791b73822	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	State	1	type	706cf9f696db	fc8930d18ec6	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board	1	module	0ab51d04c377	4a55b8ef4409	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::HELTEC_T114	1	const	68df51dacfe2	dc98b89a6bcd	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::HELTEC_V3	1	const	6844c9674fa6	03c56e435889	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::HELTEC_V4	1	const	ae0c9f5004f1	f2e679f418ab	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::HELTEC_V4_HYBRID	1	const	33852d718665	02ca7bd9c20c	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::HELTEC_V4_HYBRID_TFT	1	const	f5d5ed5046db	4493aca77d94	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::WISMESH_TAG	1	const	b06660f14a16	da7570734999	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::XIAO_ESP32S3	1	const	671fe9af806a	6a691f4571ce	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::XIAO_NRF52840	1	const	66fc49ae9889	b9a14f52b6c1	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::from_name	1	function	eef22d7dca0d	999991591e73	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	board::name	1	function	4ff43e728834	0b93949f95a8	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	dev_public_key	1	function	14e3c3d44369	8b15f600a9c0	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	dev_signing_key	1	function	ece3b881072d	7fc191fea1f0	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	impl Default for Receiver	1	type	90bb996cbf09	0ec87d9a3199	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	impl Manifest	1	type	84dd81e87536	8297b44b7c9d	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	impl OtaError	1	type	3c4dc3a636e7	9628008655ba	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	impl Receiver	1	type	99708bcb4672	45b89313b3fa	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	parse_hex32	1	function	da3fbf029d37	ba783bfa684b	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	parse_version	1	function	5de55583901f	d29ef409e8ae	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	release_message	1	function	f2e5d5047e38	6443e44605a2	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	sha256	1	function	c2543fe56b82	1e99d038c400	read	reader-crypto		not needed
-maarse-crypto/src/ota.rs	sign_release	1	function	2a18767c354d	93c464da5c4b	read	reader-crypto		comment
+maarse-crypto/src/meshcore_access.rs	verify_request	1	function	fbeb96ac5799	5323a8a24e28	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	<top>	1	top	b41f183932d7	227cba85ee3b	listed	reader-crypto	checker-crypto	not needed	false: Lines 1-493: module doc, imports and the items below (line 505)
+maarse-crypto/src/ota.rs	BLOCK	1	const	7aa44303500a	ef0db8b79897	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	CONTEXT	1	const	a7bd4d0685d8	dfa50218f9c8	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	DEV_SEED_TEXT	1	const	38ff22130c21	84e01bbad0e2	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	FORMAT	1	const	9f24d01d65df	6c9821ca7495	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	MAGIC	1	const	130296d7caed	1cfc0f386781	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	MANIFEST_LEN	1	const	3610682a1e34	e29326e34b82	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	MAX_BLOCKS	1	const	035b191a1b05	df0031dbfb21	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	META_BITMAP	1	const	fccd8e192c59	aebbda57f12e	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	META_MAGIC	1	const	5871f375c2fe	7138b7fd8e38	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Manifest	1	type	76a9ab765aaa	e05aa8908381	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Manifest::check	1	function	f341b765a3d4	53cf69da41a3	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	Manifest::message	1	function	372bb01d615d	c043b52d04cf	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Manifest::parse	1	function	eebd02edf0be	3f32562ccb8d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Manifest::sign	1	function	de00564132fe	ada80d2f3606	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	Manifest::signed_part	1	function	e19f833387ec	99e3ec2d3110	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Manifest::to_bytes	1	function	8d1801283af0	a844754a6557	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Manifest::verify_signature	1	function	2ab48b057d68	47571477dd1a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	OtaError	1	type	0bdc0df5b009	bd5fb1b33c10	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	OtaError::text	1	function	bee3aae100b1	5bb229fe9455	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Policy	1	type	51e0e6eb0231	b6303089fabd	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	RELEASE_DOMAIN	1	const	4bc2acfe72de	b56fea89f192	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Receiver	1	type	9cbb195e5b68	c081e5af1be6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Receiver::abort	1	function	f4db1dad5c69	54dd28468ea7	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Receiver::begin	1	function	ac3f4b154c10	5a1961036821	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	Receiver::chunk	1	function	612d2f4b4a5b	cb1391d36a2c	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	Receiver::default	1	function	a08340e96704	aefc30da52c9	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Receiver::end	1	function	f69e9b6eb6e1	3fb1d6e26bb9	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	Receiver::erase_ahead	1	function	ac390959165d	f66261f07b07	listed	reader-crypto	checker-crypto	comment	false: Erases one more block of what is still to be written, so that no erase has to ha (line 409)
+maarse-crypto/src/ota.rs	Receiver::finish	1	function	0d16e8dc4f54	c8f064964885	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	Receiver::new	1	function	2d7f0530740b	af5973105f4b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Receiver::recheck	1	function	2b8a6231e9f1	3058235eb6bd	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	SIGNED_LEN	1	const	0769977a191c	d5fadc4a8805	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Staging	1	type	1134df6844d0	51cacad650b0	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	Staging::erase_blocks	1	function	5f1ea746d149	a94791b73822	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	State	1	type	706cf9f696db	fc8930d18ec6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board	1	module	0ab51d04c377	4a55b8ef4409	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::HELTEC_T114	1	const	68df51dacfe2	dc98b89a6bcd	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::HELTEC_V3	1	const	6844c9674fa6	03c56e435889	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::HELTEC_V4	1	const	ae0c9f5004f1	f2e679f418ab	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::HELTEC_V4_HYBRID	1	const	33852d718665	02ca7bd9c20c	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::HELTEC_V4_HYBRID_TFT	1	const	f5d5ed5046db	4493aca77d94	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::WISMESH_TAG	1	const	b06660f14a16	da7570734999	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::XIAO_ESP32S3	1	const	671fe9af806a	6a691f4571ce	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::XIAO_NRF52840	1	const	66fc49ae9889	b9a14f52b6c1	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::from_name	1	function	eef22d7dca0d	999991591e73	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	board::name	1	function	4ff43e728834	0b93949f95a8	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	dev_public_key	1	function	14e3c3d44369	8b15f600a9c0	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	dev_signing_key	1	function	ece3b881072d	7fc191fea1f0	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	impl Default for Receiver	1	type	90bb996cbf09	0ec87d9a3199	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	impl Manifest	1	type	84dd81e87536	8297b44b7c9d	listed	reader-crypto	checker-crypto	not needed	false: Lines 214-295: parse, serialise, sign and check (line 209)
+maarse-crypto/src/ota.rs	impl OtaError	1	type	3c4dc3a636e7	9628008655ba	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	impl Receiver	1	type	99708bcb4672	45b89313b3fa	listed	reader-crypto	checker-crypto	not needed	false: Lines 355-504: begin, erase ahead, chunks, checksum, end and abort (line 353)
+maarse-crypto/src/ota.rs	parse_hex32	1	function	da3fbf029d37	ba783bfa684b	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	parse_version	1	function	5de55583901f	d29ef409e8ae	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	release_message	1	function	f2e5d5047e38	6443e44605a2	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	sha256	1	function	c2543fe56b82	1e99d038c400	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ota.rs	sign_release	1	function	2a18767c354d	93c464da5c4b	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ota.rs	tests	1	module	de0fd97340ff	f30b6ebfd558	read	reader-crypto		not needed	Tests of firmware updates and the in-memory flash
 maarse-crypto/src/ota.rs	tests::MockFlash	1	type	c96c9863ecfc	d685e9d34fd6	read	reader-crypto		not needed	Flash in RAM that behaves like NOR
 maarse-crypto/src/ota.rs	tests::MockFlash::erase_block	1	function	7b7e62936ff6	ba3ac35b015f	read	reader-crypto		comment	Test flash: erase one block
@@ -265,7 +265,7 @@ maarse-crypto/src/ota.rs	tests::MockFlash::new	1	function	1e58b8105fe5	f505ccf12
 maarse-crypto/src/ota.rs	tests::MockFlash::read	1	function	d2b952ee1e9b	dc2ed2198a95	read	reader-crypto		comment	Test flash: read
 maarse-crypto/src/ota.rs	tests::MockFlash::read_meta	1	function	2af08333bde9	dd3d07fa9003	read	reader-crypto		comment	Test flash: read the meta page
 maarse-crypto/src/ota.rs	tests::MockFlash::write	1	function	3a6555f353a3	4e5f37111f4b	read	reader-crypto		comment	Test flash: write, failing after a set count
-maarse-crypto/src/ota.rs	tests::MockFlash::write_meta	1	function	d3a77c8458b2	67f8c413c88c	read	reader-crypto		comment	Test flash: write the meta page, once per word
+maarse-crypto/src/ota.rs	tests::MockFlash::write_meta	1	function	d3a77c8458b2	67f8c413c88c	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ota.rs	tests::corrupt_staging_is_detected	1	function	4a7598b2d4b1	d8652a2fbeb8	read	reader-crypto		comment	A changed image is detected and can be sent again
 maarse-crypto/src/ota.rs	tests::flash_error_keeps_offset	1	function	9dcab6d46e25	815935dbfe4b	read	reader-crypto		comment	A flash error keeps the offset
 maarse-crypto/src/ota.rs	tests::hybrid_board_ids_round_trip_and_stay_separate	1	function	f35c93566c5d	ae5202f3b3b9	read	reader-crypto		comment	Hybrid board IDs round trip and are refused on another board
@@ -281,69 +281,69 @@ maarse-crypto/src/ota.rs	tests::release_policy_refuses_public_development_and_we
 maarse-crypto/src/ota.rs	tests::release_signature	1	function	9eac5597886f	68bbb846b5a3	read	reader-crypto		comment	A release signature verifies only with the same file and key
 maarse-crypto/src/ota.rs	tests::resume_after_reboot_and_interruption	1	function	9d310f5fee23	d227fc8eaf41	read	reader-crypto		comment	A transfer resumes from the first unfinished block after a restart
 maarse-crypto/src/ota.rs	tests::send_all	1	function	917f500e8b11	82a82331f64e	read	reader-crypto		comment	Test helper: sends an image in chunks
-maarse-crypto/src/ota.rs	valid_release_key	1	function	9ecb5be2b905	a837a0695ac1	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	verify_release	1	function	9930d189ac97	c9ad4bfd8bc6	read	reader-crypto		comment
-maarse-crypto/src/ota.rs	version_parts	1	function	2b78f0c27dc1	0c03ea7a1c29	read	reader-crypto		comment
-maarse-crypto/src/person.rs	<top>	1	top	5de938574fa1	91ff8a70cddc	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	<top>	2	top	e6a7584d7a54	a1505e2578ba	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	BACKUP_MAGIC	1	const	366e6ab0fa5a	9b1835d0fbec	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	BACKUP_OVERHEAD	1	const	64dc0bfd4df3	80982965de96	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	BACKUP_ROUNDS	1	const	431ad917bea0	2558af9ae722	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	CERT_CONTEXT	1	const	dd5a106e68fc	ed9d6a7349d4	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	CERT_LEN	1	const	dc50f4fcce4e	4a226136c694	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	CODE_WORDS	1	const	5c3594838e27	64483ae98a15	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceCert	1	type	4e269ed7777c	bf45c8ea616e	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceCert::issue	1	function	606c401f9bca	29e2912bd36a	read	reader-crypto		comment
-maarse-crypto/src/person.rs	DeviceCert::person	1	function	028a839c0aac	feebc00a6682	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceCert::to_bytes	1	function	dd3d2f8b72e3	599dbeb60fbd	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceCert::verify	1	function	248a3e068b99	d29bc01cc3b2	read	reader-crypto		comment
-maarse-crypto/src/person.rs	DeviceList	1	type	10bfea883f22	633eb89f2ced	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceList::active	1	function	786ad2811de5	c4e7badd4cf3	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceList::body	1	function	e400057cef2d	76170658fb29	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceList::contains	1	function	d961cc557c49	fff35a0e3452	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceList::issue	1	function	ffae9a3fac20	d67e3a0d9148	read	reader-crypto		comment
-maarse-crypto/src/person.rs	DeviceList::removes	1	function	1c141e65170e	f5d372d5b251	read	reader-crypto		comment
-maarse-crypto/src/person.rs	DeviceList::signed	1	function	50d1bc4fe919	f4831a197993	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceList::to_bytes	1	function	f80255aefa15	e41eadcb9f33	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	DeviceList::verify	1	function	567bdbd5290c	95ed110a6c5e	read	reader-crypto		comment
-maarse-crypto/src/person.rs	INBOX	1	const	fd73efee2c11	5cae94d4ca50	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	INBOX_HEADER	1	const	0a4e2e8c1161	bdea9e204c53	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	INBOX_OVERHEAD	1	const	17b77e8eb0b1	d5593b05c5b9	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	INBOX_STATE_LEN	1	const	b35bee121413	8cfa4f4ce0fd	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxChain	1	type	66bdcf381f82	c1d257745e78	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxChain::at	1	function	4a96129d1db8	ee40feef0cd6	read	reader-crypto		comment
-maarse-crypto/src/person.rs	InboxChain::expand	1	function	564886424272	12e4963b5f21	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxChain::fmt	1	function	eec17ab3ed8c	a9563591c63a	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxChain::from_bytes	1	function	3b9a8b4cf6d0	7b9c7f1453f1	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxChain::new	1	function	25f4e18a8546	5c889f5fb7f3	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxChain::public	1	function	07b115fb4747	ea23e3c17ba0	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxChain::secret	1	function	c0aee2222d01	765fec2ef9e1	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxChain::to_bytes	1	function	47db745c841c	73c4f758376a	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxPublic	1	type	da23e8753fd9	44dfccb5d339	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxPublic::from_bytes	1	function	8384e6198985	b2ef442d3df2	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	InboxPublic::to_bytes	1	function	18a5f77e1c36	7a83c38a6225	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	LIST_CONTEXT	1	const	432dca07482d	9d428dab3ad3	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	LIST_MAX_LEN	1	const	944395585179	35fd83d952b4	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	MAX_DEVICES	1	const	69193ab131ab	697665f2756b	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	PersonError	1	type	23eac1bf4106	fd999c9c2bad	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	REMOVALS	1	const	0c986f30ec43	96f4c2ec4b3a	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	WEEK_S	1	const	b20e8f6c3247	148981a6e5e7	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	backup_code	1	function	ebbbf6dbfcc3	0ebccfb82742	read	reader-crypto		comment
-maarse-crypto/src/person.rs	backup_key	1	function	214f68ae6609	25f34137353d	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	backup_open	1	function	2e2c72c51dab	32b03dd0b911	read	reader-crypto		comment
-maarse-crypto/src/person.rs	backup_seal	1	function	9975a5672636	7a56c0b66f20	read	reader-crypto		comment
-maarse-crypto/src/person.rs	cert_message	1	function	568d2b9d1f78	63d96dcb531d	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	impl Debug for InboxChain	1	type	ea6e20c9b812	a53fcbd6cd56	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	impl DeviceCert	1	type	805a9fe0a218	54003ca511d3	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	impl DeviceList	1	type	8c70eecbdc17	e55da778f49f	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	impl InboxChain	1	type	b85f64fe2ec1	1643fb503fec	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	impl InboxPublic	1	type	2ab1859bcf3c	4b3d58dd1de1	read	reader-crypto		not needed
-maarse-crypto/src/person.rs	inbox_header	1	function	f8f48c80b9b5	ad2a8d268b5f	read	reader-crypto		comment
-maarse-crypto/src/person.rs	inbox_keys	1	function	c2881b65ce9e	ff2c0706c289	read	reader-crypto		comment
-maarse-crypto/src/person.rs	link_words	1	function	1519a810aed0	3e5b90d15fcf	read	reader-crypto		comment
-maarse-crypto/src/person.rs	normalise_code	1	function	8438abae74eb	1931030404d3	read	reader-crypto		comment
-maarse-crypto/src/person.rs	open_inbox	1	function	8003ceb9e50a	58f71f9e8580	read	reader-crypto		comment
-maarse-crypto/src/person.rs	seal_inbox	1	function	cdb5affe2446	f520bdb37051	read	reader-crypto		comment
+maarse-crypto/src/ota.rs	valid_release_key	1	function	9ecb5be2b905	a837a0695ac1	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	verify_release	1	function	9930d189ac97	c9ad4bfd8bc6	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ota.rs	version_parts	1	function	2b78f0c27dc1	0c03ea7a1c29	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	<top>	1	top	5de938574fa1	91ff8a70cddc	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	<top>	2	top	e6a7584d7a54	a1505e2578ba	listed	reader-crypto	checker-crypto	not needed	false: Lines 63-579: certificates, lists, inbox and backup (line 42)
+maarse-crypto/src/person.rs	BACKUP_MAGIC	1	const	366e6ab0fa5a	9b1835d0fbec	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	BACKUP_OVERHEAD	1	const	64dc0bfd4df3	80982965de96	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	BACKUP_ROUNDS	1	const	431ad917bea0	2558af9ae722	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	CERT_CONTEXT	1	const	dd5a106e68fc	ed9d6a7349d4	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	CERT_LEN	1	const	dc50f4fcce4e	4a226136c694	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	CODE_WORDS	1	const	5c3594838e27	64483ae98a15	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceCert	1	type	4e269ed7777c	bf45c8ea616e	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceCert::issue	1	function	606c401f9bca	29e2912bd36a	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	DeviceCert::person	1	function	028a839c0aac	feebc00a6682	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceCert::to_bytes	1	function	dd3d2f8b72e3	599dbeb60fbd	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceCert::verify	1	function	248a3e068b99	d29bc01cc3b2	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	DeviceList	1	type	10bfea883f22	633eb89f2ced	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceList::active	1	function	786ad2811de5	c4e7badd4cf3	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceList::body	1	function	e400057cef2d	76170658fb29	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceList::contains	1	function	d961cc557c49	fff35a0e3452	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceList::issue	1	function	ffae9a3fac20	d67e3a0d9148	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	DeviceList::removes	1	function	1c141e65170e	f5d372d5b251	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	DeviceList::signed	1	function	50d1bc4fe919	f4831a197993	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceList::to_bytes	1	function	f80255aefa15	e41eadcb9f33	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	DeviceList::verify	1	function	567bdbd5290c	95ed110a6c5e	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	INBOX	1	const	fd73efee2c11	5cae94d4ca50	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	INBOX_HEADER	1	const	0a4e2e8c1161	bdea9e204c53	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	INBOX_OVERHEAD	1	const	17b77e8eb0b1	d5593b05c5b9	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	INBOX_STATE_LEN	1	const	b35bee121413	8cfa4f4ce0fd	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxChain	1	type	66bdcf381f82	c1d257745e78	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxChain::at	1	function	4a96129d1db8	ee40feef0cd6	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	InboxChain::expand	1	function	564886424272	12e4963b5f21	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxChain::fmt	1	function	eec17ab3ed8c	a9563591c63a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxChain::from_bytes	1	function	3b9a8b4cf6d0	7b9c7f1453f1	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxChain::new	1	function	25f4e18a8546	5c889f5fb7f3	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxChain::public	1	function	07b115fb4747	ea23e3c17ba0	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxChain::secret	1	function	c0aee2222d01	765fec2ef9e1	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxChain::to_bytes	1	function	47db745c841c	73c4f758376a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxPublic	1	type	da23e8753fd9	44dfccb5d339	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxPublic::from_bytes	1	function	8384e6198985	b2ef442d3df2	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	InboxPublic::to_bytes	1	function	18a5f77e1c36	7a83c38a6225	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	LIST_CONTEXT	1	const	432dca07482d	9d428dab3ad3	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	LIST_MAX_LEN	1	const	944395585179	35fd83d952b4	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	MAX_DEVICES	1	const	69193ab131ab	697665f2756b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	PersonError	1	type	23eac1bf4106	fd999c9c2bad	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	REMOVALS	1	const	0c986f30ec43	96f4c2ec4b3a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	WEEK_S	1	const	b20e8f6c3247	148981a6e5e7	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	backup_code	1	function	ebbbf6dbfcc3	0ebccfb82742	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	backup_key	1	function	214f68ae6609	25f34137353d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	backup_open	1	function	2e2c72c51dab	32b03dd0b911	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	backup_seal	1	function	9975a5672636	7a56c0b66f20	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	cert_message	1	function	568d2b9d1f78	63d96dcb531d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	impl Debug for InboxChain	1	type	ea6e20c9b812	a53fcbd6cd56	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	impl DeviceCert	1	type	805a9fe0a218	54003ca511d3	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	impl DeviceList	1	type	8c70eecbdc17	e55da778f49f	listed	reader-crypto	checker-crypto	not needed	false: Lines 138-220: build, sign, verify and query (line 133)
+maarse-crypto/src/person.rs	impl InboxChain	1	type	b85f64fe2ec1	1643fb503fec	listed	reader-crypto	checker-crypto	not needed	false: Lines 271-316: create, step, keys and storage (line 266)
+maarse-crypto/src/person.rs	impl InboxPublic	1	type	2ab1859bcf3c	4b3d58dd1de1	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person.rs	inbox_header	1	function	f8f48c80b9b5	ad2a8d268b5f	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	inbox_keys	1	function	c2881b65ce9e	ff2c0706c289	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	link_words	1	function	1519a810aed0	3e5b90d15fcf	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	normalise_code	1	function	8438abae74eb	1931030404d3	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	open_inbox	1	function	8003ceb9e50a	58f71f9e8580	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person.rs	seal_inbox	1	function	cdb5affe2446	f520bdb37051	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/person.rs	tests	1	module	f7bab284d2ed	ccf2fb4d6e32	read	reader-crypto		not needed	Tests of linked devices
 maarse-crypto/src/person.rs	tests::a_device_the_list_does_not_name_holds_only_if_it_is_newer	1	function	b1049db0ead0	cfa62c81f67d	read	reader-crypto		comment	An unlisted device holds only if newer than the list
 maarse-crypto/src/person.rs	tests::backup_opens_only_with_the_code	1	function	69a2c2006e6f	07dcdb97b247	read	reader-crypto		comment	A backup opens only with the right code
@@ -352,109 +352,109 @@ maarse-crypto/src/person.rs	tests::device_list_round_trips_and_is_signed	1	funct
 maarse-crypto/src/person.rs	tests::inbox_chain_goes_forward_only	1	function	0ed0311a5628	6505d6dd728c	read	reader-crypto		comment	The inbox chain only goes forward
 maarse-crypto/src/person.rs	tests::inbox_message_opens_with_the_week_key	1	function	87e35bcfee37	8a4e73b072e6	read	reader-crypto		comment	An inbox message opens with the week key only
 maarse-crypto/src/person.rs	tests::link_words_are_stable_per_device	1	function	c81df0152410	c4203ed3bb04	read	reader-crypto		comment	Link words depend only on the device
-maarse-crypto/src/person.rs	week_of	1	function	0f41996caf68	995cf05f5f8b	read	reader-crypto		comment
-maarse-crypto/src/person_v1.rs	<top>	1	top	1a9a28f7d62c	3bb22ee791de	read	reader-crypto		not needed
-maarse-crypto/src/person_v1.rs	CERT_LEN	1	const	2bea7c62cf1b	6e5006fcd29b	read	reader-crypto		not needed
-maarse-crypto/src/person_v1.rs	cert	1	function	656275325779	64c7c32415ae	read	reader-crypto		comment
-maarse-crypto/src/person_v1.rs	issue_cert	1	function	d615709707bb	b0732fadc8cf	read	reader-crypto		comment
-maarse-crypto/src/person_v1.rs	list_entries	1	function	efcc1591f549	2b7a2f8419ef	read	reader-crypto		comment
-maarse-crypto/src/person_v1.rs	message	1	function	3dd058a87b50	33ffd3b7549f	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	<top>	1	top	98edf4b081f2	9080c47ed41d	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	<top>	2	top	37b464b1d19a	3a66ffc93e62	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	APP_FS	1	const	e54ba6e110a7	a3a8d9c21e30	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	COMPACT	1	const	276179d35fb6	5cae94d4ca50	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	COMPACT_HEADER_LEN	1	const	6cf281d98aad	50d3e68464bc	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	COMPACT_OVERHEAD	1	const	005c6a3d5f19	ee5b832ad60d	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	FS_OVERHEAD	1	const	f48951600f7f	6f9cdee881a9	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	FULL_FIRST	1	const	2bbf4efcb64c	da7570734999	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	FixedStore	1	type	ade0a9d9747d	e2cf161810d0	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::backup_by_sid	1	function	494177b8f221	9d2443a51b35	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::backup_mut	1	function	bb72d89930f0	8abd83dedbb6	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::contains	1	function	f261f50d3024	8e20c4f478c0	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::default	1	function	98a3932113ed	aefc30da52c9	read	reader-crypto-2		not needed
-maarse-crypto/src/ratchet.rs	FixedStore::find_sid	1	function	3f1f9393d6a5	2f8e9f4c2bf8	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::get_mut	1	function	d60f04e79cac	e477320e0594	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::insert	1	function	512e545320b1	123c0ebb1e11	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::is_empty	1	function	9cea34d7e748	f82bdb8fb647	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::len	1	function	19ba592a1ff3	baa74ccd5925	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::new	1	function	1df2b4c52844	01c364d6a48e	read	reader-crypto-2		not needed
-maarse-crypto/src/ratchet.rs	FixedStore::remove	1	function	234e14e33284	eda7597d9fe9	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::set_backup	1	function	65d44893408e	3188a47eaefd	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	FixedStore::take_backup	1	function	38a10036c07f	0cc9678b8d44	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	Format	1	type	dcdc105dfba8	e6a5e38f3dde	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	HEADER_LEN	1	const	2702cbd3cf13	2fa8aed0dfbf	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	INIT	1	const	714947da00b7	e216ed7b0034	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	MAX_FS_TEXT	1	const	72716a328968	f9cb11ca25b7	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	MAX_JUMP	1	const	6dce50beee13	52d558497723	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	MAX_SKIP	1	const	b7ccbda053ae	69edf271d1c7	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	OLD_INITS	1	const	d5ff2531e161	697665f2756b	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	OLD_PUBS	1	const	defda2da89c3	97cca2a5125c	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Opened	1	type	663c8c5f85db	9ba14466bfe4	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	RATCHET	1	const	3d00baaf0dfe	79446004a8d8	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Reader	1	type	baa957b996bb	cdb80ed3deca	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Reader::arr	1	function	2f7d6b942bb0	01c689225b52	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	SESSION_LEN	1	const	4b85c37a3eb5	4c4460330cf7	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	SESSION_LEN_V1	1	const	06f28567a2f7	94aa52a396c4	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	SESSION_LEN_V2	1	const	3b3e89ef14da	15bdb1d72fb9	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	SESSION_VERSION	1	const	4cb37aae4fb3	b5ddea0dfb3d	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	SID_LEN	1	const	c9ca802008a1	6658419bb69c	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	SKIPPED_LEN	1	const	ba504f0cc341	fdd5f032a220	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	STEP_EVERY	1	const	b101a0580651	dc98b89a6bcd	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Session	1	type	9dca176b96dc	22e245d05128	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Session::advance_send	1	function	b302e8fc0310	4680c74814ea	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::blank	1	function	81eb9a9cd2ea	19d63339fcf9	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Session::confirm	1	function	9987c444127a	21eab29fb016	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::decrypt	1	function	4afa3f4954bb	db503464ec1e	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::decrypt_parts	1	function	ce3c5ac0b27f	123e0d2bbd5d	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::drop	1	function	83b280b6685f	2391063b52c6	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Session::established	1	function	fb53a5035c41	215e49626edf	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::fmt	1	function	ce6a1ac1df2a	d1db2cf61d04	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Session::force_full	1	function	3083ef79c0db	a20d315e9363	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::from_bytes	1	function	e32b0da44059	888037b4f903	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::initiate	1	function	3ac248c4b87a	79c64900aede	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::knows_old	1	function	667be22e97e5	a7fb8e12d474	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::peer	1	function	9d96c94ba970	11a226c598a2	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Session::receive_sid	1	function	6360fc8f6e41	0017e7840280	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::seal	1	function	f8344166246e	85d85e7229d6	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::send_position	1	function	badead09aa20	4950b384a322	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::skip_to	1	function	59061a5f6bd9	5a84fcc3632b	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	Session::store_skipped	1	function	764e5f36aa39	2040c7332bfb	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Session::to_bytes	1	function	8a0b0177f953	02cc4d9b6701	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	SessionStore	1	type	744ffe050c82	7052a98ec538	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Skipped	1	type	b1b17121ba0e	426e6074e013	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Writer	1	type	f9f6ff504ed5	9011afeda943	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	Writer::put	1	function	27f469f69e07	3fcb7d2692c7	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	aead	1	function	7b90ddabfed5	d402ad7bf622	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	announces_fs	1	function	85791e3ec5c2	c6e1f840a6a5	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	dh	1	function	84bd2467a4cd	40cb1f4a6b07	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	forge_sender_for_test	1	function	644409b98b23	ebcec08a46c0	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	fp	1	function	699a7616a182	4aa1dbc2308b	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	impl Debug for Session	1	type	77a95925db73	0ef0c7930ddd	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	impl Default for FixedStore	1	type	f52c735d1c1d	adbeeda8d8c6	read	reader-crypto-2		not needed
-maarse-crypto/src/ratchet.rs	impl Drop for Session	1	type	d7476b61f276	63161fea8c41	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	impl FixedStore	1	type	92429aa0b4c3	9ee3d0a0a465	read	reader-crypto-2		not needed
-maarse-crypto/src/ratchet.rs	impl Reader	1	type	d9244e34e14f	d76dc76e7462	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	impl Session	1	type	b5a6f0712de7	c00049371014	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	impl SessionStore for FixedStore	1	type	9a60bb75e6ed	8d701a6a1922	read	reader-crypto-2		not needed
-maarse-crypto/src/ratchet.rs	impl Writer	1	type	d83a9ec5d59e	871923acad51	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	kdf_ck	1	function	a19a5bf4cf05	c0b86954e053	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	kdf_init	1	function	17f71c2ec273	3f86a7e5ac4e	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	kdf_rk	1	function	e46569c69e04	f578d2c00d9d	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	keep_opened_backup	1	function	0544d6f22c59	6dbe9ef3faf3	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	mask_key	1	function	1ceba8008416	92a4b3a05076	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	note_static	1	function	b25184020194	76e65b07658f	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	open	1	function	51e818dcd94f	5908399ec710	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	open_backup	1	function	43d40a1d927f	29edd74e5682	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	open_compact	1	function	ffa6d0814f4e	374a439f57f5	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	open_fs	1	function	2a8139c66050	426bf37bc25b	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	public_of	1	function	e81e38ab8d1d	9c691fe1e96a	read	reader-crypto		not needed
-maarse-crypto/src/ratchet.rs	replace_session	1	function	a3e5bff364ce	ce8894fe1cee	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	reset	1	function	9d5f062fc9f6	0faabc752da5	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	seal	1	function	0788160bdf6b	15cd97e2afc4	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	seal_compact	1	function	dda11aa55409	c131fd1dd0f1	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	session_proven	1	function	bc3d2604540b	a704b786c387	read	reader-crypto-2		comment
-maarse-crypto/src/ratchet.rs	sid_of	1	function	0a8b6f996b73	c28fece547be	read	reader-crypto		comment
-maarse-crypto/src/ratchet.rs	split64	1	function	519611c5ddde	2fe6f3d5ce1c	read	reader-crypto		not needed
+maarse-crypto/src/person.rs	week_of	1	function	0f41996caf68	995cf05f5f8b	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person_v1.rs	<top>	1	top	1a9a28f7d62c	3bb22ee791de	listed	reader-crypto	checker-crypto	not needed	false: Lines 2-47: module doc with the old wire formats, imports and items (line 1)
+maarse-crypto/src/person_v1.rs	CERT_LEN	1	const	2bea7c62cf1b	6e5006fcd29b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/person_v1.rs	cert	1	function	656275325779	64c7c32415ae	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person_v1.rs	issue_cert	1	function	d615709707bb	b0732fadc8cf	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person_v1.rs	list_entries	1	function	efcc1591f549	2b7a2f8419ef	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/person_v1.rs	message	1	function	3dd058a87b50	33ffd3b7549f	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	<top>	1	top	98edf4b081f2	9080c47ed41d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	<top>	2	top	37b464b1d19a	3a66ffc93e62	listed	reader-crypto	checker-crypto	not needed	false: Lines 187-1343: formats, session, store, seal, open and test module (line 169)
+maarse-crypto/src/ratchet.rs	APP_FS	1	const	e54ba6e110a7	a3a8d9c21e30	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	COMPACT	1	const	276179d35fb6	5cae94d4ca50	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	COMPACT_HEADER_LEN	1	const	6cf281d98aad	50d3e68464bc	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	COMPACT_OVERHEAD	1	const	005c6a3d5f19	ee5b832ad60d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	FS_OVERHEAD	1	const	f48951600f7f	6f9cdee881a9	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	FULL_FIRST	1	const	2bbf4efcb64c	da7570734999	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	FixedStore	1	type	ade0a9d9747d	e2cf161810d0	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::backup_by_sid	1	function	494177b8f221	9d2443a51b35	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::backup_mut	1	function	bb72d89930f0	8abd83dedbb6	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::contains	1	function	f261f50d3024	8e20c4f478c0	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::default	1	function	98a3932113ed	aefc30da52c9	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	FixedStore::find_sid	1	function	3f1f9393d6a5	2f8e9f4c2bf8	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::get_mut	1	function	d60f04e79cac	e477320e0594	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::insert	1	function	512e545320b1	123c0ebb1e11	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::is_empty	1	function	9cea34d7e748	f82bdb8fb647	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::len	1	function	19ba592a1ff3	baa74ccd5925	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::new	1	function	1df2b4c52844	01c364d6a48e	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	FixedStore::remove	1	function	234e14e33284	eda7597d9fe9	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::set_backup	1	function	65d44893408e	3188a47eaefd	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	FixedStore::take_backup	1	function	38a10036c07f	0cc9678b8d44	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Format	1	type	dcdc105dfba8	e6a5e38f3dde	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	HEADER_LEN	1	const	2702cbd3cf13	2fa8aed0dfbf	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	INIT	1	const	714947da00b7	e216ed7b0034	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	MAX_FS_TEXT	1	const	72716a328968	f9cb11ca25b7	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	MAX_JUMP	1	const	6dce50beee13	52d558497723	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	MAX_SKIP	1	const	b7ccbda053ae	69edf271d1c7	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	OLD_INITS	1	const	d5ff2531e161	697665f2756b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	OLD_PUBS	1	const	defda2da89c3	97cca2a5125c	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Opened	1	type	663c8c5f85db	9ba14466bfe4	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	RATCHET	1	const	3d00baaf0dfe	79446004a8d8	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Reader	1	type	baa957b996bb	cdb80ed3deca	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Reader::arr	1	function	2f7d6b942bb0	01c689225b52	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	SESSION_LEN	1	const	4b85c37a3eb5	4c4460330cf7	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	SESSION_LEN_V1	1	const	06f28567a2f7	94aa52a396c4	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	SESSION_LEN_V2	1	const	3b3e89ef14da	15bdb1d72fb9	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	SESSION_VERSION	1	const	4cb37aae4fb3	b5ddea0dfb3d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	SID_LEN	1	const	c9ca802008a1	6658419bb69c	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	SKIPPED_LEN	1	const	ba504f0cc341	fdd5f032a220	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	STEP_EVERY	1	const	b101a0580651	dc98b89a6bcd	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Session	1	type	9dca176b96dc	22e245d05128	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Session::advance_send	1	function	b302e8fc0310	4680c74814ea	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::blank	1	function	81eb9a9cd2ea	19d63339fcf9	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Session::confirm	1	function	9987c444127a	21eab29fb016	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::decrypt	1	function	4afa3f4954bb	db503464ec1e	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::decrypt_parts	1	function	ce3c5ac0b27f	123e0d2bbd5d	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::drop	1	function	83b280b6685f	2391063b52c6	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Session::established	1	function	fb53a5035c41	215e49626edf	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::fmt	1	function	ce6a1ac1df2a	d1db2cf61d04	listed	reader-crypto	checker-crypto	not needed	false: Prints peer and counters only, never keys. (line 295)
+maarse-crypto/src/ratchet.rs	Session::force_full	1	function	3083ef79c0db	a20d315e9363	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::from_bytes	1	function	e32b0da44059	888037b4f903	listed	reader-crypto	checker-crypto	comment	false: Lines 821-840: keys and first flags (line 840)
+maarse-crypto/src/ratchet.rs	Session::initiate	1	function	3ac248c4b87a	79c64900aede	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::knows_old	1	function	667be22e97e5	a7fb8e12d474	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::peer	1	function	9d96c94ba970	11a226c598a2	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Session::receive_sid	1	function	6360fc8f6e41	0017e7840280	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::seal	1	function	f8344166246e	85d85e7229d6	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::send_position	1	function	badead09aa20	4950b384a322	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::skip_to	1	function	59061a5f6bd9	5a84fcc3632b	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	Session::store_skipped	1	function	764e5f36aa39	2040c7332bfb	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Session::to_bytes	1	function	8a0b0177f953	02cc4d9b6701	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	SessionStore	1	type	744ffe050c82	7052a98ec538	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Skipped	1	type	b1b17121ba0e	426e6074e013	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Writer	1	type	f9f6ff504ed5	9011afeda943	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	Writer::put	1	function	27f469f69e07	3fcb7d2692c7	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	aead	1	function	7b90ddabfed5	d402ad7bf622	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	announces_fs	1	function	85791e3ec5c2	c6e1f840a6a5	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	dh	1	function	84bd2467a4cd	40cb1f4a6b07	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	forge_sender_for_test	1	function	644409b98b23	ebcec08a46c0	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	fp	1	function	699a7616a182	4aa1dbc2308b	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	impl Debug for Session	1	type	77a95925db73	0ef0c7930ddd	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	impl Default for FixedStore	1	type	f52c735d1c1d	adbeeda8d8c6	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	impl Drop for Session	1	type	d7476b61f276	63161fea8c41	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	impl FixedStore	1	type	92429aa0b4c3	9ee3d0a0a465	listed	reader-crypto-2	checker-crypto	not needed	false: Creation and queries of FixedStore (line 1298)
+maarse-crypto/src/ratchet.rs	impl Reader	1	type	d9244e34e14f	d76dc76e7462	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	impl Session	1	type	b5a6f0712de7	c00049371014	listed	reader-crypto	checker-crypto	not needed	false: Lines 420-874: create, state, seal, open parts and storage (line 416)
+maarse-crypto/src/ratchet.rs	impl SessionStore for FixedStore	1	type	9a60bb75e6ed	8d701a6a1922	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	impl Writer	1	type	d83a9ec5d59e	871923acad51	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	kdf_ck	1	function	a19a5bf4cf05	c0b86954e053	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	kdf_init	1	function	17f71c2ec273	3f86a7e5ac4e	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	kdf_rk	1	function	e46569c69e04	f578d2c00d9d	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	keep_opened_backup	1	function	0544d6f22c59	6dbe9ef3faf3	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	mask_key	1	function	1ceba8008416	92a4b3a05076	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	note_static	1	function	b25184020194	76e65b07658f	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	open	1	function	51e818dcd94f	5908399ec710	listed	reader-crypto-2	checker-crypto	comment	false: Lines 1020-1033: contract and arguments (line 1027)
+maarse-crypto/src/ratchet.rs	open_backup	1	function	43d40a1d927f	29edd74e5682	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	open_compact	1	function	ffa6d0814f4e	374a439f57f5	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	open_fs	1	function	2a8139c66050	426bf37bc25b	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	public_of	1	function	e81e38ab8d1d	9c691fe1e96a	checked	reader-crypto	checker-crypto	not needed
+maarse-crypto/src/ratchet.rs	replace_session	1	function	a3e5bff364ce	ce8894fe1cee	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	reset	1	function	9d5f062fc9f6	0faabc752da5	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	seal	1	function	0788160bdf6b	15cd97e2afc4	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	seal_compact	1	function	dda11aa55409	c131fd1dd0f1	listed	reader-crypto	checker-crypto	comment	false: Like [`seal`], and with `compact_ok` (the other party reads compact messages, [` (line 933)
+maarse-crypto/src/ratchet.rs	session_proven	1	function	bc3d2604540b	a704b786c387	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	sid_of	1	function	0a8b6f996b73	c28fece547be	checked	reader-crypto	checker-crypto	comment
+maarse-crypto/src/ratchet.rs	split64	1	function	519611c5ddde	2fe6f3d5ce1c	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ratchet/tests.rs	<top>	1	top	d1070e295785	0d6c711623f9	read	reader-crypto-2		not needed	Ratchet tests: sessions, compact messages, lost state and replacement
 maarse-crypto/src/ratchet/tests.rs	Map	1	type	f3e534255c95	04d66aaa5fad	read	reader-crypto-2		not needed	Test session store: sessions and backups in two maps
 maarse-crypto/src/ratchet/tests.rs	Map::backup_by_sid	1	function	7830c9af23e9	5a4d8216ea43	read	reader-crypto-2		not needed	Finds a backup by receiving id in the test store
@@ -473,7 +473,7 @@ maarse-crypto/src/ratchet/tests.rs	Peer::recv	1	function	e71e1737126f	a9075be73b
 maarse-crypto/src/ratchet/tests.rs	Peer::send	1	function	c2a3cabfdb4b	08d8d81395a7	read	reader-crypto-2		not needed	Seals a message to another party
 maarse-crypto/src/ratchet/tests.rs	Peer::send_c	1	function	aa3247fa9473	bd90cfbe6a54	read	reader-crypto-2		not needed	Seals a message with compact allowed
 maarse-crypto/src/ratchet/tests.rs	Peer::session	1	function	8f0b43101218	61b875663b42	read	reader-crypto-2		not needed	Copy of the session with a peer
-maarse-crypto/src/ratchet/tests.rs	TestRng	1	type	91f2b9ffe4d2	8206f483ceba	read	reader-crypto-2		comment	Deterministic random source for test vectors
+maarse-crypto/src/ratchet/tests.rs	TestRng	1	type	91f2b9ffe4d2	8206f483ceba	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/ratchet/tests.rs	TestRng::fill_bytes	1	function	43c51459867a	af23fd5310d9	read	reader-crypto-2		not needed	Fills the buffer with SHA-256 over a counter
 maarse-crypto/src/ratchet/tests.rs	TestRng::next_u32	1	function	58ae2f0a15e7	962ec3fe427f	read	reader-crypto-2		not needed	Low half of the next value
 maarse-crypto/src/ratchet/tests.rs	TestRng::next_u64	1	function	1406a48f5ae4	7d79d050b67a	read	reader-crypto-2		not needed	Next value from filled bytes
@@ -503,7 +503,7 @@ maarse-crypto/src/ratchet/tests.rs	compact_random_loss_retry_and_reordering	1	fu
 maarse-crypto/src/ratchet/tests.rs	compact_session_survives_serialization_and_version_1_files	1	function	8ddc2d2c1732	88a70871609d	read	reader-crypto-2		not needed	Compact sessions survive saving, and version 1 bytes still load
 maarse-crypto/src/ratchet/tests.rs	compact_tampering_fails_in_every_field_and_leaves_state_untouched	1	function	04a8accf8fe4	ca61961f852d	read	reader-crypto-2		not needed	Every flipped bit and a replay of a compact message are rejected
 maarse-crypto/src/ratchet/tests.rs	compact_wrong_recipient_or_unknown_session_id_is_rejected	1	function	a2087b25f3cd	4ab2a9e9b0f3	read	reader-crypto-2		not needed	A compact message does not open for a party without the session
-maarse-crypto/src/ratchet/tests.rs	compromise_then_heal	1	function	d110315a8dbe	ba7007856592	read	reader-crypto-2		not needed	A stolen state opens the rest of the turn but nothing earlier or after the next ratchet turns
+maarse-crypto/src/ratchet/tests.rs	compromise_then_heal	1	function	d110315a8dbe	ba7007856592	checked	reader-crypto-2	checker-crypto	not needed
 maarse-crypto/src/ratchet/tests.rs	dh_step_gives_forward_secrecy_against_static_keys	1	function	9d36ceaeaa13	33fedbec7dbb	read	reader-crypto-2		not needed	Static keys alone do not open messages after the first reply
 maarse-crypto/src/ratchet/tests.rs	established	1	function	4394a3484c7d	0239389cd182	read	reader-crypto-2		comment	Two parties with a session answered both ways
 maarse-crypto/src/ratchet/tests.rs	fixed_store_evicts_least_recently_used	1	function	045aed7a598b	6ee57386f24b	read	reader-crypto-2		not needed	The fixed store evicts the session used longest ago and can remove one
@@ -530,7 +530,7 @@ maarse-crypto/src/ratchet/tests.rs	proven_pair	1	function	ae83da8bf6e7	8ba595efd
 maarse-crypto/src/ratchet/tests.rs	random_loss_run	1	function	649d4231d9bc	0d5bb552562a	read	reader-crypto-2		comment	Simulates a lossy and reordering chat and counts delivered, lost, failed and overhead
 maarse-crypto/src/ratchet/tests.rs	ratchet_key_changes_every_turn	1	function	204d872b177e	0c92552e56a4	read	reader-crypto-2		not needed	The ratchet key stays within a turn and changes on every turn
 maarse-crypto/src/ratchet/tests.rs	rebooted	1	function	eaa428cceb86	b662895b4c5c	read	reader-crypto-2		comment	A restarted node: same identity, no sessions
-maarse-crypto/src/ratchet/tests.rs	restart_from_a	1	function	4ee1ca16614c	17ec129e3475	read	reader-crypto-2		not needed	Replaces a session from A and chats until it is proven
+maarse-crypto/src/ratchet/tests.rs	restart_from_a	1	function	4ee1ca16614c	17ec129e3475	checked	reader-crypto-2	checker-crypto	not needed
 maarse-crypto/src/ratchet/tests.rs	session_setup_and_many_messages_both_ways	1	function	0f75499901a3	1b073584134f	read	reader-crypto-2		not needed	Sets up a session and sends many messages both ways
 maarse-crypto/src/ratchet/tests.rs	session_survives_serialization	1	function	5b4d78ccd2f2	a9e4e243aa64	read	reader-crypto-2		not needed	Sessions work after saving and loading; junk bytes are rejected
 maarse-crypto/src/ratchet/tests.rs	simultaneous_start	1	function	efe59a854c60	cc20ebfc621b	read	reader-crypto-2		not needed	Two inits sent at the same time end in one working session
@@ -541,54 +541,54 @@ maarse-crypto/src/ratchet/tests.rs	the_backup_also_reads_compact_messages	1	func
 maarse-crypto/src/ratchet/tests.rs	the_new_session_still_wins_when_the_contact_really_restarted	1	function	a160074b9f05	2cc694b96d19	read	reader-crypto-2		not needed	After a real restart the new session wins although a late old message arrives
 maarse-crypto/src/ratchet/tests.rs	too_large_jump_is_rejected_without_state_change	1	function	43331644d294	4bb7888d3068	read	reader-crypto-2		not needed	A too large jump is rejected and leaves the state unchanged
 maarse-crypto/src/ratchet/tests.rs	too_long_for_fs_falls_back_to_static	1	function	8f9e1e88d770	5e6bc4449fdb	read	reader-crypto-2		not needed	A text too long for forward secrecy is sent static and the session is unchanged
-maarse-crypto/src/ratchet/tests.rs	used_keys_are_deleted	1	function	dda023f0fdba	356bd9fe17ee	read	reader-crypto-2		not needed	Used keys cannot open a replayed message, also from a copied state
+maarse-crypto/src/ratchet/tests.rs	used_keys_are_deleted	1	function	dda023f0fdba	356bd9fe17ee	checked	reader-crypto-2	checker-crypto	not needed
 maarse-crypto/src/ratchet/tests.rs	vectors	1	function	8a6b66e296e6	49d1886f29d6	read	reader-crypto-2		comment	Derivation and first messages match the fixed test vectors
-maarse-crypto/src/recovery.rs	<top>	1	top	7f1377dedf0e	0b42a4d228fb	read	reader-crypto-2		not needed
-maarse-crypto/src/recovery.rs	ENTROPY_LEN	1	const	e3af7feb776f	826503726fde	read	reader-crypto-2		not needed
-maarse-crypto/src/recovery.rs	MASTER_SALT	1	const	0715ca155a05	43e309cc5ae9	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	Phrase	1	type	27706c87026f	099a414cff76	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	PhraseError	1	type	532cb2a3c445	e6ad439857b8	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	WORDLIST	1	const	7f27f9edbc10	1aa7fec56a55	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	WORDS	1	const	8fb2b14f729a	eecc8eb29f77	read	reader-crypto-2		not needed
-maarse-crypto/src/recovery.rs	entropy_to_indices	1	function	767f7298fdba	e840f08c1273	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	entropy_to_phrase	1	function	a5baa0ce9e72	4fcfaf040d34	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	identity_from_phrase	1	function	07e90ce53823	1a8d39d8b6bc	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	phrase_to_entropy	1	function	1370cf9d3591	ad68a307b14d	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	phrase_to_seed	1	function	80f06bc1fe92	59b2da41b570	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	seed_to_master_secret	1	function	995f47ec863b	aaec243584ea	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	sha256	1	function	05d168cce326	530abc8cf263	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	tests	1	module	fa760150b0aa	8cc56f39fcda	read	reader-crypto-2		not needed	Tests of the recovery phrase: official and own vectors and bad input
+maarse-crypto/src/recovery.rs	<top>	1	top	7f1377dedf0e	0b42a4d228fb	listed	reader-crypto-2	checker-crypto	not needed	false: Lines 20-24: imports, word list, sizes and phrase type (line 24); false: Lines 122-122: phrase to entropy (line 122); false: Lines 144-166: seed, master secret, identity and hash (line 144)
+maarse-crypto/src/recovery.rs	ENTROPY_LEN	1	const	e3af7feb776f	826503726fde	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/recovery.rs	MASTER_SALT	1	const	0715ca155a05	43e309cc5ae9	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	Phrase	1	type	27706c87026f	099a414cff76	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	PhraseError	1	type	532cb2a3c445	e6ad439857b8	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	WORDLIST	1	const	7f27f9edbc10	1aa7fec56a55	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	WORDS	1	const	8fb2b14f729a	eecc8eb29f77	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/recovery.rs	entropy_to_indices	1	function	767f7298fdba	e840f08c1273	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	entropy_to_phrase	1	function	a5baa0ce9e72	4fcfaf040d34	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	identity_from_phrase	1	function	07e90ce53823	1a8d39d8b6bc	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	phrase_to_entropy	1	function	1370cf9d3591	ad68a307b14d	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	phrase_to_seed	1	function	80f06bc1fe92	59b2da41b570	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	seed_to_master_secret	1	function	995f47ec863b	aaec243584ea	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	sha256	1	function	05d168cce326	530abc8cf263	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	tests	1	module	fa760150b0aa	8cc56f39fcda	listed	reader-crypto-2	checker-crypto	not needed	false: Lines 218-218: official vectors (line 218)
 maarse-crypto/src/recovery.rs	tests::MAARSE_ADDRESS	1	const	6c6d61370112	4b2209dcad06	read	reader-crypto-2		not needed	Expected address of the own vector
 maarse-crypto/src/recovery.rs	tests::MAARSE_PUBLIC	1	const	bf0b621d26b7	d5c9afbfa5f0	read	reader-crypto-2		not needed	Expected public keys of the own vector
-maarse-crypto/src/recovery.rs	tests::TREZOR	1	const	9b1c45f87e4a	b69f3ba86340	read	reader-crypto-2		comment	Official BIP39 vectors: entropy, phrase and seed
+maarse-crypto/src/recovery.rs	tests::TREZOR	1	const	9b1c45f87e4a	b69f3ba86340	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/recovery.rs	tests::bip39_vectors	1	function	69709718d40d	47a6e134db07	read	reader-crypto-2		not needed	Phrase, entropy and seed match the official vectors
 maarse-crypto/src/recovery.rs	tests::hex	1	function	e4a2a30fa13c	155aa6a211a2	read	reader-crypto-2		not needed	Bytes as lowercase hex
 maarse-crypto/src/recovery.rs	tests::maarse_vector	1	function	06906f293cbf	ae645175e3e5	read	reader-crypto-2		comment	Fixed derivation from phrase to identity, also with messy input and a passphrase
 maarse-crypto/src/recovery.rs	tests::rejects_bad_phrases	1	function	49965a6af5ea	f780fdc3e5bc	read	reader-crypto-2		not needed	Wrong count, unknown word and bad checksum are refused
 maarse-crypto/src/recovery.rs	tests::unhex	1	function	255c8f2ebf22	177f1e043d43	read	reader-crypto-2		not needed	Hex text to bytes
 maarse-crypto/src/recovery.rs	tests::wordlist_is_official	1	function	0a64eb8b465a	cf7e631eb63c	read	reader-crypto-2		not needed	The word list is the official one and lookups match
-maarse-crypto/src/recovery.rs	word	1	function	79aacccae3d1	a4b50b2513b3	read	reader-crypto-2		comment
-maarse-crypto/src/recovery.rs	word_index	1	function	2e5ff0c4b9c6	0ba9b4648e92	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	<top>	1	top	81491a8c9ac9	9044105e5acb	read	reader-crypto-2		not needed
-maarse-crypto/src/seal.rs	CHANNEL_OVERHEAD	1	const	9ab267b2821e	1e3e5b99ef2a	read	reader-crypto-2		not needed
-maarse-crypto/src/seal.rs	CHUNK_DATA	1	const	0100e962066a	a139ded660e1	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	CHUNK_OVERHEAD	1	const	8f2e5548adee	32e16d0b9dd0	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	CryptoError	1	type	86b02d891bdf	cc1c5f8aa9ba	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	DM_OVERHEAD	1	const	4ae6c4fa0217	9569e9b152a9	read	reader-crypto-2		not needed
-maarse-crypto/src/seal.rs	MAX_DM_TEXT	1	const	b6e469672150	dfd0c13a475e	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	channel_key	1	function	4e8bd31c60d5	fbb3efedb9c5	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	chunk_header	1	function	fcb34b2f40d0	4d81aafb62de	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	chunk_nonce	1	function	232b075a75ba	1a02e7057619	read	reader-crypto-2		comment
+maarse-crypto/src/recovery.rs	word	1	function	79aacccae3d1	a4b50b2513b3	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/recovery.rs	word_index	1	function	2e5ff0c4b9c6	0ba9b4648e92	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	<top>	1	top	81491a8c9ac9	9044105e5acb	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/seal.rs	CHANNEL_OVERHEAD	1	const	9ab267b2821e	1e3e5b99ef2a	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/seal.rs	CHUNK_DATA	1	const	0100e962066a	a139ded660e1	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	CHUNK_OVERHEAD	1	const	8f2e5548adee	32e16d0b9dd0	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	CryptoError	1	type	86b02d891bdf	cc1c5f8aa9ba	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	DM_OVERHEAD	1	const	4ae6c4fa0217	9569e9b152a9	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/seal.rs	MAX_DM_TEXT	1	const	b6e469672150	dfd0c13a475e	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	channel_key	1	function	4e8bd31c60d5	fbb3efedb9c5	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	chunk_header	1	function	fcb34b2f40d0	4d81aafb62de	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	chunk_nonce	1	function	232b075a75ba	1a02e7057619	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/seal.rs	chunk_tests	1	module	ecde70ac1d37	8cc56f39fcda	read	reader-crypto-2		not needed	Tests of file chunks
 maarse-crypto/src/seal.rs	chunk_tests::chunk_roundtrip_and_tamper	1	function	2c56bb680b65	9f692d1e93b7	read	reader-crypto-2		not needed	A chunk opens, and a changed index or wrong key is refused
-maarse-crypto/src/seal.rs	mask_key	1	function	58e5237d7030	f8c3f108a1c6	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	message_key	1	function	c6fd73b5fec5	cd5eacf4ad85	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	open_channel	1	function	8238c448429a	1e5fdaa4c049	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	open_chunk	1	function	af0c97495db5	97c0223aa68d	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	open_direct	1	function	ee55fdd1e5a4	f0187e54431c	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	seal_channel	1	function	51a64e59665e	fac4d3770e0d	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	seal_chunk	1	function	186e214ca461	cf65edd252fd	read	reader-crypto-2		comment
-maarse-crypto/src/seal.rs	seal_direct	1	function	db2bd1076623	494fa33f051a	read	reader-crypto-2		comment
+maarse-crypto/src/seal.rs	mask_key	1	function	58e5237d7030	f8c3f108a1c6	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	message_key	1	function	c6fd73b5fec5	cd5eacf4ad85	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	open_channel	1	function	8238c448429a	1e5fdaa4c049	listed	reader-crypto-2	checker-crypto	comment	false: Lines 225-236: contract and size checks (line 225)
+maarse-crypto/src/seal.rs	open_chunk	1	function	af0c97495db5	97c0223aa68d	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	open_direct	1	function	ee55fdd1e5a4	f0187e54431c	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	seal_channel	1	function	51a64e59665e	fac4d3770e0d	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	seal_chunk	1	function	186e214ca461	cf65edd252fd	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/seal.rs	seal_direct	1	function	db2bd1076623	494fa33f051a	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/seal.rs	tests	1	module	329275a3e180	0c3bc13abca4	read	reader-crypto-2		not needed	Tests of direct and channel messages
 maarse-crypto/src/seal.rs	tests::channel_roundtrip_and_wrong_key	1	function	5194547ba39d	d666283363e9	read	reader-crypto-2		not needed	A channel message opens with its key and not with another
 maarse-crypto/src/seal.rs	tests::direct_roundtrip	1	function	a2f72f784321	5cab485a7fee	read	reader-crypto-2		not needed	A direct message opens with the right sender and text
@@ -598,12 +598,12 @@ maarse-crypto/src/seal.rs	tests::pair	1	function	61b3960c2d89	18a3a42ab084	read	
 maarse-crypto/src/seal.rs	tests::sender_is_hidden_and_each_message_differs	1	function	e72967cb98c2	6ffa7b552430	read	reader-crypto-2		not needed	The sender address is not visible and two seals differ
 maarse-crypto/src/seal.rs	tests::sender_key_of_small_order_is_rejected	1	function	43c5d63af1b9	ea08987799c7	read	reader-crypto-2		comment	A sender key of small order is rejected
 maarse-crypto/src/seal.rs	tests::unknown_sender_is_reported	1	function	ef48672de855	ee9a266f6c40	read	reader-crypto-2		not needed	An unknown sender is reported with its address
-maarse-crypto/src/seal.rs	tests::wrong_recipient_or_tampering_fails	1	function	a3a22fddb8b2	8fd7f8e27ad9	read	reader-crypto-2		not needed	Another recipient and flipped bytes are refused
-maarse-crypto/src/sealed_box.rs	<top>	1	top	d640131f2b3a	4627966fc63b	read	reader-crypto-2		not needed
-maarse-crypto/src/sealed_box.rs	OVERHEAD	1	const	e6ec451cdca3	7db980911aea	read	reader-crypto-2		not needed
-maarse-crypto/src/sealed_box.rs	box_key	1	function	1460be4c855c	e540f77032b9	read	reader-crypto-2		comment
-maarse-crypto/src/sealed_box.rs	open	1	function	2f7f004d3e36	ecc823cd3826	read	reader-crypto-2		comment
-maarse-crypto/src/sealed_box.rs	public_key	1	function	6ad0d45b156f	d3645cec1fd0	read	reader-crypto-2		comment
-maarse-crypto/src/sealed_box.rs	seal	1	function	cf6bcd3268cb	34051b6a8fd1	read	reader-crypto-2		comment
+maarse-crypto/src/seal.rs	tests::wrong_recipient_or_tampering_fails	1	function	a3a22fddb8b2	8fd7f8e27ad9	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/sealed_box.rs	<top>	1	top	d640131f2b3a	4627966fc63b	listed	reader-crypto-2	checker-crypto	not needed	false: Lines 19-30: public key and box key (line 19); false: Lines 55-55: locking (line 55); false: Lines 74-74: opening (line 74)
+maarse-crypto/src/sealed_box.rs	OVERHEAD	1	const	e6ec451cdca3	7db980911aea	checked	reader-crypto-2	checker-crypto	not needed
+maarse-crypto/src/sealed_box.rs	box_key	1	function	1460be4c855c	e540f77032b9	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/sealed_box.rs	open	1	function	2f7f004d3e36	ecc823cd3826	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/sealed_box.rs	public_key	1	function	6ad0d45b156f	d3645cec1fd0	checked	reader-crypto-2	checker-crypto	comment
+maarse-crypto/src/sealed_box.rs	seal	1	function	cf6bcd3268cb	34051b6a8fd1	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/sealed_box.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-crypto-2		not needed	Tests of the sealed box
 maarse-crypto/src/sealed_box.rs	tests::only_the_secret_opens_the_box	1	function	1683da7f2d1f	2bbfedd958b2	read	reader-crypto-2		not needed	Only the owner secret opens a box, and a changed box is refused
