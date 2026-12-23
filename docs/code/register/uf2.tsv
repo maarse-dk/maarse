@@ -1,33 +1,33 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-maarse-uf2/Cargo.toml	<file>	1	file	49deb5d03e03	49deb5d03e03	listed
-maarse-uf2/src/bin/maarse-sign.rs	<top>	1	top	b6693ec460f2	66668d84cb21	listed
-maarse-uf2/src/bin/maarse-sign.rs	die	1	function	a0694f9a3f86	b824bbbf4486	listed
-maarse-uf2/src/bin/maarse-sign.rs	hex	1	function	42d6b7417824	155aa6a211a2	listed
-maarse-uf2/src/bin/maarse-sign.rs	load_image	1	function	9a1eb98af458	e62cc117a6e6	listed
-maarse-uf2/src/bin/maarse-sign.rs	main	1	function	e08421e3752d	c7c3bdb568b4	listed
-maarse-uf2/src/bin/maarse-sign.rs	nrf_origin	1	function	feb72fa4d503	a46036dc5153	listed
-maarse-uf2/src/bin/maarse-sign.rs	read_key	1	function	e30d278f4062	a13730600d62	listed
-maarse-uf2/src/bin/maarse-sign.rs	release_sums	1	function	a3fd546687c6	16b5c6f3260f	listed
-maarse-uf2/src/bin/maarse-sign.rs	usage	1	function	8da51ea25c4b	216ac2df0aaa	listed
-maarse-uf2/src/lib.rs	<top>	1	top	63b5d600a694	fd24b7750cc5	listed
-maarse-uf2/src/lib.rs	FLAG_FAMILY	1	const	c2d32df7e421	24f6a4ca67fd	listed
-maarse-uf2/src/lib.rs	MAGIC_END	1	const	147159f49951	789662f1a0ed	listed
-maarse-uf2/src/lib.rs	MAGIC_START0	1	const	97de45926bcc	0f42732b8bbf	listed
-maarse-uf2/src/lib.rs	MAGIC_START1	1	const	19ce04774728	8cf79cde0e25	listed
-maarse-uf2/src/lib.rs	PAYLOAD	1	const	78c2def1da76	479faea438e1	listed
-maarse-uf2/src/lib.rs	Pages	1	type	838e62389d88	df519cbe8bfd	listed
-maarse-uf2/src/lib.rs	flatten	1	function	f08bbdfa9373	3c22d37d8bfc	listed
-maarse-uf2/src/lib.rs	join_guard	1	function	4cc400de4d72	d9170ebea0f7	listed
-maarse-uf2/src/lib.rs	load_segments	1	function	481d37576794	0110a0e5e271	listed
-maarse-uf2/src/lib.rs	pages	1	function	3081eec85ceb	6f6b858b64c2	listed
-maarse-uf2/src/lib.rs	tests	1	module	cf3d9d7d08a0	8cc56f39fcda	listed
-maarse-uf2/src/lib.rs	tests::blocks_are_aligned_and_complete	1	function	6402512af3d4	bbccd9a52615	listed
-maarse-uf2/src/lib.rs	tests::cable_image_and_the_app_in_it	1	function	51943ff247d3	8ecabd504320	listed
-maarse-uf2/src/lib.rs	to_uf2	1	function	14b1b6d06dae	44db0742dc8d	listed
-maarse-uf2/src/lib.rs	u16le	1	function	8d5899506348	0f1d111d57ac	listed
-maarse-uf2/src/lib.rs	u32le	1	function	268601572c90	92e630ab3c87	listed
-maarse-uf2/src/lib.rs	uf2_pages	1	function	1ad742198241	70035281c0ca	listed
-maarse-uf2/src/lib.rs	without_guard	1	function	6b5e7dc04911	bc211c861d3f	listed
-maarse-uf2/src/main.rs	<top>	1	top	0fcc90b63e60	6900460b6bac	listed
-maarse-uf2/src/main.rs	fail	1	function	6757034700f7	d8380f9472c3	listed
-maarse-uf2/src/main.rs	main	1	function	22eda83ba5aa	c7528f1bd02e	listed
+maarse-uf2/Cargo.toml	<file>	1	file	49deb5d03e03	49deb5d03e03	read	reader-hr		not needed
+maarse-uf2/src/bin/maarse-sign.rs	<top>	1	top	0daed4838ad6	66668d84cb21	read	reader-hr		not needed
+maarse-uf2/src/bin/maarse-sign.rs	die	1	function	4b4961376c02	b824bbbf4486	read	reader-hr		comment
+maarse-uf2/src/bin/maarse-sign.rs	hex	1	function	618c7a4d8525	155aa6a211a2	read	reader-hr		comment
+maarse-uf2/src/bin/maarse-sign.rs	load_image	1	function	10600c5fb46e	e62cc117a6e6	read	reader-hr		comment
+maarse-uf2/src/bin/maarse-sign.rs	main	1	function	aff195647b4c	c7c3bdb568b4	read	reader-hr		comment
+maarse-uf2/src/bin/maarse-sign.rs	nrf_origin	1	function	feb72fa4d503	a46036dc5153	read	reader-hr		comment
+maarse-uf2/src/bin/maarse-sign.rs	read_key	1	function	4cf9d5af64e2	a13730600d62	read	reader-hr		comment
+maarse-uf2/src/bin/maarse-sign.rs	release_sums	1	function	a3fd546687c6	16b5c6f3260f	read	reader-hr		comment
+maarse-uf2/src/bin/maarse-sign.rs	usage	1	function	1d704e4d6aad	216ac2df0aaa	read	reader-hr		comment
+maarse-uf2/src/lib.rs	<top>	1	top	63b5d600a694	fd24b7750cc5	read	reader-hr		not needed
+maarse-uf2/src/lib.rs	FLAG_FAMILY	1	const	c2d32df7e421	24f6a4ca67fd	read	reader-hr		not needed
+maarse-uf2/src/lib.rs	MAGIC_END	1	const	147159f49951	789662f1a0ed	read	reader-hr		not needed
+maarse-uf2/src/lib.rs	MAGIC_START0	1	const	97de45926bcc	0f42732b8bbf	read	reader-hr		not needed
+maarse-uf2/src/lib.rs	MAGIC_START1	1	const	19ce04774728	8cf79cde0e25	read	reader-hr		not needed
+maarse-uf2/src/lib.rs	PAYLOAD	1	const	78c2def1da76	479faea438e1	read	reader-hr		not needed
+maarse-uf2/src/lib.rs	Pages	1	type	f3adcb37529e	df519cbe8bfd	read	reader-hr		comment
+maarse-uf2/src/lib.rs	flatten	1	function	f08bbdfa9373	3c22d37d8bfc	read	reader-hr		comment
+maarse-uf2/src/lib.rs	join_guard	1	function	4cc400de4d72	d9170ebea0f7	read	reader-hr		comment
+maarse-uf2/src/lib.rs	load_segments	1	function	481d37576794	0110a0e5e271	read	reader-hr		comment
+maarse-uf2/src/lib.rs	pages	1	function	3081eec85ceb	6f6b858b64c2	read	reader-hr		comment
+maarse-uf2/src/lib.rs	tests	1	module	cf3d9d7d08a0	8cc56f39fcda	read	reader-hr		not needed	Tests of the UF2 code.
+maarse-uf2/src/lib.rs	tests::blocks_are_aligned_and_complete	1	function	6402512af3d4	bbccd9a52615	read	reader-hr		not needed	UF2 blocks are aligned and read back the same.
+maarse-uf2/src/lib.rs	tests::cable_image_and_the_app_in_it	1	function	51943ff247d3	8ecabd504320	read	reader-hr		not needed	The cable image holds guard and app and refuses bad ones.
+maarse-uf2/src/lib.rs	to_uf2	1	function	14b1b6d06dae	44db0742dc8d	read	reader-hr		comment
+maarse-uf2/src/lib.rs	u16le	1	function	76242784b830	0f1d111d57ac	read	reader-hr		comment
+maarse-uf2/src/lib.rs	u32le	1	function	815beedf748c	92e630ab3c87	read	reader-hr		comment
+maarse-uf2/src/lib.rs	uf2_pages	1	function	1ad742198241	70035281c0ca	read	reader-hr		comment
+maarse-uf2/src/lib.rs	without_guard	1	function	6b5e7dc04911	bc211c861d3f	read	reader-hr		comment
+maarse-uf2/src/main.rs	<top>	1	top	0fcc90b63e60	6900460b6bac	read	reader-hr		not needed
+maarse-uf2/src/main.rs	fail	1	function	71245fd0b41b	d8380f9472c3	read	reader-hr		comment
+maarse-uf2/src/main.rs	main	1	function	095eebe976a9	c7528f1bd02e	read	reader-hr		comment

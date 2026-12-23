@@ -35,6 +35,7 @@ pub enum Change {
 }
 
 impl Change {
+    /// The log line for a role change.
     pub fn text(self) -> &'static str {
         match self {
             Change::EdgeBridge => "A neighbor without coverage has no bridge: relaying for it (edge bridge)",
@@ -63,6 +64,7 @@ impl AutoRole {
         self.next_check_ms
     }
 
+    /// True when it is time for the next [`AutoRole::step`].
     pub fn due(&self, now_ms: u64) -> bool {
         now_ms >= self.next_check_ms
     }

@@ -22,12 +22,15 @@ use crate::Energy;
 
 /// Limits (mV) for `Low`, `Ok` and `Full`.
 pub const THRESHOLDS_MV: [u16; 3] = [3400, 3600, 3900];
+/// How far above a threshold (mV) the voltage must be to go one step up.
 pub const HYSTERESIS_MV: u16 = 50;
 
+/// Number of thresholds, each raised by `offset` mV, that `mv` reaches (0 to 3).
 fn level(mv: u16, offset: u16) -> u8 {
     THRESHOLDS_MV.iter().filter(|&&t| mv >= t + offset).count() as u8
 }
 
+/// The status for a number of thresholds reached.
 fn from_level(l: u8) -> Energy {
     match l {
         0 => Energy::Critical,
@@ -166,6 +169,7 @@ impl Draw {
         Draw { base, listen: share(rx, total - tx_ms), send: share(tx, tx_ms), gps }
     }
 
+    /// Sum of all consumers, in 0.1 mA.
     pub fn total(&self) -> u32 {
         self.base + self.listen + self.send + self.gps
     }
@@ -216,9 +220,11 @@ pub struct Average {
 }
 
 impl Average {
+    /// An average with no measurements.
     pub const fn new() -> Self {
         Average { sum: 0, n: 0 }
     }
+    /// Adds one measurement in mV.
     pub fn add(&mut self, mv: u16) {
         self.sum += mv as u32;
         self.n += 1;

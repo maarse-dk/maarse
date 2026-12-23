@@ -10,13 +10,16 @@ use core::fmt;
 pub struct Address(pub [u8; 16]);
 
 impl Address {
+    /// Length of an address in bytes.
     pub const LEN: usize = 16;
 
+    /// Takes the first 16 bytes of `bytes` as an address; `None` if there are fewer.
     pub fn from_slice(bytes: &[u8]) -> Option<Self> {
         let arr: [u8; 16] = bytes.get(..16)?.try_into().ok()?;
         Some(Address(arr))
     }
 
+    /// The raw bytes of the address.
     pub fn as_bytes(&self) -> &[u8; 16] {
         &self.0
     }
@@ -31,6 +34,7 @@ impl Address {
 }
 
 impl fmt::Display for Address {
+    /// Writes the whole address as lower-case hex.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for b in self.0 {
             write!(f, "{b:02x}")?;
@@ -40,6 +44,7 @@ impl fmt::Display for Address {
 }
 
 impl fmt::Debug for Address {
+    /// Writes the short debug form: only the first 4 bytes.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         // Short form in debug output: the first 4 bytes.
         write!(

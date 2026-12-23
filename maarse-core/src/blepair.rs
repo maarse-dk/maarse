@@ -48,6 +48,7 @@ pub struct Guard {
 }
 
 impl Guard {
+    /// No failures counted.
     pub const fn new() -> Self {
         Guard { failures: 0, until_ms: 0 }
     }
@@ -112,18 +113,22 @@ pub struct Bonds {
 }
 
 impl Bonds {
+    /// No paired phones.
     pub const fn new() -> Self {
         Bonds { list: heapless::Vec::new() }
     }
 
+    /// The paired phones, oldest first.
     pub fn iter(&self) -> impl Iterator<Item = &Bond> {
         self.list.iter()
     }
 
+    /// Number of paired phones.
     pub fn len(&self) -> usize {
         self.list.len()
     }
 
+    /// True when no phone is paired.
     pub fn is_empty(&self) -> bool {
         self.list.is_empty()
     }
@@ -140,6 +145,7 @@ impl Bonds {
         let _ = self.list.push(bond);
     }
 
+    /// The stored form for flash; see [`BONDS_LEN`].
     pub fn to_bytes(&self) -> [u8; BONDS_LEN] {
         let mut out = [0u8; BONDS_LEN];
         out[0] = self.list.len() as u8;

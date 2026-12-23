@@ -1,5 +1,6 @@
 //! LoRa time on air, following Semtech's formula (AN1200.13).
 
+/// Radio settings that decide how long a packet is on the air.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LoraParams {
     /// Spreading factor 7..=12.
@@ -13,6 +14,8 @@ pub struct LoraParams {
 }
 
 impl LoraParams {
+    /// Settings for a spreading factor with a bandwidth of 125_000 Hz, coding rate 1 and
+    /// an 8 symbol preamble. `sf` is not checked against 7..=12.
     pub const fn new(sf: u8) -> Self {
         LoraParams {
             sf,
@@ -47,6 +50,7 @@ impl LoraParams {
         (t_pre + n_payload * tsym) as u32
     }
 
+    /// Time on air of a packet of `len` bytes in milliseconds, rounded up.
     pub fn airtime_ms(&self, len: usize) -> u32 {
         self.airtime_us(len).div_ceil(1000)
     }

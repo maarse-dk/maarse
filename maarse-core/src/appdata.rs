@@ -6,7 +6,7 @@
 //! 0x03 | length | position               (from 0x03 on: type | length | data)
 //! 0x04 | length | telemetry
 //! 0x05 | length | display name            (UTF-8, at most 24 bytes)
-//! 0x06 | length | role | services         (see [`push_role`])
+//! 0x06 | length | role | flags [| bridge]   (see [`push_role`])
 //! 0x07 | 2 | capabilities | more capabilities (`CAP2_*`; older nodes send
 //!             1 byte, and read only the first)
 //! 0x08 | 17 | person | device index
@@ -33,18 +33,25 @@
 //! Display name: optional, self-chosen and not proven. It may only be used
 //! for display; contacts are still known by address and safety number.
 //!
-//! All in all it takes at most 17 + 1 + 11 + 12 + 26 = 67 bytes, below
-//! `MAX_APP_DATA` (99 bytes after the proof of work).
+//! The buffer ([`AppBuf`]) holds 96 bytes, below `MAX_APP_DATA` (99 bytes
+//! after the proof of work). A field that no longer fits is left out; the site
+//! is added last and its owner text is shortened to fit.
 
 use crate::addr::Address;
 
+/// Field type: the address of the sender's mailbox.
 pub const APP_POSTBOX: u8 = 0x01;
+/// Field type: the sender takes forward-secrecy messages (no data).
 pub const APP_FS: u8 = 0x02;
+/// Field type: position. This and every higher type has a length byte.
 pub const APP_POSITION: u8 = 0x03;
+/// Field type: telemetry.
 pub const APP_TELEMETRY: u8 = 0x04;
+/// Field type: display name.
 pub const APP_NAME: u8 = 0x05;
+/// Field type: role, flags and optionally the chosen edge bridge.
 pub const APP_ROLE: u8 = 0x06;
-/// Capabilities: `0x07 | length | bits | bits2`. Older nodes skip it by its
+/// Capabilities: `0x07 | length | bits | second bits`. Older nodes skip it by its
 /// length, or read only the first byte.
 pub const APP_CAPS: u8 = 0x07;
 /// Linked devices: "I am device number i of person M": M's address (16) |
@@ -62,6 +69,7 @@ pub const MAX_OWNER: usize = 40;
 /// Fixed part of a site field.
 pub const SITE_FIXED: usize = 4;
 
+/// Site of a fixed node as filled in by its owner; see [`APP_SITE`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Site {
     /// Antenna height above the ground, 0.1 m; 0 = not set (no site field is sent).
@@ -75,6 +83,7 @@ pub struct Site {
 }
 
 impl Site {
+    /// True when the antenna height is set; only then is the site sent.
     pub fn is_set(&self) -> bool {
         self.height_dm > 0
     }
@@ -86,6 +95,8 @@ impl Site {
         let _ = v.extend_from_slice(&self.owner);
         v
     }
+    /// Reads the wire form of [`Site::to_bytes`]; `None` if the fixed part is
+    /// incomplete. The owner text goes through [`clean_owner`].
     pub fn from_bytes(d: &[u8]) -> Option<Site> {
         if d.len() < SITE_FIXED {
             return None;
@@ -132,6 +143,8 @@ pub fn push_site(v: &mut AppBuf, site: &Site) {
     let _ = v.extend_from_slice(owner);
 }
 
+/// Appends the linked-device field: the person's address and this device's
+/// index. The field is left out without an error where the buffer is full.
 pub fn push_person(v: &mut AppBuf, person: &Address, index: u8) {
     let _ = v.extend_from_slice(&[APP_PERSON, 17]);
     let _ = v.extend_from_slice(&person.0);
@@ -189,6 +202,7 @@ pub const ROLE_HEARS_REPEATER: u8 = 0x01;
 /// coverage see whether a neighbor without coverage already has a bridge,
 /// as OLSR's multipoint relays cover two-hop neighbors. Older nodes send 0.
 pub const ROLE_BRIDGES_SHIFT: u8 = 1;
+/// Bits of the role flags that hold the number of bridges heard.
 pub const ROLE_BRIDGES_MASK: u8 = 0x06;
 /// Role flag bit 3: the node is moving (a car); routes to it go stale fast
 /// and it never acts as an edge bridge.
@@ -196,6 +210,7 @@ pub const ROLE_MOBILE: u8 = 0x08;
 /// Role flags bits 4-5: post office class (see `mail`): 0 none, 1 small
 /// flash, 2 megabytes, 3 a host with a disk.
 pub const ROLE_MAIL_SHIFT: u8 = 4;
+/// Bits of the role flags that hold the post office class.
 pub const ROLE_MAIL_MASK: u8 = 0x30;
 /// In a hello: time (u32 BE, Unix s) and stratum (u8) follow the bridge
 /// field, before the "mail waiting" IDs (see `crate::clock`).
@@ -227,7 +242,10 @@ pub fn push_role_bridge(v: &mut AppBuf, role: u8, flags: u8, bridge: Option<u16>
 /// Longest display name in bytes (UTF-8).
 pub const MAX_NAME: usize = 24;
 
+/// Buffer for the app data of one announce; what does not fit in its 96 bytes is
+/// left out.
 pub type AppBuf = heapless::Vec<u8, 96>;
+/// A cleaned display name (UTF-8).
 pub type Name = heapless::Vec<u8, MAX_NAME>;
 
 /// Characters that show nothing themselves but change how a name looks:
@@ -275,6 +293,7 @@ pub enum Precision {
 }
 
 impl Precision {
+    /// Reads the wire value; an unknown value gives `Off`.
     pub fn from_u8(v: u8) -> Self {
         match v {
             1 => Precision::Km10,
@@ -294,6 +313,7 @@ impl Precision {
     }
 }
 
+/// A position and how precisely it is shared; coordinates in 1e-7 degrees.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Position {
     pub precision: Precision,
@@ -301,6 +321,8 @@ pub struct Position {
     pub lon_e7: i32,
 }
 
+/// Moves a coordinate to the centre of its grid cell of size `step`; a step of 1
+/// or less leaves it unchanged.
 fn snap(v: i32, step: i32) -> i32 {
     if step <= 1 {
         return v;
@@ -327,12 +349,15 @@ impl Position {
         })
     }
 
+    /// Appends the position field (9 bytes of data).
     fn encode(&self, out: &mut AppBuf) {
         let _ = out.extend_from_slice(&[APP_POSITION, 9, self.precision as u8]);
         let _ = out.extend_from_slice(&self.lat_e7.to_le_bytes());
         let _ = out.extend_from_slice(&self.lon_e7.to_le_bytes());
     }
 
+    /// Reads the position field; `None` if it is shorter than 9 bytes or the
+    /// precision is `Off` or unknown. The coordinates are not range checked.
     fn decode(d: &[u8]) -> Option<Self> {
         if d.len() < 9 {
             return None;
@@ -349,6 +374,7 @@ impl Position {
     }
 }
 
+/// State of a node's power and uptime, as sent in an announce.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct Telemetry {
     /// 0 = unknown (no battery measurement on the board).
@@ -362,6 +388,8 @@ pub struct Telemetry {
 }
 
 impl Telemetry {
+    /// Appends the telemetry field (10 bytes of data); an unknown temperature is sent
+    /// as 0 with its flag cleared.
     fn encode(&self, out: &mut AppBuf) {
         let flags = self.ext_power as u8 | (self.temp_dc.is_some() as u8) << 1;
         let _ = out.extend_from_slice(&[APP_TELEMETRY, 10]);
@@ -371,6 +399,8 @@ impl Telemetry {
         let _ = out.extend_from_slice(&self.temp_dc.unwrap_or(0).to_le_bytes());
     }
 
+    /// Reads the telemetry field; `None` if it is shorter than 10 bytes. An energy
+    /// status above 3 is read as 3.
     fn decode(d: &[u8]) -> Option<Self> {
         if d.len() < 10 {
             return None;
@@ -439,6 +469,9 @@ pub fn build(
     v
 }
 
+/// Decodes app data. Unknown fields with a length are skipped; decoding stops at
+/// an unknown field without one or a field longer than what is left, keeping
+/// what was read before.
 pub fn parse(b: &[u8]) -> AppData {
     let mut a = AppData::default();
     let mut i = 0;

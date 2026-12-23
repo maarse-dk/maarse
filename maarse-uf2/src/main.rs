@@ -11,11 +11,14 @@ use std::fs;
 
 use maarse_uf2::{join_guard, load_segments, to_uf2};
 
+/// Prints the error and ends the program with exit code 1.
 fn fail(message: String) -> ! {
     eprintln!("Error: {message}");
     std::process::exit(1);
 }
 
+/// Turns the app's ELF file (and the boot guard's, with `--guard`) into a UF2
+/// file; refuses a slot A app without its guard.
 fn main() {
     let mut args: Vec<String> = std::env::args().collect();
     let mut guard = None;

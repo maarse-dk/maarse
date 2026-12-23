@@ -8,7 +8,8 @@
 //! * With time, it corrects only by more than [`CORRECT_MS`], and only from a
 //!   neighbour at a lower stratum than its own.
 //! * A jump of more than [`JUMP_MS`] needs two neighbours that agree (within
-//!   [`AGREE_MS`]), so one wrong or lying clock cannot move it far.
+//!   [`AGREE_MS`]), so one wrong or lying clock cannot move it far in one step.
+//!   Smaller steps are taken from a single neighbour, so repeated ones add up.
 //!
 //! Security never depends on the clock: the inbox key's week is in the
 //! message header, and ordering uses sequence numbers. The clock is for the
@@ -57,6 +58,7 @@ impl Clock {
         (ms > 0).then(|| ((ms / 1000) as u32, self.stratum))
     }
 
+    /// The stratum of our time; 0 while we have none.
     pub fn stratum(&self) -> u8 {
         if self.offset.is_some() { self.stratum } else { 0 }
     }

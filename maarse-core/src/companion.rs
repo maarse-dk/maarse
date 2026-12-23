@@ -118,9 +118,9 @@ pub enum Command {
     ConfirmRadio,
     /// 0x0b: which radio settings are in use?
     GetRadio,
-    /// 0x0c: send a command (`GetStats`, `GetRadio`, `SetRadio`, `SetRole`) to a
-    /// remote node we are an administrator of. The reply comes as
-    /// `RemoteReply`.
+    /// 0x0c: send a command (for example `GetStats`, `GetRadio`, `SetRadio`,
+    /// `SetRole`) to a remote node we are an administrator of. The target decides
+    /// which commands it accepts this way. The reply comes as `RemoteReply`.
     Remote { req: u16, dest: Address, frame: Text },
     /// 0x0d: who may administer this node (at most 4). Local only.
     SetAdmins { admins: heapless::Vec<Address, 4> },
@@ -129,8 +129,9 @@ pub enum Command {
     /// 0x0f: the clock (Unix seconds). The client sends it on connect,
     /// so nodes without a clock can timestamp announces and control commands.
     SetTime { unix: u32 },
-    /// 0x10: choose the node's role (0 = client, 1 = repeater, 2 = relay). Stored
-    /// in flash and can also be sent via `Remote`.
+    /// 0x10: choose the node's role (0 = client, 1 = repeater, 2 = relay,
+    /// 3 = anchor, 4 = auto, see [`crate::autorole`]). Stored in flash and can
+    /// also be sent via `Remote`.
     SetRole { role: u8 },
     /// 0x11: set the node's regions (comma separated, e.g. `dk,nordjylland`, at most
     /// 8) and `strict` (1 = with an empty list only floods without a region are forwarded).
@@ -226,7 +227,7 @@ pub enum Command {
     /// `Sent`; the page arrives as a file with MIME
     /// [`crate::content::PAGE_MIME`]. An invalid path gives `Error`.
     RequestPage { req: u16, dest: Address, path: Text },
-    /// Writes a note on a page's notice board (`@board`) at `dest`.
+    /// 0x2e: writes a note on a page's notice board (`@board`) at `dest`.
     PostBoard { req: u16, dest: Address, path: Text, text: Text },
     /// 0x27: call data to `dest` (signalling or Opus audio, the format
     /// belongs to the clients). TCP only: when `dest` can only be reached over LoRa,
@@ -394,7 +395,7 @@ pub struct PersonInfo {
 }
 
 /// The fields of an alert besides text, issuer and serial (see
-/// `maarse_crypto::alert`). 15 bytes, or 25 with an area.
+/// `maarse_crypto::alert`). 11 bytes, or 21 with an area.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct AlertMeta {
     /// 0 actual, 1 exercise, 2 test, 3 system.
@@ -412,6 +413,8 @@ pub struct AlertMeta {
 }
 
 impl AlertMeta {
+    /// Writes the wire form: status, kind, event, severity, expiry, reference and a
+    /// flag byte, followed by the area when the flag is 1.
     fn put<'a>(&self, w: &'a mut W) -> &'a mut W {
         w.b(&[self.status, self.kind, self.event, self.severity])
             .b(&self.expires_min.to_le_bytes())
@@ -421,6 +424,7 @@ impl AlertMeta {
             None => w.b(&[0]),
         }
     }
+    /// Reads the form written by `put`; an area flag other than 1 means no area.
     fn take(r: &mut R) -> Result<Self, FrameError> {
         let mut m = AlertMeta { status: r.u8()?, kind: r.u8()?, event: r.u8()?, severity: r.u8()?, ..Default::default() };
         m.expires_min = r.u16()?;
@@ -467,6 +471,7 @@ pub struct Sharing {
 
 impl Sharing {
     pub const LEN: usize = 10;
+    /// The wire form; see [`Sharing`].
     pub fn to_bytes(&self) -> [u8; Self::LEN] {
         let mut b = [0u8; Self::LEN];
         b[0] = self.precision;
@@ -475,6 +480,8 @@ impl Sharing {
         b[9] = self.telemetry as u8 | (self.moves as u8) << 1 | (self.carry as u8) << 2;
         b
     }
+    /// Reads the wire form; `None` if shorter than [`Sharing::LEN`]. A precision
+    /// above 3 is read as 3.
     pub fn from_bytes(b: &[u8]) -> Option<Self> {
         if b.len() < Self::LEN {
             return None;
@@ -516,6 +523,8 @@ pub struct NeighborInfo {
 }
 
 impl NeighborInfo {
+    /// The wire entry for a neighbour: the first 4 bytes of its address if known,
+    /// and the age in seconds at `now_ms`.
     pub fn from_neighbor(n: &crate::diag::Neighbor, now_ms: u64) -> Self {
         let mut prefix = [0u8; 4];
         if let Some(a) = n.addr {

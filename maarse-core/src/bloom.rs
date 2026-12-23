@@ -6,6 +6,7 @@ use crate::Address;
 use crate::dedup::packet_id;
 use crate::packet::PacketType;
 
+/// Size of the filter in bytes.
 pub const BYTES: usize = 128;
 const BITS: u64 = BYTES as u64 * 8;
 
@@ -17,17 +18,21 @@ fn mix(mut z: u64) -> u64 {
     z ^ (z >> 31)
 }
 
+/// The three bit positions of an address in the filter.
 fn hashes(a: &Address) -> [usize; 3] {
     let h = mix(packet_id(PacketType::Summary, a, b"bloom"));
     [(h % BITS) as usize, ((h >> 21) % BITS) as usize, ((h >> 42) % BITS) as usize]
 }
 
+/// Adds an address to the filter.
 pub fn insert(bits: &mut [u8; BYTES], a: &Address) {
     for i in hashes(a) {
         bits[i / 8] |= 1 << (i % 8);
     }
 }
 
+/// True when the address may be in the filter (false positives happen); false for
+/// a filter shorter than [`BYTES`].
 pub fn contains(bits: &[u8], a: &Address) -> bool {
     bits.len() >= BYTES && hashes(a).iter().all(|&i| bits[i / 8] & (1 << (i % 8)) != 0)
 }

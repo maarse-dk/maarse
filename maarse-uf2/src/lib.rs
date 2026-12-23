@@ -12,9 +12,11 @@ const MAGIC_END: u32 = 0x0AB1_6F30;
 const FLAG_FAMILY: u32 = 0x0000_2000;
 pub const PAYLOAD: usize = 256;
 
+/// Little-endian `u16` at offset `o`; panics if it does not fit in `b`.
 pub fn u16le(b: &[u8], o: usize) -> u16 {
     u16::from_le_bytes([b[o], b[o + 1]])
 }
+/// Little-endian `u32` at offset `o`; panics if it does not fit in `b`.
 pub fn u32le(b: &[u8], o: usize) -> u32 {
     u32::from_le_bytes([b[o], b[o + 1], b[o + 2], b[o + 3]])
 }
@@ -47,6 +49,7 @@ pub fn load_segments(elf: &[u8]) -> Result<Vec<(u32, Vec<u8>)>, String> {
     Ok(segs)
 }
 
+/// Flash pages of [`PAYLOAD`] bytes by their start address.
 pub type Pages = BTreeMap<u32, [u8; PAYLOAD]>;
 
 /// The segments spread over 256-byte pages (unused bytes are 0xFF).

@@ -4,6 +4,9 @@
 //! maarse-sign keygen <private.key>
 //!     Makes a release key. The public key is printed and built into
 //!     the firmware with MAARSE_RELEASE_PUBKEY=<hex>.
+//! maarse-sign check-release-key --pubkey <hex> [--key <private.key>]
+//!     Checks that the public key is usable (not the development key) and, with
+//!     --key, that the private key belongs to it.
 //! maarse-sign sign --board <board> --version <x.y.z> (--key <private.key> | --dev-key)
 //!                  <firmware.elf|.uf2|.bin> <out>
 //!     Writes <out>.bin (the image) and <out>.manifest (112 bytes).
@@ -16,8 +19,8 @@
 //! ```
 //!
 //! Boards: xiao-nrf52840, wismesh-tag, heltec-t114, heltec-v3, heltec-v4, xiao-esp32s3, heltec-v4-hybrid, heltec-v4-hybrid-tft. On the nRF52840
-//! the image must start at the app's address (0x27000 on the XIAO, 0x26000 on the
-//! WisMesh). On the ESP32-S3 the input is an ESP-IDF app image from
+//! an ELF or UF2 image must start at the app's address, slot A
+//! (`maarse_nrfboot::map::APP`); a .bin is assumed to. On the ESP32-S3 the input is an ESP-IDF app image from
 //! `espflash save-image --chip esp32s3 <elf> <bin>`.
 #![forbid(unsafe_code)]
 
@@ -26,15 +29,18 @@ use rand_core::{OsRng, RngCore};
 use std::fs;
 use std::process::exit;
 
+/// Prints the error and ends the program with exit code 1.
 fn die(msg: impl std::fmt::Display) -> ! {
     eprintln!("Error: {msg}");
     exit(1)
 }
 
+/// Lower-case hex of the bytes.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// Prints the command line help and ends the program with exit code 2.
 fn usage() -> ! {
     eprintln!(
         "Usage:\n  maarse-sign keygen <private.key>\n  maarse-sign check-release-key --pubkey <hex> [--key <file>]\n  maarse-sign sign --board <board> --version <x.y.z> (--key <file> | --dev-key) <firmware.elf|.uf2|.bin> <out>\n  maarse-sign verify (--pubkey <hex> | --dev-key) <out.bin> <out.manifest>\n  maarse-sign sign-release --key <file> <dir>\n  maarse-sign verify-release --pubkey <hex> <dir>\nBoards: xiao-nrf52840, wismesh-tag, heltec-t114, heltec-v3, heltec-v4, xiao-esp32s3, heltec-v4-hybrid, heltec-v4-hybrid-tft"
@@ -50,13 +56,17 @@ fn nrf_origin(b: u16) -> Option<u32> {
     }
 }
 
+/// Reads a signing key file (64 hex characters); ends the program if that fails.
 fn read_key(path: &str) -> SigningKey {
     let s = fs::read_to_string(path).unwrap_or_else(|e| die(format!("{path}: {e}")));
     let seed = ota::parse_hex32(&s).unwrap_or_else(|| die("the key file must contain 64 hex characters"));
     SigningKey::from_bytes(&seed)
 }
 
-/// Reads the firmware as the canonical image (see `maarse_uf2::flatten`).
+/// Reads the firmware file as the image to sign. ELF and UF2 input becomes the
+/// canonical image (see `maarse_uf2::flatten`) and, on nRF52840 boards, must
+/// start at slot A and fit it. A .bin is taken as it is; for ESP32-S3 boards it
+/// must begin with 0xE9. Ends the program on any failure.
 fn load_image(path: &str, b: u16) -> Vec<u8> {
     let data = fs::read(path).unwrap_or_else(|e| die(format!("{path}: {e}")));
     let flat = if data.starts_with(b"\x7fELF") {
@@ -96,6 +106,8 @@ fn load_image(path: &str, b: u16) -> Vec<u8> {
     }
 }
 
+/// Runs one command: check-release-key, keygen, sign, verify, sign-release or
+/// verify-release. Every failure ends the program with a non-zero exit code.
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut pos = Vec::new();

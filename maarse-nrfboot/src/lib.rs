@@ -91,10 +91,12 @@ pub enum State {
     Revert,
 }
 
+/// The error of the areas and of the swap functions; the cause is not kept.
 #[derive(Debug)]
 pub struct Error;
 
 impl NorFlashError for Error {
+    /// Every error is reported to the NOR flash traits as "other".
     fn kind(&self) -> NorFlashErrorKind {
         NorFlashErrorKind::Other
     }
@@ -112,6 +114,7 @@ impl<F: NorFlash> ErrorType for Area<'_, F> {
 }
 
 impl<F: NorFlash> Area<'_, F> {
+    /// Fails if `len` bytes from `offset` do not fit inside the area.
     fn check(&self, offset: u32, len: usize) -> Result<(), Error> {
         (offset as usize + len <= self.size as usize).then_some(()).ok_or(Error)
     }
@@ -120,11 +123,13 @@ impl<F: NorFlash> Area<'_, F> {
 impl<F: NorFlash> ReadNorFlash for Area<'_, F> {
     const READ_SIZE: usize = F::READ_SIZE;
 
+    /// Reads at `offset` from the start of the area.
     fn read(&mut self, offset: u32, bytes: &mut [u8]) -> Result<(), Error> {
         self.check(offset, bytes.len())?;
         self.flash.borrow_mut().read(self.start + offset, bytes).map_err(|_| Error)
     }
 
+    /// The area's size in bytes.
     fn capacity(&self) -> usize {
         self.size as usize
     }
@@ -134,17 +139,20 @@ impl<F: NorFlash> NorFlash for Area<'_, F> {
     const WRITE_SIZE: usize = F::WRITE_SIZE;
     const ERASE_SIZE: usize = F::ERASE_SIZE;
 
+    /// Erases from `from` to `to`, both counted from the start of the area.
     fn erase(&mut self, from: u32, to: u32) -> Result<(), Error> {
         self.check(from, to.saturating_sub(from) as usize)?;
         self.flash.borrow_mut().erase(self.start + from, self.start + to).map_err(|_| Error)
     }
 
+    /// Writes `bytes` at `offset` from the start of the area.
     fn write(&mut self, offset: u32, bytes: &[u8]) -> Result<(), Error> {
         self.check(offset, bytes.len())?;
         self.flash.borrow_mut().write(self.start + offset, bytes).map_err(|_| Error)
     }
 }
 
+/// The area of `size` bytes at `start` in the shared flash.
 fn area<F>(flash: &RefCell<F>, start: u32, size: u32) -> Area<'_, F> {
     Area { flash, start, size }
 }
@@ -156,6 +164,7 @@ const SWAP_MAGIC: u8 = 0xF0;
 const REVERT_MAGIC: u8 = 0xC0;
 const BOOT_MAGIC: u8 = 0xD0;
 
+/// A buffer on a word boundary.
 #[repr(align(4))]
 struct Aligned<const N: usize>([u8; N]);
 
@@ -170,6 +179,8 @@ struct Layout {
 
 const LAYOUT: Layout = Layout { state: map::STATE, app: map::APP, app_size: map::APP_SIZE, staging: map::STAGING };
 
+/// Reads the first word of the state page; anything that is not the swap or
+/// revert magic counts as [`State::Boot`].
 fn state_at<F: NorFlash>(flash: &mut F, l: Layout) -> Result<State, Error> {
     let mut w = Aligned([0u8; WORD]);
     flash.read(l.state, &mut w.0).map_err(|_| Error)?;
@@ -180,6 +191,8 @@ fn state_at<F: NorFlash>(flash: &mut F, l: Layout) -> Result<State, Error> {
     })
 }
 
+/// [`mark_updated`] for a given layout; fails if the state page does not say
+/// "swap" afterwards.
 fn mark_updated_at<F: NorFlash>(flash: &mut F, l: Layout) -> Result<(), Error> {
     let cell = RefCell::new(&mut *flash);
     let mut aligned = Aligned([0u8; WORD]);
@@ -190,6 +203,8 @@ fn mark_updated_at<F: NorFlash>(flash: &mut F, l: Layout) -> Result<(), Error> {
     (state_at(flash, l)? == State::Swap).then_some(()).ok_or(Error)
 }
 
+/// [`confirm`] for a given layout; does nothing unless a swap is marked or on
+/// trial, and fails if the state page does not say "boot" afterwards.
 fn confirm_at<F: NorFlash>(flash: &mut F, l: Layout) -> Result<(), Error> {
     if state_at(flash, l)? != State::Swap {
         return Ok(());
@@ -198,6 +213,8 @@ fn confirm_at<F: NorFlash>(flash: &mut F, l: Layout) -> Result<(), Error> {
     (state_at(flash, l)? == State::Boot).then_some(()).ok_or(Error)
 }
 
+/// [`prepare_boot`] for a given layout; erases and writes flash when there is
+/// something to swap.
 fn prepare_boot_at<F: NorFlash>(flash: &mut F, l: Layout) -> Result<State, Error> {
     let cell = RefCell::new(&mut *flash);
     let mut buf = Aligned([0u8; 256]);
@@ -243,7 +260,7 @@ pub fn mark_updated<F: NorFlash>(flash: &mut F) -> Result<(), Error> {
 ///
 /// One word write without an erase (it only clears bits of the "swap" magic),
 /// so a power loss leaves the app either on trial or confirmed. `embassy-boot`'s
-/// own `mark_booted` erases the page first, and a power loss there leaves the
+/// own call for this erases the page first, and a power loss there leaves the
 /// new app running while the state says it was rolled back.
 pub fn confirm<F: NorFlash>(flash: &mut F) -> Result<(), Error> {
     confirm_at(flash, LAYOUT)
