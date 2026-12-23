@@ -14,6 +14,8 @@
 //! - [`pagelock`]: `@allow`/`@locked` lock lines, boards and picture previews (text only).
 //! - [`games`]: turn-based games between two contacts (rules and protocol).
 //! - [`rules`]: post office and backbone timings as an editable [`rules::Rules`] profile.
+//! - [`history`]: the message history part of the companion protocol.
+//! - [`seq`]: sequence numbers per conversation, to show gaps.
 
 pub mod aprs;
 pub mod calls;

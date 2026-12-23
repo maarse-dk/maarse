@@ -14,11 +14,16 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
+/// Round wins that end the match.
 const WINS: u8 = 3;
+/// Bytes of the salt in a commitment.
 const SALT: usize = 8;
+/// Bytes of a commitment.
 const COMMIT: usize = 16;
+/// The choices as written in requests and views, by number.
 const NAMES: [&str; 3] = ["r", "p", "s"];
 
+/// The state of one match of Rock, paper, scissors.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Rps {
     /// Finished and revealed rounds: (challenger's choice, other choice).
@@ -31,6 +36,8 @@ pub struct Rps {
     secret: Option<(u8, [u8; SALT])>,
 }
 
+/// The commitment to a choice: SHA-256 over the game ID, the round, the choice and the salt,
+/// cut to [`COMMIT`] bytes.
 fn commitment(ctx: Ctx, round: usize, choice: u8, salt: &[u8]) -> [u8; COMMIT] {
     let mut h = Sha256::new();
     h.update(b"maarse-games rps");
@@ -50,10 +57,12 @@ fn beats(a: u8, b: u8) -> i8 {
     }
 }
 
+/// The number of a choice word.
 fn parse(choice: &str) -> Result<u8, &'static str> {
     NAMES.iter().position(|n| *n == choice).map(|i| i as u8).ok_or("Choose rock, paper or scissors")
 }
 
+/// Rounds won by the challenger and by the challenged player.
 fn score(rounds: &[(u8, u8)]) -> [u8; 2] {
     let mut s = [0u8; 2];
     for &(a, b) in rounds {
@@ -66,10 +75,12 @@ fn score(rounds: &[(u8, u8)]) -> [u8; 2] {
     s
 }
 
+/// The player who has [`WINS`] rounds, if any.
 fn winner(rounds: &[(u8, u8)]) -> Option<u8> {
     score(rounds).iter().position(|s| *s >= WINS).map(|i| i as u8)
 }
 
+/// The hidden choice and the reveal.
 impl Rps {
     /// A new hidden choice for the round after the finished ones.
     fn hide(&mut self, ctx: Ctx, choice: u8, rng: &mut dyn FnMut(&mut [u8])) {
@@ -93,18 +104,22 @@ impl Rps {
     }
 }
 
+/// The game protocol for Rock, paper, scissors.
 impl Rules for Rps {
+    /// Hides the first choice and sends its commitment.
     fn open(&mut self, ctx: Ctx, choice: &str, rng: &mut dyn FnMut(&mut [u8])) -> Result<Vec<u8>, &'static str> {
         let c = parse(choice)?;
         self.hide(ctx, c, rng);
         Ok(self.commit.to_vec())
     }
 
+    /// Keeps the challenger's commitment.
     fn opened(&mut self, _ctx: Ctx, payload: &[u8]) -> Result<(), &'static str> {
         self.commit = payload.try_into().map_err(|_| "Not a valid challenge")?;
         Ok(())
     }
 
+    /// The challenged player until it has answered, then the challenger; `None` when the match is over.
     fn turn(&self) -> Option<u8> {
         if winner(&self.rounds).is_some() {
             None
@@ -113,10 +128,13 @@ impl Rules for Rps {
         }
     }
 
+    /// The winner; a match has no draw.
     fn outcome(&self) -> Option<Option<u8>> {
         winner(&self.rounds).map(Some)
     }
 
+    /// Our move. The challenged player sends its choice; the challenger reveals its hidden choice
+    /// and, unless the match ends, hides the next one. Fails out of turn or on an unknown choice.
     fn compose(&mut self, ctx: Ctx, me: u8, choice: &str, rng: &mut dyn FnMut(&mut [u8])) -> Result<Vec<u8>, &'static str> {
         if self.turn() != Some(me) {
             return Err("It is not your turn");
@@ -141,6 +159,8 @@ impl Rules for Rps {
         Ok(out)
     }
 
+    /// The other side's move: the answer, or the challenger's reveal, which must match the
+    /// commitment and carry a new one exactly when the match goes on.
     fn apply(&mut self, ctx: Ctx, player: u8, payload: &[u8]) -> Result<(), &'static str> {
         if self.turn() != Some(player) {
             return Err("It is not their turn");
@@ -176,11 +196,13 @@ impl Rules for Rps {
         Ok(())
     }
 
+    /// The challenger reveals at once when that round ends the match.
     fn forced(&self, me: u8) -> Option<&'static str> {
         // The last round needs no further choice: reveal at once.
         (me == 0 && self.last_round()).then_some("reveal")
     }
 
+    /// The score, the rounds and our undecided choice, seen from `me`.
     fn view(&self, me: u8) -> Value {
         let mut rounds = self.rounds.clone();
         // The challenger already knows the round it has not revealed yet.

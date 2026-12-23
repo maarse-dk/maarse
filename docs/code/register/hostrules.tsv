@@ -192,427 +192,427 @@ maarse-hostrules/src/games/chess.rs	step	1	function	e6d7ab9db1b9	f5684c6c6890	re
 maarse-hostrules/src/games/chess/tests.rs	<top>	1	top	9b20aa2cf4c0	5d9f812e6d69	read	reader-C		not needed	Chess rule tests.
 maarse-hostrules/src/games/chess/tests.rs	CTX	1	const	b41ad0d0f440	c47f58a6f1e5	read	reader-C		not needed	Context used by the tests.
 maarse-hostrules/src/games/chess/tests.rs	PERFT	1	const	f7034b09c870	2ff16f68afaf	read	reader-C		not needed	Standard perft positions and leaf counts.
-maarse-hostrules/src/games/chess/tests.rs	a_draw_is_offered_with_a_move	1	function	98be84532718	5ae8d2343935	listed
-maarse-hostrules/src/games/chess/tests.rs	castling_both_sides_and_when_it_is_not_allowed	1	function	4454f3d91e25	b70d102c4b46	listed
-maarse-hostrules/src/games/chess/tests.rs	checkmate	1	function	8416b5246e01	a3683dc1d602	listed
+maarse-hostrules/src/games/chess/tests.rs	a_draw_is_offered_with_a_move	1	function	98be84532718	5ae8d2343935	read	reader-F		not needed	A draw offered with a move can be accepted or declined.
+maarse-hostrules/src/games/chess/tests.rs	castling_both_sides_and_when_it_is_not_allowed	1	function	4454f3d91e25	b70d102c4b46	read	reader-F		not needed	Castling both ways and when it is refused.
+maarse-hostrules/src/games/chess/tests.rs	checkmate	1	function	8416b5246e01	a3683dc1d602	read	reader-F		not needed	Checkmate ends the game and the view shows it.
 maarse-hostrules/src/games/chess/tests.rs	deep_perft	1	function	6d378de3c0b8	b036de72ffb8	read	reader-C		not needed	The full perft counts, run by hand.
-maarse-hostrules/src/games/chess/tests.rs	en_passant_only_at_once	1	function	21bf2d01bf3a	b23062f334be	listed
+maarse-hostrules/src/games/chess/tests.rs	en_passant_only_at_once	1	function	21bf2d01bf3a	b23062f334be	read	reader-F		not needed	En passant only right away.
 maarse-hostrules/src/games/chess/tests.rs	fen	1	function	bff6480f5bfa	de6258ddd391	read	reader-C		not needed	Position from FEN for tests.
-maarse-hostrules/src/games/chess/tests.rs	fifty_quiet_moves_are_a_draw	1	function	67764b9ff2dd	c8821cfd7d48	listed
+maarse-hostrules/src/games/chess/tests.rs	fifty_quiet_moves_are_a_draw	1	function	67764b9ff2dd	c8821cfd7d48	read	reader-F		not needed	Fifty quiet moves each are a draw.
 maarse-hostrules/src/games/chess/tests.rs	game	1	function	dd4bc881b4b1	300bf56972ad	read	reader-C		not needed	Plays moves from the start.
 maarse-hostrules/src/games/chess/tests.rs	has	1	function	a2230e7d169c	df07c6d5dc54	read	reader-C		not needed	Is a move legal now.
 maarse-hostrules/src/games/chess/tests.rs	move_generation_matches_known_counts	1	function	cb936db2bd0f	b602d6e429d5	read	reader-C		not needed	Move generation matches the known counts.
 maarse-hostrules/src/games/chess/tests.rs	perft	1	function	b4e56dee334c	74e0e47ea8c6	read	reader-C		not needed	Counts leaf positions.
 maarse-hostrules/src/games/chess/tests.rs	play	1	function	0e3b6ec6de0b	466dac258685	read	reader-C		not needed	Plays moves on a game.
-maarse-hostrules/src/games/chess/tests.rs	promotion_to_any_piece	1	function	6869bcb531af	9510c2a853eb	listed
-maarse-hostrules/src/games/chess/tests.rs	stalemate	1	function	3131aedfbeda	ca33165cb0db	listed
-maarse-hostrules/src/games/chess/tests.rs	the_board_is_turned_to_the_player	1	function	2401cb180771	28335e22a1a0	listed
-maarse-hostrules/src/games/chess/tests.rs	threefold_repetition_is_a_draw	1	function	c31dd8907394	bc7f6726f86b	listed
-maarse-hostrules/src/games/chess/tests.rs	too_little_material_is_a_draw	1	function	11cd66a774c7	10137ef24a2b	listed
-maarse-hostrules/src/games/fair.rs	<top>	1	top	22b1e40a3ce7	a239ed260f82	listed
-maarse-hostrules/src/games/fair.rs	LINK	1	const	84d68b41210d	74dc2a8d81f1	listed
-maarse-hostrules/src/games/fair.rs	Link	1	type	55acb0d27636	f4af5cb7c980	listed
-maarse-hostrules/src/games/fair.rs	Stream	1	type	428979d912d2	677975f0f882	listed
-maarse-hostrules/src/games/fair.rs	Stream::below	1	function	473eac5a84c9	776b7ce8d28f	listed
-maarse-hostrules/src/games/fair.rs	Stream::byte	1	function	b79b3172e5c8	f1bd8bc9e31c	listed
-maarse-hostrules/src/games/fair.rs	Stream::new	1	function	6857f4c512ba	a6a06ee7234d	listed
-maarse-hostrules/src/games/fair.rs	TURNS	1	const	67b5fa07b46a	52d558497723	listed
-maarse-hostrules/src/games/fair.rs	cut	1	function	e5ef21025791	52756044c4b9	listed
-maarse-hostrules/src/games/fair.rs	follows	1	function	42d6618fec23	2e3e07c4bd2c	listed
-maarse-hostrules/src/games/fair.rs	hash	1	function	bc13bff0e5a0	c4f1b79a1bc0	listed
-maarse-hostrules/src/games/fair.rs	impl Stream	1	type	0215a7ab0fdf	995558d2dc59	listed
-maarse-hostrules/src/games/fair.rs	link	1	function	ed5f9901d17f	923c19307527	listed
-maarse-hostrules/src/games/fair.rs	tests	1	module	cf3d9d7d08a0	8cc56f39fcda	listed
-maarse-hostrules/src/games/fair.rs	tests::a_chain_checks_every_value_and_refuses_another	1	function	efdee628b439	ca8730451128	listed
-maarse-hostrules/src/games/fair.rs	tests::both_values_decide_and_the_numbers_are_even	1	function	5024ec3802b3	4a068090b621	listed
-maarse-hostrules/src/games/four.rs	<top>	1	top	5b8d39bcbbed	281aa3039083	listed
-maarse-hostrules/src/games/four.rs	COLS	1	const	33b7d9afe681	a268265ab774	listed
-maarse-hostrules/src/games/four.rs	Four	1	type	af68d2d7284b	e7c012c52020	listed
-maarse-hostrules/src/games/four.rs	Four::apply	1	function	ee238ee007dc	e571c49a00a7	listed
-maarse-hostrules/src/games/four.rs	Four::compose	1	function	e8ca2f5742df	bc394a66678a	listed
-maarse-hostrules/src/games/four.rs	Four::default	1	function	e30d1f079241	4cbdd76be38a	listed
-maarse-hostrules/src/games/four.rs	Four::drop_disc	1	function	bd5dc31d3264	a879dd22d8fa	listed
-maarse-hostrules/src/games/four.rs	Four::line	1	function	3cfdde7e6e68	3e812609b6bd	listed
-maarse-hostrules/src/games/four.rs	Four::open	1	function	892453880992	147259a2bce0	listed
-maarse-hostrules/src/games/four.rs	Four::opened	1	function	575a50463823	11c8e6f222e2	listed
-maarse-hostrules/src/games/four.rs	Four::outcome	1	function	486b5c0df812	86161dce9269	listed
-maarse-hostrules/src/games/four.rs	Four::turn	1	function	beb551391867	64fbdc3b343c	listed
-maarse-hostrules/src/games/four.rs	Four::view	1	function	84f21ca7a18f	c746829463d7	listed
-maarse-hostrules/src/games/four.rs	ROWS	1	const	fca129c3aa45	2a6b2575d5bc	listed
-maarse-hostrules/src/games/four.rs	impl Default for Four	1	type	40326b4058c8	279d1cbe0eb9	listed
-maarse-hostrules/src/games/four.rs	impl Four	1	type	1b71cb9b41f8	05121b319960	listed
-maarse-hostrules/src/games/four.rs	impl Rules for Four	1	type	4008d739c938	c5b5ab667069	listed
-maarse-hostrules/src/games/mod.rs	<top>	1	top	2559a508f83b	5f3ab3f77778	listed
-maarse-hostrules/src/games/mod.rs	ANSWER_EVERY	1	const	ed37b6881bdd	7ee2d7d1ac1a	listed
-maarse-hostrules/src/games/mod.rs	B64	1	const	131ed92d1ede	6f8ce12e292a	listed
-maarse-hostrules/src/games/mod.rs	Board	1	type	825b0191c8bd	5e1f7192df21	listed
-maarse-hostrules/src/games/mod.rs	Board::code	1	function	9c1e8cf27adc	e0cd5b108e4a	listed
-maarse-hostrules/src/games/mod.rs	Board::new	1	function	0f782142a121	713b1a38b0b6	listed
-maarse-hostrules/src/games/mod.rs	Board::read	1	function	304d8ce2a490	ab16be231564	listed
-maarse-hostrules/src/games/mod.rs	Board::rules	1	function	cd0ea04420c9	33524cbec520	listed
-maarse-hostrules/src/games/mod.rs	CHALLENGE	1	const	e9187b2be236	4481c736f903	listed
-maarse-hostrules/src/games/mod.rs	CHALLENGE_AGE	1	const	0505af49ebec	df469f13fbbc	listed
-maarse-hostrules/src/games/mod.rs	Ctx	1	type	5f9772492226	aea497d73e7c	listed
-maarse-hostrules/src/games/mod.rs	DECLINE	1	const	3955c51c875a	064dea644ef8	listed
-maarse-hostrules/src/games/mod.rs	End	1	type	991f6f4877df	ea45dc9b5b80	listed
-maarse-hostrules/src/games/mod.rs	Game	1	type	3d8e27019bb9	2ef850540fc4	listed
-maarse-hostrules/src/games/mod.rs	Game::new	1	function	2e73266a6155	85fe260e837a	listed
-maarse-hostrules/src/games/mod.rs	Game::over	1	function	a1d67cd2b302	14c4c3977b9b	listed
-maarse-hostrules/src/games/mod.rs	Game::status	1	function	bb535ba9c214	d0f9c815d442	listed
-maarse-hostrules/src/games/mod.rs	Game::unanswered	1	function	fdb786416c45	52741ec71b6d	listed
-maarse-hostrules/src/games/mod.rs	Game::view	1	function	e6ab43b1a5e9	c7e6bc883252	listed
-maarse-hostrules/src/games/mod.rs	Handled	1	type	6e4af1941af2	2dc07ddd1d14	listed
-maarse-hostrules/src/games/mod.rs	INVITATION_LIFETIME_S	1	const	5cdd898a5ced	600d2b2c1edb	listed
-maarse-hostrules/src/games/mod.rs	KINDS	1	const	7be0e34dc21c	caa95f9fbba4	listed
-maarse-hostrules/src/games/mod.rs	Kind	1	type	5d70da601515	94d0754b7134	listed
-maarse-hostrules/src/games/mod.rs	MARK	1	const	4f2808adbe1e	1f7c203e7081	listed
-maarse-hostrules/src/games/mod.rs	MAX_GAMES	1	const	412697e1c499	8f249c5859b8	listed
-maarse-hostrules/src/games/mod.rs	MAX_INVITES	1	const	eea01638399d	3ea1e886dd29	listed
-maarse-hostrules/src/games/mod.rs	NUDGE	1	const	2aaf077747a9	96f4c2ec4b3a	listed
-maarse-hostrules/src/games/mod.rs	PLAY	1	const	d515e83f4e42	6c9821ca7495	listed
-maarse-hostrules/src/games/mod.rs	PREV	1	const	b7ef2ff54ba7	2a6b2575d5bc	listed
-maarse-hostrules/src/games/mod.rs	RESIGN	1	const	57b83b5ba37c	b5ddea0dfb3d	listed
-maarse-hostrules/src/games/mod.rs	Request	1	type	7a7784a0bb47	c54183c0935c	listed
-maarse-hostrules/src/games/mod.rs	Rules	1	type	2f9e86cf914a	ec3fcb2d2fdb	listed
-maarse-hostrules/src/games/mod.rs	Rules::forced	1	function	cc6079fb003a	7e4b4a34ca6e	listed
-maarse-hostrules/src/games/mod.rs	Rules::preview	1	function	229aac6e06eb	6052ea0323c0	listed
-maarse-hostrules/src/games/mod.rs	Run	1	type	b5a23b7fc2bf	60d2982df799	listed
-maarse-hostrules/src/games/mod.rs	Run::add	1	function	7ec3cd3c0ca1	859d61262e62	listed
-maarse-hostrules/src/games/mod.rs	Run::answer	1	function	d7a28d6b620d	ca850f26c99b	listed
-maarse-hostrules/src/games/mod.rs	Run::challenge	1	function	6e28059f1871	ed3f8d48531d	listed
-maarse-hostrules/src/games/mod.rs	Run::expire_invitations	1	function	9ccdaabd7154	64f9a0004186	listed
-maarse-hostrules/src/games/mod.rs	Run::find	1	function	06cace4d38f8	c4acf148bd3e	listed
-maarse-hostrules/src/games/mod.rs	Run::open_invites	1	function	ceb53ff548b9	0952e98060b1	listed
-maarse-hostrules/src/games/mod.rs	Run::out	1	function	fb72e39008eb	15b832c5f8c2	listed
-maarse-hostrules/src/games/mod.rs	Run::play	1	function	22ad7b5f6de5	c080f89b9030	listed
-maarse-hostrules/src/games/mod.rs	Run::receive	1	function	65d1b2a686aa	8cea9bbdc124	listed
-maarse-hostrules/src/games/mod.rs	Run::receive_challenge	1	function	976f4c8b11bb	e1ff1bbc9186	listed
-maarse-hostrules/src/games/mod.rs	Run::receive_own	1	function	ff9581970e06	543e8c8a6153	listed
-maarse-hostrules/src/games/mod.rs	Run::rehome	1	function	1cb77e098728	6c686d7fee57	listed
-maarse-hostrules/src/games/mod.rs	Run::request	1	function	660f430a4bb9	f8b0cc312d93	listed
-maarse-hostrules/src/games/mod.rs	Run::stop	1	function	82e36dbd7d6a	2c4be9b9464f	listed
-maarse-hostrules/src/games/mod.rs	Run::warn	1	function	10b66adc8ebd	ee34212ac17a	listed
-maarse-hostrules/src/games/mod.rs	Store	1	type	b379dd7b199a	80c190e441f2	listed
-maarse-hostrules/src/games/mod.rs	Wire	1	type	edf8d32ea10f	12d68eab8864	listed
-maarse-hostrules/src/games/mod.rs	Wire::decode	1	function	39fd11fcd886	459a618e484f	listed
-maarse-hostrules/src/games/mod.rs	Wire::encode	1	function	0dcb79c6b004	5021f0feaf8f	listed
-maarse-hostrules/src/games/mod.rs	Wire::print	1	function	1a4d9d439d39	eb25ffc78d1d	listed
-maarse-hostrules/src/games/mod.rs	Wire::short	1	function	e643125c45c8	9d3bc88ab6e8	listed
-maarse-hostrules/src/games/mod.rs	b64	1	function	7d3bb0bc5461	da6fb4390fff	listed
-maarse-hostrules/src/games/mod.rs	first_head	1	function	83373ae19cf0	41b92a286d89	listed
-maarse-hostrules/src/games/mod.rs	handle	1	function	86ac995ab1f7	2c7d8f5e30e6	listed
-maarse-hostrules/src/games/mod.rs	id_text	1	function	f71007e7d342	60419f865041	listed
-maarse-hostrules/src/games/mod.rs	impl Board	1	type	ba96555152f4	1624c994a0f4	listed
-maarse-hostrules/src/games/mod.rs	impl Game	1	type	7a107b06684f	c5e1b92c35e9	listed
-maarse-hostrules/src/games/mod.rs	impl Run	1	type	ecd8c8503b09	9049ecf55f3b	listed
-maarse-hostrules/src/games/mod.rs	impl Wire	1	type	704912d2dd21	4f6bc60b7999	listed
-maarse-hostrules/src/games/mod.rs	message	1	function	d1f42a87aa45	983203a1c528	listed
-maarse-hostrules/src/games/mod.rs	next_head	1	function	a3dd251a67e8	cb63a0f71eb9	listed
-maarse-hostrules/src/games/mod.rs	parse_text	1	function	c8d3a0fb21c1	d8a3ef663f90	listed
-maarse-hostrules/src/games/mod.rs	unb64	1	function	066059f1f7cc	7c5ff1d613e8	listed
-maarse-hostrules/src/games/rps.rs	<top>	1	top	c26e1a92c1e6	9cd5f35ffb3a	listed
-maarse-hostrules/src/games/rps.rs	COMMIT	1	const	9d6d591a1556	d7386ca24afa	listed
-maarse-hostrules/src/games/rps.rs	NAMES	1	const	f7880ce1d263	f90646285e60	listed
-maarse-hostrules/src/games/rps.rs	Rps	1	type	28484e28b7b4	f788cdf15869	listed
-maarse-hostrules/src/games/rps.rs	Rps::apply	1	function	f26d8a461041	33a4f660ac76	listed
-maarse-hostrules/src/games/rps.rs	Rps::compose	1	function	3311d19c21d8	35578b75e66c	listed
-maarse-hostrules/src/games/rps.rs	Rps::forced	1	function	d9482d869658	28b6e06e7e5e	listed
-maarse-hostrules/src/games/rps.rs	Rps::hide	1	function	abbecc275427	1169bb51df0d	listed
-maarse-hostrules/src/games/rps.rs	Rps::last_round	1	function	2eedd20b0bec	318aaaceddc2	listed
-maarse-hostrules/src/games/rps.rs	Rps::open	1	function	680a4454d976	11f23cb7b684	listed
-maarse-hostrules/src/games/rps.rs	Rps::opened	1	function	fe082b2d28f3	931b7ef11cde	listed
-maarse-hostrules/src/games/rps.rs	Rps::outcome	1	function	a85eb91af02d	857ea62bc88a	listed
-maarse-hostrules/src/games/rps.rs	Rps::turn	1	function	a041874195e4	f91601bfeaf3	listed
-maarse-hostrules/src/games/rps.rs	Rps::unrevealed	1	function	c8bbd72878fe	699e3079baf2	listed
-maarse-hostrules/src/games/rps.rs	Rps::view	1	function	2cd6a75574e7	db19e0a55652	listed
-maarse-hostrules/src/games/rps.rs	SALT	1	const	d4954ca717aa	3dc939f32006	listed
-maarse-hostrules/src/games/rps.rs	WINS	1	const	314480dc63cd	b5ddea0dfb3d	listed
-maarse-hostrules/src/games/rps.rs	beats	1	function	5818db0f9e50	e4be3c1b1667	listed
-maarse-hostrules/src/games/rps.rs	commitment	1	function	2b3ebcdd9fe4	0e793268e2b4	listed
-maarse-hostrules/src/games/rps.rs	impl Rps	1	type	0831bc021512	e1ef733d69ab	listed
-maarse-hostrules/src/games/rps.rs	impl Rules for Rps	1	type	e2a144e8b3a4	43a838a0523b	listed
-maarse-hostrules/src/games/rps.rs	parse	1	function	dd0804b5f441	1415937a2b4f	listed
-maarse-hostrules/src/games/rps.rs	score	1	function	54ec4aa38ae2	bb249643e914	listed
-maarse-hostrules/src/games/rps.rs	winner	1	function	d6e4e0be0e51	faa17f32c254	listed
-maarse-hostrules/src/games/tests.rs	<top>	1	top	eac3a52bfbfd	5d9f812e6d69	listed
-maarse-hostrules/src/games/tests.rs	A	1	const	50dc09c6ed9a	6ab7e863cb3b	listed
-maarse-hostrules/src/games/tests.rs	A_DEVICE	1	const	38978dd3e0b8	523b2fe1978b	listed
-maarse-hostrules/src/games/tests.rs	B	1	const	8078dbfb651d	0172f21f3728	listed
-maarse-hostrules/src/games/tests.rs	C	1	const	4fccdee22d37	e8e15aaa4bbf	listed
-maarse-hostrules/src/games/tests.rs	Pick	1	type	e437126bea96	8206f483ceba	listed
-maarse-hostrules/src/games/tests.rs	Pick::of	1	function	8e7e0539efad	4645674402f1	listed
-maarse-hostrules/src/games/tests.rs	Reply	1	type	7ee0353702cc	077178732ce0	listed
-maarse-hostrules/src/games/tests.rs	Reply::games	1	function	fedce73408f6	6c7140e1f10d	listed
-maarse-hostrules/src/games/tests.rs	Reply::one	1	function	351b55fe4bc1	2ea242382953	listed
-maarse-hostrules/src/games/tests.rs	Reply::sent	1	function	707b9f467b37	30af5ec6443d	listed
-maarse-hostrules/src/games/tests.rs	Side	1	type	8dc082174b07	33a334dddb86	listed
-maarse-hostrules/src/games/tests.rs	Side::act	1	function	551274078812	00d282e4c19e	listed
-maarse-hostrules/src/games/tests.rs	Side::ask	1	function	50902ad8b162	9ab63416a868	listed
-maarse-hostrules/src/games/tests.rs	Side::challenge	1	function	d410e409f4bb	b5b303b988c4	listed
-maarse-hostrules/src/games/tests.rs	Side::game	1	function	d0adf4561b05	0d86fb92cd56	listed
-maarse-hostrules/src/games/tests.rs	Side::new	1	function	a2f418c22fba	8a4aca31a1e7	listed
-maarse-hostrules/src/games/tests.rs	Side::receive	1	function	38517be1461f	f3f1cbbd137c	listed
-maarse-hostrules/src/games/tests.rs	Side::status	1	function	abd1e8af584d	1d19ec3fbd52	listed
-maarse-hostrules/src/games/tests.rs	a_cancel_that_overtakes_its_challenge	1	function	e901d6d3a748	0484c5cb1118	listed
-maarse-hostrules/src/games/tests.rs	a_false_reveal_does_not_count	1	function	4c1bd1e42af9	606433a8df0e	listed
-maarse-hostrules/src/games/tests.rs	a_full_list_drops_invitations_before_games_in_progress	1	function	6bc22d5f41cb	777929b2e3cd	listed
-maarse-hostrules/src/games/tests.rs	a_game_offered_to_a_linked_device_is_answered_from_the_account	1	function	7c7706c2de91	48df5d7e4db1	listed
-maarse-hostrules/src/games/tests.rs	a_game_offered_to_the_account_is_answered_from_a_linked_device	1	function	905976852784	cc510a2f1606	listed
-maarse-hostrules/src/games/tests.rs	a_lost_challenge_answer_and_a_lost_resignation	1	function	122297c801a9	7ecdca6519ff	listed
-maarse-hostrules/src/games/tests.rs	a_removed_game_does_not_come_back_from_the_history	1	function	30fb2bbcd7af	bd600451bbdf	listed
-maarse-hostrules/src/games/tests.rs	an_unanswered_invitation_expires_after_a_week	1	function	65276c0a7c20	5cec0fbd4b10	listed
-maarse-hostrules/src/games/tests.rs	another_screen_playing_stops_this_one	1	function	2dc62d0276b1	b86c887c93c6	listed
-maarse-hostrules/src/games/tests.rs	another_sender_cannot_touch_a_game	1	function	25f4795144ed	ee85591857bb	listed
-maarse-hostrules/src/games/tests.rs	b_id	1	function	f86107e6bc47	a17ebbdb7826	listed
-maarse-hostrules/src/games/tests.rs	backgammon	1	function	2b03d2514343	400a92ca2bc1	listed
-maarse-hostrules/src/games/tests.rs	backgammon_cheating_is_refused	1	function	63bace63ec09	fe6c66473ae1	listed
-maarse-hostrules/src/games/tests.rs	backgammon_dice_cannot_be_chosen_rerolled_or_seen_early	1	function	20ad8a427f4a	dc12cbc56a7c	listed
-maarse-hostrules/src/games/tests.rs	backgammon_games_to_the_end_with_the_same_dice_on_both_sides	1	function	c93bf3481818	d3c0dfddae07	listed
-maarse-hostrules/src/games/tests.rs	backgammon_preview_changes_nothing_and_a_lost_turn_is_sent_unchanged	1	function	294417250aee	b9d0fbe4eab4	listed
-maarse-hostrules/src/games/tests.rs	base64_round_trip	1	function	ffabcf2fcf7d	ae38ade207fd	listed
-maarse-hostrules/src/games/tests.rs	chess_draw_by_agreement_and_illegal_moves	1	function	06a0c5bfa2c6	dad027fd1902	listed
-maarse-hostrules/src/games/tests.rs	chess_to_checkmate_in_two_bytes_a_move	1	function	6848b1254ada	5220523aebdb	listed
-maarse-hostrules/src/games/tests.rs	decline_cancel_and_resign	1	function	1b5b545d5b3a	a17209cbf5e3	listed
-maarse-hostrules/src/games/tests.rs	every_message_is_short_and_readable	1	function	78ed4a703b31	7d260e2fe1b1	listed
-maarse-hostrules/src/games/tests.rs	four_diagonal_draw_and_full_column	1	function	8bd03368cc79	8c6f3e24d746	listed
-maarse-hostrules/src/games/tests.rs	four_in_a_row_to_a_win	1	function	bb9898442a94	05f2b6850436	listed
-maarse-hostrules/src/games/tests.rs	garbage_is_harmless_and_unreadable_games_are_kept	1	function	4291f0f767e9	db85e0e1a107	listed
-maarse-hostrules/src/games/tests.rs	history_cannot_be_rewritten	1	function	91b74f85a60a	c53e5205c70e	listed
-maarse-hostrules/src/games/tests.rs	illegal_moves_do_not_count	1	function	7d4459b3a8d7	f2d9386a0b4a	listed
-maarse-hostrules/src/games/tests.rs	impl Pick	1	type	9df92be560df	587e5b234b30	listed
-maarse-hostrules/src/games/tests.rs	impl Reply	1	type	336d33b209dd	d8151c7b955b	listed
-maarse-hostrules/src/games/tests.rs	impl Side	1	type	5d68ea2f66ec	be2dd241e9a6	listed
-maarse-hostrules/src/games/tests.rs	old_and_too_many_challenges_are_not_offered	1	function	8e36489f9a7a	bab1afca1128	listed
-maarse-hostrules/src/games/tests.rs	pair	1	function	d72c18170e17	fb5bd74cc1fa	listed
-maarse-hostrules/src/games/tests.rs	repeats_are_ignored_and_a_lost_message_can_be_sent_again	1	function	983ddb25af4f	58a4478e8e69	listed
-maarse-hostrules/src/games/tests.rs	rock_paper_scissors_best_of_five	1	function	1f1cd77b33d8	e4eb7cea3db0	listed
-maarse-hostrules/src/games/tests.rs	some_turn	1	function	6ae62fdfc303	12c67867d52a	listed
-maarse-hostrules/src/games/tests.rs	tamper	1	function	4adf7fbff644	ba09a2951b82	listed
-maarse-hostrules/src/games/tests.rs	the_challenge_hides_the_choice	1	function	f6528cda9958	1c44ed6acf4d	listed
-maarse-hostrules/src/games/tests.rs	turn	1	function	feece5c0851a	1e295abf0d93	listed
-maarse-hostrules/src/games/tests.rs	value_of	1	function	34ca3d0284f7	0c82bfbb1ca1	listed
-maarse-hostrules/src/games/tests.rs	word_tiles_through_the_messages_with_a_preview	1	function	a8412a3a1d79	4d9d1cbcf2a7	listed
-maarse-hostrules/src/games/words.rs	<top>	1	top	fdd21587dff3	dd401288b106	listed
-maarse-hostrules/src/games/words.rs	<top>	2	top	c7b9b228d5ce	3a66ffc93e62	listed
-maarse-hostrules/src/games/words.rs	Act	1	type	03e818ef0a89	a2f74f52ff61	listed
-maarse-hostrules/src/games/words.rs	BLANK_CELL	1	const	66114aaca65c	6c9ddc22c0ef	listed
-maarse-hostrules/src/games/words.rs	BLANK_FLAG	1	const	56bf5188f3a6	96f4c2ec4b3a	listed
-maarse-hostrules/src/games/words.rs	BONUS	1	const	6a07d51f10df	a613caacb04f	listed
-maarse-hostrules/src/games/words.rs	CELLS	1	const	33b3c28211e1	75f2bf738258	listed
-maarse-hostrules/src/games/words.rs	CENTRE	1	const	cbd1c52737e4	f332464e03f0	listed
-maarse-hostrules/src/games/words.rs	Cell	1	type	852cfa5bcec0	20472af4055c	listed
-maarse-hostrules/src/games/words.rs	Do	1	type	0f3489453c4d	fa2b35fe91b2	listed
-maarse-hostrules/src/games/words.rs	Eval	1	type	88173d22f955	a30d3cf8e82e	listed
-maarse-hostrules/src/games/words.rs	LISTS	1	const	a4f395c5c38c	b32f2d06ad7c	listed
-maarse-hostrules/src/games/words.rs	Lang	1	type	d8e3b4fb35ee	15e304995060	listed
-maarse-hostrules/src/games/words.rs	Lang::blank	1	function	de0f6ad3e64b	c77b0a1a2374	listed
-maarse-hostrules/src/games/words.rs	Lang::index	1	function	4dcd841d4a6d	3e5e3fb37807	listed
-maarse-hostrules/src/games/words.rs	Lang::value	1	function	5fe7bce95a10	39d78507d817	listed
-maarse-hostrules/src/games/words.rs	Last	1	type	98029e64282d	7655fe257080	listed
-maarse-hostrules/src/games/words.rs	Link	1	type	76e854fb9760	de25c95d11ca	listed
-maarse-hostrules/src/games/words.rs	List	1	type	b7d4f4999c39	1131ea18af13	listed
-maarse-hostrules/src/games/words.rs	PASS	1	const	7089c337be48	4481c736f903	listed
-maarse-hostrules/src/games/words.rs	PLAY	1	const	824138dcf660	064dea644ef8	listed
-maarse-hostrules/src/games/words.rs	Problem	1	type	65ff24d6d574	58aabf56388c	listed
-maarse-hostrules/src/games/words.rs	Put	1	type	f34ed4f07c8f	b7511490fbc0	listed
-maarse-hostrules/src/games/words.rs	QUARTER	1	const	6d071927ed19	2619b1262b35	listed
-maarse-hostrules/src/games/words.rs	RACK	1	const	f7ab374de35b	a268265ab774	listed
-maarse-hostrules/src/games/words.rs	REVEAL	1	const	ce791195e129	b5ddea0dfb3d	listed
-maarse-hostrules/src/games/words.rs	REVEAL_FLAG	1	const	f80da986646e	96f4c2ec4b3a	listed
-maarse-hostrules/src/games/words.rs	SCORELESS	1	const	81014e166ad7	edc9ae4ab7fc	listed
-maarse-hostrules/src/games/words.rs	SIZE	1	const	24d506a35e00	f632602b21e3	listed
-maarse-hostrules/src/games/words.rs	SWAP	1	const	ce320975f559	6c9821ca7495	listed
-maarse-hostrules/src/games/words.rs	SWAP_MIN	1	const	b1b667d36db0	b160b9f81205	listed
-maarse-hostrules/src/games/words.rs	Words	1	type	4fb030b904d6	6254dc64c5d4	listed
-maarse-hostrules/src/games/words.rs	Words::after	1	function	0d583c3eebb4	429faea0f5e0	listed
-maarse-hostrules/src/games/words.rs	Words::apply	1	function	0de34ddb794f	a5f300b24f6b	listed
-maarse-hostrules/src/games/words.rs	Words::apply_move	1	function	6f050b6fd170	c293a65f70cc	listed
-maarse-hostrules/src/games/words.rs	Words::apply_put	1	function	375f14b75445	0011fbd83aa7	listed
-maarse-hostrules/src/games/words.rs	Words::compose	1	function	77a29efe1024	2fdef5af3ba7	listed
-maarse-hostrules/src/games/words.rs	Words::compose_move	1	function	49a3eadabe30	7da2f5c1a69b	listed
-maarse-hostrules/src/games/words.rs	Words::default	1	function	75438a891fc8	1d583715cf0d	listed
-maarse-hostrules/src/games/words.rs	Words::draw_own	1	function	96ebdfe03d61	dca666e2f1e5	listed
-maarse-hostrules/src/games/words.rs	Words::finish	1	function	fe718dce590a	a3c7f9424470	listed
-maarse-hostrules/src/games/words.rs	Words::finish_own_act	1	function	5e668b066928	8a17fcbe35a7	listed
-maarse-hostrules/src/games/words.rs	Words::forced	1	function	d5474aa3464d	250f72d5d420	listed
-maarse-hostrules/src/games/words.rs	Words::lang	1	function	6ea9293556d3	f443052102a4	listed
-maarse-hostrules/src/games/words.rs	Words::make_last	1	function	a776dac1fb85	74fc4a75f403	listed
-maarse-hostrules/src/games/words.rs	Words::mine_to_move	1	function	9129c0ad2977	85d6093d48bb	listed
-maarse-hostrules/src/games/words.rs	Words::open	1	function	74eb0aba7e1f	36518a6c6687	listed
-maarse-hostrules/src/games/words.rs	Words::opened	1	function	7bd30f40a8a8	28ab16d8c675	listed
-maarse-hostrules/src/games/words.rs	Words::outcome	1	function	aa2f5aec1e51	a6ed2229bcdb	listed
-maarse-hostrules/src/games/words.rs	Words::own_play	1	function	41309424974f	7e9fcb15373c	listed
-maarse-hostrules/src/games/words.rs	Words::parse	1	function	81d9b97a78db	7bb65e52401a	listed
-maarse-hostrules/src/games/words.rs	Words::picture	1	function	0c3f45a827a3	33842004603e	listed
-maarse-hostrules/src/games/words.rs	Words::preview	1	function	ec331e470a6f	34bb48ffaa32	listed
-maarse-hostrules/src/games/words.rs	Words::put_kinds	1	function	09c8e9fe34da	a617b57e1235	listed
-maarse-hostrules/src/games/words.rs	Words::refill	1	function	57faddb0554a	534d46ed20c5	listed
-maarse-hostrules/src/games/words.rs	Words::replay	1	function	e12e20fdbd75	e9f80f4b0e75	listed
-maarse-hostrules/src/games/words.rs	Words::reveal_bytes	1	function	3b34f0bacbc5	f9ffbc85c6ee	listed
-maarse-hostrules/src/games/words.rs	Words::total	1	function	dc3c1a78c251	665964ee530b	listed
-maarse-hostrules/src/games/words.rs	Words::turn	1	function	b6d26094b250	b1dc74120bd8	listed
-maarse-hostrules/src/games/words.rs	Words::value	1	function	8f9d7209e583	fb00e25ce8f5	listed
-maarse-hostrules/src/games/words.rs	Words::view	1	function	ada9bbae8201	03c4ae93dc79	listed
-maarse-hostrules/src/games/words.rs	Words::within_bag	1	function	9bcd41eec1e1	79be6cdcaa65	listed
-maarse-hostrules/src/games/words.rs	bad	1	function	21b556f0760e	4c84415e7aac	listed
-maarse-hostrules/src/games/words.rs	draw	1	function	a8f59277d46e	67da8b3f1e95	listed
-maarse-hostrules/src/games/words.rs	evaluate	1	function	4bddb6665ec1	66f76a630ab6	listed
-maarse-hostrules/src/games/words.rs	impl Default for Words	1	type	568e46bd6dfe	33ffa2d9d991	listed
-maarse-hostrules/src/games/words.rs	impl Lang	1	type	e18560706112	4f018aaae453	listed
-maarse-hostrules/src/games/words.rs	impl Rules for Words	1	type	692479e56fb3	300aa8efb307	listed
-maarse-hostrules/src/games/words.rs	impl Words	1	type	1da11e59e875	f9a5be41b266	listed
-maarse-hostrules/src/games/words.rs	impl Words	2	type	ca16373d0f00	f9a5be41b266	listed
-maarse-hostrules/src/games/words.rs	lang_by_code	1	function	05bddcf8f5ea	0e39c65e37f8	listed
-maarse-hostrules/src/games/words.rs	langs	1	function	e62d80d52584	44bf99dc9f02	listed
-maarse-hostrules/src/games/words.rs	languages	1	function	8df9fffc1b5b	ff00d91b46b0	listed
-maarse-hostrules/src/games/words.rs	letter_of	1	function	9eceb6e3985f	1db2bd4c5cfe	listed
-maarse-hostrules/src/games/words.rs	link_of	1	function	78201f923c50	e49a5b6b540f	listed
-maarse-hostrules/src/games/words.rs	list_for	1	function	914a7867ff6f	9e617bd95637	listed
-maarse-hostrules/src/games/words.rs	parse_list	1	function	95c4d0cd8d33	440692b619b3	listed
-maarse-hostrules/src/games/words.rs	premium	1	function	a16d7528d133	4a869cda6de8	listed
-maarse-hostrules/src/games/words.rs	run	1	function	7836e98cbe92	787a26c5711d	listed
-maarse-hostrules/src/games/words.rs	seed32	1	function	8fd82e3edd3d	f69be86382bf	listed
-maarse-hostrules/src/games/words.rs	set_word_list	1	function	3a78d86d2d5e	5932e6c813be	listed
-maarse-hostrules/src/games/words.rs	take	1	function	0b2b04846f6c	100e49eab87a	listed
-maarse-hostrules/src/games/words.rs	word_list_fingerprint	1	function	6aef7346d4eb	f2c44efda8f7	listed
-maarse-hostrules/src/games/words/tests.rs	<top>	1	top	438d38b8af66	5d9f812e6d69	listed
-maarse-hostrules/src/games/words/tests.rs	CTX	1	const	436d06210b00	196414bd4e6d	listed
-maarse-hostrules/src/games/words/tests.rs	a_different_word_list_blocks_the_accept	1	function	a74aeaa38cd7	d6671e6a6f84	listed
-maarse-hostrules/src/games/words/tests.rs	a_tile_that_was_never_in_the_rack_is_caught_at_the_reveal	1	function	bc145b91bde1	89313d733a22	listed
-maarse-hostrules/src/games/words/tests.rs	a_whole_game_ends_with_a_reveal_and_both_sides_agree	1	function	edf792a269b9	7e4f1bc921cb	listed
-maarse-hostrules/src/games/words/tests.rs	a_wrong_seed_in_a_reveal_is_refused	1	function	6bd4e54e5122	c4f245a4b594	listed
-maarse-hostrules/src/games/words/tests.rs	bad_moves_are_refused_with_a_reason	1	function	10d0c3484e26	89f70aad3bab	listed
-maarse-hostrules/src/games/words/tests.rs	best	1	function	337fecf27930	0722973d03f3	listed
-maarse-hostrules/src/games/words/tests.rs	board_with	1	function	bccc78e1da9a	bd2b5f10724a	listed
-maarse-hostrules/src/games/words/tests.rs	both_bags_are_separate_and_the_draw_depends_on_both_secrets	1	function	7e74a6e60229	d8ccfca7cc89	listed
-maarse-hostrules/src/games/words/tests.rs	every_language_has_one_hundred_tiles_and_the_right_letters	1	function	5e41876ada06	1c4490fe73a5	listed
-maarse-hostrules/src/games/words/tests.rs	greedy	1	function	f35b11a176f2	175149239b78	listed
-maarse-hostrules/src/games/words/tests.rs	moves_that_break_the_rules_are_ignored_and_change_nothing	1	function	fa039b334171	7337a60cd32c	listed
-maarse-hostrules/src/games/words/tests.rs	passing_six_times_ends_the_game_and_swapping_is_checked_at_the_end	1	function	27f764306fef	aebbe00ea68c	listed
-maarse-hostrules/src/games/words/tests.rs	put	1	function	74df77faa7cb	2d6f22fd3746	listed
-maarse-hostrules/src/games/words/tests.rs	rng	1	function	62ac0d1047d1	9c8c727bae0e	listed
-maarse-hostrules/src/games/words/tests.rs	scoring_counts_premiums_only_for_new_tiles_and_cross_words	1	function	9056552c7a7f	0a49ed2d0708	listed
-maarse-hostrules/src/games/words/tests.rs	send	1	function	fe2d7e07a1be	986b97704f55	listed
-maarse-hostrules/src/games/words/tests.rs	seven_tiles_earn_the_bonus	1	function	a131659e321d	6d136c76617b	listed
-maarse-hostrules/src/games/words/tests.rs	start	1	function	e07883544513	1689a1d34654	listed
-maarse-hostrules/src/games/words/tests.rs	the_premium_squares_are_even_and_the_middle_counts_double	1	function	ad04ede2cde0	71bcf9d2e2dc	listed
-maarse-hostrules/src/games/words/tests.rs	tiny	1	function	ee6ccd2dd5d2	25c276434563	listed
-maarse-hostrules/src/games/words/tests.rs	we_cannot_play_tiles_we_do_not_hold_or_swap_a_small_bag	1	function	c168f8869d42	de3aab5b973c	listed
-maarse-hostrules/src/games/words/tests.rs	what_the_other_side_sees_holds_no_tiles_of_ours	1	function	cf3ef3d1cd84	b6b9d105db54	listed
-maarse-hostrules/src/guard.rs	<top>	1	top	e03926269cd8	7505e6177f44	listed
-maarse-hostrules/src/guard.rs	BAN_INVALID_MS	1	const	5c671f83e3e6	1974c6982581	listed
-maarse-hostrules/src/guard.rs	BAN_RATE_MS	1	const	d0383499b1f8	5422bb11ad6d	listed
-maarse-hostrules/src/guard.rs	BYTES_PER_S	1	const	ea5685df6dc6	affcec6c7558	listed
-maarse-hostrules/src/guard.rs	BYTE_BURST	1	const	a76265fcc90f	7d0308558b17	listed
-maarse-hostrules/src/guard.rs	Ban	1	type	574586e55b10	9c2c60276664	listed
-maarse-hostrules/src/guard.rs	DHT_PER_MIN	1	const	92286ea5400f	f235264b7fa1	listed
-maarse-hostrules/src/guard.rs	DHT_WINDOW_MS	1	const	c80c6dfe78b0	049b991a46c3	listed
-maarse-hostrules/src/guard.rs	DROPS_BEFORE_BAN	1	const	dbc498ebec9b	cb302e3a1410	listed
-maarse-hostrules/src/guard.rs	DhtWindow	1	type	6db20bfe08a9	dc1548bbee7c	listed
-maarse-hostrules/src/guard.rs	DhtWindow::allow	1	function	11ebcec26890	e1092cdd17e9	listed
-maarse-hostrules/src/guard.rs	DhtWindow::live	1	function	3a7f994b228e	e9e85563c972	listed
-maarse-hostrules/src/guard.rs	DhtWindow::new	1	function	c85999811e63	6c114f6d9fcd	listed
-maarse-hostrules/src/guard.rs	INVALID_BEFORE_BAN	1	const	4aaa6ca9d85b	c96426dd8f8a	listed
-maarse-hostrules/src/guard.rs	LinkRate	1	type	9fb14954bb04	a440f2f1b0ee	listed
-maarse-hostrules/src/guard.rs	LinkRate::allow	1	function	b12746b0dbf6	c0c4c8ec86cd	listed
-maarse-hostrules/src/guard.rs	LinkRate::new	1	function	196b90d36f63	2152c961edae	listed
-maarse-hostrules/src/guard.rs	LinkRate::on_invalid	1	function	5c685a1660a9	62e1d3116aca	listed
-maarse-hostrules/src/guard.rs	LinkRate::on_packet	1	function	72312099f620	91c460e9ea9c	listed
-maarse-hostrules/src/guard.rs	MAX_PER_IP	1	const	c94e1c5985b7	69edf271d1c7	listed
-maarse-hostrules/src/guard.rs	MAX_TOTAL	1	const	3df1e5fee221	479faea438e1	listed
-maarse-hostrules/src/guard.rs	Net	1	type	6af052e207ec	5fab91473f56	listed
-maarse-hostrules/src/guard.rs	Net::contains	1	function	a4ddfa72d1cb	8f778b3dc1f4	listed
-maarse-hostrules/src/guard.rs	Net::contains::bits	1	function	2385a19b1adb	7cac39595c40	listed
-maarse-hostrules/src/guard.rs	Net::fmt	1	function	179aa54ae61d	8a817249948c	listed
-maarse-hostrules/src/guard.rs	Net::parse	1	function	1179f46c3a14	7113b65d8215	listed
-maarse-hostrules/src/guard.rs	PACKETS_PER_S	1	const	fe525db602b8	b88e2c697b30	listed
-maarse-hostrules/src/guard.rs	PACKET_BURST	1	const	74b137957c92	e16bef38da1f	listed
-maarse-hostrules/src/guard.rs	exempt	1	function	88bfb1bde00d	985980b1fc79	listed
-maarse-hostrules/src/guard.rs	impl DhtWindow	1	type	53e157734512	5db2d78cfc1a	listed
-maarse-hostrules/src/guard.rs	impl Display for Net	1	type	e644e6ca80a8	f3589b252d54	listed
-maarse-hostrules/src/guard.rs	impl LinkRate	1	type	f1ec2d7c1675	9196c6c14ca3	listed
-maarse-hostrules/src/guard.rs	impl Net	1	type	8229e5cbd49b	f075cb4a1a7b	listed
-maarse-hostrules/src/guard.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	listed
-maarse-hostrules/src/guard.rs	tests::bans	1	function	e80ec3fdc56a	61c941d9b461	listed
-maarse-hostrules/src/guard.rs	tests::bytes_limit_too	1	function	f69c0b41b91d	cf25a6af1cb8	listed
-maarse-hostrules/src/guard.rs	tests::dht_window	1	function	7e2bae32f404	b9ccc859d42f	listed
-maarse-hostrules/src/guard.rs	tests::loopback_is_exempt	1	function	9343565d3e65	c86ab93cea34	listed
-maarse-hostrules/src/guard.rs	tests::nets_match	1	function	b3a0ed26209b	10d0e797dfac	listed
-maarse-hostrules/src/guard.rs	tests::rate_limit_allows_bursts_and_then_drops	1	function	268c2221bf78	cfa81161f301	listed
-maarse-hostrules/src/history.rs	<top>	1	top	b039c3506492	1155c68e2e97	listed
-maarse-hostrules/src/history.rs	CMD_DELETE	1	const	e7200c20516e	d8d1234aefbf	listed
-maarse-hostrules/src/history.rs	CMD_GET_HISTORY	1	const	1cdaaa956cca	e1ac30c7fd4d	listed
-maarse-hostrules/src/history.rs	CMD_GET_READ_STATE	1	const	8e84f4488e0c	3313cadab967	listed
-maarse-hostrules/src/history.rs	CMD_MARK_READ	1	const	a3bab06a964c	dfc5a5a1539a	listed
-maarse-hostrules/src/history.rs	DEL_CONVERSATION	1	const	127b9602f858	2630f9ef7fd9	listed
-maarse-hostrules/src/history.rs	DEL_OUTGOING	1	const	ce510f7d4fb4	53ecdce4432c	listed
-maarse-hostrules/src/history.rs	EV_DELETED	1	const	205418c5c858	d46dc7e4dba2	listed
-maarse-hostrules/src/history.rs	EV_END	1	const	7206e7be26bd	85cd1162d1d5	listed
-maarse-hostrules/src/history.rs	EV_INFO	1	const	964faa72d464	9ce074c25dc5	listed
-maarse-hostrules/src/history.rs	EV_ITEM	1	const	24bfa4b9e08e	276cc5c3f9f4	listed
-maarse-hostrules/src/history.rs	EV_READ_MARK	1	const	12642f4459e5	c4d7a83cc14e	listed
-maarse-hostrules/src/history.rs	FLAG_LIVE	1	const	f28615b341f3	2630f9ef7fd9	listed
-maarse-hostrules/src/history.rs	FLAG_OUTGOING	1	const	b3bab9114ed6	53ecdce4432c	listed
-maarse-hostrules/src/history.rs	HistCmd	1	type	f3e88012f366	902f624d1b27	listed
-maarse-hostrules/src/history.rs	Item	1	type	beaf660e4726	0a096a0a81c3	listed
-maarse-hostrules/src/history.rs	KIND_CHANNEL	1	const	cc9be02ff383	2630f9ef7fd9	listed
-maarse-hostrules/src/history.rs	KIND_DIRECT	1	const	32bcccf29ae6	53ecdce4432c	listed
-maarse-hostrules/src/history.rs	KIND_FILE	1	const	c967ab2d81a5	6470db2ac7ef	listed
-maarse-hostrules/src/history.rs	MAX_CONTENT	1	const	ccba70789495	741dac1557ce	listed
-maarse-hostrules/src/history.rs	MAX_PAGE	1	const	28f9d962c3a5	34f49a8cd4c5	listed
-maarse-hostrules/src/history.rs	ST_ACKED	1	const	2ffd452dbd37	2630f9ef7fd9	listed
-maarse-hostrules/src/history.rs	ST_CARRIED	1	const	d9d4718b94b7	f16f4e919580	listed
-maarse-hostrules/src/history.rs	ST_DEPOSITED	1	const	dee4b3ff2575	6470db2ac7ef	listed
-maarse-hostrules/src/history.rs	ST_HELD	1	const	906c8d600469	d3fac544d081	listed
-maarse-hostrules/src/history.rs	ST_RECEIVED	1	const	14cd09cdfb4e	7c31aedc189d	listed
-maarse-hostrules/src/history.rs	ST_SENT	1	const	de1a1864eb60	53ecdce4432c	listed
-maarse-hostrules/src/history.rs	ST_UNPROVEN	1	const	ae00faccf954	07359e3abf39	listed
-maarse-hostrules/src/history.rs	code_tests	1	module	3f983a31af52	6834c5145098	listed
-maarse-hostrules/src/history.rs	code_tests::history_event_codes_are_distinct_from_companion_events	1	function	8e25f0501521	31a613e7de51	listed
-maarse-hostrules/src/history.rs	end_frame	1	function	7a2fdaeb55ff	d472318ef48b	listed
-maarse-hostrules/src/history.rs	file_content	1	function	b9a70d73b4c0	2bd9a2454d30	listed
-maarse-hostrules/src/history.rs	frame	1	function	842b99d475c7	f7e5dd8a8437	listed
-maarse-hostrules/src/history.rs	is_history_command	1	function	e05a4a9cd089	cacbc8abc13a	listed
-maarse-hostrules/src/history.rs	is_page_file	1	function	faf6809a0cd4	276ff33a1ba3	listed
-maarse-hostrules/src/history.rs	item_frame	1	function	22af42807e3a	cf7a8de5cb2e	listed
-maarse-hostrules/src/history.rs	parse_command	1	function	58d40e656bac	72be0801fe64	listed
-maarse-hostrules/src/history.rs	read_mark_frame	1	function	a194d372ddb0	db2e8127061b	listed
-maarse-hostrules/src/lib.rs	<top>	1	top	0e29b7a8ef99	7e9a2d4a77a0	listed
-maarse-hostrules/src/pagelock.rs	<top>	1	top	7740f49cb51d	1155c68e2e97	listed
-maarse-hostrules/src/pagelock.rs	BOARD_EVERY_S	1	const	b7fc334014f4	85f7c7f13606	listed
-maarse-hostrules/src/pagelock.rs	BOARD_KEEP	1	const	8c1cc0087283	0535e2b3c36f	listed
-maarse-hostrules/src/pagelock.rs	Lock	1	type	656ff899de87	36540a59d11b	listed
-maarse-hostrules/src/pagelock.rs	Lock::applies	1	function	0d2d143c943f	e1e180a957bf	listed
-maarse-hostrules/src/pagelock.rs	Lock::locked	1	function	920598838215	e38838611c44	listed
-maarse-hostrules/src/pagelock.rs	b64url	1	function	3236d008c65b	f090025c074e	listed
-maarse-hostrules/src/pagelock.rs	board_line	1	function	0711f157b645	a6e687e43144	listed
-maarse-hostrules/src/pagelock.rs	clean_note	1	function	7fbc98b88966	6d1d3cf3e911	listed
-maarse-hostrules/src/pagelock.rs	has_board	1	function	75e5402e9d76	449b551439bc	listed
-maarse-hostrules/src/pagelock.rs	hex	1	function	f4a0bcff292a	27aaa5511444	listed
-maarse-hostrules/src/pagelock.rs	impl Lock	1	type	f7e02da45d2f	d6777689d9b1	listed
-maarse-hostrules/src/pagelock.rs	is_note	1	function	ac78e0491cad	3234a49cb699	listed
-maarse-hostrules/src/pagelock.rs	lock_folders	1	function	a84c8de3e24e	9d0fa3d01734	listed
-maarse-hostrules/src/pagelock.rs	lock_of	1	function	c8705d89f045	c7efc959e09b	listed
-maarse-hostrules/src/pagelock.rs	may_note	1	function	50a2239dbeca	7fb80c52098f	listed
-maarse-hostrules/src/pagelock.rs	note_line	1	function	bdcbcec8e9ff	c5b5d6b2b17b	listed
-maarse-hostrules/src/pagelock.rs	outside_code	1	function	53294482fd47	cde77d85988c	listed
-maarse-hostrules/src/pagelock.rs	parse_date	1	function	a65f5bf60b98	388cc9c47af1	listed
-maarse-hostrules/src/pagelock.rs	parse_hex	1	function	5d0afb15351f	65e8064cc706	listed
-maarse-hostrules/src/pagelock.rs	preview_from_pixels	1	function	460edd1cfaa6	3508265a3309	listed
-maarse-hostrules/src/pagelock.rs	refused_page	1	function	998af9dc5bda	c3ca906eaacb	listed
-maarse-hostrules/src/pagelock.rs	strip_locks	1	function	47d4c9dbd5d4	93e450049ba5	listed
-maarse-hostrules/src/pagelock.rs	tests	1	module	b7d4551d8533	8cc56f39fcda	listed
+maarse-hostrules/src/games/chess/tests.rs	promotion_to_any_piece	1	function	6869bcb531af	9510c2a853eb	read	reader-F		not needed	Promotion to any of four pieces.
+maarse-hostrules/src/games/chess/tests.rs	stalemate	1	function	3131aedfbeda	ca33165cb0db	read	reader-F		not needed	A stalemate is a draw.
+maarse-hostrules/src/games/chess/tests.rs	the_board_is_turned_to_the_player	1	function	2401cb180771	28335e22a1a0	read	reader-F		not needed	The board is turned to the player and preview changes nothing.
+maarse-hostrules/src/games/chess/tests.rs	threefold_repetition_is_a_draw	1	function	c31dd8907394	bc7f6726f86b	read	reader-F		not needed	Threefold repetition is a draw, castling rights counting.
+maarse-hostrules/src/games/chess/tests.rs	too_little_material_is_a_draw	1	function	11cd66a774c7	10137ef24a2b	read	reader-F		not needed	Too little material is a draw.
+maarse-hostrules/src/games/fair.rs	<top>	1	top	22b1e40a3ce7	a239ed260f82	read	reader-F		not needed
+maarse-hostrules/src/games/fair.rs	LINK	1	const	84d68b41210d	74dc2a8d81f1	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	Link	1	type	55acb0d27636	f4af5cb7c980	read	reader-F		not needed
+maarse-hostrules/src/games/fair.rs	Stream	1	type	428979d912d2	677975f0f882	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	Stream::below	1	function	473eac5a84c9	776b7ce8d28f	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	Stream::byte	1	function	86cb4d9d9799	f1bd8bc9e31c	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	Stream::new	1	function	6857f4c512ba	a6a06ee7234d	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	TURNS	1	const	67b5fa07b46a	52d558497723	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	cut	1	function	f2d38fe0032a	52756044c4b9	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	follows	1	function	42d6618fec23	2e3e07c4bd2c	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	hash	1	function	13d0662277d3	c4f1b79a1bc0	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	impl Stream	1	type	9494ca2c6f89	995558d2dc59	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	link	1	function	ed5f9901d17f	923c19307527	read	reader-F		comment
+maarse-hostrules/src/games/fair.rs	tests	1	module	cf3d9d7d08a0	8cc56f39fcda	read	reader-F		not needed	Tests of the chain and the number stream.
+maarse-hostrules/src/games/fair.rs	tests::a_chain_checks_every_value_and_refuses_another	1	function	efdee628b439	ca8730451128	read	reader-F		not needed	A chain checks every value.
+maarse-hostrules/src/games/fair.rs	tests::both_values_decide_and_the_numbers_are_even	1	function	5024ec3802b3	4a068090b621	read	reader-F		not needed	Both values decide the dice and the numbers are even.
+maarse-hostrules/src/games/four.rs	<top>	1	top	5b8d39bcbbed	281aa3039083	read	reader-F		not needed
+maarse-hostrules/src/games/four.rs	COLS	1	const	7e02359a780f	a268265ab774	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four	1	type	ea7ad2458612	e7c012c52020	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::apply	1	function	f7ed17fe09d8	e571c49a00a7	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::compose	1	function	18eaf47b6ce6	bc394a66678a	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::default	1	function	7cd53c796571	4cbdd76be38a	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::drop_disc	1	function	6369ac0d9a66	a879dd22d8fa	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::line	1	function	3cfdde7e6e68	3e812609b6bd	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::open	1	function	b1b72930ce44	147259a2bce0	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::opened	1	function	95298c3658e7	11c8e6f222e2	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::outcome	1	function	961553505b11	86161dce9269	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::turn	1	function	7980f966e267	64fbdc3b343c	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	Four::view	1	function	9e568d7965bf	c746829463d7	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	ROWS	1	const	085a98771767	2a6b2575d5bc	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	impl Default for Four	1	type	f2f64a67c42d	279d1cbe0eb9	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	impl Four	1	type	02ca5dd8f7a0	05121b319960	read	reader-F		comment
+maarse-hostrules/src/games/four.rs	impl Rules for Four	1	type	3d99554fe35b	c5b5ab667069	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	<top>	1	top	2559a508f83b	5f3ab3f77778	read	reader-F		not needed
+maarse-hostrules/src/games/mod.rs	ANSWER_EVERY	1	const	ed37b6881bdd	7ee2d7d1ac1a	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	B64	1	const	045ffc11571e	6f8ce12e292a	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Board	1	type	251e4603177f	5e1f7192df21	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Board::code	1	function	5c9014ad676a	e0cd5b108e4a	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Board::new	1	function	69afdb38d3bb	713b1a38b0b6	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Board::read	1	function	47e240b853cb	ab16be231564	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Board::rules	1	function	2c6fd1201259	33524cbec520	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	CHALLENGE	1	const	d157d4237983	4481c736f903	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	CHALLENGE_AGE	1	const	0505af49ebec	df469f13fbbc	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Ctx	1	type	5f9772492226	aea497d73e7c	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	DECLINE	1	const	0a554f2806da	064dea644ef8	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	End	1	type	991f6f4877df	ea45dc9b5b80	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Game	1	type	690d25677456	2ef850540fc4	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Game::new	1	function	a823f81cdc8f	85fe260e837a	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Game::over	1	function	41abe55d833f	14c4c3977b9b	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Game::status	1	function	33a86704cbf9	d0f9c815d442	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Game::unanswered	1	function	fdb786416c45	52741ec71b6d	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Game::view	1	function	8b96932739d1	c7e6bc883252	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Handled	1	type	6e4af1941af2	2dc07ddd1d14	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	INVITATION_LIFETIME_S	1	const	5cdd898a5ced	600d2b2c1edb	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	KINDS	1	const	7be0e34dc21c	caa95f9fbba4	read	reader-F		not needed
+maarse-hostrules/src/games/mod.rs	Kind	1	type	5d70da601515	94d0754b7134	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	MARK	1	const	4f2808adbe1e	1f7c203e7081	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	MAX_GAMES	1	const	3c41bcbfa4cf	8f249c5859b8	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	MAX_INVITES	1	const	eea01638399d	3ea1e886dd29	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	NUDGE	1	const	2aaf077747a9	96f4c2ec4b3a	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	PLAY	1	const	52b980acf515	6c9821ca7495	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	PREV	1	const	b7ef2ff54ba7	2a6b2575d5bc	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	RESIGN	1	const	03e129f8f8ee	b5ddea0dfb3d	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Request	1	type	0d767c5886a8	c54183c0935c	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Rules	1	type	2f9e86cf914a	ec3fcb2d2fdb	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Rules::forced	1	function	cc6079fb003a	7e4b4a34ca6e	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Rules::preview	1	function	229aac6e06eb	6052ea0323c0	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run	1	type	0c85d3d0f7c9	60d2982df799	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::add	1	function	1e7e70bea1b7	859d61262e62	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::answer	1	function	d7a28d6b620d	ca850f26c99b	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::challenge	1	function	0e154336f047	ed3f8d48531d	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::expire_invitations	1	function	9ccdaabd7154	64f9a0004186	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::find	1	function	4d7895a0c973	c4acf148bd3e	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::open_invites	1	function	809b3921c2e9	0952e98060b1	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::out	1	function	8c327eca07fa	15b832c5f8c2	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::play	1	function	52fc596f2a72	c080f89b9030	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::receive	1	function	65d1b2a686aa	8cea9bbdc124	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::receive_challenge	1	function	52e1be31c895	e1ff1bbc9186	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::receive_own	1	function	ff9581970e06	543e8c8a6153	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::rehome	1	function	1cb77e098728	6c686d7fee57	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::request	1	function	0558e376c5c2	f8b0cc312d93	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::stop	1	function	82e36dbd7d6a	2c4be9b9464f	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Run::warn	1	function	e41dce399047	ee34212ac17a	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Store	1	type	6f1876eb5d54	80c190e441f2	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Wire	1	type	2c338471e5cc	12d68eab8864	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Wire::decode	1	function	4562e8d1c5d9	459a618e484f	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Wire::encode	1	function	1b1c6eb057a0	5021f0feaf8f	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Wire::print	1	function	1a4d9d439d39	eb25ffc78d1d	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	Wire::short	1	function	88525d5fdb5e	9d3bc88ab6e8	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	b64	1	function	bf3fef4c7962	da6fb4390fff	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	first_head	1	function	ccdc332f99fa	41b92a286d89	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	handle	1	function	86ac995ab1f7	2c7d8f5e30e6	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	id_text	1	function	8935a977efe9	60419f865041	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	impl Board	1	type	4ca410703147	1624c994a0f4	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	impl Game	1	type	0e689424109e	c5e1b92c35e9	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	impl Run	1	type	9128ac2a3986	9049ecf55f3b	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	impl Wire	1	type	3fa12fd3111e	4f6bc60b7999	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	message	1	function	d1f42a87aa45	983203a1c528	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	next_head	1	function	9199b9e14c92	cb63a0f71eb9	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	parse_text	1	function	c8d3a0fb21c1	d8a3ef663f90	read	reader-F		comment
+maarse-hostrules/src/games/mod.rs	unb64	1	function	aa5cfd0b5297	7c5ff1d613e8	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	<top>	1	top	c26e1a92c1e6	9cd5f35ffb3a	read	reader-F		not needed
+maarse-hostrules/src/games/rps.rs	COMMIT	1	const	4552ade31f0a	d7386ca24afa	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	NAMES	1	const	25668c0e6e8f	f90646285e60	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps	1	type	e78b91b5984c	f788cdf15869	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::apply	1	function	37d07624b8ba	33a4f660ac76	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::compose	1	function	8b5cd4aa8d99	35578b75e66c	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::forced	1	function	7bee75e56715	28b6e06e7e5e	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::hide	1	function	abbecc275427	1169bb51df0d	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::last_round	1	function	2eedd20b0bec	318aaaceddc2	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::open	1	function	5b21d9b21d7f	11f23cb7b684	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::opened	1	function	c986435946e2	931b7ef11cde	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::outcome	1	function	b5023f0e9e40	857ea62bc88a	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::turn	1	function	8f401da625b2	f91601bfeaf3	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::unrevealed	1	function	c8bbd72878fe	699e3079baf2	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	Rps::view	1	function	773b73655ebb	db19e0a55652	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	SALT	1	const	83bca023790e	3dc939f32006	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	WINS	1	const	13c1860d9c6c	b5ddea0dfb3d	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	beats	1	function	5818db0f9e50	e4be3c1b1667	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	commitment	1	function	f7984c5ab02e	0e793268e2b4	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	impl Rps	1	type	a33b50a05d06	e1ef733d69ab	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	impl Rules for Rps	1	type	0e103383ef37	43a838a0523b	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	parse	1	function	093bacfb8d03	1415937a2b4f	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	score	1	function	6ada7d8dcc53	bb249643e914	read	reader-F		comment
+maarse-hostrules/src/games/rps.rs	winner	1	function	e9c05b2096b0	faa17f32c254	read	reader-F		comment
+maarse-hostrules/src/games/tests.rs	<top>	1	top	eac3a52bfbfd	5d9f812e6d69	read	reader-F		not needed	Protocol tests of the games, two sides exchanging messages.
+maarse-hostrules/src/games/tests.rs	A	1	const	50dc09c6ed9a	6ab7e863cb3b	read	reader-F		not needed	Test address A.
+maarse-hostrules/src/games/tests.rs	A_DEVICE	1	const	38978dd3e0b8	523b2fe1978b	read	reader-F		not needed	Test address of a linked device.
+maarse-hostrules/src/games/tests.rs	B	1	const	8078dbfb651d	0172f21f3728	read	reader-F		not needed	Test address B.
+maarse-hostrules/src/games/tests.rs	C	1	const	4fccdee22d37	e8e15aaa4bbf	read	reader-F		not needed	Test address C.
+maarse-hostrules/src/games/tests.rs	Pick	1	type	e437126bea96	8206f483ceba	read	reader-F		not needed	A fixed pseudo random picker.
+maarse-hostrules/src/games/tests.rs	Pick::of	1	function	8e7e0539efad	4645674402f1	read	reader-F		not needed	Next pick below n.
+maarse-hostrules/src/games/tests.rs	Reply	1	type	7ee0353702cc	077178732ce0	read	reader-F		not needed	The answer of one request.
+maarse-hostrules/src/games/tests.rs	Reply::games	1	function	fedce73408f6	6c7140e1f10d	read	reader-F		not needed	Games in a reply.
+maarse-hostrules/src/games/tests.rs	Reply::one	1	function	351b55fe4bc1	2ea242382953	read	reader-F		not needed	The single text to send.
+maarse-hostrules/src/games/tests.rs	Reply::sent	1	function	707b9f467b37	30af5ec6443d	read	reader-F		not needed	Texts to send in a reply.
+maarse-hostrules/src/games/tests.rs	Side	1	type	8dc082174b07	33a334dddb86	read	reader-F		not needed	One side of a test game.
+maarse-hostrules/src/games/tests.rs	Side::act	1	function	551274078812	00d282e4c19e	read	reader-F		not needed	An operation on the first game.
+maarse-hostrules/src/games/tests.rs	Side::ask	1	function	50902ad8b162	9ab63416a868	read	reader-F		not needed	Sends a request with a seeded random source.
+maarse-hostrules/src/games/tests.rs	Side::challenge	1	function	d410e409f4bb	b5b303b988c4	read	reader-F		not needed	Sends a challenge.
+maarse-hostrules/src/games/tests.rs	Side::game	1	function	d0adf4561b05	0d86fb92cd56	read	reader-F		not needed	First game in the list.
+maarse-hostrules/src/games/tests.rs	Side::new	1	function	a2f418c22fba	8a4aca31a1e7	read	reader-F		not needed	A side with empty store.
+maarse-hostrules/src/games/tests.rs	Side::receive	1	function	38517be1461f	f3f1cbbd137c	read	reader-F		not needed	Delivers a text.
+maarse-hostrules/src/games/tests.rs	Side::status	1	function	abd1e8af584d	1d19ec3fbd52	read	reader-F		not needed	Status of the first game.
+maarse-hostrules/src/games/tests.rs	a_cancel_that_overtakes_its_challenge	1	function	e901d6d3a748	0484c5cb1118	read	reader-F		not needed	A cancel before its challenge.
+maarse-hostrules/src/games/tests.rs	a_false_reveal_does_not_count	1	function	4c1bd1e42af9	606433a8df0e	read	reader-F		not needed	A false reveal is refused.
+maarse-hostrules/src/games/tests.rs	a_full_list_drops_invitations_before_games_in_progress	1	function	6bc22d5f41cb	777929b2e3cd	read	reader-F		not needed	A full list drops invitations first.
+maarse-hostrules/src/games/tests.rs	a_game_offered_to_a_linked_device_is_answered_from_the_account	1	function	7c7706c2de91	48df5d7e4db1	read	reader-F		not needed	A linked device game moves to the account address.
+maarse-hostrules/src/games/tests.rs	a_game_offered_to_the_account_is_answered_from_a_linked_device	1	function	905976852784	cc510a2f1606	read	reader-F		not needed	A game to the account is answered from a device.
+maarse-hostrules/src/games/tests.rs	a_lost_challenge_answer_and_a_lost_resignation	1	function	122297c801a9	7ecdca6519ff	read	reader-F		not needed	A lost answer and a lost resignation.
+maarse-hostrules/src/games/tests.rs	a_removed_game_does_not_come_back_from_the_history	1	function	30fb2bbcd7af	bd600451bbdf	read	reader-F		not needed	A removed game stays gone.
+maarse-hostrules/src/games/tests.rs	an_unanswered_invitation_expires_after_a_week	1	function	65276c0a7c20	5cec0fbd4b10	read	reader-F		not needed	Invitations expire.
+maarse-hostrules/src/games/tests.rs	another_screen_playing_stops_this_one	1	function	2dc62d0276b1	b86c887c93c6	read	reader-F		not needed	Another screen stops this one.
+maarse-hostrules/src/games/tests.rs	another_sender_cannot_touch_a_game	1	function	25f4795144ed	ee85591857bb	read	reader-F		not needed	Messages from another sender are ignored.
+maarse-hostrules/src/games/tests.rs	b_id	1	function	f86107e6bc47	a17ebbdb7826	read	reader-F		not needed	Game ID of a message.
+maarse-hostrules/src/games/tests.rs	backgammon	1	function	2b03d2514343	400a92ca2bc1	read	reader-F		not needed	Accepted backgammon game.
+maarse-hostrules/src/games/tests.rs	backgammon_cheating_is_refused	1	function	63bace63ec09	fe6c66473ae1	read	reader-F		not needed	Backgammon cheating is refused.
+maarse-hostrules/src/games/tests.rs	backgammon_dice_cannot_be_chosen_rerolled_or_seen_early	1	function	20ad8a427f4a	dc12cbc56a7c	read	reader-F		not needed	Dice cannot be chosen or seen early.
+maarse-hostrules/src/games/tests.rs	backgammon_games_to_the_end_with_the_same_dice_on_both_sides	1	function	c93bf3481818	d3c0dfddae07	read	reader-F		not needed	Whole backgammon games.
+maarse-hostrules/src/games/tests.rs	backgammon_preview_changes_nothing_and_a_lost_turn_is_sent_unchanged	1	function	294417250aee	b9d0fbe4eab4	read	reader-F		not needed	Preview and resending a turn.
+maarse-hostrules/src/games/tests.rs	base64_round_trip	1	function	ffabcf2fcf7d	ae38ade207fd	read	reader-F		not needed	Base64 round trip.
+maarse-hostrules/src/games/tests.rs	chess_draw_by_agreement_and_illegal_moves	1	function	06a0c5bfa2c6	dad027fd1902	read	reader-F		not needed	Chess draw and illegal moves.
+maarse-hostrules/src/games/tests.rs	chess_to_checkmate_in_two_bytes_a_move	1	function	6848b1254ada	5220523aebdb	read	reader-F		not needed	Chess to mate over messages.
+maarse-hostrules/src/games/tests.rs	decline_cancel_and_resign	1	function	1b5b545d5b3a	a17209cbf5e3	read	reader-F		not needed	Decline, cancel and resign.
+maarse-hostrules/src/games/tests.rs	every_message_is_short_and_readable	1	function	78ed4a703b31	7d260e2fe1b1	read	reader-F		not needed	Messages fit and are readable.
+maarse-hostrules/src/games/tests.rs	four_diagonal_draw_and_full_column	1	function	8bd03368cc79	8c6f3e24d746	read	reader-F		not needed	Diagonal win, full column and draw.
+maarse-hostrules/src/games/tests.rs	four_in_a_row_to_a_win	1	function	bb9898442a94	05f2b6850436	read	reader-F		not needed	Four in a row to a win.
+maarse-hostrules/src/games/tests.rs	garbage_is_harmless_and_unreadable_games_are_kept	1	function	4291f0f767e9	db85e0e1a107	read	reader-F		not needed	Garbage is harmless.
+maarse-hostrules/src/games/tests.rs	history_cannot_be_rewritten	1	function	91b74f85a60a	c53e5205c70e	read	reader-F		not needed	A rewritten move is ignored.
+maarse-hostrules/src/games/tests.rs	illegal_moves_do_not_count	1	function	7d4459b3a8d7	f2d9386a0b4a	read	reader-F		not needed	Illegal moves change nothing.
+maarse-hostrules/src/games/tests.rs	impl Pick	1	type	9df92be560df	587e5b234b30	read	reader-F		not needed	Methods of the picker.
+maarse-hostrules/src/games/tests.rs	impl Reply	1	type	336d33b209dd	d8151c7b955b	read	reader-F		not needed	Reading a reply.
+maarse-hostrules/src/games/tests.rs	impl Side	1	type	5d68ea2f66ec	be2dd241e9a6	read	reader-F		not needed	Helpers of one side.
+maarse-hostrules/src/games/tests.rs	old_and_too_many_challenges_are_not_offered	1	function	8e36489f9a7a	bab1afca1128	read	reader-F		not needed	Old and too many challenges.
+maarse-hostrules/src/games/tests.rs	pair	1	function	d72c18170e17	fb5bd74cc1fa	read	reader-F		not needed	A challenge delivered to the other side.
+maarse-hostrules/src/games/tests.rs	repeats_are_ignored_and_a_lost_message_can_be_sent_again	1	function	983ddb25af4f	58a4478e8e69	read	reader-F		not needed	Repeats and send again.
+maarse-hostrules/src/games/tests.rs	rock_paper_scissors_best_of_five	1	function	1f1cd77b33d8	e4eb7cea3db0	read	reader-F		not needed	A whole match of rock, paper, scissors.
+maarse-hostrules/src/games/tests.rs	some_turn	1	function	6ae62fdfc303	12c67867d52a	read	reader-F		not needed	A random allowed turn.
+maarse-hostrules/src/games/tests.rs	tamper	1	function	4adf7fbff644	ba09a2951b82	read	reader-F		not needed	Changes a message.
+maarse-hostrules/src/games/tests.rs	the_challenge_hides_the_choice	1	function	f6528cda9958	1c44ed6acf4d	read	reader-F		not needed	The challenge hides the choice.
+maarse-hostrules/src/games/tests.rs	turn	1	function	feece5c0851a	1e295abf0d93	read	reader-F		not needed	One move delivered.
+maarse-hostrules/src/games/tests.rs	value_of	1	function	34ca3d0284f7	0c82bfbb1ca1	read	reader-F		not needed	A secret chain value.
+maarse-hostrules/src/games/tests.rs	word_tiles_through_the_messages_with_a_preview	1	function	a8412a3a1d79	4d9d1cbcf2a7	read	reader-F		not needed	Tilewords over messages.
+maarse-hostrules/src/games/words.rs	<top>	1	top	fdd21587dff3	dd401288b106	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	<top>	2	top	c7b9b228d5ce	3a66ffc93e62	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	Act	1	type	8724005bd2f2	a2f74f52ff61	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	BLANK_CELL	1	const	66114aaca65c	6c9ddc22c0ef	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	BLANK_FLAG	1	const	56bf5188f3a6	96f4c2ec4b3a	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	BONUS	1	const	6a07d51f10df	a613caacb04f	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	CELLS	1	const	33b3c28211e1	75f2bf738258	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	CENTRE	1	const	cbd1c52737e4	f332464e03f0	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	Cell	1	type	852cfa5bcec0	20472af4055c	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Do	1	type	fecd16721191	fa2b35fe91b2	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	Eval	1	type	81d37ece0ed0	a30d3cf8e82e	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	LISTS	1	const	a4f395c5c38c	b32f2d06ad7c	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	Lang	1	type	578638377809	15e304995060	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Lang::blank	1	function	dc31710ff301	c77b0a1a2374	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Lang::index	1	function	a38cf71a0291	3e5e3fb37807	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Lang::value	1	function	dd07f3e04f67	39d78507d817	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Last	1	type	4dbda518ba96	7655fe257080	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Link	1	type	76e854fb9760	de25c95d11ca	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	List	1	type	b7d4f4999c39	1131ea18af13	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	PASS	1	const	7089c337be48	4481c736f903	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	PLAY	1	const	824138dcf660	064dea644ef8	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	Problem	1	type	5e8083cd58c0	58aabf56388c	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Put	1	type	f34ed4f07c8f	b7511490fbc0	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	QUARTER	1	const	6d071927ed19	2619b1262b35	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	RACK	1	const	f7ab374de35b	a268265ab774	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	REVEAL	1	const	ce791195e129	b5ddea0dfb3d	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	REVEAL_FLAG	1	const	f80da986646e	96f4c2ec4b3a	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	SCORELESS	1	const	81014e166ad7	edc9ae4ab7fc	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	SIZE	1	const	eecac32b0856	f632602b21e3	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	SWAP	1	const	ce320975f559	6c9821ca7495	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	SWAP_MIN	1	const	b1b667d36db0	b160b9f81205	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words	1	type	c87bcefbb23a	6254dc64c5d4	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::after	1	function	0d583c3eebb4	429faea0f5e0	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::apply	1	function	807434468897	a5f300b24f6b	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::apply_move	1	function	5dd17b6342ad	c293a65f70cc	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::apply_put	1	function	59de2781a6bb	0011fbd83aa7	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::compose	1	function	2a17a8d315b3	2fdef5af3ba7	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::compose_move	1	function	9b7e2da76403	7da2f5c1a69b	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::default	1	function	29c948434277	1d583715cf0d	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::draw_own	1	function	dbb4151462f6	dca666e2f1e5	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::finish	1	function	3f27daafe309	a3c7f9424470	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::finish_own_act	1	function	11d37d57076d	8a17fcbe35a7	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::forced	1	function	15d6854ffa34	250f72d5d420	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::lang	1	function	2e4c223a2ff0	f443052102a4	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::make_last	1	function	589fd446643c	74fc4a75f403	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::mine_to_move	1	function	2cdb45359b09	85d6093d48bb	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::open	1	function	fc0c91825e2d	36518a6c6687	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::opened	1	function	0ee7e53f6ac3	28ab16d8c675	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::outcome	1	function	595eb0d29121	a6ed2229bcdb	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::own_play	1	function	41309424974f	7e9fcb15373c	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::parse	1	function	81d9b97a78db	7bb65e52401a	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::picture	1	function	0c3f45a827a3	33842004603e	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::preview	1	function	ad4c2bb53138	34bb48ffaa32	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::put_kinds	1	function	579461133adc	a617b57e1235	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::refill	1	function	57faddb0554a	534d46ed20c5	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::replay	1	function	e12e20fdbd75	e9f80f4b0e75	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::reveal_bytes	1	function	84d8c94bfc60	f9ffbc85c6ee	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::total	1	function	343445960ba1	665964ee530b	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::turn	1	function	460897dac6d2	b1dc74120bd8	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::value	1	function	2f5d1a907a59	fb00e25ce8f5	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::view	1	function	a126ed881041	03c4ae93dc79	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	Words::within_bag	1	function	9bcd41eec1e1	79be6cdcaa65	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	bad	1	function	c4ce281d8f92	4c84415e7aac	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	draw	1	function	a8f59277d46e	67da8b3f1e95	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	evaluate	1	function	4bddb6665ec1	66f76a630ab6	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	impl Default for Words	1	type	a5f9aed02f14	33ffa2d9d991	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	impl Lang	1	type	ea691666e37c	4f018aaae453	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	impl Rules for Words	1	type	0a214b5363d8	300aa8efb307	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	impl Words	1	type	d11f7f1d6ebd	f9a5be41b266	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	impl Words	2	type	75c15a5a9f5c	f9a5be41b266	read	reader-F		not needed
+maarse-hostrules/src/games/words.rs	lang_by_code	1	function	958c3319b9d0	0e39c65e37f8	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	langs	1	function	6e3da6297c19	44bf99dc9f02	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	languages	1	function	8df9fffc1b5b	ff00d91b46b0	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	letter_of	1	function	99ff0b726d0f	1db2bd4c5cfe	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	link_of	1	function	2a421a764e1c	e49a5b6b540f	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	list_for	1	function	5f30c599505c	9e617bd95637	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	parse_list	1	function	5f900f17bb46	440692b619b3	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	premium	1	function	78dcf2f56e93	4a869cda6de8	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	run	1	function	32f9c0ef2539	787a26c5711d	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	seed32	1	function	5d04f8e651ef	f69be86382bf	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	set_word_list	1	function	3a78d86d2d5e	5932e6c813be	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	take	1	function	9d510e3675bb	100e49eab87a	read	reader-F		comment
+maarse-hostrules/src/games/words.rs	word_list_fingerprint	1	function	6aef7346d4eb	f2c44efda8f7	read	reader-F		comment
+maarse-hostrules/src/games/words/tests.rs	<top>	1	top	438d38b8af66	5d9f812e6d69	read	reader-F		not needed	Tests of the word game rules and draws.
+maarse-hostrules/src/games/words/tests.rs	CTX	1	const	436d06210b00	196414bd4e6d	read	reader-F		not needed	Test context.
+maarse-hostrules/src/games/words/tests.rs	a_different_word_list_blocks_the_accept	1	function	a74aeaa38cd7	d6671e6a6f84	read	reader-F		not needed	Different word lists block accept.
+maarse-hostrules/src/games/words/tests.rs	a_tile_that_was_never_in_the_rack_is_caught_at_the_reveal	1	function	bc145b91bde1	89313d733a22	read	reader-F		not needed	A tile never held is caught at the reveal.
+maarse-hostrules/src/games/words/tests.rs	a_whole_game_ends_with_a_reveal_and_both_sides_agree	1	function	edf792a269b9	7e4f1bc921cb	read	reader-F		not needed	A whole game ends with a reveal.
+maarse-hostrules/src/games/words/tests.rs	a_wrong_seed_in_a_reveal_is_refused	1	function	6bd4e54e5122	c4f245a4b594	read	reader-F		not needed	A wrong seed is refused.
+maarse-hostrules/src/games/words/tests.rs	bad_moves_are_refused_with_a_reason	1	function	10d0c3484e26	89f70aad3bab	read	reader-F		not needed	Refused moves give a reason.
+maarse-hostrules/src/games/words/tests.rs	best	1	function	337fecf27930	0722973d03f3	read	reader-F		not needed	Best play of a rack.
+maarse-hostrules/src/games/words/tests.rs	board_with	1	function	bccc78e1da9a	bd2b5f10724a	read	reader-F		not needed	A board with words.
+maarse-hostrules/src/games/words/tests.rs	both_bags_are_separate_and_the_draw_depends_on_both_secrets	1	function	7e74a6e60229	d8ccfca7cc89	read	reader-F		not needed	Separate bags and draws from both secrets.
+maarse-hostrules/src/games/words/tests.rs	every_language_has_one_hundred_tiles_and_the_right_letters	1	function	5e41876ada06	1c4490fe73a5	read	reader-F		not needed	Each language has 100 tiles.
+maarse-hostrules/src/games/words/tests.rs	greedy	1	function	f35b11a176f2	175149239b78	read	reader-F		not needed	Plays best moves to the end.
+maarse-hostrules/src/games/words/tests.rs	moves_that_break_the_rules_are_ignored_and_change_nothing	1	function	fa039b334171	7337a60cd32c	read	reader-F		not needed	Bad moves change nothing.
+maarse-hostrules/src/games/words/tests.rs	passing_six_times_ends_the_game_and_swapping_is_checked_at_the_end	1	function	27f764306fef	aebbe00ea68c	read	reader-F		not needed	Six scoreless turns end the game.
+maarse-hostrules/src/games/words/tests.rs	put	1	function	74df77faa7cb	2d6f22fd3746	read	reader-F		not needed	Tiles of a word.
+maarse-hostrules/src/games/words/tests.rs	rng	1	function	62ac0d1047d1	9c8c727bae0e	read	reader-F		not needed	Seeded random source.
+maarse-hostrules/src/games/words/tests.rs	scoring_counts_premiums_only_for_new_tiles_and_cross_words	1	function	9056552c7a7f	0a49ed2d0708	read	reader-F		not needed	Scoring premiums and cross words.
+maarse-hostrules/src/games/words/tests.rs	send	1	function	fe2d7e07a1be	986b97704f55	read	reader-F		not needed	A move and its forced answer.
+maarse-hostrules/src/games/words/tests.rs	seven_tiles_earn_the_bonus	1	function	a131659e321d	6d136c76617b	read	reader-F		not needed	Seven tile bonus.
+maarse-hostrules/src/games/words/tests.rs	start	1	function	e07883544513	1689a1d34654	read	reader-F		not needed	Two accepted sides.
+maarse-hostrules/src/games/words/tests.rs	the_premium_squares_are_even_and_the_middle_counts_double	1	function	ad04ede2cde0	71bcf9d2e2dc	read	reader-F		not needed	Premium squares are symmetric.
+maarse-hostrules/src/games/words/tests.rs	tiny	1	function	ee6ccd2dd5d2	25c276434563	read	reader-F		not needed	The test language and list.
+maarse-hostrules/src/games/words/tests.rs	we_cannot_play_tiles_we_do_not_hold_or_swap_a_small_bag	1	function	c168f8869d42	de3aab5b973c	read	reader-F		not needed	Own tiles and small bag are checked.
+maarse-hostrules/src/games/words/tests.rs	what_the_other_side_sees_holds_no_tiles_of_ours	1	function	cf3ef3d1cd84	b6b9d105db54	read	reader-F		not needed	The other side sees no tiles of ours.
+maarse-hostrules/src/guard.rs	<top>	1	top	e03926269cd8	7505e6177f44	read	reader-F		not needed
+maarse-hostrules/src/guard.rs	BAN_INVALID_MS	1	const	5c671f83e3e6	1974c6982581	read	reader-F		not needed
+maarse-hostrules/src/guard.rs	BAN_RATE_MS	1	const	d0383499b1f8	5422bb11ad6d	read	reader-F		comment
+maarse-hostrules/src/guard.rs	BYTES_PER_S	1	const	ea5685df6dc6	affcec6c7558	read	reader-F		comment
+maarse-hostrules/src/guard.rs	BYTE_BURST	1	const	a76265fcc90f	7d0308558b17	read	reader-F		not needed
+maarse-hostrules/src/guard.rs	Ban	1	type	574586e55b10	9c2c60276664	read	reader-F		comment
+maarse-hostrules/src/guard.rs	DHT_PER_MIN	1	const	92286ea5400f	f235264b7fa1	read	reader-F		comment
+maarse-hostrules/src/guard.rs	DHT_WINDOW_MS	1	const	c80c6dfe78b0	049b991a46c3	read	reader-F		comment
+maarse-hostrules/src/guard.rs	DROPS_BEFORE_BAN	1	const	dbc498ebec9b	cb302e3a1410	read	reader-F		comment
+maarse-hostrules/src/guard.rs	DhtWindow	1	type	6db20bfe08a9	dc1548bbee7c	read	reader-F		comment
+maarse-hostrules/src/guard.rs	DhtWindow::allow	1	function	11ebcec26890	e1092cdd17e9	read	reader-F		comment
+maarse-hostrules/src/guard.rs	DhtWindow::live	1	function	3a7f994b228e	e9e85563c972	read	reader-F		comment
+maarse-hostrules/src/guard.rs	DhtWindow::new	1	function	5b9a0dbe51a0	6c114f6d9fcd	read	reader-F		comment
+maarse-hostrules/src/guard.rs	INVALID_BEFORE_BAN	1	const	4aaa6ca9d85b	c96426dd8f8a	read	reader-F		comment
+maarse-hostrules/src/guard.rs	LinkRate	1	type	9fb14954bb04	a440f2f1b0ee	read	reader-F		comment
+maarse-hostrules/src/guard.rs	LinkRate::allow	1	function	b12746b0dbf6	c0c4c8ec86cd	read	reader-F		comment
+maarse-hostrules/src/guard.rs	LinkRate::new	1	function	196b90d36f63	2152c961edae	read	reader-F		comment
+maarse-hostrules/src/guard.rs	LinkRate::on_invalid	1	function	5c685a1660a9	62e1d3116aca	read	reader-F		comment
+maarse-hostrules/src/guard.rs	LinkRate::on_packet	1	function	72312099f620	91c460e9ea9c	read	reader-F		comment
+maarse-hostrules/src/guard.rs	MAX_PER_IP	1	const	c94e1c5985b7	69edf271d1c7	read	reader-F		comment
+maarse-hostrules/src/guard.rs	MAX_TOTAL	1	const	3df1e5fee221	479faea438e1	read	reader-F		comment
+maarse-hostrules/src/guard.rs	Net	1	type	6af052e207ec	5fab91473f56	read	reader-F		comment
+maarse-hostrules/src/guard.rs	Net::contains	1	function	e285ea1b556c	8f778b3dc1f4	read	reader-F		comment
+maarse-hostrules/src/guard.rs	Net::contains::bits	1	function	3cd5b3de89f3	7cac39595c40	read	reader-F		not needed
+maarse-hostrules/src/guard.rs	Net::fmt	1	function	d8d1093f9b68	8a817249948c	read	reader-F		comment
+maarse-hostrules/src/guard.rs	Net::parse	1	function	a0ebbaaff26e	7113b65d8215	read	reader-F		comment
+maarse-hostrules/src/guard.rs	PACKETS_PER_S	1	const	fe525db602b8	b88e2c697b30	read	reader-F		comment
+maarse-hostrules/src/guard.rs	PACKET_BURST	1	const	74b137957c92	e16bef38da1f	read	reader-F		not needed
+maarse-hostrules/src/guard.rs	exempt	1	function	88bfb1bde00d	985980b1fc79	read	reader-F		comment
+maarse-hostrules/src/guard.rs	impl DhtWindow	1	type	53e157734512	5db2d78cfc1a	read	reader-F		not needed
+maarse-hostrules/src/guard.rs	impl Display for Net	1	type	850a2eaf4a84	f3589b252d54	read	reader-F		comment
+maarse-hostrules/src/guard.rs	impl LinkRate	1	type	f1ec2d7c1675	9196c6c14ca3	read	reader-F		not needed
+maarse-hostrules/src/guard.rs	impl Net	1	type	6af674dc53c5	f075cb4a1a7b	read	reader-F		comment
+maarse-hostrules/src/guard.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	read	reader-F		not needed	Guard tests.
+maarse-hostrules/src/guard.rs	tests::bans	1	function	e80ec3fdc56a	61c941d9b461	read	reader-F		not needed	Bans.
+maarse-hostrules/src/guard.rs	tests::bytes_limit_too	1	function	f69c0b41b91d	cf25a6af1cb8	read	reader-F		not needed	Byte limit.
+maarse-hostrules/src/guard.rs	tests::dht_window	1	function	7e2bae32f404	b9ccc859d42f	read	reader-F		not needed	DHT window.
+maarse-hostrules/src/guard.rs	tests::loopback_is_exempt	1	function	9343565d3e65	c86ab93cea34	read	reader-F		not needed	Loopback is exempt.
+maarse-hostrules/src/guard.rs	tests::nets_match	1	function	b3a0ed26209b	10d0e797dfac	read	reader-F		not needed	Networks match.
+maarse-hostrules/src/guard.rs	tests::rate_limit_allows_bursts_and_then_drops	1	function	268c2221bf78	cfa81161f301	read	reader-F		not needed	Burst then drops.
+maarse-hostrules/src/history.rs	<top>	1	top	b039c3506492	1155c68e2e97	read	reader-F		not needed
+maarse-hostrules/src/history.rs	CMD_DELETE	1	const	e7200c20516e	d8d1234aefbf	read	reader-F		not needed
+maarse-hostrules/src/history.rs	CMD_GET_HISTORY	1	const	1cdaaa956cca	e1ac30c7fd4d	read	reader-F		not needed
+maarse-hostrules/src/history.rs	CMD_GET_READ_STATE	1	const	8e84f4488e0c	3313cadab967	read	reader-F		not needed
+maarse-hostrules/src/history.rs	CMD_MARK_READ	1	const	a3bab06a964c	dfc5a5a1539a	read	reader-F		not needed
+maarse-hostrules/src/history.rs	DEL_CONVERSATION	1	const	127b9602f858	2630f9ef7fd9	read	reader-F		not needed
+maarse-hostrules/src/history.rs	DEL_OUTGOING	1	const	ce510f7d4fb4	53ecdce4432c	read	reader-F		not needed
+maarse-hostrules/src/history.rs	EV_DELETED	1	const	205418c5c858	d46dc7e4dba2	read	reader-F		comment
+maarse-hostrules/src/history.rs	EV_END	1	const	7206e7be26bd	85cd1162d1d5	read	reader-F		not needed
+maarse-hostrules/src/history.rs	EV_INFO	1	const	964faa72d464	9ce074c25dc5	read	reader-F		not needed
+maarse-hostrules/src/history.rs	EV_ITEM	1	const	24bfa4b9e08e	276cc5c3f9f4	read	reader-F		not needed
+maarse-hostrules/src/history.rs	EV_READ_MARK	1	const	12642f4459e5	c4d7a83cc14e	read	reader-F		not needed
+maarse-hostrules/src/history.rs	FLAG_LIVE	1	const	f28615b341f3	2630f9ef7fd9	read	reader-F		not needed
+maarse-hostrules/src/history.rs	FLAG_OUTGOING	1	const	b3bab9114ed6	53ecdce4432c	read	reader-F		not needed
+maarse-hostrules/src/history.rs	HistCmd	1	type	af579aa4ebc4	902f624d1b27	read	reader-F		comment
+maarse-hostrules/src/history.rs	Item	1	type	30d1926bd043	0a096a0a81c3	read	reader-F		comment
+maarse-hostrules/src/history.rs	KIND_CHANNEL	1	const	cc9be02ff383	2630f9ef7fd9	read	reader-F		not needed
+maarse-hostrules/src/history.rs	KIND_DIRECT	1	const	32bcccf29ae6	53ecdce4432c	read	reader-F		not needed
+maarse-hostrules/src/history.rs	KIND_FILE	1	const	c967ab2d81a5	6470db2ac7ef	read	reader-F		not needed
+maarse-hostrules/src/history.rs	MAX_CONTENT	1	const	ccba70789495	741dac1557ce	read	reader-F		not needed
+maarse-hostrules/src/history.rs	MAX_PAGE	1	const	28f9d962c3a5	34f49a8cd4c5	read	reader-F		not needed
+maarse-hostrules/src/history.rs	ST_ACKED	1	const	2ffd452dbd37	2630f9ef7fd9	read	reader-F		not needed
+maarse-hostrules/src/history.rs	ST_CARRIED	1	const	d9d4718b94b7	f16f4e919580	read	reader-F		comment
+maarse-hostrules/src/history.rs	ST_DEPOSITED	1	const	dee4b3ff2575	6470db2ac7ef	read	reader-F		not needed
+maarse-hostrules/src/history.rs	ST_HELD	1	const	906c8d600469	d3fac544d081	read	reader-F		comment
+maarse-hostrules/src/history.rs	ST_RECEIVED	1	const	14cd09cdfb4e	7c31aedc189d	read	reader-F		not needed
+maarse-hostrules/src/history.rs	ST_SENT	1	const	de1a1864eb60	53ecdce4432c	read	reader-F		not needed
+maarse-hostrules/src/history.rs	ST_UNPROVEN	1	const	ae00faccf954	07359e3abf39	read	reader-F		comment
+maarse-hostrules/src/history.rs	code_tests	1	module	3f983a31af52	6834c5145098	read	reader-F		not needed	Event code test module.
+maarse-hostrules/src/history.rs	code_tests::history_event_codes_are_distinct_from_companion_events	1	function	8e25f0501521	31a613e7de51	read	reader-F		not needed	History event codes differ from companion events.
+maarse-hostrules/src/history.rs	end_frame	1	function	a23c5e0d7b9d	d472318ef48b	read	reader-F		comment
+maarse-hostrules/src/history.rs	file_content	1	function	39537bea2eb2	2bd9a2454d30	read	reader-F		comment
+maarse-hostrules/src/history.rs	frame	1	function	551538f17628	f7e5dd8a8437	read	reader-F		comment
+maarse-hostrules/src/history.rs	is_history_command	1	function	73b649be3f4f	cacbc8abc13a	read	reader-F		comment
+maarse-hostrules/src/history.rs	is_page_file	1	function	090f6220f231	276ff33a1ba3	read	reader-F		comment
+maarse-hostrules/src/history.rs	item_frame	1	function	5f758ce11540	cf7a8de5cb2e	read	reader-F		comment
+maarse-hostrules/src/history.rs	parse_command	1	function	bed76ad212bf	72be0801fe64	read	reader-F		comment
+maarse-hostrules/src/history.rs	read_mark_frame	1	function	83800eec674c	db2e8127061b	read	reader-F		comment
+maarse-hostrules/src/lib.rs	<top>	1	top	b836f2fcc220	7e9a2d4a77a0	read	reader-F		not needed
+maarse-hostrules/src/pagelock.rs	<top>	1	top	7740f49cb51d	1155c68e2e97	read	reader-F		not needed
+maarse-hostrules/src/pagelock.rs	BOARD_EVERY_S	1	const	b7fc334014f4	85f7c7f13606	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	BOARD_KEEP	1	const	8c1cc0087283	0535e2b3c36f	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	Lock	1	type	656ff899de87	36540a59d11b	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	Lock::applies	1	function	0d2d143c943f	e1e180a957bf	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	Lock::locked	1	function	730d89c91f31	e38838611c44	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	b64url	1	function	3236d008c65b	f090025c074e	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	board_line	1	function	0711f157b645	a6e687e43144	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	clean_note	1	function	7fbc98b88966	6d1d3cf3e911	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	has_board	1	function	75e5402e9d76	449b551439bc	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	hex	1	function	59b356d3e33f	27aaa5511444	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	impl Lock	1	type	f7e02da45d2f	d6777689d9b1	read	reader-F		not needed
+maarse-hostrules/src/pagelock.rs	is_note	1	function	ac78e0491cad	3234a49cb699	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	lock_folders	1	function	a84c8de3e24e	9d0fa3d01734	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	lock_of	1	function	c8705d89f045	c7efc959e09b	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	may_note	1	function	50a2239dbeca	7fb80c52098f	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	note_line	1	function	bdcbcec8e9ff	c5b5d6b2b17b	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	outside_code	1	function	53294482fd47	cde77d85988c	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	parse_date	1	function	a65f5bf60b98	388cc9c47af1	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	parse_hex	1	function	5d0afb15351f	65e8064cc706	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	preview_from_pixels	1	function	460edd1cfaa6	3508265a3309	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	refused_page	1	function	998af9dc5bda	c3ca906eaacb	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	strip_locks	1	function	47d4c9dbd5d4	93e450049ba5	read	reader-F		comment
+maarse-hostrules/src/pagelock.rs	tests	1	module	b7d4551d8533	8cc56f39fcda	read	reader-F		not needed	Page lock tests.
 maarse-hostrules/src/pagelock.rs	tests::boards_and_notes	1	function	8d5b4ab6eedf	7f86759ba7e5	listed
-maarse-hostrules/src/pagelock.rs	tests::dates	1	function	d0f1ceea6a88	c767249a0b8e	listed
-maarse-hostrules/src/pagelock.rs	tests::examples_in_code_blocks_are_not_settings	1	function	742e026bb4aa	4110ebff4f1d	listed
-maarse-hostrules/src/pagelock.rs	tests::folders_of_a_path	1	function	3268a0120efc	179cdf53b327	listed
+maarse-hostrules/src/pagelock.rs	tests::dates	1	function	d0f1ceea6a88	c767249a0b8e	read	reader-F		not needed	Dates.
+maarse-hostrules/src/pagelock.rs	tests::examples_in_code_blocks_are_not_settings	1	function	742e026bb4aa	4110ebff4f1d	read	reader-F		not needed	Code blocks are not settings.
+maarse-hostrules/src/pagelock.rs	tests::folders_of_a_path	1	function	3268a0120efc	179cdf53b327	read	reader-F		not needed	Folders of a path.
 maarse-hostrules/src/pagelock.rs	tests::hex_addresses	1	function	436fcfe46bf7	322ca797c930	listed
 maarse-hostrules/src/pagelock.rs	tests::notes_are_one_clean_line	1	function	76a8a1c7834a	ed08e3069b1f	listed
 maarse-hostrules/src/pagelock.rs	tests::picture_lines_get_a_preview	1	function	421610bf9951	063090aee149	listed
 maarse-hostrules/src/pagelock.rs	tests::preview_token_shape	1	function	a1eda749969d	0e268998306f	listed
-maarse-hostrules/src/pagelock.rs	tests::reads_lock_lines	1	function	e2e1ed27e1a1	5bdb7980b450	listed
-maarse-hostrules/src/pagelock.rs	tests::strips_lock_lines	1	function	840f229ce359	250aa4dfd872	listed
-maarse-hostrules/src/pagelock.rs	with_previews	1	function	329aa072efd4	13e2848b6d32	listed
+maarse-hostrules/src/pagelock.rs	tests::reads_lock_lines	1	function	e2e1ed27e1a1	5bdb7980b450	read	reader-F		not needed	Lock lines are read.
+maarse-hostrules/src/pagelock.rs	tests::strips_lock_lines	1	function	840f229ce359	250aa4dfd872	read	reader-F		not needed	Lock lines are cut.
+maarse-hostrules/src/pagelock.rs	with_previews	1	function	329aa072efd4	13e2848b6d32	read	reader-F		comment
 maarse-hostrules/src/pages.rs	<top>	1	top	fe10b2b6e2dc	dd4192b38bea	listed
 maarse-hostrules/src/pages.rs	ASKED_KEEP_MS	1	const	506895e22e10	1da0201b97c6	listed
 maarse-hostrules/src/pages.rs	BAYER4	1	const	1ce5edbe9f69	1c10ebeff350	listed

@@ -20,6 +20,7 @@ pub const TURNS: u16 = 512;
 
 pub type Link = [u8; LINK];
 
+/// SHA-256 over `tag` and the parts, each part with its length in front.
 fn hash(tag: &[u8], parts: &[&[u8]]) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(tag);
@@ -30,6 +31,7 @@ fn hash(tag: &[u8], parts: &[&[u8]]) -> [u8; 32] {
     h.finalize().into()
 }
 
+/// The first [`LINK`] bytes of a hash.
 fn cut(h: [u8; 32]) -> Link {
     h[..LINK].try_into().unwrap()
 }
@@ -59,6 +61,7 @@ pub struct Stream {
     counter: u32,
 }
 
+/// Seeding and drawing numbers.
 impl Stream {
     /// `parts` must hold the game ID, the draw number and one value of each
     /// player (for hidden letters: the drawer's seed and the other's value).
@@ -66,6 +69,7 @@ impl Stream {
         Stream { key: hash(b"maarse-games draw", parts), block: [0; 32], used: 32, counter: 0 }
     }
 
+    /// The next byte of the stream; a new 32-byte block is hashed when one is used up.
     fn byte(&mut self) -> u8 {
         if self.used == 32 {
             self.block = hash(b"maarse-games block", &[&self.key, &self.counter.to_le_bytes()]);

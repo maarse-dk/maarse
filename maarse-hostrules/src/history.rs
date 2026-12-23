@@ -40,6 +40,7 @@ pub const FLAG_LIVE: u8 = 2;
 pub const MAX_PAGE: usize = 200;
 pub const MAX_CONTENT: usize = 240;
 
+/// One message of the history.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Item {
     pub id: u64,
@@ -56,7 +57,7 @@ pub struct Item {
     pub content: Vec<u8>,
 }
 
-/// Commands handled by the history (types 0x30-0x32).
+/// Commands handled by the history (types 0x30-0x33).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HistCmd {
     Get { req: u16, conv: Option<Address>, before: u64, limit: u8 },
@@ -65,10 +66,13 @@ pub enum HistCmd {
     Delete { conv: Address, flags: u8, ts: u32, content: Vec<u8> },
 }
 
+/// Is the frame's type one of the history commands?
 pub fn is_history_command(frame: &[u8]) -> bool {
     matches!(frame.first(), Some(0x30..=0x33))
 }
 
+/// Reads a history command (type and body, without the length field); `None` for another type
+/// or a body that is too short.
 pub fn parse_command(frame: &[u8]) -> Option<HistCmd> {
     let (&t, b) = frame.split_first()?;
     match t {
@@ -96,7 +100,6 @@ pub fn parse_command(frame: &[u8]) -> Option<HistCmd> {
     }
 }
 
-/// Content for a file: size | MIME length | MIME | name.
 /// A file record that is a page or a page picture (see [`file_content`]).
 pub fn is_page_file(content: &[u8]) -> bool {
     let Some(&ml) = content.get(4) else { return false };
@@ -105,6 +108,8 @@ pub fn is_page_file(content: &[u8]) -> bool {
     mime == maarse_core::content::PAGE_MIME || (name.first() == Some(&b'_') && name.contains(&b'/'))
 }
 
+/// Content for a file: size (u32 LE) | MIME length | MIME | name. The MIME type is cut to 64
+/// bytes and the whole to [`MAX_CONTENT`].
 pub fn file_content(size: u32, mime: &[u8], name: &[u8]) -> Vec<u8> {
     let mime = &mime[..mime.len().min(64)];
     let mut v = size.to_le_bytes().to_vec();
@@ -115,6 +120,7 @@ pub fn file_content(size: u32, mime: &[u8], name: &[u8]) -> Vec<u8> {
     v
 }
 
+/// An event frame: length (u16 LE), type and body.
 pub fn frame(kind: u8, body: &[u8]) -> Vec<u8> {
     let len = (body.len() + 1) as u16;
     let mut v = Vec::with_capacity(body.len() + 3);
@@ -124,6 +130,8 @@ pub fn frame(kind: u8, body: &[u8]) -> Vec<u8> {
     v
 }
 
+/// A `HistoryItem` event; `live` marks a message sent as it happens, and the content is cut to
+/// [`MAX_CONTENT`].
 pub fn item_frame(it: &Item, live: bool) -> Vec<u8> {
     let mut b = Vec::with_capacity(58 + it.content.len());
     b.extend_from_slice(&it.id.to_le_bytes());
@@ -138,6 +146,7 @@ pub fn item_frame(it: &Item, live: bool) -> Vec<u8> {
     frame(EV_ITEM, &b)
 }
 
+/// The `HistoryEnd` event that closes a page of items.
 pub fn end_frame(req: u16, conv: Option<Address>, count: u8, more: bool, oldest: u64) -> Vec<u8> {
     let mut b = req.to_le_bytes().to_vec();
     b.extend_from_slice(&conv.unwrap_or_default().0);
@@ -146,6 +155,7 @@ pub fn end_frame(req: u16, conv: Option<Address>, count: u8, more: bool, oldest:
     frame(EV_END, &b)
 }
 
+/// A `ReadMark` event; an unread count too big for u16 is sent as `u16::MAX`.
 pub fn read_mark_frame(conv: Address, up_to: u64, unread: usize) -> Vec<u8> {
     let mut b = conv.0.to_vec();
     b.extend_from_slice(&up_to.to_le_bytes());

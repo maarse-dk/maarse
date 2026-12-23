@@ -25,6 +25,7 @@ pub struct Lock {
 }
 
 impl Lock {
+    /// Is the page restricted? Only with an `@allow` entry or an `until` date.
     pub fn locked(&self) -> bool {
         !self.allow.is_empty() || self.until.is_some()
     }
@@ -177,6 +178,7 @@ pub fn may_note(last_s: Option<u64>, now_s: u64, every_s: u64) -> bool {
     last_s.is_none_or(|t| now_s.saturating_sub(t) >= every_s)
 }
 
+/// An address as 32 lower case hex characters.
 pub fn hex(a: &Address) -> String {
     a.0.iter().map(|b| format!("{b:02x}")).collect()
 }

@@ -33,7 +33,9 @@ pub struct Net {
     pub prefix: u8,
 }
 
+/// Reading and matching block list entries.
 impl Net {
+    /// An address or `address/prefix`; `None` when either part is not valid.
     pub fn parse(s: &str) -> Option<Net> {
         let (a, p) = s.split_once('/').map_or((s, None), |(a, p)| (a, Some(p)));
         let addr: IpAddr = a.trim().parse().ok()?;
@@ -45,7 +47,9 @@ impl Net {
         Some(Net { addr, prefix })
     }
 
+    /// Is `ip` inside the network? An IPv4-mapped IPv6 address is compared as IPv4.
     pub fn contains(&self, ip: &IpAddr) -> bool {
+        /// The address as a number and its width in bits.
         fn bits(a: &IpAddr) -> (u128, u8) {
             match a {
                 IpAddr::V4(v) => (u32::from(*v) as u128, 32),
@@ -65,7 +69,9 @@ impl Net {
     }
 }
 
+/// The text form of a block list entry.
 impl core::fmt::Display for Net {
+    /// Writes the address, with `/prefix` only when it is not a single address.
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let max = if self.addr.is_ipv4() { 32 } else { 128 };
         if self.prefix == max { write!(f, "{}", self.addr) } else { write!(f, "{}/{}", self.addr, self.prefix) }
@@ -144,6 +150,7 @@ pub struct DhtWindow {
 }
 
 impl DhtWindow {
+    /// An empty window starting at `now_ms`.
     pub fn new(now_ms: u64) -> Self {
         DhtWindow { start_ms: now_ms, count: 0 }
     }

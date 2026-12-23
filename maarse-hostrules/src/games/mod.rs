@@ -32,7 +32,7 @@ use sha2::{Digest, Sha256};
 pub const MARK: &str = " [mg1:";
 /// A challenge older than this (read from a history) is not offered.
 const CHALLENGE_AGE: u64 = 30 * 86_400;
-/// Games kept; the oldest finished ones go first, then unanswered invitations.
+/// Games kept; see [`Run::add`] for which one goes.
 const MAX_GAMES: usize = 100;
 /// How long an unanswered invitation stays in the list (seconds).
 const INVITATION_LIFETIME_S: u64 = 7 * 24 * 3600;
@@ -42,9 +42,13 @@ const MAX_INVITES: usize = 3;
 /// (seconds), so reading the same history again sends nothing.
 const ANSWER_EVERY: u64 = 60;
 
+/// Message kind: challenge.
 const CHALLENGE: u8 = 0;
+/// Message kind: a move.
 const PLAY: u8 = 1;
+/// Message kind: no thanks.
 const DECLINE: u8 = 2;
+/// Message kind: give up or take back; the highest kind there is.
 const RESIGN: u8 = 3;
 /// In the first byte: "send me your answer again".
 const NUDGE: u8 = 0x80;
@@ -109,6 +113,7 @@ const KINDS: [Kind; 5] = [
     Kind { code: 5, key: "words", name: "Tilewords", rules: "Build words with your tiles on the board. Each of you has your own bag. Score with premium squares.", first_choice: true },
 ];
 
+/// The board of one game, by kind of game.
 #[derive(Clone, Serialize, Deserialize)]
 enum Board {
     Four(four::Four),
@@ -120,7 +125,9 @@ enum Board {
     Gone,
 }
 
+/// Codes and access to the rules.
 impl Board {
+    /// A new board for the game code, or `None` for an unknown code.
     fn new(code: u8) -> Option<Board> {
         match code {
             1 => Some(Board::Four(Default::default())),
@@ -132,6 +139,7 @@ impl Board {
         }
     }
 
+    /// The game code on the wire; 0 for [`Board::Gone`].
     fn code(&self) -> u8 {
         match self {
             Board::Four(_) => 1,
@@ -143,6 +151,7 @@ impl Board {
         }
     }
 
+    /// The rules to change the board with; `None` for [`Board::Gone`].
     fn rules(&mut self) -> Option<&mut dyn Rules> {
         match self {
             Board::Four(g) => Some(g),
@@ -154,6 +163,7 @@ impl Board {
         }
     }
 
+    /// The rules to read the board with; `None` for [`Board::Gone`].
     fn read(&self) -> Option<&dyn Rules> {
         match self {
             Board::Four(g) => Some(g),
@@ -178,6 +188,7 @@ enum End {
     Elsewhere,
 }
 
+/// One saved game with one contact.
 #[derive(Clone, Serialize, Deserialize)]
 struct Game {
     peer: String,
@@ -197,11 +208,13 @@ struct Game {
     warning: Option<String>,
 }
 
+/// All saved games.
 #[derive(Default, Serialize, Deserialize)]
 struct Store {
     games: Vec<Game>,
 }
 
+/// One request to [`handle`].
 #[derive(Deserialize)]
 struct Request {
     /// "list", "challenge", "move", "preview", "decline", "resign", "again",
@@ -231,6 +244,7 @@ struct Request {
     now: u64,
 }
 
+/// The bytes of one game message, taken apart.
 struct Wire {
     kind: u8,
     nudge: bool,
@@ -241,11 +255,14 @@ struct Wire {
     payload: Vec<u8>,
 }
 
+/// To and from bytes.
 impl Wire {
+    /// A message without number, state hash or payload.
     fn short(kind: u8, game: u8, id: u32) -> Wire {
         Wire { kind, nudge: false, game, id, seq: 0, prev: [0; PREV], payload: Vec::new() }
     }
 
+    /// The bytes to send; the number and the state hash are included in moves only.
     fn encode(&self) -> Vec<u8> {
         let mut v = vec![self.kind | if self.nudge { NUDGE } else { 0 }, self.game];
         v.extend_from_slice(&self.id.to_le_bytes());
@@ -257,6 +274,7 @@ impl Wire {
         v
     }
 
+    /// Reads the bytes of a message; `None` for an unknown kind or bytes that are too short.
     fn decode(b: &[u8]) -> Option<Wire> {
         let first = *b.first()?;
         let (kind, nudge) = (first & !NUDGE, first & NUDGE != 0);
@@ -286,6 +304,7 @@ impl Wire {
     }
 }
 
+/// The state hash of a new game: over the game code, the ID and the challenge's data.
 fn first_head(game: u8, id: u32, payload: &[u8]) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(b"maarse-games v1");
@@ -295,6 +314,7 @@ fn first_head(game: u8, id: u32, payload: &[u8]) -> [u8; 32] {
     h.finalize().into()
 }
 
+/// The state hash after a move: the previous hash, the message number and the move.
 fn next_head(head: &[u8; 32], seq: u16, payload: &[u8]) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(head);
@@ -303,8 +323,10 @@ fn next_head(head: &[u8; 32], seq: u16, payload: &[u8]) -> [u8; 32] {
     h.finalize().into()
 }
 
+/// The base64url alphabet.
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
+/// Base64url without padding.
 fn b64(data: &[u8]) -> String {
     let mut out = String::new();
     for c in data.chunks(3) {
@@ -316,6 +338,7 @@ fn b64(data: &[u8]) -> String {
     out
 }
 
+/// Decodes base64url without padding; `None` at a character outside the alphabet.
 fn unb64(s: &str) -> Option<Vec<u8>> {
     let mut out = Vec::new();
     let (mut n, mut bits) = (0u32, 0);
@@ -351,10 +374,12 @@ fn message(w: &Wire, withdrawn: bool) -> String {
     format!("{line}{MARK}{}]", b64(&w.encode()))
 }
 
+/// A game ID as the 8 hex digits the clients use.
 fn id_text(id: u32) -> String {
     format!("{id:08x}")
 }
 
+/// The work of one request: the saved games and what is to be sent and reported.
 struct Run<'a> {
     store: Store,
     send: Vec<(String, String)>,
@@ -364,11 +389,14 @@ struct Run<'a> {
     now: u64,
 }
 
+/// State and screen data of one game.
 impl Game {
+    /// A new game whose log starts with the challenge; `me` is 0 for the challenger.
     fn new(peer: &str, id: u32, me: u8, board: Board, head: [u8; 32], first: u64, now: u64) -> Game {
         Game { peer: peer.into(), id, me, board, head, log: vec![first], end: None, mine: None, answered: 0, updated: now, warning: None }
     }
 
+    /// Ended by the board or by [`End`], or only remembered.
     fn over(&self) -> bool {
         self.end.is_some() || self.board.read().is_none_or(|r| r.outcome().is_some())
     }
@@ -378,6 +406,7 @@ impl Game {
         self.log.len() == 1 && self.end.is_none()
     }
 
+    /// The status word for the clients.
     fn status(&self) -> &'static str {
         match self.end {
             Some(End::Declined) => return if self.me == 0 { "declined" } else { "refused" },
@@ -398,6 +427,7 @@ impl Game {
         }
     }
 
+    /// The game for the clients' screens; `None` for a game that is only remembered.
     fn view(&self) -> Option<Value> {
         let r = self.board.read()?;
         let k = KINDS.iter().find(|k| k.code == self.board.code())?;
@@ -420,7 +450,9 @@ impl Game {
     }
 }
 
+/// The operations on the saved games.
 impl Run<'_> {
+    /// The index of the game with this ID and contact.
     fn find(&self, peer: &str, id: u32) -> Option<usize> {
         self.store.games.iter().position(|g| g.id == id && g.peer == peer)
     }
@@ -453,6 +485,8 @@ impl Run<'_> {
         }
     }
 
+    /// Adds a game and returns its index. Above [`MAX_GAMES`] one other game is removed: finished
+    /// ones first, then unanswered invitations from others, then the least recently updated.
     fn add(&mut self, g: Game) -> usize {
         self.store.games.push(g);
         while self.store.games.len() > MAX_GAMES {
@@ -471,6 +505,7 @@ impl Run<'_> {
         self.store.games.len() - 1
     }
 
+    /// Keeps `w` as our latest message of game `i` and queues it for sending.
     fn out(&mut self, i: usize, w: Wire) {
         let g = &mut self.store.games[i];
         g.mine = Some(w.encode());
@@ -479,10 +514,13 @@ impl Run<'_> {
         self.changed = true;
     }
 
+    /// Unanswered challenges with a contact in one direction.
     fn open_invites(&self, peer: &str, me: u8) -> usize {
         self.store.games.iter().filter(|g| g.peer == peer && g.me == me && g.unanswered()).count()
     }
 
+    /// Starts a game of kind `key` with `peer` and queues the challenge. Fails for an unknown game
+    /// or when [`MAX_INVITES`] challenges to the contact are unanswered.
     fn challenge(&mut self, peer: &str, key: &str, choice: &str) -> Result<(), &'static str> {
         let k = KINDS.iter().find(|k| k.key == key).ok_or("Unknown game")?;
         if self.open_invites(peer, 0) >= MAX_INVITES {
@@ -504,7 +542,8 @@ impl Run<'_> {
         Ok(())
     }
 
-    /// Our move in game `i`.
+    /// Our move in game `i`: checks it, applies it and queues the message. Fails when the game is
+    /// over, it is not our turn or the rules refuse the choice.
     fn play(&mut self, i: usize, choice: &str) -> Result<(), &'static str> {
         let g = &mut self.store.games[i];
         if g.over() {
@@ -557,6 +596,7 @@ impl Run<'_> {
         self.changed = true;
     }
 
+    /// Shows a warning on game `i`.
     fn warn(&mut self, i: usize, what: &str) {
         let g = &mut self.store.games[i];
         if g.warning.as_deref() != Some(what) {
@@ -642,6 +682,8 @@ impl Run<'_> {
         }
     }
 
+    /// A challenge from `peer`. A new one is added unless it is older than [`CHALLENGE_AGE`], too
+    /// many are unanswered or it cannot be read; a repeat with the nudge bit is answered.
     fn receive_challenge(&mut self, peer: &str, w: Wire, found: Option<usize>, ts: u64) {
         if let Some(i) = found {
             let g = &self.store.games[i];
@@ -682,6 +724,8 @@ impl Run<'_> {
         }
     }
 
+    /// Carries out one request. Every operation but "list" needs a contact address of 32 hex digits;
+    /// those on one game also need its ID.
     fn request(&mut self, r: &Request) -> Result<(), &'static str> {
         if r.op == "list" {
             return Ok(());

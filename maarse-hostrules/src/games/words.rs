@@ -39,6 +39,7 @@ use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use std::sync::{Arc, OnceLock, RwLock};
 
+/// Squares along one side of the board.
 pub const SIZE: usize = 13;
 const CELLS: usize = SIZE * SIZE;
 const CENTRE: usize = CELLS / 2;
@@ -61,6 +62,7 @@ const REVEAL: u8 = 3;
 /// letter. The middle square is a double word.
 const QUARTER: [&str; 7] = ["T..d..t", ".D..t..", "..d..d.", "d..D..d", ".t..d..", "..d..t.", "t..d..D"];
 
+/// The premium of a square as a letter of [`QUARTER`] (`.` for none); the quarter is mirrored.
 fn premium(pos: usize) -> u8 {
     let fold = |x: usize| if x > SIZE / 2 { SIZE - 1 - x } else { x };
     QUARTER[fold(pos / SIZE)].as_bytes()[fold(pos % SIZE)]
@@ -68,6 +70,7 @@ fn premium(pos: usize) -> u8 {
 
 // ---------- languages (data) and word lists (files) ----------
 
+/// One language: its letters, their values and how many tiles of each a bag holds.
 struct Lang {
     code: u8,
     key: String,
@@ -78,18 +81,23 @@ struct Lang {
     counts: Vec<u16>,
 }
 
+/// Lookups in a language.
 impl Lang {
+    /// The kind number of the blank tile: one past the letters.
     fn blank(&self) -> u8 {
         self.letters.len() as u8
     }
+    /// The points of a tile kind; 0 for the blank.
     fn value(&self, kind: u8) -> i32 {
         self.values.get(kind as usize).map_or(0, |v| *v as i32)
     }
+    /// The kind number of a letter, either case.
     fn index(&self, c: char) -> Option<u8> {
         self.letters.iter().position(|l| *l == c.to_uppercase().next().unwrap_or(c)).map(|i| i as u8)
     }
 }
 
+/// The languages in `data/words/letters.json`, read once.
 fn langs() -> &'static [Lang] {
     static L: OnceLock<Vec<Lang>> = OnceLock::new();
     L.get_or_init(|| {
@@ -117,6 +125,7 @@ fn langs() -> &'static [Lang] {
     })
 }
 
+/// The language with this code.
 fn lang_by_code(code: u8) -> Option<&'static Lang> {
     langs().iter().find(|l| l.code == code)
 }
@@ -130,6 +139,8 @@ pub struct List {
 
 static LISTS: RwLock<Vec<(String, Arc<List>)>> = RwLock::new(Vec::new());
 
+/// Builds a list from text with one word per line, in upper case; `#` lines, words outside 2 to
+/// [`SIZE`] letters and words with other letters are left out.
 fn parse_list(lang: &Lang, text: &str) -> List {
     let mut words: Vec<String> = text
         .lines()
@@ -164,6 +175,7 @@ pub fn word_list_fingerprint(lang: &str) -> Option<[u8; 4]> {
     list_for(l).map(|x| x.fp)
 }
 
+/// The list loaded for a language; the language "test" has a built-in one.
 fn list_for(l: &Lang) -> Option<Arc<List>> {
     let all = LISTS.read().unwrap_or_else(|e| e.into_inner());
     if let Some((_, x)) = all.iter().find(|(k, _)| *k == l.key) {
@@ -189,25 +201,29 @@ const BLANK_CELL: u8 = 0x40;
 /// (position, letter, blank)
 type Put = (usize, u8, bool);
 
+/// The letter kind of a filled cell.
 fn letter_of(c: Cell) -> u8 {
     (c & !BLANK_CELL) - 1
 }
 
+/// Why a move is refused, with the word at fault if it is a word.
 struct Problem {
     msg: &'static str,
     word: Option<String>,
 }
 
+/// A refusal without a word.
 fn bad(msg: &'static str) -> Problem {
     Problem { msg, word: None }
 }
 
+/// What a move scores and the words it makes.
 struct Eval {
     points: i32,
     words: Vec<(String, i32)>,
 }
 
-/// The run of tiles through `pos` along (dr, dc): (start, length).
+/// The run of tiles through `pos`, across or down (`vertical`): (start, length).
 fn run(b: &[Cell], pos: usize, vertical: bool) -> (usize, usize) {
     let step = if vertical { SIZE } else { 1 };
     let (mut start, mut len) = (pos, 1);
@@ -340,6 +356,7 @@ fn draw(seed: &[u8; 32], id: u32, p: u8, event: usize, v: &Link, bag: &mut [u16]
     }
 }
 
+/// Removes these kinds from the rack; false, with the rack partly emptied, when one is missing.
 fn take(rack: &mut Vec<u8>, kinds: &[u8]) -> bool {
     for k in kinds {
         match rack.iter().position(|r| r == k) {
@@ -352,6 +369,7 @@ fn take(rack: &mut Vec<u8>, kinds: &[u8]) -> bool {
     true
 }
 
+/// One turn as remembered for the check at the end.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 enum Act {
     /// The kinds played (a blank is the blank kind).
@@ -360,6 +378,7 @@ enum Act {
     Swap(u8),
 }
 
+/// The other side's or our last turn, for the screen.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Last {
     by: u8,
@@ -371,6 +390,7 @@ struct Last {
     count: u8,
 }
 
+/// One match of Tilewords as one side knows it.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Words {
     me: u8,
@@ -407,7 +427,9 @@ pub struct Words {
     last: Option<Last>,
 }
 
+/// The state before the challenge.
 impl Default for Words {
+    /// A match before the challenge: no board tiles, no seed, the challenged player as `me`.
     fn default() -> Self {
         Words {
             me: 1,
@@ -440,17 +462,19 @@ impl Default for Words {
     }
 }
 
+/// 32 random bytes: a new chain seed.
 fn seed32(rng: &mut dyn FnMut(&mut [u8])) -> [u8; 32] {
     let mut s = [0; 32];
     rng(&mut s);
     s
 }
 
+/// Bytes as one chain value.
 fn link_of(v: &[u8]) -> Result<Link, &'static str> {
     v.try_into().map_err(|_| "Not a valid move")
 }
 
-/// What a message holds.
+/// A choice as read from its text.
 enum Do {
     Pass,
     Swap(Vec<u8>),
@@ -458,15 +482,19 @@ enum Do {
     Reveal,
 }
 
+/// The match itself: draws, scoring, the choices and the check at the end.
 impl Words {
+    /// The language of this match.
     fn lang(&self) -> Result<&'static Lang, &'static str> {
         lang_by_code(self.lang).ok_or("Unknown language")
     }
 
+    /// Value `n` of our own chain; fails past the last one or without a seed.
     fn value(&self, n: u16) -> Result<Link, &'static str> {
         self.seed.and_then(|s| fair::link(&s, n)).ok_or("The game is too long")
     }
 
+    /// Tiles in one full bag; 0 for an unknown language.
     fn total(&self) -> u16 {
         self.lang().map_or(0, |l| l.counts.iter().sum())
     }
@@ -502,11 +530,13 @@ impl Words {
         }
     }
 
+    /// The tile kinds a play uses: the blank kind for a blank.
     fn put_kinds(&self, put: &[Put]) -> Result<Vec<u8>, &'static str> {
         let blank = self.lang()?.blank();
         Ok(put.iter().map(|p| if p.2 { blank } else { p.1 }).collect())
     }
 
+    /// Writes the tiles onto the board.
     fn apply_put(&mut self, put: &[Put]) {
         for &(pos, letter, blank) in put {
             self.board[pos] = letter + 1 + if blank { BLANK_CELL } else { 0 };
@@ -592,6 +622,8 @@ impl Words {
         used.iter().zip(&lang.counts).all(|(u, c)| u <= c)
     }
 
+    /// When both racks are known: takes the leftover letters off the scores, gives them to the
+    /// player who went out and sets the result.
     fn finish(&mut self) {
         let Ok(lang) = self.lang() else { return };
         let (Some(a), Some(b)) = (&self.fin[0], &self.fin[1]) else { return };
@@ -611,12 +643,14 @@ impl Words {
         });
     }
 
+    /// What a reveal carries: our seed and the kinds we have swapped away.
     fn reveal_bytes(&self) -> Result<Vec<u8>, &'static str> {
         let mut v = self.seed.ok_or("The game is too long")?.to_vec();
         v.extend(&self.swaps);
         Ok(v)
     }
 
+    /// The record of a turn for the screen.
     fn make_last(&self, by: u8, act: &Act, cells: Vec<usize>, ev: Option<&Eval>) -> Last {
         let (kind, count) = match act {
             Act::Play(k) => ("play", k.len() as u8),
@@ -695,11 +729,13 @@ impl Words {
         Ok((ev, kinds))
     }
 
+    /// Is it `me`'s turn to play in a running game that is not being counted?
     fn mine_to_move(&self, me: u8) -> bool {
         self.accepted && self.result.is_none() && self.to_move == me && self.ending.is_none()
     }
 
-    /// The draw after our own action; `act` has been taken from the rack.
+    /// The draw after our own action, whose tiles have left the rack; swapped tiles (`back`) go
+    /// into the bag after the draw.
     fn draw_own(&mut self, back: &[u8]) -> Result<(), &'static str> {
         let seed = self.seed.ok_or("The game is too long")?;
         let event = self.ev[self.me as usize].len();
@@ -713,6 +749,8 @@ impl Words {
         Ok(())
     }
 
+    /// The bytes of our move: chain value, action byte and body, with the reveal added when our
+    /// action ended the game.
     fn finish_own_act(&mut self, me: u8, link: Link, body: Vec<u8>, op: u8) -> Result<Vec<u8>, &'static str> {
         let mut payload = link.to_vec();
         let ending = self.ending == Some(me);
@@ -727,7 +765,9 @@ impl Words {
     }
 }
 
+/// The game protocol for Tilewords.
 impl Rules for Words {
+    /// The challenger picks the language; sends it with the word list fingerprint and the anchor.
     fn open(&mut self, ctx: Ctx, choice: &str, rng: &mut dyn FnMut(&mut [u8])) -> Result<Vec<u8>, &'static str> {
         let lang = langs().iter().find(|l| l.key == choice).ok_or("Choose a language")?;
         let list = list_for(lang).ok_or("There is no word list for that language")?;
@@ -746,6 +786,7 @@ impl Rules for Words {
         Ok(payload)
     }
 
+    /// Reads a challenge; notes a missing or different word list as a mismatch.
     fn opened(&mut self, ctx: Ctx, payload: &[u8]) -> Result<(), &'static str> {
         if payload.len() != 1 + 4 + fair::LINK {
             return Err("Not a valid challenge");
@@ -762,14 +803,17 @@ impl Rules for Words {
         Ok(())
     }
 
+    /// The player to move, or `None` when there is a result.
     fn turn(&self) -> Option<u8> {
         self.result.is_none().then_some(self.to_move)
     }
 
+    /// The result of the finished match.
     fn outcome(&self) -> Option<Option<u8>> {
         self.result
     }
 
+    /// Our move; before the game is accepted only "accept", which sends our anchor and first value.
     fn compose(&mut self, _ctx: Ctx, me: u8, choice: &str, rng: &mut dyn FnMut(&mut [u8])) -> Result<Vec<u8>, &'static str> {
         if self.result.is_some() || self.to_move != me {
             return Err("It is not your turn");
@@ -801,6 +845,7 @@ impl Rules for Words {
         Ok(out)
     }
 
+    /// The other side's move; works on a copy, so a refused move changes nothing.
     fn apply(&mut self, ctx: Ctx, player: u8, payload: &[u8]) -> Result<(), &'static str> {
         if self.result.is_some() || self.to_move != player || player == self.me {
             return Err("It is not your turn");
@@ -811,14 +856,18 @@ impl Rules for Words {
         Ok(())
     }
 
+    /// Reveals at once when the other player's turn ended the game.
     fn forced(&self, me: u8) -> Option<&'static str> {
         (self.ending.is_some_and(|t| t != me) && self.to_move == me && self.result.is_none() && self.fin[me as usize].is_none()).then_some("reveal")
     }
 
+    /// The screen of the board without a move being tried.
     fn view(&self, me: u8) -> Value {
         self.picture(me, &[], None, None)
     }
 
+    /// The screen with a play or swap being chosen, and whether it is allowed; `None` for other or
+    /// unreadable choices.
     fn preview(&self, me: u8, choice: &str) -> Option<Value> {
         match self.parse(choice).ok()? {
             Do::Play(put) => Some(match self.own_play(me, &put) {
@@ -837,7 +886,9 @@ impl Rules for Words {
     }
 }
 
+/// Making our turn and checking theirs.
 impl Words {
+    /// Our turn after the acceptance. On an error `self` may be half changed; call it on a copy.
     fn compose_move(&mut self, me: u8, choice: &str) -> Result<Vec<u8>, &'static str> {
         let choice_do = self.parse(choice)?;
         let link = self.value(self.sent + 1)?;
@@ -900,6 +951,8 @@ impl Words {
         }
     }
 
+    /// Checks and applies the acceptance or a turn of player `p`: the chain value, the action and,
+    /// with a seed, the whole game replayed. On an error `self` may be half changed; call it on a copy.
     fn apply_move(&mut self, _ctx: Ctx, p: u8, payload: &[u8]) -> Result<(), &'static str> {
         let bad = "Not a valid move";
         let lang = self.lang()?;
