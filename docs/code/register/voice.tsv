@@ -1,83 +1,83 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-android/app/src/main/java/dk/maarse/app/Media.kt	<top>	1	top	11040539ace6	ac8bb733a72e	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	Images	1	type	4628659bf4fd	9af874923177	read	reader-voice		unknown
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::BAYER4	1	const	b92482ee0aaa	59ab0ee21ddd	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::clean	1	function	86146a151bd1	bce7b4e544cf	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::dots	1	function	8cdcf95fc20d	79c1ac751418	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::grey	1	function	301bf3237779	196c14c97327	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::greyPixels	1	function	f39fe059205e	cea89a3d40a3	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::loraSecs	1	function	06bd5db95ab3	5313692e1ea6	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::pngGrey1	1	function	e7aac6eb4bbf	19e9b518c378	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::pngGrey1::chunk	1	function	cbb00d7b7d78	d24f97d5d5b1	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::shrink	1	function	4ed898d4f7ba	0a2f44ce7b0b	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::thumb	1	function	1131ba1c96dd	92280c70b8a0	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::upright	1	function	d0c16813b06b	3d2866e92c1f	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Voice	1	type	8d3ca3a3b46f	7a932b7c9af9	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Voice::MAX_S	1	const	c9f267450e16	e6303e2ffbd6	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	Voice::MIME	1	const	959f0e626435	7fab3648834b	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	Voice::MODE	1	const	b6e02a4f3a14	95d01dd69d04	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	Voice::RATE	1	const	95857bcc6231	5e5284baaa20	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	Voice::decode	1	function	2dd84ef2666e	35c015c60e6f	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Voice::encode	1	function	80f8f530697c	d4fafa6e308d	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Voice::seconds	1	function	13f596db1c86	55b3634b2f91	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer	1	type	66d6acb4979c	9af874923177	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play	1	function	80c07b4d9fa3	43cd0994f3a0	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play::onMarkerReached	1	function	0ef90ea9e82d	5d06a053fa45	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play::onPeriodicNotification	1	function	bcc515226217	10eb516c4412	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::playing	1	const	b71825e49a6c	d90b16a6ecd5	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::stop	1	function	0f6070c4f4ce	818b9bd249f3	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::track	1	const	84011de63d36	1b583b0b582b	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder	1	type	443528c7010a	48c43ec3a5e8	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::cancel	1	function	386a58059274	413311e1f970	read	reader-voice		not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::start	1	function	5f9714f8d4fa	dbb58d1fc92f	read	reader-voice		comment
-android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::stop	1	function	63c41dd94979	2bd3d7c83428	read	reader-voice		comment
-maarse-android/Cargo.toml	<file>	1	file	83bcd951541d	83bcd951541d	read	reader-voice		comment
-maarse-android/src/lib.rs	<top>	1	top	5a4274de7690	9687541b8bd4	read	reader-voice		comment
-maarse-android/src/lib.rs	Java_dk_maarse_app_Games_nativeCall	1	function	d236184e36f5	c06867ad8c91	read	reader-voice		comment
-maarse-android/src/lib.rs	Java_dk_maarse_app_Games_nativeWordList	1	function	28d43797eca2	400880cf331d	read	reader-voice		comment
-maarse-android/src/lib.rs	Java_dk_maarse_app_Games_nativeWordListGz	1	function	a1797bea2b9d	f30119d41d7a	read	reader-voice		comment
-maarse-android/src/lib.rs	Java_dk_maarse_app_HostService_runHost	1	function	5461d568da7d	34b2d2fb4913	read	reader-voice		comment
-maarse-android/src/lib.rs	Java_dk_maarse_app_Voice_decode	1	function	47dc73f33b5b	7d38a8413397	read	reader-voice		comment
-maarse-android/src/lib.rs	Java_dk_maarse_app_Voice_encode	1	function	7f31eee91406	92fe348c55c2	read	reader-voice		comment
-maarse-android/src/lib.rs	log	1	module	053956b0963c	925ca0cf95ec	read	reader-voice		comment
-maarse-android/src/lib.rs	log	2	module	f0ffc1d7b268	6369e7c822fb	read	reader-voice		not needed
-maarse-android/src/lib.rs	log::to_logcat	1	function	8a8b67594aa1	707b9b48ca9c	read	reader-voice		comment
-maarse-android/src/lib.rs	log::to_logcat	2	function	57957ad7c2f1	483b864fcd90	read	reader-voice		not needed
-maarse-android/src/lib.rs	phone_model	1	function	d85bba038353	5324a8431139	read	reader-voice		comment
-maarse-client/index.html	VOICE_MAX_S	1	const	606848a5e019	0741e11cf021	read	reader-voice		not needed
-maarse-client/index.html	VOICE_MIME	1	const	06c6dc0861c4	59f50fa9804c	read	reader-voice		comment
-maarse-client/index.html	VOICE_MODE	1	const	4a71db9f2c32	0a9a1b514a28	read	reader-voice		comment
-maarse-client/index.html	rec	1	const	dd3cd0a16bac	cc4bc2629353	read	reader-voice		not needed
-maarse-client/index.html	voiceCall	1	function	a93bf5c6412b	1a25757dc3b7	read	reader-voice		comment
-maarse-client/index.html	voiceDecode	1	function	503ccec1cee5	76adaeb4740f	read	reader-voice		comment
-maarse-client/index.html	voiceEncode	1	function	1cbcc9bc9219	b3565dd0c471	read	reader-voice		comment
-maarse-client/index.html	voiceModule	1	function	419e83d12d46	7244c2fea1f2	read	reader-voice		comment
-maarse-client/index.html	voiceReceived	1	function	d8081e954bba	b0dc7c84de62	read	reader-voice		comment
-maarse-client/index.html	voiceStart	1	function	bb65af2099d6	b203057eced3	read	reader-voice		comment
-maarse-client/index.html	voiceStart::rec.node.onaudioprocess	1	function	5ae4265d184f	c1f7d86e5dd0	read	reader-voice		not needed
-maarse-client/index.html	voiceStop	1	function	d32c2d0f4673	1b33ac6d5910	read	reader-voice		comment
-maarse-client/index.html	voiceWasm	1	const	b6d0d959e246	ac16f9817f8a	read	reader-voice		not needed
-maarse-client/index.html	wavBlob	1	function	e00ac55b8558	822808579bff	read	reader-voice		comment
-maarse-client/index.html	wavBlob::str	1	function	607707818bec	0e86cc47c4c3	read	reader-voice		not needed
-maarse-voice/Cargo.toml	<file>	1	file	0d7c69f9e629	0d7c69f9e629	read	reader-voice		comment
-maarse-voice/src/lib.rs	<top>	1	top	9c3ab298bdf6	1a480e9c39b0	read	reader-voice		comment
-maarse-voice/src/lib.rs	HEADER	1	const	d462dd9896f3	89eec215a0d7	read	reader-voice		not needed
-maarse-voice/src/lib.rs	MAGIC	1	const	33f366f48b6d	8f14ad1b9cde	read	reader-voice		not needed
-maarse-voice/src/lib.rs	SAMPLE_RATE	1	const	d760d49f7fd2	3f0b00a3c2ac	read	reader-voice		not needed
-maarse-voice/src/lib.rs	decode	1	function	98bc94e74ab4	0b33aaf6703f	read	reader-voice		comment
-maarse-voice/src/lib.rs	encode	1	function	a96e2d490e36	4f0968b52998	read	reader-voice		comment
-maarse-voice/src/lib.rs	mode	1	function	6d2af434c455	60f283ced449	read	reader-voice		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	<top>	1	top	11040539ace6	ac8bb733a72e	read	reader-voice-2		not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	Images	1	type	4628659bf4fd	9af874923177	checked	reader-voice	checker-voice	unknown
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::BAYER4	1	const	b92482ee0aaa	59ab0ee21ddd	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::clean	1	function	173c0264b8dc	bce7b4e544cf	read	reader-voice-2		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::dots	1	function	8cdcf95fc20d	79c1ac751418	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::grey	1	function	301bf3237779	196c14c97327	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::greyPixels	1	function	f39fe059205e	cea89a3d40a3	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::loraSecs	1	function	c8576f9b4ee5	5313692e1ea6	read	reader-voice-2		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::pngGrey1	1	function	e7aac6eb4bbf	19e9b518c378	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::pngGrey1::chunk	1	function	cbb00d7b7d78	d24f97d5d5b1	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::shrink	1	function	4ed898d4f7ba	0a2f44ce7b0b	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::thumb	1	function	1131ba1c96dd	92280c70b8a0	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::upright	1	function	d0c16813b06b	3d2866e92c1f	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Voice	1	type	8d3ca3a3b46f	7a932b7c9af9	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Voice::MAX_S	1	const	c9f267450e16	e6303e2ffbd6	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	Voice::MIME	1	const	959f0e626435	7fab3648834b	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	Voice::MODE	1	const	b6e02a4f3a14	95d01dd69d04	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	Voice::RATE	1	const	95857bcc6231	5e5284baaa20	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	Voice::decode	1	function	2dd84ef2666e	35c015c60e6f	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Voice::encode	1	function	80f8f530697c	d4fafa6e308d	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Voice::seconds	1	function	13f596db1c86	55b3634b2f91	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer	1	type	66d6acb4979c	9af874923177	read	reader-voice-2		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play	1	function	80c07b4d9fa3	43cd0994f3a0	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play::onMarkerReached	1	function	0ef90ea9e82d	5d06a053fa45	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play::onPeriodicNotification	1	function	bcc515226217	10eb516c4412	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::playing	1	const	b71825e49a6c	d90b16a6ecd5	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::stop	1	function	0f6070c4f4ce	818b9bd249f3	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::track	1	const	84011de63d36	1b583b0b582b	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder	1	type	443528c7010a	48c43ec3a5e8	read	reader-voice-2		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::cancel	1	function	386a58059274	413311e1f970	checked	reader-voice	checker-voice	not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::start	1	function	5f9714f8d4fa	dbb58d1fc92f	checked	reader-voice	checker-voice	comment
+android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::stop	1	function	63c41dd94979	2bd3d7c83428	checked	reader-voice	checker-voice	comment
+maarse-android/Cargo.toml	<file>	1	file	83bcd951541d	83bcd951541d	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	<top>	1	top	5a4274de7690	9687541b8bd4	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	Java_dk_maarse_app_Games_nativeCall	1	function	d236184e36f5	c06867ad8c91	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	Java_dk_maarse_app_Games_nativeWordList	1	function	28d43797eca2	400880cf331d	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	Java_dk_maarse_app_Games_nativeWordListGz	1	function	a1797bea2b9d	f30119d41d7a	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	Java_dk_maarse_app_HostService_runHost	1	function	5461d568da7d	34b2d2fb4913	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	Java_dk_maarse_app_Voice_decode	1	function	47dc73f33b5b	7d38a8413397	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	Java_dk_maarse_app_Voice_encode	1	function	7f31eee91406	92fe348c55c2	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	log	1	module	053956b0963c	925ca0cf95ec	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	log	2	module	f0ffc1d7b268	6369e7c822fb	checked	reader-voice	checker-voice	not needed
+maarse-android/src/lib.rs	log::to_logcat	1	function	8a8b67594aa1	707b9b48ca9c	checked	reader-voice	checker-voice	comment
+maarse-android/src/lib.rs	log::to_logcat	2	function	57957ad7c2f1	483b864fcd90	checked	reader-voice	checker-voice	not needed
+maarse-android/src/lib.rs	phone_model	1	function	d85bba038353	5324a8431139	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	VOICE_MAX_S	1	const	606848a5e019	0741e11cf021	checked	reader-voice	checker-voice	not needed
+maarse-client/index.html	VOICE_MIME	1	const	06c6dc0861c4	59f50fa9804c	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	VOICE_MODE	1	const	4a71db9f2c32	0a9a1b514a28	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	rec	1	const	dd3cd0a16bac	cc4bc2629353	checked	reader-voice	checker-voice	not needed
+maarse-client/index.html	voiceCall	1	function	a93bf5c6412b	1a25757dc3b7	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	voiceDecode	1	function	503ccec1cee5	76adaeb4740f	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	voiceEncode	1	function	1cbcc9bc9219	b3565dd0c471	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	voiceModule	1	function	419e83d12d46	7244c2fea1f2	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	voiceReceived	1	function	d8081e954bba	b0dc7c84de62	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	voiceStart	1	function	bb65af2099d6	b203057eced3	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	voiceStart::rec.node.onaudioprocess	1	function	5ae4265d184f	c1f7d86e5dd0	checked	reader-voice	checker-voice	not needed
+maarse-client/index.html	voiceStop	1	function	d32c2d0f4673	1b33ac6d5910	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	voiceWasm	1	const	b6d0d959e246	ac16f9817f8a	checked	reader-voice	checker-voice	not needed
+maarse-client/index.html	wavBlob	1	function	e00ac55b8558	822808579bff	checked	reader-voice	checker-voice	comment
+maarse-client/index.html	wavBlob::str	1	function	607707818bec	0e86cc47c4c3	checked	reader-voice	checker-voice	not needed
+maarse-voice/Cargo.toml	<file>	1	file	0d7c69f9e629	0d7c69f9e629	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	<top>	1	top	9c3ab298bdf6	1a480e9c39b0	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	HEADER	1	const	d462dd9896f3	89eec215a0d7	checked	reader-voice	checker-voice	not needed
+maarse-voice/src/lib.rs	MAGIC	1	const	33f366f48b6d	8f14ad1b9cde	checked	reader-voice	checker-voice	not needed
+maarse-voice/src/lib.rs	SAMPLE_RATE	1	const	d760d49f7fd2	3f0b00a3c2ac	checked	reader-voice	checker-voice	not needed
+maarse-voice/src/lib.rs	decode	1	function	98bc94e74ab4	0b33aaf6703f	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	encode	1	function	a96e2d490e36	4f0968b52998	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	mode	1	function	6d2af434c455	60f283ced449	checked	reader-voice	checker-voice	comment
 maarse-voice/src/lib.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	read	reader-voice		not needed	Tests of encode and decode
 maarse-voice/src/lib.rs	tests::all_modes_roundtrip_and_bad_input	1	function	96ed4660cb3e	1ee116f08fb8	read	reader-voice		not needed	All modes round-trip; bad input is refused
-maarse-voice/src/lib.rs	tests::ten_seconds_at_1200_fits_lora	1	function	832f12188304	32d1f778b027	read	reader-voice		not needed	Ten seconds at 1200 bit/s have the expected size and are not silent
+maarse-voice/src/lib.rs	tests::ten_seconds_at_1200_fits_lora	1	function	832f12188304	32d1f778b027	checked	reader-voice	checker-voice	not needed
 maarse-voice/src/lib.rs	tests::tone	1	function	630e1d3266d2	e66e57228ffc	read	reader-voice		not needed	Test tone of 220 Hz
-maarse-voice/src/lib.rs	wasm	1	module	648a77eac06e	ac5edaa6fe04	read	reader-voice		comment
-maarse-voice/src/lib.rs	wasm::RESULT	1	const	0750dc3747cf	e3f1057b4507	read	reader-voice		comment
-maarse-voice/src/lib.rs	wasm::set	1	function	2afcb0ecc7f8	cc4f765d8312	read	reader-voice		comment
-maarse-voice/src/lib.rs	wasm::voice_alloc	1	function	9dac491aa01a	4e14045a1fed	read	reader-voice		comment
-maarse-voice/src/lib.rs	wasm::voice_decode	1	function	a7ce29a0e6e1	07f9380779f0	read	reader-voice		comment
-maarse-voice/src/lib.rs	wasm::voice_encode	1	function	6cf4a84c12da	c2271fc21fc3	read	reader-voice		comment
-maarse-voice/src/lib.rs	wasm::voice_free	1	function	e0f2cbbd9049	c4dea1998847	read	reader-voice		comment
-maarse-voice/src/lib.rs	wasm::voice_result_ptr	1	function	b5a81c9a7f25	e8c297cc6f92	read	reader-voice		comment
-tools/build_voice.py	<top>	1	top	458bb1dbfbe6	35ff4f5af1f5	read	reader-voice		comment
-tools/build_voice.py	ROOT	1	const	9da2433112da	78f3af943b3d	read	reader-voice		not needed
+maarse-voice/src/lib.rs	wasm	1	module	648a77eac06e	ac5edaa6fe04	read	reader-voice-2		not needed
+maarse-voice/src/lib.rs	wasm::RESULT	1	const	0750dc3747cf	e3f1057b4507	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	wasm::set	1	function	2afcb0ecc7f8	cc4f765d8312	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	wasm::voice_alloc	1	function	9dac491aa01a	4e14045a1fed	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	wasm::voice_decode	1	function	a7ce29a0e6e1	07f9380779f0	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	wasm::voice_encode	1	function	6cf4a84c12da	c2271fc21fc3	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	wasm::voice_free	1	function	e0f2cbbd9049	c4dea1998847	checked	reader-voice	checker-voice	comment
+maarse-voice/src/lib.rs	wasm::voice_result_ptr	1	function	b5a81c9a7f25	e8c297cc6f92	checked	reader-voice	checker-voice	comment
+tools/build_voice.py	<top>	1	top	458bb1dbfbe6	35ff4f5af1f5	checked	reader-voice	checker-voice	comment
+tools/build_voice.py	ROOT	1	const	9da2433112da	78f3af943b3d	checked	reader-voice	checker-voice	not needed

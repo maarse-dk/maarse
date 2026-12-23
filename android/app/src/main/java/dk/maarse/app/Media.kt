@@ -125,10 +125,11 @@ object VoicePlayer {
 
 object Images {
     /**
-     * A picture ready to leave the phone: upright and without hidden data (EXIF with the place it was taken, XMP, thumbnails).
-     * JPEG, PNG, WebP and GIF are cleaned without touching the pixels; a photo that only looks upright through its
-     * orientation tag, and formats such as HEIC, are redrawn and saved as JPEG. Returns the data with its MIME type, or null
-     * when the picture cannot be read (it is then not sent: better nothing than a picture with a position in it).
+     * A picture ready to leave the phone. With no JPEG orientation tag to apply, a JPEG, PNG or WebP loses its hidden
+     * data (EXIF with the place it was taken, XMP) without touching the pixels; a GIF is only copied, hidden data and all.
+     * A JPEG turned by its orientation tag, and a picture [ImageMeta.strip] cannot handle (HEIC, broken files), is
+     * redrawn and saved as JPEG. The orientation of a PNG or WebP is not read. Returns the data with its MIME type, or
+     * null when a picture that must be redrawn cannot be read. [mime] is not used.
      */
     fun clean(data: ByteArray, mime: String): Pair<ByteArray, String>? {
         val o = ImageMeta.orientation(data)
@@ -172,7 +173,7 @@ object Images {
         return null
     }
 
-    /** Over LoRa a chunk carries about 183 bytes and takes about 1.6 s (measured, SF9). */
+    /** Rough seconds of air time over LoRa: 1.6 s per chunk of 183 bytes (the last one counted whole) plus 4 s, rounded down. */
     fun loraSecs(bytes: Int): Int = ((bytes + 182) / 183 * 1.6 + 4).toInt()
 
     /** Grey values of the picture, longest side `max` pixels. */

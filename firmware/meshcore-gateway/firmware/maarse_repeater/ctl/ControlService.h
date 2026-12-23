@@ -22,8 +22,10 @@ static const uint8_t E_LENGTH = 0x01, E_BAD_REQUEST = 0x02, E_UNSUPPORTED = 0x05
 static const size_t MAX_CHUNK = 380;        // reply data bytes per frame
 static const size_t MAX_SET_DATA = 380;     // CFG_SET JSON
 static const size_t MAX_CLI_LINE = 200;
-static const size_t MAX_CLI_OUT = 2000;     // captured console output
-static const size_t MAX_REPLY = 96 * 1024;  // longest reply; the chunk sequence is one byte and wraps after 256 chunks
+// Console output is cut at this many bytes, then marked as truncated.
+static const size_t MAX_CLI_OUT = 2000;
+// A reply body is cut at this many bytes. The chunk sequence number is one byte and wraps after 256 chunks.
+static const size_t MAX_REPLY = 96 * 1024;
 static const size_t CHUNKS_PER_PASS = 4;
 static const uint32_t REBOOT_DELAY_MS = 1000;
 }  // namespace wire

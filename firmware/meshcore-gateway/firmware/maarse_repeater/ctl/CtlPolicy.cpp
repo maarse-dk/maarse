@@ -24,11 +24,13 @@ bool startsWith(const std::string& s, const char* p) { return s.compare(0, strle
 const char* const kLocalOnly[] = {"config.pin", "tunnel.pair", "ota.allow_remote", "server_may_set_radio", "prv.key"};
 // Keys that change the radio.
 const char* const kRadioKeys[] = {"radio", "tx", "radio.rxgain", "radio.fem.rxgain", "freq", "bw", "sf", "cr", "extra.sf"};
-// Upstream secrets that are not in the Må:rse registry.
+// Secrets of the repeater's own CLI, treated as secret by name. password and guest.password are also marked secret in
+// the registry; the others are not registry settings.
 const char* const kUpstreamSecrets[] = {"password", "guest.password", "ro.password", "bridge.secret", "prv.key"};
 
-// CLI lines that are refused outright. Matched as a case-insensitive PREFIX on purpose: the upstream
-// parser compares with memcmp, so "start otaX" or "reboot now" reach the same code as "start ota".
+// CLI lines that are refused outright. Matched as a case-insensitive PREFIX on purpose: the upstream parser
+// compares commands such as "start ota" with memcmp, so "start otaX" reaches the same code. reboot is not in
+// this list; classifyCli handles it on its own.
 const char* const kDenyPrefix[] = {
     "erase", "format", "factory", "start ota", "ota", "poweroff", "shutdown", "clkreboot", "log erase",
     "get prv.key", "set prv.key", "prv.key",
@@ -79,8 +81,8 @@ bool keyAllowed(const std::string& key, bool radioAllowed, std::string& reason) 
   return true;
 }
 
-// Run, Deny or Reboot for one line: deny-list by prefix, then radio commands and the keys of set, get and
-// maarse.apply.
+// Run, Deny or Reboot for one line: the deny list and reboot by prefix, then radio commands, maarse.ota and
+// maarse.portal (status only) and the keys of set, get and maarse.apply.
 CliVerdict classifyCli(const std::string& raw, bool radioAllowed) {
   CliVerdict v;
   size_t a = raw.find_first_not_of(" \t");
