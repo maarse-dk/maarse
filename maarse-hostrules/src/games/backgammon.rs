@@ -383,7 +383,8 @@ impl Rules for Backgammon {
         Ok(())
     }
 
-    /// No checker can move: the turn is passed at once.
+    /// The move played without asking the person: `"pass"` when it is our turn
+    /// and the dice allow no step, otherwise none.
     fn forced(&self, me: u8) -> Option<&'static str> {
         let roll = self.roll.filter(|_| self.to_move == me)?;
         turn(&self.pts, me as usize, roll, &[])?.done.then_some("pass")

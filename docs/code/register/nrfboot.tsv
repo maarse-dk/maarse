@@ -11,7 +11,7 @@ maarse-nrfboot/src/lib.rs	Area::check	1	function	1c0a61d222d6	d3d1c368a1c4	check
 maarse-nrfboot/src/lib.rs	Area::erase	1	function	c09c1d6be424	faac6bf158c1	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	Area::read	1	function	50e8b1b487bb	4053731212ab	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	Area::write	1	function	4a4c11080dc9	a958eae26db7	checked	reader-hr	checker-J	not needed
-maarse-nrfboot/src/lib.rs	BOOT_MAGIC	1	const	d8c7bc0b6422	6f8d0a811c0c	listed	reader-hr	checker-J	not needed	false: Magic byte of a confirmed or untouched state. (line 190)
+maarse-nrfboot/src/lib.rs	BOOT_MAGIC	1	const	7f8c95ec0463	6f8d0a811c0c	read	fix-reader		comment
 maarse-nrfboot/src/lib.rs	BOOT_TRIES	1	const	9b285e974217	8193e1de5788	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	Error	1	type	e4c744216283	5098a75bc580	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	Error::kind	1	function	7f231b2e6867	9db518aa989a	checked	reader-hr	checker-J	not needed
@@ -23,10 +23,10 @@ maarse-nrfboot/src/lib.rs	STARTED	1	const	5b41d40ccbab	5ccbef0243b9	checked	read
 maarse-nrfboot/src/lib.rs	SWAP_MAGIC	1	const	5cfc26be4b77	67adbc432914	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	State	1	type	9c570660a848	5f710b38cf4f	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	UP_AFTER_S	1	const	277758fb48c3	1a235c6d0896	checked	reader-hr	checker-J	comment
-maarse-nrfboot/src/lib.rs	WATCHDOG_S	1	const	1365f2a99ec8	83eafd9d481f	listed	reader-hr	checker-J	comment	false: The guard starts it for a trial; the firmware uses the same value. (line 157)
+maarse-nrfboot/src/lib.rs	WATCHDOG_S	1	const	285e3fd9c4a5	83eafd9d481f	read	fix-reader		comment
 maarse-nrfboot/src/lib.rs	WORD	1	const	a8d1819f7306	97cca2a5125c	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	area	1	function	587121e34c4b	a2ebd85386a1	checked	reader-hr	checker-J	comment
-maarse-nrfboot/src/lib.rs	confirm	1	function	4d72606b3436	8e7333f075c6	listed	reader-hr	checker-J	comment	not shown: `embassy-boot`'s own call for this erases the page first, and a power loss there (line 212)
+maarse-nrfboot/src/lib.rs	confirm	1	function	7f28132597d4	8e7333f075c6	read	fix-reader		comment
 maarse-nrfboot/src/lib.rs	confirm_at	1	function	225e1bc6b61d	138be9c144ee	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	impl Area	1	type	77b18c56142f	c7912230697e	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	impl ErrorType for Area	1	type	55b6f674f18d	744c57d2edfb	checked	reader-hr	checker-J	not needed
@@ -35,14 +35,14 @@ maarse-nrfboot/src/lib.rs	impl NorFlashError for Error	1	type	45fd97d577f1	ddc24
 maarse-nrfboot/src/lib.rs	impl ReadNorFlash for Area	1	type	c9494f2cb80e	79f90d52ff8f	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	log_len	1	function	10894ea20cc4	300153c939db	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	map	1	module	d6d034c91453	4a55b8ef4409	checked	reader-hr	checker-J	comment
-maarse-nrfboot/src/lib.rs	map::APP	1	const	bc6285316dd1	6df63bacacd8	listed	reader-hr	checker-J	comment	false: Also the largest image an update accepts and the most the linker allows. (line 37)
+maarse-nrfboot/src/lib.rs	map::APP	1	const	af5d934b4d62	6df63bacacd8	read	fix-reader		not needed
 maarse-nrfboot/src/lib.rs	map::APP_SIZE	1	const	3d688289ac6a	56c842725268	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	map::BOOTLOADER	1	const	3066ba711704	eabe494c6898	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	map::BOOT_LOG	1	const	ef6efaa0be3f	010f25211c06	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	map::DATA	1	const	8597600a60da	fb04f07301b6	checked	reader-hr	checker-J	comment
-maarse-nrfboot/src/lib.rs	map::GUARD	1	const	847a3d967651	6fb7bcaadfca	listed	reader-hr	checker-J	comment	not shown: Without a SoftDevice the UF2 bootloader starts here. (line 30)
+maarse-nrfboot/src/lib.rs	map::GUARD	1	const	3cd781b31771	6fb7bcaadfca	read	fix-reader		comment
 maarse-nrfboot/src/lib.rs	map::GUARD_SIZE	1	const	85b808b110fe	1a3a5a2e743e	checked	reader-hr	checker-J	not needed
-maarse-nrfboot/src/lib.rs	map::MAIL	1	const	ed1feb31137b	2d6b16fa7adf	listed	reader-hr	checker-J	comment	not shown: Mailbox and settings (identity, contacts, administrators, sensor, spare): where  (line 44)
+maarse-nrfboot/src/lib.rs	map::MAIL	1	const	48b8125a8c9f	2d6b16fa7adf	read	fix-reader		comment
 maarse-nrfboot/src/lib.rs	map::OTA_META	1	const	afaeed84fa9c	28a1a3bdc8a8	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	map::PAGE	1	const	9c304de4e02d	ef0db8b79897	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	map::SETTINGS	1	const	bf5bcdd18d64	369068a17e8f	checked	reader-hr	checker-J	not needed
@@ -51,7 +51,7 @@ maarse-nrfboot/src/lib.rs	map::STAGING_SIZE	1	const	edb5b5fac1f3	d036a7d11d0e	ch
 maarse-nrfboot/src/lib.rs	map::STATE	1	const	e538abc65a77	0cd16af3befe	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	map::STATE_SIZE	1	const	31f183c291aa	1a3a5a2e743e	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	map::WIPE_MAGIC	1	const	518ca00821c5	ea8b823e951c	checked	reader-hr	checker-J	comment
-maarse-nrfboot/src/lib.rs	map::WIPE_MARK	1	const	b77bfe5288da	74f00ba92ae3	listed	reader-hr	checker-J	comment	not shown: Where a cable file asks for all of that to be erased: the last 16 bytes of the s (line 59)
+maarse-nrfboot/src/lib.rs	map::WIPE_MARK	1	const	603fbd752100	74f00ba92ae3	read	fix-reader		comment
 maarse-nrfboot/src/lib.rs	map::_	1	const	17317cbd82c4	32076de4a06c	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	map::_	2	const	88990d1a19ea	04f7de21dbf2	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	map::_	3	const	bc0bcdca862b	8e259f364098	checked	reader-hr	checker-J	not needed

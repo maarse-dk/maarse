@@ -26,21 +26,23 @@ use embedded_storage::nor_flash::{ErrorType, NorFlash, NorFlashError, NorFlashEr
 /// The flash map. The same on both boards; no SoftDevice.
 pub mod map {
     pub const PAGE: u32 = 4096;
-    /// The boot guard. Without a SoftDevice the UF2 bootloader starts here.
+    /// Where the boot guard (`firmware/nrf-boot`) is linked; the UF2 bootloader
+    /// starts it.
     pub const GUARD: u32 = 0x01000;
     pub const GUARD_SIZE: u32 = PAGE;
     /// Swap state and progress.
     pub const STATE: u32 = 0x02000;
     pub const STATE_SIZE: u32 = PAGE;
-    /// Slot A: the app runs here. Also the largest image an update accepts and
-    /// the most the linker allows.
+    /// Where slot A starts: the app is linked for this address and runs from it.
     pub const APP: u32 = 0x03000;
+    /// Size of slot A: the linker's limit for the app (`firmware/nrf/build.rs`)
+    /// and the largest image an update accepts (`firmware/nrf/src/ota.rs`).
     pub const APP_SIZE: u32 = 115 * PAGE;
     /// Slot B: one page more than slot A (the swap needs it).
     pub const STAGING: u32 = APP + APP_SIZE;
     pub const STAGING_SIZE: u32 = APP_SIZE + PAGE;
-    /// Mailbox and settings (identity, contacts, administrators, sensor,
-    /// spare): where they were before slots A and B, so they survive the switch.
+    /// The mailbox. It and [`SETTINGS`] kept their addresses when slots A and B
+    /// came, so the stored data survived the switch (docs/GUIDE.md).
     pub const MAIL: u32 = 0xEA000;
     pub const SETTINGS: u32 = 0xEC000;
     /// The staging area's bookkeeping (manifest and finished blocks).
@@ -54,8 +56,9 @@ pub mod map {
     /// spare settings, update bookkeeping, boot log and tones.
     pub const DATA: u32 = MAIL;
     /// Where a cable file asks for all of that to be erased: the last 16 bytes
-    /// of the state page, which the swap never reaches. The flashers have the
-    /// same numbers (`flash.html`, `FlashProtocol.kt`).
+    /// of the state page, which the swap progress never reaches. The flashers
+    /// repeat this address and [`WIPE_MAGIC`] as their own constants
+    /// (`maarse-client/flash.html`, `FlashProtocol.kt`).
     pub const WIPE_MARK: u32 = STATE + STATE_SIZE - 16;
     /// What stands there. The guard holds these bytes too, which is how a
     /// flasher sees that a firmware file can erase.
@@ -75,8 +78,9 @@ pub fn vectors_ok(sp: u32, reset: u32) -> bool {
     (0x2000_0000..=0x2004_0000).contains(&sp) && reset & 1 == 1 && (map::APP..map::APP + map::PAGE).contains(&(reset & !1))
 }
 
-/// The hardware watchdog's timeout in seconds. The guard starts it for a trial;
-/// the firmware uses the same value.
+/// The hardware watchdog's timeout in seconds. The boot guard starts the
+/// watchdog with it before every app, not only on trial;
+/// `firmware/nrf/src/watchdog.rs` asserts that the firmware's timeout is equal.
 pub const WATCHDOG_S: u32 = 60;
 
 /// What the state page says.
@@ -162,6 +166,8 @@ const WORD: usize = 4;
 /// `embassy-boot`'s magic bytes.
 const SWAP_MAGIC: u8 = 0xF0;
 const REVERT_MAGIC: u8 = 0xC0;
+/// The boot state: [`confirm`] writes it. [`state_at`] reads every word that is
+/// neither swap nor revert as [`State::Boot`].
 const BOOT_MAGIC: u8 = 0xD0;
 
 /// A buffer on a word boundary.
@@ -260,8 +266,10 @@ pub fn mark_updated<F: NorFlash>(flash: &mut F) -> Result<(), Error> {
 ///
 /// One word write without an erase (it only clears bits of the "swap" magic),
 /// so a power loss leaves the app either on trial or confirmed. `embassy-boot`'s
-/// own call for this erases the page first, and a power loss there leaves the
-/// new app running while the state says it was rolled back.
+/// own call for this first voids the swap progress and then
+/// erases the page; after a power loss between those two the guard copies nothing
+/// back but still marks "revert": the new app runs while the state says it was
+/// rolled back.
 pub fn confirm<F: NorFlash>(flash: &mut F) -> Result<(), Error> {
     confirm_at(flash, LAYOUT)
 }

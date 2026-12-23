@@ -20,7 +20,8 @@ pub const BYTES_PER_S: f64 = 64.0 * 1024.0;
 pub const BYTE_BURST: f64 = BYTES_PER_S * 4.0;
 /// A link that keeps going over its rate is closed after this many drops.
 pub const DROPS_BEFORE_BAN: u32 = 500;
-/// A link sending this many packets that do not decode is closed.
+/// Packets that do not decode which a link may send; the next one closes it and
+/// bans its address for [`BAN_INVALID_MS`].
 pub const INVALID_BEFORE_BAN: u32 = 20;
 /// How long an address is banned for each reason.
 pub const BAN_RATE_MS: u64 = 10 * 60 * 1000;

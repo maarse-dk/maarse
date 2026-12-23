@@ -23,7 +23,9 @@ pub mod test {
     /// Speed: [`SPEED_PACKETS`] full packets per [`PACKET_MS`] for
     /// [`SPEED_FOR_MS`], then the service hangs up.
     pub const SPEED: u8 = 3;
-    /// One packet carries three 20 ms Opus frames.
+    /// The pace of a test call in ms: the service sends once per period. Music
+    /// goes as three 20 ms Opus frames per period, split over several packets
+    /// when they do not fit in one.
     pub const PACKET_MS: u64 = 60;
     pub const ECHO_DELAY_MS: u64 = 1_000;
     pub const SPEED_FOR_MS: u64 = 5_000;

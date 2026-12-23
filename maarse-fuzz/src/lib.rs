@@ -39,7 +39,8 @@ impl Rng {
     }
 }
 
-/// Interesting values for length and counter fields.
+/// Edge-case byte values (0, small, around the sign bit, maximum and a few
+/// others); one of [`mutate`]'s operations writes one over a random byte.
 const MAGIC: [u8; 10] = [0x00, 0x01, 0x02, 0x7f, 0x80, 0xfe, 0xff, 0x0c, 0x0d, 0x40];
 
 /// Mutates `v` with 1-4 random operations.

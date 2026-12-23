@@ -57,7 +57,7 @@ maarse-hostrules/src/calls.rs	test::ECHO	1	const	d0b1de125305	2630f9ef7fd9	check
 maarse-hostrules/src/calls.rs	test::ECHO_DELAY_MS	1	const	51b37dd61e4a	dcc4154c7519	checked	reader-C	checker-J	not needed
 maarse-hostrules/src/calls.rs	test::MAX_CALL_MS	1	const	15ae36a2772e	1da0201b97c6	checked	reader-C	checker-J	comment
 maarse-hostrules/src/calls.rs	test::MUSIC	1	const	623af5f1a99d	53ecdce4432c	checked	reader-C	checker-J	comment
-maarse-hostrules/src/calls.rs	test::PACKET_MS	1	const	78f36bfa1d8e	85f7c7f13606	listed	reader-C	checker-J	comment	false: One packet carries three 20 ms Opus frames. (line 27)
+maarse-hostrules/src/calls.rs	test::PACKET_MS	1	const	e0bab73edc85	85f7c7f13606	read	fix-reader		comment
 maarse-hostrules/src/calls.rs	test::SPEED	1	const	f5232d2e7d8d	6470db2ac7ef	checked	reader-C	checker-J	comment
 maarse-hostrules/src/calls.rs	test::SPEED_FOR_MS	1	const	1422941ca3e1	635e944bf2d9	checked	reader-C	checker-J	not needed
 maarse-hostrules/src/calls.rs	test::SPEED_PACKETS	1	const	34dba6bab799	69edf271d1c7	checked	reader-C	checker-J	comment
@@ -88,7 +88,7 @@ maarse-hostrules/src/games/backgammon.rs	Backgammon::apply	1	function	bea5d1ad9a
 maarse-hostrules/src/games/backgammon.rs	Backgammon::compose	1	function	b8c3f51352d0	7f8ec29287bb	checked	reader-C	checker-J	comment
 maarse-hostrules/src/games/backgammon.rs	Backgammon::default	1	function	569b368eed45	01a7806b1826	checked	reader-C	checker-J	not needed
 maarse-hostrules/src/games/backgammon.rs	Backgammon::finish	1	function	64d1fe6240c5	5215abfd1637	checked	reader-C	checker-J	comment
-maarse-hostrules/src/games/backgammon.rs	Backgammon::forced	1	function	d12ae32f1be4	de43600e5bd3	listed	reader-C	checker-J	comment	false: No checker can move: the turn is passed at once. (line 389)
+maarse-hostrules/src/games/backgammon.rs	Backgammon::forced	1	function	e0cd67b915bd	de43600e5bd3	read	fix-reader		comment
 maarse-hostrules/src/games/backgammon.rs	Backgammon::open	1	function	384bc0ff87a1	d82de0706123	checked	reader-C	checker-J	comment
 maarse-hostrules/src/games/backgammon.rs	Backgammon::opened	1	function	3c037508019a	00f79fec9594	checked	reader-C	checker-J	comment
 maarse-hostrules/src/games/backgammon.rs	Backgammon::outcome	1	function	dca0f6ee4a28	deb4254f5cbe	checked	reader-C	checker-J	comment
@@ -512,7 +512,7 @@ maarse-hostrules/src/guard.rs	DhtWindow	1	type	6db20bfe08a9	dc1548bbee7c	checked
 maarse-hostrules/src/guard.rs	DhtWindow::allow	1	function	11ebcec26890	e1092cdd17e9	checked	reader-F	checker-J	comment
 maarse-hostrules/src/guard.rs	DhtWindow::live	1	function	3a7f994b228e	e9e85563c972	checked	reader-F	checker-J	comment
 maarse-hostrules/src/guard.rs	DhtWindow::new	1	function	5b9a0dbe51a0	6c114f6d9fcd	checked	reader-F	checker-J	comment
-maarse-hostrules/src/guard.rs	INVALID_BEFORE_BAN	1	const	4aaa6ca9d85b	c96426dd8f8a	listed	reader-F	checker-J	comment	false: A link sending this many packets that do not decode is closed. (line 24)
+maarse-hostrules/src/guard.rs	INVALID_BEFORE_BAN	1	const	3abd81435f32	c96426dd8f8a	read	fix-reader		comment
 maarse-hostrules/src/guard.rs	LinkRate	1	type	9fb14954bb04	a440f2f1b0ee	checked	reader-F	checker-J	comment
 maarse-hostrules/src/guard.rs	LinkRate::allow	1	function	b12746b0dbf6	c0c4c8ec86cd	checked	reader-F	checker-J	comment
 maarse-hostrules/src/guard.rs	LinkRate::new	1	function	196b90d36f63	2152c961edae	checked	reader-F	checker-J	comment
