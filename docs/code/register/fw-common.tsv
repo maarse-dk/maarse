@@ -255,7 +255,7 @@ firmware/common/src/node.rs	FwNode::next_deadline	1	function	dab71235b99f	4e21ac
 firmware/common/src/node.rs	FwNode::no_copy_left	1	function	472af536f79d	cc8a4e4ab80d	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::note_chain	1	function	81fa4ce76b1d	ed33a8b8aba0	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::offer_deposit	1	function	cbf384a188cd	793de249bfef	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::on_control	1	function	4c195b185a52	aba5ff7b020e	read	checker-fwW		comment
+firmware/common/src/node.rs	FwNode::on_control	1	function	4c195b185a52	aba5ff7b020e	checked	checker-fwX	checker-fwY	comment
 firmware/common/src/node.rs	FwNode::on_data	1	function	f8194c5e5a39	c81e06060d8b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_deliver	1	function	6336b62f72d6	0a0ba8a1823e	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_deliver_in	1	function	0940894ec4c3	4abc23e6c1e7	checked	fwc-A	checker-fwT	comment
