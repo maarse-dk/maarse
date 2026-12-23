@@ -26,6 +26,7 @@ use std::time::Instant;
 /// Events kept for the page (about 2-3 MB at most).
 const KEEP: usize = 5000;
 
+/// The events kept in memory, numbered from 1.
 struct Ring {
     next: u64,
     /// Number, kind and the event as one JSON line. The kind is kept apart so that a reader can choose by kind
@@ -44,6 +45,7 @@ pub const JOURNAL_MAX: u64 = 8 * 1024 * 1024;
 const JOURNAL_FILE: &str = "traffic.jsonl";
 const JOURNAL_OLD: &str = "traffic.1.jsonl";
 
+/// The open journal file and its size.
 struct Journal {
     dir: std::path::PathBuf,
     out: std::io::BufWriter<std::fs::File>,
@@ -65,6 +67,7 @@ pub fn set_journal(dir: &std::path::Path) {
         Some(Journal { dir: dir.to_path_buf(), out: std::io::BufWriter::new(file), size });
 }
 
+/// Appends a line to the journal, rotating first when it would pass `JOURNAL_MAX`; a failed reopen stops the journal.
 fn journal_line(line: &str) {
     use std::io::Write;
     let mut j = JOURNAL.lock().unwrap_or_else(|e| e.into_inner());
@@ -107,10 +110,12 @@ pub fn journal_bytes() -> Vec<u8> {
     out
 }
 
+/// Turns collecting of events on.
 pub fn enable() {
     ENABLED.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// True when events are collected.
 pub fn enabled() -> bool {
     ENABLED.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -122,6 +127,7 @@ static TRAFFIC_SESSION: std::sync::LazyLock<u64> = std::sync::LazyLock::new(|| {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 });
 
+/// Packets counted per transport.
 #[derive(Default, serde::Serialize)]
 struct TransportCounts {
     radio: u32,
@@ -129,6 +135,7 @@ struct TransportCounts {
     backbone: u32,
 }
 
+/// The counts of one second.
 #[derive(Default, serde::Serialize)]
 struct TrafficBucket {
     second: u64,
@@ -173,21 +180,25 @@ pub fn set_public_map(s: String) {
     *PUBLIC_MAP.lock().unwrap_or_else(|e| e.into_inner()) = s;
 }
 
+/// The public map JSON, `{}` before the first one.
 pub fn public_map() -> String {
     let s = PUBLIC_MAP.lock().unwrap_or_else(|e| e.into_inner());
     if s.is_empty() { "{}".into() } else { s.clone() }
 }
 
+/// Replaces the telemetry text.
 pub fn set_telemetry(s: String) {
     *TELEMETRY.lock().unwrap_or_else(|e| e.into_inner()) = s;
 }
 
+/// The telemetry text, `{}` before the first one.
 pub fn telemetry() -> String {
     let s = TELEMETRY.lock().unwrap_or_else(|e| e.into_inner());
     if s.is_empty() { "{}".into() } else { s.clone() }
 }
 static START: Mutex<Option<Instant>> = Mutex::new(None);
 
+/// Milliseconds since the first call.
 fn since_start_ms() -> u64 {
     let mut s = START.lock().unwrap_or_else(|e| e.into_inner());
     s.get_or_insert_with(Instant::now).elapsed().as_millis() as u64
@@ -262,6 +273,7 @@ pub fn events_after(session: &str, since: u64, kinds: &[&str], limit: usize, fir
     select(&r, &TRAFFIC_SESSION.to_string(), session, since, kinds, limit, first)
 }
 
+/// The choice behind `events_after`, on a given ring and session.
 fn select(r: &Ring, current: &str, session: &str, since: u64, kinds: &[&str], limit: usize, first: usize) -> EventPage {
     let since = if session == current { since } else { 0 };
     let wanted = |kind: &str| kinds.contains(&kind);
@@ -288,15 +300,18 @@ pub fn all_events() -> Vec<Value> {
     r.events.iter().filter_map(|(.., s)| serde_json::from_str(s).ok()).collect()
 }
 
+/// Replaces the node snapshot.
 pub fn set_snapshot(s: String) {
     *SNAPSHOT.lock().unwrap_or_else(|e| e.into_inner()) = s;
 }
 
+/// The node snapshot JSON, `{}` before the first one.
 pub fn snapshot() -> String {
     let s = SNAPSHOT.lock().unwrap_or_else(|e| e.into_inner());
     if s.is_empty() { "{}".into() } else { s.clone() }
 }
 
+/// Bytes as lower-case hex.
 pub fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }

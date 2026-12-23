@@ -28,6 +28,7 @@ const CODE_SECS: u64 = 120;
 const MAX_TRIES: u8 = 5;
 const MAX_NAME: usize = 40;
 
+/// One approved device; only the hash of its secret is kept.
 struct Client {
     id: String,
     hash: [u8; 32],
@@ -36,12 +37,14 @@ struct Client {
     last_seen: u64,
 }
 
+/// The pairing code now valid, with its end time and tries.
 struct Pairing {
     code: String,
     expires: u64,
     tries: u8,
 }
 
+/// The approved devices and the pairing in progress.
 #[derive(Default)]
 struct State {
     dir: Option<PathBuf>,
@@ -53,18 +56,22 @@ struct State {
 
 static STATE: Mutex<State> = Mutex::new(State { dir: None, clients: Vec::new(), pairing: None, saved_at: 0 });
 
+/// The clock in Unix seconds.
 fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
+/// SHA-256 of a device secret.
 fn hash(secret: &str) -> [u8; 32] {
     Sha256::digest(secret.as_bytes()).into()
 }
 
+/// Bytes as lower-case hex.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// Reads 64 hex characters as 32 bytes.
 fn unhex32(s: &str) -> Option<[u8; 32]> {
     if s.len() != 64 {
         return None;
@@ -104,6 +111,7 @@ pub fn init(dir: &Path) {
     }
 }
 
+/// Writes the device list to the data folder, owner-readable only; a failure is printed.
 fn save(st: &State) {
     let Some(dir) = &st.dir else { return };
     let mut text = String::new();
@@ -148,6 +156,7 @@ pub fn new_code() -> (String, u64) {
     (code, expires)
 }
 
+/// Why a device was not approved.
 #[derive(Debug, PartialEq, Eq)]
 pub enum EnrollError {
     /// No code, a wrong code, an expired code or too many tries (one message, so a guess learns nothing).
@@ -196,6 +205,7 @@ pub fn remove(id: &str) -> bool {
     removed
 }
 
+/// Escapes quotes and backslashes for a JSON string.
 fn esc(s: &str) -> String {
     let mut o = String::new();
     for c in s.chars() {

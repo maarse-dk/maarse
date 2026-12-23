@@ -16,6 +16,7 @@ use crate::audit::{self, Entry};
 use serde_json::{Value, json};
 use std::path::Path;
 
+/// Turns a refusal of the accounts module into an access error with its code.
 fn auth_error(e: AuthError) -> AccessError {
     match e {
         AuthError::Bad => AccessError::new("unknown_account", "No such person."),
@@ -28,10 +29,12 @@ fn auth_error(e: AuthError) -> AccessError {
     }
 }
 
+/// The fields of a person that go into the audit log.
 fn snapshot(p: &Person) -> Value {
     json!({"login": p.login, "display": p.display, "groups": p.groups, "disabled": p.disabled, "secondFactor": p.second_factor})
 }
 
+/// The changes to other people, each with its own permission checks.
 impl Store {
     /// The checks every change to another person shares. Returns the person as they are now.
     fn guard_person(&self, ctx: &Ctx, account: &str) -> Result<Person, AccessError> {
@@ -89,12 +92,14 @@ impl Store {
         Ok(Change { action: "access.person.create", row: Some("people"), target: id, before: Value::Null, after: made })
     }
 
+    /// Removes a person. An administrator can only be removed by an Owner.
     pub fn remove_person(&self, ctx: &Ctx, auth: &Auth, account: &str) -> Result<Change, AccessError> {
         let target = self.guard_takeover(ctx, account)?;
         auth.remove_account(&ctx.actor.account, account).map_err(auth_error)?;
         Ok(Change { action: "access.person.remove", row: Some("people"), target: account.to_string(), before: snapshot(&target), after: Value::Null })
     }
 
+    /// Disables or enables another person.
     pub fn set_person_disabled(&self, ctx: &Ctx, auth: &Auth, account: &str, disabled: bool) -> Result<Change, AccessError> {
         let target = self.guard_person(ctx, account)?;
         auth.set_disabled(&ctx.actor.account, account, disabled).map_err(auth_error)?;
@@ -104,6 +109,7 @@ impl Store {
         })
     }
 
+    /// Changes another person's display name; the accounts module keeps at most 60 characters.
     pub fn set_person_display(&self, ctx: &Ctx, auth: &Auth, account: &str, display: &str) -> Result<Change, AccessError> {
         let target = self.guard_person(ctx, account)?;
         auth.set_display_name(account, display).map_err(auth_error)?;
@@ -123,6 +129,7 @@ impl Store {
         })
     }
 
+    /// Resets another person's 2FA so they set it up again. An administrator's can only be reset by an Owner.
     pub fn reset_person_2fa(&self, ctx: &Ctx, auth: &Auth, account: &str) -> Result<Change, AccessError> {
         let target = self.guard_takeover(ctx, account)?;
         auth.reset_2fa(&ctx.actor.account, account).map_err(auth_error)?;
@@ -186,10 +193,12 @@ fn run(data_dir: &Path, caller: &Caller, what: &str, op: impl FnOnce(&Store, &Ct
     result
 }
 
+/// The strings of the array `body[key]`; empty when it is missing or no array.
 fn strings(body: &Value, key: &str) -> Vec<String> {
     body[key].as_array().map(|a| a.iter().filter_map(|g| g.as_str().map(str::to_string)).collect()).unwrap_or_default()
 }
 
+/// The HTTP answer of an operation: 200 with `extra` and `ok`, or the error.
 fn answer(r: Result<Change, AccessError>, extra: impl FnOnce(&Change) -> Value) -> (u16, Value) {
     match r {
         Ok(c) => {
@@ -201,37 +210,45 @@ fn answer(r: Result<Change, AccessError>, extra: impl FnOnce(&Change) -> Value) 
     }
 }
 
+/// Request handler: creates a person from `login`, `display`, `password` and `groups`; answers with the new id.
 pub fn create(data_dir: &Path, caller: &Caller, body: &Value) -> (u16, Value) {
     let r = run(data_dir, caller, "create", |s, ctx, auth| s.create_person(ctx, auth, text(body, "login"), text(body, "display"), text(body, "password"), &strings(body, "groups")));
     answer(r, |c| json!({"id": c.target}))
 }
 
+/// Request handler: removes the person `account`.
 pub fn remove(data_dir: &Path, caller: &Caller, body: &Value) -> (u16, Value) {
     answer(run(data_dir, caller, "remove", |s, ctx, auth| s.remove_person(ctx, auth, text(body, "account"))), |_| json!({}))
 }
 
+/// Request handler: disables `account`, or enables it when `disabled` is false (missing means true).
 pub fn disable(data_dir: &Path, caller: &Caller, body: &Value) -> (u16, Value) {
     let off = body["disabled"].as_bool().unwrap_or(true);
     answer(run(data_dir, caller, "disable", |s, ctx, auth| s.set_person_disabled(ctx, auth, text(body, "account"), off)), |_| json!({"disabled": off}))
 }
 
+/// Request handler: sets the display name of `account`.
 pub fn rename(data_dir: &Path, caller: &Caller, body: &Value) -> (u16, Value) {
     answer(run(data_dir, caller, "rename", |s, ctx, auth| s.set_person_display(ctx, auth, text(body, "account"), text(body, "display"))), |_| json!({}))
 }
 
+/// Request handler: sets a new password for `account`.
 pub fn password(data_dir: &Path, caller: &Caller, body: &Value) -> (u16, Value) {
     answer(run(data_dir, caller, "password", |s, ctx, auth| s.reset_person_password(ctx, auth, text(body, "account"), text(body, "password"))), |_| json!({}))
 }
 
+/// Request handler: resets the 2FA of `account`.
 pub fn reset_2fa(data_dir: &Path, caller: &Caller, body: &Value) -> (u16, Value) {
     answer(run(data_dir, caller, "reset_2fa", |s, ctx, auth| s.reset_person_2fa(ctx, auth, text(body, "account"))), |_| json!({}))
 }
 
+/// Request handler: ends the session `id` of `account`, or all its sessions when `id` is empty or missing.
 pub fn end_sessions(data_dir: &Path, caller: &Caller, body: &Value) -> (u16, Value) {
     let one = body["id"].as_str().filter(|s| !s.is_empty());
     answer(run(data_dir, caller, "sessions_end", |s, ctx, auth| s.end_person_sessions(ctx, auth, text(body, "account"), one)), |c| json!({"ended": c.after["ended"]}))
 }
 
+/// Request handler: turns "require 2FA for everyone" on or off (`on`, missing means off).
 pub fn require_2fa(data_dir: &Path, caller: &Caller, body: &Value) -> (u16, Value) {
     let on = body["on"].as_bool().unwrap_or(false);
     answer(run(data_dir, caller, "require_2fa", |s, ctx, auth| s.set_require_2fa(ctx, auth, on)), |_| json!({"require2faForAll": on}))

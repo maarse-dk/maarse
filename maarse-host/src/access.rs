@@ -51,6 +51,7 @@ pub fn set_connected_backbones(ids: Vec<String>) {
     *EXTRA_BACKBONES.write().unwrap_or_else(|e| e.into_inner()) = ids;
 }
 
+/// The accounts module clock, Unix seconds.
 fn unix_now() -> u64 {
     accounts::unix_now()
 }
@@ -81,6 +82,7 @@ pub fn load(data_dir: &Path) -> Store {
     store
 }
 
+/// Writes `access.json` atomically, owner-readable only. A damaged store is never written over.
 fn save(data_dir: &Path, store: &Store) -> Result<(), AccessError> {
     if store.damaged {
         return Err(AccessError::new("storage", "access.json is damaged: restore it from a backup, or delete it at the server to start from the default groups."));
@@ -94,8 +96,10 @@ fn save(data_dir: &Path, store: &Store) -> Result<(), AccessError> {
 // The accounts, as the access layer sees them
 // ------------------------------------------------------------------------------------------------------------
 
+/// The accounts, seen as the people the access layer works with.
 pub struct AuthPeople(pub Arc<Auth>);
 
+/// Copies the account fields the access layer uses into a `Person`.
 fn person_of(info: accounts::AccountInfo) -> Person {
     Person {
         id: info.id, login: info.login, display: info.display, second_factor: info.totp_enabled, disabled: info.disabled,
@@ -103,15 +107,19 @@ fn person_of(info: accounts::AccountInfo) -> Person {
     }
 }
 
+/// `People` answered by the accounts module.
 impl People for AuthPeople {
+    /// The person with this account id, if there is one.
     fn person(&self, id: &str) -> Option<Person> {
         self.0.account(id).map(person_of)
     }
 
+    /// Every account as a person.
     fn all(&self) -> Vec<Person> {
         self.0.list_accounts().into_iter().map(person_of).collect()
     }
 
+    /// Sets the groups of an account on behalf of `actor`; accounts errors are turned into access error codes.
     fn set_groups(&self, actor: &str, id: &str, groups: Vec<Assignment>) -> Result<(), AccessError> {
         let groups = groups.into_iter().map(|a| GroupAssignment { backbone: a.backbone, group: a.group }).collect();
         self.0.set_groups(actor, id, groups).map_err(|e| match e {
@@ -128,9 +136,12 @@ impl People for AuthPeople {
 // Hooks the accounts module calls: what is dangerous, and where audit entries go
 // ------------------------------------------------------------------------------------------------------------
 
+/// The permission source the accounts module asks which groups and rows are dangerous.
 struct Rules;
 
+/// Answers from `access.json` and the row table.
 impl accounts::PermissionSource for Rules {
+    /// True when the group has any dangerous cell. Also true when no data folder is set, the store is damaged or the group is unknown (fail safe).
     fn group_has_dangerous_row(&self, group: &str) -> bool {
         let Some(dir) = DIR.lock().unwrap_or_else(|e| e.into_inner()).clone() else { return true };
         let store = load(&dir);
@@ -144,15 +155,19 @@ impl accounts::PermissionSource for Rules {
         })
     }
 
+    /// True when an API token may never hold the row (`row` or `row:change`); unknown rows too.
     fn row_is_dangerous(&self, row: &str) -> bool {
         // A row id, optionally with `:change`. Unknown rows count as dangerous.
         Row::from_id(row.split(':').next().unwrap_or("")).is_none_or(|r| !r.token_may_hold())
     }
 }
 
+/// The audit sink that writes account events to the audit log.
 struct Sink;
 
+/// Forwards account events to `audit::record`.
 impl accounts::AuditSink for Sink {
+    /// Writes one account event to the audit log; actions ending in `_failed` or `_locked` are marked failed.
     fn record(&self, data_dir: &Path, event: &accounts::AuditEvent) {
         audit::record(data_dir, Entry {
             actor: event.actor.clone(),
@@ -180,6 +195,7 @@ pub fn install(data_dir: &Path) {
 // The caller and the gate
 // ------------------------------------------------------------------------------------------------------------
 
+/// How a caller signed in: browser session or API token.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Session,
@@ -201,11 +217,14 @@ pub struct Caller {
     pub ip: String,
 }
 
+/// Questions about a caller.
 impl Caller {
+    /// True when a 2FA code was accepted within the last `STEP_UP_SECS` seconds.
     pub fn code_is_fresh(&self, now: u64) -> bool {
         self.last_second_factor_at != 0 && now.saturating_sub(self.last_second_factor_at) <= STEP_UP_SECS
     }
 
+    /// The caller as the actor of a change to the store.
     pub fn actor(&self) -> Actor {
         Actor { account: self.account.clone(), ip: self.ip.clone(), via: if self.kind == Kind::Token { "token".into() } else { "session".into() } }
     }
@@ -228,11 +247,14 @@ pub struct Refusal {
     pub login_redirect: bool,
 }
 
+/// Building a refusal and turning it into an HTTP answer.
 impl Refusal {
+    /// A refusal that answers JSON (no login redirect).
     fn new(status: u16, code: &'static str, message: impl Into<String>) -> Refusal {
         Refusal { status, code, message: message.into(), login_redirect: false }
     }
 
+    /// The HTTP status line; a status not listed becomes 403.
     pub fn status_line(&self) -> &'static str {
         match self.status {
             303 => "303 See Other",
@@ -243,15 +265,18 @@ impl Refusal {
         }
     }
 
+    /// The JSON body: error text, code and the step-up window in seconds.
     pub fn body(&self) -> String {
         json!({"error": self.message, "code": self.code, "stepUpSeconds": STEP_UP_SECS}).to_string()
     }
 }
 
+/// The value of a request header from the raw request head.
 fn header<'a>(head: &'a str, name: &str) -> Option<&'a str> {
     accounts::header_value(head, name)
 }
 
+/// An audit entry about this caller for one request.
 fn audit_entry(caller: &Caller, row: Option<Row>, action: &str, target: String, outcome: &str, note: String) -> Entry {
     Entry {
         actor: caller.login.clone(),
@@ -279,6 +304,8 @@ pub fn gate_at(data_dir: &Path, head: &str, method: &str, path: &str, query: &st
     gate_on(false, data_dir, head, method, path, query, ip, now)
 }
 
+/// The gate with an explicit clock. Order: public routes pass; session cookie, then bearer token; deny unknown routes; same origin for a
+/// session on anything but GET and HEAD; then the row level, fresh 2FA and a writable audit log for dangerous rows. Writes audit entries.
 #[allow(clippy::too_many_arguments)]
 fn gate_on(https: bool, data_dir: &Path, head: &str, method: &str, path: &str, query: &str, ip: IpAddr, now: u64) -> Result<Admitted, Refusal> {
     install_once(data_dir);
@@ -386,6 +413,7 @@ fn gate_on(https: bool, data_dir: &Path, head: &str, method: &str, path: &str, q
     }
 }
 
+/// Runs `install` when the data folder is not the one already set; in tests it only remembers the folder.
 fn install_once(data_dir: &Path) {
     let installed = DIR.lock().unwrap_or_else(|e| e.into_inner()).as_deref() == Some(data_dir);
     if !installed {
@@ -421,16 +449,19 @@ pub fn levels_on_backbone(data_dir: &Path, caller: &Caller, backbone: &str) -> L
 // The HTTP API: /api/access/* and /api/audit*
 // ------------------------------------------------------------------------------------------------------------
 
+/// True for the paths that `api` answers.
 pub fn is_api_path(path: &str) -> bool {
     path.starts_with("/api/access/") || path == "/api/audit" || path.starts_with("/api/audit/")
 }
 
+/// `bytes` random bytes from the system source, written as hex.
 fn random_hex(bytes: usize) -> String {
     let mut b = vec![0u8; bytes];
     OsRng.fill_bytes(&mut b);
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// The HTTP status and JSON body of an access error.
 fn error_json(e: &AccessError) -> (u16, Value) {
     (e.status(), json!({"error": e.message, "code": e.code}))
 }
@@ -458,6 +489,7 @@ fn edit_store(data_dir: &Path, caller: &Caller, op: impl FnOnce(&mut Store, &Ctx
     result
 }
 
+/// A string field of a JSON body, empty when it is missing or not a string.
 fn text<'a>(body: &'a Value, key: &str) -> &'a str {
     body[key].as_str().unwrap_or("")
 }
@@ -476,6 +508,8 @@ fn token_may_search_trail(data_dir: &Path, id: &str) -> bool {
     auth.list_api_tokens().into_iter().find(|t| t.id == id).is_some_and(|t| trail_works(&store, &auth, &t))
 }
 
+/// True when the token may search the trail now: switched on, valid for this server, store not damaged, and both the one who switched it
+/// on and the maker may see personal data.
 fn trail_works(store: &Store, auth: &Auth, t: &accounts::ApiToken) -> bool {
     let maker = auth.account_by_login(&t.created_by).map(|a| a.id.clone()).unwrap_or_else(|| t.created_by.clone());
     !t.trail_by.is_empty()
@@ -498,6 +532,8 @@ fn token_list(data_dir: &Path, now: u64) -> Vec<Value> {
     }).collect()
 }
 
+/// Switches the trail permission of a token on or off. Switching on needs a session that may see personal data, a fresh 2FA code, a token for
+/// this server, a maker who may see personal data and a writable audit log.
 fn set_token_trail(data_dir: &Path, caller: &Caller, body: &Value, now: u64) -> (u16, Value) {
     let _one = OPS.lock().unwrap_or_else(|e| e.into_inner());
     let auth = accounts::instance(data_dir);
@@ -543,6 +579,7 @@ fn set_token_trail(data_dir: &Path, caller: &Caller, body: &Value, now: u64) -> 
     (200, json!({"ok": true}))
 }
 
+/// One API token as JSON, without any secret.
 fn token_json(t: &accounts::ApiToken, now: u64) -> Value {
     json!({
         "id": t.id, "name": t.name, "scope": t.scope, "rows": t.rows, "backbone": t.backbone, "created": t.created,
@@ -569,6 +606,8 @@ pub fn api(data_dir: &Path, method: &str, path: &str, query: &str, body: &[u8], 
     api_at(data_dir, method, path, query, body, caller, unix_now())
 }
 
+/// `api` with an explicit clock. A POST body must be JSON. Edits go through `edit_store`, account changes through `people`, tokens and the
+/// audit log are handled here. Unknown paths get 404.
 pub fn api_at(data_dir: &Path, method: &str, path: &str, query: &str, body: &[u8], caller: &Caller, now: u64) -> (u16, Value) {
     let json_body: Value = if method == "POST" { serde_json::from_slice(body).unwrap_or(Value::Null) } else { Value::Null };
     if method == "POST" && json_body.is_null() {
@@ -686,6 +725,8 @@ pub fn api_at(data_dir: &Path, method: &str, path: &str, query: &str, body: &[u8
     }
 }
 
+/// Makes an API token after `tokens::check_create` has checked it against the maker. The token text is returned only here. Attempts and
+/// refusals are audited.
 fn create_token(data_dir: &Path, caller: &Caller, body: &Value, now: u64) -> (u16, Value) {
     let _one = OPS.lock().unwrap_or_else(|e| e.into_inner());
     let auth = accounts::instance(data_dir);
@@ -725,6 +766,7 @@ fn create_token(data_dir: &Path, caller: &Caller, body: &Value, now: u64) -> (u1
     }
 }
 
+/// Removes an API token. Needs a session whose person has change on the API tokens row; the removal is audited.
 fn revoke_token(data_dir: &Path, caller: &Caller, id: &str, now: u64) -> (u16, Value) {
     let _one = OPS.lock().unwrap_or_else(|e| e.into_inner());
     let auth = accounts::instance(data_dir);

@@ -63,7 +63,9 @@ pub struct Boxed {
     pub chunks: Vec<Vec<u8>>,
 }
 
+/// The mailbox file format.
 impl Boxed {
+    /// The bytes of the file on disk, as in the module text.
     fn encode(&self) -> Vec<u8> {
         let mut b = b"MFB1".to_vec();
         b.extend_from_slice(&self.recipient.0);
@@ -80,6 +82,7 @@ impl Boxed {
         b
     }
 
+    /// Reads a mailbox file; `None` if it has another magic or is cut short.
     fn decode(b: &[u8]) -> Option<Boxed> {
         let mut i = 0;
         let mut take = |n: usize| {
@@ -105,11 +108,13 @@ impl Boxed {
         Some(Boxed { recipient, file_id, stored, size, offer, chunks })
     }
 
+    /// The size the file takes on disk, which is what the quotas count.
     fn disk_bytes(&self) -> u64 {
         self.encode().len() as u64
     }
 }
 
+/// Why a file was not put in the mailbox.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DepositError {
     Disabled,
@@ -119,7 +124,9 @@ pub enum DepositError {
     Io,
 }
 
+/// The reason in words.
 impl DepositError {
+    /// The reason as a sentence for the log or the person.
     pub fn message(self) -> &'static str {
         match self {
             DepositError::Disabled => "the file mailbox is disabled",
@@ -131,6 +138,7 @@ impl DepositError {
     }
 }
 
+/// What the index keeps about one stored file.
 struct Meta {
     recipient: Address,
     stored: u64,
@@ -149,11 +157,14 @@ pub struct FileBox {
     index: HashMap<u64, Meta>,
 }
 
+/// Seconds since the Unix epoch; 0 for a time before it.
 pub fn unix_secs(t: SystemTime) -> u64 {
     t.duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+/// Storing, reading and removing mailbox files.
 impl FileBox {
+    /// Reads the index from the folder and removes leftovers and files that cannot be read.
     pub fn open(dir: PathBuf, max_file: u32, per_recipient: u64, total: u64) -> Self {
         let mut fb = FileBox { dir, max_file, per_recipient, total, index: HashMap::new() };
         if let Ok(rd) = fs::read_dir(&fb.dir) {
@@ -171,6 +182,7 @@ impl FileBox {
         fb
     }
 
+    /// Is the mailbox on, that is both quotas above 0?
     pub fn enabled(&self) -> bool {
         self.total > 0 && self.per_recipient > 0
     }
@@ -180,14 +192,17 @@ impl FileBox {
         self.index.get(&file_id).map(|m| m.recipient)
     }
 
+    /// The file of one entry.
     fn path(&self, recipient: &Address, file_id: u64) -> PathBuf {
         self.dir.join(format!("{recipient}-{file_id:016x}.file"))
     }
 
+    /// Bytes on disk of all entries.
     pub fn used(&self) -> u64 {
         self.index.values().map(|m| m.bytes).sum()
     }
 
+    /// Bytes on disk of one recipient's entries.
     pub fn used_by(&self, r: &Address) -> u64 {
         self.index.values().filter(|m| m.recipient == *r).map(|m| m.bytes).sum()
     }
@@ -197,6 +212,8 @@ impl FileBox {
         self.index.len()
     }
 
+    /// Stores a file, replacing an earlier one with the same id. Refused when the mailbox is off, the file is too
+    /// large or a quota would be passed.
     pub fn deposit(&mut self, b: &Boxed) -> Result<(), DepositError> {
         if !self.enabled() {
             return Err(DepositError::Disabled);
@@ -227,11 +244,13 @@ impl FileBox {
         v.into_iter().map(|(_, id)| id).collect()
     }
 
+    /// Reads one stored file.
     pub fn load(&self, file_id: u64) -> Option<Boxed> {
         let m = self.index.get(&file_id)?;
         fs::read(self.path(&m.recipient, file_id)).ok().and_then(|b| Boxed::decode(&b))
     }
 
+    /// Removes a file; false when there is none with this id.
     pub fn remove(&mut self, file_id: u64) -> bool {
         match self.index.remove(&file_id) {
             Some(m) => {

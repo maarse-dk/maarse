@@ -64,6 +64,7 @@ pub const FULL_REPLICA_MAX: usize = 64;
 const MAX_MSG: usize = 4096;
 const MAX_RECORDS: usize = 8192;
 
+/// A DHT host: its ID and endpoint.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Contact {
     pub id: Address,
@@ -97,9 +98,10 @@ pub struct Caps {
     pub open_channel_names: bool,
 }
 
+/// Wire form of the capabilities.
 impl Caps {
     /// `version | flags (bit 0 server, 1 radio, 2 post office, 3 relay, 4 call test, 5 observe, 6 open channel names) |
-    /// mail free MB (u32 LE) | n | regions (u16 BE)`.
+    /// mail free MB (u32, little-endian) | n | regions (u16, big-endian)`.
     pub fn encode(&self, out: &mut Vec<u8>) {
         put_str(out, &self.version);
         out.push(self.server as u8 | (self.radio as u8) << 1 | (self.post_office as u8) << 2 | (self.relay as u8) << 3 | (self.call_test as u8) << 4 | (self.observe as u8) << 5 | (self.open_channel_names as u8) << 6);
@@ -111,11 +113,13 @@ impl Caps {
         }
     }
 
+    /// Reads capabilities; none when the bytes are too short or the text is not UTF-8.
     pub fn decode(b: &[u8]) -> Option<Self> {
         let mut rd = Rd(b);
         Self::read(&mut rd)
     }
 
+    /// Reads capabilities at the reader position, at most 8 regions.
     fn read(rd: &mut Rd) -> Option<Self> {
         let version = rd.str()?;
         let f = rd.u8()?;
@@ -130,6 +134,7 @@ impl Caps {
     }
 }
 
+/// Where an address can be reached, as stored in the DHT.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
     pub dest: Address,
@@ -143,6 +148,7 @@ pub struct Record {
     proof: Option<RouteProof>,
 }
 
+/// The gateway signature that shows who published a record.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct RouteProof {
     identity: PublicIdentity,
@@ -150,6 +156,7 @@ struct RouteProof {
     signature: [u8; 64],
 }
 
+/// The clock in Unix seconds.
 fn unix_now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -157,7 +164,9 @@ fn unix_now() -> u64 {
         .as_secs()
 }
 
+/// Signing and checking records.
 impl Record {
+    /// A new record signed by the gateway, issued now.
     pub fn signed(gateway: &Identity, dest: Address, ep: String, hops: u8, announce: Vec<u8>) -> Self {
         let issued = unix_now();
         let mut record = Self { dest, gw: gateway.address(), ep, hops, age_s: 0, announce, proof: None };
@@ -169,6 +178,7 @@ impl Record {
         record
     }
 
+    /// The bytes the gateway signs: addresses, issue time, hops, endpoint and announce.
     fn route_claim(&self, issued: u64) -> Vec<u8> {
         let mut bytes = Vec::new();
         bytes.extend_from_slice(&self.dest.0);
@@ -181,12 +191,14 @@ impl Record {
         bytes
     }
 
+    /// True when the proof is less than `RECORD_TTL` old and at most 120 seconds in the future.
     fn proof_is_fresh(proof: &RouteProof) -> bool {
         let now = unix_now();
         proof.issued <= now.saturating_add(120)
             && now.saturating_sub(proof.issued) < RECORD_TTL.as_secs()
     }
 
+    /// True when the record carries a fresh, valid signature of its gateway.
     pub fn verified_gateway(&self) -> bool {
         let Some(proof) = &self.proof else { return false };
         Self::proof_is_fresh(proof) && proof.identity.address() == self.gw
@@ -211,6 +223,7 @@ pub fn clearly_newer(new: Option<u32>, old: Option<u32>) -> bool {
         if old != 0 && u64::from(new.saturating_sub(old)) > MOVED_AFTER.as_secs())
 }
 
+/// XOR distance between two IDs.
 pub fn distance(a: &Address, b: &Address) -> [u8; 16] {
     let mut d = [0u8; 16];
     for (o, (x, y)) in d.iter_mut().zip(a.0.iter().zip(b.0.iter())) {
@@ -219,6 +232,7 @@ pub fn distance(a: &Address, b: &Address) -> [u8; 16] {
     d
 }
 
+/// The bucket of `other`: the number of leading bits it shares with `me`; none for `me` itself.
 fn bucket_index(me: &Address, other: &Address) -> Option<usize> {
     let d = distance(me, other);
     let lz = u128::from_be_bytes(d).leading_zeros() as usize;
@@ -274,12 +288,15 @@ pub fn load_contacts(path: &std::path::Path) -> Vec<Contact> {
 // ---------------------------------------------------------------------------
 // Routing table
 
+/// The Kademlia routing table.
 pub struct Table {
     me: Address,
     buckets: Vec<Vec<(Contact, Instant)>>,
 }
 
+/// Keeping and searching contacts.
 impl Table {
+    /// An empty table for the host `me`.
     pub fn new(me: Address) -> Self {
         Self {
             me,
@@ -287,7 +304,8 @@ impl Table {
         }
     }
 
-    /// Adds or updates a contact (most recent last).
+    /// Adds a contact or refreshes a known one (most recent last). A known ID with another endpoint is ignored, and so is a new
+    /// contact when its network or bucket is full.
     pub fn insert(&mut self, c: Contact) {
         let Some(i) = bucket_index(&self.me, &c.id) else {
             return; // ourselves
@@ -332,12 +350,14 @@ impl Table {
         self.buckets.iter().rev().filter_map(|b| b.last().map(|(c, _)| c.clone())).collect()
     }
 
+    /// Removes a contact.
     pub fn remove(&mut self, id: &Address) {
         if let Some(i) = bucket_index(&self.me, id) {
             self.buckets[i].retain(|(c, _)| c.id != *id);
         }
     }
 
+    /// The `n` contacts closest to `target`.
     pub fn closest(&self, target: &Address, n: usize) -> Vec<Contact> {
         let mut all: Vec<Contact> = self
             .buckets
@@ -349,6 +369,7 @@ impl Table {
         all
     }
 
+    /// The number of contacts.
     pub fn len(&self) -> usize {
         self.buckets.iter().map(Vec::len).sum()
     }
@@ -362,16 +383,20 @@ impl Table {
 // ---------------------------------------------------------------------------
 // Record store
 
+/// The DHT records this host holds.
 pub struct Store {
     map: HashMap<Address, (Record, Instant)>,
 }
 
+/// An empty store by default.
 impl Default for Store {
+    /// Same as `new`.
     fn default() -> Self {
         Self::new()
     }
 }
 
+/// Storing and reading records.
 impl Store {
     /// Every record kept (for the debug view), with its current age.
     pub fn all(&self) -> Vec<Record> {
@@ -381,12 +406,14 @@ impl Store {
             .collect()
     }
 
+    /// An empty store.
     pub fn new() -> Self {
         Self {
             map: HashMap::new(),
         }
     }
 
+    /// Age of a stored record in seconds: its age at arrival plus the time held.
     fn age(r: &Record, at: &Instant) -> u64 {
         r.age_s as u64 + at.elapsed().as_secs()
     }
@@ -435,6 +462,7 @@ impl Store {
         true
     }
 
+    /// The record for `dest` with its current age, unless expired or its proof is stale.
     pub fn get(&self, dest: &Address) -> Option<Record> {
         let (r, at) = self.map.get(dest)?;
         let age = Self::age(r, at);
@@ -444,11 +472,13 @@ impl Store {
         })
     }
 
+    /// Drops expired records and stale proofs.
     pub fn expire(&mut self) {
         self.map
             .retain(|_, (r, at)| Self::age(r, at) < RECORD_TTL.as_secs() && r.proof.as_ref().is_none_or(Record::proof_is_fresh));
     }
 
+    /// The number of records, expired ones included.
     pub fn len(&self) -> usize {
         self.map.len()
     }
@@ -457,6 +487,7 @@ impl Store {
 // ---------------------------------------------------------------------------
 // Messages
 
+/// A request between DHT hosts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Req {
     Ping,
@@ -486,6 +517,7 @@ pub enum Req {
     HistoryRegister { public: [u8; 32], slot: u8, time: u64, signature: [u8; 64], sensor: Address },
 }
 
+/// The answer to a DHT request.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Resp {
     Pong,
@@ -500,6 +532,7 @@ pub enum Resp {
     GroupItems(Vec<(u64, Vec<u8>)>),
 }
 
+/// Writes a count and at most 64 message IDs.
 fn put_ids(out: &mut Vec<u8>, ids: &[u32]) {
     let n = ids.len().min(64);
     out.push(n as u8);
@@ -508,20 +541,25 @@ fn put_ids(out: &mut Vec<u8>, ids: &[u32]) {
     }
 }
 
+/// Reads what `put_ids` wrote.
 fn get_ids(rd: &mut Rd) -> Option<Vec<u32>> {
     let n = rd.u8()? as usize;
     (0..n).map(|_| rd.take(4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))).collect()
 }
 
+/// Writes a length byte and at most 255 bytes of the text.
 fn put_str(out: &mut Vec<u8>, s: &str) {
     let b = &s.as_bytes()[..s.len().min(255)];
     out.push(b.len() as u8);
     out.extend_from_slice(b);
 }
 
+/// A reader over message bytes.
 struct Rd<'a>(&'a [u8]);
 
+/// Bounded reads.
 impl<'a> Rd<'a> {
+    /// The next `n` bytes; none when fewer are left.
     fn take(&mut self, n: usize) -> Option<&'a [u8]> {
         if self.0.len() < n {
             return None;
@@ -530,18 +568,22 @@ impl<'a> Rd<'a> {
         self.0 = b;
         Some(a)
     }
+    /// The next byte.
     fn u8(&mut self) -> Option<u8> {
         Some(self.take(1)?[0])
     }
+    /// The next 16 bytes as an address.
     fn addr(&mut self) -> Option<Address> {
         Address::from_slice(self.take(16)?)
     }
+    /// A length byte followed by that many bytes of UTF-8 text.
     fn str(&mut self) -> Option<String> {
         let n = self.u8()? as usize;
         String::from_utf8(self.take(n)?.to_vec()).ok()
     }
 }
 
+/// Writes a record in wire form; the gateway proof is added only when there is one.
 fn put_record(out: &mut Vec<u8>, r: &Record) {
     out.extend_from_slice(&r.dest.0);
     out.extend_from_slice(&r.gw.0);
@@ -557,6 +599,7 @@ fn put_record(out: &mut Vec<u8>, r: &Record) {
     }
 }
 
+/// Reads what `put_record` wrote; `None` if cut short or if bytes follow that are not a whole proof.
 fn get_record(rd: &mut Rd) -> Option<Record> {
     let dest = rd.addr()?;
     let gw = rd.addr()?;
@@ -665,6 +708,8 @@ pub fn encode_req(from: &Address, from_ep: Option<&str>, req: &Req) -> Vec<u8> {
     out
 }
 
+/// Reads what `encode_req` wrote: sender, sender's endpoint and request; `None` for an unknown type or a short
+/// message.
 pub fn decode_req(b: &[u8]) -> Option<(Address, Option<String>, Req)> {
     let mut rd = Rd(b);
     let kind = rd.u8()?;
@@ -779,6 +824,7 @@ pub fn encode_resp(me: &Address, resp: &Resp) -> Vec<u8> {
     out
 }
 
+/// Reads what `encode_resp` wrote: the responder and the reply.
 pub fn decode_resp(b: &[u8]) -> Option<(Address, Resp)> {
     let mut rd = Rd(b);
     let kind = rd.u8()?;
@@ -831,6 +877,7 @@ pub fn resolve_peer(ep: &str, configured: &[String]) -> Option<SocketAddr> {
     ep.to_socket_addrs().ok()?.find(|addr| addr.port() != 0 && (explicit || public_ip(addr.ip())))
 }
 
+/// Is this an address on the public internet, so that a discovered endpoint may be dialled?
 fn public_ip(ip: IpAddr) -> bool {
     match ip.to_canonical() {
         IpAddr::V4(ip) => {
@@ -878,6 +925,7 @@ pub fn rpc(peer: &Contact, configured: &[String], identity: &Identity, my_ep: Op
     (peer.id == Address::default() || peer.id == id).then_some((id, response))
 }
 
+/// Sends one request on a new TCP connection in the given protocol and reads the answer; `None` on any failure.
 fn exchange(addr: SocketAddr, body: &[u8], protocol: [u8; 2], challenge: &[u8; 32], identity: &Identity) -> Option<Vec<u8>> {
     let mut stream = TcpStream::connect_timeout(&addr, RPC_TIMEOUT).ok()?;
     stream.set_write_timeout(Some(RPC_TIMEOUT)).ok()?;
@@ -900,6 +948,8 @@ fn exchange(addr: SocketAddr, body: &[u8], protocol: [u8; 2], challenge: &[u8; 3
     read_frame(&mut stream, deadline, limit)
 }
 
+/// The sender's address, if the proof on a request is that identity's signature over both challenges and the
+/// request names the same sender.
 pub fn verify_request_proof(server_challenge: &[u8; 32], client_challenge: &[u8; 32], data: &[u8], proof: &[u8; 128]) -> Option<Address> {
     let identity = PublicIdentity::from_bytes(&proof[..64])?;
     let signature = proof[64..].try_into().ok()?;
@@ -909,6 +959,7 @@ pub fn verify_request_proof(server_challenge: &[u8; 32], client_challenge: &[u8;
         .then_some(claimed_sender)
 }
 
+/// Appends this host's public identity and its signature of the reply.
 pub fn sign_reply(identity: &Identity, challenge: &[u8; 32], request: &[u8], mut response: Vec<u8>) -> Vec<u8> {
     let signature = identity.sign_dht_reply(challenge, request, &response);
     response.extend_from_slice(&identity.public().to_bytes());
@@ -916,6 +967,7 @@ pub fn sign_reply(identity: &Identity, challenge: &[u8; 32], request: &[u8], mut
     response
 }
 
+/// Checks the proof on a reply and reads it; `None` if the signature or the responder's address does not match.
 fn decode_signed_reply(challenge: &[u8; 32], request: &[u8], wire: &[u8]) -> Option<(Address, Resp)> {
     let (response, proof) = wire.split_at_checked(wire.len().checked_sub(REPLY_PROOF_LEN)?)?;
     let identity = PublicIdentity::from_bytes(proof.get(..64)?)?;
@@ -947,6 +999,7 @@ pub fn read_request(s: &mut TcpStream, deadline: Instant) -> Option<Vec<u8>> {
     read_frame(s, deadline, MAX_MSG)
 }
 
+/// Reads a length and that many bytes, refusing more than `limit`.
 fn read_frame(s: &mut TcpStream, deadline: Instant, limit: usize) -> Option<Vec<u8>> {
     let mut len = [0u8; 2];
     read_by(s, &mut len, deadline)?;
@@ -959,6 +1012,7 @@ fn read_frame(s: &mut TcpStream, deadline: Instant, limit: usize) -> Option<Vec<
     Some(b)
 }
 
+/// Writes a reply with its length in front; a failure is ignored.
 pub fn write_response(s: &mut TcpStream, resp: &[u8]) {
     let mut buf = Vec::with_capacity(resp.len() + 2);
     buf.extend_from_slice(&(resp.len() as u16).to_le_bytes());
@@ -1069,6 +1123,7 @@ pub const CHECK_MAX_CONTACTS: usize = 16;
 /// The most addresses the check looks up.
 pub const CHECK_MAX_TARGETS: usize = 4;
 
+/// The first 4 bytes of an address in hex.
 fn short(a: &Address) -> String {
     a.0[..4].iter().map(|b| format!("{b:02x}")).collect()
 }

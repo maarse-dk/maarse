@@ -40,13 +40,16 @@ const TOKEN_USE: &str = "trail.token_use";
 /// cannot push the real history out of the size cap (50 a day for a year stays under half of it).
 pub const FAILURES_PER_DAY: u32 = 50;
 
+/// The size and age limits of a log.
 #[derive(Clone, Copy)]
 pub struct Config {
     pub max_bytes: u64,
     pub max_age_secs: u64,
 }
 
+/// The limits [`MAX_BYTES`] and [`MAX_AGE_SECS`].
 impl Default for Config {
+    /// The limits of the dashboard's log.
     fn default() -> Self {
         Config { max_bytes: MAX_BYTES, max_age_secs: MAX_AGE_SECS }
     }
@@ -73,6 +76,7 @@ pub struct Entry {
     pub note: String,
 }
 
+/// Where the chain ends and how the log is doing, behind the log's lock.
 struct State {
     next_seq: u64,
     last_hash: String,
@@ -94,6 +98,7 @@ struct Failures {
     over_reported: u64,
 }
 
+/// The audit log of one data folder.
 pub struct AuditLog {
     path: PathBuf,
     anchor_path: PathBuf,
@@ -101,14 +106,17 @@ pub struct AuditLog {
     state: Mutex<State>,
 }
 
+/// SHA-256 as lower-case hex.
 pub fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// The system clock in Unix seconds; 0 if it is before the Unix epoch.
 pub fn unix_now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
+/// The opened logs by data folder, shared by the whole process.
 fn registry() -> &'static Mutex<HashMap<PathBuf, Arc<AuditLog>>> {
     static CELL: std::sync::OnceLock<Mutex<HashMap<PathBuf, Arc<AuditLog>>>> = std::sync::OnceLock::new();
     CELL.get_or_init(|| Mutex::new(HashMap::new()))
@@ -199,6 +207,7 @@ pub fn redact_addresses(text: &str) -> String {
     out
 }
 
+/// A value as it is, or, when its JSON text is over [`MAX_VALUE`] bytes, a note with its start.
 fn cut(value: Value) -> Value {
     let text = value.to_string();
     if text.len() <= MAX_VALUE {
@@ -211,6 +220,7 @@ fn cut(value: Value) -> Value {
     json!({"truncated": true, "bytes": text.len(), "start": &text[..end]})
 }
 
+/// The stored line of an entry: one JSON object without the newline.
 fn line_of(seq: u64, ts: u64, prev: &str, entry: Entry) -> String {
     let value = json!({
         "seq": seq, "ts": ts, "prev": prev,
@@ -222,6 +232,7 @@ fn line_of(seq: u64, ts: u64, prev: &str, entry: Entry) -> String {
     value.to_string()
 }
 
+/// Does the file end in a newline? True also when it cannot be read or is empty.
 fn ends_with_newline(path: &Path) -> bool {
     use std::io::{Read, Seek, SeekFrom};
     let Ok(mut file) = std::fs::File::open(path) else { return true };
@@ -229,11 +240,15 @@ fn ends_with_newline(path: &Path) -> bool {
     file.seek(SeekFrom::End(-1)).and_then(|_| file.read_exact(&mut last)).map_or(true, |()| last[0] == b'\n')
 }
 
+/// Replaces a file with one only the owner can read and waits until it is on the disk.
 fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     crate::private_file::write(path, bytes, true)
 }
 
+/// Opening and writing the log.
 impl AuditLog {
+    /// Opens the log and goes on from its last line or, when lines are missing at the end, from the anchor's end,
+    /// and then adds an `audit.gap` entry.
     pub fn open(data_dir: &Path, cfg: Config) -> AuditLog {
         let path = data_dir.join(FILE);
         let anchor_path = data_dir.join(ANCHOR_FILE);
@@ -280,6 +295,8 @@ impl AuditLog {
         log
     }
 
+    /// Is the log file open for appending and the last write good? After a failed write it tries an
+    /// `audit.recovered` entry first.
     pub fn can_write(&self) -> bool {
         let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
         if std::fs::OpenOptions::new().append(true).create(true).open(&self.path).is_err() {
@@ -292,10 +309,13 @@ impl AuditLog {
         !st.broken
     }
 
+    /// Appends an entry now; see [`Self::append_at`].
     pub fn append(&self, entry: Entry) -> std::io::Result<u64> {
         self.append_at(entry, unix_now())
     }
 
+    /// Appends an entry at the time `now` and returns its number. Failures and token searches may only be counted,
+    /// and then the number of the last line is returned. An error marks the log broken.
     pub fn append_at(&self, entry: Entry, now: u64) -> std::io::Result<u64> {
         let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let result = self.append_locked(&mut st, entry, now);
@@ -303,6 +323,7 @@ impl AuditLog {
         result
     }
 
+    /// The work of [`Self::append_at`]: folds repeats, limits failures and writes the sums of ended windows.
     fn append_locked(&self, st: &mut State, entry: Entry, now: u64) -> std::io::Result<u64> {
         // Windows that have ended: say how often the failure came back.
         let flush = st.failures.folds.len() > 1_000;
@@ -347,6 +368,7 @@ impl AuditLog {
         self.write_failure(st, entry, now)
     }
 
+    /// Writes a failure, or only counts it after [`FAILURES_PER_DAY`] in a day, with a sum at most once an hour.
     fn write_failure(&self, st: &mut State, entry: Entry, now: u64) -> std::io::Result<u64> {
         if now.saturating_sub(st.failures.day_start) >= 86_400 {
             st.failures.day_start = now;
@@ -369,6 +391,7 @@ impl AuditLog {
         self.write_counted(st, summary, now)
     }
 
+    /// Writes a line and trims the file when it is due: on the first write, every 64th and over the size cap.
     fn write_counted(&self, st: &mut State, entry: Entry, now: u64) -> std::io::Result<u64> {
         let seq = self.write_line(st, entry, now)?;
         st.appends += 1;
@@ -379,6 +402,7 @@ impl AuditLog {
         Ok(seq)
     }
 
+    /// Appends the line to the file, syncs it, moves the chain on and writes the anchor.
     fn write_line(&self, st: &mut State, entry: Entry, now: u64) -> std::io::Result<u64> {
         if let Some(dir) = self.path.parent() {
             std::fs::create_dir_all(dir)?;
@@ -469,12 +493,13 @@ impl AuditLog {
         Ok(())
     }
 
-    /// Forces a trim now (used by tests and by a start-up check).
+    /// Forces a trim now (used by tests).
     pub fn trim_now(&self, now: u64) -> std::io::Result<()> {
         let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
         self.trim_locked(&mut st, now)
     }
 
+    /// The path of the log file.
     pub fn path(&self) -> &Path {
         &self.path
     }
@@ -489,6 +514,7 @@ pub fn shorten_ip(ip: &str) -> String {
     if parts.len() >= 2 { format!("{}::x", parts.join(":")) } else { String::new() }
 }
 
+/// Which entries a read of the log returns.
 #[derive(Default, Clone, Debug)]
 pub struct Query {
     pub since_seq: u64,
@@ -502,6 +528,7 @@ pub struct Query {
     pub limit: usize,
 }
 
+/// Reading the query of a request.
 impl Query {
     /// Reads a query string (`since_seq=`, `from=`, `to=`, `actor=`, `action=`, `row=`, `outcome=`, `limit=`).
     pub fn parse(query: &str) -> Query {
@@ -526,6 +553,7 @@ impl Query {
     }
 }
 
+/// Reading and checking the log.
 impl AuditLog {
     /// Entries newest first. Addresses are shortened unless `full_ip`.
     pub fn query(&self, q: &Query, full_ip: bool) -> Value {

@@ -78,7 +78,9 @@ fn aprs_packet(body: &[u8]) -> Option<maarse_hostrules::aprs::Packet> {
     maarse_hostrules::aprs::ax25_decode(data).filter(|p| p.dest != "QST")
 }
 
+/// What the KISS settings mean for a link.
 impl KissOptions {
+    /// The framing of a KISS link, with the callsign if set.
     fn framing(&self) -> Framing {
         Framing::Kiss { callsign: self.callsign.clone() }
     }
@@ -105,6 +107,7 @@ pub fn parse_port_baud(s: &str, default: u32) -> Result<(String, u32), String> {
     }
 }
 
+/// Opens a serial port in a thread and runs a framed link on it, trying again 3 s after it fails.
 #[allow(clippy::too_many_arguments)]
 fn spawn_serial_framed(port: String, baud: u32, name: String, kind: &'static str, framing: Framing, init: Vec<u8>, aprs: bool, tx: Sender<In>) {
     thread::spawn(move || {
@@ -237,6 +240,7 @@ pub struct UdpTarget {
     pub addr: String,
 }
 
+/// The link of one remote UDP address; `fixed` ones come from `--udp-peer` and are never forgotten.
 struct UdpPeer {
     id: u32,
     last: Instant,
@@ -254,6 +258,8 @@ pub fn spawn_udp(bind: SocketAddr, broadcast: bool, targets: Vec<UdpTarget>, tx:
     Ok(())
 }
 
+/// Makes a link for a UDP address with its own writer thread; `None` when the socket cannot be cloned or the
+/// node is gone.
 fn open_udp_link(sock: &UdpSocket, instance: u32, addr: SocketAddr, name: String, tx: &Sender<In>) -> Option<u32> {
     let id = next_id();
     let w = sock.try_clone().ok()?;
@@ -270,11 +276,14 @@ fn open_udp_link(sock: &UdpSocket, instance: u32, addr: SocketAddr, name: String
     Some(id)
 }
 
+/// Takes a UDP link down.
 fn close_udp_link(id: u32, tx: &Sender<In>) {
     unregister(id);
     let _ = tx.send(In::LinkDown { id });
 }
 
+/// The receive loop of a UDP socket: resolves the targets, makes a link for every new sender of a valid
+/// datagram, passes packets on and forgets silent learned peers.
 fn run_udp(sock: UdpSocket, mut targets: Vec<UdpTarget>, tx: Sender<In>) {
     use rand_core::RngCore;
     let instance = rand_core::OsRng.next_u32();

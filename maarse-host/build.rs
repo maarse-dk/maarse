@@ -39,6 +39,7 @@ fn release_version() -> String {
     version
 }
 
+/// Build script entry: writes the language list, reads the version and, on Windows, adds the exe resources.
 fn main() {
     builtin_languages();
     println!("cargo:rerun-if-changed=../packaging/windows/maarse.ico");

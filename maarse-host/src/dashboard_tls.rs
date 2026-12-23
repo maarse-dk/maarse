@@ -40,14 +40,18 @@ pub(crate) trait Wire: Read + Write {
     fn end_writing(&mut self);
 }
 
+/// The time left until `deadline`; a time-out error once it has passed.
 fn left(deadline: Instant) -> io::Result<Duration> {
     deadline.checked_duration_since(Instant::now()).filter(|d| !d.is_zero()).ok_or_else(|| io::ErrorKind::TimedOut.into())
 }
 
+/// A plain socket keeps the deadline as its read time-out.
 impl Wire for TcpStream {
+    /// Sets the read time-out to the time left.
     fn wait_until(&mut self, deadline: Instant) -> io::Result<()> {
         self.set_read_timeout(Some(left(deadline)?))
     }
+    /// Shuts down the write side.
     fn end_writing(&mut self) {
         let _ = self.shutdown(Shutdown::Write);
     }
@@ -60,7 +64,9 @@ pub(crate) struct Socket {
     deadline: Option<Instant>,
 }
 
+/// Reads with the deadline kept.
 impl Read for Socket {
+    /// One socket read, limited to the time left when a deadline is set.
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         if let Some(deadline) = self.deadline {
             self.socket.set_read_timeout(Some(left(deadline)?))?;
@@ -69,17 +75,22 @@ impl Read for Socket {
     }
 }
 
+/// Writes go straight to the socket.
 impl Write for Socket {
+    /// Writes to the socket.
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         self.socket.write(bytes)
     }
+    /// Flushes the socket.
     fn flush(&mut self) -> io::Result<()> {
         self.socket.flush()
     }
 }
 
+/// A TLS connection over the deadline socket.
 pub(crate) struct Tls(StreamOwned<ServerConnection, Socket>);
 
+/// Ending a TLS connection.
 impl Tls {
     /// Sends what TLS still holds back, then the close notice.
     fn close(&mut self) {
@@ -92,7 +103,9 @@ impl Tls {
     }
 }
 
+/// Closes TLS properly when dropped.
 impl Drop for Tls {
+    /// Calls `close`.
     fn drop(&mut self) {
         self.close();
     }
@@ -104,7 +117,9 @@ pub(crate) enum Conn {
     Tls(Box<Tls>),
 }
 
+/// Questions about a connection.
 impl Conn {
+    /// The TCP socket under either kind.
     fn socket(&self) -> &TcpStream {
         match self {
             Conn::Plain(s) => s,
@@ -115,12 +130,15 @@ impl Conn {
     pub fn is_tls(&self) -> bool {
         matches!(self, Conn::Tls(_))
     }
+    /// The address of the other end.
     pub fn peer_addr(&self) -> io::Result<SocketAddr> {
         self.socket().peer_addr()
     }
 }
 
+/// Reads plain or decrypted bytes.
 impl Read for Conn {
+    /// Reads from the socket or the TLS stream.
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         match self {
             Conn::Plain(s) => s.read(buffer),
@@ -129,13 +147,16 @@ impl Read for Conn {
     }
 }
 
+/// Writes plain or encrypted bytes.
 impl Write for Conn {
+    /// Writes to the socket or the TLS stream.
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         match self {
             Conn::Plain(s) => s.write(bytes),
             Conn::Tls(t) => t.0.write(bytes),
         }
     }
+    /// Flushes the socket or the TLS stream.
     fn flush(&mut self) -> io::Result<()> {
         match self {
             Conn::Plain(s) => s.flush(),
@@ -144,7 +165,9 @@ impl Write for Conn {
     }
 }
 
+/// Deadlines and end of writing for either kind.
 impl Wire for Conn {
+    /// Sets the deadline for later reads.
     fn wait_until(&mut self, deadline: Instant) -> io::Result<()> {
         match self {
             Conn::Plain(s) => s.wait_until(deadline),
@@ -155,6 +178,7 @@ impl Wire for Conn {
             }
         }
     }
+    /// Sends the TLS close notice when encrypted, then shuts down the write side.
     fn end_writing(&mut self) {
         if let Conn::Tls(t) = self {
             t.close();
@@ -167,6 +191,7 @@ impl Wire for Conn {
 // Certificate and setting
 // ------------------------------------------------------------------------------------------------------------
 
+/// What HTTPS needs while it is on.
 struct State {
     dir: PathBuf,
     /// Names the settings give for this server.
@@ -177,6 +202,7 @@ struct State {
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
+/// Locks the HTTPS state.
 fn state() -> std::sync::MutexGuard<'static, Option<State>> {
     STATE.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -186,6 +212,7 @@ pub fn active() -> bool {
     state().is_some()
 }
 
+/// The output of the `hostname` command, trimmed.
 fn computer_name() -> Option<String> {
     let mut command = std::process::Command::new("hostname");
     #[cfg(windows)]
@@ -256,6 +283,7 @@ fn configure(dir: &Path, hosts: &[String]) -> Result<Arc<ServerConfig>, String> 
     Ok(Arc::new(config))
 }
 
+/// The LAN IPv4 addresses of this computer.
 fn lan() -> Vec<IpAddr> {
     crate::shareapp::lan_addresses().into_iter().map(IpAddr::V4).collect()
 }

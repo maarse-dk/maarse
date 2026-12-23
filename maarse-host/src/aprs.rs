@@ -73,11 +73,14 @@ pub struct Aprs {
 /// Most messages to APRS stations per 10 minutes.
 const OUT_PER_10_MIN: usize = 20;
 
+/// The system clock in Unix seconds, 0 when it cannot be expressed as that.
 fn unix_now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
+/// The gateway as the node uses it.
 impl Aprs {
+    /// Builds the gateway; the APRS-IS queues exist only when a server is set. Publishes the counters for `status_json`.
     pub fn new(cfg: AprsConfig) -> Self {
         let mut gcfg = GatewayConfig::new(cfg.call.clone());
         gcfg.finest = cfg.finest;
@@ -94,6 +97,7 @@ impl Aprs {
         Aprs { gateway: Gateway::new(gcfg), cfg, to_is, pending, status, next_id: 1, seen: Vec::new(), sent: Default::default() }
     }
 
+    /// The channel APRS messages go into, if set.
     pub fn channel_name(&self) -> Option<&str> {
         self.cfg.channel.as_deref()
     }
@@ -213,6 +217,7 @@ const STATION_TTL: Duration = Duration::from_secs(2 * 3600);
 /// Longest comment kept.
 const MAX_COMMENT: usize = 60;
 
+/// One station heard on APRS, kept for the map.
 struct Station {
     call: String,
     lat: f64,
@@ -238,6 +243,7 @@ pub fn note_station(pkt: &Packet) {
     note_station_at(pkt, Instant::now());
 }
 
+/// Adds or renews the station of a position packet; drops expired ones and the oldest above `MAX_STATIONS`.
 fn note_station_at(pkt: &Packet, now: Instant) {
     let maarse_hostrules::aprs::Body::Position { lat, lon, symbol, name, comment } = &pkt.body else { return };
     if !(-90.0..=90.0).contains(lat) || !(-180.0..=180.0).contains(lon) {
@@ -260,6 +266,7 @@ fn note_station_at(pkt: &Packet, now: Instant) {
     }
 }
 
+/// Escapes quotes and backslashes for a JSON string; control characters become spaces.
 fn json_escape(s: &str) -> String {
     let mut o = String::new();
     for c in s.chars() {
@@ -299,6 +306,7 @@ pub(crate) static STATIONS_TEST_GUARD: std::sync::Mutex<()> = std::sync::Mutex::
 
 // ---------- APRS-IS client ----------
 
+/// What the APRS-IS client needs to run.
 #[derive(Clone, Debug)]
 pub struct AprsIsConfig {
     /// "host:port", e.g. `rotate.aprs2.net:14580`.
@@ -332,6 +340,7 @@ pub fn run_aprs_is(cfg: AprsIsConfig, to_aprs: Receiver<String>, from_aprs: Send
     }
 }
 
+/// One APRS-IS connection: logs in, forwards lines both ways until an error. `Ok` means the other side of a channel is gone.
 fn session(cfg: &AprsIsConfig, to_aprs: &Receiver<String>, from_aprs: &Sender<String>) -> std::io::Result<()> {
     if let Some(s) = &cfg.status {
         s.connected.store(false, Ordering::Relaxed);

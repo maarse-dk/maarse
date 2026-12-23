@@ -7,6 +7,7 @@
 
 use super::rows::{Level, Row};
 
+/// What a route asks of the caller.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Class {
     /// Needs no login (the login page, texts, the public feeds). These routes are served before the gate.
@@ -22,6 +23,7 @@ pub enum Class {
     Row { row: Row, level: Level, audited_by_handler: bool },
 }
 
+/// One line of the permission table.
 pub struct Rule {
     /// `GET`, `POST`, `PUT`, `DELETE` or `*`.
     pub method: &'static str,
@@ -31,18 +33,22 @@ pub struct Rule {
     pub class: Class,
 }
 
+/// A table line for one path that needs a permission row; the gate writes the audit entry.
 const fn exact(method: &'static str, path: &'static str, row: Row, level: Level) -> Rule {
     Rule { method, path, prefix: false, class: Class::Row { row, level, audited_by_handler: false } }
 }
 
+/// Like [`exact`], for a route whose handler writes its own audit entry.
 const fn own(method: &'static str, path: &'static str, row: Row, level: Level) -> Rule {
     Rule { method, path, prefix: false, class: Class::Row { row, level, audited_by_handler: true } }
 }
 
+/// A table line open to every signed-in person.
 const fn any_login(method: &'static str, path: &'static str, prefix: bool) -> Rule {
     Rule { method, path, prefix, class: Class::AnyLogin }
 }
 
+/// A table line that needs no login.
 const fn public(method: &'static str, path: &'static str, prefix: bool) -> Rule {
     Rule { method, path, prefix, class: Class::Public }
 }
@@ -213,6 +219,7 @@ pub fn gateway_part(path: &str) -> Option<&str> {
     ((1..=99).contains(&number) && id == format!("g{number}")).then_some(part)
 }
 
+/// The permission of a `/api/meshcore/gateway/<id>/<part>` route; `None` for an unknown method or part.
 fn gateway_class(method: &str, path: &str) -> Option<Class> {
     let part = gateway_part(path)?;
     GATEWAY_PARTS

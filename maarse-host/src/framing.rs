@@ -68,17 +68,23 @@ pub struct Unstuffer {
     frames: std::collections::VecDeque<Vec<u8>>,
 }
 
+/// An empty unstuffer.
 impl Default for Unstuffer {
+    /// Same as [`Unstuffer::new`].
     fn default() -> Self {
         Self::new()
     }
 }
 
+/// Feeding bytes and taking frames.
 impl Unstuffer {
+    /// An empty unstuffer.
     pub fn new() -> Self {
         Unstuffer { buf: Vec::new(), esc: false, bad: false, frames: Default::default() }
     }
 
+    /// Takes received bytes and keeps the complete frames; a frame with a bad escape or one longer than `MAX_BODY` is
+    /// dropped.
     pub fn push(&mut self, data: &[u8]) {
         for &b in data {
             if b == FEND {
@@ -118,6 +124,7 @@ impl Unstuffer {
         }
     }
 
+    /// The oldest complete frame body.
     pub fn next_body(&mut self) -> Option<Vec<u8>> {
         self.frames.pop_front()
     }
@@ -137,6 +144,7 @@ pub enum Framing {
     Kiss { callsign: Option<Callsign> },
 }
 
+/// Writing and reading packets in one framing.
 impl Framing {
     /// Encodes one Må:rse packet into the bytes to write.
     pub fn encode(&self, pkt: &[u8]) -> Vec<u8> {

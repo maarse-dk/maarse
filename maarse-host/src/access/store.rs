@@ -30,6 +30,7 @@ pub const ALL: &str = "*";
 /// The built-in Admin group.
 pub const ADMIN: &str = "admin";
 
+/// Why an access operation was refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccessError {
     /// A stable word for the page: `escalation`, `owner_locked`, `self_change`, `last_owner`, ...
@@ -37,11 +38,14 @@ pub struct AccessError {
     pub message: String,
 }
 
+/// Making an error and its HTTP status.
 impl AccessError {
+    /// An error with a code and a message for the person.
     pub fn new(code: &'static str, message: impl Into<String>) -> AccessError {
         AccessError { code, message: message.into() }
     }
 
+    /// The HTTP status of the code; codes not listed answer 403.
     pub fn status(&self) -> u16 {
         match self.code {
             "bad_request" | "bad_level" | "bad_name" => 400,
@@ -89,6 +93,7 @@ pub struct Actor {
     pub via: String,
 }
 
+/// Who acts, the accounts and the existing backbones, as one operation gets them.
 pub struct Ctx<'a> {
     pub actor: &'a Actor,
     pub people: &'a dyn People,
@@ -106,6 +111,7 @@ pub struct Change {
     pub after: Value,
 }
 
+/// A group: its id, name and cells by row id.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Group {
     pub id: String,
@@ -113,11 +119,15 @@ pub struct Group {
     pub cells: BTreeMap<String, Level>,
 }
 
+/// Reading and writing the cells of a group.
 impl Group {
+    /// Is this the Owner group, which cannot be changed?
     pub fn locked(&self) -> bool {
         self.id == OWNER
     }
 
+    /// The group's cells as levels. The Owner group is always the maximum; unknown rows and levels a row does
+    /// not have are left out.
     pub fn levels(&self) -> Levels {
         if self.locked() {
             return Levels::owner();
@@ -133,11 +143,13 @@ impl Group {
         levels
     }
 
+    /// Replaces the cells with one cell for every row.
     fn set_levels(&mut self, levels: &Levels) {
         self.cells = ROWS.iter().map(|info| (info.id.to_string(), levels.get(info.row))).collect();
     }
 }
 
+/// The groups, as kept in `access.json`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Store {
     pub version: u32,
@@ -147,12 +159,15 @@ pub struct Store {
     pub damaged: bool,
 }
 
+/// The default store is [`Store::fresh`].
 impl Default for Store {
+    /// Same as [`Store::fresh`].
     fn default() -> Self {
         Store::fresh()
     }
 }
 
+/// A default group with the cells of column `column` of the defaults.
 fn builtin(id: &str, name: &str, column: usize) -> Group {
     let mut group = Group { id: id.into(), name: name.into(), cells: BTreeMap::new() };
     group.set_levels(&default_levels(column));
@@ -165,6 +180,7 @@ fn owners_of(persons: &[Person]) -> (usize, usize) {
     (owners.len(), owners.iter().filter(|p| p.second_factor).count())
 }
 
+/// Refuses a change that would leave no Owner, or no Owner with a second factor when there was one.
 fn owner_rule(before: &[Person], after: &[Person]) -> Result<(), AccessError> {
     let ((before_all, before_2fa), (after_all, after_2fa)) = (owners_of(before), owners_of(after));
     if before_all >= 1 && after_all == 0 {
@@ -176,6 +192,7 @@ fn owner_rule(before: &[Person], after: &[Person]) -> Result<(), AccessError> {
     Ok(())
 }
 
+/// The operations on groups and memberships, each checking the actor itself.
 impl Store {
     /// The four default groups.
     pub fn fresh() -> Store {
@@ -211,6 +228,7 @@ impl Store {
         }
     }
 
+    /// The group with this id, or `None`.
     pub fn group(&self, id: &str) -> Option<&Group> {
         self.groups.iter().find(|g| g.id == id)
     }
@@ -254,10 +272,12 @@ impl Store {
         AccessError::new("admin_locked", "Only an Owner can do that to an Owner or an Admin.")
     }
 
+    /// The levels of an account on a backbone; nothing for an unknown or disabled account.
     pub fn effective(&self, people: &dyn People, account: &str, backbone: &str) -> Levels {
         people.person(account).filter(|p| !p.disabled).map_or(Levels::NONE, |p| self.levels_for(&p.groups, backbone))
     }
 
+    /// The actor's own levels on a backbone; an API token has none here.
     pub(super) fn actor_levels(&self, ctx: &Ctx, backbone: &str) -> Levels {
         if ctx.actor.via == "token" {
             return Levels::NONE;
@@ -265,6 +285,7 @@ impl Store {
         self.effective(ctx.people, &ctx.actor.account, backbone)
     }
 
+    /// Is the actor an Owner of this server? A token never is.
     pub(super) fn actor_is_owner(&self, ctx: &Ctx) -> bool {
         // Owner of this server: an Owner on a connected backbone only is not one here.
         ctx.actor.via != "token" && ctx.people.person(&ctx.actor.account).is_some_and(|p| p.groups.iter().any(|a| a.group == OWNER && (a.backbone == LOCAL || a.backbone == ALL)))
@@ -284,6 +305,8 @@ impl Store {
 
     // ---------- the matrix ----------
 
+    /// Sets one cell of a group. Refused above the actor's own level on any backbone where the group is used,
+    /// and, for a non-Owner, when it would turn an administrator into an ordinary account.
     pub fn set_cell(&mut self, ctx: &Ctx, group_id: &str, row_id: &str, level_text: &str) -> Result<Change, AccessError> {
         let mine = self.require(ctx, Row::AccessMatrix, Level::Change)?;
         let row = Row::from_id(row_id).ok_or_else(|| AccessError::new("bad_request", "Unknown permission row."))?;
@@ -326,6 +349,7 @@ impl Store {
         })
     }
 
+    /// Trims a group name; refuses an empty one, more than 40 characters or control characters.
     fn clean_name(name: &str) -> Result<String, AccessError> {
         let name = name.trim();
         if name.is_empty() || name.chars().count() > 40 || name.chars().any(char::is_control) {
@@ -334,6 +358,7 @@ impl Store {
         Ok(name.to_string())
     }
 
+    /// Is the name used by another group than `except`? ASCII case is ignored.
     fn name_taken(&self, name: &str, except: Option<&str>) -> bool {
         self.groups.iter().any(|g| Some(g.id.as_str()) != except && g.name.eq_ignore_ascii_case(name))
     }
@@ -364,6 +389,7 @@ impl Store {
         })
     }
 
+    /// Renames a group; not the Owner group, and not to a name in use.
     pub fn rename_group(&mut self, ctx: &Ctx, group_id: &str, name: &str) -> Result<Change, AccessError> {
         self.require(ctx, Row::AccessMatrix, Level::Change)?;
         let name = Self::clean_name(name)?;
@@ -379,6 +405,7 @@ impl Store {
         Ok(Change { action: "access.group.rename", row: Some("access_matrix"), target: group_id.to_string(), before: json!({"name": before}), after: json!({"name": name}) })
     }
 
+    /// Deletes a group that nobody has; not the Owner group.
     pub fn delete_group(&mut self, ctx: &Ctx, group_id: &str) -> Result<Change, AccessError> {
         self.require(ctx, Row::AccessMatrix, Level::Change)?;
         let group = self.group(group_id).ok_or_else(|| AccessError::new("unknown_group", "No such group."))?;
@@ -466,6 +493,7 @@ impl Store {
 
     /// What a set of levels allows, in sentences for the page. Nothing here decides access.
     pub fn describe(levels: &Levels) -> Value {
+        /// Joins the items with commas and a final "and".
         fn list(items: &[String]) -> String {
             match items.len() {
                 0 => String::new(),
@@ -513,6 +541,7 @@ impl Store {
     }
 }
 
+/// The row catalogue for the page, in table order.
 pub fn rows_json() -> Value {
     Value::Array(ROWS.iter().map(|i| json!({
         "id": i.id, "number": i.row as usize + 1, "title": i.title, "hasView": i.view, "hasChange": i.change,

@@ -61,6 +61,7 @@ const REPLY_WAIT: Duration = Duration::from_secs(4);
 const REPLY_WAIT: Duration = Duration::from_millis(400);
 /// Silent this many times in a row: give up.
 const MAX_SILENT: u32 = 8;
+/// Largest firmware image accepted.
 const LARGEST_IMAGE: usize = 3 * 1024 * 1024;
 
 /// Sends one encoded companion command (with its length field) to a node.
@@ -75,6 +76,7 @@ struct Ota {
     text: String,
 }
 
+/// A radio on a modem link, as the updater knows it.
 struct Dev {
     id: u32,
     kind: &'static str,
@@ -87,6 +89,7 @@ struct Dev {
     waiter: Option<Sender<Ota>>,
 }
 
+/// The update that runs, or the last one.
 #[derive(Clone)]
 struct Job {
     id: u32,
@@ -106,6 +109,7 @@ struct Job {
     node: String,
 }
 
+/// The updater state: firmware folder, last check, last error and job.
 #[derive(Default)]
 struct Store {
     dir: Option<PathBuf>,
@@ -114,18 +118,24 @@ struct Store {
     job: Option<Job>,
 }
 
+/// The radios on the links.
 static DEVS: LazyLock<Mutex<Vec<Dev>>> = LazyLock::new(|| Mutex::new(Vec::new()));
+/// The one updater state.
 static STORE: LazyLock<Mutex<Store>> = LazyLock::new(|| Mutex::new(Store::default()));
+/// Set when the person asks to stop the job.
 static STOP: AtomicBool = AtomicBool::new(false);
 
+/// Locks the radio list, also after a panic elsewhere.
 fn devs() -> MutexGuard<'static, Vec<Dev>> {
     DEVS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// Locks the updater state, also after a panic elsewhere.
 fn store() -> MutexGuard<'static, Store> {
     STORE.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// The clock in Unix seconds.
 fn now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
@@ -135,10 +145,12 @@ pub(crate) fn release_key() -> Option<[u8; 32]> {
     ota::parse_hex32(option_env!("MAARSE_RELEASE_PUBKEY")?).filter(ota::valid_release_key)
 }
 
+/// Bytes as lower-case hex.
 pub(crate) fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// A firmware version as three numbers with dots.
 fn ver(v: u32) -> String {
     let (a, b, c) = ota::version_parts(v);
     format!("{a}.{b}.{c}")
@@ -202,11 +214,12 @@ pub fn to_radios(frame: &[u8]) {
     }
 }
 
+/// Forgets the radio on a link that went down.
 pub fn link_down(id: u32) {
     devs().retain(|d| d.id != id);
 }
 
-/// A frame from the node on link `id`; only `OtaState` and `OtaInfo` matter here.
+/// A frame from the node on link `id`. Every event also goes to `fast`; the device list uses only `OtaState` and `OtaInfo`.
 pub fn on_frame(id: u32, frame: &[u8]) {
     let decoded = Event::decode(frame);
     if let Ok(ev) = &decoded {
@@ -253,12 +266,14 @@ fn refresh() {
 
 // ---------- firmware files ----------
 
+/// A firmware found in a source folder.
 struct Image {
     manifest: Manifest,
     manifest_bytes: Vec<u8>,
     image: Option<PathBuf>,
 }
 
+/// The folder of a source: `local`, else `github`.
 fn folder(source: &str) -> Option<PathBuf> {
     store().dir.as_ref().map(|d| d.join(if source == "local" { "local" } else { "github" }))
 }
@@ -293,6 +308,7 @@ fn accept_manifest(bytes: &[u8]) -> Result<Manifest, String> {
     Ok(m)
 }
 
+/// Checks a manifest and keeps it in the source folder, named by board and version.
 fn save_manifest(source: &str, bytes: &[u8]) -> Result<Manifest, String> {
     let m = accept_manifest(bytes)?;
     let dir = folder(source).ok_or("The firmware folder is not open.")?;
@@ -301,6 +317,7 @@ fn save_manifest(source: &str, bytes: &[u8]) -> Result<Manifest, String> {
     Ok(m)
 }
 
+/// Keeps an image in the source folder, named by its SHA-256.
 fn save_image(source: &str, bytes: &[u8]) -> Result<String, String> {
     if bytes.len() > LARGEST_IMAGE {
         return Err("The file is too large for a firmware image.".into());
@@ -315,6 +332,7 @@ fn save_image(source: &str, bytes: &[u8]) -> Result<String, String> {
     Ok(sha)
 }
 
+/// Downloads `url` with the system `curl`, for at most `secs` seconds.
 pub(crate) fn curl(url: &str, secs: &str) -> Result<Vec<u8>, String> {
     let program = if cfg!(windows) { "curl.exe" } else { "curl" };
     let out = std::process::Command::new(program)
@@ -360,7 +378,8 @@ pub fn check_now() -> Result<String, String> {
     Ok(format!("Found firmware for {found} board(s) on GitHub."))
 }
 
-/// Makes sure the image for a manifest from GitHub is on disk and intact.
+/// Makes sure the image for a manifest from GitHub is on disk. A download is checked against the manifest; a file that is
+/// already there is not checked again here.
 fn fetch_image(m: &Manifest) -> Result<PathBuf, String> {
     let dir = folder("github").ok_or("The firmware folder is not open.")?;
     let path = dir.join(format!("{}.bin", hex(&m.sha256)));
@@ -377,6 +396,7 @@ fn fetch_image(m: &Manifest) -> Result<PathBuf, String> {
 
 // ---------- the update itself ----------
 
+/// Changes the job, if there is one.
 fn set_job(f: impl FnOnce(&mut Job)) {
     if let Some(j) = store().job.as_mut() {
         f(j);
@@ -459,10 +479,12 @@ pub fn start(id: u32, source: &str) -> Result<String, String> {
     Ok(format!("Updating {name} to {}.", ver(img.manifest.version)))
 }
 
+/// Sends one companion command.
 fn command(send: &SendFn, c: Command) -> Result<(), String> {
     if send(c.encode().to_vec()) { Ok(()) } else { Err("The connection to the device was lost.".into()) }
 }
 
+/// Sends manifest and image to the node, several chunks in flight, and tells it to install. A silent node is asked where it is.
 fn run_job(send: &SendFn, rx: &Receiver<Ota>, manifest: &[u8], image: &[u8]) -> Result<String, String> {
     let begin = || command(send, Command::OtaBegin { req: 0, flags: 0, manifest: text(manifest) });
     while rx.try_recv().is_ok() {} // Old answers.
@@ -568,6 +590,7 @@ fn run_job(send: &SendFn, rx: &Receiver<Ota>, manifest: &[u8], image: &[u8]) -> 
 const RESTART_WAIT: Duration = Duration::from_secs(16 * 60);
 #[cfg(test)]
 const RESTART_WAIT: Duration = Duration::from_secs(3);
+/// Pause between looks at a restarting radio.
 #[cfg(not(test))]
 const POLL: Duration = Duration::from_secs(2);
 #[cfg(test)]
@@ -684,12 +707,14 @@ pub fn confirm(id: u32, keep: bool) -> Result<String, String> {
     Ok(if keep { "Keeping the new firmware.".into() } else { "Going back to the previous firmware.".into() })
 }
 
+/// Asks the running job to stop.
 pub fn stop() {
     STOP.store(true, Ordering::Relaxed);
 }
 
 // ---------- the web API ----------
 
+/// The newest firmware of each board in a source folder.
 fn board_json(source: &str) -> Vec<J> {
     [ota::board::XIAO_NRF52840, ota::board::WISMESH_TAG, ota::board::HELTEC_V4, ota::board::XIAO_ESP32S3]
         .iter()
@@ -701,6 +726,7 @@ fn board_json(source: &str) -> Vec<J> {
         .collect()
 }
 
+/// Radios, available firmware and the job, for the apps.
 pub fn status_json() -> J {
     let list: Vec<J> = devs()
         .iter()
@@ -737,11 +763,13 @@ pub fn status_json() -> J {
     })
 }
 
+/// A route answer: the status JSON with a message, and 200 or 400.
 fn with_message(mut j: J, ok: bool, m: &str) -> (&'static str, String) {
     j["message"] = json!(m);
     (if ok { "200 OK" } else { "400 Bad Request" }, j.to_string())
 }
 
+/// The value of `key` in a query string, not percent-decoded.
 fn query_value<'a>(query: &'a str, key: &str) -> Option<&'a str> {
     query.split('&').find_map(|p| p.strip_prefix(key)?.strip_prefix('='))
 }
@@ -814,7 +842,7 @@ pub fn api(method: &str, path: &str, query: &str, body: &[u8]) -> Option<(&'stat
 }
 
 /// A node for the tests: the firmware's own receiver (`maarse_crypto::ota`) on a flash in memory,
-/// so the host's stop-and-wait is tested against the same rules the firmware uses.
+/// so the host's sender is tested against the same rules the firmware uses.
 #[cfg(test)]
 pub(crate) mod testkit {
     use super::*;

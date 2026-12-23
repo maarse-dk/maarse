@@ -24,6 +24,7 @@ use serde_json::{Value, json};
 use std::net::IpAddr;
 use std::path::Path;
 
+/// The answer to one request: status line, content type, extra header lines and body.
 pub struct Resp {
     pub status: &'static str,
     pub ctype: &'static str,
@@ -34,10 +35,12 @@ pub struct Resp {
 const JSON: &str = "application/json; charset=utf-8";
 const TEXT: &str = "text/plain; charset=utf-8";
 
+/// A JSON answer.
 fn jr(status: &'static str, v: Value) -> Resp {
     Resp { status, ctype: JSON, headers: String::new(), body: v.to_string().into_bytes() }
 }
 
+/// A JSON answer `{"error": msg}`.
 fn err(status: &'static str, msg: &str) -> Resp {
     jr(status, json!({"error": msg}))
 }
@@ -47,6 +50,7 @@ pub fn is_auth_path(path: &str) -> bool {
     path.starts_with("/api/auth/") || path.starts_with("/api/account/") || path == "/api/admin/password"
 }
 
+/// Answers one `/api/auth/` or `/api/account/` request at the current time.
 /// `tls`: this server decrypted the connection itself (dashboard_tls.rs).
 pub fn handle(data_dir: &Path, method: &str, path: &str, head: &str, body: &[u8], peer: IpAddr, tls: bool) -> Resp {
     handle_on(tls, data_dir, method, path, head, body, peer, accounts::unix_now())
@@ -67,6 +71,7 @@ fn report_proxy(peer: IpAddr, head: &str, front: bool) {
     crate::settings::report(proxy_message(peer, unknown), true);
 }
 
+/// The log line that tells what to set for the proxy at `peer`: not set up, or sending no client address.
 fn proxy_message(peer: IpAddr, unknown: bool) -> String {
     let peer = peer.to_canonical();
     if unknown {
@@ -77,11 +82,13 @@ fn proxy_message(peer: IpAddr, unknown: bool) -> String {
     }
 }
 
+/// Holds a wrong password or code for one second (not in tests).
 fn wrong_delay() {
     #[cfg(not(test))]
     std::thread::sleep(std::time::Duration::from_secs(1));
 }
 
+/// The answer for a refusal of the accounts module; a wrong secret answers `bad_msg` after [`wrong_delay`].
 fn auth_error(e: AuthError, bad_msg: &str) -> Resp {
     match e {
         AuthError::Bad => {
@@ -101,14 +108,17 @@ fn auth_error(e: AuthError, bad_msg: &str) -> Resp {
     }
 }
 
+/// The `Set-Cookie` line of a session.
 fn session_cookie(token: &str, secure: bool) -> String {
     format!("Set-Cookie: maarse_session={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={}{}\r\n", accounts::SESSION_ABSOLUTE, if secure { "; Secure" } else { "" })
 }
 
+/// The `Set-Cookie` line of "remember this browser", sent back only to `/api/auth`.
 fn trust_cookie(token: &str, secure: bool) -> String {
     format!("Set-Cookie: maarse_trust={token}; HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age={}{}\r\n", accounts::REMEMBER_SECS, if secure { "; Secure" } else { "" })
 }
 
+/// The signed-in person as the account pages get them.
 fn principal_json(p: &Principal, auth: &Auth, now: u64) -> Value {
     let info = auth.account(&p.account_id);
     json!({
@@ -126,6 +136,7 @@ fn principal_json(p: &Principal, auth: &Auth, now: u64) -> Value {
     })
 }
 
+/// For the old `/api/admin/password` page (`legacy`) the answer as plain text: `ok_text` or the error.
 fn text_or_json(legacy: bool, status: &'static str, ok_text: &str, r: Resp) -> Resp {
     if !legacy {
         return r;
@@ -144,6 +155,8 @@ pub fn handle_at(data_dir: &Path, method: &str, path: &str, head: &str, body: &[
     handle_on(false, data_dir, method, path, head, body, peer, now)
 }
 
+/// The endpoints of the module text. A POST must come from the same origin; passwords are only taken where
+/// plain HTTP is safe or over HTTPS.
 #[allow(clippy::too_many_arguments)]
 fn handle_on(tls: bool, data_dir: &Path, method: &str, path: &str, head: &str, body: &[u8], peer: IpAddr, now: u64) -> Resp {
     let auth = accounts::instance(data_dir);

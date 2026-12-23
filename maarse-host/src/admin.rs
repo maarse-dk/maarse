@@ -57,6 +57,7 @@ pub fn login(data_dir: &Path, _ip: IpAddr, _password: &str) -> Option<String> {
     Some(accounts::instance(data_dir).test_session(accounts::OWNER_LOGIN))
 }
 
+/// Ends the session of this token, if the accounts are open.
 pub fn logout(token: &str) {
     if let Some(a) = accounts::current() {
         a.logout(token);

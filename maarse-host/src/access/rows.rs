@@ -7,6 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
+/// What a matrix cell allows, ordered from least to most.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Hash, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Level {
@@ -16,7 +17,9 @@ pub enum Level {
     Change,
 }
 
+/// The text form of a level.
 impl Level {
+    /// The word used for the level in files and answers.
     pub fn as_str(self) -> &'static str {
         match self {
             Level::None => "none",
@@ -25,6 +28,7 @@ impl Level {
         }
     }
 
+    /// The level of a word; `None` for any other text.
     pub fn parse(text: &str) -> Option<Level> {
         match text {
             "none" => Some(Level::None),
@@ -46,6 +50,7 @@ pub enum Danger {
     OnUse,
 }
 
+/// The description of one permission row.
 pub struct RowInfo {
     pub row: Row,
     pub id: &'static str,
@@ -61,6 +66,7 @@ pub struct RowInfo {
     pub change_text: &'static str,
 }
 
+/// Builds the [`Row`] enum and the [`ROWS`] table from one list, so both keep the same order.
 macro_rules! rows {
     ($($variant:ident, $id:literal, $title:literal, $view:literal, $change:literal, $danger:ident, $vt:literal, $ct:literal;)+) => {
         #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Hash)]
@@ -100,15 +106,19 @@ rows! {
 
 pub const ROW_COUNT: usize = ROWS.len();
 
+/// What a row knows about itself.
 impl Row {
+    /// The row's entry in [`ROWS`].
     pub fn info(self) -> &'static RowInfo {
         &ROWS[self as usize]
     }
 
+    /// The stable id used in files and requests.
     pub fn id(self) -> &'static str {
         self.info().id
     }
 
+    /// The row with this id, or `None`.
     pub fn from_id(id: &str) -> Option<Row> {
         ROWS.iter().find(|r| r.id == id).map(|r| r.row)
     }
@@ -127,7 +137,7 @@ impl Row {
         }
     }
 
-    /// The level a request on this row needs: change-only rows and changing requests need `Change`.
+    /// Does using the row at `level` ask for a fresh second factor? See [`Danger`].
     pub fn is_dangerous_at(self, level: Level) -> bool {
         match self.info().danger {
             Danger::No => false,
@@ -146,13 +156,16 @@ impl Row {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Levels(pub [Level; ROW_COUNT]);
 
+/// Reading and combining the cells.
 impl Levels {
     pub const NONE: Levels = Levels([Level::None; ROW_COUNT]);
 
+    /// The level on one row.
     pub fn get(&self, row: Row) -> Level {
         self.0[row as usize]
     }
 
+    /// Sets the level on one row, without checking that the row has that level.
     pub fn set(&mut self, row: Row, level: Level) {
         self.0[row as usize] = level;
     }
@@ -176,6 +189,7 @@ impl Levels {
         self.0.iter().zip(other.0.iter()).all(|(a, b)| a >= b)
     }
 
+    /// The highest level on every row.
     pub fn owner() -> Levels {
         let mut levels = Levels::NONE;
         for info in ROWS {

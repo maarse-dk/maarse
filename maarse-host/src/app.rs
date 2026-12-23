@@ -3,10 +3,12 @@
 
 // Every printed line is also kept in memory for the web client's Service page.
 // These shadow the std macros for the whole crate (textual macro scope).
+/// `println!` that also keeps the line for the Service page of the web client.
 macro_rules! println {
     () => {{ std::println!(); crate::service::push("", false); }};
     ($($t:tt)*) => {{ let s = format!($($t)*); std::println!("{s}"); crate::service::push(&s, false); }};
 }
+/// `eprintln!` that also keeps the line, marked as an error.
 macro_rules! eprintln {
     () => {{ std::eprintln!(); crate::service::push("", true); }};
     ($($t:tt)*) => {{ let s = format!($($t)*); std::eprintln!("{s}"); crate::service::push(&s, true); }};
@@ -72,6 +74,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{Sender, SyncSender};
 
+/// The number of a packet link.
 pub type LinkId = u32;
 
 /// An account name version is the time of the change. One more than a day
@@ -90,13 +93,17 @@ pub enum LinkSender {
     Backbone { packets: SyncSender<(Vec<u8>, Option<Vec<u8>>)>, reports: SyncSender<Vec<u8>> },
 }
 
+/// An unbounded channel is a link sender.
 impl From<Sender<Vec<u8>>> for LinkSender {
+    /// Wraps the channel.
     fn from(sender: Sender<Vec<u8>>) -> Self {
         Self::Unbounded(sender)
     }
 }
 
+/// Sending on a link.
 impl LinkSender {
+    /// Queues a packet without blocking; a full bounded or backbone queue is returned as `Full`.
     pub fn send(&self, packet: Vec<u8>) -> Result<(), std::sync::mpsc::TrySendError<Vec<u8>>> {
         match self {
             Self::Unbounded(sender) => sender.send(packet).map_err(|err| std::sync::mpsc::TrySendError::Disconnected(err.0)),
@@ -108,6 +115,7 @@ impl LinkSender {
         }
     }
 
+    /// Queues a packet with a channel descriptor on a backbone link; other links send the packet only. Returns false when it was not queued.
     pub fn send_named_channel(&self, packet: Vec<u8>, descriptor: Vec<u8>) -> bool {
         match self {
             Self::Backbone { packets, .. } => packets.try_send((packet, Some(descriptor))).is_ok(),
@@ -115,16 +123,19 @@ impl LinkSender {
         }
     }
 
+    /// Queues an observation report on a backbone link; dropped when the queue is full or the link is another kind.
     pub fn send_observations(&self, report: Vec<u8>) {
         if let Self::Backbone { reports, .. } = self {
             let _ = reports.try_send(report);
         }
     }
 }
+/// The number of a web client.
 pub type ClientId = u32;
 
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 
+/// A new number from a process-wide counter that starts at 1.
 pub fn next_id() -> u32 {
     NEXT_ID.fetch_add(1, Ordering::Relaxed)
 }
@@ -239,6 +250,7 @@ pub enum In {
     },
 }
 
+/// The settings the program runs with, from the command line and the settings file.
 pub struct Config {
     pub data_dir: PathBuf,
     pub http: Option<SocketAddr>,
@@ -477,6 +489,7 @@ pub(crate) fn parse_identity(s: &str) -> Result<maarse_crypto::PublicIdentity, S
     }
 }
 
+/// The text of `--help`.
 const HELP: &str = "\
 maarse-host – gateway and test node for Må:rse
 
@@ -723,7 +736,9 @@ pub enum HostRole {
     Anchor,
 }
 
+/// Reading a role and handing it to the router.
 impl HostRole {
+    /// The role named by `text`, ignoring case and spaces around it.
     pub fn parse(text: &str) -> Option<Self> {
         match text.trim().to_ascii_lowercase().as_str() {
             "client" => Some(Self::Client),
@@ -735,6 +750,7 @@ impl HostRole {
         }
     }
 
+    /// The router role for this host role; `Auto` starts as a client.
     pub fn router_role(self) -> maarse_core::Role {
         match self {
             Self::Client => maarse_core::Role::Client,
@@ -747,6 +763,7 @@ impl HostRole {
     }
 }
 
+/// Choices derived from the settings.
 impl Config {
     /// The role this host routes with: the one chosen under Settings, else the default for its kind. A phone
     /// node is a client, because a phone comes and goes and nobody should depend on it; being a repeater or
@@ -775,6 +792,7 @@ static SERVER_MODE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBoo
 /// Is this the host inside the phone app? Set by the Android library; there is no program name to go by.
 static PHONE_MODE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// True when the host runs inside the phone app.
 pub fn phone_mode() -> bool {
     PHONE_MODE.load(Ordering::Relaxed)
 }
@@ -811,6 +829,8 @@ fn parse_send_every(text: &str) -> Result<u32, String> {
     Ok((hours * 3600.0).round() as u32)
 }
 
+/// Builds the `Config` from command-line arguments, with the defaults of the program kind. Checks values and which options need each other.
+/// `--help` prints the help text and ends the process.
 pub fn parse_from(argv: Vec<String>) -> Result<Config, String> {
     let backbone = server_mode();
     let mut c = Config {
@@ -1221,6 +1241,7 @@ pub fn parse_from(argv: Vec<String>) -> Result<Config, String> {
     Ok(c)
 }
 
+/// Opens `url` in the default browser; prints the address when that cannot be started.
 fn open_browser(url: &str) {
     #[cfg(target_os = "windows")]
     let r = std::process::Command::new("cmd")
@@ -1247,10 +1268,12 @@ fn check_owner_password(password: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// The arguments given to `run`, else those of the process.
 pub fn cli_args() -> Vec<String> {
     CLI.get().cloned().unwrap_or_else(|| std::env::args().skip(1).collect())
 }
 
+/// Entry point of the programs: runs with the process arguments.
 #[allow(dead_code)] // not used by the library build
 fn main() {
     run(std::env::args().skip(1).collect());

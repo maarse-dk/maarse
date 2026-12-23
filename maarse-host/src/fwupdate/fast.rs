@@ -95,12 +95,16 @@ pub(super) enum From {
     Node(Address),
 }
 
+/// The endpoints that are listening, each with the sender it listens to.
 static LISTEN: Mutex<Vec<(From, Sender<Event>)>> = Mutex::new(Vec::new());
 
+/// The list of listeners, also after a thread panicked while holding it.
 fn listeners() -> MutexGuard<'static, Vec<(From, Sender<Event>)>> {
     LISTEN.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// Passes an update event (or a mesh node's error) to whoever listens to that sender; closed listeners are
+/// dropped.
 pub(super) fn deliver(from: From, ev: &Event) {
     // A node on the mesh answers a refused command ("not an administrator") with an error.
     let refused = matches!(from, From::Node(_)) && matches!(ev, Event::Error { .. });
@@ -116,9 +120,12 @@ pub enum Remote {
     /// It is about to restart and will have forgotten the encryption session.
     Restarting,
 }
+/// The way a job reaches a node on the mesh; false when it could not be sent.
 pub type RemoteFn = Arc<dyn Fn(Address, Remote) -> bool + Send + Sync>;
+/// Set once by [`set_remote`].
 static REMOTE: Mutex<Option<RemoteFn>> = Mutex::new(None);
 
+/// Gives the update jobs their way to nodes on the mesh.
 pub fn set_remote(f: RemoteFn) {
     *REMOTE.lock().unwrap_or_else(|e| e.into_inner()) = Some(f);
 }
@@ -129,7 +136,9 @@ pub(super) struct Endpoint {
     rx: Receiver<Event>,
 }
 
+/// Making an endpoint and sending it commands.
 impl Endpoint {
+    /// An endpoint that listens to `from`, replacing any earlier listener for it.
     pub(super) fn new(from: From, send: Box<dyn Fn(Command) -> bool + Send>) -> Self {
         let (tx, rx) = channel();
         let mut l = listeners();
@@ -138,6 +147,7 @@ impl Endpoint {
         Endpoint { send, rx }
     }
 
+    /// Sends a command; an error when the connection is gone.
     fn command(&self, c: Command) -> Result<(), String> {
         if (self.send)(c) { Ok(()) } else { Err("The connection to the device was lost.".into()) }
     }
@@ -148,12 +158,14 @@ pub(super) fn pack(image: &[u8]) -> Vec<Vec<u8>> {
     image.chunks(fastota::BLOCK).map(|c| [c, &fastota::check_bytes(c)].concat()).collect()
 }
 
+/// The radio settings of a fast session: profile and power.
 #[derive(Clone, Copy)]
 pub(super) struct Radio {
     pub profile: u8,
     pub dbm: i8,
 }
 
+/// A session number taken from the clock.
 fn session_id() -> u16 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.subsec_nanos() as u16).unwrap_or(1)
 }
@@ -330,12 +342,14 @@ pub enum Target {
     Node(Address, u16),
 }
 
+/// Name, send function, board and last report of a connected device.
 fn link(id: u32) -> Result<(String, SendFn, u16, Option<Ota>), String> {
     let d = devs();
     let dev = d.iter().find(|d| d.id == id).ok_or("That device is not connected any more.")?;
     Ok((dev.name.clone(), dev.send.clone(), dev.board, dev.last.clone()))
 }
 
+/// The endpoint of a device on one of our links.
 fn endpoint(id: u32, send: SendFn) -> Endpoint {
     Endpoint::new(From::Link(id), Box::new(move |c| send(c.encode().to_vec())))
 }

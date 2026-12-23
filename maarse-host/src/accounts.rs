@@ -85,10 +85,13 @@ pub trait PermissionSource: Send + Sync {
 /// carry the warning sign.
 pub struct DefaultPermissions;
 
+/// The stub answers for the default groups and dangerous rows.
 impl PermissionSource for DefaultPermissions {
+    /// Every group but `viewer` counts as dangerous.
     fn group_has_dangerous_row(&self, group: &str) -> bool {
         group != "viewer"
     }
+    /// True for the rows with the warning sign in the concept table.
     fn row_is_dangerous(&self, row: &str) -> bool {
         matches!(
             row,
@@ -116,6 +119,7 @@ pub struct AuditEvent {
     pub local: bool,
 }
 
+/// Where audit entries go.
 pub trait AuditSink: Send + Sync {
     fn record(&self, data_dir: &Path, event: &AuditEvent);
 }
@@ -123,7 +127,9 @@ pub trait AuditSink: Send + Sync {
 /// Stub until 1B's audit log exists: the event ring of the dashboard and `<data>/audit-stub.jsonl`.
 pub struct StubAudit;
 
+/// Writes to the debug event ring and `audit-stub.jsonl`.
 impl AuditSink for StubAudit {
+    /// Pushes an admin event and appends the entry as a JSON line; write errors are ignored.
     fn record(&self, data_dir: &Path, event: &AuditEvent) {
         use std::io::Write;
         let mut line = serde_json::to_value(event).unwrap_or_default();
@@ -138,10 +144,12 @@ impl AuditSink for StubAudit {
 /// `--dashboard-proxy`: a reverse proxy on another machine that is trusted like one on this machine.
 static TRUSTED_PROXY: RwLock<Option<IpAddr>> = RwLock::new(None);
 
+/// Sets the trusted reverse proxy on another machine.
 pub fn set_trusted_proxy(ip: Option<IpAddr>) {
     *TRUSTED_PROXY.write().unwrap_or_else(|e| e.into_inner()) = ip;
 }
 
+/// The trusted reverse proxy, if set.
 fn trusted_proxy() -> Option<IpAddr> {
     *TRUSTED_PROXY.read().unwrap_or_else(|e| e.into_inner())
 }
@@ -151,9 +159,11 @@ static AUDIT: RwLock<Option<Arc<dyn AuditSink>>> = RwLock::new(None);
 /// `--dashboard-https`: the dashboard is behind HTTPS (a trusted reverse proxy on this machine).
 static HTTPS_FRONT: AtomicBool = AtomicBool::new(false);
 
+/// Replaces the permission source.
 pub fn set_permission_source(source: Arc<dyn PermissionSource>) {
     *PERMISSIONS.write().unwrap_or_else(|e| e.into_inner()) = Some(source);
 }
+/// Replaces the audit sink.
 pub fn set_audit_sink(sink: Arc<dyn AuditSink>) {
     *AUDIT.write().unwrap_or_else(|e| e.into_inner()) = Some(sink);
 }
@@ -161,19 +171,23 @@ pub fn set_audit_sink(sink: Arc<dyn AuditSink>) {
 pub fn set_https_front(on: bool) {
     HTTPS_FRONT.store(on, Ordering::Relaxed);
 }
+/// True when the dashboard is behind HTTPS.
 pub fn https_front() -> bool {
     HTTPS_FRONT.load(Ordering::Relaxed)
 }
 
+/// The permission source, or the stub when none is set.
 fn permissions() -> Arc<dyn PermissionSource> {
     PERMISSIONS.read().unwrap_or_else(|e| e.into_inner()).clone().unwrap_or_else(|| Arc::new(DefaultPermissions))
 }
 
+/// Sends an audit event to the sink, or to the stub when none is set.
 pub fn audit(data_dir: &Path, event: AuditEvent) {
     let sink = AUDIT.read().unwrap_or_else(|e| e.into_inner()).clone().unwrap_or_else(|| Arc::new(StubAudit));
     sink.record(data_dir, &event);
 }
 
+/// An audit event for a network action, without before and after values.
 fn audit_by(dir: &Path, actor: &str, action: &str, target: Option<&str>, ip: Option<IpAddr>) {
     audit(dir, AuditEvent { actor: actor.into(), action: action.into(), target: target.map(Into::into), ip: ip.map(|i| i.to_string()), before: None, after: None, local: false });
 }
@@ -182,6 +196,7 @@ fn audit_by(dir: &Path, actor: &str, action: &str, target: Option<&str>, ip: Opt
 // Stored data
 // ------------------------------------------------------------------------------------------------------------
 
+/// A group held by an account on one backbone.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GroupAssignment {
     /// A backbone id, or `*` for all backbones.
@@ -189,6 +204,7 @@ pub struct GroupAssignment {
     pub group: String,
 }
 
+/// The stored 2FA secret of an account.
 #[derive(Clone, Serialize, Deserialize, Default)]
 struct TotpRecord {
     /// hex(nonce || ciphertext) of the 20-byte secret, sealed with the account key; the account id is the AAD.
@@ -197,6 +213,7 @@ struct TotpRecord {
     enabled_at: u64,
 }
 
+/// One account as stored in `accounts.json`.
 #[derive(Clone, Serialize, Deserialize, Default)]
 struct Account {
     id: String,
@@ -217,6 +234,7 @@ struct Account {
     disabled: bool,
 }
 
+/// One API token as stored in `accounts.json`.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct ApiToken {
     pub id: String,
@@ -236,6 +254,7 @@ pub struct ApiToken {
     pub trail_by: String,
 }
 
+/// One remember-this-browser record.
 #[derive(Clone, Serialize, Deserialize)]
 struct Trust {
     account: String,
@@ -244,6 +263,7 @@ struct Trust {
     expires: u64,
 }
 
+/// The contents of `accounts.json`.
 #[derive(Clone, Serialize, Deserialize, Default)]
 struct Store {
     version: u32,
@@ -254,6 +274,7 @@ struct Store {
     require_2fa_all: bool,
 }
 
+/// One session as stored in `dashboard-sessions.json`.
 #[derive(Clone, Serialize, Deserialize)]
 struct Session {
     id: String,
@@ -272,6 +293,7 @@ struct Session {
     remembered: bool,
 }
 
+/// A password that was accepted and waits for its code.
 struct Ticket {
     account: String,
     /// The account's epoch when the password was accepted: a password change makes the ticket useless.
@@ -280,6 +302,7 @@ struct Ticket {
     attempts: u32,
 }
 
+/// Everything the account lock guards.
 #[derive(Default)]
 struct Inner {
     store: Store,
@@ -306,6 +329,7 @@ struct Lockouts {
     known: HashMap<String, Vec<IpAddr>>,
 }
 
+/// The accounts, sessions and lockouts of one data folder.
 pub struct Auth {
     dir: PathBuf,
     inner: Mutex<Inner>,
@@ -313,9 +337,12 @@ pub struct Auth {
     checks: Mutex<Vec<IpAddr>>,
 }
 
+/// Marks one address as having its password checked; dropping it frees the place.
 struct CheckSlot<'a>(&'a Auth, IpAddr);
 
+/// Frees the check place.
 impl Drop for CheckSlot<'_> {
+    /// Removes the address from the running checks.
     fn drop(&mut self) {
         let mut v = self.0.checks.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(i) = v.iter().position(|a| *a == self.1) {
@@ -337,7 +364,7 @@ pub fn ip_key(ip: IpAddr) -> IpAddr {
     }
 }
 
-/// Keeps a lockout table small: drops the entries with the fewest failures, oldest first. Never all.
+/// Keeps a lockout table small: when full, drops a tenth of the limit, entries below the lockout threshold first and the oldest first.
 fn shrink<K: Clone + std::hash::Hash + Eq>(map: &mut HashMap<K, (u32, u64)>) {
     if map.len() < MAX_FAIL_ENTRIES {
         return;
@@ -362,6 +389,7 @@ pub struct Principal {
     pub setup_only: bool,
 }
 
+/// Questions about a signed-in person.
 impl Principal {
     /// The groups this person has on one backbone: the ones given for that backbone and the ones for all.
     pub fn groups_on(&self, backbone: &str) -> Vec<String> {
@@ -373,6 +401,7 @@ impl Principal {
     }
 }
 
+/// An account as shown to other code: no secrets.
 #[derive(Clone, Debug, Serialize)]
 pub struct AccountInfo {
     pub id: String,
@@ -387,6 +416,7 @@ pub struct AccountInfo {
     pub created: u64,
 }
 
+/// A session as shown in a list.
 #[derive(Clone, Debug, Serialize)]
 pub struct SessionInfo {
     pub id: String,
@@ -398,6 +428,7 @@ pub struct SessionInfo {
     pub setup_only: bool,
 }
 
+/// Why an account operation failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AuthError {
     /// Wrong login name, password or code (the same answer for both, so a login name cannot be probed).
@@ -415,12 +446,15 @@ pub enum AuthError {
     Io(String),
 }
 
+/// File errors become `Io`.
 impl From<std::io::Error> for AuthError {
+    /// Wraps the error text in `Io`.
     fn from(e: std::io::Error) -> Self {
         AuthError::Io(e.to_string())
     }
 }
 
+/// What the password step gives back.
 pub enum PasswordStep {
     /// The password was right and a code is needed: this ticket goes with the code.
     NeedCode { ticket: String },
@@ -428,6 +462,7 @@ pub enum PasswordStep {
     Session { token: String, setup_required: bool, remembered: bool },
 }
 
+/// What the code step gives back: the session and, if asked for, a trust token.
 pub struct CodeStep {
     pub token: String,
     pub trust_token: Option<String>,
@@ -439,24 +474,29 @@ pub struct CodeStep {
 // Small helpers
 // ------------------------------------------------------------------------------------------------------------
 
+/// The system clock in Unix seconds; 0 when it cannot be expressed as that.
 pub fn unix_now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
+/// Bytes as lower-case hex.
 pub fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// SHA-256 of a text, as hex.
 fn sha_hex(text: &str) -> String {
     hex(&Sha256::digest(text.as_bytes()))
 }
 
+/// `bytes` random bytes from the system source, as hex.
 fn random_hex(bytes: usize) -> String {
     let mut b = vec![0u8; bytes];
     OsRng.fill_bytes(&mut b);
     hex(&b)
 }
 
+/// Compares two byte strings in constant time for equal lengths.
 fn ct_eq(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
@@ -475,15 +515,18 @@ pub fn short_ip(ip: IpAddr) -> String {
     }
 }
 
+/// True for 64 lower-case hex characters.
 pub fn valid_token(token: &str) -> bool {
     token.len() == 64 && token.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
 }
 
+/// True for a login name of 1 to 40 ASCII letters, digits and `.`, `_`, `-`, `@`.
 fn valid_login(login: &str) -> bool {
     let n = login.chars().count();
     (1..=40).contains(&n) && login.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '@'))
 }
 
+/// Writes a file through a temporary file and a rename, owner-only on Unix; makes the parent folder.
 fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     if let Some(parent) = path.parent() {
@@ -525,11 +568,13 @@ pub fn set_aside(path: &Path) -> String {
     }
 }
 
+/// Modification time and length of a file, to notice changes.
 fn stamp(path: &Path) -> Option<(std::time::SystemTime, u64)> {
     let m = std::fs::metadata(path).ok()?;
     Some((m.modified().ok()?, m.len()))
 }
 
+/// Argon2id hash of a password as a PHC string.
 fn hash_password(password: &str) -> std::io::Result<String> {
     let salt = SaltString::generate(&mut OsRng);
     Argon2::default()
@@ -562,10 +607,12 @@ fn dummy_verify(password: &str) {
     let _ = verify_password_record(record, password);
 }
 
+/// A recovery code without separators, in upper case.
 fn normalise_recovery(code: &str) -> String {
     code.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect()
 }
 
+/// True when the trimmed text is exactly the digits of a TOTP code.
 fn looks_like_totp(code: &str) -> bool {
     let t = code.trim();
     t.len() == totp::DIGITS as usize && t.bytes().all(|b| b.is_ascii_digit())
@@ -573,13 +620,14 @@ fn looks_like_totp(code: &str) -> bool {
 
 const RECOVERY_ALPHABET: &[u8; 32] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+/// A random recovery code of 10 characters.
 fn new_recovery_code() -> String {
     let mut b = [0u8; 10];
     OsRng.fill_bytes(&mut b);
     b.iter().map(|x| RECOVERY_ALPHABET[(*x & 31) as usize] as char).collect()
 }
 
-/// `ABCDE-FGHJK`, the way the codes are shown.
+/// A recovery code with a dash after the first 5 characters, as shown. The code must have at least 5 characters.
 pub fn format_recovery(code: &str) -> String {
     format!("{}-{}", &code[..5], &code[5..])
 }
@@ -612,7 +660,9 @@ pub fn current() -> Option<Arc<Auth>> {
     GLOBAL.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
+/// Everything that reads and changes accounts, sessions, lockouts and tokens.
 impl Auth {
+    /// Loads the accounts, sessions and lockouts of a folder; migrates the old admin password when there is no accounts file.
     pub fn open(dir: &Path) -> Auth {
         let auth = Auth { dir: dir.to_path_buf(), inner: Mutex::new(Inner::default()), checks: Mutex::new(Vec::new()) };
         {
@@ -629,10 +679,12 @@ impl Auth {
         auth
     }
 
+    /// The data folder.
     pub fn dir(&self) -> &Path {
         &self.dir
     }
 
+    /// Locks the state, reading `accounts.json` again if another process changed it.
     fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {
         let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         // Another process (the local recovery command) may have changed the file.
@@ -642,6 +694,8 @@ impl Auth {
         g
     }
 
+    /// Reads `accounts.json`. A damaged file is copied aside and reported, and the store in memory is kept; a missing file changes nothing but the
+    /// damaged flag.
     fn load_store(&self, inner: &mut Inner) {
         let path = self.dir.join("accounts.json");
         inner.store_stamp = stamp(&path);
@@ -665,6 +719,7 @@ impl Auth {
         self.lock().damaged
     }
 
+    /// Writes `accounts.json`; refused while the file is damaged.
     fn save_store(&self, inner: &mut Inner) -> std::io::Result<()> {
         if inner.damaged {
             return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "accounts.json is damaged: restore it from a backup"));
@@ -676,12 +731,14 @@ impl Auth {
         Ok(())
     }
 
+    /// Writes the sessions file; errors are ignored.
     fn save_sessions(&self, inner: &Inner) {
         if let Ok(text) = serde_json::to_vec(&inner.sessions) {
             let _ = write_private(&self.dir.join("dashboard-sessions.json"), &text);
         }
     }
 
+    /// Writes the lockout file; errors are ignored.
     fn save_lockouts(&self, inner: &Inner) {
         if let Ok(text) = serde_json::to_vec(&inner.fails) {
             let _ = write_private(&self.dir.join("lockouts.json"), &text);
@@ -739,6 +796,8 @@ impl Auth {
 
     // ---- the key that seals secrets ----
 
+    /// The key that seals the TOTP secrets and keys the recovery-code hashes: read from `accounts.key` once, made
+    /// there when the file is missing. A file of another length is an error.
     fn key(&self, inner: &mut Inner) -> std::io::Result<[u8; 32]> {
         if let Some(k) = inner.key {
             return Ok(k);
@@ -766,6 +825,7 @@ impl Auth {
         Ok(key)
     }
 
+    /// Encrypts a secret with ChaCha20-Poly1305, bound to the account id; returns nonce and ciphertext as hex.
     fn seal(&self, inner: &mut Inner, account_id: &str, secret: &[u8]) -> std::io::Result<String> {
         let key = self.key(inner)?;
         let mut nonce = [0u8; 12];
@@ -777,6 +837,7 @@ impl Auth {
         Ok(format!("{}{}", hex(&nonce), hex(&ct)))
     }
 
+    /// The reverse of `seal`; `None` when the text, the key or the account does not fit.
     fn unseal(&self, inner: &mut Inner, account_id: &str, sealed: &str) -> Option<Vec<u8>> {
         let key = self.key(inner).ok()?;
         let raw: Vec<u8> = (0..sealed.len()).step_by(2).filter_map(|i| sealed.get(i..i + 2).and_then(|x| u8::from_str_radix(x, 16).ok())).collect();
@@ -787,6 +848,7 @@ impl Auth {
         cipher.decrypt(Nonce::from_slice(&raw[..12]), Payload { msg: &raw[12..], aad: account_id.as_bytes() }).ok()
     }
 
+    /// The stored form of a recovery code: a hash over the server key, the account and the code without separators.
     fn recovery_hash(&self, inner: &mut Inner, account_id: &str, code: &str) -> std::io::Result<String> {
         let key = self.key(inner)?;
         let mut h = Sha256::new();
@@ -800,27 +862,32 @@ impl Auth {
 
     // ---- rules about who needs 2FA ----
 
+    /// Must the account have 2FA: flagged for setup, required for everyone, or in a group with a dangerous row.
     fn requires_2fa(store: &Store, a: &Account) -> bool {
         let p = permissions();
         a.must_setup_2fa || store.require_2fa_all || a.groups.iter().any(|g| p.group_has_dangerous_row(&g.group))
     }
 
+    /// May a browser be remembered for this account? Not when one of its groups has a dangerous row.
     fn may_remember(a: &Account) -> bool {
         let p = permissions();
         !a.groups.iter().any(|g| p.group_has_dangerous_row(&g.group))
     }
 
+    /// The account with this login name, compared as [`norm_login`] writes it.
     fn find_by_login<'a>(store: &'a Store, login: &str) -> Option<&'a Account> {
         let l = norm_login(login);
         store.accounts.iter().find(|a| norm_login(&a.login) == l)
     }
 
+    /// The position of the account with this id.
     fn account_index(store: &Store, id: &str) -> Option<usize> {
         store.accounts.iter().position(|a| a.id == id)
     }
 
     // ---- lockouts ----
 
+    /// Drops the lockout counters whose last failure is older than the lockout time.
     fn expire(inner: &mut Inner, now: u64) {
         let live = |t: &u64| now.saturating_sub(*t) < LOCKOUT_SECS;
         inner.fails.login.retain(|_, (_, t)| live(t));
@@ -828,10 +895,12 @@ impl Auth {
         inner.fails.session.retain(|_, (_, t)| live(t));
     }
 
+    /// Seconds left of a lock, if the counter has reached the limit; expired entries must be dropped first.
     fn left(entry: Option<&(u32, u64)>, now: u64) -> Option<u64> {
         entry.filter(|(n, _)| *n >= MAX_FAILS).map(|(_, t)| LOCKOUT_SECS - now.saturating_sub(*t))
     }
 
+    /// Counts one failure for a key.
     fn bump<K: std::hash::Hash + Eq + Clone>(map: &mut HashMap<K, (u32, u64)>, key: K, now: u64) {
         shrink(map);
         let e = map.entry(key).or_insert((0, now));
@@ -851,12 +920,14 @@ impl Auth {
         a.max(b)
     }
 
+    /// Counts a failed sign-in for the address and the login name and saves the counters.
     fn note_fail(&self, inner: &mut Inner, ip: IpAddr, login: &str, now: u64) {
         Self::bump(&mut inner.fails.ip, ip_key(ip), now);
         Self::bump(&mut inner.fails.login, norm_login(login), now);
         self.save_lockouts(inner);
     }
 
+    /// Notes that this address has signed in to the account (the newest 20 are kept).
     fn note_known(&self, inner: &mut Inner, account_id: &str, ip: IpAddr) {
         let key = ip_key(ip);
         let v = inner.fails.known.entry(account_id.to_string()).or_default();
@@ -956,6 +1027,9 @@ impl Auth {
 
     // ---- login, step 1: login name and password ----
 
+    /// Step 1 of signing in. Answers with a session, or with a ticket for [`Self::login_code`] when 2FA is on and
+    /// the browser is not remembered. Refused while locked, while too many checks run, or for a wrong name or
+    /// password, which is counted.
     pub fn login_password(&self, login: &str, password: &str, ip: IpAddr, agent: &str, trust_cookie: Option<&str>, now: u64) -> Result<PasswordStep, AuthError> {
         {
             let mut g = self.lock();
@@ -1024,6 +1098,8 @@ impl Auth {
 
     // ---- login, step 2: the code ----
 
+    /// Step 2: a TOTP or recovery code for a ticket. A recovery code is used up. Wrong codes are counted and the
+    /// ticket ends after 5; `remember` also gives a remember token when the account allows it.
     pub fn login_code(&self, ticket: &str, code: &str, remember: bool, ip: IpAddr, agent: &str, now: u64) -> Result<CodeStep, AuthError> {
         let th = sha_hex(ticket);
         let mut g = self.lock();
@@ -1104,6 +1180,7 @@ impl Auth {
         Ok(CodeStep { token, trust_token, recovery_left: left, used_recovery })
     }
 
+    /// Makes a session, drops the expired ones, saves, and returns the token; only its hash is kept.
     #[allow(clippy::too_many_arguments)]
     fn new_session(&self, g: &mut Inner, a: &Account, ip: IpAddr, agent: &str, setup_only: bool, last_code: u64, remembered: bool, now: u64) -> String {
         let token = random_hex(32);
@@ -1129,6 +1206,8 @@ impl Auth {
 
     // ---- sessions ----
 
+    /// The live session of a token: not expired, and its account enabled, with the same epoch and with 2FA where
+    /// it now needs it.
     fn session_index(g: &mut Inner, token: &str, now: u64) -> Option<usize> {
         if !valid_token(token) {
             return None;
@@ -1164,6 +1243,7 @@ impl Auth {
         Some(Principal { account_id: a.id.clone(), login: a.login.clone(), display: a.display.clone(), session_id: s.id, groups: a.groups.clone(), last_code_at: s.last_code, setup_only: s.setup_only })
     }
 
+    /// Ends the session of this token.
     pub fn logout(&self, token: &str) {
         let mut g = self.lock();
         let h = sha_hex(token);
@@ -1174,6 +1254,7 @@ impl Auth {
         }
     }
 
+    /// The live sessions of an account.
     pub fn list_sessions(&self, account_id: &str, now: u64) -> Vec<SessionInfo> {
         let g = self.lock();
         g.sessions
@@ -1387,8 +1468,9 @@ impl Auth {
         token
     }
 
-    /// Changes the password of one account; ends its other sessions (all but `keep_session_id`) and forgets
-    /// remembered browsers. The caller has checked the old password.
+    /// Sets the password of one account; ends its other sessions (all but `keep_session_id`) and forgets
+    /// remembered browsers. The caller has checked that this is allowed; an empty `keep_session_id` also forgets
+    /// the addresses that signed in before.
     pub fn set_password(&self, account_id: &str, new: &str, keep_session_id: &str) -> Result<(), AuthError> {
         if new.chars().count() < MIN_PASSWORD {
             return Err(AuthError::Invalid("The new password needs at least 10 characters."));
@@ -1416,6 +1498,7 @@ impl Auth {
 
     // ---- people (the functions package 1D's pages call; the permission check is package 1B's) ----
 
+    /// The account as the pages see it, without secrets.
     fn info(store: &Store, a: &Account) -> AccountInfo {
         AccountInfo {
             id: a.id.clone(),
@@ -1431,25 +1514,30 @@ impl Auth {
         }
     }
 
+    /// Every account.
     pub fn list_accounts(&self) -> Vec<AccountInfo> {
         let g = self.lock();
         g.store.accounts.iter().map(|a| Self::info(&g.store, a)).collect()
     }
 
+    /// The account with this id.
     pub fn account(&self, id: &str) -> Option<AccountInfo> {
         let g = self.lock();
         g.store.accounts.iter().find(|a| a.id == id).map(|a| Self::info(&g.store, a))
     }
 
+    /// The account with this login name.
     pub fn account_by_login(&self, login: &str) -> Option<AccountInfo> {
         let g = self.lock();
         Self::find_by_login(&g.store, login).map(|a| Self::info(&g.store, a))
     }
 
+    /// Is 2FA required for everyone?
     pub fn require_2fa_for_all(&self) -> bool {
         self.lock().store.require_2fa_all
     }
 
+    /// Turns "2FA for everyone" on or off and saves.
     pub fn set_require_2fa_for_all(&self, on: bool) -> std::io::Result<()> {
         let mut g = self.lock();
         g.store.require_2fa_all = on;
@@ -1499,6 +1587,7 @@ impl Auth {
         Ok(id)
     }
 
+    /// Sets the display name, at most 60 characters.
     pub fn set_display_name(&self, account_id: &str, display: &str) -> Result<(), AuthError> {
         let mut g = self.lock();
         let idx = Self::account_index(&g.store, account_id).ok_or(AuthError::Bad)?;
@@ -1523,6 +1612,8 @@ impl Auth {
         Ok(())
     }
 
+    /// Disables or enables another account. Disabling ends its sessions and remembered browsers and removes its API
+    /// tokens; refused when it would leave no Owner, or no Owner with 2FA.
     pub fn set_disabled(&self, actor_id: &str, account_id: &str, disabled: bool) -> Result<(), AuthError> {
         if actor_id == account_id {
             return Err(AuthError::Refused("Nobody disables their own account."));
@@ -1547,6 +1638,8 @@ impl Auth {
         Ok(())
     }
 
+    /// Removes another account with its API tokens, remembered browsers and sessions; refused when it would leave
+    /// no Owner, or no Owner with 2FA.
     pub fn remove_account(&self, actor_id: &str, account_id: &str) -> Result<(), AuthError> {
         if actor_id == account_id {
             return Err(AuthError::Refused("Nobody removes their own account."));
@@ -1599,8 +1692,9 @@ impl Auth {
     }
 
     /// The local last-Owner recovery (decision 7), run at the machine: turns the Owner's 2FA off once, forces a
-    /// new setup at the next login, ends all its sessions and forgets remembered browsers. Audited as local.
-    /// `login` None = the only Owner account. Works on the files, so a running server notices at its next request.
+    /// new setup at the next login, enables the account, ends all its sessions and forgets remembered browsers.
+    /// Audited as local. `login` None = the only Owner account. Works on the files, so a running server notices at
+    /// its next request.
     pub fn recover_owner_locally(&self, login: Option<&str>) -> Result<String, AuthError> {
         let mut g = self.lock();
         let owners: Vec<usize> = g.store.accounts.iter().enumerate().filter(|(_, a)| Self::is_owner_here(a)).map(|(i, _)| i).collect();
@@ -1668,6 +1762,7 @@ impl Auth {
         Ok(true)
     }
 
+    /// Every API token without its hash, with the maker's login name where the account still exists.
     pub fn list_api_tokens(&self) -> Vec<ApiToken> {
         let g = self.lock();
         g.store.tokens.iter().cloned().map(|mut t| {
@@ -1692,6 +1787,7 @@ impl Auth {
         before - store.tokens.len()
     }
 
+    /// Removes a token; false when there is none with this id. A failed save is ignored.
     pub fn revoke_api_token(&self, id: &str) -> bool {
         let mut g = self.lock();
         let before = g.store.tokens.len();
@@ -1735,6 +1831,7 @@ impl Auth {
         Ok(token)
     }
 
+    /// Is there a token "MCP (read only)"?
     pub fn mcp_token_exists(&self) -> bool {
         self.lock().store.tokens.iter().any(|t| t.id == MCP_TOKEN_ID)
     }
@@ -1744,6 +1841,7 @@ impl Auth {
 // Who is asking, and over what
 // ------------------------------------------------------------------------------------------------------------
 
+/// The value of the first header line with this name, any case.
 fn head_value<'a>(head: &'a str, name: &str) -> Option<&'a str> {
     head.split("\r\n").skip(1).find_map(|l| {
         let (k, v) = l.split_once(':')?;
@@ -1751,6 +1849,7 @@ fn head_value<'a>(head: &'a str, name: &str) -> Option<&'a str> {
     })
 }
 
+/// Like [`head_value`], for other modules.
 pub fn header_value<'a>(head: &'a str, name: &str) -> Option<&'a str> {
     head_value(head, name)
 }
@@ -1782,6 +1881,7 @@ pub fn client_ip(peer: IpAddr, head: &str, https_front: bool) -> IpAddr {
     client_ip_via(peer, head, https_front, trusted_proxy())
 }
 
+/// [`client_ip`] with the trusted proxy given.
 pub(crate) fn client_ip_via(peer: IpAddr, head: &str, https_front: bool, proxy: Option<IpAddr>) -> IpAddr {
     if https_front && from_proxy(peer, proxy) {
         if let Some(ip) = last_value(head, "x-forwarded-for").and_then(|s| s.parse::<IpAddr>().ok()) {
@@ -1846,6 +1946,7 @@ pub fn same_origin(head: &str, https: bool) -> bool {
     head_value(head, "origin").is_none_or(|o| o == format!("https://{host}") || (!https && o == format!("http://{host}")))
 }
 
+/// [`password_over_plain_http_ok`] with the trusted proxy given.
 pub(crate) fn password_ok_via(peer: IpAddr, head: &str, https_front: bool, proxy: Option<IpAddr>) -> bool {
     if https_front && from_proxy(peer, proxy) && last_value(head, "x-forwarded-proto").is_some_and(|v| v.eq_ignore_ascii_case("https")) {
         return true;
@@ -1858,6 +1959,7 @@ pub fn request_is_https(head: &str, https_front: bool) -> bool {
     https_front && last_value(head, "x-forwarded-proto").is_some_and(|v| v.eq_ignore_ascii_case("https"))
 }
 
+/// The value of one cookie in the `Cookie` header.
 pub fn cookie_value(head: &str, name: &str) -> Option<String> {
     let cookie = head_value(head, "cookie")?;
     cookie.split(';').find_map(|c| c.trim().strip_prefix(&format!("{name}=")).map(str::to_string))
