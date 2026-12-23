@@ -794,148 +794,148 @@ maarse-host/src/dashboard_tls.rs	tests::one_port_answers_https_and_plain_http	1	
 maarse-host/src/dashboard_tls.rs	tests::temp	1	function	419c15697eee	d75c4f4079a5	read	reader-hostA		not needed	Fresh test folder
 maarse-host/src/dashboard_tls.rs	tests::the_certificate_names_what_people_type_and_keeps_its_authority	1	function	9ab4f9e71f50	21f71847f844	read	reader-hostA		not needed	The certificate names what people type and keeps its authority
 maarse-host/src/dashboard_tls.rs	tests::trusted	1	function	a02da87bb0a7	de6e385dc1d1	read	reader-hostA		not needed	Root store with the server authority
-maarse-host/src/debug.rs	<top>	1	top	5c36a5795bae	2a9ba6dedecc	read	reader-hostA		comment
-maarse-host/src/debug.rs	ENABLED	1	const	c5e451d277ed	fe8f1d3c3816	read	reader-hostA		comment
-maarse-host/src/debug.rs	EventPage	1	type	70a47b3fd194	fb9eb30ae5e0	read	reader-hostA		comment
-maarse-host/src/debug.rs	JOURNAL	1	const	9535211b6d40	9d55c52068d1	read	reader-hostA		not needed
-maarse-host/src/debug.rs	JOURNAL_FILE	1	const	d0238f029aa5	8b8482a995d8	read	reader-hostA		not needed
-maarse-host/src/debug.rs	JOURNAL_MAX	1	const	d8674ee8f8ae	8477cd98afaf	read	reader-hostA		comment
-maarse-host/src/debug.rs	JOURNAL_OLD	1	const	311ceb259203	2dacf7e1d757	read	reader-hostA		not needed
-maarse-host/src/debug.rs	Journal	1	type	903fa3048b32	f479775ac5ae	read	reader-hostA		not needed
-maarse-host/src/debug.rs	KEEP	1	const	4494649ceea5	ab53defc4d13	read	reader-hostA		comment
-maarse-host/src/debug.rs	PUBLIC_CHANNEL	1	const	e86f52834843	329194d824e2	read	reader-hostA		comment
-maarse-host/src/debug.rs	PUBLIC_MAP	1	const	7825c6ff8dbf	9c3648496253	read	reader-hostA		not needed
-maarse-host/src/debug.rs	PUBLIC_TRAFFIC	1	const	2baf9093310a	01dc6be628bf	read	reader-hostA		not needed
-maarse-host/src/debug.rs	RING	1	const	a850e92a0fcf	5274412d88df	read	reader-hostA		not needed
-maarse-host/src/debug.rs	Ring	1	type	c744508f7717	a8f48f802ec7	read	reader-hostA		not needed
-maarse-host/src/debug.rs	SNAPSHOT	1	const	fe45ec56b106	9c3648496253	read	reader-hostA		not needed
-maarse-host/src/debug.rs	START	1	const	e546650635b9	8b98a9c4cf1b	read	reader-hostA		not needed
-maarse-host/src/debug.rs	TELEMETRY	1	const	0f0316f6e400	9c3648496253	read	reader-hostA		not needed
-maarse-host/src/debug.rs	TRAFFIC_SECONDS	1	const	c6e68ad4648c	8524942fd671	read	reader-hostA		not needed
-maarse-host/src/debug.rs	TRAFFIC_SESSION	1	const	80d7fab5b8d2	d830faf6a181	read	reader-hostA		not needed
-maarse-host/src/debug.rs	TrafficBucket	1	type	da3d0a523ed0	c3f05f57bbdf	read	reader-hostA		not needed
-maarse-host/src/debug.rs	TransportCounts	1	type	52699354aa78	166f4566bb69	read	reader-hostA		not needed
-maarse-host/src/debug.rs	all_events	1	function	0f142ddc3b24	1b3ae33525c9	read	reader-hostA		comment	Every event in the ring, for tests
-maarse-host/src/debug.rs	count_public_packet	1	function	d0eee583a0c7	5ea348c547ee	read	reader-hostA		comment
-maarse-host/src/debug.rs	enable	1	function	cfffc65b5a4e	75b319758903	read	reader-hostA		not needed
-maarse-host/src/debug.rs	enabled	1	function	d1f3a1020bd9	c6bceb961569	read	reader-hostA		not needed
-maarse-host/src/debug.rs	events_after	1	function	560327c26609	354129ae9151	read	reader-hostA		comment
-maarse-host/src/debug.rs	events_json	1	function	1535ccd9bcee	27e40fa15e06	read	reader-hostA		comment
-maarse-host/src/debug.rs	events_json_for	1	function	2a48b9a48593	29d3b7719571	read	reader-hostA		comment
-maarse-host/src/debug.rs	flush	1	function	34d4c159474c	ca78ad10ea6b	read	reader-hostA		comment
-maarse-host/src/debug.rs	hex	1	function	1814367339c3	c2fd044d436a	read	reader-hostA		not needed
-maarse-host/src/debug.rs	journal_bytes	1	function	09f52bb278ab	82fb1f7189e5	read	reader-hostA		comment
-maarse-host/src/debug.rs	journal_line	1	function	f5e7e2c9f1fb	bf448b0566f8	read	reader-hostA		not needed
-maarse-host/src/debug.rs	packet_fields	1	function	0c9e244afdd5	cccbe277080f	read	reader-hostA		comment
-maarse-host/src/debug.rs	public_map	1	function	dacc8147cdab	95ed0ac1dc09	read	reader-hostA		not needed
-maarse-host/src/debug.rs	public_traffic	1	function	be22fa6a1353	7723123e4837	read	reader-hostA		comment
-maarse-host/src/debug.rs	push	1	function	35974cf273fe	83c481653690	read	reader-hostA		comment
-maarse-host/src/debug.rs	ring_events	1	function	a6e75cd7cd52	bb289dc65ccb	read	reader-hostA		comment
-maarse-host/src/debug.rs	select	1	function	d2e586228ae2	8af3b9af9a58	read	reader-hostA		not needed
-maarse-host/src/debug.rs	set_journal	1	function	934def2cf4ea	8b9d77ec9b9c	read	reader-hostA		comment
-maarse-host/src/debug.rs	set_public_map	1	function	be0a148d59eb	d8c666923cf1	read	reader-hostA		comment
-maarse-host/src/debug.rs	set_snapshot	1	function	71ef460eae4c	bed43f7d1a0c	read	reader-hostA		not needed
-maarse-host/src/debug.rs	set_telemetry	1	function	e1ab6684b542	2dce5ec26ea0	read	reader-hostA		not needed
-maarse-host/src/debug.rs	since_start_ms	1	function	743396ff88e3	cbb3e83c695e	read	reader-hostA		not needed
-maarse-host/src/debug.rs	snapshot	1	function	bbdd80766396	480106a49cb6	read	reader-hostA		not needed
-maarse-host/src/debug.rs	telemetry	1	function	0196993ce26b	863d4d09b8f3	read	reader-hostA		not needed
+maarse-host/src/debug.rs	<top>	1	top	5c36a5795bae	2a9ba6dedecc	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	ENABLED	1	const	c5e451d277ed	fe8f1d3c3816	listed	reader-hostA	checker-hostH	comment	not shown: On from the start on every host; tests may turn it off. (line 41)
+maarse-host/src/debug.rs	EventPage	1	type	70a47b3fd194	fb9eb30ae5e0	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	JOURNAL	1	const	9535211b6d40	9d55c52068d1	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	JOURNAL_FILE	1	const	d0238f029aa5	8b8482a995d8	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	JOURNAL_MAX	1	const	d8674ee8f8ae	8477cd98afaf	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	JOURNAL_OLD	1	const	311ceb259203	2dacf7e1d757	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	Journal	1	type	903fa3048b32	f479775ac5ae	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	KEEP	1	const	4494649ceea5	ab53defc4d13	listed	reader-hostA	checker-hostH	comment	not shown: Events kept for the page (about 2-3 MB at most). (line 27)
+maarse-host/src/debug.rs	PUBLIC_CHANNEL	1	const	e86f52834843	329194d824e2	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	PUBLIC_MAP	1	const	7825c6ff8dbf	9c3648496253	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	PUBLIC_TRAFFIC	1	const	2baf9093310a	01dc6be628bf	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	RING	1	const	a850e92a0fcf	5274412d88df	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	Ring	1	type	c744508f7717	a8f48f802ec7	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	SNAPSHOT	1	const	fe45ec56b106	9c3648496253	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	START	1	const	e546650635b9	8b98a9c4cf1b	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	TELEMETRY	1	const	0f0316f6e400	9c3648496253	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	TRAFFIC_SECONDS	1	const	c6e68ad4648c	8524942fd671	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	TRAFFIC_SESSION	1	const	80d7fab5b8d2	d830faf6a181	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	TrafficBucket	1	type	da3d0a523ed0	c3f05f57bbdf	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	TransportCounts	1	type	52699354aa78	166f4566bb69	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	all_events	1	function	0f142ddc3b24	1b3ae33525c9	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	count_public_packet	1	function	d0eee583a0c7	5ea348c547ee	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	enable	1	function	cfffc65b5a4e	75b319758903	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	enabled	1	function	d1f3a1020bd9	c6bceb961569	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	events_after	1	function	560327c26609	354129ae9151	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	events_json	1	function	1535ccd9bcee	27e40fa15e06	listed	reader-hostA	checker-hostH	comment	not shown: `next` is the number of the last event handed out, or of the newest event when t (line 247)
+maarse-host/src/debug.rs	events_json_for	1	function	2a48b9a48593	29d3b7719571	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	flush	1	function	34d4c159474c	ca78ad10ea6b	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	hex	1	function	1814367339c3	c2fd044d436a	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	journal_bytes	1	function	09f52bb278ab	82fb1f7189e5	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	journal_line	1	function	f5e7e2c9f1fb	bf448b0566f8	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	packet_fields	1	function	0c9e244afdd5	cccbe277080f	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	public_map	1	function	dacc8147cdab	95ed0ac1dc09	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	public_traffic	1	function	be22fa6a1353	7723123e4837	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	push	1	function	35974cf273fe	83c481653690	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	ring_events	1	function	a6e75cd7cd52	bb289dc65ccb	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	select	1	function	d2e586228ae2	8af3b9af9a58	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	set_journal	1	function	934def2cf4ea	8b9d77ec9b9c	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	set_public_map	1	function	be0a148d59eb	d8c666923cf1	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/debug.rs	set_snapshot	1	function	71ef460eae4c	bed43f7d1a0c	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	set_telemetry	1	function	e1ab6684b542	2dce5ec26ea0	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	since_start_ms	1	function	743396ff88e3	cbb3e83c695e	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	snapshot	1	function	bbdd80766396	480106a49cb6	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/debug.rs	telemetry	1	function	0196993ce26b	863d4d09b8f3	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/debug.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-hostA		not needed	Tests of the event ring
 maarse-host/src/debug.rs	tests::events_are_chosen_by_kind_and_nothing_is_lost_silently	1	function	987d1d60a91a	a36198eadc20	read	reader-hostA		not needed	Events are chosen by kind and dropped ones are counted
-maarse-host/src/dht.rs	<top>	1	top	63039e2da841	bcc60f11b45a	read	reader-hostA		comment
-maarse-host/src/dht.rs	<top>	2	top	0df488955523	e3b0c44298fc	read	reader-hostA		not needed
-maarse-host/src/dht.rs	ALPHA	1	const	ef741faf3cc4	6658419bb69c	read	reader-hostA		comment
-maarse-host/src/dht.rs	AUTH_MAGIC	1	const	b059ebe26834	24cd78bb9e6a	read	reader-hostA		not needed
-maarse-host/src/dht.rs	CHECK_MAX_CONTACTS	1	const	173239c379da	74dc2a8d81f1	read	hostB		comment
-maarse-host/src/dht.rs	CHECK_MAX_TARGETS	1	const	6377960019be	697665f2756b	read	hostB		comment
-maarse-host/src/dht.rs	Caps	1	type	8511678aa3e9	dc318820b960	read	reader-hostA		comment
-maarse-host/src/dht.rs	Caps::decode	1	function	199657085a03	0cfca0775153	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Caps::encode	1	function	d380f75cfe2c	ed2e92a68c96	read	reader-hostA		comment
-maarse-host/src/dht.rs	Caps::read	1	function	154a67f39ef4	07488e745c74	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Contact	1	type	16e5acecdc60	6b655bbac556	read	reader-hostA		not needed
-maarse-host/src/dht.rs	FULL_REPLICA_MAX	1	const	ff8b5d51625e	af59b6de4ada	read	reader-hostA		comment
-maarse-host/src/dht.rs	K	1	const	b9ed817f3559	69edf271d1c7	read	reader-hostA		comment
-maarse-host/src/dht.rs	Lookup	1	type	c2a29e529189	3422f4650857	read	hostB		comment
-maarse-host/src/dht.rs	MAGIC	1	const	81fac8c745df	2a583f9abf6a	read	reader-hostA		comment
-maarse-host/src/dht.rs	MAX_EP	1	const	cd4ab614c5ba	8f249c5859b8	read	reader-hostA		not needed
-maarse-host/src/dht.rs	MAX_MSG	1	const	3446e55a3799	2d1c6678f092	read	reader-hostA		not needed
-maarse-host/src/dht.rs	MAX_PER_NET	1	const	4a198b0a2b3e	697665f2756b	read	reader-hostA		comment
-maarse-host/src/dht.rs	MAX_RECORDS	1	const	9fab9dc00f58	d27363f3f68f	read	reader-hostA		not needed
-maarse-host/src/dht.rs	MOVED_AFTER	1	const	70a2cb58988e	55331ac8334c	read	reader-hostA		comment
-maarse-host/src/dht.rs	MUTUAL_MAGIC	1	const	209b5d15d470	9aa25b1190c8	read	reader-hostA		not needed
-maarse-host/src/dht.rs	RECORD_TTL	1	const	40cfe4032918	98458ac6c40d	read	reader-hostA		comment
-maarse-host/src/dht.rs	REPLY_PROOF_LEN	1	const	049683cbd6d9	027d00f07adc	read	reader-hostA		not needed
-maarse-host/src/dht.rs	REPUBLISH	1	const	05e864938fe5	21ff89b02443	read	reader-hostA		comment
-maarse-host/src/dht.rs	RPC_TIMEOUT	1	const	dff55955fdd3	87bc4c7359ea	read	reader-hostA		comment
-maarse-host/src/dht.rs	Rd	1	type	15719d354ba2	d2c4f9300cfc	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Rd::addr	1	function	b19604c61fc6	c4da12f2d5d0	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Rd::str	1	function	429db0cc7a61	51be0119e83f	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Rd::take	1	function	8e988c185ed0	c06cc3b64bf0	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Rd::u8	1	function	fbf8ce4e7b24	7dfb811c2e0d	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Record	1	type	79043f335d28	bb6f344c98cd	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Record::proof_is_fresh	1	function	ec23ad905753	39ffedf35dd7	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Record::route_claim	1	function	733026b56a31	4191d2738349	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Record::signed	1	function	09cb2b862097	280509747bc2	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Record::valid	1	function	1e18aace5460	58cfe1a7aafb	read	reader-hostA		comment
-maarse-host/src/dht.rs	Record::verified_gateway	1	function	fa7d871ad1e7	27ee11f75376	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Req	1	type	c796e94c15e2	4bc2d1927048	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Resp	1	type	ddf040cc1dfa	b5219cea325d	read	reader-hostA		not needed
-maarse-host/src/dht.rs	RouteProof	1	type	8646571a2cf8	bc4db81c577f	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Store	1	type	d7a27c7685a9	ef41d2c046f9	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Store::age	1	function	f0b8f6efbce1	3b11e695616c	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Store::all	1	function	6736ef204975	9ea417f34b40	read	reader-hostA		comment
-maarse-host/src/dht.rs	Store::default	1	function	7845d7a27d74	aefc30da52c9	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Store::expire	1	function	ad4157c4c6df	499ffa00b752	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Store::get	1	function	2c496caba9b7	64d8a146a5bb	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Store::len	1	function	4fc995649a4f	48e8f536f3b9	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Store::new	1	function	871655fe06de	1dbae900d0d2	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Store::put	1	function	b4ffacdb0fb7	979495062b51	read	reader-hostA		comment
-maarse-host/src/dht.rs	Table	1	type	9c59d615a416	980db33948a4	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Table::all	1	function	e3e5dabf9c27	dcd53fca5b7c	read	reader-hostA		comment
-maarse-host/src/dht.rs	Table::closest	1	function	5c8a81209b36	cb458d1d3310	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Table::insert	1	function	1ab1b7417454	85a6e06eec38	read	reader-hostA		comment
-maarse-host/src/dht.rs	Table::len	1	function	e225456224fd	a1d9327514e5	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Table::new	1	function	02edb3fffa92	bc2120c61c74	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Table::remove	1	function	d091d9e949c6	e4e237a0e760	read	reader-hostA		not needed
-maarse-host/src/dht.rs	Table::room_for_net	1	function	002d4abfe549	4ea37aaddaf8	read	reader-hostA		comment
-maarse-host/src/dht.rs	Table::spread	1	function	c79a80717dd1	b148ade57f0d	read	reader-hostA		comment
-maarse-host/src/dht.rs	bucket_index	1	function	3d324426936f	429c198a85c0	read	reader-hostA		not needed
-maarse-host/src/dht.rs	clearly_newer	1	function	7686c71f646e	95321fb0cb23	read	reader-hostA		comment
-maarse-host/src/dht.rs	decode_req	1	function	189fc2865859	c5a0e8348090	read	hostB		comment
-maarse-host/src/dht.rs	decode_resp	1	function	2377e0da7fe5	74763dd24611	read	hostB		comment
-maarse-host/src/dht.rs	decode_signed_reply	1	function	e7ef20fb015b	0bb294e9a73d	read	hostB		comment
-maarse-host/src/dht.rs	distance	1	function	c4c470515787	15a1849c7c9c	read	reader-hostA		not needed
-maarse-host/src/dht.rs	doctor	1	function	5206d2b2bd89	ebb75216a3e5	read	hostB		comment
-maarse-host/src/dht.rs	encode_req	1	function	17e98917ea8c	9f228cf57de7	read	hostB		comment
-maarse-host/src/dht.rs	encode_resp	1	function	8a9d0caca6c1	4884d00a6920	read	hostB		comment
-maarse-host/src/dht.rs	exchange	1	function	1abb17aee3f6	d1589aee223b	read	hostB		comment
-maarse-host/src/dht.rs	get_ids	1	function	7482a4a0d31a	e80bec118939	read	reader-hostA		not needed
-maarse-host/src/dht.rs	get_record	1	function	3d23585c632d	7e9d79e2a98f	read	hostB		comment
-maarse-host/src/dht.rs	impl Caps	1	type	2eabf5476d8e	f6dbc5462ae9	read	reader-hostA		not needed
-maarse-host/src/dht.rs	impl Default for Store	1	type	ef14e85e21df	9012bfae7e53	read	reader-hostA		not needed
-maarse-host/src/dht.rs	impl Rd	1	type	591bb96ae1b0	0fa200e27db4	read	reader-hostA		not needed
-maarse-host/src/dht.rs	impl Record	1	type	493c115dbaa8	978a24627eeb	read	reader-hostA		not needed
-maarse-host/src/dht.rs	impl Store	1	type	86c906cc285e	c8dabc17b92b	read	reader-hostA		not needed
-maarse-host/src/dht.rs	impl Table	1	type	209cc1c86327	608310ed5c94	read	reader-hostA		not needed
-maarse-host/src/dht.rs	level	1	module	1061f2f9dc72	4a55b8ef4409	read	hostB		comment
-maarse-host/src/dht.rs	level::BAD	1	const	748007273c74	6470db2ac7ef	read	hostB		not needed
-maarse-host/src/dht.rs	level::GOOD	1	const	f12b3c3d064f	53ecdce4432c	read	hostB		not needed
-maarse-host/src/dht.rs	level::INFO	1	const	1858b7b16a90	7c31aedc189d	read	hostB		not needed
-maarse-host/src/dht.rs	level::WARN	1	const	ba307b3cd5de	2630f9ef7fd9	read	hostB		not needed
-maarse-host/src/dht.rs	load_contacts	1	function	4ce655eb3f52	7cdd14534655	read	reader-hostA		comment
-maarse-host/src/dht.rs	lookup	1	function	e944b1bb22dc	b5db4ba0018d	read	hostB		comment
-maarse-host/src/dht.rs	net_of	1	function	bf665a9b4fcf	55cb90d89bdf	read	reader-hostA		comment
-maarse-host/src/dht.rs	public_ip	1	function	f7bff4751600	c0b09d57e4d0	read	hostB		comment
-maarse-host/src/dht.rs	put_ids	1	function	23fda62781ce	b743e8699f54	read	reader-hostA		not needed
-maarse-host/src/dht.rs	put_record	1	function	c28f54731057	b134365c019e	read	hostB		comment
-maarse-host/src/dht.rs	put_str	1	function	2fc3061c2a16	caeeedb4a1fc	read	reader-hostA		not needed
-maarse-host/src/dht.rs	read_by	1	function	76b9bbbccdb6	72e002d30b05	read	hostB		comment
-maarse-host/src/dht.rs	read_frame	1	function	40f5e15386f0	4e2577c3c5b9	read	hostB		comment
-maarse-host/src/dht.rs	read_request	1	function	79bbee8a00d2	32484c702c63	read	hostB		comment
-maarse-host/src/dht.rs	resolve_peer	1	function	e98b61e1b74c	0f9539d861ca	read	hostB		comment
-maarse-host/src/dht.rs	rpc	1	function	af5b70578fc1	9dcaa9f62b78	read	hostB		comment
-maarse-host/src/dht.rs	save_contacts	1	function	50a819accb67	a77eb978c60c	read	reader-hostA		comment
-maarse-host/src/dht.rs	short	1	function	bfa1dfb42d27	3536e5ba24ad	read	hostB		comment
-maarse-host/src/dht.rs	sign_reply	1	function	3f4f239005fa	f1f9d3badc6c	read	hostB		comment
+maarse-host/src/dht.rs	<top>	1	top	63039e2da841	bcc60f11b45a	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	<top>	2	top	0df488955523	e3b0c44298fc	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	ALPHA	1	const	ef741faf3cc4	6658419bb69c	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	AUTH_MAGIC	1	const	b059ebe26834	24cd78bb9e6a	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	CHECK_MAX_CONTACTS	1	const	173239c379da	74dc2a8d81f1	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	CHECK_MAX_TARGETS	1	const	6377960019be	697665f2756b	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	Caps	1	type	8511678aa3e9	dc318820b960	listed	reader-hostA	checker-hostH	comment	not shown: Unknown = as before: post office and relay assumed. (line 77)
+maarse-host/src/dht.rs	Caps::decode	1	function	199657085a03	0cfca0775153	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Caps::encode	1	function	d380f75cfe2c	ed2e92a68c96	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	Caps::read	1	function	154a67f39ef4	07488e745c74	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Contact	1	type	16e5acecdc60	6b655bbac556	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	FULL_REPLICA_MAX	1	const	ff8b5d51625e	af59b6de4ada	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	K	1	const	b9ed817f3559	69edf271d1c7	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	Lookup	1	type	c2a29e529189	3422f4650857	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	MAGIC	1	const	81fac8c745df	2a583f9abf6a	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	MAX_EP	1	const	cd4ab614c5ba	8f249c5859b8	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	MAX_MSG	1	const	3446e55a3799	2d1c6678f092	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	MAX_PER_NET	1	const	4a198b0a2b3e	697665f2756b	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	MAX_RECORDS	1	const	9fab9dc00f58	d27363f3f68f	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	MOVED_AFTER	1	const	70a2cb58988e	55331ac8334c	listed	reader-hostA	checker-hostH	comment	not shown: Gateways that both hear a node publish announces closer together than this. (line 49)
+maarse-host/src/dht.rs	MUTUAL_MAGIC	1	const	209b5d15d470	9aa25b1190c8	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	RECORD_TTL	1	const	40cfe4032918	98458ac6c40d	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	REPLY_PROOF_LEN	1	const	049683cbd6d9	027d00f07adc	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	REPUBLISH	1	const	05e864938fe5	21ff89b02443	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	RPC_TIMEOUT	1	const	dff55955fdd3	87bc4c7359ea	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	Rd	1	type	15719d354ba2	d2c4f9300cfc	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Rd::addr	1	function	b19604c61fc6	c4da12f2d5d0	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Rd::str	1	function	429db0cc7a61	51be0119e83f	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Rd::take	1	function	8e988c185ed0	c06cc3b64bf0	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Rd::u8	1	function	fbf8ce4e7b24	7dfb811c2e0d	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Record	1	type	79043f335d28	bb6f344c98cd	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Record::proof_is_fresh	1	function	ec23ad905753	39ffedf35dd7	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Record::route_claim	1	function	733026b56a31	4191d2738349	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Record::signed	1	function	09cb2b862097	280509747bc2	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Record::valid	1	function	1e18aace5460	58cfe1a7aafb	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	Record::verified_gateway	1	function	fa7d871ad1e7	27ee11f75376	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Req	1	type	c796e94c15e2	4bc2d1927048	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Resp	1	type	ddf040cc1dfa	b5219cea325d	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	RouteProof	1	type	8646571a2cf8	bc4db81c577f	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Store	1	type	d7a27c7685a9	ef41d2c046f9	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Store::age	1	function	f0b8f6efbce1	3b11e695616c	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Store::all	1	function	6736ef204975	9ea417f34b40	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	Store::default	1	function	7845d7a27d74	aefc30da52c9	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Store::expire	1	function	ad4157c4c6df	499ffa00b752	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Store::get	1	function	2c496caba9b7	64d8a146a5bb	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Store::len	1	function	4fc995649a4f	48e8f536f3b9	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Store::new	1	function	871655fe06de	1dbae900d0d2	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Store::put	1	function	b4ffacdb0fb7	979495062b51	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	Table	1	type	9c59d615a416	980db33948a4	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Table::all	1	function	e3e5dabf9c27	dcd53fca5b7c	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	Table::closest	1	function	5c8a81209b36	cb458d1d3310	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Table::insert	1	function	1ab1b7417454	85a6e06eec38	listed	reader-hostA	checker-hostH	comment	false: A known ID with another endpoint is ignored, and so is a new contact when its ne (line 330)
+maarse-host/src/dht.rs	Table::len	1	function	e225456224fd	a1d9327514e5	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Table::new	1	function	02edb3fffa92	bc2120c61c74	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Table::remove	1	function	d091d9e949c6	e4e237a0e760	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	Table::room_for_net	1	function	002d4abfe549	4ea37aaddaf8	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	Table::spread	1	function	c79a80717dd1	b148ade57f0d	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	bucket_index	1	function	3d324426936f	429c198a85c0	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	clearly_newer	1	function	7686c71f646e	95321fb0cb23	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	decode_req	1	function	189fc2865859	c5a0e8348090	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	decode_resp	1	function	2377e0da7fe5	74763dd24611	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	decode_signed_reply	1	function	e7ef20fb015b	0bb294e9a73d	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	distance	1	function	c4c470515787	15a1849c7c9c	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	doctor	1	function	5206d2b2bd89	ebb75216a3e5	listed	hostB	checker-hostH	comment	false: Returns the report lines, worst problems first within each topic. (line 1180)
+maarse-host/src/dht.rs	encode_req	1	function	17e98917ea8c	9f228cf57de7	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	encode_resp	1	function	8a9d0caca6c1	4884d00a6920	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	exchange	1	function	1abb17aee3f6	d1589aee223b	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	get_ids	1	function	7482a4a0d31a	e80bec118939	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	get_record	1	function	3d23585c632d	7e9d79e2a98f	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	impl Caps	1	type	2eabf5476d8e	f6dbc5462ae9	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	impl Default for Store	1	type	ef14e85e21df	9012bfae7e53	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	impl Rd	1	type	591bb96ae1b0	0fa200e27db4	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	impl Record	1	type	493c115dbaa8	978a24627eeb	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	impl Store	1	type	86c906cc285e	c8dabc17b92b	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	impl Table	1	type	209cc1c86327	608310ed5c94	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	level	1	module	1061f2f9dc72	4a55b8ef4409	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	level::BAD	1	const	748007273c74	6470db2ac7ef	checked	hostB	checker-hostH	not needed
+maarse-host/src/dht.rs	level::GOOD	1	const	f12b3c3d064f	53ecdce4432c	checked	hostB	checker-hostH	not needed
+maarse-host/src/dht.rs	level::INFO	1	const	1858b7b16a90	7c31aedc189d	checked	hostB	checker-hostH	not needed
+maarse-host/src/dht.rs	level::WARN	1	const	ba307b3cd5de	2630f9ef7fd9	checked	hostB	checker-hostH	not needed
+maarse-host/src/dht.rs	load_contacts	1	function	4ce655eb3f52	7cdd14534655	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	lookup	1	function	e944b1bb22dc	b5db4ba0018d	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	net_of	1	function	bf665a9b4fcf	55cb90d89bdf	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	public_ip	1	function	f7bff4751600	c0b09d57e4d0	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	put_ids	1	function	23fda62781ce	b743e8699f54	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	put_record	1	function	c28f54731057	b134365c019e	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	put_str	1	function	2fc3061c2a16	caeeedb4a1fc	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	read_by	1	function	76b9bbbccdb6	72e002d30b05	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	read_frame	1	function	40f5e15386f0	4e2577c3c5b9	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	read_request	1	function	79bbee8a00d2	32484c702c63	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	resolve_peer	1	function	e98b61e1b74c	0f9539d861ca	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	rpc	1	function	af5b70578fc1	9dcaa9f62b78	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	save_contacts	1	function	50a819accb67	a77eb978c60c	checked	reader-hostA	checker-hostH	comment
+maarse-host/src/dht.rs	short	1	function	bfa1dfb42d27	3536e5ba24ad	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	sign_reply	1	function	3f4f239005fa	f1f9d3badc6c	checked	hostB	checker-hostH	comment
 maarse-host/src/dht.rs	tests	1	module	925ca0fdfcef	11ff3370662e	read	hostB		not needed	Tests of the DHT.
 maarse-host/src/dht.rs	tests::a	1	function	92578bd3b0e9	eae16a33206b	read	hostB		not needed	A test address.
 maarse-host/src/dht.rs	tests::a_clearly_newer_announce_beats_fewer_hops	1	function	6268a55bb07e	3d911870d7e0	read	hostB		not needed	Test: a clearly newer announce beats fewer hops.
@@ -953,14 +953,14 @@ maarse-host/src/dht.rs	tests::lookup_finds_value_in_simulated_network	1	function
 maarse-host/src/dht.rs	tests::mail_requests_roundtrip	1	function	d5da41d0c606	d28e42f2184e	read	hostB		not needed	Test: mail, group and history requests survive the wire.
 maarse-host/src/dht.rs	tests::one_network_cannot_fill_the_table	1	function	9f1dbce257f3	a3b95cb3bbd0	read	hostB		not needed	Test: one network cannot fill the table.
 maarse-host/src/dht.rs	tests::record	1	function	a598b7cb55e1	04a2480712eb	read	hostB		not needed	A test record.
-maarse-host/src/dht.rs	tests::request_proof_requires_the_claimed_identity_and_both_challenges	1	function	b58897799dd6	e1a44bb989fb	read	hostB		not needed	Test: the request proof is bound to identity and challenges.
+maarse-host/src/dht.rs	tests::request_proof_requires_the_claimed_identity_and_both_challenges	1	function	b58897799dd6	e1a44bb989fb	checked	hostB	checker-hostH	not needed
 maarse-host/src/dht.rs	tests::signed_gateway_proof_survives_wire_roundtrip_and_binds_route	1	function	bcc4f6e04a74	568b006c8b11	read	hostB		not needed	Test: the signed gateway proof survives the wire.
 maarse-host/src/dht.rs	tests::store_checks_signature_and_prefers_fewer_hops	1	function	d3de929621bd	a5b71642b21c	read	hostB		not needed	Test: the store checks signatures and prefers fewer hops.
 maarse-host/src/dht.rs	tests::table_orders_by_xor_distance	1	function	6845d6c90d3b	a302c9d9b303	read	hostB		not needed	Test: the table orders by XOR distance.
 maarse-host/src/dht.rs	tests::wire_roundtrip	1	function	26dac7b26073	260a07303c30	read	hostB		not needed	Test: requests and replies survive the wire.
-maarse-host/src/dht.rs	unix_now	1	function	7b0c0cf229e9	b62d4aec757a	read	reader-hostA		not needed
-maarse-host/src/dht.rs	verify_request_proof	1	function	c2b9100030a3	94d5ab35fdf7	read	hostB		comment
-maarse-host/src/dht.rs	write_response	1	function	f9c3cc558af4	a007cfbfec67	read	hostB		comment
+maarse-host/src/dht.rs	unix_now	1	function	7b0c0cf229e9	b62d4aec757a	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	verify_request_proof	1	function	c2b9100030a3	94d5ab35fdf7	checked	hostB	checker-hostH	comment
+maarse-host/src/dht.rs	write_response	1	function	f9c3cc558af4	a007cfbfec67	checked	hostB	checker-hostH	comment
 maarse-host/src/extra_links.rs	<top>	1	top	d21a93d236f5	7d818eb21101	read	hostB		comment
 maarse-host/src/extra_links.rs	APRS_KISS	1	const	aa984eaff9a4	5e1eb5d18c06	read	hostB		comment
 maarse-host/src/extra_links.rs	APRS_MARK	1	const	cfe9f1fad037	061d36a39276	read	hostB		comment
