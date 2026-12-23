@@ -9,10 +9,8 @@ use maarse_core::battery::Average;
 pub static BATTERY_MV: AtomicU32 = AtomicU32::new(0);
 /// External power (USB): -1 = unknown, 0 = no, 1 = yes.
 pub static EXT_POWER: AtomicI32 = AtomicI32::new(-1);
-/// Chip temperature in 0.1 °C (`i32::MIN` = unknown). Measured by the board code
-/// (nRF52840: via MPSL, which owns the TEMP peripheral; esp-hal 1.2 has no
-/// driver for the ESP32-S3's sensor). The chip
-/// is typically a little warmer than the surroundings.
+/// Chip temperature in 0.1 °C (`i32::MIN` = unknown). Written by the nRF52840 board code; the ESP32 firmware does not
+/// set it.
 pub static TEMP_DC: AtomicI32 = AtomicI32::new(i32::MIN);
 
 /// The temperature in 0.1 °C, if it has been measured.

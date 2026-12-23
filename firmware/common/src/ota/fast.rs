@@ -18,7 +18,8 @@ const SWITCH_REMOTE: Duration = Duration::from_secs(8);
 /// The wanted block is asked for again when the host has been quiet this long.
 const NUDGE: Duration = Duration::from_secs(1);
 
-/// What the node remembers of the target role until the radio switches.
+/// The request a node that receives a fast update works from: kept while the staging area is erased, while it waits to
+/// switch the radio and while it receives.
 struct Plan {
     req: u16,
     session: u16,

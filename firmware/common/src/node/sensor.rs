@@ -177,8 +177,8 @@ pub(super) struct Sensor {
     out_report: bool,
 }
 
-/// The part of a saved state that decides whether it must be written to flash
-/// again: everything but the sequence number, which changes with every report.
+/// The part of a saved state that decides whether it must be written to flash again: the blob with the sequence number
+/// (it changes with every report) and the running day set to zero.
 /// The count of readings past a limit must survive a deep sleep, or a limit
 /// that needs two in a row would never be reached.
 fn significant(blob: &[u8]) -> Vec<u8, 512> {
@@ -406,8 +406,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         s.next_cycle = Instant::now() + Duration::from_secs(4);
     }
 
-    /// Keeps the state for a deep sleep (the board copies it to memory that
-    /// survives).
+    /// Packs the program's state and the queued reports into `bus::SENSOR_STATE` before a deep sleep. On a board with
+    /// `SENSOR_PERSIST` it also writes it to flash, if its [`significant`] part changed.
     fn sensor_save(&mut self) {
         let mut blob: Vec<u8, 512> = Vec::new();
         {

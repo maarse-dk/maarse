@@ -47,13 +47,10 @@ mod files;
 
 /// A USB client counts as gone after this long without a frame.
 const CLIENT_GONE_S: u32 = 60;
-/// Attempts per slice when an announce stamp is computed. 256 SHA-256 blocks
-/// take about 20 ms on a 64 MHz Cortex-M4; then the executor gets a turn.
+/// Attempts per slice when an announce stamp is computed; after each slice the main loop gives the executor a turn.
 const STAMP_CHUNK: u32 = 256;
-/// Forward secrecy sessions in RAM (about 650 bytes each). They are not stored in
-/// flash: flash is not erased securely (old keys could be recovered) and
-/// wears from frequent writes. After a restart the node starts a new session
-/// when it gets a message it cannot read (see `resync`).
+/// Forward secrecy sessions kept in RAM. After a restart the node starts a new session when it gets a message it
+/// cannot read (see `resync`).
 const SESSIONS: usize = 8;
 /// A new session because of an unreadable message at most this often per contact.
 const RESYNC_EVERY: Duration = Duration::from_secs(60);
@@ -71,15 +68,11 @@ const NET_SNR: i8 = 10;
 const UNREADABLE_NOTICE: &str =
     "[A message from this contact could not be decrypted. A new encryption session was started; ask them to send it again.]";
 
-/// Contacts kept in RAM, and how many of them are pinned (the people one
-/// writes to or hears from: never evicted, the only ones kept in flash).
-/// In maarse-sim a national net shows 1-2 % of messages with 64 contacts
-/// evicting the oldest, 93-95 % with pinning (docs/denmark/README.md).
+/// Most contacts that are pinned (the people one writes to or hears from): never evicted from the contacts in RAM, and
+/// the ones kept in flash.
 const PINNED_MAX: usize = 32;
-/// Post offices (see `maarse_core::mail`): unacknowledged messages kept for
-/// a deposit, how long one waits for a post office, and how often we ask
-/// for mail anyway.
-// As many waiting messages as carried ones where the board has the RAM for more.
+/// Most sent messages kept until they are acknowledged, for a deposit at a post office: `CARRY_MAX` where that is above
+/// 8, else 4.
 const OUTBOX: usize = if maarse_core::router::CARRY_MAX > 8 { maarse_core::router::CARRY_MAX } else { 4 };
 const OUTBOX_GIVE_UP: Duration = Duration::from_secs(600);
 /// A message the post office has not acknowledged is offered to it again.
@@ -100,6 +93,7 @@ struct Posted {
     proof: Option<Proof>,
 }
 const MAIL_SYNC_EVERY: Duration = Duration::from_secs(6 * 3600);
+/// Time that must have passed since the last mail sync before a mail hint from the router starts another.
 const MAIL_SYNC_MIN: Duration = Duration::from_secs(60);
 
 /// How long a message waits for its recipient's key (key request).
@@ -150,7 +144,7 @@ pub trait Settings {
     }
     /// Stores the node's role. Default: not stored.
     fn save_role(&mut self, _role: u8) {}
-    /// Stored role; the default (and older flash without a role) is repeater.
+    /// The stored role value. This default, for settings that do not store one, is repeater.
     fn load_role(&mut self) -> u8 {
         Role::Repeater.as_u8()
     }
@@ -554,8 +548,7 @@ async fn toggle_wanted() {
     core::future::pending().await
 }
 
-/// Is the Wi-Fi link in this state (`companion::wifi_state`)? Kept to a plain
-/// comparison, so that builds in which the state is never set drop the code.
+/// Is the Wi-Fi link in this state (`companion::wifi_state`)? Always false in a build without the `wifi` feature.
 fn wifi_is(state: u8) -> bool {
     WIFI && crate::bus::WIFI_STATE.load(Relaxed) == state as u32
 }
@@ -570,13 +563,9 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         unsafe { slot.assume_init() }
     }
 
-    /// Builds the node directly in `dest` (e.g. a `StaticCell`'s memory)
-    /// and loads its settings and contacts there. Built on the stack and
-    /// then copied, the node (about 27 KB) took about 60 KB of stack on the
-    /// ESP32-S3 at start-up and left 4.5 KB; the PHY calibration interrupt
-    /// that came then ran past the end of the stack and crashed the board.
-    // Never inlined: inlined into the task that calls it, its start-up locals (about 42 KB) became part of that task's
-    // stack frame, reserved on every poll for as long as the node runs, and left no room for a remote command.
+    /// Builds the node directly in `dest` (e.g. a `StaticCell`'s memory) and loads its settings, contacts and sensor
+    /// setup there, so that the large node is not built on the stack and then copied.
+    /// Never inlined, so that its start-up locals do not become part of the stack frame of the task that calls it.
     #[inline(never)]
     pub fn new_in<'a>(
         dest: &'a mut core::mem::MaybeUninit<Self>,
@@ -861,11 +850,9 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         out
     }
 
-    /// The main loop. If an announce stamp is being computed (about
-    /// 4,096 attempts, 0.3 s on an nRF52840), it is done in slices of
-    /// [`STAMP_CHUNK`] attempts. Between the slices we give the executor a turn with
-    /// `yield_now`, so radio, USB and Bluetooth wait no more than about 20 ms,
-    /// and received packets and commands are handled as normal.
+    /// The main loop; never returns. It waits for a received packet, a client command, another task's signal or the next
+    /// deadline. While an announce stamp is being computed, it does one slice of [`STAMP_CHUNK`] attempts at a time and
+    /// yields to the executor instead of sleeping, so that packets and commands are still handled.
     pub async fn run(&mut self) -> ! {
         let mut held_back = None;
         loop {
@@ -1337,9 +1324,10 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
 
     // ---------- radio ----------
 
-    /// The report that is due after an update, if its receiver is still an
-    /// administrator. It starts a new encryption session, so that the
-    /// administrator's next command can be read at once.
+    /// The update report that is due, as (receiver, counter 0, event). `None` when none is due, when the host routes, or
+    /// when the receiver is neither an administrator nor an owner's device (that attempt is then used up).
+    /// It marks the receiver as able to do forward secrecy, so that the report goes in a session and the administrator's
+    /// next command can be read at once.
     fn ota_report(&mut self) -> Option<(Address, u32, Event)> {
         let (to, ev) = self.ota.take_report()?;
         if self.host_routes() || (!self.admins.contains(&to) && self.sensor.owner_person(&to).is_none()) {
@@ -2232,8 +2220,9 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// A new session with `peer` and an empty resync message, so the other party switches.
-    // Not inlined: the inliner would put its 2 KB of locals into the frame of the receive path (ESP32 stack).
+    /// Starts a new session with `peer` and sends a resync message, so that the other party switches; at most once per
+    /// [`RESYNC_EVERY`] per contact. If the peer's key is not known it is only asked for.
+    /// Never inlined, to keep its locals out of the receive path's stack frame (ESP32 stack).
     #[inline(never)]
     fn resync(&mut self, peer: Address) {
         let Some(id) = self.known.get(&peer).map(|(id, _)| *id) else {
@@ -2279,8 +2268,9 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         Ok(msg_id)
     }
 
-    /// Persist a high-water mark before allowing a state-changing remote command.
-    /// One flash write reserves a short range, including commands in one OTA transfer.
+    /// Makes sure that flash holds a high-water mark at or above `counter` for `from` before a state-changing remote
+    /// command runs. A new mark is `counter` + 60, so later counters up to it need no flash write. False if the stored
+    /// marks could not be loaded, the list is full or the write fails.
     fn reserve_control_counter(&mut self, from: Address, counter: u32) -> bool {
         const RESERVATION: u32 = 60;
         if !self.control_counters_ready { return false; }
@@ -2716,8 +2706,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// Asks the network who `a` is (key request), at most every 30 s for
-    /// the same contact.
+    /// Asks the network who `a` is (key request), unless `a` was the last contact asked about and that was less than 30 s
+    /// ago.
     fn ask_key(&mut self, a: Address) {
         if self.key_asked.is_some_and(|(w, t)| w == a && t.elapsed() < Duration::from_secs(30)) {
             return;
@@ -2986,8 +2976,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         true
     }
 
-    /// Is a client (phone or PC) connected: Bluetooth, or a USB frame in the
-    /// last minute (the web client and apps poll every 5-20 s)?
+    /// Is a client (phone or PC) connected: Bluetooth, or a USB frame less than [`CLIENT_GONE_S`] seconds ago?
     fn client_present(&self) -> bool {
         if crate::bus::BLE_CONNECTED.load(Relaxed) {
             return true;
@@ -3052,9 +3041,10 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// Mobile mode: a node whose best repeater keeps changing is moving (a
-    /// car). It says so in hellos and announces, so routes to it go stale
-    /// fast, refreshes its own routes, and never acts as an edge bridge.
+    /// Mobile mode: decides whether this node is moving and sets `router.mobile`. It is on when the person says the radio
+    /// moves. Otherwise it is off for a repeater or anchor, and on for any other role when the position (GPS or phone) shows movement (and no site
+    /// is set) or the best repeater changed [`MOBILE_HANDOVERS`] times within [`MOBILE_WINDOW`]; the latter ends after
+    /// [`MOBILE_CALM`] without a change.
     fn mobile_step(&mut self) {
         let now_ms = now_ms();
         // Our GPS, or the position the phone gave us.
@@ -3289,8 +3279,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.join_key(nm, key);
     }
 
-    /// Private channel: the key is random and comes from an invitation. The name
-    /// is only for display (truncated to 24 bytes).
+    /// Joins a channel with the given key. The name is trimmed and cut to what a `Name` holds (40 bytes); an empty one
+    /// becomes "privat".
     fn join_private(&mut self, name: &str, key: [u8; 32]) {
         let mut nm = Name::new();
         for c in name.trim().chars() {

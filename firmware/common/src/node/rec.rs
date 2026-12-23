@@ -18,8 +18,7 @@ use rand_core::{CryptoRng, RngCore};
 
 const MIME: &[u8] = b"application/x-maarse-msr";
 const NAME: &[u8] = b"Spectrum.msr";
-/// Default time between two sweeps, in tenths of a second: back to back, 10 sweeps a second. The radio hears nothing (and
-/// sends nothing) while it records; with a sweep now and then the strongest value of a cell is mostly noise.
+/// Default time between two sweeps of a recording, in tenths of a second, used when the request says 0.
 const DEFAULT_INTERVAL_DS: u8 = 1;
 /// The longest recording in seconds: the radio is deaf all that time.
 const MAX_RECORDING_S: u16 = 600;

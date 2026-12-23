@@ -154,7 +154,8 @@ impl OtaManager {
         self.install_at.map(|_| self.by)
     }
 
-    /// An accepted `OtaEnd { apply }` came over the radio from `admin`.
+    /// Notes `admin` as who started the update. The node calls it for every `OtaEnd { apply: true }` that comes over the
+    /// radio, also one that was refused.
     pub fn started_by(&mut self, admin: Address) {
         self.by = Some(admin);
     }

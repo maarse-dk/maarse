@@ -95,10 +95,11 @@ pub static NET_TX: Channel<M, (Pkt, i8), 8> = Channel::new();
 /// Firmware-update replies for the host over the Wi-Fi link (see
 /// `esp/src/wifi.rs`): the node puts `OtaState` frames here when the link is up.
 pub static NET_EVT: Channel<M, FrameBuf, 4> = Channel::new();
-/// The modem's own status frames for the host over Wi-Fi (`Stats` events,
-/// without length field), sent every 30 s in Wi-Fi modem mode.
+/// `Stats` and `Radio` event frames for the host over Wi-Fi, without their length field. The node queues them at
+/// most every 30 s while it acts as the Wi-Fi modem; a frame that finds the queue full is dropped.
 pub static NET_STATS: Channel<M, heapless::Vec<u8, { maarse_core::companion::MAX_FRAME }>, 3> = Channel::new();
-/// A Wi-Fi modem working as an ordinary node while its link is down (for the display).
+/// Set while a Wi-Fi modem works as an ordinary node because its link is down. The node writes it; no firmware code
+/// reads it.
 pub static MODEM_FALLBACK: AtomicBool = AtomicBool::new(false);
 /// The node is the host's LoRa modem over Wi-Fi (set at boot by board code).
 pub static WIFI_MODEM: AtomicBool = AtomicBool::new(false);
@@ -116,10 +117,10 @@ pub static HEAP_MIN_FREE: AtomicU32 = AtomicU32::new(0);
 pub static CRASHES: AtomicU32 = AtomicU32::new(0);
 pub static PANIC_LINE: AtomicU32 = AtomicU32::new(0);
 pub static PANIC_FILE: AtomicU32 = AtomicU32::new(0);
-/// Bluetooth is running (advertising or connected), and a phone is connected.
+/// Set by the board's Bluetooth task when it starts; never cleared.
 pub static BLE_ACTIVE: AtomicBool = AtomicBool::new(false);
 pub static BLE_CONNECTED: AtomicBool = AtomicBool::new(false);
-/// Bytes of frames received from / sent to a Bluetooth client and a USB host since start.
+/// Bytes a Bluetooth client has written to the node since start.
 pub static BLE_BYTES_IN: AtomicU32 = AtomicU32::new(0);
 pub static BLE_BYTES_OUT: AtomicU32 = AtomicU32::new(0);
 pub static USB_BYTES_IN: AtomicU32 = AtomicU32::new(0);
@@ -134,6 +135,7 @@ pub static DISPLAY_NOTE: AtomicU32 = AtomicU32::new(0);
 pub const NOTE_TO_WIFI: u32 = 1;
 pub const NOTE_TO_BLE: u32 = 2;
 pub const NOTE_WIFI_NOT_SET_UP: u32 = 3;
+/// Display note code: the radio button was used on a board without Wi-Fi support.
 pub const NOTE_ONE_RADIO: u32 = 4;
 
 /// Shows `code` on the display for `secs` seconds.
@@ -142,7 +144,8 @@ pub fn note(code: u32, secs: u32) {
     DISPLAY_NOTE.store(code << 24 | (until & 0x00FF_FFFF), Relaxed);
 }
 
-/// Ask the board to restart (to apply saved Wi-Fi settings).
+/// Asks board code to restart the board: signalled when the Wi-Fi settings were saved or toggled, when a new sensor
+/// setup changes pins or outputs, and from the display's settings page.
 pub static RESTART: Signal<M, ()> = Signal::new();
 
 /// Radio statistics, updated by the radio task.
@@ -170,6 +173,7 @@ pub struct RadioStats {
     pub loops: AtomicU32,
 }
 
+/// The radio statistics. All start at zero except `max_rssi`, which starts at -200.
 pub static RSTATS: RadioStats = RadioStats {
     rx_ok: AtomicU32::new(0),
     rx_err: AtomicU32::new(0),
@@ -223,7 +227,7 @@ impl RadioStats {
     }
 }
 
-/// For the display: number of known nodes, number of received messages and the latest one.
+/// For the display: the number of contacts, as of the start or the latest announce heard.
 pub static KNOWN_NODES: AtomicU32 = AtomicU32::new(0);
 pub static MSG_COUNT: AtomicU32 = AtomicU32::new(0);
 /// The start of a message text for the display, at most 64 bytes.
@@ -243,15 +247,14 @@ pub static RECENT_MSGS: Mutex<M, RefCell<heapless::Vec<(u32, Preview, u32), 3>>>
 /// For the display: the role setting (0 client, 1 repeater, 2 relay,
 /// 3 anchor, 4 auto) in the low byte, the role in use in the next byte.
 pub static ROLE_SHOW: AtomicU32 = AtomicU32::new(0);
-/// For the display: frequency (Hz), bandwidth (Hz) and SF | CR << 8 |
-/// (TX power as u8) << 16 | duty cycle permille << 24 (capped at 255).
+/// For the display: the radio frequency in Hz.
 pub static RADIO_FREQ: AtomicU32 = AtomicU32::new(0);
 pub static RADIO_BW: AtomicU32 = AtomicU32::new(0);
 pub static RADIO_MISC: AtomicU32 = AtomicU32::new(0);
 /// For the display: the node's name (empty = none).
 pub static NODE_NAME: Mutex<M, RefCell<heapless::String<24>>> = Mutex::new(RefCell::new(heapless::String::new()));
-/// For the display: the nearest neighbours (short id, RSSI dBm, SNR dB,
-/// seconds since heard), best first.
+/// For the display: up to 4 neighbours, most recently heard first (short address, or the path ID when the address is
+/// unknown; RSSI dBm; SNR dB; seconds since heard when the list was made).
 pub static NEIGHBORS_SHOW: Mutex<M, RefCell<heapless::Vec<(u32, i16, i8, u32), 4>>> =
     Mutex::new(RefCell::new(heapless::Vec::new()));
 /// Commands from the display's settings page to the node.
@@ -282,13 +285,13 @@ pub struct RecReq {
     pub duration_s: u16,
     pub interval_ms: u16,
 }
-/// A recording starts this long after it was asked for: the acknowledgement and the answer to the request are sent first, because
-/// nothing is sent (or heard) once the sweeping has begun.
+/// How long after a recording is asked for its first sweep is taken: the acknowledgement and the answer to the request
+/// are sent first, because nothing is sent once the sweeping has begun.
 pub const REC_START_DELAY_MS: u64 = 3000;
 /// `Some` starts sweeping for a recording (replacing one that runs), `None` stops it.
 pub static REC_REQ: Signal<M, Option<RecReq>> = Signal::new();
-/// Wakes the radio loop, which may sit in its listening `select` for up to 30 s and does not look at [`REC_REQ`] there:
-/// a sweep request that sweeps zero times does nothing but end that wait.
+/// Ends the radio loop's wait while it listens, which does not watch [`REC_REQ`], by signalling a sweep request that
+/// sweeps zero times. Such a request also stops a running spectrum sweep.
 pub fn wake_radio_loop() {
     SWEEP.signal(SweepReq { start_khz: 0, step_khz: 0, count: 0, sweeps: 0 });
 }
@@ -297,8 +300,8 @@ pub struct RecRow {
     pub t_ms: u32,
     pub row: [u8; maarse_core::sweeprec::BINS],
 }
-/// The latest row of a recording, from the radio task to the node (one slot, to cost no RAM: the ESP32's stack is what is
-/// left of its RAM and has under 100 bytes to spare; the node looks every 100 ms, a row it has not taken yet is replaced).
+/// The latest row of a recording, from the radio task to the node. It has one slot: a row the node has not taken yet is
+/// replaced by the next.
 pub static REC_ROWS: Signal<M, RecRow> = Signal::new();
 
 /// A tune for the board's buzzer: notes as in `maarse_core::tones` (none = stop).
@@ -370,9 +373,8 @@ pub static RADIO_ASLEEP: Signal<M, ()> = Signal::new();
 /// Seconds added to the uptime to give a clock that also runs through deep
 /// sleep (set by board code that deep sleeps; 0 otherwise).
 pub static MONO_BASE_S: AtomicU32 = AtomicU32::new(0);
-/// What a sensor node keeps across a deep sleep (see `node/sensor.rs`): the
-/// node writes it before it sleeps, board code keeps it in memory that
-/// survives and puts it back at boot, before the node starts.
+/// The state of a sensor node's program as one blob (see `node/sensor.rs`). The node writes it before a deep sleep
+/// and, on a board with [`SENSOR_PERSIST`] set, fills it from flash at start; board code does not touch it.
 pub static SENSOR_STATE: Mutex<M, RefCell<heapless::Vec<u8, 512>>> = Mutex::new(RefCell::new(heapless::Vec::new()));
 /// Set by board code that deep sleeps (the ESP32): the node keeps what
 /// it needs to know after a wake in flash, when it changes (see node/sensor.rs).

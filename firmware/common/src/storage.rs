@@ -403,9 +403,8 @@ impl<F: NorFlash> FlashSettings<F> {
         if self.settle() { self.cfg } else { self.spare }
     }
 
-    /// The settings; erased if they cannot be read.
-    // Inlined on the ESP32: as a call of its own the page lies on the stack twice during start-up, the deepest
-    // point of the stack there. Not on the nRF52840, where flash is what runs short.
+    /// The settings, from where the newest ones are; all 0xFF (erased) if they cannot be read. Always inlined on the
+    /// ESP32, to save stack.
     #[cfg_attr(target_arch = "xtensa", inline(always))]
     fn read_page(&mut self) -> [u8; USED] {
         let mut buf = [0xFFu8; USED];
@@ -528,8 +527,9 @@ impl<F: NorFlash> maarse_crypto::ota::Staging for FlashSettings<F> {
         let a = o.staging + offset;
         self.flash.erase(a, a + PAGE).map_err(|_| ())
     }
-    /// ESP32 only (feature `block-erase`): its flash erases 64 KB in a
-    /// fraction of the time of sixteen sectors. The nRF52 has pages only.
+    /// Erases 64 KB of the update staging area at `offset` at once if the address is on a 64 KB boundary, `blocks`
+    /// covers 64 KB and the block is within the capacity; else one page. Returns the number of pages erased.
+    /// Fails without a staging area, beyond the capacity or when the flash does.
     #[cfg(feature = "block-erase")]
     fn erase_blocks(&mut self, offset: u32, blocks: u32) -> Result<u32, ()> {
         const LARGE: u32 = 0x10000;

@@ -37,7 +37,7 @@ pub fn fix() -> Option<(i32, i32)> {
     (now.saturating_sub(at) <= MAX_AGE_S).then(|| (LAT_E7.load(Relaxed), LON_E7.load(Relaxed)))
 }
 
-/// Stores a fix. `now_s` must be at least 1.
+/// Stores a fix taken at uptime `now_s`; 0 is stored as 1, because 0 means no fix.
 pub fn store_fix(lat_e7: i32, lon_e7: i32, now_s: u32) {
     LAT_E7.store(lat_e7, Relaxed);
     LON_E7.store(lon_e7, Relaxed);
@@ -59,7 +59,7 @@ pub fn state() -> u8 {
 
 // ---------- details for the Experimental GPS page ----------
 
-/// Height (decimetres), accuracy (HDOP x 10), speed (cm/s), course and UTC (hhmmss) from the latest sentences.
+/// Height in decimetres from the latest sentences; `NO_ALT` when unknown.
 pub static ALT_DM: AtomicI32 = AtomicI32::new(NO_ALT);
 pub static HDOP_X10: AtomicU32 = AtomicU32::new(0);
 pub static SPEED_CMS: AtomicU32 = AtomicU32::new(0);

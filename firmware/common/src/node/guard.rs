@@ -22,7 +22,8 @@ use rand_core::{CryptoRng, RngCore};
 const PROBE_WAIT: Duration = Duration::from_secs(60);
 /// An unanswered probe older than this says nothing any more.
 const PROBE_LIFETIME: Duration = Duration::from_secs(3600);
-/// Packets remembered (also the number read back from flash at start).
+/// Opened packets remembered in RAM. Flash may hold more entries than this (see `storage`); they are all read at start
+/// and the newest this many are kept.
 const SEEN: usize = 24;
 
 /// A probe that is waiting for its acknowledgement: the contact, when it was sent and its message ID.

@@ -36,7 +36,8 @@ struct Planned {
     spread: bool,
 }
 
-/// A packet that waited for a reception goes within this many milliseconds after it (random).
+/// A packet that was due while another was being received goes 20 ms plus a random 0 to 399 ms after that reception;
+/// this is the bound of the random part.
 const HOLD_SPREAD_MS: u64 = 400;
 
 /// A channel check that fails counts as busy this many times; after that the packet is sent, so that a
@@ -424,10 +425,7 @@ fn next_wake(queue: &[Planned], rec: Option<&RecRun>, now: Instant) -> Instant {
     }
 }
 
-/// How long the radio listens on each step before it reads the strength (µs).
-/// Measured on the tag (RAK4630, SX1262): while the receiver stays on and only the frequency moves, 1 ms
-/// after each step gives every value (300 µs loses the first); a sweep of 64 steps takes about 100 ms. Setting
-/// the receiver up again on every step took 835 ms per sweep and needed 2 ms.
+/// How long the radio settles on a sweep step that only moves the frequency before it reads the strength (µs).
 const SWEEP_SETTLE_US: u32 = 1000;
 /// A run of sweeps ends by itself after this long, so messages are not missed by accident.
 const SWEEP_MAX: Duration = Duration::from_secs(120);
@@ -470,9 +468,8 @@ async fn measure<RK: RadioKind, D: DelayNs>(lora: &mut LoRa<RK, D>, p: &Params, 
     true
 }
 
-/// After a sweep that was not plain: the chip is reset and set up again as at start-up, so its bandwidth, image
-/// calibration and everything else are what they were. The next listening applies the LoRa settings and calibrates
-/// for them.
+/// Puts the chip back after a sweep that was not plain: standby, then the driver's `init`, tried again every 100 ms
+/// until it succeeds.
 async fn restore<RK: RadioKind, D: DelayNs>(lora: &mut LoRa<RK, D>) {
     let _ = lora.enter_standby().await;
     while lora.init().await.is_err() {
