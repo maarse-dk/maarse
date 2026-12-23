@@ -20,11 +20,13 @@ use security::Security;
 /// The largest notification the `tx` characteristic holds.
 const CHUNK_MAX: usize = 244;
 
+/// The GATT server: only the Nordic UART Service.
 #[gatt_server]
 struct Server {
     nus: NordicUart,
 }
 
+/// The Nordic UART Service and its two characteristics.
 #[gatt_service(uuid = "6e400001-b5a3-f393-e0a9-e50e24dcca9e")]
 struct NordicUart {
     /// The client writes here.
@@ -38,6 +40,10 @@ struct NordicUart {
 /// The HCI controller on top of esp-radio.
 pub type Ble = ExternalController<BleConnector<'static>, 20>;
 
+/// Runs the Bluetooth host: advertises, serves one client at a time and applies a changed code or name.
+///
+/// Sets the `BLE_ACTIVE`, `BLE_CONNECTED` and `BLE_LOST` flags of the bus and drops queued outgoing
+/// frames when a client connects. Returns only if the GATT server cannot be made.
 #[embassy_executor::task]
 pub async fn ble_task(sdc: Ble, mac: [u8; 6], name: &'static str, bonds: maarse_core::blepair::Bonds) {
     maarse_fw_common::bus::BLE_ACTIVE.store(true, core::sync::atomic::Ordering::Relaxed);
@@ -98,6 +104,8 @@ pub async fn ble_task(sdc: Ble, mac: [u8; 6], name: &'static str, bonds: maarse_
     .await;
 }
 
+/// Advertises `name` (the service UUID is in the scan response), waits for a client and returns the
+/// connection with the GATT server attached.
 async fn advertise<'v, 's, C: Controller>(
     name: &str,
     peripheral: &mut Peripheral<'v, C, DefaultPacketPool>,
@@ -128,6 +136,9 @@ async fn advertise<'v, 's, C: Controller>(
 }
 
 /// Data from the client: collect frames and send them to the node.
+///
+/// Writes are refused until the client is allowed (paired). Returns on disconnect, or 600 ms after a
+/// code change that this client did not make, having disconnected it.
 async fn rx_task<C: Controller>(
     server: &Server<'_>,
     conn: &GattConnection<'_, '_, DefaultPacketPool>,
@@ -185,6 +196,9 @@ async fn rx_task<C: Controller>(
 }
 
 /// Events from the node: send them as notifications, as large as the link carries.
+///
+/// Frames that this client may not get are dropped. Returns when a notification fails or takes over
+/// 2 seconds.
 async fn tx_task(server: &Server<'_>, conn: &GattConnection<'_, '_, DefaultPacketPool>) {
     let tx = &server.nus.tx;
     loop {

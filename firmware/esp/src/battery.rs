@@ -26,6 +26,8 @@ type Pin = AdcPin<GPIO1<'static>, ADC1<'static>, AdcCalCurve<ADC1<'static>>>;
 /// The sensor input (GPIO4), when a recipe uses the analogue input.
 pub type Pin4 = AdcPin<GPIO4<'static>, ADC1<'static>, AdcCalCurve<ADC1<'static>>>;
 
+/// Configures ADC1 for the battery pin (2.5 dB) and, when given, the sensor input on GPIO4 (11 dB), both
+/// with curve calibration.
 pub fn setup(
     adc1: ADC1<'static>,
     gpio1: GPIO1<'static>,
@@ -38,7 +40,7 @@ pub fn setup(
     (Adc::new(adc1, cfg), pin, pin4)
 }
 
-/// ADC_CTRL switches the divider on: high on the Heltec V4, low on the V3.
+/// The ADC control pin switches the divider on: high on the Heltec V4, low on the V3.
 fn set_divider(ctrl: &mut Output<'static>, on: bool) {
     if on == cfg!(not(feature = "board-heltec-v3")) {
         ctrl.set_high();
@@ -47,6 +49,8 @@ fn set_divider(ctrl: &mut Output<'static>, on: bool) {
     }
 }
 
+/// Measures the battery every `power::SAMPLE_EVERY_S` seconds, with the divider on only during the
+/// measurement, and reads the sensor input when `ADC_REQ` asks in between.
 #[embassy_executor::task]
 pub async fn battery_task(
     mut adc: Adc<'static, ADC1<'static>, esp_hal::Blocking>,

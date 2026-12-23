@@ -14,6 +14,7 @@ use esp_hal::usb::usb_serial_jtag::UsbSerialJtag;
 use maarse_core::companion::FrameDecoder;
 use maarse_fw_common::bus::{USB_IN, USB_OUT};
 
+/// Runs the frame link over the chip's built-in USB serial port.
 #[cfg(not(feature = "board-heltec-v3"))]
 #[embassy_executor::task]
 pub async fn usb_task(usb: USB_DEVICE<'static>) {
@@ -21,6 +22,7 @@ pub async fn usb_task(usb: USB_DEVICE<'static>) {
     pump(rx, tx).await;
 }
 
+/// Runs the frame link over UART0 at 115200 baud (Heltec V3).
 #[cfg(feature = "board-heltec-v3")]
 #[embassy_executor::task]
 pub async fn usb_task(

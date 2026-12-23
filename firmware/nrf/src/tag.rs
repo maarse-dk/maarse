@@ -50,6 +50,7 @@ const LONG_PRESS_MS: u64 = 3000;
 /// A second click within this time is a double click.
 const DOUBLE_MS: u64 = 350;
 
+/// The blue LED and the buzzer, both driven by [`ui_task`].
 struct Ui {
     blue: Output<'static>,
     pwm: Peri<'static, PWM0>,
@@ -57,6 +58,7 @@ struct Ui {
 }
 
 impl Ui {
+    /// Blinks the blue LED `times` times, `on_ms` lit and `off_ms` dark.
     async fn blink(&mut self, on_ms: u64, off_ms: u64, times: u32) {
         for _ in 0..times {
             self.blue.set_high();
@@ -84,14 +86,15 @@ impl Ui {
         Timer::after_millis(ms).await;
     }
 
+    /// Plays the notes (frequency in Hz, milliseconds) one after another.
     async fn melody(&mut self, notes: &[(u32, u64)]) {
         for &(hz, ms) in notes {
             self.note(hz, ms).await;
         }
     }
 
-    /// Plays a tune to its end. An urgent one takes its place, others are dropped.
-    /// True when the button was pressed: that stops the tune.
+    /// Plays a tune to its end. An urgent or an empty one takes its place, others are dropped.
+    /// True when the button was pressed: that stops the tune. Muted, it only blinks.
     async fn play(&mut self, mut tune: bus::Tune, button: &mut Input<'static>) -> bool {
         let pressed = loop {
             if tune.notes.is_empty() {
@@ -131,6 +134,8 @@ impl Ui {
         self.blink(60, 80, 3).await;
     }
 
+    /// The status blink: five fast for a dead radio, one long for a low battery, two with a phone on
+    /// Bluetooth, else one short.
     async fn heartbeat(&mut self) {
         let batt = power::BATTERY_MV.load(Relaxed);
         let ext = power::EXT_POWER.load(Relaxed) == 1;
@@ -158,6 +163,7 @@ impl Ui {
         self.blink(250, 250, n).await;
     }
 
+    /// Mutes or unmutes the buzzer: two blinks for muted, two notes for unmuted.
     async fn toggle_mute(&mut self) {
         let muted = !MUTED.load(Relaxed);
         MUTED.store(muted, Relaxed);
@@ -205,6 +211,7 @@ pub async fn ui_task(blue: Output<'static>, pwm: Peri<'static, PWM0>, buzzer: Pe
     }
 }
 
+/// Acts on a press: held it powers off, a double click toggles mute, one click shows the battery.
 async fn handle_button(ui: &mut Ui, button: &mut Input<'static>) {
     Timer::after_millis(30).await; // contact bounce
     if button.is_high() {

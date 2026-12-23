@@ -1,40 +1,40 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-firmware/nrf-boot/.cargo/config.toml	<file>	1	file	2b0f0ea3d6fe	2b0f0ea3d6fe	listed
-firmware/nrf-boot/Cargo.toml	<file>	1	file	e23dc6205dbb	e23dc6205dbb	listed
-firmware/nrf-boot/build.rs	<top>	1	top	5e0aeb20bbf1	06fd78b390f4	listed
-firmware/nrf-boot/build.rs	main	1	function	e8eb74cc5bab	25bd175d1898	listed
-firmware/nrf-boot/src/main.rs	<top>	1	top	d54cff022cf5	907bb1c2af7e	listed
-firmware/nrf-boot/src/main.rs	DFU_MAGIC_UF2	1	const	5b8b0c7ab1e8	c5449b9e266b	listed
-firmware/nrf-boot/src/main.rs	Flash	1	type	2c3e80eb34fa	32c7c7a7c090	listed
-firmware/nrf-boot/src/main.rs	Flash::ERASE_SIZE	1	const	88f036c24781	26eb5ad06e5a	listed
-firmware/nrf-boot/src/main.rs	Flash::READ_SIZE	1	const	36a4e84eb8d3	cce4d7e3eff0	listed
-firmware/nrf-boot/src/main.rs	Flash::WRITE_SIZE	1	const	b6cf136469a1	97cca2a5125c	listed
-firmware/nrf-boot/src/main.rs	Flash::capacity	1	function	ddcf1894ea0f	c3c04e3e57c2	listed
-firmware/nrf-boot/src/main.rs	Flash::erase	1	function	255794a6ad71	e0cf36258556	listed
-firmware/nrf-boot/src/main.rs	Flash::read	1	function	d97b069c38cf	cdf0d91595b4	listed
-firmware/nrf-boot/src/main.rs	Flash::write	1	function	fb47ecb236c0	d0104375a732	listed
-firmware/nrf-boot/src/main.rs	HardFault	1	function	969f7899518b	4522929941db	listed
-firmware/nrf-boot/src/main.rs	NVMC_CONFIG	1	const	7565a260b2a5	6341258c642c	listed
-firmware/nrf-boot/src/main.rs	NVMC_ERASEPAGE	1	const	5c8cc3f6346b	12f776270921	listed
-firmware/nrf-boot/src/main.rs	NVMC_READY	1	const	cdba227b7f06	07f5c54fb035	listed
-firmware/nrf-boot/src/main.rs	POWER_GPREGRET	1	const	064027ca6364	a245e6b685a8	listed
-firmware/nrf-boot/src/main.rs	Refused	1	type	dd54e889df76	f47e8ff73910	listed
-firmware/nrf-boot/src/main.rs	Refused::kind	1	function	584b5304d434	9db518aa989a	listed
-firmware/nrf-boot/src/main.rs	WDT_CONFIG	1	const	36205aac99e9	fa55a3f930ed	listed
-firmware/nrf-boot/src/main.rs	WDT_CRV	1	const	e777aba4c494	e9ebe9a84534	listed
-firmware/nrf-boot/src/main.rs	WDT_RELOAD	1	const	2535979e745f	09f414b10432	listed
-firmware/nrf-boot/src/main.rs	WDT_RR0	1	const	d64fadadc11d	2c73282c60ac	listed
-firmware/nrf-boot/src/main.rs	WDT_TASKS_START	1	const	eae3f4f46cee	1817cf36c035	listed
-firmware/nrf-boot/src/main.rs	WIPE_MAGIC	1	const	f0ff328e7ff2	11d29cddf8f8	listed
-firmware/nrf-boot/src/main.rs	_	1	const	feb19450aaa1	bea7856bcef1	listed
-firmware/nrf-boot/src/main.rs	feed	1	function	379592629d5c	4e3bbc76c86c	listed
-firmware/nrf-boot/src/main.rs	impl ErrorType for Flash	1	type	eca96d9b7769	edb6b9b7ee74	listed
-firmware/nrf-boot/src/main.rs	impl NorFlash for Flash	1	type	35da35a9ed3d	4fe269673fff	listed
-firmware/nrf-boot/src/main.rs	impl NorFlashError for Refused	1	type	e41a46c1ae4f	59e5e53f4fcb	listed
-firmware/nrf-boot/src/main.rs	impl ReadNorFlash for Flash	1	type	d1398990f4b4	1b0ba9b88fd9	listed
-firmware/nrf-boot/src/main.rs	main	1	function	1ea3155942cd	2bb31440f72e	listed
-firmware/nrf-boot/src/main.rs	mode	1	function	c1064efb5704	4300f43e18de	listed
-firmware/nrf-boot/src/main.rs	panic	1	function	0ae7fc35d00a	698dd9c4dfc8	listed
-firmware/nrf-boot/src/main.rs	usb_drive	1	function	3e75b85ef07a	a78a4e5e77c3	listed
-firmware/nrf-boot/src/main.rs	wait	1	function	6d478de0f936	0b9c9b0e135f	listed
-firmware/nrf-boot/src/main.rs	writable	1	function	4973b5383cc9	0fffef367114	listed
+firmware/nrf-boot/.cargo/config.toml	<file>	1	file	2b0f0ea3d6fe	2b0f0ea3d6fe	read	reader-fwb-B		not needed
+firmware/nrf-boot/Cargo.toml	<file>	1	file	e23dc6205dbb	e23dc6205dbb	read	reader-fwb-B		comment
+firmware/nrf-boot/build.rs	<top>	1	top	5e0aeb20bbf1	06fd78b390f4	read	reader-fwb-B		not needed
+firmware/nrf-boot/build.rs	main	1	function	872b1651a087	25bd175d1898	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	<top>	1	top	d54cff022cf5	907bb1c2af7e	read	reader-fwb-B		comment
+firmware/nrf-boot/src/main.rs	DFU_MAGIC_UF2	1	const	5b8b0c7ab1e8	c5449b9e266b	read	reader-fwb-B		comment
+firmware/nrf-boot/src/main.rs	Flash	1	type	2c3e80eb34fa	32c7c7a7c090	read	reader-fwb-B		comment
+firmware/nrf-boot/src/main.rs	Flash::ERASE_SIZE	1	const	88f036c24781	26eb5ad06e5a	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	Flash::READ_SIZE	1	const	36a4e84eb8d3	cce4d7e3eff0	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	Flash::WRITE_SIZE	1	const	b6cf136469a1	97cca2a5125c	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	Flash::capacity	1	function	542979229e7c	c3c04e3e57c2	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	Flash::erase	1	function	1b2bd15ece54	e0cf36258556	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	Flash::read	1	function	70d84b70538f	cdf0d91595b4	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	Flash::write	1	function	3c300dc36cc0	d0104375a732	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	HardFault	1	function	d8f58d450c4e	4522929941db	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	NVMC_CONFIG	1	const	7565a260b2a5	6341258c642c	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	NVMC_ERASEPAGE	1	const	5c8cc3f6346b	12f776270921	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	NVMC_READY	1	const	cdba227b7f06	07f5c54fb035	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	POWER_GPREGRET	1	const	064027ca6364	a245e6b685a8	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	Refused	1	type	6639eb36b8aa	f47e8ff73910	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	Refused::kind	1	function	fad9b64d3899	9db518aa989a	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	WDT_CONFIG	1	const	36205aac99e9	fa55a3f930ed	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	WDT_CRV	1	const	e777aba4c494	e9ebe9a84534	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	WDT_RELOAD	1	const	2535979e745f	09f414b10432	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	WDT_RR0	1	const	d64fadadc11d	2c73282c60ac	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	WDT_TASKS_START	1	const	eae3f4f46cee	1817cf36c035	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	WIPE_MAGIC	1	const	f0ff328e7ff2	11d29cddf8f8	read	reader-fwb-B		comment
+firmware/nrf-boot/src/main.rs	_	1	const	feb19450aaa1	bea7856bcef1	read	reader-fwb-B		comment
+firmware/nrf-boot/src/main.rs	feed	1	function	cc0536c5d2bf	4e3bbc76c86c	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	impl ErrorType for Flash	1	type	eca96d9b7769	edb6b9b7ee74	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	impl NorFlash for Flash	1	type	35da35a9ed3d	4fe269673fff	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	impl NorFlashError for Refused	1	type	e41a46c1ae4f	59e5e53f4fcb	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	impl ReadNorFlash for Flash	1	type	d1398990f4b4	1b0ba9b88fd9	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	main	1	function	eb9895718121	2bb31440f72e	read	reader-fwb-B		comment
+firmware/nrf-boot/src/main.rs	mode	1	function	0049d721dab0	4300f43e18de	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	panic	1	function	702697035f3f	698dd9c4dfc8	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	usb_drive	1	function	d8d3c6dcdace	a78a4e5e77c3	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	wait	1	function	919beba9be3b	0b9c9b0e135f	read	reader-fwb-B		not needed
+firmware/nrf-boot/src/main.rs	writable	1	function	4973b5383cc9	0fffef367114	read	reader-fwb-B		comment

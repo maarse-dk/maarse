@@ -4,7 +4,7 @@
 //! and keeps one TCP connection to a maarse-host (`peer`, `host:port`), framed
 //! like the hosts' backbone: `length (u16 LE) | packet`. The node connects
 //! out, so it works behind a phone hotspot (NAT); the host needs `--listen`
-//! (configure `--listen`) reachable from the network, e.g. over a VPN or a
+//! reachable from the network, e.g. over a VPN or a
 //! forwarded port.
 //!
 //! Packets flow to and from the node through `bus::NET_RX` / `bus::NET_TX`;
@@ -60,6 +60,7 @@ async fn ota_from_host(frame: &[u8]) {
     }
 }
 
+/// Publishes the Wi-Fi state on the bus.
 fn set_state(s: u8) {
     WIFI_STATE.store(s as u32, Relaxed);
 }
@@ -101,6 +102,7 @@ pub fn start(spawner: &Spawner, wifi: esp_hal::peripherals::WIFI<'static>, setti
     true
 }
 
+/// The station setup from the saved name and password (open without one); `None` if either cannot be used.
 fn station_config(s: &WifiSettings) -> Option<Config> {
     let ssid = core::str::from_utf8(&s.ssid).ok()?.try_into().ok()?;
     let auth = if s.password.is_empty() {
@@ -112,6 +114,7 @@ fn station_config(s: &WifiSettings) -> Option<Config> {
     Some(Config::Station(StationConfig::default().with_ssid(ssid).with_authentication(auth)))
 }
 
+/// Runs the network stack for ever.
 #[embassy_executor::task]
 async fn net_task(mut runner: Runner<'static, Interface>) -> ! {
     runner.run().await
@@ -141,7 +144,9 @@ fn split_peer(peer: &str) -> (&str, u16) {
     }
 }
 
-/// Keeps the TCP backbone link to the peer up.
+/// Keeps the TCP link up: connects to the peer, or with `listen:<port>` waits for a host to connect.
+///
+/// The connecting host is not authenticated.
 #[embassy_executor::task]
 async fn link_task(stack: Stack<'static>, peer: heapless::Vec<u8, 64>, modem: bool, key: Option<[u8; 32]>) -> ! {
     static RX: StaticCell<[u8; 2048]> = StaticCell::new();
@@ -191,6 +196,7 @@ async fn link_task(stack: Stack<'static>, peer: heapless::Vec<u8, 64>, modem: bo
     }
 }
 
+/// The peer's address: an IPv4 address as written, else a DNS lookup.
 async fn resolve(stack: Stack<'static>, host: &str) -> Option<IpAddress> {
     if let Ok(ip) = host.parse::<Ipv4Address>() {
         return Some(IpAddress::Ipv4(ip));
@@ -202,16 +208,16 @@ async fn resolve(stack: Stack<'static>, host: &str) -> Option<IpAddress> {
 /// backbone peer (as a length it would be 19 789, larger than any packet).
 const MODEM_HELLO: [u8; 2] = *b"MM";
 
-/// Moves packets both ways until the connection fails.
-///
-/// Backbone (node mode): `length (u16 LE) | packet` both ways.
-/// Modem mode: after `MM`, to the host `length | snr (i8) | packet` (heard
-/// over LoRa), from the host `length | packet` (to send over LoRa).
 /// The answer to a host's modem-key challenge, from the reading side to the
 /// writing side of the link.
 static ANSWER: embassy_sync::signal::Signal<embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex, [u8; 16]> =
     embassy_sync::signal::Signal::new();
 
+/// Moves packets both ways until the connection fails.
+///
+/// Backbone (node mode): `length (u16, little-endian) | packet` both ways.
+/// Modem mode: after `MM`, to the host `length | snr (i8) | packet` (heard
+/// over LoRa), from the host `length | packet` (to send over LoRa).
 async fn run_link(socket: &mut TcpSocket<'_>, modem: bool, key: Option<&[u8; 32]>) {
     ANSWER.reset();
     let (mut reader, mut writer) = socket.split();
@@ -319,6 +325,7 @@ async fn run_link(socket: &mut TcpSocket<'_>, modem: bool, key: Option<&[u8; 32]
     }
 }
 
+/// Fills `buf` from the socket; `None` if the connection ends or fails first.
 async fn read_exact(r: &mut embassy_net::tcp::TcpReader<'_>, mut buf: &mut [u8]) -> Option<()> {
     while !buf.is_empty() {
         match r.read(buf).await {
@@ -329,6 +336,7 @@ async fn read_exact(r: &mut embassy_net::tcp::TcpReader<'_>, mut buf: &mut [u8])
     Some(())
 }
 
+/// Writes all of `buf`; `None` if the connection fails.
 async fn write_all(w: &mut embassy_net::tcp::TcpWriter<'_>, mut buf: &[u8]) -> Option<()> {
     while !buf.is_empty() {
         match w.write(buf).await {

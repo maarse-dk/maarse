@@ -31,4 +31,5 @@ pub const TONES_ADDR: u32 = 0xF2000;
 const _: () = assert!(TONES_ADDR >= maarse_nrfboot::map::BOOT_LOG + 0x1000 && TONES_ADDR + 0x1000 <= maarse_nrfboot::map::BOOTLOADER);
 const _: () = assert!(SPARE_ADDR >= SENSOR_ADDR + 0x1000 && SPARE_ADDR + 0x1000 <= maarse_nrfboot::map::OTA_META);
 
+/// The node's stored data in the internal flash.
 pub type Flash = FlashSettings<Nvmc<'static>>;

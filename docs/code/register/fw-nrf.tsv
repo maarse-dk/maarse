@@ -1,188 +1,188 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-firmware/nrf/.cargo/config.toml	<file>	1	file	98c83da5338e	98c83da5338e	listed
-firmware/nrf/Cargo.toml	<file>	1	file	8e3bf948fff6	8e3bf948fff6	listed
-firmware/nrf/build.rs	<top>	1	top	fa2d949cc8ce	53dc67b52113	listed
-firmware/nrf/build.rs	main	1	function	f8d3ddb24a09	60edb4ba2e43	listed
-firmware/nrf/src/battery.rs	<top>	1	top	9d0389e7089c	1ec7ef9d87a3	listed
-firmware/nrf/src/battery.rs	DIVIDER_X1000	1	const	d5f509aac432	d1e191ce50c4	listed
-firmware/nrf/src/battery.rs	DIVIDER_X1000	2	const	1ca03bbb209a	0dc978fa132c	listed
-firmware/nrf/src/battery.rs	DIVIDER_X1000	3	const	eb39b6479d4a	422ae85ae886	listed
-firmware/nrf/src/battery.rs	battery_task	1	function	1766267debc8	58e79d7efe72	listed
-firmware/nrf/src/battery.rs	vbus_present	1	function	85d0c0a37a5d	1dafb0ba7a54	listed
-firmware/nrf/src/ble.rs	<top>	1	top	0368a44b275a	b46153f986ee	listed
-firmware/nrf/src/ble.rs	CHUNK_MAX	1	const	6d70fd641b79	867f29c3c3a9	listed
-firmware/nrf/src/ble.rs	NordicUart	1	type	f4179cfc620a	0e87bd6b1b1f	listed
-firmware/nrf/src/ble.rs	Server	1	type	ce4df4d67366	0f9a3e4c6f08	listed
-firmware/nrf/src/ble.rs	advertise	1	function	4b562d180bf4	4f8f8bf6457f	listed
-firmware/nrf/src/ble.rs	ble_task	1	function	7a0e41a86b59	bf33ddb70939	listed
-firmware/nrf/src/ble.rs	rx_task	1	function	9f347f2e8047	3119c78fe876	listed
-firmware/nrf/src/ble.rs	tx_task	1	function	611834522767	50603ff710de	listed
-firmware/nrf/src/gfsk_lab.rs	<top>	1	top	4add7769cf8c	eade8068f3d6	listed
-firmware/nrf/src/gfsk_lab.rs	CMD	1	const	13ee1da06cbd	791b1770e761	listed
-firmware/nrf/src/gfsk_lab.rs	Cfg	1	type	ee3a016be6b8	043d977e4461	listed
-firmware/nrf/src/gfsk_lab.rs	END_SEQ	1	const	cb835923a241	c2a05d3d4706	listed
-firmware/nrf/src/gfsk_lab.rs	FXTAL	1	const	b802e0ce4b6d	cfec02973483	listed
-firmware/nrf/src/gfsk_lab.rs	Line	1	type	ec05d5b80692	c6b347c1a517	listed
-firmware/nrf/src/gfsk_lab.rs	OUT	1	const	a6258f4ff40f	6ba04e35df5b	listed
-firmware/nrf/src/gfsk_lab.rs	RxStats	1	type	73bd833deb6b	cbcc68ea7bd7	listed
-firmware/nrf/src/gfsk_lab.rs	SYNC_BITS	1	const	547a99b1d8ad	c5c347784adf	listed
-firmware/nrf/src/gfsk_lab.rs	Sx	1	type	6125fc613a90	2e8dc4ebe522	listed
-firmware/nrf/src/gfsk_lab.rs	check	1	function	c4fea60d9971	388957884a9b	listed
-firmware/nrf/src/gfsk_lab.rs	clear_irq	1	function	37f6908feeff	2ba406417668	listed
-firmware/nrf/src/gfsk_lab.rs	cmd	1	function	a3badc1c9627	0761d1d285b4	listed
-firmware/nrf/src/gfsk_lab.rs	enter_uf2_bootloader	1	function	ee74a8ad6951	a318bad9ca98	listed
-firmware/nrf/src/gfsk_lab.rs	fill	1	function	f6d3301651ae	67b12c1c2d3b	listed
-firmware/nrf/src/gfsk_lab.rs	fmt_line	1	function	8ac1f3e98ba2	41ddba1298ae	listed
-firmware/nrf/src/gfsk_lab.rs	gfsk_setup	1	function	16d65291b5e3	ec85057fcd29	listed
-firmware/nrf/src/gfsk_lab.rs	irq_flags	1	function	76e40019ee72	d39940d57052	listed
-firmware/nrf/src/gfsk_lab.rs	lab_task	1	function	084bf9c8c369	5b6398851d3a	listed
-firmware/nrf/src/gfsk_lab.rs	lora_check	1	function	8fd0ad5fd933	9bc90d9211d4	listed
-firmware/nrf/src/gfsk_lab.rs	num	1	function	1056aefb3d31	e29d803c230b	listed
-firmware/nrf/src/gfsk_lab.rs	rssi_scan	1	function	5b9fc4d587db	7949ce9982c1	listed
-firmware/nrf/src/gfsk_lab.rs	run_rx	1	function	0f56df033301	a5d9dd80d397	listed
-firmware/nrf/src/gfsk_lab.rs	run_tx	1	function	41080875725c	78bc1ed4c525	listed
-firmware/nrf/src/gfsk_lab.rs	say	1	function	e802666078a8	2a4ec114b8b0	listed
-firmware/nrf/src/gfsk_lab.rs	say	2	macro	cc6d3e1fecdd	0e5b6fb72306	listed
-firmware/nrf/src/gfsk_lab.rs	say_w	1	function	f41c0cc0c46f	6c66048e9410	listed
-firmware/nrf/src/gfsk_lab.rs	usb_task	1	function	2133ee5004fa	f6c7ab9f6d51	listed
-firmware/nrf/src/main.rs	<top>	1	top	07d1f18d15a9	515181b5f19a	listed
-firmware/nrf/src/main.rs	<top>	2	top	f1ae7d957a1c	94b5e868be32	listed
-firmware/nrf/src/main.rs	HardFault	1	function	83e9f5ef8d55	8c81427cdc41	listed
-firmware/nrf/src/main.rs	main	1	function	66111653c7e7	9ce0710db36b	listed
-firmware/nrf/src/main.rs	mpsl_task	1	function	b11f383a1224	bb18115af2c2	listed
-firmware/nrf/src/main.rs	panic	1	function	696a2e3f5017	698dd9c4dfc8	listed
-firmware/nrf/src/main.rs	radio_selftest	1	function	81c0babea95a	78b788458770	listed
-firmware/nrf/src/main.rs	restart_task	1	function	e8ec232e8232	13995c14ee94	listed
-firmware/nrf/src/main.rs	temp_task	1	function	f75c2100c4b1	cf161636b7e9	listed
-firmware/nrf/src/ota.rs	<top>	1	top	e8904ffdd925	94cc5492474f	listed
-firmware/nrf/src/ota.rs	BOARD	1	const	78208ad69f3a	c819db5504bf	listed
-firmware/nrf/src/ota.rs	BOARD	2	const	0222af3a53da	0311a3f4d0df	listed
-firmware/nrf/src/ota.rs	BOARD	3	const	e04839d7c24c	31fe2525f04e	listed
-firmware/nrf/src/ota.rs	buffers	1	function	51cc895ea29f	f2452454dbd9	listed
-firmware/nrf/src/ota.rs	config	1	function	94673db30ea8	e09ebb1c99cb	listed
-firmware/nrf/src/ota.rs	finish	1	function	21b445b54aee	0401d62796a5	listed
-firmware/nrf/src/ota.rs	install	1	function	5dc2b9fcdc4f	ed7c944ea0fe	listed
-firmware/nrf/src/ota.rs	restart	1	function	a567099e98b0	b982c674039c	listed
-firmware/nrf/src/radio.rs	<top>	1	top	3631606adb04	8c895c9c6517	listed
-firmware/nrf/src/radio.rs	Radio	1	type	6a9e0a44bbd4	1c5697d4b504	listed
-firmware/nrf/src/radio.rs	radio_task	1	function	26056a054489	ffa9f0625d3c	listed
-firmware/nrf/src/sensor.rs	<top>	1	top	f825ea0d37c2	dd1dd0fa989b	listed
-firmware/nrf/src/sensor.rs	Pins	1	type	57c5e43d7caf	202cdc2f2e71	listed
-firmware/nrf/src/sensor.rs	Pins::analog	1	function	38cccf25974f	ac20bce5e36d	listed
-firmware/nrf/src/sensor.rs	Pins::drive	1	function	c5f527cd09a8	b6dc2045fc43	listed
-firmware/nrf/src/sensor.rs	Pins::i2c	1	function	f8c2e7cbe6bc	1bce8006abcf	listed
-firmware/nrf/src/sensor.rs	Pins::output	1	function	37ba1156d57d	eb471d8f5851	listed
-firmware/nrf/src/sensor.rs	Pins::pin	1	function	62924ef46277	f26cca8c8da3	listed
-firmware/nrf/src/sensor.rs	Pins::pin	2	function	eaa1094490d9	8d6f9ed9bd11	listed
-firmware/nrf/src/sensor.rs	impl Board for Pins	1	type	492a699d5029	d873d499200e	listed
-firmware/nrf/src/sensor.rs	impl Pins	1	type	7800d46b3038	e6e9246c0951	listed
-firmware/nrf/src/sensor.rs	pull	1	function	97dd9e1ca2c3	85705cc60759	listed
-firmware/nrf/src/sensor.rs	sensor_task	1	function	48cf11ac664a	de1c42a91fa3	listed
-firmware/nrf/src/sensor.rs	wait_wake	1	function	824a5dfde61a	8c574fdb3344	listed
-firmware/nrf/src/sensor.rs	wait_wake	2	function	7367a86efed2	9e1eabf77631	listed
-firmware/nrf/src/sensor.rs	wait_wake::one	1	function	3eedcb4cfeac	0c50eae36d6f	listed
-firmware/nrf/src/storage.rs	<top>	1	top	910addea2a7f	442346e414ab	listed
-firmware/nrf/src/storage.rs	CFG_ADDR	1	const	b97921427bd4	eec8c8095fb5	listed
-firmware/nrf/src/storage.rs	Flash	1	type	11563aec4a2d	8de62db64037	listed
-firmware/nrf/src/storage.rs	KNOWN_ADDR	1	const	7ad76278ea9c	11cf22564b14	listed
-firmware/nrf/src/storage.rs	MAIL_START	1	const	d6d351913d47	c3c45900e47e	listed
-firmware/nrf/src/storage.rs	SENSOR_ADDR	1	const	d21ce785c4f2	4714a186d9f5	listed
-firmware/nrf/src/storage.rs	SPARE_ADDR	1	const	1959bf26354b	e4ae850645e2	listed
-firmware/nrf/src/storage.rs	TONES_ADDR	1	const	6b5ca15b616c	06bd1d621501	listed
-firmware/nrf/src/storage.rs	_	1	const	acf2477d3fe3	e44c971f642d	listed
-firmware/nrf/src/storage.rs	_	2	const	f4a9a2d6cd27	b2cbcad22f6c	listed
-firmware/nrf/src/tag.rs	<top>	1	top	d639dce521dd	d83128db9c4e	listed
-firmware/nrf/src/tag.rs	BEAT_S	1	const	6be8623cd19b	5efc9e81838f	listed
-firmware/nrf/src/tag.rs	DOUBLE_MS	1	const	786085cd1bc4	9bed78347089	listed
-firmware/nrf/src/tag.rs	LONG_PRESS_MS	1	const	91fae140a2e1	42af2adf8467	listed
-firmware/nrf/src/tag.rs	LOW_BATTERY_MV	1	const	2387f61f07f6	188e95ef4aba	listed
-firmware/nrf/src/tag.rs	MUTED	1	const	441047cdd5c9	80884e6aad10	listed
-firmware/nrf/src/tag.rs	RADIO_FAILED	1	const	a4907a2243ec	80884e6aad10	listed
-firmware/nrf/src/tag.rs	Ui	1	type	d5c5d59cbcaf	bb43138da305	listed
-firmware/nrf/src/tag.rs	Ui::blink	1	function	b4d7a34c5ec0	b5580279cb45	listed
-firmware/nrf/src/tag.rs	Ui::heartbeat	1	function	d0301f389a5e	5f2ad7c50e7e	listed
-firmware/nrf/src/tag.rs	Ui::melody	1	function	25b0f25eb9f6	c8db151a15e6	listed
-firmware/nrf/src/tag.rs	Ui::note	1	function	afbbc7762f12	cc1e5d7dbee1	listed
-firmware/nrf/src/tag.rs	Ui::on_message	1	function	a4fedccad943	bca07244d5b7	listed
-firmware/nrf/src/tag.rs	Ui::play	1	function	72e8b8616060	b34311940bd6	listed
-firmware/nrf/src/tag.rs	Ui::show_battery	1	function	653843d18d65	e5f5a674c0c5	listed
-firmware/nrf/src/tag.rs	Ui::toggle_mute	1	function	536bf8326baa	5bc60b522d42	listed
-firmware/nrf/src/tag.rs	gps_task	1	function	b4c6528e261f	3c5188340815	listed
-firmware/nrf/src/tag.rs	handle_button	1	function	41ad567c6819	97ee57738549	listed
-firmware/nrf/src/tag.rs	impl Ui	1	type	5df958e0df84	a9bd0c58d109	listed
-firmware/nrf/src/tag.rs	power_off	1	function	9adda708dc83	1fe3fb969e64	listed
-firmware/nrf/src/tag.rs	ui_task	1	function	621a7d2059ee	69865865476a	listed
-firmware/nrf/src/tft.rs	<top>	1	top	d2939d34bdd1	cf1fe07ac222	listed
-firmware/nrf/src/tft.rs	ACCENT	1	const	b5b7932b319f	54fcc8673f17	listed
-firmware/nrf/src/tft.rs	BACKLIGHT_OFF_AFTER	1	const	8e05670b78e5	bbaa24ff5f7c	listed
-firmware/nrf/src/tft.rs	BAD	1	const	e7c6ac6780b1	7c8c39b0032a	listed
-firmware/nrf/src/tft.rs	BANDS	1	const	bb3564023be6	cb84e9583a3e	listed
-firmware/nrf/src/tft.rs	BAND_BUF	1	const	3ee6f8185d4e	766f93f46bda	listed
-firmware/nrf/src/tft.rs	BAND_H	1	const	adbda5742c88	7e725bf2e3cd	listed
-firmware/nrf/src/tft.rs	BAR	1	const	56d680aac4c2	41824f44db55	listed
-firmware/nrf/src/tft.rs	BG	1	const	4fee09c7584f	f0f1b93c8662	listed
-firmware/nrf/src/tft.rs	BOOT_SCREEN	1	const	a2e9c7ba22bb	c1206811921a	listed
-firmware/nrf/src/tft.rs	Band	1	type	44470ea72771	1c1be53ae935	listed
-firmware/nrf/src/tft.rs	Band::clear	1	function	44450dd95f42	f1a0527323ae	listed
-firmware/nrf/src/tft.rs	Band::draw_iter	1	function	2c5dbb5cd51a	8701c8217719	listed
-firmware/nrf/src/tft.rs	Band::fill_solid	1	function	d3c1c1ceca77	56b803c4ce9b	listed
-firmware/nrf/src/tft.rs	Band::size	1	function	7532a8207a49	9cc383e925b2	listed
-firmware/nrf/src/tft.rs	COL0	1	const	9b8c8b57046d	d2826bbe028c	listed
-firmware/nrf/src/tft.rs	DIM	1	const	fa960ec02209	08846fe146f6	listed
-firmware/nrf/src/tft.rs	GOOD	1	const	0911f0c7605b	8aa1f38df624	listed
-firmware/nrf/src/tft.rs	H	1	const	c18f19e02208	f77784b818dc	listed
-firmware/nrf/src/tft.rs	NEW_MESSAGE_FOR	1	const	802b9a534b55	79a0f22a507d	listed
-firmware/nrf/src/tft.rs	PAGES	1	const	564e9ae5da18	14a16bad9b77	listed
-firmware/nrf/src/tft.rs	PAGE_BOOT	1	const	3f788beb66d6	dacb6fd5d7f9	listed
-firmware/nrf/src/tft.rs	PAGE_HOME	1	const	ae554f794116	4481c736f903	listed
-firmware/nrf/src/tft.rs	PAGE_MESSAGES	1	const	67605e17a5a6	064dea644ef8	listed
-firmware/nrf/src/tft.rs	PAGE_RADIO	1	const	b114556b6729	b5ddea0dfb3d	listed
-firmware/nrf/src/tft.rs	PAGE_SIGNAL	1	const	07fe2789f827	6c9821ca7495	listed
-firmware/nrf/src/tft.rs	PAGE_SYSTEM	1	const	355922ac39bc	5bd122618d9e	listed
-firmware/nrf/src/tft.rs	Panel	1	type	29bf380fc77e	0286d9242d91	listed
-firmware/nrf/src/tft.rs	Panel::blit	1	function	4a7067f763bd	ffba625bf714	listed
-firmware/nrf/src/tft.rs	Panel::cmd	1	function	bd36de090f1e	9b8b1fe58ae6	listed
-firmware/nrf/src/tft.rs	Panel::init	1	function	63f45bad1bd4	0abfc58cd7d5	listed
-firmware/nrf/src/tft.rs	Panel::on	1	function	500161a33e01	76fa4f8663b7	listed
-firmware/nrf/src/tft.rs	ROW0	1	const	51889c0f75bd	37ee1f9e7615	listed
-firmware/nrf/src/tft.rs	Snap	1	type	ae23f5786b4f	a33bc4e0f59c	listed
-firmware/nrf/src/tft.rs	Str	1	type	27350217459a	3750f295cd85	listed
-firmware/nrf/src/tft.rs	TEXT	1	const	a222afc3206a	587f4da0b83e	listed
-firmware/nrf/src/tft.rs	VERSION	1	const	9e775901b845	b02198806d84	listed
-firmware/nrf/src/tft.rs	W	1	const	a7d07e159eb3	78a21c33b9b7	listed
-firmware/nrf/src/tft.rs	WARN	1	const	4cf0584406e1	cdf38c0f75ac	listed
-firmware/nrf/src/tft.rs	ago	1	function	788796fdcf15	04857edc5285	listed
-firmware/nrf/src/tft.rs	battery_colour	1	function	0ce535b62c10	6149925c2cbc	listed
-firmware/nrf/src/tft.rs	battery_percent	1	function	b800cd0963bb	7cb637a515d9	listed
-firmware/nrf/src/tft.rs	draw	1	function	80f4bc2ce383	29042f3ac2ef	listed
-firmware/nrf/src/tft.rs	home	1	function	938e2f4d5dc9	61fc26da4d05	listed
-firmware/nrf/src/tft.rs	impl DrawTarget for Band	1	type	d82657ad03b4	561749add972	listed
-firmware/nrf/src/tft.rs	impl OriginDimensions for Band	1	type	11b757f76151	3c6052558d92	listed
-firmware/nrf/src/tft.rs	impl Panel	1	type	51d2f59519cb	365ece958eca	listed
-firmware/nrf/src/tft.rs	messages	1	function	1896958bac61	f0c0c853cfa5	listed
-firmware/nrf/src/tft.rs	outline	1	function	52c09db61735	ee52d7cb6adc	listed
-firmware/nrf/src/tft.rs	paint	1	function	4c3eafdaa4fa	87e64ba15755	listed
-firmware/nrf/src/tft.rs	radio	1	function	c33cec4e6e32	e4946a530ae3	listed
-firmware/nrf/src/tft.rs	rect	1	function	da9d3ab768a6	5374a5a9092b	listed
-firmware/nrf/src/tft.rs	role_name	1	function	f57d193a5d8f	1a60a5a71b6a	listed
-firmware/nrf/src/tft.rs	signal	1	function	0aa27d3c5f02	4a6168fe138f	listed
-firmware/nrf/src/tft.rs	snapshot	1	function	976dc2e0510b	06e1014082f5	listed
-firmware/nrf/src/tft.rs	snr_colour	1	function	4f0b0135d91f	ccdff0b6e74a	listed
-firmware/nrf/src/tft.rs	system	1	function	62a81ac5bde8	b6c61974ffce	listed
-firmware/nrf/src/tft.rs	text	1	function	9117ebee2630	9e6c07a05b48	listed
-firmware/nrf/src/tft.rs	tft_task	1	function	55b5145746b0	17e3b386a612	listed
-firmware/nrf/src/usb.rs	<top>	1	top	1fb5613dd887	d715a5a9db06	listed
-firmware/nrf/src/usb.rs	enter_uf2_bootloader	1	function	967fbc040de8	a318bad9ca98	listed
-firmware/nrf/src/usb.rs	usb_task	1	function	b83866cdb857	46410e0c4880	listed
-firmware/nrf/src/watchdog.rs	<top>	1	top	c800cec7a6e1	f4c147af85ce	listed
-firmware/nrf/src/watchdog.rs	RELOAD	1	const	f54bacc02a0c	000ee7734aa7	listed
-firmware/nrf/src/watchdog.rs	WDT_CONFIG	1	const	36205aac99e9	fa55a3f930ed	listed
-firmware/nrf/src/watchdog.rs	WDT_CRV	1	const	e777aba4c494	e9ebe9a84534	listed
-firmware/nrf/src/watchdog.rs	WDT_RR0	1	const	d2c259ab9e30	9bc8c90daa4e	listed
-firmware/nrf/src/watchdog.rs	WDT_TASKS_START	1	const	eae3f4f46cee	1817cf36c035	listed
-firmware/nrf/src/watchdog.rs	_	1	const	0474a997f229	14fa9f44e590	listed
-firmware/nrf/src/watchdog.rs	app_up	1	function	770591f8ebb7	347f4eb522f2	listed
-firmware/nrf/src/watchdog.rs	feed	1	function	c14663d1646a	d2bc2bcf8ff7	listed
-firmware/nrf/src/watchdog.rs	start	1	function	ef8e4139af21	e58e2302095a	listed
-firmware/nrf/src/watchdog.rs	task	1	function	e68a94a116e1	bbf74d473318	listed
-firmware/nrf/src/watchdog.rs	up_task	1	function	0de0c0ad3f44	226c9f3ca227	listed
+firmware/nrf/.cargo/config.toml	<file>	1	file	98c83da5338e	98c83da5338e	read	reader-fwb-B		comment
+firmware/nrf/Cargo.toml	<file>	1	file	8e3bf948fff6	8e3bf948fff6	read	reader-fwb-B		comment
+firmware/nrf/build.rs	<top>	1	top	fa2d949cc8ce	53dc67b52113	read	reader-fwb-B		comment
+firmware/nrf/build.rs	main	1	function	316214dabc1f	60edb4ba2e43	read	reader-fwb-B		not needed
+firmware/nrf/src/battery.rs	<top>	1	top	9d0389e7089c	1ec7ef9d87a3	read	reader-fwb-B		comment
+firmware/nrf/src/battery.rs	DIVIDER_X1000	1	const	d5f509aac432	d1e191ce50c4	read	reader-fwb-B		comment
+firmware/nrf/src/battery.rs	DIVIDER_X1000	2	const	1ca03bbb209a	0dc978fa132c	read	reader-fwb-B		not needed
+firmware/nrf/src/battery.rs	DIVIDER_X1000	3	const	327152e25e7e	422ae85ae886	read	reader-fwb-B		comment
+firmware/nrf/src/battery.rs	battery_task	1	function	979ed60a6e65	58e79d7efe72	read	reader-fwb-B		comment
+firmware/nrf/src/battery.rs	vbus_present	1	function	885d404b5b41	1dafb0ba7a54	read	reader-fwb-B		not needed
+firmware/nrf/src/ble.rs	<top>	1	top	0368a44b275a	b46153f986ee	read	reader-fwb-B		comment
+firmware/nrf/src/ble.rs	CHUNK_MAX	1	const	6d70fd641b79	867f29c3c3a9	read	reader-fwb-B		comment
+firmware/nrf/src/ble.rs	NordicUart	1	type	f2e712d1bd48	0e87bd6b1b1f	read	reader-fwb-B		not needed
+firmware/nrf/src/ble.rs	Server	1	type	9f31e4423032	0f9a3e4c6f08	read	reader-fwb-B		not needed
+firmware/nrf/src/ble.rs	advertise	1	function	e9488426d521	4f8f8bf6457f	read	reader-fwb-B		comment
+firmware/nrf/src/ble.rs	ble_task	1	function	c277e7d58754	bf33ddb70939	read	reader-fwb-B		comment
+firmware/nrf/src/ble.rs	rx_task	1	function	6d857eda4136	3119c78fe876	read	reader-fwb-B		comment
+firmware/nrf/src/ble.rs	tx_task	1	function	60acab44f063	50603ff710de	read	reader-fwb-B		comment
+firmware/nrf/src/gfsk_lab.rs	<top>	1	top	4add7769cf8c	eade8068f3d6	read	reader-fwb-B		comment
+firmware/nrf/src/gfsk_lab.rs	CMD	1	const	13ee1da06cbd	791b1770e761	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	Cfg	1	type	844d09b2f19f	043d977e4461	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	END_SEQ	1	const	cb835923a241	c2a05d3d4706	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	FXTAL	1	const	b802e0ce4b6d	cfec02973483	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	Line	1	type	402acbc7c183	c6b347c1a517	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	OUT	1	const	a6258f4ff40f	6ba04e35df5b	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	RxStats	1	type	7fa4ba289bcd	cbcc68ea7bd7	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	SYNC_BITS	1	const	547a99b1d8ad	c5c347784adf	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	Sx	1	type	622197a945ce	2e8dc4ebe522	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	check	1	function	cc5d96def531	388957884a9b	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	clear_irq	1	function	eca276da5abb	2ba406417668	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	cmd	1	function	21666f199e9a	0761d1d285b4	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	enter_uf2_bootloader	1	function	31b75c5d35b6	a318bad9ca98	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	fill	1	function	3e42e0502fa7	67b12c1c2d3b	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	fmt_line	1	function	933d0945196f	41ddba1298ae	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	gfsk_setup	1	function	16d65291b5e3	ec85057fcd29	read	reader-fwb-B		comment
+firmware/nrf/src/gfsk_lab.rs	irq_flags	1	function	38a96b62f4f9	d39940d57052	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	lab_task	1	function	f8bddefc9b81	5b6398851d3a	read	reader-fwb-B		comment
+firmware/nrf/src/gfsk_lab.rs	lora_check	1	function	93d27809479e	9bc90d9211d4	read	reader-fwb-B		comment
+firmware/nrf/src/gfsk_lab.rs	num	1	function	d80abba24437	e29d803c230b	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	rssi_scan	1	function	5b9fc4d587db	7949ce9982c1	read	reader-fwb-B		comment
+firmware/nrf/src/gfsk_lab.rs	run_rx	1	function	b957237f95c1	a5d9dd80d397	read	reader-fwb-B		comment
+firmware/nrf/src/gfsk_lab.rs	run_tx	1	function	9353644786af	78bc1ed4c525	read	reader-fwb-B		comment
+firmware/nrf/src/gfsk_lab.rs	say	1	function	431387c7da8f	2a4ec114b8b0	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	say	2	macro	b1d31470fe40	0e5b6fb72306	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	say_w	1	function	d017e37c789a	6c66048e9410	read	reader-fwb-B		not needed
+firmware/nrf/src/gfsk_lab.rs	usb_task	1	function	9843dcc6d292	f6c7ab9f6d51	read	reader-fwb-B		comment
+firmware/nrf/src/main.rs	<top>	1	top	07d1f18d15a9	515181b5f19a	read	reader-fwb-B		comment
+firmware/nrf/src/main.rs	<top>	2	top	f1ae7d957a1c	94b5e868be32	read	reader-fwb-B		not needed
+firmware/nrf/src/main.rs	HardFault	1	function	83e9f5ef8d55	8c81427cdc41	read	reader-fwb-B		comment
+firmware/nrf/src/main.rs	main	1	function	2b53493a3473	9ce0710db36b	read	reader-fwb-B		comment
+firmware/nrf/src/main.rs	mpsl_task	1	function	6714a888787c	bb18115af2c2	read	reader-fwb-B		not needed
+firmware/nrf/src/main.rs	panic	1	function	696a2e3f5017	698dd9c4dfc8	read	reader-fwb-B		comment
+firmware/nrf/src/main.rs	radio_selftest	1	function	81c0babea95a	78b788458770	read	reader-fwb-B		comment
+firmware/nrf/src/main.rs	restart_task	1	function	11cf17fd6490	13995c14ee94	read	reader-fwb-B		comment
+firmware/nrf/src/main.rs	temp_task	1	function	f75c2100c4b1	cf161636b7e9	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	<top>	1	top	e8904ffdd925	94cc5492474f	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	BOARD	1	const	78208ad69f3a	c819db5504bf	read	reader-fwb-B		not needed
+firmware/nrf/src/ota.rs	BOARD	2	const	0222af3a53da	0311a3f4d0df	read	reader-fwb-B		not needed
+firmware/nrf/src/ota.rs	BOARD	3	const	e04839d7c24c	31fe2525f04e	read	reader-fwb-B		not needed
+firmware/nrf/src/ota.rs	buffers	1	function	d67475a6bd99	f2452454dbd9	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	config	1	function	94673db30ea8	e09ebb1c99cb	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	finish	1	function	21b445b54aee	0401d62796a5	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	install	1	function	d04b80403a50	ed7c944ea0fe	read	reader-fwb-B		comment
+firmware/nrf/src/ota.rs	restart	1	function	e725d370e8b6	b982c674039c	read	reader-fwb-B		not needed
+firmware/nrf/src/radio.rs	<top>	1	top	3631606adb04	8c895c9c6517	read	reader-fwb-B		comment
+firmware/nrf/src/radio.rs	Radio	1	type	330e98c0d9ba	1c5697d4b504	read	reader-fwb-B		comment
+firmware/nrf/src/radio.rs	radio_task	1	function	1a089ca1136e	ffa9f0625d3c	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	<top>	1	top	f825ea0d37c2	dd1dd0fa989b	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins	1	type	18b6a328c1cd	202cdc2f2e71	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::analog	1	function	6361c823c2a6	ac20bce5e36d	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::drive	1	function	c5f527cd09a8	b6dc2045fc43	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::i2c	1	function	8d77fc09c224	1bce8006abcf	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::output	1	function	0ef09848b25c	eb471d8f5851	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::pin	1	function	a6e05eb95400	f26cca8c8da3	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	Pins::pin	2	function	7fa3bbba0491	8d6f9ed9bd11	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	impl Board for Pins	1	type	492a699d5029	d873d499200e	read	reader-fwb-B		not needed
+firmware/nrf/src/sensor.rs	impl Pins	1	type	7800d46b3038	e6e9246c0951	read	reader-fwb-B		not needed
+firmware/nrf/src/sensor.rs	pull	1	function	97dd9e1ca2c3	85705cc60759	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	sensor_task	1	function	2adc457f705a	de1c42a91fa3	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	wait_wake	1	function	824a5dfde61a	8c574fdb3344	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	wait_wake	2	function	9fdab1e0548f	9e1eabf77631	read	reader-fwb-B		comment
+firmware/nrf/src/sensor.rs	wait_wake::one	1	function	f3f560854dcf	0c50eae36d6f	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	<top>	1	top	910addea2a7f	442346e414ab	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	CFG_ADDR	1	const	b97921427bd4	eec8c8095fb5	read	reader-fwb-B		not needed
+firmware/nrf/src/storage.rs	Flash	1	type	5d778ae6935a	8de62db64037	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	KNOWN_ADDR	1	const	7ad76278ea9c	11cf22564b14	read	reader-fwb-B		not needed
+firmware/nrf/src/storage.rs	MAIL_START	1	const	d6d351913d47	c3c45900e47e	read	reader-fwb-B		not needed
+firmware/nrf/src/storage.rs	SENSOR_ADDR	1	const	d21ce785c4f2	4714a186d9f5	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	SPARE_ADDR	1	const	1959bf26354b	e4ae850645e2	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	TONES_ADDR	1	const	6b5ca15b616c	06bd1d621501	read	reader-fwb-B		comment
+firmware/nrf/src/storage.rs	_	1	const	acf2477d3fe3	e44c971f642d	read	reader-fwb-B		not needed
+firmware/nrf/src/storage.rs	_	2	const	f4a9a2d6cd27	b2cbcad22f6c	read	reader-fwb-B		not needed
+firmware/nrf/src/tag.rs	<top>	1	top	d639dce521dd	d83128db9c4e	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	BEAT_S	1	const	6be8623cd19b	5efc9e81838f	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	DOUBLE_MS	1	const	786085cd1bc4	9bed78347089	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	LONG_PRESS_MS	1	const	91fae140a2e1	42af2adf8467	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	LOW_BATTERY_MV	1	const	2387f61f07f6	188e95ef4aba	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	MUTED	1	const	441047cdd5c9	80884e6aad10	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	RADIO_FAILED	1	const	a4907a2243ec	80884e6aad10	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui	1	type	cb95cadfde02	bb43138da305	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::blink	1	function	f71374a00ad1	b5580279cb45	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::heartbeat	1	function	7e4c4023bf37	5f2ad7c50e7e	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::melody	1	function	9830ade6958a	c8db151a15e6	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::note	1	function	afbbc7762f12	cc1e5d7dbee1	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::on_message	1	function	a4fedccad943	bca07244d5b7	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::play	1	function	a740b19bcda5	b34311940bd6	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::show_battery	1	function	653843d18d65	e5f5a674c0c5	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	Ui::toggle_mute	1	function	97edf694f316	5bc60b522d42	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	gps_task	1	function	b4c6528e261f	3c5188340815	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	handle_button	1	function	a2efe8146d81	97ee57738549	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	impl Ui	1	type	5df958e0df84	a9bd0c58d109	read	reader-fwb-B		not needed
+firmware/nrf/src/tag.rs	power_off	1	function	9adda708dc83	1fe3fb969e64	read	reader-fwb-B		comment
+firmware/nrf/src/tag.rs	ui_task	1	function	621a7d2059ee	69865865476a	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	<top>	1	top	d2939d34bdd1	cf1fe07ac222	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	ACCENT	1	const	b5b7932b319f	54fcc8673f17	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BACKLIGHT_OFF_AFTER	1	const	8e05670b78e5	bbaa24ff5f7c	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BAD	1	const	e7c6ac6780b1	7c8c39b0032a	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BANDS	1	const	bb3564023be6	cb84e9583a3e	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BAND_BUF	1	const	3ee6f8185d4e	766f93f46bda	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BAND_H	1	const	adbda5742c88	7e725bf2e3cd	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	BAR	1	const	56d680aac4c2	41824f44db55	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BG	1	const	4fee09c7584f	f0f1b93c8662	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	BOOT_SCREEN	1	const	a2e9c7ba22bb	c1206811921a	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	Band	1	type	44470ea72771	1c1be53ae935	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Band::clear	1	function	22f6b22a8cef	f1a0527323ae	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Band::draw_iter	1	function	1ebf800afcd4	8701c8217719	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Band::fill_solid	1	function	d37d8bddcc38	56b803c4ce9b	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Band::size	1	function	2a603b1e6d43	9cc383e925b2	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	COL0	1	const	9b8c8b57046d	d2826bbe028c	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	DIM	1	const	fa960ec02209	08846fe146f6	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	GOOD	1	const	0911f0c7605b	8aa1f38df624	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	H	1	const	c18f19e02208	f77784b818dc	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	NEW_MESSAGE_FOR	1	const	802b9a534b55	79a0f22a507d	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGES	1	const	564e9ae5da18	14a16bad9b77	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_BOOT	1	const	3f788beb66d6	dacb6fd5d7f9	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_HOME	1	const	ae554f794116	4481c736f903	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_MESSAGES	1	const	67605e17a5a6	064dea644ef8	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_RADIO	1	const	b114556b6729	b5ddea0dfb3d	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_SIGNAL	1	const	07fe2789f827	6c9821ca7495	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	PAGE_SYSTEM	1	const	355922ac39bc	5bd122618d9e	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	Panel	1	type	c4854bab9e94	0286d9242d91	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Panel::blit	1	function	4a7067f763bd	ffba625bf714	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Panel::cmd	1	function	bd36de090f1e	9b8b1fe58ae6	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Panel::init	1	function	295a5e449ba1	0abfc58cd7d5	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Panel::on	1	function	71e4482716d3	76fa4f8663b7	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	ROW0	1	const	51889c0f75bd	37ee1f9e7615	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	Snap	1	type	2e4fb7590bea	a33bc4e0f59c	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	Str	1	type	d71f91702291	3750f295cd85	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	TEXT	1	const	a222afc3206a	587f4da0b83e	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	VERSION	1	const	9e775901b845	b02198806d84	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	W	1	const	a7d07e159eb3	78a21c33b9b7	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	WARN	1	const	4cf0584406e1	cdf38c0f75ac	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	ago	1	function	788796fdcf15	04857edc5285	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	battery_colour	1	function	5f50e1e61c24	6149925c2cbc	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	battery_percent	1	function	7564f893a9ff	7cb637a515d9	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	draw	1	function	675f209c96c2	29042f3ac2ef	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	home	1	function	1b57dc26cb50	61fc26da4d05	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	impl DrawTarget for Band	1	type	d82657ad03b4	561749add972	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	impl OriginDimensions for Band	1	type	11b757f76151	3c6052558d92	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	impl Panel	1	type	51d2f59519cb	365ece958eca	read	reader-fwb-B		not needed
+firmware/nrf/src/tft.rs	messages	1	function	ad2941a31247	f0c0c853cfa5	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	outline	1	function	c061efa409cf	ee52d7cb6adc	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	paint	1	function	c9626e7e0840	87e64ba15755	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	radio	1	function	00b124fc4438	e4946a530ae3	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	rect	1	function	6844120f1599	5374a5a9092b	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	role_name	1	function	12976d75a092	1a60a5a71b6a	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	signal	1	function	bad75bcfb7a0	4a6168fe138f	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	snapshot	1	function	e8907dd81120	06e1014082f5	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	snr_colour	1	function	4f0b0135d91f	ccdff0b6e74a	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	system	1	function	31b70b329392	b6c61974ffce	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	text	1	function	c9b8a2ab1229	9e6c07a05b48	read	reader-fwb-B		comment
+firmware/nrf/src/tft.rs	tft_task	1	function	4e93bf72fd1e	17e3b386a612	read	reader-fwb-B		comment
+firmware/nrf/src/usb.rs	<top>	1	top	1fb5613dd887	d715a5a9db06	read	reader-fwb-B		comment
+firmware/nrf/src/usb.rs	enter_uf2_bootloader	1	function	967fbc040de8	a318bad9ca98	read	reader-fwb-B		comment
+firmware/nrf/src/usb.rs	usb_task	1	function	fa8ff7ff3a83	46410e0c4880	read	reader-fwb-B		comment
+firmware/nrf/src/watchdog.rs	<top>	1	top	c800cec7a6e1	f4c147af85ce	read	reader-fwb-B		comment
+firmware/nrf/src/watchdog.rs	RELOAD	1	const	f54bacc02a0c	000ee7734aa7	read	reader-fwb-B		comment
+firmware/nrf/src/watchdog.rs	WDT_CONFIG	1	const	36205aac99e9	fa55a3f930ed	read	reader-fwb-B		not needed
+firmware/nrf/src/watchdog.rs	WDT_CRV	1	const	e777aba4c494	e9ebe9a84534	read	reader-fwb-B		not needed
+firmware/nrf/src/watchdog.rs	WDT_RR0	1	const	d2c259ab9e30	9bc8c90daa4e	read	reader-fwb-B		not needed
+firmware/nrf/src/watchdog.rs	WDT_TASKS_START	1	const	eae3f4f46cee	1817cf36c035	read	reader-fwb-B		not needed
+firmware/nrf/src/watchdog.rs	_	1	const	0474a997f229	14fa9f44e590	read	reader-fwb-B		not needed
+firmware/nrf/src/watchdog.rs	app_up	1	function	770591f8ebb7	347f4eb522f2	read	reader-fwb-B		comment
+firmware/nrf/src/watchdog.rs	feed	1	function	d89232adca86	d2bc2bcf8ff7	read	reader-fwb-B		comment
+firmware/nrf/src/watchdog.rs	start	1	function	bb4604c6a7d5	e58e2302095a	read	reader-fwb-B		comment
+firmware/nrf/src/watchdog.rs	task	1	function	fb8db57e9cd7	bbf74d473318	read	reader-fwb-B		comment
+firmware/nrf/src/watchdog.rs	up_task	1	function	8102a2b8648c	226c9f3ca227	read	reader-fwb-B		comment

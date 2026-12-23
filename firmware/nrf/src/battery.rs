@@ -26,10 +26,11 @@ use maarse_fw_common::power;
 const DIVIDER_X1000: u32 = 2961;
 #[cfg(feature = "board-wismesh-tag")]
 const DIVIDER_X1000: u32 = 1730;
-/// Heltec T114: divider factor 4.9 (Meshtastic and MeshCore), switched on by ADC_CTRL (P0.06, high).
+/// Heltec T114: divider factor 4.9 (Meshtastic and MeshCore), switched on by the ADC control pin (P0.06, high).
 #[cfg(feature = "board-heltec-t114")]
 const DIVIDER_X1000: u32 = 4900;
 
+/// True when USB power is present (VBUSDETECT in the POWER register USBREGSTATUS).
 pub fn vbus_present() -> bool {
     // POWER (0x4000_0000) + USBREGSTATUS (0x438), bit 0 = VBUSDETECT.
     // Read only; embassy-nrf's own VBUS detection is not used (USB
@@ -39,6 +40,10 @@ pub fn vbus_present() -> bool {
     unsafe { core::ptr::read_volatile(USBREGSTATUS) & 1 != 0 }
 }
 
+/// Calibrates the ADC, then for ever measures the battery (mV) in a series of samples, stores it with
+/// the USB power state and waits `power::SAMPLE_EVERY_S` seconds.
+///
+/// `enable` is held, never changed, so the divider stays as the caller set it.
 #[embassy_executor::task]
 pub async fn battery_task(mut adc: Saadc<'static, 1>, enable: Option<Output<'static>>) {
     // The divider must be on (low) all the time on the XIAO (see above).

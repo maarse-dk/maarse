@@ -9,6 +9,7 @@ use lora_phy::iv::GenericSx126xInterfaceVariant;
 use lora_phy::sx126x::{Sx126x, Sx1262};
 use maarse_core::companion::RadioConfig;
 
+/// The board's LoRa radio: an SX1262 on SPI.
 pub type Radio = LoRa<
     Sx126x<
         ExclusiveDevice<Spim<'static>, Output<'static>, Delay>,
@@ -18,6 +19,7 @@ pub type Radio = LoRa<
     Delay,
 >;
 
+/// Runs the shared radio loop with the LED lit during transmission; `led_on_high` gives the LED's polarity.
 #[embassy_executor::task]
 pub async fn radio_task(
     mut lora: Radio,

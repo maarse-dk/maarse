@@ -85,6 +85,7 @@ bind_interrupts!(pub struct Irqs {
     RTC0 => nrf_sdc::mpsl::HighPrioInterruptHandler;
 });
 
+/// Runs the Multiprotocol Service Layer for ever.
 #[embassy_executor::task]
 async fn mpsl_task(mpsl: &'static MultiprotocolServiceLayer<'static>) -> ! {
     mpsl.run().await
@@ -101,7 +102,7 @@ async fn temp_task(mpsl: &'static MultiprotocolServiceLayer<'static>) -> ! {
     }
 }
 
-/// Restarts when the node asks (a new sensor recipe needs other pins).
+/// Restarts when the node asks (a new sensor recipe needs other pins), 500 ms after the request.
 #[cfg(feature = "sensor")]
 #[embassy_executor::task]
 async fn restart_task() {
@@ -111,6 +112,11 @@ async fn restart_task() {
     cortex_m::peripheral::SCB::sys_reset();
 }
 
+/// Start-up: sets up the board's pins, battery, flash, identity, radio, Bluetooth, USB, screen, buttons
+/// and sensors, then runs the node.
+///
+/// A radio that does not answer within 3 s is left out and the node starts without it. A sensor recipe
+/// that sleeps, without USB power, keeps Bluetooth and USB off.
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
     // The clocks are controlled by MPSL (Bluetooth); the external crystal for USB is requested

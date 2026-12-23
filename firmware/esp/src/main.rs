@@ -75,6 +75,7 @@ const CRASH_MARK: u32 = 0x4D52_0000;
 const CRASH_LIMIT: u32 = 2;
 const STABLE_AFTER_S: u64 = 60;
 
+/// The crash record from RTC memory, or an empty one without the marker.
 fn crash_words() -> [u32; 2] {
     // SAFETY: single core use; read at start, written by the panic handler,
     // `wifi_start_task` and `stable_task`, never at the same time.
@@ -82,25 +83,30 @@ fn crash_words() -> [u32; 2] {
     if c[0] & 0xFFFF_0000 == CRASH_MARK { c } else { [CRASH_MARK, 0] }
 }
 
+/// Writes the crash record to RTC memory.
 fn write_crash_words(c: [u32; 2]) {
     // SAFETY: see `crash_words`.
     unsafe { core::ptr::addr_of_mut!(CRASHES).write_volatile(c) };
 }
 
+/// The count of Wi-Fi start attempts that did not survive.
 fn crash_count() -> u32 {
     crash_words()[1] & 0xFFFF
 }
 
+/// Sets that count (at most 0xFFFF), keeping the rest of the record.
 fn set_crash_count(n: u32) {
     let c = crash_words();
     write_crash_words([c[0], (c[1] & 0xFFFF_0000) | n.min(0xFFFF)]);
 }
 
+/// A 16-bit FNV-1a hash, used to name a source file in the crash record.
 fn fnv1a16(s: &str) -> u32 {
     let h = s.bytes().fold(0x811c_9dc5u32, |h, b| (h ^ b as u32).wrapping_mul(0x0100_0193));
     (h ^ (h >> 16)) & 0xFFFF
 }
 
+/// Prints the panic over USB, records its file and line, and restarts.
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
     // Restart instead of hanging: a repeater out in the field must come
@@ -125,6 +131,7 @@ const STACK_PAINT: u32 = 0xA5A5_5A5A;
 /// Leave the bottom alone: esp-hal keeps its stack guard word there.
 const STACK_GUARD_SKIP: u32 = 256;
 
+/// The lowest stack address that is painted and measured.
 fn stack_bottom() -> u32 {
     core::ptr::addr_of!(_stack_end) as u32 + STACK_GUARD_SKIP
 }
@@ -239,6 +246,10 @@ async fn restart_task() {
     esp_hal::system::software_reset()
 }
 
+/// Start-up: watchdog, heap, board pins, seed, flash, identity, radio, USB, Bluetooth or Wi-Fi, sensors,
+/// battery, display, then the node task.
+///
+/// Stops with a panic without an entropy source; a radio that does not answer within 3 s is left out.
 #[esp_rtos::main]
 async fn main(spawner: Spawner) {
     paint_stack();
@@ -634,6 +645,7 @@ async fn main(spawner: Spawner) {
 
 type Node = maarse_fw_common::node::FwNode<ChaCha20Rng, FlashSettings<FlashStorage<'static>>>;
 
+/// Builds the node in static memory and runs it.
 #[embassy_executor::task]
 async fn node_task(
     identity: maarse_crypto::Identity,

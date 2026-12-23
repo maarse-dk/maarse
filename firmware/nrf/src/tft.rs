@@ -69,6 +69,7 @@ const VERSION: &str = match option_env!("MAARSE_FW_VERSION") {
 // ---------------------------------------------------------------------------------------------------------------
 // The panel
 
+/// The ST7789 panel on its SPI bus, with chip select and data/command pins.
 struct Panel {
     spi: Spim<'static>,
     cs: Output<'static>,
@@ -92,6 +93,7 @@ impl Panel {
         self.cs.set_high();
     }
 
+    /// Resets the panel and sets pixel format and orientation; the display stays off until [`Panel::on`].
     async fn init(&mut self, rst: &mut Output<'static>) {
         rst.set_high();
         Timer::after_millis(10).await;
@@ -111,6 +113,7 @@ impl Panel {
         // data until then, which shows as snow.
     }
 
+    /// Turns the display on.
     async fn on(&mut self) {
         self.cmd(0x29, &[]).await;
         Timer::after_millis(20).await;
@@ -141,6 +144,7 @@ struct Band<'a> {
 }
 
 impl OriginDimensions for Band<'_> {
+    /// The size of the whole screen, not of the band.
     fn size(&self) -> Size {
         Size::new(W as u32, H as u32)
     }
@@ -150,6 +154,7 @@ impl DrawTarget for Band<'_> {
     type Color = Rgb565;
     type Error = Infallible;
 
+    /// Stores the pixels that fall inside this band; the rest are skipped.
     fn draw_iter<I: IntoIterator<Item = Pixel<Rgb565>>>(&mut self, pixels: I) -> Result<(), Infallible> {
         for Pixel(p, c) in pixels {
             let y = p.y - self.y0;
@@ -164,6 +169,7 @@ impl DrawTarget for Band<'_> {
         Ok(())
     }
 
+    /// Fills the part of `area` that lies in this band.
     fn fill_solid(&mut self, area: &Rectangle, color: Rgb565) -> Result<(), Infallible> {
         let band = Rectangle::new(Point::new(0, self.y0), Size::new(W as u32, BAND_H as u32));
         let a = area.intersection(&band);
@@ -181,6 +187,7 @@ impl DrawTarget for Band<'_> {
         Ok(())
     }
 
+    /// Fills the whole band with one colour.
     fn clear(&mut self, color: Rgb565) -> Result<(), Infallible> {
         self.fill_solid(&Rectangle::new(Point::zero(), Size::new(W as u32, H as u32)), color)
     }
@@ -189,6 +196,7 @@ impl DrawTarget for Band<'_> {
 // ---------------------------------------------------------------------------------------------------------------
 // What the pages show
 
+/// The values a page shows; the screen is drawn again only when they differ.
 #[derive(Clone, PartialEq, Default)]
 struct Snap {
     page: u8,
@@ -220,6 +228,7 @@ struct Snap {
     bt_conn: bool,
 }
 
+/// Reads the values for `page` from the bus; radio counters are zero on other pages than the radio page.
 fn snapshot(page: u8, alert: bool) -> Snap {
     let now = Instant::now().as_secs() as u32;
     let misc = RADIO_MISC.load(Relaxed);
@@ -271,11 +280,13 @@ fn snapshot(page: u8, alert: bool) -> Snap {
     s
 }
 
+/// Battery charge in percent from the voltage, 3300 mV empty and 850 mV more full.
 fn battery_percent(mv: u32) -> u32 {
     // A LiPo cell: about 3.3 V empty, 4.15 V full.
     mv.saturating_sub(3300).saturating_mul(100).div_ceil(850).min(100)
 }
 
+/// The colour of the battery: by charge, or the accent colour on USB power.
 fn battery_colour(pct: u32, usb: bool) -> Rgb565 {
     if usb {
         ACCENT
@@ -304,22 +315,27 @@ fn ago(min: u32) -> heapless::String<8> {
 // ---------------------------------------------------------------------------------------------------------------
 // Drawing
 
+/// A line of text on the screen.
 type Str = heapless::String<48>;
 
+/// Draws `s` with its top at `y`, aligned at `x`.
 fn text<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &str, x: i32, y: i32, font: &MonoFont<'_>, colour: Rgb565, align: Alignment) {
     let style = MonoTextStyle::new(font, colour);
     let layout = TextStyleBuilder::new().alignment(align).baseline(Baseline::Top).build();
     let _ = Text::with_text_style(s, Point::new(x, y), style, layout).draw(d);
 }
 
+/// Draws a filled rectangle.
 fn rect<D: DrawTarget<Color = Rgb565>>(d: &mut D, x: i32, y: i32, w: u32, h: u32, colour: Rgb565) {
     let _ = Rectangle::new(Point::new(x, y), Size::new(w, h)).into_styled(PrimitiveStyle::with_fill(colour)).draw(d);
 }
 
+/// Draws a rectangle outline one pixel wide.
 fn outline<D: DrawTarget<Color = Rgb565>>(d: &mut D, x: i32, y: i32, w: u32, h: u32, colour: Rgb565) {
     let _ = Rectangle::new(Point::new(x, y), Size::new(w, h)).into_styled(PrimitiveStyle::with_stroke(colour, 1)).draw(d);
 }
 
+/// The name of a role number; unknown numbers are "auto".
 fn role_name(r: u8) -> &'static str {
     match r {
         0 => "client",
@@ -341,6 +357,7 @@ fn snr_colour(snr: i32) -> Rgb565 {
     }
 }
 
+/// Draws the whole page: the boot picture, or header, page content and page dots.
 fn draw<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap) {
     let _ = d.clear(BG);
     if s.page == PAGE_BOOT {
@@ -390,6 +407,7 @@ fn draw<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap) {
     }
 }
 
+/// The home page: name, ID, counts, role and battery bar.
 fn home<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap, pct: u32) {
     let name = if s.name.is_empty() { "Må:rse node" } else { s.name.as_str() };
     text(d, name, 8, 28, &FONT_10X20, TEXT, Alignment::Left);
@@ -412,6 +430,7 @@ fn home<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap, pct: u32) {
     }
 }
 
+/// The "Nearby" page: each neighbour with RSSI, SNR, a bar and its age.
 fn signal<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap) {
     if s.neighbours.is_empty() {
         text(d, "Nobody heard yet", W / 2, 58, &FONT_9X15_BOLD, DIM, Alignment::Center);
@@ -435,6 +454,7 @@ fn signal<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap) {
     }
 }
 
+/// The messages page: sender, age and up to two lines of 38 characters of each recent message.
 fn messages<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap) {
     if s.recent.is_empty() {
         text(d, "No messages yet", W / 2, 58, &FONT_9X15_BOLD, DIM, Alignment::Center);
@@ -468,6 +488,7 @@ fn messages<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap) {
     }
 }
 
+/// The radio page: settings, last signal, packet counts and airtime used.
 fn radio<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap) {
     let mut l = Str::new();
     let _ = write!(l, "{}.{:03} MHz   SF{}", s.freq_hz / 1_000_000, s.freq_hz / 1000 % 1000, s.sf);
@@ -486,6 +507,7 @@ fn radio<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap) {
     text(d, &l, 8, 108, &FONT_6X10, DIM, Alignment::Left);
 }
 
+/// The system page: version, uptime, battery, power source and Bluetooth.
 fn system<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap, pct: u32) {
     let mut l = Str::new();
     let _ = write!(l, "Version {VERSION}");
@@ -514,6 +536,7 @@ fn system<D: DrawTarget<Color = Rgb565>>(d: &mut D, s: &Snap, pct: u32) {
 
 static BAND_BUF: StaticCell<[u8; (W * BAND_H * 2) as usize]> = StaticCell::new();
 
+/// Draws the page band by band and sends each to the panel.
 async fn paint(panel: &mut Panel, buf: &mut [u8], s: &Snap) {
     for i in 0..BANDS {
         let mut band = Band { buf: &mut *buf, y0: i * BAND_H };
@@ -522,6 +545,10 @@ async fn paint(panel: &mut Panel, buf: &mut [u8], s: &Snap) {
     }
 }
 
+/// Runs the screen and its button.
+///
+/// A short press steps forward, a hold of 800 ms steps back; a new message shows the message page.
+/// The backlight goes off a minute after the last press or message.
 #[embassy_executor::task]
 pub async fn tft_task(
     spi: Spim<'static>,

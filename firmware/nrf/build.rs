@@ -6,6 +6,10 @@
 use maarse_nrfboot::map;
 use std::{env, fs, path::PathBuf};
 
+/// Checks that exactly one board feature is chosen, writes `memory.x` for slot A and passes the link
+/// arguments.
+///
+/// Panics without exactly one board; warns when `MAARSE_RELEASE_PUBKEY` is missing or empty.
 fn main() {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let wismesh = env::var_os("CARGO_FEATURE_BOARD_WISMESH_TAG").is_some();

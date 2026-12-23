@@ -23,6 +23,7 @@ use embassy_nrf::twim::Twim;
 use maarse_fw_common::bus::{OUT_DRIVE, PIN_WAKE, SENSE_DONE, SENSE_REQ};
 use maarse_fw_common::sensor_run::{self, Board};
 
+/// The free pins of the board and the I2C bus, when the recipe uses one.
 pub struct Pins {
     #[cfg(feature = "board-xiao-nrf52840")]
     pub d0: Flex<'static>,
@@ -43,6 +44,7 @@ fn pull(mode: u8) -> Pull {
 }
 
 impl Pins {
+    /// The digital pin with the recipe's pin id; `None` if the board has none or I2C has taken it.
     fn pin(&mut self, id: u8) -> Option<&mut Flex<'static>> {
         match id {
             #[cfg(feature = "board-xiao-nrf52840")]
@@ -73,6 +75,7 @@ impl Pins {
 impl Board for Pins {
     type Bus = Twim<'static>;
 
+    /// Reads a pin as an input with the mode's pull after 200 µs; bit 2 of `mode` inverts the result.
     async fn pin(&mut self, pin: u8, mode: u8) -> Option<bool> {
         let f = Pins::pin(self, pin)?;
         f.set_as_input(pull(mode));
@@ -82,14 +85,17 @@ impl Board for Pins {
     }
 
     // No analogue input on this board yet.
+    /// Always `None`: no analogue input on this board yet.
     async fn analog(&mut self, _pin: u8) -> Option<u16> {
         None
     }
 
+    /// Whether an output pin is now "on".
     async fn output(&mut self, pin: u8, active_low: bool) -> Option<bool> {
         Some(Pins::pin(self, pin)?.is_set_high() != active_low)
     }
 
+    /// The I2C bus, if the recipe set one up.
     fn i2c(&mut self) -> Option<&mut Twim<'static>> {
         self.i2c.as_mut()
     }
@@ -101,6 +107,7 @@ impl Board for Pins {
 /// its wake level is waited for after it has been away: one event, one wake.
 #[cfg(feature = "board-xiao-nrf52840")]
 async fn wait_wake(pins: &mut Pins, wake: &[(u8, bool)]) -> u8 {
+    /// Waits for an edge towards the wake level on one pin; never ends without a pin or a level.
     async fn one(f: Option<&mut Flex<'static>>, high: Option<bool>, id: u8) -> u8 {
         match (f, high) {
             (Some(f), Some(true)) => {
@@ -121,11 +128,14 @@ async fn wait_wake(pins: &mut Pins, wake: &[(u8, bool)]) -> u8 {
     }
 }
 
+/// Without free pins nothing ever wakes the node.
 #[cfg(not(feature = "board-xiao-nrf52840"))]
 async fn wait_wake(_pins: &mut Pins, _wake: &[(u8, bool)]) -> u8 {
     core::future::pending().await
 }
 
+/// Sets all outputs off, then for ever sets outputs when told, runs a sense program when asked and
+/// signals `PIN_WAKE` when a wake pin fires.
 #[embassy_executor::task]
 pub async fn sensor_task(mut pins: Pins, wake: heapless::Vec<(u8, bool), 2>, outputs: heapless::Vec<(u8, bool), 2>) {
     // Every output starts off, whatever it was before a restart.

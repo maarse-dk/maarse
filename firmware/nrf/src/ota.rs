@@ -50,12 +50,14 @@ pub fn config(flash: &mut Nvmc<'static>) -> OtaConfig<Nvmc<'static>> {
     }
 }
 
+/// The two transfer buffers of an update; `None` after the first call.
 fn buffers() -> Option<[&'static mut [u8]; 2]> {
     static BUFFERS: static_cell::ConstStaticCell<[[u8; WIRE]; 2]> = static_cell::ConstStaticCell::new([[0; WIRE]; 2]);
     let [a, b] = BUFFERS.try_take()?;
     Some([a, b])
 }
 
+/// Restarts the chip.
 fn restart() -> ! {
     cortex_m::peripheral::SCB::sys_reset()
 }
@@ -66,6 +68,9 @@ fn finish(flash: &mut Nvmc<'static>, keep: bool) -> bool {
     if keep { maarse_nrfboot::confirm(flash).is_ok() } else { restart() }
 }
 
+/// Checks the image in slot B (size and vector table), marks it for the boot guard and restarts.
+///
+/// Returns only with the reason when it could not; erases the OTA meta page before marking.
 fn install(flash: &mut Nvmc<'static>, m: &Manifest, cfg: &OtaConfig<Nvmc<'static>>) -> &'static str {
     use embedded_storage::nor_flash::{NorFlash, ReadNorFlash};
     if m.size == 0 || m.size > cfg.capacity {

@@ -18,6 +18,8 @@ fn enter_uf2_bootloader() -> ! {
     cortex_m::peripheral::SCB::sys_reset();
 }
 
+/// Carries companion frames over USB serial, both ways; opening at 1200 baud and dropping DTR restarts into
+/// the bootloader.
 #[embassy_executor::task]
 pub async fn usb_task(usbd: Peri<'static, USBD>, irqs: crate::Irqs) {
     // The CLOCK_POWER interrupt is owned by MPSL (Bluetooth), so USB power cannot

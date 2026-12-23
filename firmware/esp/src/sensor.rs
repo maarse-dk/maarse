@@ -35,6 +35,7 @@ pub const DIGITAL: [u8; 7] = [3, 4, 6, 38, 39, 40, 41];
 #[cfg(feature = "board-xiao-esp32s3")]
 pub const DIGITAL: [u8; 8] = [1, 2, 3, 4, 5, 6, 43, 44];
 
+/// The board's free pins by place in [`DIGITAL`], and the I2C bus when the recipe uses one.
 pub struct Pins {
     pub gpio: [Option<Flex<'static>>; DIGITAL.len()],
     pub i2c: Option<I2c<'static, Async>>,
@@ -52,6 +53,7 @@ fn pull(mode: u8) -> HPull {
 impl Board for Pins {
     type Bus = I2c<'static, Async>;
 
+    /// Reads a pin as an input with the mode's pull after 300 µs; bit 2 of `mode` inverts the result.
     async fn pin(&mut self, pin: u8, mode: u8) -> Option<bool> {
         let i = DIGITAL.iter().position(|d| *d == pin)?;
         let f = self.gpio[i].as_mut()?;
@@ -85,6 +87,7 @@ impl Board for Pins {
         None
     }
 
+    /// The I2C bus, if the recipe set one up.
     fn i2c(&mut self) -> Option<&mut I2c<'static, Async>> {
         self.i2c.as_mut()
     }
@@ -104,6 +107,7 @@ impl Pins {
     }
 }
 
+/// Sets all outputs off, then for ever sets outputs when told and runs a sense program when asked.
 #[embassy_executor::task]
 pub async fn sensor_task(mut pins: Pins, outputs: heapless::Vec<(u8, bool), 2>) {
     // Every output starts off, whatever it was before a restart.

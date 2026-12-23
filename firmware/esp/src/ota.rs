@@ -144,6 +144,9 @@ fn finish(flash: &mut FlashStorage<'static>, keep: bool) -> bool {
     }
 }
 
+/// Checks that the staged image is an ESP-IDF app that fits, selects its partition as `New` and restarts.
+///
+/// Returns only with the reason when it could not; an error writing the `New` state is ignored.
 fn install(flash: &mut FlashStorage<'static>, m: &Manifest, cfg: &OtaConfig<FlashStorage<'static>>) -> &'static str {
     let mut magic = [0u8; 4];
     if flash.read(cfg.staging, &mut magic).is_err() || magic[0] != 0xE9 || m.size > cfg.capacity {

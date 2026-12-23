@@ -1,4 +1,4 @@
-//! OLED display (128×64, SSD1306/SSD1315) on the Heltec V4.
+//! OLED display (128×64, SSD1306/SSD1315) on the Heltec V3 and V4.
 //!
 //! A boot screen, then pages the button steps through (drawn by
 //! `display_ui`): home (the ID in use, name, counts), messages,
@@ -53,6 +53,7 @@ const TOAST: Duration = Duration::from_secs(2);
 /// The second hold that confirms restart or radio switch must come within this.
 const CONFIRM: Duration = Duration::from_secs(5);
 
+/// How long the button was held: short, long, or very long (3 s).
 enum Press {
     Short,
     Long,
@@ -79,6 +80,7 @@ async fn press(button: &mut Input<'static>, timeout: Duration) -> Option<Press> 
     Some(p)
 }
 
+/// A notice with the time it goes away.
 fn toast(t: &str) -> Option<(heapless::String<32>, Instant)> {
     let mut s = heapless::String::new();
     let _ = s.push_str(t);
@@ -92,11 +94,13 @@ struct Fingerprint<'a, D> {
     hash: u32,
 }
 
+/// One FNV-1a step over a whole word.
 fn mix(hash: u32, word: u32) -> u32 {
     (hash ^ word).wrapping_mul(0x0100_0193)
 }
 
 impl<D: OriginDimensions> OriginDimensions for Fingerprint<'_, D> {
+    /// The size of the display drawn on.
     fn size(&self) -> Size {
         self.inner.size()
     }
@@ -106,6 +110,7 @@ impl<D: DrawTarget<Color = BinaryColor> + OriginDimensions> DrawTarget for Finge
     type Color = BinaryColor;
     type Error = D::Error;
 
+    /// Adds each pixel to the hash and draws it on the display.
     fn draw_iter<I: IntoIterator<Item = Pixel<BinaryColor>>>(&mut self, pixels: I) -> Result<(), Self::Error> {
         let hash = &mut self.hash;
         self.inner.draw_iter(pixels.into_iter().inspect(|Pixel(p, c)| {
@@ -113,6 +118,7 @@ impl<D: DrawTarget<Color = BinaryColor> + OriginDimensions> DrawTarget for Finge
         }))
     }
 
+    /// Adds the colour to the hash and clears the display.
     fn clear(&mut self, color: BinaryColor) -> Result<(), Self::Error> {
         self.hash = mix(self.hash, color.is_on() as u32);
         self.inner.clear(color)
@@ -201,6 +207,9 @@ fn node_note() -> Option<&'static str> {
     }
 }
 
+/// Runs the screen and its button: pages, settings, notices and the screen timeout.
+///
+/// Returns at once if the display does not answer at start-up.
 #[embassy_executor::task]
 pub async fn display_task(i2c: I2c<'static, Blocking>, mut button: Input<'static>) {
     let iface = I2CDisplayInterface::new(i2c);

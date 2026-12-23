@@ -83,33 +83,40 @@ pub struct View {
     pub version: &'static str,
 }
 
+/// The text style of a font, lit or dark.
 fn style(font: &'static embedded_graphics::mono_font::MonoFont<'static>, on: bool) -> MonoTextStyle<'static, BinaryColor> {
     MonoTextStyle::new(font, if on { BinaryColor::On } else { BinaryColor::Off })
 }
 
+/// Draws lit text with its top left at (`x`, `y`).
 fn text<D: DrawTarget<Color = BinaryColor>>(d: &mut D, s: &str, x: i32, y: i32, font: &'static embedded_graphics::mono_font::MonoFont<'static>) {
     let _ = Text::with_baseline(s, Point::new(x, y), style(font, true), Baseline::Top).draw(d);
 }
 
+/// Draws dark text, for a lit background, with its top left at (`x`, `y`).
 fn text_inv<D: DrawTarget<Color = BinaryColor>>(d: &mut D, s: &str, x: i32, y: i32, font: &'static embedded_graphics::mono_font::MonoFont<'static>) {
     let _ = Text::with_baseline(s, Point::new(x, y), style(font, false), Baseline::Top).draw(d);
 }
 
+/// Draws text centred on the screen with its top at `y`.
 fn text_center<D: DrawTarget<Color = BinaryColor>>(d: &mut D, s: &str, y: i32, font: &'static embedded_graphics::mono_font::MonoFont<'static>) {
     let ts = TextStyleBuilder::new().alignment(Alignment::Center).baseline(Baseline::Top).build();
     let _ = Text::with_text_style(s, Point::new(W / 2, y), style(font, true), ts).draw(d);
 }
 
+/// Draws text that ends at `x`, lit or dark.
 fn text_right<D: DrawTarget<Color = BinaryColor>>(d: &mut D, s: &str, x: i32, y: i32, font: &'static embedded_graphics::mono_font::MonoFont<'static>, on: bool) {
     let ts = TextStyleBuilder::new().alignment(Alignment::Right).baseline(Baseline::Top).build();
     let _ = Text::with_text_style(s, Point::new(x, y), style(font, on), ts).draw(d);
 }
 
+/// Fills a rectangle, lit or dark.
 fn fill<D: DrawTarget<Color = BinaryColor>>(d: &mut D, x: i32, y: i32, w: u32, h: u32, on: bool) {
     let c = if on { BinaryColor::On } else { BinaryColor::Off };
     let _ = Rectangle::new(Point::new(x, y), Size::new(w, h)).into_styled(PrimitiveStyle::with_fill(c)).draw(d);
 }
 
+/// Draws a lit rectangle outline one pixel wide.
 fn frame<D: DrawTarget<Color = BinaryColor>>(d: &mut D, x: i32, y: i32, w: u32, h: u32) {
     let _ = Rectangle::new(Point::new(x, y), Size::new(w, h)).into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1)).draw(d);
 }
@@ -123,6 +130,7 @@ fn cut(s: &str, n: usize) -> Text64 {
     out
 }
 
+/// An age in the largest whole unit: seconds, minutes, hours or days.
 fn ago(secs: u32) -> heapless::String<8> {
     let mut s = heapless::String::new();
     let _ = if secs < 60 {
@@ -137,6 +145,7 @@ fn ago(secs: u32) -> heapless::String<8> {
     s
 }
 
+/// The name of a role number; "?" if unknown.
 pub fn role_name(r: u8) -> &'static str {
     match r {
         0 => "client",
@@ -153,8 +162,8 @@ fn boot_art() -> &'static [u8; 1024] {
     if cfg!(feature = "board-heltec-v3") { &art::BOOT_V3 } else { &art::BOOT }
 }
 
-/// The boot screen: mast, lightning and waves, "MÅ:RSE", "HELTEC V4 /
-/// LORA MESH" (a picture from tools/make_display_art.py).
+/// The boot screen: mast, lightning and waves, "MÅ:RSE", the board's name and
+/// "LORA MESH" (a picture from tools/make_display_art.py).
 pub fn draw_boot<D: DrawTarget<Color = BinaryColor>>(d: &mut D, _v: &View) {
     let _ = d.clear(BinaryColor::Off);
     let raw = ImageRaw::<BinaryColor>::new(boot_art(), 128);
@@ -207,6 +216,7 @@ fn header<D: DrawTarget<Color = BinaryColor>>(d: &mut D, title: &str, v: &View) 
     let _ = Line::new(Point::new(0, 12), Point::new(W - 1, 12)).into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1)).draw(d);
 }
 
+/// Battery charge in percent from the voltage.
 fn battery_pct(mv: u32) -> u32 {
     // Li-ion: 3.3 V empty .. 4.15 V full.
     (mv.saturating_sub(3300) * 100 / 850).min(100)
@@ -239,6 +249,7 @@ fn bars<D: DrawTarget<Color = BinaryColor>>(d: &mut D, x: i32, y: i32, rssi: i16
     }
 }
 
+/// Draws the page of the view, with the page dots and any notice on top.
 pub fn draw<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     let _ = d.clear(BinaryColor::Off);
     match v.page {
@@ -261,6 +272,7 @@ pub fn draw<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     }
 }
 
+/// The home page: the ID in use (or the host's, for a modem), name or role, and counts.
 fn home<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     header(d, "Må:rse", v);
     let (label, id) = match v.modem_host {
@@ -289,6 +301,7 @@ fn home<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     text(d, &c, 1, 52, &FONT_5X8);
 }
 
+/// The messages page: sender, age and the first 25 characters of each recent message.
 fn messages<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     header(d, "Messages", v);
     if v.recent.is_empty() {
@@ -306,6 +319,7 @@ fn messages<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     }
 }
 
+/// The neighbours page: signal bars, ID, RSSI, SNR and age per node.
 fn neighbours<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     let mut title: heapless::String<20> = heapless::String::new();
     let _ = write!(title, "Nearby ({})", v.neighbours.len());
@@ -331,6 +345,7 @@ fn neighbours<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     }
 }
 
+/// The radio page: settings, last signal, packet counts and the duty cycle used.
 fn radio<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     header(d, "Radio", v);
     let mut s: heapless::String<32> = heapless::String::new();
@@ -359,6 +374,7 @@ fn radio<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     text_right(d, &s, W - 1, 52, &FONT_5X8, true);
 }
 
+/// The system page: uptime, battery, links, IP or free heap, version and crash count.
 fn system<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     header(d, "System", v);
     let up = v.uptime_s;
@@ -388,6 +404,7 @@ fn system<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     text(d, &s, 2, 49, &FONT_5X8);
 }
 
+/// The settings page: the five items with the selected one highlighted.
 fn settings<D: DrawTarget<Color = BinaryColor>>(d: &mut D, v: &View) {
     header(d, "Settings", v);
     let radio = if v.wifi_supported { if v.bt_on { "Bluetooth" } else { "Wi-Fi" } } else { "Bluetooth" };

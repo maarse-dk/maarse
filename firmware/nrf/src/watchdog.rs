@@ -17,6 +17,7 @@ pub const WDT_RR0: *mut u32 = 0x4001_0600 as *mut u32;
 /// What must be written to a reload register to feed the watchdog.
 pub const RELOAD: u32 = 0x6E52_4635;
 
+/// Restarts the watchdog's countdown.
 pub fn feed() {
     // SAFETY: a write of the reload value to the watchdog's first reload register.
     unsafe { core::ptr::write_volatile(WDT_RR0, RELOAD) };
@@ -25,8 +26,7 @@ pub fn feed() {
 /// Starts the watchdog. If it already runs (after a soft reset) the hardware ignores the
 /// settings, and this only feeds it.
 pub fn start() {
-    // SAFETY: plain register writes to the watchdog, which only this module uses (and the
-    // update routine, which feeds it while interrupts are off).
+    // SAFETY: plain register writes to the watchdog, which only this module uses.
     unsafe {
         // 32.768 kHz ticks. SLEEP = run while the CPU sleeps, HALT = pause under a debugger.
         core::ptr::write_volatile(WDT_CRV, health::TIMEOUT_S * 32_768 - 1);
@@ -53,12 +53,14 @@ pub fn app_up() {
     }
 }
 
+/// Says that the app came up once it has run for `maarse_nrfboot::UP_AFTER_S` seconds.
 #[embassy_executor::task]
 pub async fn up_task() {
     embassy_time::Timer::after_secs(maarse_nrfboot::UP_AFTER_S as u64).await;
     app_up();
 }
 
+/// Feeds the watchdog for as long as no loop is late.
 #[embassy_executor::task]
 pub async fn task() {
     health::supervise(feed).await

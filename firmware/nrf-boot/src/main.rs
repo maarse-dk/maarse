@@ -35,10 +35,12 @@ const DFU_MAGIC_UF2: u32 = 0x57;
 /// before they offer to erase with it.
 static WIPE_MAGIC: [u8; 16] = map::WIPE_MAGIC;
 
+/// A flash operation on an address the guard must not touch.
 #[derive(Debug)]
 struct Refused;
 
 impl NorFlashError for Refused {
+    /// Every refusal is reported as "other".
     fn kind(&self) -> NorFlashErrorKind {
         NorFlashErrorKind::Other
     }
@@ -48,16 +50,19 @@ impl NorFlashError for Refused {
 /// and a watchdog started before the restart keeps running).
 struct Flash;
 
+/// Restarts the watchdog's countdown.
 fn feed() {
     // SAFETY: writing the reload value to the watchdog does nothing else.
     unsafe { core::ptr::write_volatile(WDT_RR0, WDT_RELOAD) }
 }
 
+/// Waits, without a time limit, until the flash controller (NVMC) is ready.
 fn wait() {
     // SAFETY: a read of the NVMC's ready register.
     while unsafe { core::ptr::read_volatile(NVMC_READY) } == 0 {}
 }
 
+/// Writes `m` to the NVMC's configuration register (0 read, 1 write, 2 erase) and waits until it is ready.
 fn mode(m: u32) {
     // SAFETY: selects read, write or erase in the NVMC.
     unsafe { core::ptr::write_volatile(NVMC_CONFIG, m) }
@@ -76,6 +81,7 @@ impl ErrorType for Flash {
 impl ReadNorFlash for Flash {
     const READ_SIZE: usize = 1;
 
+    /// Copies flash from address `offset` into `bytes`; never fails and does not check the address.
     fn read(&mut self, offset: u32, bytes: &mut [u8]) -> Result<(), Refused> {
         for (i, b) in bytes.iter_mut().enumerate() {
             // SAFETY: internal flash can always be read; callers stay above the guard.
@@ -84,6 +90,7 @@ impl ReadNorFlash for Flash {
         Ok(())
     }
 
+    /// The flash up to the bootloader, in bytes.
     fn capacity(&self) -> usize {
         map::BOOTLOADER as usize
     }
@@ -93,6 +100,9 @@ impl NorFlash for Flash {
     const WRITE_SIZE: usize = 4;
     const ERASE_SIZE: usize = map::PAGE as usize;
 
+    /// Erases the pages from `from` up to `to`, feeding the watchdog before each.
+    ///
+    /// Refused outside [`map::STATE`] up to [`map::BOOTLOADER`].
     fn erase(&mut self, from: u32, to: u32) -> Result<(), Refused> {
         writable(from, to)?;
         let mut page = from;
@@ -108,6 +118,9 @@ impl NorFlash for Flash {
         Ok(())
     }
 
+    /// Writes `bytes` word by word at address `offset`; a last part shorter than 4 bytes is not written.
+    ///
+    /// Refused outside [`map::STATE`] up to [`map::BOOTLOADER`].
     fn write(&mut self, offset: u32, bytes: &[u8]) -> Result<(), Refused> {
         writable(offset, offset + bytes.len() as u32)?;
         feed();
@@ -123,12 +136,18 @@ impl NorFlash for Flash {
     }
 }
 
+/// Restarts into the bootloader's USB drive.
 fn usb_drive() -> ! {
     // SAFETY: GPREGRET only tells the bootloader what to do after the restart.
     unsafe { core::ptr::write_volatile(POWER_GPREGRET, DFU_MAGIC_UF2) }
     cortex_m::peripheral::SCB::sys_reset();
 }
 
+/// The guard's run at every start: erases the data if the cable file asked, swaps the slots if due,
+/// starts the watchdog and jumps to the app in slot A.
+///
+/// Stops at the USB drive if slot A holds no app for this address or `note_start` reports too many
+/// failed starts; restarts if the erase or the swap fails.
 #[entry]
 fn main() -> ! {
     // Before the app can read any of it. A request that could not be carried
@@ -176,11 +195,13 @@ fn main() -> ! {
     }
 }
 
+/// A hard fault restarts the board.
 #[exception]
 unsafe fn HardFault(_: &cortex_m_rt::ExceptionFrame) -> ! {
     cortex_m::peripheral::SCB::sys_reset()
 }
 
+/// A panic restarts the board.
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     cortex_m::peripheral::SCB::sys_reset()

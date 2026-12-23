@@ -30,10 +30,12 @@ use lora_phy::RxMode;
 use lora_phy::mod_params::{Bandwidth, CodingRate, SpreadingFactor};
 use static_cell::StaticCell;
 
+/// One console line, read or written.
 type Line = String<200>;
 static CMD: Channel<CriticalSectionRawMutex, Line, 2> = Channel::new();
 static OUT: Channel<CriticalSectionRawMutex, Line, 8> = Channel::new();
 
+/// Queues one console line; dropped when the queue is full.
 fn say(args: core::fmt::Arguments) {
     let mut l = Line::new();
     let _ = l.write_fmt(args);
@@ -41,26 +43,33 @@ fn say(args: core::fmt::Arguments) {
     let _ = OUT.try_send(l);
 }
 
+/// Queues one console line, waiting for room.
 async fn say_w(l: Line) {
     OUT.send(l).await;
 }
 
+/// Formats `args` into a console line.
 fn fmt_line(args: core::fmt::Arguments) -> Line {
     let mut l = Line::new();
     let _ = l.write_fmt(args);
     l
 }
 
+/// Formats like `format!` and queues the line with [`say`].
 macro_rules! say {
     ($($a:tt)*) => { say(format_args!($($a)*)) };
 }
 
+/// Restarts into the bootloader's USB drive.
 fn enter_uf2_bootloader() -> ! {
     const GPREGRET: *mut u32 = 0x4000_051C as *mut u32;
     unsafe { core::ptr::write_volatile(GPREGRET, 0x57) };
     cortex_m::peripheral::SCB::sys_reset();
 }
 
+/// The lab build's USB serial console: passes received lines to the lab task and writes queued lines.
+///
+/// Opening the port at 1200 baud and dropping DTR restarts into the bootloader.
 #[embassy_executor::task]
 pub async fn usb_task(usbd: Peri<'static, USBD>, irqs: crate::Irqs) {
     static VBUS: StaticCell<SoftwareVbusDetect> = StaticCell::new();
@@ -134,6 +143,7 @@ pub async fn usb_task(usbd: Peri<'static, USBD>, irqs: crate::Irqs) {
     join4(usb.run(), reader, writer, touch).await;
 }
 
+/// The settings of the GFSK link, changed from the console.
 struct Cfg {
     kbps: u32,
     fdev_hz: u32,
@@ -155,6 +165,7 @@ struct Cfg {
 const SYNC_BITS: u32 = 32;
 const END_SEQ: u32 = 0xFFFF_FFFF;
 
+/// The SX1262 driver type of the boards, for raw commands.
 type Sx = lora_phy::sx126x::Sx126x<
     embedded_hal_bus::spi::ExclusiveDevice<embassy_nrf::spim::Spim<'static>, embassy_nrf::gpio::Output<'static>, embassy_time::Delay>,
     lora_phy::iv::GenericSx126xInterfaceVariant<embassy_nrf::gpio::Output<'static>, embassy_nrf::gpio::Input<'static>>,
@@ -163,6 +174,7 @@ type Sx = lora_phy::sx126x::Sx126x<
 
 const FXTAL: u64 = 32_000_000;
 
+/// Sends one raw SX126x command; false if it failed.
 async fn cmd(sx: &mut Sx, c: &[u8]) -> bool {
     sx.raw_write(c).await.is_ok()
 }
@@ -214,16 +226,19 @@ async fn gfsk_setup(sx: &mut Sx, c: &Cfg, payload_len: u8) -> bool {
     ok
 }
 
+/// Reads the chip's IRQ flags (0 if the read fails).
 async fn irq_flags(sx: &mut Sx) -> u16 {
     let mut b = [0u8; 2];
     let _ = sx.raw_read(&[0x12], &mut b).await;
     u16::from_be_bytes(b)
 }
 
+/// Clears the IRQ flags in the mask `m`.
 async fn clear_irq(sx: &mut Sx, m: u16) {
     let _ = sx.raw_write(&[0x02, (m >> 8) as u8, m as u8]).await;
 }
 
+/// Fills a test packet: the sequence number, then bytes derived from it. `buf` must hold at least 4 bytes.
 fn fill(buf: &mut [u8], seq: u32) {
     buf[..4].copy_from_slice(&seq.to_le_bytes());
     for (i, b) in buf.iter_mut().enumerate().skip(4) {
@@ -231,10 +246,13 @@ fn fill(buf: &mut [u8], seq: u32) {
     }
 }
 
+/// True if the bytes after the sequence number are those [`fill`] makes for `seq`.
 fn check(buf: &[u8], seq: u32) -> bool {
     buf.iter().enumerate().skip(4).all(|(i, b)| *b == (i as u32).wrapping_mul(7).wrapping_add(seq) as u8)
 }
 
+/// Sends `n` test packets of `len` bytes (8 to 255) with `gap_us` between them, then 6 end markers,
+/// and prints the counts and the time taken.
 async fn run_tx(radio: &mut Radio, c: &Cfg, n: u32, len: usize, gap_us: u64) {
     let len = len.clamp(8, 255);
     let sx = radio.radio_kind_mut();
@@ -285,6 +303,7 @@ async fn run_tx(radio: &mut Radio, c: &Cfg, n: u32, len: usize, gap_us: u64) {
     let _ = sx.raw_rf_switch(0).await;
 }
 
+/// What one receive run has counted.
 struct RxStats {
     ok: u32,
     crc: u32,
@@ -303,6 +322,8 @@ struct RxStats {
     sync: u32,
 }
 
+/// Receives test packets until an end marker, `idle_ms` without one, or nothing within `first_ms`,
+/// and prints counts, RSSI, processing time and maps of received and bad-CRC sequence numbers.
 async fn run_rx(radio: &mut Radio, c: &Cfg, idle_ms: u64, first_ms: u64) {
     let sx = radio.radio_kind_mut();
     if !gfsk_setup(sx, c, 255).await {
@@ -516,6 +537,7 @@ async fn rssi_scan(radio: &mut Radio, c: &Cfg, ms: u64, thr: i32) {
     say!("RSSISCAN n={} above={} events={} max={} longest_us={} sum_us={} hist={:?}", n, above, events, maxr, longest, sum_run, hist);
 }
 
+/// Sends one plain LoRa test packet, or listens up to `ms` milliseconds for one, and prints the result.
 async fn lora_check(radio: &mut Radio, tx: bool, ms: u64) {
     if radio.init().await.is_err() {
         say!("ERR lora init");
@@ -564,10 +586,14 @@ async fn lora_check(radio: &mut Radio, tx: bool, ms: u64) {
     }
 }
 
+/// The next word of a command as a number, or `d` when it is missing or not a number.
 fn num(it: &mut core::str::SplitWhitespace, d: u64) -> u64 {
     it.next().and_then(|t| t.parse().ok()).unwrap_or(d)
 }
 
+/// The lab build's command loop: reads console lines and runs the radio commands.
+///
+/// Stops the watchdog from waiting for the node's heartbeat and blinks the LED while idle.
 #[embassy_executor::task]
 pub async fn lab_task(mut radio: Radio, mut led: embassy_nrf::gpio::Output<'static>) {
     let mut c = Cfg { kbps: 100, fdev_hz: 25_000, rxbw: 0x1A, dbm: -9, freq_hz: 869_525_000, pre_bits: 32, rxm: 0, irqx: 0, rxs: 0, hi: -48, extra: heapless::Vec::new() };
