@@ -200,232 +200,232 @@ firmware/common/src/health.rs	SLACK_S	1	const	27c34c1e96b6	713c7e855c81	checked	
 firmware/common/src/health.rs	TIMEOUT_S	1	const	1755b7bd081c	83eafd9d481f	checked	fwc-A	checker-fwS	comment
 firmware/common/src/health.rs	impl Beat	1	type	834cfd9247d5	b39f8b765ac0	checked	fwc-A	checker-fwS	not needed
 firmware/common/src/health.rs	now_s	1	function	9858f3d1ef09	3de7e4e420ff	checked	fwc-A	checker-fwS	comment
-firmware/common/src/health.rs	supervise	1	function	8d4ca5102cf1	dd00fe3999c0	read	fwc-A		comment
+firmware/common/src/health.rs	supervise	1	function	8d4ca5102cf1	dd00fe3999c0	checked	fwc-A	checker-fwT	comment
 firmware/common/src/health.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	read	fwc-A		not needed	Tests of the loop deadlines
 firmware/common/src/health.rs	tests::a_resting_loop_is_never_late	1	function	f18573b3037b	eb2c9a03269c	read	fwc-A		not needed	Test: a resting loop is never late
 firmware/common/src/health.rs	tests::a_very_long_wait_does_not_wrap	1	function	d8875fab54e2	7c46630b3200	read	fwc-A		not needed	Test: a huge wait does not wrap around
 firmware/common/src/health.rs	tests::late_only_after_the_announced_wait_and_the_slack	1	function	721edfe3ac5b	1f15144285a7	read	fwc-A		not needed	Test: a loop is late only after its wait and the slack
 firmware/common/src/health.rs	tests::reporting_again_moves_the_deadline	1	function	757577ccd6bc	d6b6d8f88f04	read	fwc-A		not needed	Test: reporting again moves the deadline
-firmware/common/src/lib.rs	<top>	1	top	f6b3f008d432	a358ea254834	read	fwc-A		not needed
-firmware/common/src/node.rs	<top>	1	top	66711d433e8a	81de0461dc47	read	fwc-A		not needed
-firmware/common/src/node.rs	<top>	2	top	06d7a645be87	6c1aa41293cf	read	fwc-A		not needed
-firmware/common/src/node.rs	CLIENT_GONE_S	1	const	6f758c6ec478	27e14362c970	read	fwc-A		comment
-firmware/common/src/node.rs	DEPOSIT_AGAIN	1	const	5742734423dc	3cc042692023	read	fwc-A		comment
-firmware/common/src/node.rs	DEPOSIT_SILENT	1	const	b5b43e1d18da	bbaa24ff5f7c	read	fwc-A		comment
-firmware/common/src/node.rs	DISPLAY	1	const	61dde488b596	a22ec9f1c313	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode	1	type	00038350b92b	6cc7306846c4	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::acknowledge	1	function	e537875c897e	d62fa0c5cd34	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::acting_modem	1	function	5b0e6875e376	baa0b5d8020b	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::announce	1	function	03eee3acf826	af9bc1ab3861	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::answer_bundles	1	function	c7477f052945	0863430d5733	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::answer_stores	1	function	ef810d2fca1e	c6997ebfc975	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::apply	1	function	8ca877544949	9f58c5f51e2a	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::apply_radio_timing	1	function	7e0e89454782	96528920c8e8	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::apply_regions	1	function	75a519e5eeae	999ff392dd94	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::apply_role	1	function	47c150fa070e	e686717a1d2b	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::apply_role_value	1	function	eb631db71476	8774c1e75be5	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::ask_key	1	function	52865538239d	8e655c3eca08	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::auto_role_step	1	function	8e2e1505196e	f303402d9866	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::ble_name_text	1	function	9e1cbf3eb723	569b3d2075f1	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::cancel_offers	1	function	bdf8619d2925	40e1083cc117	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::check_settled	1	function	b7b8346a1828	ac201386b5a3	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::client_present	1	function	6e227c69fe32	46d9dbbc57a6	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::confirm_chain	1	function	bc55261cea5c	d79760e01ffe	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::confirm_radio	1	function	71dc7f9a8bab	2295ca2d08fb	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::emit_info	1	function	87fff178503d	de39785fa764	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::flush_mail	1	function	79b08f46d450	e61c7ae62a33	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::forget_sent	1	function	2bd6b47ecb4b	2d835a95dd31	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::give_up_uncopied	1	function	6d56c7644577	ac1d7f9d3be9	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::hold_direct_step	1	function	810b2a575199	11cb1b705178	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::host_routes	1	function	6a4afd93abd5	369de3f8dd02	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::jittered	1	function	9265bd1b400b	93fbf29ee999	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::join	1	function	768d116531ed	602e50d5a105	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::join_key	1	function	c8bd2680a9b2	995b39e28187	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::join_private	1	function	4689eccb3902	f9915ec68788	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::keep_bond	1	function	9995b062913f	7a006aece79e	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::mail_step	1	function	49642e6b21d1	0d17c1833d96	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::mail_sync	1	function	749f267282be	1f6732ab5c42	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::mark_fs	1	function	f214c6600b1a	b3d5bc89a625	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::mobile_step	1	function	f7053c80a7d1	26d605080e57	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::modem_fallback_step	1	function	db257f8d85b9	1f2a992c124a	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::more_stats	1	function	e5ce07bd6dad	64507064ce7c	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::new	1	function	99d2a30e5f93	a273e42f2f6b	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::new_in	1	function	69ad28a01b29	86e3eecfaf28	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::next_deadline	1	function	dab71235b99f	4e21ac5f14e6	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::no_copy_left	1	function	472af536f79d	cc8a4e4ab80d	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::note_chain	1	function	81fa4ce76b1d	ed33a8b8aba0	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::offer_deposit	1	function	cbf384a188cd	793de249bfef	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_control	1	function	4c195b185a52	aba5ff7b020e	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_data	1	function	f8194c5e5a39	c81e06060d8b	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_deliver	1	function	6336b62f72d6	0a0ba8a1823e	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_deliver_in	1	function	0940894ec4c3	4abc23e6c1e7	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_display_cmd	1	function	de477503415b	b64e69022d28	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_fast_up	1	function	9bdad40d940b	637912fe269d	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_frame	1	function	8b2079dcd7b1	1c1ab3b98c4e	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_net	1	function	b86ad287a870	cf23338a4824	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_radio	1	function	707fd190deb6	ddae9aee6363	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::on_timer	1	function	02cc26ef5562	402a774e3274	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::open_pending	1	function	a97a51da63b6	63a936538519	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::ota_boot	1	function	85d48fa73726	c0c9681a6001	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::ota_remember	1	function	1f8e14891c8b	6075606be49b	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::ota_report	1	function	8744a7220107	97b88769b324	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::ota_store	1	function	c48f28bc1039	8c0b9a14cf95	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::ota_timer	1	function	2b2b8fe25f5a	5d37d93eab2c	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::pin	1	function	4c2ac1e34b63	5088e47f5cf4	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::post_office_has	1	function	9579130fb775	aea909795d1b	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::proof_from	1	function	00313bebf975	55d53178d969	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::proof_to	1	function	32bd0f7465e6	594e9209fb39	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::push_net_stats	1	function	cffa843635f9	ee71b2d738b5	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::radio_trial_left_s	1	function	769dced07cc8	d561c92784d1	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::radio_trial_tick	1	function	9518ca7f04db	917745d773c8	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::receipt_for	1	function	bdb57ae7ee79	ae3abe8163df	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::regions_event	1	function	f0c0a28095b5	a6a54663e19e	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::release_await_key	1	function	b7167426ce7a	6d1da6857df0	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::release_await_key_expired	1	function	a306f8d35e72	be6df2a8df76	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::reschedule_announce	1	function	36140231f2c3	786c23d9583e	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::reserve_control_counter	1	function	a1f2488bb33a	931eccb6375d	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::resync	1	function	59d97adfd6dd	fabff93e22ae	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::run	1	function	ec66512ddc52	6d479ffaddc1	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::seal	1	function	d145fb7c8a33	6739bc3d7ccb	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::send_content	1	function	69be21621ab8	df291f74dbb9	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::send_content_ret	1	function	c379b777ec87	fe05f11fb7ba	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::send_deposit	1	function	50996e60a040	2a0f444818c8	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::send_plain	1	function	7cbba7ee27a5	a83dd92e38c4	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::set_ble_code	1	function	1bffc5854cb8	aec93d964f05	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::set_ble_name	1	function	38fbbe426399	80192d3a7b20	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::set_modem	1	function	9c282ab99944	2393fb607bff	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::set_role	1	function	666b1e58ece4	5a9179fd426e	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::stamp_step	1	function	a988311b5276	52aabc66d2fe	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::start_radio_trial	1	function	058aef275e69	ee8a57f60ef1	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::stats	1	function	716c41133ee3	afc7fdd40405	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::stats_for	1	function	53df3f00d59f	8f2974809b81	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::toggle_radio	1	function	2fddb141a663	526f769b7d0d	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::transmit	1	function	891a38cfe066	7d9af04310f7	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::unix_now	1	function	11c41bb976f1	f7dcf313edbb	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::update_display_info	1	function	491a38fe9dfd	0fded737e436	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::use_radio	1	function	48aae564c3a4	cbbaaca688ce	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::wifi_event	1	function	efb050a4caf3	fd6712455a80	read	fwc-A		comment
-firmware/common/src/node.rs	FwNode::wifi_modem	1	function	485cf7a7b22f	d9798ba6873b	read	fwc-A		comment
-firmware/common/src/node.rs	KEY_WAIT	1	const	1ab0dc216586	bbaa24ff5f7c	read	fwc-A		comment
-firmware/common/src/node.rs	MAIL_SYNC_EVERY	1	const	0d5e68f2753f	81478a60bb5a	read	fwc-A		not needed
-firmware/common/src/node.rs	MAIL_SYNC_MIN	1	const	33d8e7d9465a	bbaa24ff5f7c	read	fwc-A		not needed
-firmware/common/src/node.rs	MOBILE_CALM	1	const	446fa9c07585	eacd6275a39f	read	fwc-A		not needed
-firmware/common/src/node.rs	MOBILE_HANDOVERS	1	const	9a413983429a	3ea1e886dd29	read	fwc-A		comment
-firmware/common/src/node.rs	MOBILE_WINDOW	1	const	981755cdba36	5a7edbe78929	read	fwc-A		not needed
-firmware/common/src/node.rs	MODEM_FALLBACK_AFTER	1	const	3a0aec2cd8dc	bbaa24ff5f7c	read	fwc-A		comment
-firmware/common/src/node.rs	NET_SNR	1	const	a2d259f4bbcb	65628e606689	read	fwc-A		comment
-firmware/common/src/node.rs	Name	1	type	1a4756d2b286	9e23c5b4afef	read	fwc-A		comment
-firmware/common/src/node.rs	OUTBOX	1	const	c305ecd32452	bf0a2f2bcbaa	read	fwc-A		comment
-firmware/common/src/node.rs	OUTBOX_GIVE_UP	1	const	5d560747490b	5a7edbe78929	read	fwc-A		not needed
-firmware/common/src/node.rs	PENDING_RX	1	const	5c0d050ed3ed	97cca2a5125c	read	fwc-A		comment
-firmware/common/src/node.rs	PINNED_MAX	1	const	3cec809db92c	cd4d10383c2f	read	fwc-A		comment
-firmware/common/src/node.rs	POSTED	1	const	42a7f3ea0517	d7386ca24afa	read	fwc-A		comment
-firmware/common/src/node.rs	Posted	1	type	f0b51cd8adc3	6bd9b93b64a0	read	fwc-A		comment
-firmware/common/src/node.rs	REPLY_ROOM	1	const	87af147a5772	97cca2a5125c	read	fwc-A		comment
-firmware/common/src/node.rs	REPLY_WAIT	1	const	d592f400f295	56253fbd82be	read	fwc-A		comment
-firmware/common/src/node.rs	RESYNC_EVERY	1	const	281ffa07debd	bbaa24ff5f7c	read	fwc-A		comment
-firmware/common/src/node.rs	RegionNames	1	type	90f48a1348cb	8e1262ae5d15	read	fwc-A		comment
-firmware/common/src/node.rs	SENSOR	1	const	40331bbf9744	1ae6e9016dc2	read	fwc-A		comment
-firmware/common/src/node.rs	SESSIONS	1	const	7377f96e7f12	3dc939f32006	read	fwc-A		comment
-firmware/common/src/node.rs	STAMP_CHUNK	1	const	2e9118a4e599	c6b3decaf8e0	read	fwc-A		comment
-firmware/common/src/node.rs	Sensed	1	type	c12442766d71	88feeb67802a	read	fwc-A		comment
-firmware/common/src/node.rs	Settings	1	type	a509ee0afd6b	cdb2aa8db42b	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::known_add	1	function	4549f0508701	10257b7e7e64	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::known_load	1	function	ade31e5edf84	10444859d4e6	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::known_reset	1	function	1ecd9dd75f95	45060fbe6351	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_ble_bonds	1	function	d9aa535623f2	a65626990dec	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_ble_name	1	function	91bbadbdda08	d881279ea042	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_ble_pin	1	function	d8fc23bd28e9	6771698e03ab	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_control_limits	1	function	141190602ae7	b3ec1fc47b44	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_mail_keys	1	function	8e9d3fb1789c	1ecb7c1dea79	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_modem_key	1	function	59b4806152ff	36e117f1c60b	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_name	1	function	ac17317d565d	fb036fae02dc	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_owners	1	function	37c11ca834f7	af5e06b48758	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_regions	1	function	8f2c37d9ff92	573be1f4ca50	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_role	1	function	ee3b3b266e1e	8c0d97feccc3	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_sensor_recipe	1	function	9c0538021333	4ff4d75bfd25	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_sensor_server	1	function	9bd26cde659f	912e29cac2e3	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_sensor_state	1	function	10286d8c9fe1	4a29b6255e3f	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_sharing	1	function	9b47315889d4	a57388998837	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_site	1	function	94afed2ffbed	f5fcbabb03f5	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_tones	1	function	664fd07c2174	a3044ea05d2b	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_update_starter	1	function	b25fc9c20a81	95c31a212ad0	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::load_wifi	1	function	91f389224e0e	78b36448e5e1	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::mail_add	1	function	e75c03ce054d	25f871e52b14	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::mail_count	1	function	d431b4448ee7	2d93b62f00ff	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::mail_for	1	function	d3c7c504fac6	d1ff8826afa2	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::mail_remove	1	function	bc3216baf114	b29d4d4ef76d	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::ota	1	function	cbf167dd3542	935842366ec1	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::replay_add	1	function	6163d22e50e8	4f8490365ddc	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::replay_load	1	function	98b029795014	f143e6f70aa6	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_ble_bonds	1	function	d95ff46c31a4	8eb016c4784c	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_ble_name	1	function	034942b1fd68	63039c9bb7d9	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_ble_pin	1	function	cf15e24ad09b	e5811f1c2be7	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_control_limits	1	function	fe494fe36322	ef4b5e56593e	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_identity	1	function	29ad98feb644	b6ef3a7675d0	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_mail_keys	1	function	286d88895002	5fee4a794794	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_modem_key	1	function	61a1b96e6849	3f80bdee0a87	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_name	1	function	3de06ae0b7bc	63039c9bb7d9	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_owners	1	function	2d4545e909a1	2bf573f1eb23	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_regions	1	function	8d1f6449c020	2d8512de13b1	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_role	1	function	0adb0eea5668	4efdd54917c3	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_sensor_recipe	1	function	8cb21c911aed	ade76520eaac	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_sensor_server	1	function	573ab28809fd	69e653ae03a7	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_sensor_state	1	function	03b6407ffa21	2ce16bedca68	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_sharing	1	function	49aba23a104a	fc91b2596792	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_site	1	function	904c8f56cd2d	d1cfc2f8425c	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_tones	1	function	89c5131f8663	f19dc2392b75	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_update_starter	1	function	9c3c656a4929	29d2ad25c084	read	fwc-A		comment
-firmware/common/src/node.rs	Settings::save_wifi	1	function	5d1e967c4336	a1d9981705cb	read	fwc-A		comment
-firmware/common/src/node.rs	UNREADABLE_NOTICE	1	const	5513e34b550f	f535de6b4098	read	fwc-A		comment
-firmware/common/src/node.rs	WIFI	1	const	20ac94205ae0	7614acff4498	read	fwc-A		comment
-firmware/common/src/node.rs	display_cmd	1	function	9ffaed6f9f8b	971f2444e2b2	read	fwc-A		comment
-firmware/common/src/node.rs	emit	1	function	cbcee883dad3	3c369d25c15a	read	fwc-A		comment
-firmware/common/src/node.rs	err	1	function	c841e0fceb59	6c6d99afcda0	read	fwc-A		comment
-firmware/common/src/node.rs	impl FwNode	1	type	f14b52dab405	596b5c199a2b	read	fwc-A		not needed
-firmware/common/src/node.rs	log	1	function	b886786ebea4	17f2138578d8	read	fwc-A		comment
-firmware/common/src/node.rs	log_bad_stamp	1	function	b07551940d3b	5886d8c4664f	read	fwc-A		comment
-firmware/common/src/node.rs	net_rx	1	function	eb8d22d2794a	32172c3b0f99	read	fwc-A		comment
-firmware/common/src/node.rs	next_command	1	function	b7d651cda7dd	62073ccc0474	read	fwc-A		comment
-firmware/common/src/node.rs	now_ms	1	function	bdee46ce5bbd	428fa33d4238	read	fwc-A		comment
-firmware/common/src/node.rs	pin_wake	1	function	e3859ba2af1b	31a1cd64813e	read	fwc-A		comment
-firmware/common/src/node.rs	reply_room	1	function	acee1ca2ebc9	9ec3ca8b8a29	read	fwc-A		comment
-firmware/common/src/node.rs	sense_done	1	function	10cce5339440	747051560350	read	fwc-A		comment
-firmware/common/src/node.rs	spectrum_info	1	function	99865621028c	2c2b9f1b9953	read	fwc-A		comment
-firmware/common/src/node.rs	toggle_wanted	1	function	9f00edd00a3f	f7bd3ce0934d	read	fwc-A		comment
-firmware/common/src/node.rs	usb_host_gone	1	function	04d2f4ab3fc5	6523f6db98b8	read	fwc-A		comment
-firmware/common/src/node.rs	wifi_is	1	function	3ad42db473a8	d88f22195ac7	read	fwc-A		comment
-firmware/common/src/node/ext.rs	<top>	1	top	f274e7bb539c	01f28319bcf2	read	fwc-A		not needed
-firmware/common/src/node/ext.rs	Ext	1	type	f2c912cd5581	f0c261a841c3	read	fwc-A		comment
-firmware/common/src/node/ext.rs	Ext::new	1	function	2dde23c6d577	305c516340cf	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::app_data	1	function	c4daeb092a81	2a0df6cbe675	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::battery_stats	1	function	246c88945cba	0ec7e0c4a6e5	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::ext_command	1	function	39a4f83d7361	671a00c40f4b	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::ext_stats	1	function	dc2465d54e79	6fc102ba9468	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::link_stats	1	function	720b9497b341	a006cfc844bd	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::local_stats	1	function	d99b0186d42f	425dc335ed95	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::on_app_data	1	function	3fc62c5e7f8a	ccaf1e83bfd0	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::on_trace	1	function	6033f5df7b2c	7f69bd4ab3bd	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::power_stats	1	function	c5455f4fa49e	3eff87d5f032	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::power_tick	1	function	48099f201a33	3bc9f58b8e6b	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::remote_neighbors	1	function	915b50644a2a	e3847e10390e	read	fwc-A		comment
-firmware/common/src/node/ext.rs	FwNode::shared_position	1	function	bd2e7c27ecb5	1ba3a2ba977c	read	fwc-A		comment
-firmware/common/src/node/ext.rs	POWER_EVERY	1	const	2241670ea096	1e8544ddf973	read	fwc-A		comment
-firmware/common/src/node/ext.rs	impl Ext	1	type	0c1f77feee80	d32449676cd4	read	fwc-A		not needed
-firmware/common/src/node/ext.rs	impl FwNode	1	type	ce4b36e6cd4c	596b5c199a2b	read	fwc-A		not needed
-firmware/common/src/node/files.rs	<top>	1	top	a376381ca6d4	7f9f37650b59	read	fwc-A		not needed
-firmware/common/src/node/files.rs	CLIENT_ROOM	1	const	f4a4966ff878	97cca2a5125c	read	fwc-A		comment
-firmware/common/src/node/files.rs	CONFIRMERS	1	const	611021d0cbc9	d7386ca24afa	read	fwc-A		comment
-firmware/common/src/node/files.rs	CONFIRM_MS	1	const	9430399febf4	fe9fd6be1c59	read	fwc-A		comment
-firmware/common/src/node/files.rs	FRIENDS	1	const	df9cf284bb4b	cd4d10383c2f	read	fwc-A		comment
-firmware/common/src/node/files.rs	Files	1	type	9ba1488c6edd	52062c355bd9	read	fwc-A		comment
-firmware/common/src/node/files.rs	Files::deadline	1	function	dc39bceb7079	cb3052031c30	read	fwc-A		comment
-firmware/common/src/node/files.rs	Files::new	1	function	9e8e4f7e7dbc	a238c4ded691	read	fwc-A		comment
-firmware/common/src/node/files.rs	Files::rec_tables	1	function	4506ee544bf4	db349f0748db	read	fwc-A		comment
-firmware/common/src/node/files.rs	Files::say_go	1	function	473d227bda8b	3b8cef5d1abe	read	fwc-A		comment
-firmware/common/src/node/files.rs	Files::say_received	1	function	dd51719f622a	1b13dbb4bfd7	read	fwc-A		comment
-firmware/common/src/node/files.rs	Files::say_refused	1	function	9747e2a659fb	f997af87d5ad	read	fwc-A		comment
-firmware/common/src/node/files.rs	Files::set_confirmer	1	function	1c10b38a4416	3fcc5b7a7392	read	fwc-A		comment
+firmware/common/src/lib.rs	<top>	1	top	f6b3f008d432	a358ea254834	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	<top>	1	top	66711d433e8a	81de0461dc47	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	<top>	2	top	06d7a645be87	6c1aa41293cf	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	CLIENT_GONE_S	1	const	6f758c6ec478	27e14362c970	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	DEPOSIT_AGAIN	1	const	5742734423dc	3cc042692023	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	DEPOSIT_SILENT	1	const	b5b43e1d18da	bbaa24ff5f7c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	DISPLAY	1	const	61dde488b596	a22ec9f1c313	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode	1	type	00038350b92b	6cc7306846c4	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::acknowledge	1	function	e537875c897e	d62fa0c5cd34	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::acting_modem	1	function	5b0e6875e376	baa0b5d8020b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::announce	1	function	03eee3acf826	af9bc1ab3861	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::answer_bundles	1	function	c7477f052945	0863430d5733	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::answer_stores	1	function	ef810d2fca1e	c6997ebfc975	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::apply	1	function	8ca877544949	9f58c5f51e2a	listed	fwc-A	checker-fwT	comment	false: Lines 1283-1299: routes and carried notices (line 1279)
+firmware/common/src/node.rs	FwNode::apply_radio_timing	1	function	7e0e89454782	96528920c8e8	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::apply_regions	1	function	75a519e5eeae	999ff392dd94	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::apply_role	1	function	47c150fa070e	e686717a1d2b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::apply_role_value	1	function	eb631db71476	8774c1e75be5	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::ask_key	1	function	52865538239d	8e655c3eca08	listed	fwc-A	checker-fwT	comment	false: Asks the network who `a` is (key request), at most every 30 s for the same conta (line 2722)
+firmware/common/src/node.rs	FwNode::auto_role_step	1	function	8e2e1505196e	f303402d9866	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::ble_name_text	1	function	9e1cbf3eb723	569b3d2075f1	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::cancel_offers	1	function	bdf8619d2925	40e1083cc117	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::check_settled	1	function	b7b8346a1828	ac201386b5a3	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::client_present	1	function	6e227c69fe32	46d9dbbc57a6	listed	fwc-A	checker-fwT	comment	not shown: Is a client (phone or PC) connected: Bluetooth, or a USB frame in the last minut (line 2996)
+firmware/common/src/node.rs	FwNode::confirm_chain	1	function	bc55261cea5c	d79760e01ffe	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::confirm_radio	1	function	71dc7f9a8bab	2295ca2d08fb	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::emit_info	1	function	87fff178503d	de39785fa764	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::flush_mail	1	function	79b08f46d450	e61c7ae62a33	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::forget_sent	1	function	2bd6b47ecb4b	2d835a95dd31	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::give_up_uncopied	1	function	6d56c7644577	ac1d7f9d3be9	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::hold_direct_step	1	function	810b2a575199	11cb1b705178	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::host_routes	1	function	6a4afd93abd5	369de3f8dd02	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::jittered	1	function	9265bd1b400b	93fbf29ee999	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::join	1	function	768d116531ed	602e50d5a105	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::join_key	1	function	c8bd2680a9b2	995b39e28187	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::join_private	1	function	4689eccb3902	f9915ec68788	listed	fwc-A	checker-fwT	comment	not shown: Private channel: the key is random and comes from an invitation. (line 3294); false: The name is only for display (truncated to 24 bytes). (line 3297)
+firmware/common/src/node.rs	FwNode::keep_bond	1	function	9995b062913f	7a006aece79e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::mail_step	1	function	49642e6b21d1	0d17c1833d96	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::mail_sync	1	function	749f267282be	1f6732ab5c42	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::mark_fs	1	function	f214c6600b1a	b3d5bc89a625	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::mobile_step	1	function	f7053c80a7d1	26d605080e57	listed	fwc-A	checker-fwT	comment	not shown: It says so in hellos and announces, so routes to it go stale fast, refreshes its (line 1414)
+firmware/common/src/node.rs	FwNode::modem_fallback_step	1	function	db257f8d85b9	1f2a992c124a	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::more_stats	1	function	e5ce07bd6dad	64507064ce7c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::new	1	function	99d2a30e5f93	a273e42f2f6b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::new_in	1	function	69ad28a01b29	86e3eecfaf28	listed	fwc-A	checker-fwT	comment	not shown: Built on the stack and then copied, the node (about 27 KB) took about 60 KB of s (line 581); not shown: Never inlined: inlined into the task that calls it, its start-up locals (about 4 (line 580)
+firmware/common/src/node.rs	FwNode::next_deadline	1	function	dab71235b99f	4e21ac5f14e6	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::no_copy_left	1	function	472af536f79d	cc8a4e4ab80d	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::note_chain	1	function	81fa4ce76b1d	ed33a8b8aba0	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::offer_deposit	1	function	cbf384a188cd	793de249bfef	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_control	1	function	4c195b185a52	aba5ff7b020e	listed	fwc-A	checker-fwT	comment	false: Lines 2387-2397: Bluetooth code and name (line 2382); false: Lines 2464-2470: sensor commands (line 2460)
+firmware/common/src/node.rs	FwNode::on_data	1	function	f8194c5e5a39	c81e06060d8b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_deliver	1	function	6336b62f72d6	0a0ba8a1823e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_deliver_in	1	function	0940894ec4c3	4abc23e6c1e7	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_display_cmd	1	function	de477503415b	b64e69022d28	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_fast_up	1	function	9bdad40d940b	637912fe269d	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_frame	1	function	8b2079dcd7b1	1c1ab3b98c4e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_net	1	function	b86ad287a870	cf23338a4824	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_radio	1	function	707fd190deb6	ddae9aee6363	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_timer	1	function	02cc26ef5562	402a774e3274	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::open_pending	1	function	a97a51da63b6	63a936538519	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::ota_boot	1	function	85d48fa73726	c0c9681a6001	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::ota_remember	1	function	1f8e14891c8b	6075606be49b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::ota_report	1	function	8744a7220107	97b88769b324	listed	fwc-A	checker-fwT	comment	false: The report that is due after an update, if its receiver is still an administrato (line 1345)
+firmware/common/src/node.rs	FwNode::ota_store	1	function	c48f28bc1039	8c0b9a14cf95	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::ota_timer	1	function	2b2b8fe25f5a	5d37d93eab2c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::pin	1	function	4c2ac1e34b63	5088e47f5cf4	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::post_office_has	1	function	9579130fb775	aea909795d1b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::proof_from	1	function	00313bebf975	55d53178d969	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::proof_to	1	function	32bd0f7465e6	594e9209fb39	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::push_net_stats	1	function	cffa843635f9	ee71b2d738b5	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::radio_trial_left_s	1	function	769dced07cc8	d561c92784d1	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::radio_trial_tick	1	function	9518ca7f04db	917745d773c8	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::receipt_for	1	function	bdb57ae7ee79	ae3abe8163df	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::regions_event	1	function	f0c0a28095b5	a6a54663e19e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::release_await_key	1	function	b7167426ce7a	6d1da6857df0	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::release_await_key_expired	1	function	a306f8d35e72	be6df2a8df76	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::reschedule_announce	1	function	36140231f2c3	786c23d9583e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::reserve_control_counter	1	function	a1f2488bb33a	931eccb6375d	listed	fwc-A	checker-fwT	comment	not shown: One flash write reserves a short range, including commands in one OTA transfer. (line 2285)
+firmware/common/src/node.rs	FwNode::resync	1	function	59d97adfd6dd	fabff93e22ae	listed	fwc-A	checker-fwT	comment	not shown: Not inlined: the inliner would put its 2 KB of locals into the frame of the rece (line 2237)
+firmware/common/src/node.rs	FwNode::run	1	function	ec66512ddc52	6d479ffaddc1	listed	fwc-A	checker-fwT	comment	not shown: If an announce stamp is being computed (about 4,096 attempts, 0.3 s on an nRF528 (line 958); not shown: Between the slices we give the executor a turn with `yield_now`, so radio, USB a (line 877)
+firmware/common/src/node.rs	FwNode::seal	1	function	d145fb7c8a33	6739bc3d7ccb	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::send_content	1	function	69be21621ab8	df291f74dbb9	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::send_content_ret	1	function	c379b777ec87	fe05f11fb7ba	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::send_deposit	1	function	50996e60a040	2a0f444818c8	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::send_plain	1	function	7cbba7ee27a5	a83dd92e38c4	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::set_ble_code	1	function	1bffc5854cb8	aec93d964f05	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::set_ble_name	1	function	38fbbe426399	80192d3a7b20	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::set_modem	1	function	9c282ab99944	2393fb607bff	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::set_role	1	function	666b1e58ece4	5a9179fd426e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::stamp_step	1	function	a988311b5276	52aabc66d2fe	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::start_radio_trial	1	function	058aef275e69	ee8a57f60ef1	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::stats	1	function	716c41133ee3	afc7fdd40405	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::stats_for	1	function	53df3f00d59f	8f2974809b81	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::toggle_radio	1	function	2fddb141a663	526f769b7d0d	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::transmit	1	function	891a38cfe066	7d9af04310f7	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::unix_now	1	function	11c41bb976f1	f7dcf313edbb	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::update_display_info	1	function	491a38fe9dfd	0fded737e436	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::use_radio	1	function	48aae564c3a4	cbbaaca688ce	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::wifi_event	1	function	efb050a4caf3	fd6712455a80	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::wifi_modem	1	function	485cf7a7b22f	d9798ba6873b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	KEY_WAIT	1	const	1ab0dc216586	bbaa24ff5f7c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	MAIL_SYNC_EVERY	1	const	0d5e68f2753f	81478a60bb5a	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	MAIL_SYNC_MIN	1	const	33d8e7d9465a	bbaa24ff5f7c	listed	fwc-A	checker-fwT	not needed	false: Shortest time between two mail syncs (line 2863)
+firmware/common/src/node.rs	MOBILE_CALM	1	const	446fa9c07585	eacd6275a39f	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	MOBILE_HANDOVERS	1	const	9a413983429a	3ea1e886dd29	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	MOBILE_WINDOW	1	const	981755cdba36	5a7edbe78929	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	MODEM_FALLBACK_AFTER	1	const	3a0aec2cd8dc	bbaa24ff5f7c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	NET_SNR	1	const	a2d259f4bbcb	65628e606689	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Name	1	type	1a4756d2b286	9e23c5b4afef	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	OUTBOX	1	const	c305ecd32452	bf0a2f2bcbaa	listed	fwc-A	checker-fwT	comment	false: Post offices (see `maarse_core::mail`): unacknowledged messages kept for a depos (line 83)
+firmware/common/src/node.rs	OUTBOX_GIVE_UP	1	const	5d560747490b	5a7edbe78929	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	PENDING_RX	1	const	5c0d050ed3ed	97cca2a5125c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	PINNED_MAX	1	const	3cec809db92c	cd4d10383c2f	listed	fwc-A	checker-fwT	comment	not shown: Contacts kept in RAM, and how many of them are pinned (the people one writes to  (line 78); false: In maarse-sim a national net shows 1-2 % of messages with 64 contacts evicting t (line 78)
+firmware/common/src/node.rs	POSTED	1	const	42a7f3ea0517	d7386ca24afa	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Posted	1	type	f0b51cd8adc3	6bd9b93b64a0	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	REPLY_ROOM	1	const	87af147a5772	97cca2a5125c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	REPLY_WAIT	1	const	d592f400f295	56253fbd82be	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	RESYNC_EVERY	1	const	281ffa07debd	bbaa24ff5f7c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	RegionNames	1	type	90f48a1348cb	8e1262ae5d15	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	SENSOR	1	const	40331bbf9744	1ae6e9016dc2	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	SESSIONS	1	const	7377f96e7f12	3dc939f32006	listed	fwc-A	checker-fwT	comment	not shown: They are not stored in flash: flash is not erased securely (old keys could be re (line 57)
+firmware/common/src/node.rs	STAMP_CHUNK	1	const	2e9118a4e599	c6b3decaf8e0	listed	fwc-A	checker-fwT	comment	not shown: 256 SHA-256 blocks take about 20 ms on a 64 MHz Cortex-M4; then the executor get (line 52)
+firmware/common/src/node.rs	Sensed	1	type	c12442766d71	88feeb67802a	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings	1	type	a509ee0afd6b	cdb2aa8db42b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::known_add	1	function	4549f0508701	10257b7e7e64	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::known_load	1	function	ade31e5edf84	10444859d4e6	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::known_reset	1	function	1ecd9dd75f95	45060fbe6351	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_ble_bonds	1	function	d9aa535623f2	a65626990dec	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_ble_name	1	function	91bbadbdda08	d881279ea042	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_ble_pin	1	function	d8fc23bd28e9	6771698e03ab	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_control_limits	1	function	141190602ae7	b3ec1fc47b44	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_mail_keys	1	function	8e9d3fb1789c	1ecb7c1dea79	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_modem_key	1	function	59b4806152ff	36e117f1c60b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_name	1	function	ac17317d565d	fb036fae02dc	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_owners	1	function	37c11ca834f7	af5e06b48758	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_regions	1	function	8f2c37d9ff92	573be1f4ca50	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_role	1	function	ee3b3b266e1e	8c0d97feccc3	listed	fwc-A	checker-fwT	comment	false: Stored role; the default (and older flash without a role) is repeater. (line 671)
+firmware/common/src/node.rs	Settings::load_sensor_recipe	1	function	9c0538021333	4ff4d75bfd25	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_sensor_server	1	function	9bd26cde659f	912e29cac2e3	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_sensor_state	1	function	10286d8c9fe1	4a29b6255e3f	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_sharing	1	function	9b47315889d4	a57388998837	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_site	1	function	94afed2ffbed	f5fcbabb03f5	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_tones	1	function	664fd07c2174	a3044ea05d2b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_update_starter	1	function	b25fc9c20a81	95c31a212ad0	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::load_wifi	1	function	91f389224e0e	78b36448e5e1	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::mail_add	1	function	e75c03ce054d	25f871e52b14	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::mail_count	1	function	d431b4448ee7	2d93b62f00ff	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::mail_for	1	function	d3c7c504fac6	d1ff8826afa2	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::mail_remove	1	function	bc3216baf114	b29d4d4ef76d	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::ota	1	function	cbf167dd3542	935842366ec1	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::replay_add	1	function	6163d22e50e8	4f8490365ddc	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::replay_load	1	function	98b029795014	f143e6f70aa6	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_ble_bonds	1	function	d95ff46c31a4	8eb016c4784c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_ble_name	1	function	034942b1fd68	63039c9bb7d9	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_ble_pin	1	function	cf15e24ad09b	e5811f1c2be7	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_control_limits	1	function	fe494fe36322	ef4b5e56593e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_identity	1	function	29ad98feb644	b6ef3a7675d0	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_mail_keys	1	function	286d88895002	5fee4a794794	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_modem_key	1	function	61a1b96e6849	3f80bdee0a87	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_name	1	function	3de06ae0b7bc	63039c9bb7d9	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_owners	1	function	2d4545e909a1	2bf573f1eb23	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_regions	1	function	8d1f6449c020	2d8512de13b1	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_role	1	function	0adb0eea5668	4efdd54917c3	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_sensor_recipe	1	function	8cb21c911aed	ade76520eaac	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_sensor_server	1	function	573ab28809fd	69e653ae03a7	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_sensor_state	1	function	03b6407ffa21	2ce16bedca68	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_sharing	1	function	49aba23a104a	fc91b2596792	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_site	1	function	904c8f56cd2d	d1cfc2f8425c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_tones	1	function	89c5131f8663	f19dc2392b75	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_update_starter	1	function	9c3c656a4929	29d2ad25c084	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	Settings::save_wifi	1	function	5d1e967c4336	a1d9981705cb	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	UNREADABLE_NOTICE	1	const	5513e34b550f	f535de6b4098	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	WIFI	1	const	20ac94205ae0	7614acff4498	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	display_cmd	1	function	9ffaed6f9f8b	971f2444e2b2	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	emit	1	function	cbcee883dad3	3c369d25c15a	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	err	1	function	c841e0fceb59	6c6d99afcda0	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	impl FwNode	1	type	f14b52dab405	596b5c199a2b	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	log	1	function	b886786ebea4	17f2138578d8	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	log_bad_stamp	1	function	b07551940d3b	5886d8c4664f	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	net_rx	1	function	eb8d22d2794a	32172c3b0f99	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	next_command	1	function	b7d651cda7dd	62073ccc0474	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	now_ms	1	function	bdee46ce5bbd	428fa33d4238	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	pin_wake	1	function	e3859ba2af1b	31a1cd64813e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	reply_room	1	function	acee1ca2ebc9	9ec3ca8b8a29	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	sense_done	1	function	10cce5339440	747051560350	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	spectrum_info	1	function	99865621028c	2c2b9f1b9953	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	toggle_wanted	1	function	9f00edd00a3f	f7bd3ce0934d	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	usb_host_gone	1	function	04d2f4ab3fc5	6523f6db98b8	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	wifi_is	1	function	3ad42db473a8	d88f22195ac7	listed	fwc-A	checker-fwT	comment	not shown: Kept to a plain comparison, so that builds in which the state is never set drop  (line 560)
+firmware/common/src/node/ext.rs	<top>	1	top	f274e7bb539c	01f28319bcf2	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node/ext.rs	Ext	1	type	f2c912cd5581	f0c261a841c3	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	Ext::new	1	function	2dde23c6d577	305c516340cf	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::app_data	1	function	c4daeb092a81	2a0df6cbe675	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::battery_stats	1	function	246c88945cba	0ec7e0c4a6e5	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::ext_command	1	function	39a4f83d7361	671a00c40f4b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::ext_stats	1	function	dc2465d54e79	6fc102ba9468	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::link_stats	1	function	720b9497b341	a006cfc844bd	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::local_stats	1	function	d99b0186d42f	425dc335ed95	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::on_app_data	1	function	3fc62c5e7f8a	ccaf1e83bfd0	listed	fwc-A	checker-fwT	comment	false: Lines 184-193: direct role and movement (line 195)
+firmware/common/src/node/ext.rs	FwNode::on_trace	1	function	6033f5df7b2c	7f69bd4ab3bd	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::power_stats	1	function	c5455f4fa49e	3eff87d5f032	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::power_tick	1	function	48099f201a33	3bc9f58b8e6b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::remote_neighbors	1	function	915b50644a2a	e3847e10390e	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	FwNode::shared_position	1	function	bd2e7c27ecb5	1ba3a2ba977c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	POWER_EVERY	1	const	2241670ea096	1e8544ddf973	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/ext.rs	impl Ext	1	type	0c1f77feee80	d32449676cd4	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node/ext.rs	impl FwNode	1	type	ce4b36e6cd4c	596b5c199a2b	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node/files.rs	<top>	1	top	a376381ca6d4	7f9f37650b59	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node/files.rs	CLIENT_ROOM	1	const	f4a4966ff878	97cca2a5125c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	CONFIRMERS	1	const	611021d0cbc9	d7386ca24afa	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	CONFIRM_MS	1	const	9430399febf4	fe9fd6be1c59	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	FRIENDS	1	const	df9cf284bb4b	cd4d10383c2f	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	Files	1	type	9ba1488c6edd	52062c355bd9	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	Files::deadline	1	function	dc39bceb7079	cb3052031c30	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	Files::new	1	function	9e8e4f7e7dbc	a238c4ded691	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	Files::rec_tables	1	function	4506ee544bf4	db349f0748db	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	Files::say_go	1	function	473d227bda8b	3b8cef5d1abe	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	Files::say_received	1	function	dd51719f622a	1b13dbb4bfd7	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	Files::say_refused	1	function	9747e2a659fb	f997af87d5ad	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	Files::set_confirmer	1	function	1c10b38a4416	3fcc5b7a7392	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node/files.rs	FwNode::file_accept	1	function	0178470f5279	29061a76a1c1	read	fwc-C		not needed
 firmware/common/src/node/files.rs	FwNode::file_begin	1	function	553abe1271c5	1a18b06e1738	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::file_cancelled	1	function	49d9f30ce624	51ba69106444	read	fwc-A		comment
@@ -447,16 +447,16 @@ firmware/common/src/node/files.rs	FwNode::file_stream	1	function	9a6d6041a6df	b4
 firmware/common/src/node/files.rs	FwNode::file_tick	1	function	2d452b1ffc57	7fe341796a18	read	fwc-C		comment
 firmware/common/src/node/files.rs	FwNode::files_idle	1	function	653b062530f9	82833e182adf	read	fwc-A		comment
 firmware/common/src/node/files.rs	FwNode::set_friends	1	function	5ee624c0a50e	14c0b9bde3aa	read	fwc-C		not needed
-firmware/common/src/node/files.rs	IN_BUF	1	const	2a39dfbc55e0	8ec6399895ab	read	fwc-A		not needed
-firmware/common/src/node/files.rs	NO_CLIENT	1	const	61f4e2878ac4	3bdef79fb2bd	read	fwc-A		comment
-firmware/common/src/node/files.rs	OUT_BUF	1	const	a2d7952e9845	8ec6399895ab	read	fwc-A		not needed
-firmware/common/src/node/files.rs	Stream	1	type	d2f331ef7da1	531bbf733ec4	read	fwc-A		comment
-firmware/common/src/node/files.rs	TX_QUEUE_LIMIT	1	const	11b3f0a15248	b37edb3646c9	read	fwc-A		comment
-firmware/common/src/node/files.rs	buffers	1	function	99b7274c9e75	f97450f9b2af	read	fwc-A		comment
+firmware/common/src/node/files.rs	IN_BUF	1	const	2a39dfbc55e0	8ec6399895ab	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node/files.rs	NO_CLIENT	1	const	61f4e2878ac4	3bdef79fb2bd	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	OUT_BUF	1	const	a2d7952e9845	8ec6399895ab	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node/files.rs	Stream	1	type	d2f331ef7da1	531bbf733ec4	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	TX_QUEUE_LIMIT	1	const	11b3f0a15248	b37edb3646c9	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	buffers	1	function	99b7274c9e75	f97450f9b2af	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node/files.rs	buffers	2	function	764559a92372	2e04c5f1cae5	read	fwc-A		not needed	Test version: two buffers per node
-firmware/common/src/node/files.rs	clip	1	function	dd630553d6e0	daa6e775b277	read	fwc-A		comment
-firmware/common/src/node/files.rs	impl Files	1	type	64ff06b4d066	2df66ea50c36	read	fwc-A		not needed
-firmware/common/src/node/files.rs	impl FwNode	1	type	9775fb014622	596b5c199a2b	read	fwc-A		not needed
+firmware/common/src/node/files.rs	clip	1	function	dd630553d6e0	daa6e775b277	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node/files.rs	impl Files	1	type	64ff06b4d066	2df66ea50c36	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node/files.rs	impl FwNode	1	type	9775fb014622	596b5c199a2b	checked	fwc-A	checker-fwT	not needed
 firmware/common/src/node/guard.rs	<top>	1	top	dcb617fb29df	431c09182fc4	read	fwc-C		comment
 firmware/common/src/node/guard.rs	FwNode::probe_acked	1	function	6b6f472f779c	f6efe24fdc29	read	fwc-C		not needed
 firmware/common/src/node/guard.rs	FwNode::remember	1	function	f10800757140	9c6bf0e7b296	read	fwc-C		not needed
