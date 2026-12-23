@@ -5,7 +5,7 @@ firmware/nrf-boot/build.rs	<top>	1	top	5e0aeb20bbf1	06fd78b390f4	checked	reader-
 firmware/nrf-boot/build.rs	main	1	function	872b1651a087	25bd175d1898	checked	reader-fwb-B	checker-fwQ	not needed
 firmware/nrf-boot/src/main.rs	<top>	1	top	d54cff022cf5	907bb1c2af7e	checked	reader-fwb-B	checker-fwQ	comment
 firmware/nrf-boot/src/main.rs	DFU_MAGIC_UF2	1	const	5b8b0c7ab1e8	c5449b9e266b	checked	reader-fwb-B	checker-fwQ	comment
-firmware/nrf-boot/src/main.rs	Flash	1	type	7028b0e5b034	32c7c7a7c090	read	checker-fwQ		comment
+firmware/nrf-boot/src/main.rs	Flash	1	type	7028b0e5b034	32c7c7a7c090	checked	checker-fwQ	checker-fwR	comment
 firmware/nrf-boot/src/main.rs	Flash::ERASE_SIZE	1	const	88f036c24781	26eb5ad06e5a	checked	reader-fwb-B	checker-fwQ	not needed
 firmware/nrf-boot/src/main.rs	Flash::READ_SIZE	1	const	36a4e84eb8d3	cce4d7e3eff0	checked	reader-fwb-B	checker-fwQ	not needed
 firmware/nrf-boot/src/main.rs	Flash::WRITE_SIZE	1	const	b6cf136469a1	97cca2a5125c	checked	reader-fwb-B	checker-fwQ	not needed

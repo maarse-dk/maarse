@@ -67,7 +67,7 @@ firmware/esp/src/display_ui.rs	W	1	const	645d79a5a8bc	ea1018538d09	checked	reade
 firmware/esp/src/display_ui.rs	ago	1	function	5bd55aeacf41	f9ec9bd3f26e	checked	reader-fwb-B	checker-fwQ	comment
 firmware/esp/src/display_ui.rs	bars	1	function	82110243cc85	b4586581b8d5	checked	reader-fwb-B	checker-fwQ	comment
 firmware/esp/src/display_ui.rs	battery_pct	1	function	25e623ed24a8	93416bac6537	checked	reader-fwb-B	checker-fwQ	comment
-firmware/esp/src/display_ui.rs	big_hex	1	function	c72315d588a1	d8355d7decc9	read	checker-fwQ		comment
+firmware/esp/src/display_ui.rs	big_hex	1	function	c72315d588a1	d8355d7decc9	checked	checker-fwQ	checker-fwR	comment
 firmware/esp/src/display_ui.rs	boot_art	1	function	2b7f8048bf3d	bd4886e01238	checked	reader-fwb-B	checker-fwQ	comment
 firmware/esp/src/display_ui.rs	cut	1	function	3d55dfa6c687	0bc20c838fc7	checked	reader-fwb-B	checker-fwQ	comment
 firmware/esp/src/display_ui.rs	dots	1	function	7521906d7072	75f2a739842d	checked	reader-fwb-B	checker-fwQ	comment
@@ -88,95 +88,95 @@ firmware/esp/src/display_ui.rs	text	1	function	0e95e6717008	ae9e96955548	checked
 firmware/esp/src/display_ui.rs	text_center	1	function	7011b9c49192	f8e9c5ca1659	checked	reader-fwb-B	checker-fwQ	comment
 firmware/esp/src/display_ui.rs	text_inv	1	function	5d32f33021b8	5c29475eec5f	checked	reader-fwb-B	checker-fwQ	comment
 firmware/esp/src/display_ui.rs	text_right	1	function	5389326d59aa	477362b12041	checked	reader-fwb-B	checker-fwQ	comment
-firmware/esp/src/main.rs	<top>	1	top	b9b39e27aee5	0d8a42bd94ae	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	<top>	2	top	fec604dd118d	91894638fa48	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	CFG_ADDR	1	const	a480e555ffd8	fad8e5bbab1a	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	CRASHES	1	const	d7bdc31aa019	99e1eb7ec6f0	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	CRASH_LIMIT	1	const	f51505aae49f	42b1235e7a75	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	CRASH_MARK	1	const	7378c6de781a	ea6a7cf27320	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	KNOWN_ADDR	1	const	7ca9cb13b508	08464171188a	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	MAARSE_PART	1	const	129090298304	967f75dd8dfa	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	MAIL_START	1	const	525f374e30e9	d9f1c6c513f9	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	Node	1	type	1f535fb530fe	655fcc5e6af1	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	OTA_META	1	const	327e35b1bb4e	75b4735ef085	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	SENSOR_ADDR	1	const	c9eb1e1e89d3	6d291054bd65	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	SPARE_ADDR	1	const	79f0f71121ed	018aa245501e	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	STABLE_AFTER_S	1	const	750854160469	7ee2d7d1ac1a	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	STACK_GUARD_SKIP	1	const	1b8e02ccb71c	c6b3decaf8e0	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	STACK_PAINT	1	const	112d4217812e	a34aafe29ae9	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	WIFI_DELAY_S	1	const	420ff7a7cc33	8524942fd671	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	_	1	const	877bb3b403e8	e5a8d5a2cc30	read	reader-fwb-B		not needed
-firmware/esp/src/main.rs	crash_count	1	function	8912fdabc133	9df4f1bbce99	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	crash_words	1	function	b0a6b71d9bfc	92406283e04d	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	fnv1a16	1	function	126922be7abc	065f77165369	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	main	1	function	1755a2e9b5e1	f9f7eacefd76	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	memory_task	1	function	bd649d18ca95	5873d672a321	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	node_task	1	function	e2ed8916118d	58167520e498	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	paint_stack	1	function	28e6c0e43c10	0a480cc9cda2	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	panic	1	function	ac14ac5000c4	e527166a170a	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	restart_task	1	function	6e10c73e2620	fd6872d382be	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	set_crash_count	1	function	d17909d38a33	b6390a0f4ea8	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	stable_task	1	function	5cfbfbd88f46	5cf8d951415e	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	stack_bottom	1	function	50a6370cd09f	7170bf1a6917	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	stack_never_used	1	function	25ac147e78dc	4949230a959c	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	watchdog_task	1	function	4dc28d5610d0	c582fe584834	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	wifi_start_task	1	function	1da821bef09f	eb1cca0803ee	read	reader-fwb-B		comment
-firmware/esp/src/main.rs	write_crash_words	1	function	a3c439096331	05e94204fd33	read	reader-fwb-B		comment
-firmware/esp/src/ota.rs	<top>	1	top	f0a05f7d6fed	1dea854e75ff	read	reader-fwb-B		comment
-firmware/esp/src/ota.rs	BOARD	1	const	bd3a7597dee4	1dece1a779d7	read	reader-fwb-B		not needed
-firmware/esp/src/ota.rs	BOARD	2	const	850125530496	a8365ec02f82	read	reader-fwb-B		not needed
-firmware/esp/src/ota.rs	BOARD	3	const	0753560763f7	701d2eb4e59a	read	reader-fwb-B		not needed
-firmware/esp/src/ota.rs	Boot	1	type	cb417538ac82	1906a9a95588	read	reader-fwb-B		comment
-firmware/esp/src/ota.rs	HEAP_KEEP	1	const	ab65518069f7	72303c448510	read	reader-fwb-B		comment
-firmware/esp/src/ota.rs	OTA_0	1	const	89477dc5dc03	0790166e5398	read	reader-fwb-B		not needed
-firmware/esp/src/ota.rs	OTA_1	1	const	fcfa2a3b4886	519fa8fff5d5	read	reader-fwb-B		not needed
-firmware/esp/src/ota.rs	SLOT	1	const	e333edd73b38	e3d477ae2912	read	reader-fwb-B		not needed
-firmware/esp/src/ota.rs	boot_check	1	function	55af3cd9934a	324d4fc4002a	read	reader-fwb-B		comment
-firmware/esp/src/ota.rs	buffers	1	function	ec9dfb85cd96	6c3b97b72f61	read	reader-fwb-B		comment
-firmware/esp/src/ota.rs	config	1	function	5b80cdeb8428	0a3fdc7e0b86	read	reader-fwb-B		comment
-firmware/esp/src/ota.rs	finish	1	function	14b13a040bcc	92ea72da81ef	read	reader-fwb-B		comment
-firmware/esp/src/ota.rs	install	1	function	c57385995af3	5cb14c2380ff	read	reader-fwb-B		comment
-firmware/esp/src/radio.rs	<top>	1	top	fa9db96ac668	c8f7fac30ad1	read	reader-fwb-B		comment
-firmware/esp/src/radio.rs	Radio	1	type	11785bd04606	444d25251f30	read	reader-fwb-B		comment
-firmware/esp/src/radio.rs	radio_task	1	function	1a089ca1136e	ffa9f0625d3c	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	<top>	1	top	af1773323b82	6710abc7f405	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	DIGITAL	1	const	21d24e93d685	306208a515a2	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	DIGITAL	2	const	ed3d53b6095a	7af19c59b606	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	Pins	1	type	18eec5167e7f	b366b7ee6f0f	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	Pins::analog	1	function	3732067c7bb3	66043ea2a078	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	Pins::drive	1	function	18d6c72dd407	9638efe5ae6f	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	Pins::i2c	1	function	b1b378eaa925	f9cff6f65d48	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	Pins::output	1	function	0e600e594d76	fc6a743f63b6	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	Pins::pin	1	function	890e2601b0e2	b2b6ad2e85bf	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	impl Board for Pins	1	type	c572328b1214	a279c7e3b369	read	reader-fwb-B		not needed
-firmware/esp/src/sensor.rs	impl Pins	1	type	2b04a4d98dfb	e6e9246c0951	read	reader-fwb-B		not needed
-firmware/esp/src/sensor.rs	pull	1	function	bc66ed855b5e	b6dde6a2d544	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	sensor_task	1	function	7d19941a7b6e	a059721c4c6c	read	reader-fwb-B		comment
-firmware/esp/src/sensor.rs	sleep_task	1	function	84810f05e975	779f63f36798	read	reader-fwb-B		comment
-firmware/esp/src/usb.rs	<top>	1	top	b961445098be	d507059ca312	read	reader-fwb-B		comment
-firmware/esp/src/usb.rs	pump	1	function	4e8485319abd	601cb872a558	read	reader-fwb-B		comment
-firmware/esp/src/usb.rs	usb_task	1	function	fc770e6223ec	ab6e65c1d404	read	reader-fwb-B		comment
-firmware/esp/src/usb.rs	usb_task	2	function	61dba985ee77	bc04f563266f	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	<top>	1	top	1d0f457b8a36	ed760201982c	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	ANSWER	1	const	420df80b1770	78675042f171	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	DEFAULT_PORT	1	const	b115dc2b6d4c	d36e78e40dc9	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	EVT_MARK	1	const	f943d7890231	4f515e9652b2	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	MODEM_HELLO	1	const	8dd8c4354df0	471b06d8a265	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	NET_RESOURCES	1	const	c128da8c5419	9e5ede45f047	read	reader-fwb-B		not needed
-firmware/esp/src/wifi.rs	OTA_MARK	1	const	f0e6e4bf2cdc	f3208722a1aa	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	REGION_HELLO	1	const	d564d3b7e977	552254491a45	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	RETRY	1	const	522275ac363c	6bd4b7f9fa9c	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	join_task	1	function	a76cc898268e	743e5140efcb	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	link_task	1	function	1c026f2ea240	4d3260b65424	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	net_task	1	function	e5c4d7690d66	0cff920abe6a	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	ota_from_host	1	function	6bcf554e5ec9	63d0f99e8796	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	read_exact	1	function	885e650486b1	02469d304342	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	resolve	1	function	d0df8b7e452a	dae58149c79c	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	run_link	1	function	54c8f59c1653	6e53b91c1706	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	set_state	1	function	c6c3dfd8cca0	e6223ce02ab9	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	split_peer	1	function	dea33caa2221	884a0ca46458	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	start	1	function	3beba4ffda2f	f39d5b033e54	read	reader-fwb-B		comment
-firmware/esp/src/wifi.rs	station_config	1	function	e1ea849613ee	ade81a119b4a	read	reader-fwb-B		comment
+firmware/esp/src/main.rs	<top>	1	top	b9b39e27aee5	0d8a42bd94ae	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	<top>	2	top	fec604dd118d	91894638fa48	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	CFG_ADDR	1	const	a480e555ffd8	fad8e5bbab1a	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	CRASHES	1	const	d7bdc31aa019	99e1eb7ec6f0	listed	reader-fwb-B	checker-fwR	comment	not shown: Crashes elsewhere do not count (a radio driver panic at boot once disabled Wi-Fi (line 188); not shown: Kept at 8 bytes: with 16 bytes or more of persistent RTC data the board hung at  (line 73)
+firmware/esp/src/main.rs	CRASH_LIMIT	1	const	f51505aae49f	42b1235e7a75	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	CRASH_MARK	1	const	7378c6de781a	ea6a7cf27320	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	KNOWN_ADDR	1	const	7ca9cb13b508	08464171188a	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	MAARSE_PART	1	const	129090298304	967f75dd8dfa	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	MAIL_START	1	const	525f374e30e9	d9f1c6c513f9	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	Node	1	type	1f535fb530fe	655fcc5e6af1	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	OTA_META	1	const	327e35b1bb4e	75b4735ef085	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	SENSOR_ADDR	1	const	c9eb1e1e89d3	6d291054bd65	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	SPARE_ADDR	1	const	79f0f71121ed	018aa245501e	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	STABLE_AFTER_S	1	const	750854160469	7ee2d7d1ac1a	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	STACK_GUARD_SKIP	1	const	1b8e02ccb71c	c6b3decaf8e0	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	STACK_PAINT	1	const	112d4217812e	a34aafe29ae9	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	WIFI_DELAY_S	1	const	420ff7a7cc33	8524942fd671	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	_	1	const	877bb3b403e8	e5a8d5a2cc30	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/main.rs	crash_count	1	function	8912fdabc133	9df4f1bbce99	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	crash_words	1	function	b0a6b71d9bfc	92406283e04d	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	fnv1a16	1	function	126922be7abc	065f77165369	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	main	1	function	1755a2e9b5e1	f9f7eacefd76	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	memory_task	1	function	bd649d18ca95	5873d672a321	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	node_task	1	function	e2ed8916118d	58167520e498	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	paint_stack	1	function	28e6c0e43c10	0a480cc9cda2	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	panic	1	function	ac14ac5000c4	e527166a170a	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	restart_task	1	function	6e10c73e2620	fd6872d382be	listed	reader-fwb-B	checker-fwR	comment	false: Restarts the board when the node asks (new Wi-Fi settings), after a short pause  (line 244)
+firmware/esp/src/main.rs	set_crash_count	1	function	d17909d38a33	b6390a0f4ea8	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	stable_task	1	function	5cfbfbd88f46	5cf8d951415e	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	stack_bottom	1	function	50a6370cd09f	7170bf1a6917	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	stack_never_used	1	function	25ac147e78dc	4949230a959c	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	watchdog_task	1	function	4dc28d5610d0	c582fe584834	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	wifi_start_task	1	function	1da821bef09f	eb1cca0803ee	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/main.rs	write_crash_words	1	function	a3c439096331	05e94204fd33	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/ota.rs	<top>	1	top	f0a05f7d6fed	1dea854e75ff	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/ota.rs	BOARD	1	const	bd3a7597dee4	1dece1a779d7	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/ota.rs	BOARD	2	const	850125530496	a8365ec02f82	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/ota.rs	BOARD	3	const	0753560763f7	701d2eb4e59a	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/ota.rs	Boot	1	type	cb417538ac82	1906a9a95588	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/ota.rs	HEAP_KEEP	1	const	ab65518069f7	72303c448510	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/ota.rs	OTA_0	1	const	89477dc5dc03	0790166e5398	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/ota.rs	OTA_1	1	const	fcfa2a3b4886	519fa8fff5d5	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/ota.rs	SLOT	1	const	e333edd73b38	e3d477ae2912	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/ota.rs	boot_check	1	function	55af3cd9934a	324d4fc4002a	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/ota.rs	buffers	1	function	ec9dfb85cd96	6c3b97b72f61	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/ota.rs	config	1	function	5b80cdeb8428	0a3fdc7e0b86	listed	reader-fwb-B	checker-fwR	comment	false: `None` with the old partition table (`factory`): then the node can only be updat (line 62); false: It returns: None without two OTA partitions (line 62)
+firmware/esp/src/ota.rs	finish	1	function	14b13a040bcc	92ea72da81ef	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/ota.rs	install	1	function	c57385995af3	5cb14c2380ff	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/radio.rs	<top>	1	top	fa9db96ac668	c8f7fac30ad1	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/radio.rs	Radio	1	type	11785bd04606	444d25251f30	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/radio.rs	radio_task	1	function	1a089ca1136e	ffa9f0625d3c	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	<top>	1	top	af1773323b82	6710abc7f405	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	DIGITAL	1	const	21d24e93d685	306208a515a2	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	DIGITAL	2	const	ed3d53b6095a	7af19c59b606	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	Pins	1	type	18eec5167e7f	b366b7ee6f0f	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	Pins::analog	1	function	3732067c7bb3	66043ea2a078	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	Pins::drive	1	function	18d6c72dd407	9638efe5ae6f	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	Pins::i2c	1	function	b1b378eaa925	f9cff6f65d48	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	Pins::output	1	function	0e600e594d76	fc6a743f63b6	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	Pins::pin	1	function	890e2601b0e2	b2b6ad2e85bf	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	impl Board for Pins	1	type	c572328b1214	a279c7e3b369	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/sensor.rs	impl Pins	1	type	2b04a4d98dfb	e6e9246c0951	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/sensor.rs	pull	1	function	bc66ed855b5e	b6dde6a2d544	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	sensor_task	1	function	7d19941a7b6e	a059721c4c6c	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/sensor.rs	sleep_task	1	function	84810f05e975	779f63f36798	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/usb.rs	<top>	1	top	b961445098be	d507059ca312	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/usb.rs	pump	1	function	4e8485319abd	601cb872a558	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/usb.rs	usb_task	1	function	fc770e6223ec	ab6e65c1d404	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/usb.rs	usb_task	2	function	61dba985ee77	bc04f563266f	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	<top>	1	top	1d0f457b8a36	ed760201982c	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	ANSWER	1	const	420df80b1770	78675042f171	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	DEFAULT_PORT	1	const	b115dc2b6d4c	d36e78e40dc9	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	EVT_MARK	1	const	f943d7890231	4f515e9652b2	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	MODEM_HELLO	1	const	8dd8c4354df0	471b06d8a265	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	NET_RESOURCES	1	const	c128da8c5419	9e5ede45f047	checked	reader-fwb-B	checker-fwR	not needed
+firmware/esp/src/wifi.rs	OTA_MARK	1	const	f0e6e4bf2cdc	f3208722a1aa	listed	reader-fwb-B	checker-fwR	comment	false: Only `OtaBegin`/`OtaChunk`/`OtaEnd`/`OtaStatus` and `OtaConfirm` (keep) get thro (line 54)
+firmware/esp/src/wifi.rs	REGION_HELLO	1	const	d564d3b7e977	552254491a45	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	RETRY	1	const	522275ac363c	6bd4b7f9fa9c	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	join_task	1	function	a76cc898268e	743e5140efcb	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	link_task	1	function	1c026f2ea240	4d3260b65424	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	net_task	1	function	e5c4d7690d66	0cff920abe6a	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	ota_from_host	1	function	6bcf554e5ec9	63d0f99e8796	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	read_exact	1	function	885e650486b1	02469d304342	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	resolve	1	function	d0df8b7e452a	dae58149c79c	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	run_link	1	function	54c8f59c1653	6e53b91c1706	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	set_state	1	function	c6c3dfd8cca0	e6223ce02ab9	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	split_peer	1	function	dea33caa2221	884a0ca46458	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	start	1	function	3beba4ffda2f	f39d5b033e54	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	station_config	1	function	e1ea849613ee	ade81a119b4a	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	tests	1	module	dc8faaa083e3	eed5a4c95a96	read	reader-fwb-B		not needed	Tests of the Wi-Fi helpers.
 firmware/esp/src/wifi.rs	tests::peers	1	function	bbdbf5ac00eb	de7fb78f459b	read	reader-fwb-B		not needed	split_peer gives host and port, with 4242 when none is given.
-firmware/esp/src/wifi.rs	write_all	1	function	c19fded6a2b8	525e1ec7b9b7	read	reader-fwb-B		comment
+firmware/esp/src/wifi.rs	write_all	1	function	c19fded6a2b8	525e1ec7b9b7	checked	reader-fwb-B	checker-fwR	comment
