@@ -67,6 +67,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -446,7 +447,9 @@ fun MePageContent(p: MePage, onNet: (NetPage) -> Unit = {}, onConnect: () -> Uni
         NetworkScreen(onPage = onNet, onConnect = onConnect, go = go)
         return
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(bottom = 24.dp)) {
+    // Each page has its own scroll position: without the key a new page opens where the last one was scrolled to.
+    val scroll = key(p) { rememberScrollState() }
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).imePadding().padding(bottom = 24.dp)) {
         when (p) {
             MePage.FOLLOWERS -> FollowersSection()
             MePage.PHONE_TONES -> PhoneTonesPage()

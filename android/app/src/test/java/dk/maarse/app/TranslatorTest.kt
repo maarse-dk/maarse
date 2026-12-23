@@ -15,6 +15,8 @@ class TranslatorTest {
             "Waiting." to "Venter.",
             "Sent." to "Sendt.",
             "{0} hop{1}" to "{0} hop",
+            "{0}?" to "{0}?",
+            "Send it now?" to "Send den nu?",
         ),
     )
 
@@ -33,6 +35,8 @@ class TranslatorTest {
     @Test fun formatCodes() = assertEquals("1.5 KB/s · 3 pakker", t.translate("1.5 KB/s · 3 packets"))
 
     @Test fun sentencesOfAParagraph() = assertEquals("Venter. Sendt.", t.translate("Waiting. Sent."))
+
+    @Test fun aQuestionEndingAParagraphIsTranslatedToo() = assertEquals("Venter. Send den nu?", t.translate("Waiting. Send it now?"))
 
     @Test fun partlyKnownParagraph() = assertEquals("Venter. Unknown thing.", t.translate("Waiting. Unknown thing."))
 

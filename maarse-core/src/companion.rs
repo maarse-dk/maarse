@@ -540,7 +540,11 @@ pub fn neighbor_events<const N: usize>(
     t: &crate::diag::NeighborTable<N>,
     now_ms: u64,
 ) -> heapless::Vec<Event, 4> {
-    let all = t.sorted();
+    neighbor_events_from(&t.sorted(), now_ms)
+}
+
+/// The same frames from a list the caller has made (at most four frames' worth is sent).
+pub fn neighbor_events_from(all: &[crate::diag::Neighbor], now_ms: u64) -> heapless::Vec<Event, 4> {
     let mut out = heapless::Vec::new();
     let mut part = 0u8;
     let mut chunks = all.chunks(NEIGHBORS_PER_FRAME).peekable();

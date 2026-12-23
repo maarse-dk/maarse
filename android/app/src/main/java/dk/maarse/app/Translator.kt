@@ -73,8 +73,10 @@ class Translator(texts: Map<String, String>) {
      * text, or a short value (number, name), never a piece of an English sentence.
      */
     private fun isValue(part: String): Boolean {
-        if (core(part) != part) return true
+        // Several sentences are never one value (unless known as a whole): they are translated one by one instead.
+        if (part in dict) return true
         if (SENTENCE.containsMatchIn(part)) return false
+        if (core(part) != part) return true
         val words = part.split(' ')
         return words.size <= 4 && words.none { w -> w.trim { !it.isLetter() }.lowercase() in ENGLISH_WORDS }
     }

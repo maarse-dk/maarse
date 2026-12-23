@@ -193,6 +193,48 @@ pub struct ModemStat {
     pub series: VecDeque<Vec<i64>>,
 }
 
+/// The name a modem's numbers are kept under. A Wi-Fi modem's link name ends in the port it connected from, which
+/// is new at every reconnect: without it one radio stays one radio. (Two Wi-Fi modems behind one address share an
+/// entry.)
+fn modem_key(link: &str) -> &str {
+    match link.rsplit_once(':') {
+        Some((name, port)) if name.starts_with("wifi-modem ") && !port.is_empty() && port.bytes().all(|b| b.is_ascii_digit()) => name,
+        _ => link,
+    }
+}
+
+/// A modem that has not been heard for this long is forgotten when the file is read.
+const MODEM_KEEP_S: u64 = 30 * 24 * 3600;
+
+/// Puts the entries of one radio together (a file written with a port in the name): the newest entry's numbers
+/// stand, the graph rows are joined in time order.
+fn join_modems(old: HashMap<String, ModemStat>, now: u64) -> HashMap<String, ModemStat> {
+    let mut entries: Vec<(String, ModemStat)> = old.into_iter().filter(|(_, m)| now.saturating_sub(m.last_t) < MODEM_KEEP_S).collect();
+    entries.sort_by_key(|(_, m)| m.last_t);
+    let mut joined: HashMap<String, ModemStat> = HashMap::new();
+    for (name, newer) in entries {
+        let m = joined.entry(modem_key(&name).to_string()).or_default();
+        if !newer.radio.is_empty() {
+            m.radio = newer.radio;
+        }
+        if !newer.last.is_empty() {
+            m.last = newer.last;
+        }
+        m.last_t = m.last_t.max(newer.last_t);
+        m.series.extend(newer.series);
+    }
+    for m in joined.values_mut() {
+        m.series.make_contiguous().sort_by_key(|row| row.first().copied());
+        while m.series.len() > MODEM_ROWS {
+            m.series.pop_front();
+        }
+    }
+    joined
+}
+
+/// Graph rows kept per modem: a day of 30 second rows.
+const MODEM_ROWS: usize = 2880;
+
 /// Keys of the modem counters kept as a series (see companion::stat).
 pub const MODEM_SERIES: [u8; 14] = [30, 31, 32, 33, 36, 37, 38, 39, 40, 41, 44, 49, 80, 88];
 
@@ -306,6 +348,7 @@ impl Telemetry {
         match std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str::<Telemetry>(&s).ok()) {
             Some(mut t) => {
                 t.fix_sizes();
+                t.modems = join_modems(std::mem::take(&mut t.modems), now_s());
                 t
             }
             None => Self::new(),
@@ -704,7 +747,7 @@ impl Telemetry {
 
     /// The modem's own counters (`Event::Stats` from the firmware).
     pub fn modem_stats(&mut self, link: &str, items: &[(u8, i32)]) {
-        let m = self.modems.entry(link.to_string()).or_default();
+        let m = self.modems.entry(modem_key(link).to_string()).or_default();
         // The firmware sends two frames (the first is full): merge by key.
         for (k, v) in items {
             match m.last.iter_mut().find(|(x, _)| x == k) {
@@ -722,13 +765,13 @@ impl Telemetry {
             row.push(items.iter().find(|(x, _)| *x == k).map_or(i64::MIN, |(_, v)| *v as i64));
         }
         m.series.push_back(row);
-        while m.series.len() > 2880 {
+        while m.series.len() > MODEM_ROWS {
             m.series.pop_front();
         }
     }
 
     pub fn modem_radio(&mut self, link: &str, text: String) {
-        self.modems.entry(link.to_string()).or_default().radio = text;
+        self.modems.entry(modem_key(link).to_string()).or_default().radio = text;
     }
 
     /// The public map (`--public-map`): nodes heard in the last 7 days that
@@ -851,6 +894,39 @@ fn push_sample(v: &mut VecDeque<(u64, u32, u8)>, s: (u64, u32, u8)) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_wifi_modem_stays_one_entry_across_reconnects() {
+        let mut t = Telemetry::new();
+        for port in [38934, 41002, 52817] {
+            let link = format!("wifi-modem 192.0.2.7:{port}");
+            t.modem_stats(&link, &[(30, port)]);
+            t.modem_radio(&link, "869.525 MHz".into());
+        }
+        t.modem_stats("serial COM3", &[(30, 1)]);
+        let mut names: Vec<&str> = t.modems.keys().map(String::as_str).collect();
+        names.sort_unstable();
+        assert_eq!(names, ["serial COM3", "wifi-modem 192.0.2.7"]);
+        assert_eq!(t.modems["wifi-modem 192.0.2.7"].series.len(), 3);
+    }
+
+    #[test]
+    fn entries_saved_with_a_port_are_joined_and_long_silent_ones_dropped() {
+        let now = 10_000_000;
+        let stat = |last_t: u64, heard: i32, radio: &str| ModemStat { last: vec![(30, heard)], last_t, radio: radio.into(), series: VecDeque::from([vec![last_t as i64, heard as i64]]) };
+        let old = HashMap::from([
+            ("wifi-modem 192.0.2.7:1".to_string(), stat(now - 500, 5, "old radio")),
+            ("wifi-modem 192.0.2.7:2".to_string(), stat(now - 10, 9, "")),
+            ("wifi-modem [2001:db8::7]:3".to_string(), stat(now - 20, 2, "six")),
+            ("wifi-modem 192.0.2.8:4".to_string(), stat(now - MODEM_KEEP_S - 1, 1, "gone")),
+        ]);
+        let joined = join_modems(old, now);
+        assert_eq!(joined.len(), 2, "one per address, the silent one is gone");
+        let m = &joined["wifi-modem 192.0.2.7"];
+        assert_eq!((m.last_t, m.last.clone(), m.radio.as_str()), (now - 10, vec![(30, 9)], "old radio"));
+        assert_eq!(m.series.iter().map(|r| r[1]).collect::<Vec<_>>(), [5, 9]);
+        assert!(joined.contains_key("wifi-modem [2001:db8::7]"));
+    }
     use maarse_core::packet::{Header, encode};
 
     #[test]

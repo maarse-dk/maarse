@@ -6,7 +6,7 @@ use crate::ClientId;
 use crate::mqtt::Mqtt;
 use maarse_core::Address;
 use maarse_core::appdata::{self, Telemetry};
-use maarse_core::companion::{Command, Event, Sharing, error_code, neighbor_events, stat, text};
+use maarse_core::companion::{Command, Event, Sharing, error_code, neighbor_events_from, stat, text};
 use maarse_core::diag;
 use std::collections::HashMap;
 
@@ -185,7 +185,7 @@ impl Node {
             }
             Command::DhtCheck { req } => self.dht_check(id, req),
             Command::GetNeighbors => {
-                for ev in neighbor_events(&self.router.neighbors, self.now_ms()) {
+                for ev in neighbor_events_from(&self.radio_neighbors(), self.now_ms()) {
                     self.send_client(id, &ev);
                 }
             }
@@ -387,8 +387,25 @@ impl Node {
         }
     }
 
+    /// The router's neighbours that have been heard by radio, newest first, with the radio's time and signal.
+    pub(super) fn radio_neighbors(&self) -> Vec<diag::Neighbor> {
+        let mut out: Vec<diag::Neighbor> = self
+            .router
+            .neighbors
+            .iter()
+            .filter_map(|n| {
+                let &(at, snr, rssi) = self.radio_neighbors_heard.get(&n.id)?;
+                let mut n = *n;
+                (n.last_ms, n.snr, n.rssi) = (at, snr, rssi);
+                Some(n)
+            })
+            .collect();
+        out.sort_by_key(|n| std::cmp::Reverse(n.last_ms));
+        out
+    }
+
     pub(super) fn ext_stats(&self, items: &mut Vec<(u8, i32)>) {
-        items.push((stat::NEIGHBORS, self.router.neighbors.len() as i32));
+        items.push((stat::NEIGHBORS, self.radio_neighbors().len() as i32));
         items.push((stat::POSITION_PRECISION, self.ext.sharing.precision as i32));
         items.push((stat::ENERGY, self.router.energy as i32));
         items.push((stat::EXT_POWER, 1));

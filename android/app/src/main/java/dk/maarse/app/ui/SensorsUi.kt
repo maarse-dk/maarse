@@ -430,7 +430,9 @@ fun SensorDetailScreen(node: String, onBack: () -> Unit, onEdit: (String) -> Uni
             }
             if (hasValue) {
                 val bat = s.channels.firstOrNull { it.name.contains("battery", true) && it.value != null }
-                RawText(tr("Measured {0}", tr(ago(s.ageS))) + (if (bat != null) " · " + tr("battery") + " " + fmt(bat.value) + " " + bat.unit else ""), style = Type.rowSub, color = pal.textSub)
+                // The age of the reading itself: the sensor may have been heard since without giving a new one.
+                val measured = if (lead.t > 0) maxOf(0L, System.currentTimeMillis() / 1000 - lead.t) else s.ageS
+                RawText(tr("Measured {0}", tr(ago(measured))) + (if (bat != null) " · " + tr("battery") + " " + fmt(bat.value) + " " + bat.unit else ""), style = Type.rowSub, color = pal.textSub)
             }
         }
         if (alarm) {

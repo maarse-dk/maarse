@@ -21998,7 +21998,7 @@ function snDetail(wrap, n) {
   else hero.append(el("div", { className: "sn-hero-empty" }, el("b", { textContent: "No reading yet" }), el("span", { textContent: "The first reading shows up here when the sensor has reported." })));
   if (n.alarm) hero.append(el("div", { className: "sn-hero-al" }, "⚠ " + n.alarm.text + (n.alarm.t ? " · " + t("since {0}", new Date(n.alarm.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : "")));
   else if (q && !noData && !snNever(n.age_s)) hero.append(el("div", { className: "sn-hero-al" }, t("No reading for {0}. The battery may be flat, or the sensor is out of range.", t(snAgo(n.age_s)).replace(/ (ago|siden)$/, ""))));
-  if (!noData && !snNever(n.age_s)) hero.append(el("small", { className: "sn-hero-s", textContent: t("Measured {0}", t(snAgo(n.age_s))) }));
+  if (!noData && !snNever(n.age_s)) hero.append(el("small", { className: "sn-hero-s", textContent: t("Measured {0}", t(snAgo(main?.t ? Math.max(0, Math.floor(Date.now() / 1000) - main.t) : n.age_s))) }));
   wrap.append(hero);
   if (n.alarm) {
     const read = el("button", { className: "primary", type: "button", textContent: "Acknowledge the alarm" });

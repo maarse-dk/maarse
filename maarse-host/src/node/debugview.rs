@@ -46,8 +46,7 @@ impl Node {
             })
             .collect();
         let neighbors: Vec<_> = self
-            .router
-            .neighbors
+            .radio_neighbors()
             .iter()
             .map(|n| {
                 json!({

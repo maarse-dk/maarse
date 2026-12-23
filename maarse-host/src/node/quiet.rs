@@ -250,6 +250,30 @@ mod tests {
     }
 
     #[test]
+    fn a_host_heard_over_the_internet_is_not_a_radio_neighbour() {
+        let (mut n, _net, _radio, dir) = host("neighbours");
+        let hello = |seed: u8| {
+            let mut other = maarse_core::Router::<32, 64>::new(Address([seed; 16]), Role::Client);
+            other.hello = true;
+            let sent = other.hello_now(1_000);
+            let packet = sent.iter().find_map(|a| match a {
+                maarse_core::Action::Transmit { packet, .. } => Some(packet.to_vec()),
+                _ => None,
+            });
+            (other.id, packet.expect("a hello"))
+        };
+        let (far, by_tcp) = hello(0x31);
+        let (near, by_radio) = hello(0x32);
+        n.handle(In::Packet { data: by_tcp, snr: 8, link: 1, open_channel: None });
+        n.handle(In::Packet { data: by_radio, snr: -7, link: 2, open_channel: None });
+        // Both are neighbours to the router (it can send to them); only one was heard by radio.
+        assert!(n.router.neighbors.get(far).is_some() && n.router.neighbors.get(near).is_some());
+        let radio: Vec<_> = n.radio_neighbors().iter().map(|x| (x.id, x.snr)).collect();
+        assert_eq!(radio, vec![(near, -7)]);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn scans_travel_by_radio_only() {
         let (mut n, net, radio, dir) = host("radio-only");
         let (tc, trunk) = channel();

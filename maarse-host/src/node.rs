@@ -611,6 +611,9 @@ pub struct Node {
     /// Trunks: the addresses heard at the far end of each trunk link, and
     /// requests kept off a trunk (by destination).
     trunk_peers: HashMap<LinkId, HashSet<Address>>,
+    /// Neighbours heard on a radio link (modem or trunk): when, and with what signal. The router's own table also
+    /// holds hosts reached over the internet; those are not radio neighbours.
+    radio_neighbors_heard: HashMap<maarse_core::PathId, (u64, i8, i16)>,
     trunk_dropped: HashMap<Address, Instant>,
     /// Backbone: keep this many backbone links (`--min-peers`), status lines.
     min_peers: usize,
@@ -920,6 +923,7 @@ impl Node {
             mail_retry: HashMap::new(),
             relay_back_tried: None,
             trunk_peers: HashMap::new(),
+            radio_neighbors_heard: HashMap::new(),
             trunk_dropped: HashMap::new(),
             min_peers: cfg.min_peers,
             backbone: cfg.backbone,
@@ -1322,7 +1326,18 @@ impl Node {
                 }
                 let now = self.now_ms();
                 let before = self.router.stats;
+                // Which neighbours this packet counts for: only a radio's hearing makes a radio neighbour.
+                let heard: Option<Vec<_>> = self
+                    .links
+                    .get(&link)
+                    .is_some_and(|(n, _)| link_kind(n) != "backbone")
+                    .then(|| self.router.neighbors.iter().map(|n| (n.id, n.count)).collect());
                 let actions = self.router.on_receive(&data, snr, now);
+                if let Some(before) = heard {
+                    for n in self.router.neighbors.iter().filter(|n| !before.contains(&(n.id, n.count))) {
+                        self.radio_neighbors_heard.insert(n.id, (now, n.snr, n.rssi));
+                    }
+                }
                 // Anything but a radio modem or a LoRa trunk came over the internet.
                 if !self.links.get(&link).is_some_and(|(n, _)| ["serial ", "wifi-modem", "trunk "].iter().any(|p| n.starts_with(p))) {
                     self.router.info.via = maarse_core::router::VIA_INTERNET;

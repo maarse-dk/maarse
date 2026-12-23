@@ -44,8 +44,10 @@
   // Whether a part can be the variable part of a generic pattern such as "{0} of {1}": a known
   // text, or a short value (number, name), never a piece of an English sentence.
   function isValue(part) {
-    if (core(part) !== part) return true;
+    // Several sentences are never one value (unless known as a whole): they are translated one by one instead.
+    if (st.dict.has(part)) return true;
     if (/[.!?] \S/.test(part)) return false;
+    if (core(part) !== part) return true;
     const words = part.split(" ");
     return words.length <= 4 && !words.some(w => ENGLISH_WORDS.has(w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").toLowerCase()));
   }

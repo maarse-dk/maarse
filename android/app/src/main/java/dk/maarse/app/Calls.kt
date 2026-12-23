@@ -216,7 +216,7 @@ object Calls {
     private fun ringNotification(from: String) {
         val open = PendingIntent.getActivity(app, 7, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(app, "calls").setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("${Node.label(from)} is calling").setContentText("Tap to answer")
+            .setContentTitle(tr("{0} is calling", Node.label(from))).setContentText(tr("Tap to answer"))
             .setCategory(Notification.CATEGORY_CALL).setContentIntent(open).setFullScreenIntent(open, true).setOngoing(true).build()
         runCatching { app.getSystemService(NotificationManager::class.java).notify("call", 0, n) }
     }

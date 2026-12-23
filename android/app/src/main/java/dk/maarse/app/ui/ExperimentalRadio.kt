@@ -354,7 +354,7 @@ fun SpectrumPage(go: (MePage) -> Unit) {
                 val loud = vals.withIndex().filter { it.value != null }.maxByOrNull { it.value!! }
                 val noise = vals.filterNotNull().sorted().let { if (it.isEmpty()) null else it[it.size / 2] }
                 Text(
-                    listOfNotNull(noise?.let { "noise %.0f dBm".format(it) }, loud?.let { "strongest %.1f MHz".format((b.startKhz + b.stepKhz * it.index) / 1000.0) }).joinToString("  ·  "),
+                    listOfNotNull(noise?.let { tr("noise {0} dBm", "%.0f".format(it)) }, loud?.let { tr("strongest {0} MHz", "%.1f".format((b.startKhz + b.stepKhz * it.index) / 1000.0)) }).joinToString("  ·  "),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
                 )
             } else {
