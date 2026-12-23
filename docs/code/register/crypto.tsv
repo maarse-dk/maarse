@@ -14,7 +14,7 @@ maarse-crypto/src/alert.rs	MAX_FUTURE_S	1	const	e42ff319b2f2	881236ac9327	checke
 maarse-crypto/src/alert.rs	MAX_NAME	1	const	8b64bb68f3c1	eecc8eb29f77	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/alert.rs	Reject	1	type	bd9f2b1af43b	be2aea5b12d0	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/alert.rs	ReplayGuard	1	type	c24fc7d3c853	a81befb037b6	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/alert.rs	ReplayGuard::check	1	function	69e545379715	3336a52021fc	listed	reader-crypto	checker-crypto	comment	false: Only the last `N` new alerts are remembered. (line 364)
+maarse-crypto/src/alert.rs	ReplayGuard::check	1	function	abd5537c817e	3336a52021fc	read	reader-crypto-3		comment
 maarse-crypto/src/alert.rs	ReplayGuard::default	1	function	f83be6cffe53	36192288f8d5	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/alert.rs	ReplayGuard::floor	1	function	cb47eb368913	64c2da696961	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/alert.rs	ReplayGuard::from_bytes	1	function	2b4e6ee57f02	8816e05bbe19	checked	reader-crypto	checker-crypto	comment
@@ -46,7 +46,7 @@ maarse-crypto/src/alert.rs	kind::ALERT	1	const	aa260147e1bf	7c31aedc189d	checked
 maarse-crypto/src/alert.rs	kind::CANCEL	1	const	601a4b3718cd	2630f9ef7fd9	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/alert.rs	kind::UPDATE	1	const	b9ccfa953f32	53ecdce4432c	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/alert.rs	parse	1	function	ba1d10fa10eb	bba344c83e99	checked	reader-crypto	checker-crypto	comment
-maarse-crypto/src/alert.rs	sign	1	function	b955a3d7cb67	c5d213064801	listed	reader-crypto	checker-crypto	comment	false: Lines 136-143: field range check (line 139)
+maarse-crypto/src/alert.rs	sign	1	function	b955a3d7cb67	c5d213064801	read	reader-crypto-3		comment
 maarse-crypto/src/alert.rs	sign_cert	1	function	78257aff0eed	d2f2f0cfb8ff	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/alert.rs	status	1	module	a747785d50a4	4a55b8ef4409	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/alert.rs	status::ACTUAL	1	const	ca135674a31e	7c31aedc189d	checked	reader-crypto	checker-crypto	not needed
@@ -74,7 +74,7 @@ maarse-crypto/src/bulletin.rs	sign	1	function	e317a4da0b6c	a804f8a889e6	checked	
 maarse-crypto/src/bulletin.rs	tests	1	module	2957361acbd0	ccf2fb4d6e32	read	reader-crypto		not needed	Tests of bulletins
 maarse-crypto/src/bulletin.rs	tests::round_trip_and_rejections	1	function	12bbd0d2484c	74f9cba3a8e9	read	reader-crypto		comment	Bulletin round trip; untrusted, spoofed, tampered and plain text are refused
 maarse-crypto/src/bulletin.rs	verify	1	function	89ecd516cc36	d6d64c9680fc	checked	reader-crypto	checker-crypto	comment
-maarse-crypto/src/files.rs	<top>	1	top	a344507b73ee	24e163bed421	listed	reader-crypto	checker-crypto	not needed	false: Lines 1-409: module doc, imports and the items below (line 416)
+maarse-crypto/src/files.rs	<top>	1	top	a344507b73ee	24e163bed421	read	reader-crypto-3		not needed
 maarse-crypto/src/files.rs	ANSWER_TIMEOUT_MS	1	const	326d7af0f1dc	1da0201b97c6	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/files.rs	AckResult	1	type	52dbd83699d4	10638180608e	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/files.rs	CHUNK_TIMEOUT_MS	1	const	4e4600fa24be	b6571b18c2c8	checked	reader-crypto	checker-crypto	not needed
@@ -113,7 +113,7 @@ maarse-crypto/src/files.rs	all_bits	1	function	c73fecfefb97	998c5f2ce487	checked
 maarse-crypto/src/files.rs	chunk_patience_ms	1	function	7cfadee05775	f4e6becb23fa	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/files.rs	chunks_for	1	function	feb3c8a02e88	b00f7b1d908a	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/files.rs	hash16	1	function	7a0ec96a5d7e	1da2e979ac2a	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/files.rs	impl Incoming	1	type	2816fbdad2f9	3eed8f37ac68	listed	reader-crypto	checker-crypto	not needed	false: Lines 356-415: check the offer, take chunks, detect a stall (line 353)
+maarse-crypto/src/files.rs	impl Incoming	1	type	2816fbdad2f9	3eed8f37ac68	read	reader-crypto-3		not needed
 maarse-crypto/src/files.rs	impl Outgoing	1	type	e960665ae3d0	a01b4b667983	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/files.rs	impl Upload	1	type	8731b0357d14	73990b42e214	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/files.rs	tests	1	module	0314d7d3bcd0	4afaff0f1903	checked	reader-crypto	checker-crypto	not needed
@@ -195,11 +195,11 @@ maarse-crypto/src/lib.rs	verify_group_request	1	function	3e37e36b0b7d	b9403ff21c
 maarse-crypto/src/meshcore_access.rs	<top>	1	top	a3274826a266	79073a113902	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/meshcore_access.rs	AuthorizedDevice	1	type	6091519db12c	fa1ca919f6eb	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/meshcore_access.rs	CONTEXT	1	const	3fe280d57824	e007be8456a3	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/meshcore_access.rs	sign_request	1	function	7f63837abe67	c193a716b881	listed	reader-crypto	checker-crypto	comment	false: Lines 12-20: signature (line 20)
+maarse-crypto/src/meshcore_access.rs	sign_request	1	function	7f63837abe67	c193a716b881	read	reader-crypto-3		comment
 maarse-crypto/src/meshcore_access.rs	tests	1	module	2957361acbd0	ccf2fb4d6e32	read	reader-crypto		not needed	Tests of MeshCore access
 maarse-crypto/src/meshcore_access.rs	tests::linked_device_proof_binds_the_operation_and_challenge	1	function	a577c68e0e69	c5335fd950af	read	reader-crypto		comment	The proof is bound to the operation, the challenge and the device list
 maarse-crypto/src/meshcore_access.rs	verify_request	1	function	fbeb96ac5799	5323a8a24e28	checked	reader-crypto	checker-crypto	comment
-maarse-crypto/src/ota.rs	<top>	1	top	b41f183932d7	227cba85ee3b	listed	reader-crypto	checker-crypto	not needed	false: Lines 1-493: module doc, imports and the items below (line 505)
+maarse-crypto/src/ota.rs	<top>	1	top	b41f183932d7	227cba85ee3b	read	reader-crypto-3		not needed
 maarse-crypto/src/ota.rs	BLOCK	1	const	7aa44303500a	ef0db8b79897	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ota.rs	CONTEXT	1	const	a7bd4d0685d8	dfa50218f9c8	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ota.rs	DEV_SEED_TEXT	1	const	38ff22130c21	84e01bbad0e2	checked	reader-crypto	checker-crypto	not needed
@@ -227,7 +227,7 @@ maarse-crypto/src/ota.rs	Receiver::begin	1	function	ac3f4b154c10	5a1961036821	ch
 maarse-crypto/src/ota.rs	Receiver::chunk	1	function	612d2f4b4a5b	cb1391d36a2c	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ota.rs	Receiver::default	1	function	a08340e96704	aefc30da52c9	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ota.rs	Receiver::end	1	function	f69e9b6eb6e1	3fb1d6e26bb9	checked	reader-crypto	checker-crypto	comment
-maarse-crypto/src/ota.rs	Receiver::erase_ahead	1	function	ac390959165d	f66261f07b07	listed	reader-crypto	checker-crypto	comment	false: Erases one more block of what is still to be written, so that no erase has to ha (line 409)
+maarse-crypto/src/ota.rs	Receiver::erase_ahead	1	function	a004e7db0a45	f66261f07b07	read	reader-crypto-3		comment
 maarse-crypto/src/ota.rs	Receiver::finish	1	function	0d16e8dc4f54	c8f064964885	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ota.rs	Receiver::new	1	function	2d7f0530740b	af5973105f4b	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ota.rs	Receiver::recheck	1	function	2b8a6231e9f1	3058235eb6bd	checked	reader-crypto	checker-crypto	comment
@@ -249,9 +249,9 @@ maarse-crypto/src/ota.rs	board::name	1	function	4ff43e728834	0b93949f95a8	checke
 maarse-crypto/src/ota.rs	dev_public_key	1	function	14e3c3d44369	8b15f600a9c0	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ota.rs	dev_signing_key	1	function	ece3b881072d	7fc191fea1f0	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ota.rs	impl Default for Receiver	1	type	90bb996cbf09	0ec87d9a3199	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/ota.rs	impl Manifest	1	type	84dd81e87536	8297b44b7c9d	listed	reader-crypto	checker-crypto	not needed	false: Lines 214-295: parse, serialise, sign and check (line 209)
+maarse-crypto/src/ota.rs	impl Manifest	1	type	84dd81e87536	8297b44b7c9d	read	reader-crypto-3		not needed
 maarse-crypto/src/ota.rs	impl OtaError	1	type	3c4dc3a636e7	9628008655ba	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/ota.rs	impl Receiver	1	type	99708bcb4672	45b89313b3fa	listed	reader-crypto	checker-crypto	not needed	false: Lines 355-504: begin, erase ahead, chunks, checksum, end and abort (line 353)
+maarse-crypto/src/ota.rs	impl Receiver	1	type	99708bcb4672	45b89313b3fa	read	reader-crypto-3		not needed
 maarse-crypto/src/ota.rs	parse_hex32	1	function	da3fbf029d37	ba783bfa684b	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ota.rs	parse_version	1	function	5de55583901f	d29ef409e8ae	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ota.rs	release_message	1	function	f2e5d5047e38	6443e44605a2	checked	reader-crypto	checker-crypto	comment
@@ -285,7 +285,7 @@ maarse-crypto/src/ota.rs	valid_release_key	1	function	9ecb5be2b905	a837a0695ac1	
 maarse-crypto/src/ota.rs	verify_release	1	function	9930d189ac97	c9ad4bfd8bc6	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ota.rs	version_parts	1	function	2b78f0c27dc1	0c03ea7a1c29	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/person.rs	<top>	1	top	5de938574fa1	91ff8a70cddc	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/person.rs	<top>	2	top	e6a7584d7a54	a1505e2578ba	listed	reader-crypto	checker-crypto	not needed	false: Lines 63-579: certificates, lists, inbox and backup (line 42)
+maarse-crypto/src/person.rs	<top>	2	top	e6a7584d7a54	a1505e2578ba	read	reader-crypto-3		not needed
 maarse-crypto/src/person.rs	BACKUP_MAGIC	1	const	366e6ab0fa5a	9b1835d0fbec	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/person.rs	BACKUP_OVERHEAD	1	const	64dc0bfd4df3	80982965de96	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/person.rs	BACKUP_ROUNDS	1	const	431ad917bea0	2558af9ae722	checked	reader-crypto	checker-crypto	not needed
@@ -335,8 +335,8 @@ maarse-crypto/src/person.rs	backup_seal	1	function	9975a5672636	7a56c0b66f20	che
 maarse-crypto/src/person.rs	cert_message	1	function	568d2b9d1f78	63d96dcb531d	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/person.rs	impl Debug for InboxChain	1	type	ea6e20c9b812	a53fcbd6cd56	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/person.rs	impl DeviceCert	1	type	805a9fe0a218	54003ca511d3	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/person.rs	impl DeviceList	1	type	8c70eecbdc17	e55da778f49f	listed	reader-crypto	checker-crypto	not needed	false: Lines 138-220: build, sign, verify and query (line 133)
-maarse-crypto/src/person.rs	impl InboxChain	1	type	b85f64fe2ec1	1643fb503fec	listed	reader-crypto	checker-crypto	not needed	false: Lines 271-316: create, step, keys and storage (line 266)
+maarse-crypto/src/person.rs	impl DeviceList	1	type	8c70eecbdc17	e55da778f49f	read	reader-crypto-3		not needed
+maarse-crypto/src/person.rs	impl InboxChain	1	type	b85f64fe2ec1	1643fb503fec	read	reader-crypto-3		not needed
 maarse-crypto/src/person.rs	impl InboxPublic	1	type	2ab1859bcf3c	4b3d58dd1de1	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/person.rs	inbox_header	1	function	f8f48c80b9b5	ad2a8d268b5f	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/person.rs	inbox_keys	1	function	c2881b65ce9e	ff2c0706c289	checked	reader-crypto	checker-crypto	comment
@@ -353,14 +353,14 @@ maarse-crypto/src/person.rs	tests::inbox_chain_goes_forward_only	1	function	0ed0
 maarse-crypto/src/person.rs	tests::inbox_message_opens_with_the_week_key	1	function	87e35bcfee37	8a4e73b072e6	read	reader-crypto		comment	An inbox message opens with the week key only
 maarse-crypto/src/person.rs	tests::link_words_are_stable_per_device	1	function	c81df0152410	c4203ed3bb04	read	reader-crypto		comment	Link words depend only on the device
 maarse-crypto/src/person.rs	week_of	1	function	0f41996caf68	995cf05f5f8b	checked	reader-crypto	checker-crypto	comment
-maarse-crypto/src/person_v1.rs	<top>	1	top	1a9a28f7d62c	3bb22ee791de	listed	reader-crypto	checker-crypto	not needed	false: Lines 2-47: module doc with the old wire formats, imports and items (line 1)
+maarse-crypto/src/person_v1.rs	<top>	1	top	1a9a28f7d62c	3bb22ee791de	read	reader-crypto-3		not needed
 maarse-crypto/src/person_v1.rs	CERT_LEN	1	const	2bea7c62cf1b	6e5006fcd29b	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/person_v1.rs	cert	1	function	656275325779	64c7c32415ae	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/person_v1.rs	issue_cert	1	function	d615709707bb	b0732fadc8cf	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/person_v1.rs	list_entries	1	function	efcc1591f549	2b7a2f8419ef	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/person_v1.rs	message	1	function	3dd058a87b50	33ffd3b7549f	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	<top>	1	top	98edf4b081f2	9080c47ed41d	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/ratchet.rs	<top>	2	top	37b464b1d19a	3a66ffc93e62	listed	reader-crypto	checker-crypto	not needed	false: Lines 187-1343: formats, session, store, seal, open and test module (line 169)
+maarse-crypto/src/ratchet.rs	<top>	2	top	37b464b1d19a	3a66ffc93e62	read	reader-crypto-3		not needed
 maarse-crypto/src/ratchet.rs	APP_FS	1	const	e54ba6e110a7	a3a8d9c21e30	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	COMPACT	1	const	276179d35fb6	5cae94d4ca50	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	COMPACT_HEADER_LEN	1	const	6cf281d98aad	50d3e68464bc	checked	reader-crypto	checker-crypto	not needed
@@ -408,9 +408,9 @@ maarse-crypto/src/ratchet.rs	Session::decrypt	1	function	4afa3f4954bb	db503464ec
 maarse-crypto/src/ratchet.rs	Session::decrypt_parts	1	function	ce3c5ac0b27f	123e0d2bbd5d	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	Session::drop	1	function	83b280b6685f	2391063b52c6	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	Session::established	1	function	fb53a5035c41	215e49626edf	checked	reader-crypto	checker-crypto	comment
-maarse-crypto/src/ratchet.rs	Session::fmt	1	function	ce6a1ac1df2a	d1db2cf61d04	listed	reader-crypto	checker-crypto	not needed	false: Prints peer and counters only, never keys. (line 295)
+maarse-crypto/src/ratchet.rs	Session::fmt	1	function	5acd30b09770	d1db2cf61d04	read	reader-crypto-3		not needed
 maarse-crypto/src/ratchet.rs	Session::force_full	1	function	3083ef79c0db	a20d315e9363	checked	reader-crypto	checker-crypto	comment
-maarse-crypto/src/ratchet.rs	Session::from_bytes	1	function	e32b0da44059	888037b4f903	listed	reader-crypto	checker-crypto	comment	false: Lines 821-840: keys and first flags (line 840)
+maarse-crypto/src/ratchet.rs	Session::from_bytes	1	function	e32b0da44059	888037b4f903	read	reader-crypto-3		comment
 maarse-crypto/src/ratchet.rs	Session::initiate	1	function	3ac248c4b87a	79c64900aede	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	Session::knows_old	1	function	667be22e97e5	a7fb8e12d474	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	Session::peer	1	function	9d96c94ba970	11a226c598a2	checked	reader-crypto	checker-crypto	not needed
@@ -432,9 +432,9 @@ maarse-crypto/src/ratchet.rs	fp	1	function	699a7616a182	4aa1dbc2308b	checked	rea
 maarse-crypto/src/ratchet.rs	impl Debug for Session	1	type	77a95925db73	0ef0c7930ddd	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	impl Default for FixedStore	1	type	f52c735d1c1d	adbeeda8d8c6	checked	reader-crypto-2	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	impl Drop for Session	1	type	d7476b61f276	63161fea8c41	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/ratchet.rs	impl FixedStore	1	type	92429aa0b4c3	9ee3d0a0a465	listed	reader-crypto-2	checker-crypto	not needed	false: Creation and queries of FixedStore (line 1298)
+maarse-crypto/src/ratchet.rs	impl FixedStore	1	type	92429aa0b4c3	9ee3d0a0a465	read	reader-crypto-3		not needed
 maarse-crypto/src/ratchet.rs	impl Reader	1	type	d9244e34e14f	d76dc76e7462	checked	reader-crypto	checker-crypto	not needed
-maarse-crypto/src/ratchet.rs	impl Session	1	type	b5a6f0712de7	c00049371014	listed	reader-crypto	checker-crypto	not needed	false: Lines 420-874: create, state, seal, open parts and storage (line 416)
+maarse-crypto/src/ratchet.rs	impl Session	1	type	b5a6f0712de7	c00049371014	read	reader-crypto-3		not needed
 maarse-crypto/src/ratchet.rs	impl SessionStore for FixedStore	1	type	9a60bb75e6ed	8d701a6a1922	checked	reader-crypto-2	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	impl Writer	1	type	d83a9ec5d59e	871923acad51	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	kdf_ck	1	function	a19a5bf4cf05	c0b86954e053	checked	reader-crypto	checker-crypto	comment
@@ -443,7 +443,7 @@ maarse-crypto/src/ratchet.rs	kdf_rk	1	function	e46569c69e04	f578d2c00d9d	checked
 maarse-crypto/src/ratchet.rs	keep_opened_backup	1	function	0544d6f22c59	6dbe9ef3faf3	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	mask_key	1	function	1ceba8008416	92a4b3a05076	checked	reader-crypto	checker-crypto	not needed
 maarse-crypto/src/ratchet.rs	note_static	1	function	b25184020194	76e65b07658f	checked	reader-crypto-2	checker-crypto	comment
-maarse-crypto/src/ratchet.rs	open	1	function	51e818dcd94f	5908399ec710	listed	reader-crypto-2	checker-crypto	comment	false: Lines 1020-1033: contract and arguments (line 1027)
+maarse-crypto/src/ratchet.rs	open	1	function	51e818dcd94f	5908399ec710	read	reader-crypto-3		comment
 maarse-crypto/src/ratchet.rs	open_backup	1	function	43d40a1d927f	29edd74e5682	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	open_compact	1	function	ffa6d0814f4e	374a439f57f5	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	open_fs	1	function	2a8139c66050	426bf37bc25b	checked	reader-crypto-2	checker-crypto	comment
@@ -451,7 +451,7 @@ maarse-crypto/src/ratchet.rs	public_of	1	function	e81e38ab8d1d	9c691fe1e96a	chec
 maarse-crypto/src/ratchet.rs	replace_session	1	function	a3e5bff364ce	ce8894fe1cee	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	reset	1	function	9d5f062fc9f6	0faabc752da5	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	seal	1	function	0788160bdf6b	15cd97e2afc4	checked	reader-crypto	checker-crypto	comment
-maarse-crypto/src/ratchet.rs	seal_compact	1	function	dda11aa55409	c131fd1dd0f1	listed	reader-crypto	checker-crypto	comment	false: Like [`seal`], and with `compact_ok` (the other party reads compact messages, [` (line 933)
+maarse-crypto/src/ratchet.rs	seal_compact	1	function	f16a7ed14497	c131fd1dd0f1	read	reader-crypto-3		comment
 maarse-crypto/src/ratchet.rs	session_proven	1	function	bc3d2604540b	a704b786c387	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	sid_of	1	function	0a8b6f996b73	c28fece547be	checked	reader-crypto	checker-crypto	comment
 maarse-crypto/src/ratchet.rs	split64	1	function	519611c5ddde	2fe6f3d5ce1c	checked	reader-crypto	checker-crypto	not needed
@@ -543,7 +543,7 @@ maarse-crypto/src/ratchet/tests.rs	too_large_jump_is_rejected_without_state_chan
 maarse-crypto/src/ratchet/tests.rs	too_long_for_fs_falls_back_to_static	1	function	8f9e1e88d770	5e6bc4449fdb	read	reader-crypto-2		not needed	A text too long for forward secrecy is sent static and the session is unchanged
 maarse-crypto/src/ratchet/tests.rs	used_keys_are_deleted	1	function	dda023f0fdba	356bd9fe17ee	checked	reader-crypto-2	checker-crypto	not needed
 maarse-crypto/src/ratchet/tests.rs	vectors	1	function	8a6b66e296e6	49d1886f29d6	read	reader-crypto-2		comment	Derivation and first messages match the fixed test vectors
-maarse-crypto/src/recovery.rs	<top>	1	top	7f1377dedf0e	0b42a4d228fb	listed	reader-crypto-2	checker-crypto	not needed	false: Lines 20-24: imports, word list, sizes and phrase type (line 24); false: Lines 122-122: phrase to entropy (line 122); false: Lines 144-166: seed, master secret, identity and hash (line 144)
+maarse-crypto/src/recovery.rs	<top>	1	top	7f1377dedf0e	0b42a4d228fb	read	reader-crypto-3		not needed
 maarse-crypto/src/recovery.rs	ENTROPY_LEN	1	const	e3af7feb776f	826503726fde	checked	reader-crypto-2	checker-crypto	not needed
 maarse-crypto/src/recovery.rs	MASTER_SALT	1	const	0715ca155a05	43e309cc5ae9	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/recovery.rs	Phrase	1	type	27706c87026f	099a414cff76	checked	reader-crypto-2	checker-crypto	comment
@@ -557,7 +557,7 @@ maarse-crypto/src/recovery.rs	phrase_to_entropy	1	function	1370cf9d3591	ad68a307
 maarse-crypto/src/recovery.rs	phrase_to_seed	1	function	80f06bc1fe92	59b2da41b570	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/recovery.rs	seed_to_master_secret	1	function	995f47ec863b	aaec243584ea	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/recovery.rs	sha256	1	function	05d168cce326	530abc8cf263	checked	reader-crypto-2	checker-crypto	comment
-maarse-crypto/src/recovery.rs	tests	1	module	fa760150b0aa	8cc56f39fcda	listed	reader-crypto-2	checker-crypto	not needed	false: Lines 218-218: official vectors (line 218)
+maarse-crypto/src/recovery.rs	tests	1	module	fa760150b0aa	8cc56f39fcda	read	reader-crypto-3		not needed	Tests of the recovery phrase: official and own vectors and bad input
 maarse-crypto/src/recovery.rs	tests::MAARSE_ADDRESS	1	const	6c6d61370112	4b2209dcad06	read	reader-crypto-2		not needed	Expected address of the own vector
 maarse-crypto/src/recovery.rs	tests::MAARSE_PUBLIC	1	const	bf0b621d26b7	d5c9afbfa5f0	read	reader-crypto-2		not needed	Expected public keys of the own vector
 maarse-crypto/src/recovery.rs	tests::TREZOR	1	const	9b1c45f87e4a	b69f3ba86340	checked	reader-crypto-2	checker-crypto	comment
@@ -583,7 +583,7 @@ maarse-crypto/src/seal.rs	chunk_tests	1	module	ecde70ac1d37	8cc56f39fcda	read	re
 maarse-crypto/src/seal.rs	chunk_tests::chunk_roundtrip_and_tamper	1	function	2c56bb680b65	9f692d1e93b7	read	reader-crypto-2		not needed	A chunk opens, and a changed index or wrong key is refused
 maarse-crypto/src/seal.rs	mask_key	1	function	58e5237d7030	f8c3f108a1c6	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/seal.rs	message_key	1	function	c6fd73b5fec5	cd5eacf4ad85	checked	reader-crypto-2	checker-crypto	comment
-maarse-crypto/src/seal.rs	open_channel	1	function	8238c448429a	1e5fdaa4c049	listed	reader-crypto-2	checker-crypto	comment	false: Lines 225-236: contract and size checks (line 225)
+maarse-crypto/src/seal.rs	open_channel	1	function	8238c448429a	1e5fdaa4c049	read	reader-crypto-3		comment
 maarse-crypto/src/seal.rs	open_chunk	1	function	af0c97495db5	97c0223aa68d	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/seal.rs	open_direct	1	function	ee55fdd1e5a4	f0187e54431c	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/seal.rs	seal_channel	1	function	51a64e59665e	fac4d3770e0d	checked	reader-crypto-2	checker-crypto	comment
@@ -599,7 +599,7 @@ maarse-crypto/src/seal.rs	tests::sender_is_hidden_and_each_message_differs	1	fun
 maarse-crypto/src/seal.rs	tests::sender_key_of_small_order_is_rejected	1	function	43c5d63af1b9	ea08987799c7	read	reader-crypto-2		comment	A sender key of small order is rejected
 maarse-crypto/src/seal.rs	tests::unknown_sender_is_reported	1	function	ef48672de855	ee9a266f6c40	read	reader-crypto-2		not needed	An unknown sender is reported with its address
 maarse-crypto/src/seal.rs	tests::wrong_recipient_or_tampering_fails	1	function	a3a22fddb8b2	8fd7f8e27ad9	checked	reader-crypto-2	checker-crypto	not needed
-maarse-crypto/src/sealed_box.rs	<top>	1	top	d640131f2b3a	4627966fc63b	listed	reader-crypto-2	checker-crypto	not needed	false: Lines 19-30: public key and box key (line 19); false: Lines 55-55: locking (line 55); false: Lines 74-74: opening (line 74)
+maarse-crypto/src/sealed_box.rs	<top>	1	top	d640131f2b3a	4627966fc63b	read	reader-crypto-3		not needed
 maarse-crypto/src/sealed_box.rs	OVERHEAD	1	const	e6ec451cdca3	7db980911aea	checked	reader-crypto-2	checker-crypto	not needed
 maarse-crypto/src/sealed_box.rs	box_key	1	function	1460be4c855c	e540f77032b9	checked	reader-crypto-2	checker-crypto	comment
 maarse-crypto/src/sealed_box.rs	open	1	function	2f7f004d3e36	ecc823cd3826	checked	reader-crypto-2	checker-crypto	comment

@@ -343,9 +343,9 @@ impl<const N: usize> ReplayGuard<N> {
         self.floor
     }
 
-    /// Checks a verified alert and, if it is new, remembers it. `now` is the
-    /// time if this node knows it. Only the last `N` new alerts are
-    /// remembered. A new alert raises the floor to its issue time.
+    /// Checks a verified alert and, if it is new, remembers it (`now`: the time,
+    /// if known) and raises the floor to its issue time if later. At most `N`
+    /// are kept; a full guard overwrites in turn (after a reload not by age).
     pub fn check(&mut self, issuer: &Address, a: &Alert, now: Option<u32>) -> Check {
         if now.is_some_and(|t| a.issued > t.saturating_add(MAX_FUTURE_S)) {
             return Check::Future;

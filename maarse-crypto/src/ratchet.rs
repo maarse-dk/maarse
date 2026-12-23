@@ -285,7 +285,7 @@ impl Drop for Session {
 }
 
 impl core::fmt::Debug for Session {
-    /// Prints peer and counters only, never keys.
+    /// Prints the peer, `ns`, `nr` and `pending`, never keys.
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         // Never keys in logs.
         f.debug_struct("Session")
@@ -913,9 +913,9 @@ pub fn seal(
     seal_compact(me, peer, store, fs_ok, false, rng, msg, out)
 }
 
-/// Like [`seal`], and with `compact_ok` (the other party reads compact
-/// messages, [`CAP_COMPACT`](maarse_core::appdata::CAP_COMPACT)) the session
-/// sends the short form.
+/// Like [`seal`]; `compact_ok` (the other party reads compact messages,
+/// [`CAP_COMPACT`](maarse_core::appdata::CAP_COMPACT)) lets the session send
+/// the short form when [`Session::seal`] finds that its chain allows it.
 #[allow(clippy::too_many_arguments)]
 pub fn seal_compact(
     me: &Identity,
