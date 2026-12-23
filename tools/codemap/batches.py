@@ -199,7 +199,7 @@ def comment_lines(lines, lang):
 
 # -- statements and planted mistakes -----------------------------------------
 
-def _claims_of(piece, record, lines=()):
+def _claims_of(piece, record, lines=(), shown=None):
     """`lines` are the owned lines of the piece today, to translate the recorded ranges."""
     out = [s.strip() for s in re.split(r"(?<=[.!?])\s+", record.get("what", "")) if s.strip()]
     ranges = record.get("ranges") or []
@@ -207,6 +207,9 @@ def _claims_of(piece, record, lines=()):
     then = record.get("lines")
     moved = _moved(ranges, then, lines) if then else [None] * len(ranges)
     for item, now in zip(ranges, moved):
+        # A range over nothing the checker can see (only comments or blank lines) claims nothing.
+        if then and now and shown is not None and not any(now[0] <= n <= now[1] for n in shown):
+            continue
         out.append("Lines %d-%d: %s" % tuple(now) if then and now else "One part of the body: %s" % item[2])
     exits = record.get("exits") or {}
     for field, lead in (("returns", "It returns"), ("errors", "It can fail with"), ("state", "It changes")):
@@ -257,7 +260,12 @@ def _similar(text, others):
 
 def _statements(index, batch, pieces):
     rng = random.Random(batch + "".join(p["hash"] for p in pieces))
-    per_piece = [_claims_of(p, description(index.root, p), index.lines_of(p)) for p in pieces]
+    def shown(piece):
+        lines = index.lines_of(piece)
+        hidden = comment_lines([t for _, t in lines], index.files[piece["path"]]["lang"])
+        return {n for i, (n, t) in enumerate(lines) if i not in hidden and t.strip()}
+
+    per_piece = [_claims_of(p, description(index.root, p), index.lines_of(p), shown(p)) for p in pieces]
     items = [[(text, False) for text in claims] for claims in per_piece]
     total = sum(len(c) for c in per_piece)
     want = max(1, round(total * PLANTED_SHARE)) if total else 0

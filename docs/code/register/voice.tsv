@@ -1,12 +1,12 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-android/app/src/main/java/dk/maarse/app/Media.kt	<top>	1	top	11040539ace6	ac8bb733a72e	read	reader-voice-2		not needed
+android/app/src/main/java/dk/maarse/app/Media.kt	<top>	1	top	11040539ace6	ac8bb733a72e	checked	reader-voice-2	checker-recheck	not needed
 android/app/src/main/java/dk/maarse/app/Media.kt	Images	1	type	4628659bf4fd	9af874923177	checked	reader-voice	checker-voice	unknown
 android/app/src/main/java/dk/maarse/app/Media.kt	Images::BAYER4	1	const	b92482ee0aaa	59ab0ee21ddd	checked	reader-voice	checker-voice	not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::clean	1	function	173c0264b8dc	bce7b4e544cf	read	reader-voice-2		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::clean	1	function	173c0264b8dc	bce7b4e544cf	checked	reader-voice-2	checker-recheck	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	Images::dots	1	function	8cdcf95fc20d	79c1ac751418	checked	reader-voice	checker-voice	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	Images::grey	1	function	301bf3237779	196c14c97327	checked	reader-voice	checker-voice	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	Images::greyPixels	1	function	f39fe059205e	cea89a3d40a3	checked	reader-voice	checker-voice	comment
-android/app/src/main/java/dk/maarse/app/Media.kt	Images::loraSecs	1	function	c8576f9b4ee5	5313692e1ea6	read	reader-voice-2		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	Images::loraSecs	1	function	c8576f9b4ee5	5313692e1ea6	checked	reader-voice-2	checker-recheck	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	Images::pngGrey1	1	function	e7aac6eb4bbf	19e9b518c378	checked	reader-voice	checker-voice	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	Images::pngGrey1::chunk	1	function	cbb00d7b7d78	d24f97d5d5b1	checked	reader-voice	checker-voice	not needed
 android/app/src/main/java/dk/maarse/app/Media.kt	Images::shrink	1	function	4ed898d4f7ba	0a2f44ce7b0b	checked	reader-voice	checker-voice	comment
@@ -20,14 +20,14 @@ android/app/src/main/java/dk/maarse/app/Media.kt	Voice::RATE	1	const	95857bcc623
 android/app/src/main/java/dk/maarse/app/Media.kt	Voice::decode	1	function	2dd84ef2666e	35c015c60e6f	checked	reader-voice	checker-voice	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	Voice::encode	1	function	80f8f530697c	d4fafa6e308d	checked	reader-voice	checker-voice	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	Voice::seconds	1	function	13f596db1c86	55b3634b2f91	checked	reader-voice	checker-voice	comment
-android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer	1	type	66d6acb4979c	9af874923177	read	reader-voice-2		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer	1	type	66d6acb4979c	9af874923177	checked	reader-voice-2	checker-recheck	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play	1	function	80c07b4d9fa3	43cd0994f3a0	checked	reader-voice	checker-voice	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play::onMarkerReached	1	function	0ef90ea9e82d	5d06a053fa45	checked	reader-voice	checker-voice	not needed
 android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::play::onPeriodicNotification	1	function	bcc515226217	10eb516c4412	checked	reader-voice	checker-voice	not needed
 android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::playing	1	const	b71825e49a6c	d90b16a6ecd5	checked	reader-voice	checker-voice	not needed
 android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::stop	1	function	0f6070c4f4ce	818b9bd249f3	checked	reader-voice	checker-voice	not needed
 android/app/src/main/java/dk/maarse/app/Media.kt	VoicePlayer::track	1	const	84011de63d36	1b583b0b582b	checked	reader-voice	checker-voice	not needed
-android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder	1	type	443528c7010a	48c43ec3a5e8	read	reader-voice-2		comment
+android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder	1	type	443528c7010a	48c43ec3a5e8	checked	reader-voice-2	checker-recheck	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::cancel	1	function	386a58059274	413311e1f970	checked	reader-voice	checker-voice	not needed
 android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::start	1	function	5f9714f8d4fa	dbb58d1fc92f	checked	reader-voice	checker-voice	comment
 android/app/src/main/java/dk/maarse/app/Media.kt	VoiceRecorder::stop	1	function	63c41dd94979	2bd3d7c83428	checked	reader-voice	checker-voice	comment
@@ -71,7 +71,7 @@ maarse-voice/src/lib.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	read	reader-voi
 maarse-voice/src/lib.rs	tests::all_modes_roundtrip_and_bad_input	1	function	96ed4660cb3e	1ee116f08fb8	read	reader-voice		not needed	All modes round-trip; bad input is refused
 maarse-voice/src/lib.rs	tests::ten_seconds_at_1200_fits_lora	1	function	832f12188304	32d1f778b027	checked	reader-voice	checker-voice	not needed
 maarse-voice/src/lib.rs	tests::tone	1	function	630e1d3266d2	e66e57228ffc	read	reader-voice		not needed	Test tone of 220 Hz
-maarse-voice/src/lib.rs	wasm	1	module	648a77eac06e	ac5edaa6fe04	read	reader-voice-2		not needed
+maarse-voice/src/lib.rs	wasm	1	module	648a77eac06e	ac5edaa6fe04	checked	reader-voice-2	checker-recheck	not needed
 maarse-voice/src/lib.rs	wasm::RESULT	1	const	0750dc3747cf	e3f1057b4507	checked	reader-voice	checker-voice	comment
 maarse-voice/src/lib.rs	wasm::set	1	function	2afcb0ecc7f8	cc4f765d8312	checked	reader-voice	checker-voice	comment
 maarse-voice/src/lib.rs	wasm::voice_alloc	1	function	9dac491aa01a	4e14045a1fed	checked	reader-voice	checker-voice	comment
