@@ -1,205 +1,205 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-firmware/common/Cargo.toml	<file>	1	file	3e580c9ee353	3e580c9ee353	read	fwc-A		comment
-firmware/common/ble_security.rs	<top>	1	top	0bfb78326156	ff7bfed1916e	read	fwc-A		not needed
-firmware/common/ble_security.rs	CHANGER_WINDOW	1	const	2464341aee94	442576dcbd57	read	fwc-A		comment
-firmware/common/ble_security.rs	Security	1	type	af553bcb6d85	5d4a2a15586e	read	fwc-A		comment
-firmware/common/ble_security.rs	Security::accept	1	function	4e7ca64160f8	d5f42f11b580	read	fwc-A		comment
-firmware/common/ble_security.rs	Security::apply	1	function	b1bbd570d421	821997c72f64	read	fwc-A		comment
-firmware/common/ble_security.rs	Security::code_changed	1	function	8fb8f080bd1f	618cfb9e9030	read	fwc-A		comment
-firmware/common/ble_security.rs	Security::code_changed_idle	1	function	b198b814430b	f5d58e23161c	read	fwc-A		comment
-firmware/common/ble_security.rs	Security::connected	1	function	2f2dbb40e88b	a52c774a06dc	read	fwc-A		comment
-firmware/common/ble_security.rs	Security::event	1	function	39179505875f	8eac71200ad3	read	fwc-A		comment
-firmware/common/ble_security.rs	Security::failed	1	function	8f442774f1f1	8bde418ce0e7	read	fwc-A		comment
-firmware/common/ble_security.rs	Stk	1	type	75a0e5460844	93ee05d94157	read	fwc-A		comment
-firmware/common/ble_security.rs	allowed	1	function	34cccdf1f84c	5f5849ac85ff	read	fwc-A		comment
-firmware/common/ble_security.rs	forget_others	1	function	a665fc3a2d1c	5f45138c704c	read	fwc-A		comment
-firmware/common/ble_security.rs	from_info	1	function	0d958f8a7679	fb6fd591acba	read	fwc-A		comment
-firmware/common/ble_security.rs	impl Security	1	type	b7f2187dda57	ebf49284a12d	read	fwc-A		not needed
-firmware/common/ble_security.rs	may_send	1	function	0e114ca1276a	27d69dd582fd	read	fwc-A		comment
-firmware/common/ble_security.rs	restore	1	function	071de9cfe92f	55da1dfb1baa	read	fwc-A		comment
-firmware/common/ble_security.rs	to_info	1	function	84c451089bbc	9b448478e53e	read	fwc-A		comment
-firmware/common/src/bus.rs	<top>	1	top	7a055cc58e0c	bce75730cc3e	read	fwc-A		not needed
-firmware/common/src/bus.rs	ADC_REQ	1	const	b3759387409d	ad22dc14be29	read	fwc-A		comment
-firmware/common/src/bus.rs	ADC_USER_MV	1	const	a081cc26206d	7a7b0e3ff000	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_ACTIVE	1	const	fc4faa7df66a	80884e6aad10	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_BOND	1	const	20c3e2703a35	85a1947c606b	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_BYTES_IN	1	const	3e393602083b	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_BYTES_OUT	1	const	199f80c92b8a	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	BLE_CONNECTED	1	const	5d096ce5afc0	80884e6aad10	read	fwc-A		not needed
-firmware/common/src/bus.rs	BLE_LOST	1	const	084327635bb9	80884e6aad10	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_NAME	1	const	4dbe1b4638d6	b2110af86bf9	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_NAME_CHANGED	1	const	a810f15b2535	ad22dc14be29	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_OUT	1	const	f9b991142e16	adeb4d65ccb1	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_PIN	1	const	39954fdfc065	e2751b5b2961	read	fwc-A		comment
-firmware/common/src/bus.rs	BLE_PIN_CHANGED	1	const	7df82c2bbfde	ad22dc14be29	read	fwc-A		comment
-firmware/common/src/bus.rs	BOOT_WAKE_PIN	1	const	42627932a364	7a7b0e3ff000	read	fwc-A		comment
-firmware/common/src/bus.rs	CRASHES	1	const	ad7a03b8914f	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	DCMD_ANNOUNCE	1	const	e2d929ff4779	c01c42af684b	read	fwc-A		comment
-firmware/common/src/bus.rs	DCMD_ROLE	1	const	582561020e2d	7c31aedc189d	read	fwc-A		comment
-firmware/common/src/bus.rs	DISPLAY_CMD	1	const	924b961d00b2	45ece2ae0690	read	fwc-A		comment
-firmware/common/src/bus.rs	DISPLAY_NOTE	1	const	5314ae7c34d4	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	Frame	1	type	356148d24c37	65adc54013e8	read	fwc-A		comment
-firmware/common/src/bus.rs	HEAP_FREE	1	const	c21e3a9a64c8	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	HEAP_MIN_FREE	1	const	b97f716d9735	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	KNOWN_NODES	1	const	5a90e32feb47	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	LAST_MSG	1	const	6b1340272517	b5cb2c78bdd6	read	fwc-A		not needed
-firmware/common/src/bus.rs	MODEM_FALLBACK	1	const	1217de06e03d	80884e6aad10	read	fwc-A		comment
-firmware/common/src/bus.rs	MODEM_HOST_SHORT	1	const	5414ce2c33df	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	MONO_BASE_S	1	const	c7c43ca11f29	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	MSG_COUNT	1	const	5a229233305d	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	MY_SHORT	1	const	b7c9370a9191	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	NEIGHBORS_SHOW	1	const	ad4b13bb63b5	61d3b83febee	read	fwc-A		comment
-firmware/common/src/bus.rs	NET_EVT	1	const	a9081e212a9c	a9755fd85765	read	fwc-A		comment
-firmware/common/src/bus.rs	NET_RX	1	const	36a7776add0a	7089f0fc7cc2	read	fwc-A		comment
-firmware/common/src/bus.rs	NET_STATS	1	const	d84e65aa435e	c3d24b635d26	read	fwc-A		comment
-firmware/common/src/bus.rs	NET_TX	1	const	2c3220fb3f6b	bc1f00dab64b	read	fwc-A		comment
-firmware/common/src/bus.rs	NODE_NAME	1	const	8fdb57323852	c8d1e2cde1cc	read	fwc-A		comment
-firmware/common/src/bus.rs	NOTE_ONE_RADIO	1	const	a08864b03163	37b48c2161af	read	fwc-A		not needed
-firmware/common/src/bus.rs	NOTE_TO_BLE	1	const	8018295a5748	ec8197c4c083	read	fwc-A		not needed
-firmware/common/src/bus.rs	NOTE_TO_WIFI	1	const	5c40381cc8f8	2e654723da1c	read	fwc-A		not needed
-firmware/common/src/bus.rs	NOTE_WIFI_NOT_SET_UP	1	const	97ac044aaa0c	961b141b3834	read	fwc-A		not needed
-firmware/common/src/bus.rs	NO_BLE_PIN	1	const	8398d637d8a3	86a8c5cd9e11	read	fwc-A		not needed
-firmware/common/src/bus.rs	OUT_DRIVE	1	const	f870031bbe85	c67f6169441f	read	fwc-A		comment
-firmware/common/src/bus.rs	PANIC_FILE	1	const	2e1a11bad403	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	PANIC_LINE	1	const	b78b8ff0067b	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	PIN_WAKE	1	const	25a33cfa07b4	5aa6e23d4e96	read	fwc-A		comment
-firmware/common/src/bus.rs	Pkt	1	type	a5b4620fb473	786751ae34de	read	fwc-A		comment
-firmware/common/src/bus.rs	Preview	1	type	333126df5bfe	626ecba8a26f	read	fwc-A		comment
-firmware/common/src/bus.rs	RADIO_ASLEEP	1	const	bb2e7118d158	ad22dc14be29	read	fwc-A		comment
-firmware/common/src/bus.rs	RADIO_BW	1	const	a46c49223b28	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	RADIO_CANCEL	1	const	749af0d8b45e	d00ff729ef22	read	fwc-A		comment
-firmware/common/src/bus.rs	RADIO_CFG	1	const	a4f18ebdfdf6	660b1b8d8bcf	read	fwc-A		comment
-firmware/common/src/bus.rs	RADIO_DIAG	1	const	f35ae6e1a9fb	7f9f93721990	read	fwc-A		comment
-firmware/common/src/bus.rs	RADIO_FREQ	1	const	ed0c13c44e96	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	RADIO_MISC	1	const	5de370e32e57	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	RADIO_RX	1	const	e9b3253cbb8b	6ff25e4998b4	read	fwc-A		comment
-firmware/common/src/bus.rs	RADIO_SLEEP	1	const	560c942b14bc	9facc31e43c1	read	fwc-A		comment
-firmware/common/src/bus.rs	RADIO_TX	1	const	74e9250ec55d	d2849e2165d0	read	fwc-A		comment
-firmware/common/src/bus.rs	RECENT_MSGS	1	const	051ff4378ade	9d95a21f2bfc	read	fwc-A		comment
-firmware/common/src/bus.rs	REC_REQ	1	const	a6c00f724502	2352b812a6b3	read	fwc-A		comment
-firmware/common/src/bus.rs	REC_ROWS	1	const	bc972141c99d	72fc8538678c	read	fwc-A		comment
-firmware/common/src/bus.rs	REC_START_DELAY_MS	1	const	2de068338f51	a02132f69050	read	fwc-A		comment
-firmware/common/src/bus.rs	RESTART	1	const	5a8d9461d936	ad22dc14be29	read	fwc-A		comment
-firmware/common/src/bus.rs	ROLE_SHOW	1	const	b9148bb6e883	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	RSTATS	1	const	a976abca5abd	e147fb34b47b	read	fwc-A		not needed
-firmware/common/src/bus.rs	RadioStats	1	type	21a8c57c5656	95b49429032b	read	fwc-A		comment
-firmware/common/src/bus.rs	RadioStats::received	1	function	f474f0a6fb76	7bf998886a9c	read	fwc-A		comment
-firmware/common/src/bus.rs	RecReq	1	type	b4ad43e353bf	acde24cbd47d	read	fwc-A		comment
-firmware/common/src/bus.rs	RecRow	1	type	d245689dd551	b448c51a9b62	read	fwc-A		comment
-firmware/common/src/bus.rs	SENSE_DONE	1	const	53db39190d4c	86c1633f423e	read	fwc-A		comment
-firmware/common/src/bus.rs	SENSE_REQ	1	const	8126b10d8c46	55c6b34777d2	read	fwc-A		comment
-firmware/common/src/bus.rs	SENSOR_GRACE_S	1	const	1d1adaed5886	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	SENSOR_PERSIST	1	const	9ead88a2a2e3	80884e6aad10	read	fwc-A		comment
-firmware/common/src/bus.rs	SENSOR_STATE	1	const	c7b7faa7448c	6755f0b87e72	read	fwc-A		comment
-firmware/common/src/bus.rs	SLEEP_REQ	1	const	f373786050a8	1a653a6b1581	read	fwc-A		comment
-firmware/common/src/bus.rs	STACK_FREE	1	const	ee73241cbc87	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	SWEEP	1	const	2f52c170368f	9020fc5a19bb	read	fwc-A		not needed
-firmware/common/src/bus.rs	SweepReq	1	type	baa1bd2ee757	3d52366bda34	read	fwc-A		comment
-firmware/common/src/bus.rs	TOGGLE_RADIO	1	const	2b57ee95e414	ad22dc14be29	read	fwc-A		comment
-firmware/common/src/bus.rs	TUNE	1	const	c806f9bcca66	0ff2b39a9427	read	fwc-A		not needed
-firmware/common/src/bus.rs	Tune	1	type	45bc114a6708	5d713894d699	read	fwc-A		comment
-firmware/common/src/bus.rs	TxReq	1	type	847947b7c5e6	6ee6edee5299	read	fwc-A		comment
-firmware/common/src/bus.rs	USB_BYTES_IN	1	const	b81afa30b376	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	USB_BYTES_OUT	1	const	7079a943192e	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/bus.rs	USB_IN	1	const	5a669e975f7c	5b864e037ea8	read	fwc-A		comment
-firmware/common/src/bus.rs	USB_LAST_RX	1	const	d4234ee27aed	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	USB_OUT	1	const	192dfbbadc98	adeb4d65ccb1	read	fwc-A		comment
-firmware/common/src/bus.rs	WAKE_PINS	1	const	f2eb51d16e81	d359befc7b8d	read	fwc-A		comment
-firmware/common/src/bus.rs	WIFI_IP	1	const	ff5a41d8cffe	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	WIFI_MODEM	1	const	85b3e5f75ca7	80884e6aad10	read	fwc-A		comment
-firmware/common/src/bus.rs	WIFI_STATE	1	const	1dd32eecf2cf	e07f377e0222	read	fwc-A		comment
-firmware/common/src/bus.rs	WIFI_SUPPORTED	1	const	3f69dfc6bf4d	80884e6aad10	read	fwc-A		comment
-firmware/common/src/bus.rs	ble_name	1	function	8a162301fac9	7c887b3dc547	read	fwc-A		comment
-firmware/common/src/bus.rs	ble_pin	1	function	55f104ad2ea2	4ad3a531a310	read	fwc-A		comment
-firmware/common/src/bus.rs	ble_pin_is_own	1	function	ad72375d7bcd	d3cb5aeea8a0	read	fwc-A		comment
-firmware/common/src/bus.rs	impl RadioStats	1	type	f58f10247064	02d8ea7ed753	read	fwc-A		not needed
-firmware/common/src/bus.rs	note	1	function	40d3f2fe9443	22ea6483d094	read	fwc-A		comment
-firmware/common/src/bus.rs	note_message	1	function	13b756487296	837fb67ab784	read	fwc-A		comment
-firmware/common/src/bus.rs	set_ble_name	1	function	5c09bbc2817e	449497abf56b	read	fwc-A		comment
-firmware/common/src/bus.rs	set_ble_pin	1	function	fb44051b878c	c9df3926965e	read	fwc-A		comment
-firmware/common/src/bus.rs	wake_radio_loop	1	function	99d6aab7bff2	cedda55e007c	read	fwc-A		comment
-firmware/common/src/fastradio.rs	<top>	1	top	42d5404afe86	021f85c07085	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	Buf	1	type	9617c9ed5f33	76671da4edd0	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Down	1	type	56de95038fb1	64f4cc47ea1b	read	fwc-A		comment
-firmware/common/src/fastradio.rs	FAST_DOWN	1	const	e67b166572e8	0b6686a65da9	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	FAST_JOB	1	const	ca1e02f4368f	93864eaf74fe	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	FAST_UP	1	const	d45abd05d943	c0137bb765f1	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	FXTAL	1	const	b802e0ce4b6d	cfec02973483	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	Gfsk	1	type	9c1a298f082a	143716d7119a	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Gfsk::arm	1	function	ac8a5f93b692	fda0da8e825e	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Gfsk::irq	1	function	4887d8efc452	289bc68f0cba	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Gfsk::now_ms	1	function	9e9c7b75328a	48efe5710be6	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Gfsk::recv	1	function	db1d0331c533	e5914954f3d5	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Gfsk::send	1	function	8a2f53df3d6a	20a7c5698ca1	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Gfsk::transmit	1	function	f943004a52c9	f34c99b71805	read	fwc-A		comment
-firmware/common/src/fastradio.rs	HOST_WAIT	1	const	04f31aa146a5	a36a4ea372b9	read	fwc-A		comment
-firmware/common/src/fastradio.rs	IRQ_CRC_ERR	1	const	fb554298a98d	b77e1bc5d7b1	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	IRQ_RX_DONE	1	const	09b5cd389bfb	70263f96b12a	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	IRQ_TX_DONE	1	const	a3c786732ab3	ac934c771860	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	Job	1	type	18f627bb4e5c	d386cb8b8438	read	fwc-A		comment
-firmware/common/src/fastradio.rs	NodeSource	1	type	ad77e19dfed1	c68e724445f9	read	fwc-A		comment
-firmware/common/src/fastradio.rs	NodeSource::block	1	function	0ac988c8ad3b	b97aa5280169	read	fwc-A		comment
-firmware/common/src/fastradio.rs	NodeSource::progress	1	function	bb23a8946cd4	71b4513eca94	read	fwc-A		comment
-firmware/common/src/fastradio.rs	NodeStore	1	type	e273e4b1351c	5fbfc2cbfa9e	read	fwc-A		comment
-firmware/common/src/fastradio.rs	NodeStore::buffer	1	function	e9aa77e21ea6	7f5022024c9e	read	fwc-A		comment
-firmware/common/src/fastradio.rs	NodeStore::store	1	function	c8fa0d98d14b	12368f36657c	read	fwc-A		comment
-firmware/common/src/fastradio.rs	RawRadio	1	type	8e293d0acd13	88059b81b5d8	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Sx126x::read	1	function	e95fdaeade05	1d388fee3749	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Sx126x::rf_switch	1	function	968e7ba35431	cf1c966a61d8	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Sx126x::wait_irq	1	function	fe7169b2dcbd	b6bc79ce74e5	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Sx126x::write	1	function	5f1ed8a1fe5f	15b006822434	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Sx126x::write_payload	1	function	48d3ea6dc096	e5a1178a2a10	read	fwc-A		comment
-firmware/common/src/fastradio.rs	Up	1	type	7f82ea644c9a	74144aaab195	read	fwc-A		comment
-firmware/common/src/fastradio.rs	impl Gfsk	1	type	6b3d724e1c23	a2eba6ccccc0	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	impl Link for Gfsk	1	type	546fa376a1da	eba4f1af4f56	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	impl RawRadio for Sx126x	1	type	d4034ebeb4e1	5ef19e0aba78	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	impl Source for NodeSource	1	type	958cf3f12b05	010a8f368b59	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	impl Store for NodeStore	1	type	b72ce50c3178	7c368956ac36	read	fwc-A		not needed
-firmware/common/src/fastradio.rs	packet_params	1	function	784eb72fbcf5	173cd0deca26	read	fwc-A		comment
-firmware/common/src/fastradio.rs	run	1	function	67dc902f2604	696e3c89d243	read	fwc-A		comment
-firmware/common/src/fastradio.rs	setup	1	function	228e65ab89ba	2a2d229327b8	read	fwc-A		comment
-firmware/common/src/gps.rs	<top>	1	top	478863640ec2	c00ad4ba8cf5	read	fwc-A		not needed
-firmware/common/src/gps.rs	ALT_DM	1	const	1dfc1cc8439e	80804fc3a82e	read	fwc-A		comment
-firmware/common/src/gps.rs	BYTES	1	const	fbb3fa150c08	e07f377e0222	read	fwc-A		comment
-firmware/common/src/gps.rs	COURSE	1	const	10016245be67	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/gps.rs	FIX_AT_S	1	const	341967fdec43	e07f377e0222	read	fwc-A		comment
-firmware/common/src/gps.rs	HAS_MODULE	1	const	ef338773cf75	80884e6aad10	read	fwc-A		comment
-firmware/common/src/gps.rs	HDOP_X10	1	const	f2edc56edb49	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/gps.rs	LAT_E7	1	const	9ffd893ea2ed	227c722e9458	read	fwc-A		comment
-firmware/common/src/gps.rs	LON_E7	1	const	ddb41d7e7ae9	227c722e9458	read	fwc-A		not needed
-firmware/common/src/gps.rs	MAX_AGE_S	1	const	e37a562939ac	62269cb1545a	read	fwc-A		comment
-firmware/common/src/gps.rs	NO_DATA	1	const	b1e25c7d82fc	86a8c5cd9e11	read	fwc-A		not needed
-firmware/common/src/gps.rs	Row	1	type	f3de8b11b773	c62014aae143	read	fwc-A		comment
-firmware/common/src/gps.rs	SATS	1	const	64618e825c8d	dc0fad12efe1	read	fwc-A		comment
-firmware/common/src/gps.rs	SATS_VIEW	1	const	6fa7903723a5	dc0fad12efe1	read	fwc-A		comment
-firmware/common/src/gps.rs	SAT_MAX_AGE_S	1	const	0035cf70729b	c249f613b03c	read	fwc-A		comment
-firmware/common/src/gps.rs	SPEED_CMS	1	const	78e9ab2d5e94	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/gps.rs	TABLE	1	const	2d338e9e4e21	7167545e8ca3	read	fwc-A		not needed
-firmware/common/src/gps.rs	Table	1	type	0410090b1092	94c4dd8ca079	read	fwc-A		comment
-firmware/common/src/gps.rs	UTC	1	const	2ce31f73e67c	e07f377e0222	read	fwc-A		not needed
-firmware/common/src/gps.rs	WANTED	1	const	b0591b38fee7	80884e6aad10	read	fwc-A		comment
-firmware/common/src/gps.rs	clear	1	function	e11cbd3dd9e1	eeea3256a036	read	fwc-A		comment
-firmware/common/src/gps.rs	fix	1	function	e187f13c04ab	980ba064309f	read	fwc-A		comment
-firmware/common/src/gps.rs	info	1	function	bed786784a32	b773d051191f	read	fwc-A		comment
-firmware/common/src/gps.rs	note_sat	1	function	2a60fd0d87c0	15b39147cdd4	read	fwc-A		comment
-firmware/common/src/gps.rs	note_used	1	function	b9686d1f1b5a	ae896f2ab0f8	read	fwc-A		comment
-firmware/common/src/gps.rs	state	1	function	6c0a441bdf32	88b973219ea0	read	fwc-A		comment
-firmware/common/src/gps.rs	store_fix	1	function	c3201122ec1b	97952890452b	read	fwc-A		comment
-firmware/common/src/health.rs	<top>	1	top	271e311d242a	664ef73bd93c	read	fwc-A		not needed
-firmware/common/src/health.rs	Beat	1	type	32923a1a3239	3cb43a12daa3	read	fwc-A		comment
-firmware/common/src/health.rs	Beat::due_by	1	function	b06b7dee481b	6133d2813be3	read	fwc-A		comment
-firmware/common/src/health.rs	Beat::expect	1	function	8a70a391c399	c9076ca41be7	read	fwc-A		comment
-firmware/common/src/health.rs	Beat::late	1	function	76e3c4b51d47	2ae4b9aa0d15	read	fwc-A		comment
-firmware/common/src/health.rs	Beat::rest	1	function	ab148cc121ae	f36ae8e0e6f9	read	fwc-A		comment
-firmware/common/src/health.rs	Beat::resting	1	function	5c3711790060	fcf4752bc396	read	fwc-A		comment
-firmware/common/src/health.rs	FEED_EVERY_S	1	const	881a79d662a1	2c19aaa6517a	read	fwc-A		comment
-firmware/common/src/health.rs	NODE	1	const	f90bde2dd290	e15ce079a7dd	read	fwc-A		comment
-firmware/common/src/health.rs	RADIO	1	const	0fba9e67bc23	99061730b1f3	read	fwc-A		comment
-firmware/common/src/health.rs	RESTING	1	const	12dd4c0ea21d	6e808d38baaa	read	fwc-A		comment
-firmware/common/src/health.rs	SLACK_S	1	const	27c34c1e96b6	713c7e855c81	read	fwc-A		comment
-firmware/common/src/health.rs	TIMEOUT_S	1	const	1755b7bd081c	83eafd9d481f	read	fwc-A		comment
-firmware/common/src/health.rs	impl Beat	1	type	834cfd9247d5	b39f8b765ac0	read	fwc-A		not needed
-firmware/common/src/health.rs	now_s	1	function	9858f3d1ef09	3de7e4e420ff	read	fwc-A		comment
+firmware/common/Cargo.toml	<file>	1	file	3e580c9ee353	3e580c9ee353	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	<top>	1	top	0bfb78326156	ff7bfed1916e	checked	fwc-A	checker-fwS	not needed
+firmware/common/ble_security.rs	CHANGER_WINDOW	1	const	2464341aee94	442576dcbd57	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Security	1	type	af553bcb6d85	5d4a2a15586e	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Security::accept	1	function	4e7ca64160f8	d5f42f11b580	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Security::apply	1	function	b1bbd570d421	821997c72f64	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Security::code_changed	1	function	8fb8f080bd1f	618cfb9e9030	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Security::code_changed_idle	1	function	b198b814430b	f5d58e23161c	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Security::connected	1	function	2f2dbb40e88b	a52c774a06dc	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Security::event	1	function	39179505875f	8eac71200ad3	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Security::failed	1	function	8f442774f1f1	8bde418ce0e7	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	Stk	1	type	75a0e5460844	93ee05d94157	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	allowed	1	function	34cccdf1f84c	5f5849ac85ff	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	forget_others	1	function	a665fc3a2d1c	5f45138c704c	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	from_info	1	function	0d958f8a7679	fb6fd591acba	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	impl Security	1	type	b7f2187dda57	ebf49284a12d	checked	fwc-A	checker-fwS	not needed
+firmware/common/ble_security.rs	may_send	1	function	0e114ca1276a	27d69dd582fd	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	restore	1	function	071de9cfe92f	55da1dfb1baa	checked	fwc-A	checker-fwS	comment
+firmware/common/ble_security.rs	to_info	1	function	84c451089bbc	9b448478e53e	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	<top>	1	top	7a055cc58e0c	bce75730cc3e	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	ADC_REQ	1	const	b3759387409d	ad22dc14be29	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	ADC_USER_MV	1	const	a081cc26206d	7a7b0e3ff000	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	BLE_ACTIVE	1	const	fc4faa7df66a	80884e6aad10	listed	fwc-A	checker-fwS	comment	false: Bluetooth is running (advertising or connected), and a phone is connected. (line 120)
+firmware/common/src/bus.rs	BLE_BOND	1	const	20c3e2703a35	85a1947c606b	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	BLE_BYTES_IN	1	const	3e393602083b	e07f377e0222	listed	fwc-A	checker-fwS	comment	false: Bytes of frames received from / sent to a Bluetooth client and a USB host since  (line 123)
+firmware/common/src/bus.rs	BLE_BYTES_OUT	1	const	199f80c92b8a	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	BLE_CONNECTED	1	const	5d096ce5afc0	80884e6aad10	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	BLE_LOST	1	const	084327635bb9	80884e6aad10	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	BLE_NAME	1	const	4dbe1b4638d6	b2110af86bf9	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	BLE_NAME_CHANGED	1	const	a810f15b2535	ad22dc14be29	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	BLE_OUT	1	const	f9b991142e16	adeb4d65ccb1	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	BLE_PIN	1	const	39954fdfc065	e2751b5b2961	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	BLE_PIN_CHANGED	1	const	7df82c2bbfde	ad22dc14be29	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	BOOT_WAKE_PIN	1	const	42627932a364	7a7b0e3ff000	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	CRASHES	1	const	ad7a03b8914f	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	DCMD_ANNOUNCE	1	const	e2d929ff4779	c01c42af684b	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	DCMD_ROLE	1	const	582561020e2d	7c31aedc189d	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	DISPLAY_CMD	1	const	924b961d00b2	45ece2ae0690	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	DISPLAY_NOTE	1	const	5314ae7c34d4	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	Frame	1	type	356148d24c37	65adc54013e8	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	HEAP_FREE	1	const	c21e3a9a64c8	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	HEAP_MIN_FREE	1	const	b97f716d9735	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	KNOWN_NODES	1	const	5a90e32feb47	e07f377e0222	listed	fwc-A	checker-fwS	comment	false: For the display: number of known nodes, number of received messages and the late (line 227)
+firmware/common/src/bus.rs	LAST_MSG	1	const	6b1340272517	b5cb2c78bdd6	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	MODEM_FALLBACK	1	const	1217de06e03d	80884e6aad10	listed	fwc-A	checker-fwS	comment	false: A Wi-Fi modem working as an ordinary node while its link is down (for the displa (line 1060)
+firmware/common/src/bus.rs	MODEM_HOST_SHORT	1	const	5414ce2c33df	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	MONO_BASE_S	1	const	c7c43ca11f29	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	MSG_COUNT	1	const	5a229233305d	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	MY_SHORT	1	const	b7c9370a9191	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	NEIGHBORS_SHOW	1	const	ad4b13bb63b5	61d3b83febee	listed	fwc-A	checker-fwS	comment	false: For the display: the nearest neighbours (short id, RSSI dBm, SNR dB, seconds sin (line 330)
+firmware/common/src/bus.rs	NET_EVT	1	const	a9081e212a9c	a9755fd85765	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	NET_RX	1	const	36a7776add0a	7089f0fc7cc2	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	NET_STATS	1	const	d84e65aa435e	c3d24b635d26	listed	fwc-A	checker-fwS	comment	false: The modem's own status frames for the host over Wi-Fi (`Stats` events, without l (line 1219)
+firmware/common/src/bus.rs	NET_TX	1	const	2c3220fb3f6b	bc1f00dab64b	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	NODE_NAME	1	const	8fdb57323852	c8d1e2cde1cc	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	NOTE_ONE_RADIO	1	const	a08864b03163	37b48c2161af	listed	fwc-A	checker-fwS	not needed	false: Display note: only one radio can be on (line 1374)
+firmware/common/src/bus.rs	NOTE_TO_BLE	1	const	8018295a5748	ec8197c4c083	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	NOTE_TO_WIFI	1	const	5c40381cc8f8	2e654723da1c	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	NOTE_WIFI_NOT_SET_UP	1	const	97ac044aaa0c	961b141b3834	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	NO_BLE_PIN	1	const	8398d637d8a3	86a8c5cd9e11	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	OUT_DRIVE	1	const	f870031bbe85	c67f6169441f	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	PANIC_FILE	1	const	2e1a11bad403	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	PANIC_LINE	1	const	b78b8ff0067b	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	PIN_WAKE	1	const	25a33cfa07b4	5aa6e23d4e96	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	Pkt	1	type	a5b4620fb473	786751ae34de	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	Preview	1	type	333126df5bfe	626ecba8a26f	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RADIO_ASLEEP	1	const	bb2e7118d158	ad22dc14be29	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RADIO_BW	1	const	a46c49223b28	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	RADIO_CANCEL	1	const	749af0d8b45e	d00ff729ef22	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RADIO_CFG	1	const	a4f18ebdfdf6	660b1b8d8bcf	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RADIO_DIAG	1	const	f35ae6e1a9fb	7f9f93721990	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RADIO_FREQ	1	const	ed0c13c44e96	e07f377e0222	listed	fwc-A	checker-fwS	comment	false: For the display: frequency (Hz), bandwidth (Hz) and SF | CR << 8 | (TX power as  (line 248)
+firmware/common/src/bus.rs	RADIO_MISC	1	const	5de370e32e57	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	RADIO_RX	1	const	e9b3253cbb8b	6ff25e4998b4	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RADIO_SLEEP	1	const	560c942b14bc	9facc31e43c1	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RADIO_TX	1	const	74e9250ec55d	d2849e2165d0	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RECENT_MSGS	1	const	051ff4378ade	9d95a21f2bfc	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	REC_REQ	1	const	a6c00f724502	2352b812a6b3	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	REC_ROWS	1	const	bc972141c99d	72fc8538678c	listed	fwc-A	checker-fwS	comment	false: The latest row of a recording, from the radio task to the node (one slot, to cos (line 69)
+firmware/common/src/bus.rs	REC_START_DELAY_MS	1	const	2de068338f51	a02132f69050	listed	fwc-A	checker-fwS	comment	false: A recording starts this long after it was asked for: the acknowledgement and the (line 300)
+firmware/common/src/bus.rs	RESTART	1	const	5a8d9461d936	ad22dc14be29	listed	fwc-A	checker-fwS	comment	false: Ask the board to restart (to apply saved Wi-Fi settings). (line 501)
+firmware/common/src/bus.rs	ROLE_SHOW	1	const	b9148bb6e883	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RSTATS	1	const	a976abca5abd	e147fb34b47b	listed	fwc-A	checker-fwS	not needed	false: The one set of radio statistics, all zero at start (line 189)
+firmware/common/src/bus.rs	RadioStats	1	type	21a8c57c5656	95b49429032b	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RadioStats::received	1	function	f474f0a6fb76	7bf998886a9c	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RecReq	1	type	b4ad43e353bf	acde24cbd47d	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	RecRow	1	type	d245689dd551	b448c51a9b62	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	SENSE_DONE	1	const	53db39190d4c	86c1633f423e	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	SENSE_REQ	1	const	8126b10d8c46	55c6b34777d2	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	SENSOR_GRACE_S	1	const	1d1adaed5886	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	SENSOR_PERSIST	1	const	9ead88a2a2e3	80884e6aad10	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	SENSOR_STATE	1	const	c7b7faa7448c	6755f0b87e72	listed	fwc-A	checker-fwS	comment	false: What a sensor node keeps across a deep sleep (see `node/sensor.rs`): the node wr (line 355)
+firmware/common/src/bus.rs	SLEEP_REQ	1	const	f373786050a8	1a653a6b1581	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	STACK_FREE	1	const	ee73241cbc87	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	SWEEP	1	const	2f52c170368f	9020fc5a19bb	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	SweepReq	1	type	baa1bd2ee757	3d52366bda34	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	TOGGLE_RADIO	1	const	2b57ee95e414	ad22dc14be29	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	TUNE	1	const	c806f9bcca66	0ff2b39a9427	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	Tune	1	type	45bc114a6708	5d713894d699	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	TxReq	1	type	847947b7c5e6	6ee6edee5299	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	USB_BYTES_IN	1	const	b81afa30b376	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	USB_BYTES_OUT	1	const	7079a943192e	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	USB_IN	1	const	5a669e975f7c	5b864e037ea8	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	USB_LAST_RX	1	const	d4234ee27aed	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	USB_OUT	1	const	192dfbbadc98	adeb4d65ccb1	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	WAKE_PINS	1	const	f2eb51d16e81	d359befc7b8d	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	WIFI_IP	1	const	ff5a41d8cffe	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	WIFI_MODEM	1	const	85b3e5f75ca7	80884e6aad10	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	WIFI_STATE	1	const	1dd32eecf2cf	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	WIFI_SUPPORTED	1	const	3f69dfc6bf4d	80884e6aad10	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	ble_name	1	function	8a162301fac9	7c887b3dc547	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	ble_pin	1	function	55f104ad2ea2	4ad3a531a310	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	ble_pin_is_own	1	function	ad72375d7bcd	d3cb5aeea8a0	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	impl RadioStats	1	type	f58f10247064	02d8ea7ed753	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/bus.rs	note	1	function	40d3f2fe9443	22ea6483d094	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	note_message	1	function	13b756487296	837fb67ab784	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	set_ble_name	1	function	5c09bbc2817e	449497abf56b	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	set_ble_pin	1	function	fb44051b878c	c9df3926965e	checked	fwc-A	checker-fwS	comment
+firmware/common/src/bus.rs	wake_radio_loop	1	function	99d6aab7bff2	cedda55e007c	listed	fwc-A	checker-fwS	comment	false: Wakes the radio loop, which may sit in its listening `select` for up to 30 s and (line 418)
+firmware/common/src/fastradio.rs	<top>	1	top	42d5404afe86	021f85c07085	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	Buf	1	type	9617c9ed5f33	76671da4edd0	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Down	1	type	56de95038fb1	64f4cc47ea1b	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	FAST_DOWN	1	const	e67b166572e8	0b6686a65da9	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	FAST_JOB	1	const	ca1e02f4368f	93864eaf74fe	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	FAST_UP	1	const	d45abd05d943	c0137bb765f1	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	FXTAL	1	const	b802e0ce4b6d	cfec02973483	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	Gfsk	1	type	9c1a298f082a	143716d7119a	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Gfsk::arm	1	function	ac8a5f93b692	fda0da8e825e	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Gfsk::irq	1	function	4887d8efc452	289bc68f0cba	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Gfsk::now_ms	1	function	9e9c7b75328a	48efe5710be6	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Gfsk::recv	1	function	db1d0331c533	e5914954f3d5	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Gfsk::send	1	function	8a2f53df3d6a	20a7c5698ca1	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Gfsk::transmit	1	function	f943004a52c9	f34c99b71805	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	HOST_WAIT	1	const	04f31aa146a5	a36a4ea372b9	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	IRQ_CRC_ERR	1	const	fb554298a98d	b77e1bc5d7b1	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	IRQ_RX_DONE	1	const	09b5cd389bfb	70263f96b12a	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	IRQ_TX_DONE	1	const	a3c786732ab3	ac934c771860	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	Job	1	type	18f627bb4e5c	d386cb8b8438	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	NodeSource	1	type	ad77e19dfed1	c68e724445f9	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	NodeSource::block	1	function	0ac988c8ad3b	b97aa5280169	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	NodeSource::progress	1	function	bb23a8946cd4	71b4513eca94	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	NodeStore	1	type	e273e4b1351c	5fbfc2cbfa9e	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	NodeStore::buffer	1	function	e9aa77e21ea6	7f5022024c9e	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	NodeStore::store	1	function	c8fa0d98d14b	12368f36657c	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	RawRadio	1	type	8e293d0acd13	88059b81b5d8	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Sx126x::read	1	function	e95fdaeade05	1d388fee3749	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Sx126x::rf_switch	1	function	968e7ba35431	cf1c966a61d8	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Sx126x::wait_irq	1	function	fe7169b2dcbd	b6bc79ce74e5	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Sx126x::write	1	function	5f1ed8a1fe5f	15b006822434	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Sx126x::write_payload	1	function	48d3ea6dc096	e5a1178a2a10	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	Up	1	type	7f82ea644c9a	74144aaab195	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	impl Gfsk	1	type	6b3d724e1c23	a2eba6ccccc0	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	impl Link for Gfsk	1	type	546fa376a1da	eba4f1af4f56	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	impl RawRadio for Sx126x	1	type	d4034ebeb4e1	5ef19e0aba78	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	impl Source for NodeSource	1	type	958cf3f12b05	010a8f368b59	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	impl Store for NodeStore	1	type	b72ce50c3178	7c368956ac36	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/fastradio.rs	packet_params	1	function	784eb72fbcf5	173cd0deca26	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	run	1	function	67dc902f2604	696e3c89d243	checked	fwc-A	checker-fwS	comment
+firmware/common/src/fastradio.rs	setup	1	function	228e65ab89ba	2a2d229327b8	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	<top>	1	top	478863640ec2	c00ad4ba8cf5	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/gps.rs	ALT_DM	1	const	1dfc1cc8439e	80804fc3a82e	listed	fwc-A	checker-fwS	comment	false: Height (decimetres), accuracy (HDOP x 10), speed (cm/s), course and UTC (hhmmss) (line 63)
+firmware/common/src/gps.rs	BYTES	1	const	fbb3fa150c08	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	COURSE	1	const	10016245be67	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/gps.rs	FIX_AT_S	1	const	341967fdec43	e07f377e0222	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	HAS_MODULE	1	const	ef338773cf75	80884e6aad10	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	HDOP_X10	1	const	f2edc56edb49	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/gps.rs	LAT_E7	1	const	9ffd893ea2ed	227c722e9458	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	LON_E7	1	const	ddb41d7e7ae9	227c722e9458	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/gps.rs	MAX_AGE_S	1	const	e37a562939ac	62269cb1545a	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	NO_DATA	1	const	b1e25c7d82fc	86a8c5cd9e11	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/gps.rs	Row	1	type	f3de8b11b773	c62014aae143	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	SATS	1	const	64618e825c8d	dc0fad12efe1	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	SATS_VIEW	1	const	6fa7903723a5	dc0fad12efe1	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	SAT_MAX_AGE_S	1	const	0035cf70729b	c249f613b03c	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	SPEED_CMS	1	const	78e9ab2d5e94	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/gps.rs	TABLE	1	const	2d338e9e4e21	7167545e8ca3	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/gps.rs	Table	1	type	0410090b1092	94c4dd8ca079	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	UTC	1	const	2ce31f73e67c	e07f377e0222	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/gps.rs	WANTED	1	const	b0591b38fee7	80884e6aad10	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	clear	1	function	e11cbd3dd9e1	eeea3256a036	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	fix	1	function	e187f13c04ab	980ba064309f	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	info	1	function	bed786784a32	b773d051191f	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	note_sat	1	function	2a60fd0d87c0	15b39147cdd4	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	note_used	1	function	b9686d1f1b5a	ae896f2ab0f8	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	state	1	function	6c0a441bdf32	88b973219ea0	checked	fwc-A	checker-fwS	comment
+firmware/common/src/gps.rs	store_fix	1	function	c3201122ec1b	97952890452b	listed	fwc-A	checker-fwS	comment	false: `now_s` must be at least 1. (line 44)
+firmware/common/src/health.rs	<top>	1	top	271e311d242a	664ef73bd93c	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/health.rs	Beat	1	type	32923a1a3239	3cb43a12daa3	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	Beat::due_by	1	function	b06b7dee481b	6133d2813be3	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	Beat::expect	1	function	8a70a391c399	c9076ca41be7	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	Beat::late	1	function	76e3c4b51d47	2ae4b9aa0d15	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	Beat::rest	1	function	ab148cc121ae	f36ae8e0e6f9	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	Beat::resting	1	function	5c3711790060	fcf4752bc396	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	FEED_EVERY_S	1	const	881a79d662a1	2c19aaa6517a	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	NODE	1	const	f90bde2dd290	e15ce079a7dd	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	RADIO	1	const	0fba9e67bc23	99061730b1f3	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	RESTING	1	const	12dd4c0ea21d	6e808d38baaa	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	SLACK_S	1	const	27c34c1e96b6	713c7e855c81	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	TIMEOUT_S	1	const	1755b7bd081c	83eafd9d481f	checked	fwc-A	checker-fwS	comment
+firmware/common/src/health.rs	impl Beat	1	type	834cfd9247d5	b39f8b765ac0	checked	fwc-A	checker-fwS	not needed
+firmware/common/src/health.rs	now_s	1	function	9858f3d1ef09	3de7e4e420ff	checked	fwc-A	checker-fwS	comment
 firmware/common/src/health.rs	supervise	1	function	8d4ca5102cf1	dd00fe3999c0	read	fwc-A		comment
 firmware/common/src/health.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	read	fwc-A		not needed	Tests of the loop deadlines
 firmware/common/src/health.rs	tests::a_resting_loop_is_never_late	1	function	f18573b3037b	eb2c9a03269c	read	fwc-A		not needed	Test: a resting loop is never late
