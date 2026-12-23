@@ -13,7 +13,7 @@ fw-common	firmware/common/	3	finished
 fw-nrf	firmware/nrf/	3	finished
 fw-nrf-boot	firmware/nrf-boot/	3	finished
 fw-esp	firmware/esp/	3	finished
-host	maarse-host/	4	pending
+host	maarse-host/	4	started
 web	maarse-client/	5	pending
 android	android/	5	pending
 rest	*	6	pending
