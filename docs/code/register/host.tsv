@@ -4333,89 +4333,89 @@ maarse-host/src/sensors/catalog.rs	kind_scale	1	function	3df2307c9838	7084a2f7dd
 maarse-host/src/sensors/catalog.rs	kind_unit	1	function	044491f2dfe3	cd6e218a3781	read	hostC		comment
 maarse-host/src/sensors/catalog.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	read	hostC		not needed	Tests of the sensor catalogue
 maarse-host/src/sensors/catalog.rs	tests::a_chip_becomes_a_description_and_is_recognised_again	1	function	bc0d7898504a	45989269fecb	read	hostC		not needed	A chip description is recognised again
-maarse-host/src/sensors/catalog.rs	tests::a_new_kind_from_the_catalogue_works_without_a_new_program	1	function	2551bda81c96	d3b43f13cc66	listed
+maarse-host/src/sensors/catalog.rs	tests::a_new_kind_from_the_catalogue_works_without_a_new_program	1	function	2551bda81c96	d3b43f13cc66	read	hostC		not needed	A new kind from the catalogue works without a new program
 maarse-host/src/sensors/catalog.rs	tests::a_wrong_number_in_a_test_is_caught	1	function	edb92b01a61c	506d0e0a4c3a	read	hostC		not needed	A wrong test number is caught
 maarse-host/src/sensors/catalog.rs	tests::every_starting_point_makes_a_valid_setup_and_the_kinds_are_consistent	1	function	9187ce58e088	bad839f1b2e1	read	hostC		not needed	Every starting point is valid
 maarse-host/src/sensors/catalog.rs	tests::the_embedded_catalogue_is_valid_and_every_data_sheet_test_passes	1	function	3aa30d995845	e3441b7a8a02	read	hostC		not needed	The embedded catalogue is valid
 maarse-host/src/sensors/catalog.rs	tests::the_list_offers_outputs_so_a_blank_setup_can_switch_something	1	function	aff594696d8b	97016f9ab2f7	read	hostC		not needed	Outputs are offered
 maarse-host/src/sensors/catalog.rs	two	1	function	ae77bdbc5ccd	e2588f5b6ec4	read	hostC		comment
 maarse-host/src/sensors/catalog.rs	unhex	1	function	c19132f5b0e4	ca3d88a99e3f	read	hostC		comment
-maarse-host/src/sensors/catalog_update.rs	<top>	1	top	de7aeee8a7ff	e84a2b10fd02	listed
-maarse-host/src/sensors/catalog_update.rs	BASE_URL	1	const	0a1d169c1560	e3f650e8c422	listed
-maarse-host/src/sensors/catalog_update.rs	EVERY_S	1	const	ca338e2a2b5e	8644d6afbfbc	listed
-maarse-host/src/sensors/catalog_update.rs	FILE	1	const	b1926b35c047	0cef6f7b199b	listed
-maarse-host/src/sensors/catalog_update.rs	SIG	1	const	72a3e28d5412	4098a33cc44f	listed
-maarse-host/src/sensors/catalog_update.rs	STATE	1	const	71ab66ee67f5	72d215f8c721	listed
-maarse-host/src/sensors/catalog_update.rs	SUMS	1	const	71acc7e370a4	663179891ecf	listed
-maarse-host/src/sensors/catalog_update.rs	State	1	type	5b58f1fba457	f870cc24604a	listed
-maarse-host/src/sensors/catalog_update.rs	check_now	1	function	e6fbf4e3499a	a844007c7dd5	listed
-maarse-host/src/sensors/catalog_update.rs	curl	1	function	cca35c7f6bd9	8e171514ada5	listed
-maarse-host/src/sensors/catalog_update.rs	hex	1	function	42d6b7417824	155aa6a211a2	listed
-maarse-host/src/sensors/catalog_update.rs	install_signed	1	function	28da1ae7937f	f8703cfebfca	listed
-maarse-host/src/sensors/catalog_update.rs	install_with_key	1	function	b3bf7d413b62	bd4eb4a63a36	listed
-maarse-host/src/sensors/catalog_update.rs	now	1	function	b46ae960ca1d	c33376543ab6	listed
-maarse-host/src/sensors/catalog_update.rs	open	1	function	dc7839a138e5	894af8a6de42	listed
-maarse-host/src/sensors/catalog_update.rs	parse_sig	1	function	f6a1c451c2ef	f2e6b236a434	listed
-maarse-host/src/sensors/catalog_update.rs	release_key	1	function	b6c5d00aa5f9	208328f77fec	listed
-maarse-host/src/sensors/catalog_update.rs	save_state	1	function	f0138413e348	d37208ceeaf7	listed
-maarse-host/src/sensors/catalog_update.rs	set_auto	1	function	62fb4e4cbe40	ff0ee555ac12	listed
-maarse-host/src/sensors/catalog_update.rs	start_daily	1	function	397c1d349fb8	5a9e468a839a	listed
-maarse-host/src/sensors/catalog_update.rs	state	1	function	17879c9e0db1	2b775db1b1bc	listed
-maarse-host/src/sensors/catalog_update.rs	status_json	1	function	e169cc998253	a73320c453f4	listed
-maarse-host/src/sensors/catalog_update.rs	tests	1	module	bc7710429b2e	bcf2f877f438	listed
-maarse-host/src/sensors/catalog_update.rs	tests::an_older_or_equal_version_does_not_replace_the_one_in_use	1	function	38e95d74b855	262388ac1f3b	listed
-maarse-host/src/sensors/catalog_update.rs	tests::bundle	1	function	56d309c14d4f	230959f30cd2	listed
-maarse-host/src/sensors/catalog_update.rs	tests::only_a_catalogue_signed_with_the_release_key_is_accepted	1	function	1a8a06969825	667160bef08b	listed
-maarse-host/src/sensors/catalog_update.rs	tests::signed	1	function	1c9a12a20855	f9af7beb423b	listed
-maarse-host/src/sensors/catalog_update.rs	tests::the_status_says_whether_this_build_can_update	1	function	66b96238ba83	86183b3decd5	listed
-maarse-host/src/sensors/catalog_update.rs	verify	1	function	44a71a8e7c64	bc46b1ba4308	listed
-maarse-host/src/sensors/lower.rs	<top>	1	top	a7a0df656401	9920715d635b	listed
-maarse-host/src/sensors/lower.rs	BME_CAL	1	const	1472821955d9	9c1729a93fe7	listed
-maarse-host/src/sensors/lower.rs	Chan	1	type	b05505363b1f	9d2ebd6a71a7	listed
-maarse-host/src/sensors/lower.rs	Chan::of_raw	1	function	165d3e4afc58	5f9a5db84973	listed
-maarse-host/src/sensors/lower.rs	Chan::range	1	function	63a9362ae42f	288dbd5351f0	listed
-maarse-host/src/sensors/lower.rs	Chan::trigger	1	function	5ef2d1213050	2a540954073d	listed
-maarse-host/src/sensors/lower.rs	Chan::unchecked	1	function	6c18471d56da	7ad251c0026e	listed
-maarse-host/src/sensors/lower.rs	Chan::unmapped	1	function	98ea57d406d8	8da57f26950c	listed
-maarse-host/src/sensors/lower.rs	Chan::value	1	function	e38edfc9eff2	93b8e5ea0a89	listed
-maarse-host/src/sensors/lower.rs	Lowered	1	type	33c65b627250	55d79becc8a1	listed
-maarse-host/src/sensors/lower.rs	NO_ALARM	1	const	9dfce4c2002b	6c9821ca7495	listed
-maarse-host/src/sensors/lower.rs	Note	1	type	1ec6bb89035a	12e7e24879d2	listed
-maarse-host/src/sensors/lower.rs	Plan	1	type	6e65b5a889d7	3b3b82c3ad6d	listed
-maarse-host/src/sensors/lower.rs	Rd	1	type	63d19df613c8	d2c4f9300cfc	listed
-maarse-host/src/sensors/lower.rs	Rd::bytes	1	function	34afc267ab8f	e2ae498ff86f	listed
-maarse-host/src/sensors/lower.rs	Rd::u8	1	function	60ce88e92242	48ed13d615ef	listed
-maarse-host/src/sensors/lower.rs	Rd::v	1	function	2b3e760d7530	d7178cc327d2	listed
-maarse-host/src/sensors/lower.rs	SILENT_END	1	const	3fb84e7cf016	064dea644ef8	listed
-maarse-host/src/sensors/lower.rs	Way	1	type	5436f24bedde	8acf93b8c8da	listed
-maarse-host/src/sensors/lower.rs	bme_data	1	function	1bb5c8127248	771e16657a69	listed
-maarse-host/src/sensors/lower.rs	calib	1	function	191dba16519f	f8097e9f8d5f	listed
-maarse-host/src/sensors/lower.rs	daily_fields	1	function	14588e8c2971	5475b90a59aa	listed
-maarse-host/src/sensors/lower.rs	first	1	function	979029611000	a227eea1f193	listed
-maarse-host/src/sensors/lower.rs	impl Chan	1	type	f2dbe274a6fe	b77c841f1ca4	listed
-maarse-host/src/sensors/lower.rs	impl Rd	1	type	5f39d1df5bf4	08321a78a747	listed
-maarse-host/src/sensors/lower.rs	lift	1	function	612dfb85aa83	750fdf64f5cb	listed
-maarse-host/src/sensors/lower.rs	lower	1	function	4ccdbab51961	a88a348af93d	listed
-maarse-host/src/sensors/lower.rs	notes	1	function	db4598f35c41	8141201b275b	listed
-maarse-host/src/sensors/lower.rs	plan	1	function	156372bc20f8	0722f12ae755	listed
-maarse-host/src/sensors/lower.rs	pull_bits	1	function	0b92514e2292	ea6d4cf832eb	listed
-maarse-host/src/sensors/lower.rs	put_chan	1	function	71bf8baa160f	33ebe5ee974b	listed
-maarse-host/src/sensors/lower.rs	put_v	1	function	86ea030cd598	e17452cfa65c	listed
-maarse-host/src/sensors/lower.rs	read_chan	1	function	b08dae6078e3	9c383bcc6f79	listed
-maarse-host/src/sensors/lower.rs	readable	1	function	d32fbe7741a5	49700875a55e	listed
-maarse-host/src/sensors/lower.rs	tests	1	module	80386e970496	6ae5b5f46314	listed
-maarse-host/src/sensors/lower.rs	tests::a_bme280_waits_for_its_calibration	1	function	79bdbd3287d2	b26a3d0544be	listed
-maarse-host/src/sensors/lower.rs	tests::a_cellar_sensor_from_setup_to_alarm_and_back	1	function	2abc716472ac	0ec6f71d93b3	listed
-maarse-host/src/sensors/lower.rs	tests::a_door_and_a_soil_probe	1	function	37e59721876e	792957b71375	listed
+maarse-host/src/sensors/catalog_update.rs	<top>	1	top	de7aeee8a7ff	e84a2b10fd02	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	BASE_URL	1	const	0a1d169c1560	e3f650e8c422	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	EVERY_S	1	const	ca338e2a2b5e	8644d6afbfbc	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	FILE	1	const	b1926b35c047	0cef6f7b199b	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	SIG	1	const	72a3e28d5412	4098a33cc44f	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	STATE	1	const	71ab66ee67f5	72d215f8c721	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	SUMS	1	const	71acc7e370a4	663179891ecf	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	State	1	type	6b2e29c281fc	f870cc24604a	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	check_now	1	function	e6fbf4e3499a	a844007c7dd5	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	curl	1	function	a2dd74f521c5	8e171514ada5	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	hex	1	function	76478bd3753e	155aa6a211a2	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	install_signed	1	function	28da1ae7937f	f8703cfebfca	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	install_with_key	1	function	7fa1a0af10dc	bd4eb4a63a36	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	now	1	function	ecb86f530d96	c33376543ab6	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	open	1	function	dc7839a138e5	894af8a6de42	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	parse_sig	1	function	b823b9117605	f2e6b236a434	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	release_key	1	function	b6c5d00aa5f9	208328f77fec	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	save_state	1	function	f94ebb4401e4	d37208ceeaf7	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	set_auto	1	function	7529042ce971	ff0ee555ac12	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	start_daily	1	function	5a84baaf98d1	5a9e468a839a	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	state	1	function	c5541daa4d5c	2b775db1b1bc	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	status_json	1	function	902907476218	a73320c453f4	read	hostC		comment
+maarse-host/src/sensors/catalog_update.rs	tests	1	module	bc7710429b2e	bcf2f877f438	read	hostC		not needed	Tests of the catalogue updates
+maarse-host/src/sensors/catalog_update.rs	tests::an_older_or_equal_version_does_not_replace_the_one_in_use	1	function	38e95d74b855	262388ac1f3b	read	hostC		not needed	An older or equal version does not replace
+maarse-host/src/sensors/catalog_update.rs	tests::bundle	1	function	56d309c14d4f	230959f30cd2	read	hostC		not needed	The repository catalogue with a chosen version
+maarse-host/src/sensors/catalog_update.rs	tests::only_a_catalogue_signed_with_the_release_key_is_accepted	1	function	1a8a06969825	667160bef08b	read	hostC		not needed	Only the release key is accepted
+maarse-host/src/sensors/catalog_update.rs	tests::signed	1	function	1c9a12a20855	f9af7beb423b	read	hostC		not needed	Signs a catalogue body with a test key
+maarse-host/src/sensors/catalog_update.rs	tests::the_status_says_whether_this_build_can_update	1	function	66b96238ba83	86183b3decd5	read	hostC		not needed	The status says whether updates work
+maarse-host/src/sensors/catalog_update.rs	verify	1	function	44a71a8e7c64	bc46b1ba4308	read	hostC		comment
+maarse-host/src/sensors/lower.rs	<top>	1	top	a7a0df656401	9920715d635b	read	hostC		comment
+maarse-host/src/sensors/lower.rs	BME_CAL	1	const	1472821955d9	9c1729a93fe7	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Chan	1	type	7ac2ba1e1fa0	9d2ebd6a71a7	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Chan::of_raw	1	function	165d3e4afc58	5f9a5db84973	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Chan::range	1	function	63a9362ae42f	288dbd5351f0	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Chan::trigger	1	function	5ef2d1213050	2a540954073d	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Chan::unchecked	1	function	6c18471d56da	7ad251c0026e	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Chan::unmapped	1	function	98ea57d406d8	8da57f26950c	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Chan::value	1	function	af709a729a25	93b8e5ea0a89	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Lowered	1	type	2d8ba46a5fea	55d79becc8a1	read	hostC		comment
+maarse-host/src/sensors/lower.rs	NO_ALARM	1	const	25d76a10534f	6c9821ca7495	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Note	1	type	e1e73ebabd49	12e7e24879d2	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Plan	1	type	6e65b5a889d7	3b3b82c3ad6d	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Rd	1	type	04a30cc81dab	d2c4f9300cfc	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Rd::bytes	1	function	a806fb57e088	e2ae498ff86f	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Rd::u8	1	function	b4723e7db08c	48ed13d615ef	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Rd::v	1	function	c4c353c13785	d7178cc327d2	read	hostC		comment
+maarse-host/src/sensors/lower.rs	SILENT_END	1	const	2049ace86f42	064dea644ef8	read	hostC		comment
+maarse-host/src/sensors/lower.rs	Way	1	type	5436f24bedde	8acf93b8c8da	read	hostC		comment
+maarse-host/src/sensors/lower.rs	bme_data	1	function	1bb5c8127248	771e16657a69	read	hostC		comment
+maarse-host/src/sensors/lower.rs	calib	1	function	d662ead66546	f8097e9f8d5f	read	hostC		comment
+maarse-host/src/sensors/lower.rs	daily_fields	1	function	0981eebcebe3	5475b90a59aa	read	hostC		comment
+maarse-host/src/sensors/lower.rs	first	1	function	979029611000	a227eea1f193	read	hostC		comment
+maarse-host/src/sensors/lower.rs	impl Chan	1	type	f2dbe274a6fe	b77c841f1ca4	read	hostC		comment
+maarse-host/src/sensors/lower.rs	impl Rd	1	type	5f39d1df5bf4	08321a78a747	read	hostC		comment
+maarse-host/src/sensors/lower.rs	lift	1	function	612dfb85aa83	750fdf64f5cb	read	hostC		comment
+maarse-host/src/sensors/lower.rs	lower	1	function	4ccdbab51961	a88a348af93d	read	hostC		comment
+maarse-host/src/sensors/lower.rs	notes	1	function	dc9335b6f764	8141201b275b	read	hostC		comment
+maarse-host/src/sensors/lower.rs	plan	1	function	b74819ae494b	0722f12ae755	read	hostC		comment
+maarse-host/src/sensors/lower.rs	pull_bits	1	function	a841e0bffc89	ea6d4cf832eb	read	hostC		comment
+maarse-host/src/sensors/lower.rs	put_chan	1	function	3d52fa07534e	33ebe5ee974b	read	hostC		comment
+maarse-host/src/sensors/lower.rs	put_v	1	function	19ae91948327	e17452cfa65c	read	hostC		comment
+maarse-host/src/sensors/lower.rs	read_chan	1	function	8bf67a66925f	9c383bcc6f79	read	hostC		comment
+maarse-host/src/sensors/lower.rs	readable	1	function	95a1bc97dc61	49700875a55e	read	hostC		comment
+maarse-host/src/sensors/lower.rs	tests	1	module	80386e970496	6ae5b5f46314	read	hostC		not needed	Tests of making and reading programs
+maarse-host/src/sensors/lower.rs	tests::a_bme280_waits_for_its_calibration	1	function	79bdbd3287d2	b26a3d0544be	read	hostC		not needed	A BME280 waits for calibration
+maarse-host/src/sensors/lower.rs	tests::a_cellar_sensor_from_setup_to_alarm_and_back	1	function	2abc716472ac	0ec6f71d93b3	read	hostC		not needed	A cellar sensor from setup to alarm and back
+maarse-host/src/sensors/lower.rs	tests::a_door_and_a_soil_probe	1	function	37e59721876e	792957b71375	read	hostC		not needed	A door and a soil probe
 maarse-host/src/sensors/lower.rs	tests::a_pin_cannot_be_both_an_input_and_an_output_and_three_outputs_are_too_many	1	function	5e763013ccde	3c2dfadab126	listed
 maarse-host/src/sensors/lower.rs	tests::a_relay_lowers_to_an_output_step_with_its_times	1	function	7924805d42ee	963f53a850c6	listed
-maarse-host/src/sensors/lower.rs	tests::cycle	1	function	fbda5fae549a	6cc42cbf28c3	listed
-maarse-host/src/sensors/lower.rs	tests::every_starting_point_gives_a_program_on_both_boards	1	function	7d51222982f3	965f0bc88cf1	listed
-maarse-host/src/sensors/lower.rs	tests::relay_setup	1	function	2f38bed0a4c9	d87153c30b32	listed
-maarse-host/src/sensors/lower.rs	tests::setup	1	function	71a6e2aa7c04	4272cd58506d	listed
-maarse-host/src/sensors/lower.rs	tests::sht_word	1	function	917a2ad1cef2	900aacf90a98	listed
+maarse-host/src/sensors/lower.rs	tests::cycle	1	function	fbda5fae549a	6cc42cbf28c3	read	hostC		not needed	Runs a report through the watch and reads it
+maarse-host/src/sensors/lower.rs	tests::every_starting_point_gives_a_program_on_both_boards	1	function	7d51222982f3	965f0bc88cf1	read	hostC		not needed	Every starting point gives a program
+maarse-host/src/sensors/lower.rs	tests::relay_setup	1	function	2f38bed0a4c9	d87153c30b32	read	hostC		not needed	A setup with a relay output
+maarse-host/src/sensors/lower.rs	tests::setup	1	function	71a6e2aa7c04	4272cd58506d	read	hostC		not needed	Compiles a test setup
+maarse-host/src/sensors/lower.rs	tests::sht_word	1	function	917a2ad1cef2	900aacf90a98	read	hostC		not needed	A sensor word with its check byte
 maarse-host/src/sensors/lower.rs	tests::the_report_byte_of_a_relay_is_its_state_channel	1	function	9a6029c1cb27	df0b8c0427e1	listed
-maarse-host/src/sensors/lower.rs	tests::values	1	function	ab6b0a81a208	60fcb0f88489	listed
+maarse-host/src/sensors/lower.rs	tests::values	1	function	ab6b0a81a208	60fcb0f88489	read	hostC		not needed	The values of a readings message
 maarse-host/src/sensors/lower.rs	tests::what_this_version_cannot_do_is_said_plainly	1	function	f0b107d6b727	90495adacc35	listed
 maarse-host/src/server.rs	<top>	1	top	7529dbb4e55e	cb1501c2df51	listed
 maarse-host/src/service.rs	<top>	1	top	2c86cd7949df	c16587c61312	listed

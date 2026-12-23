@@ -35,6 +35,7 @@ pub const SIG: &str = "SHA256SUMS-sensors.sig";
 /// Seconds between two looks on GitHub.
 const EVERY_S: i64 = 24 * 3600;
 
+/// What is known about updating: the folder, the choice and the last look.
 #[derive(Default)]
 struct State {
     dir: Option<PathBuf>,
@@ -47,6 +48,7 @@ struct State {
 
 static STATE: LazyLock<Mutex<State>> = LazyLock::new(|| Mutex::new(State { auto: true, ..State::default() }));
 
+/// Locks the state, also after a panic elsewhere.
 fn state() -> std::sync::MutexGuard<'static, State> {
     STATE.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -56,6 +58,7 @@ pub fn release_key() -> Option<[u8; 32]> {
     ota::parse_hex32(option_env!("MAARSE_RELEASE_PUBKEY")?).filter(ota::valid_release_key)
 }
 
+/// Reads a signature from its hex text.
 fn parse_sig(hex_text: &str) -> Option<[u8; 64]> {
     let t = hex_text.trim().as_bytes();
     if t.len() != 128 {
@@ -70,6 +73,7 @@ fn parse_sig(hex_text: &str) -> Option<[u8; 64]> {
     Some(out)
 }
 
+/// Bytes as lower case hex.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
@@ -94,10 +98,12 @@ pub fn verify(key: &[u8; 32], catalog_bytes: &[u8], sums: &str, sig_hex: &str) -
     Catalog::parse(text)
 }
 
+/// The time now in Unix seconds.
 fn now() -> i64 {
     super::unix_now()
 }
 
+/// Writes the choice and the times to `state.json`; a failure is ignored.
 fn save_state(s: &State) {
     if let Some(dir) = &s.dir {
         let j = json!({"auto": s.auto, "checked_at": s.checked_at, "updated_at": s.updated_at});
@@ -112,6 +118,7 @@ pub fn install_signed(catalog_bytes: &[u8], sums: &str, sig_hex: &str) -> Result
     install_with_key(&key, catalog_bytes, sums, sig_hex)
 }
 
+/// Verifies with the given key, saves the files and puts a newer catalogue in use.
 fn install_with_key(key: &[u8; 32], catalog_bytes: &[u8], sums: &str, sig_hex: &str) -> Result<String, String> {
     let cat = verify(key, catalog_bytes, sums, sig_hex)?;
     let have = catalog::current().version;
@@ -161,6 +168,7 @@ pub fn open(data_dir: &Path) {
     start_daily();
 }
 
+/// Fetches an address with the system `curl`.
 fn curl(url: &str) -> Result<Vec<u8>, String> {
     let program = if cfg!(windows) { "curl.exe" } else { "curl" };
     let out = std::process::Command::new(program)
@@ -191,6 +199,7 @@ pub fn check_now() -> Result<String, String> {
     result
 }
 
+/// Starts the thread that looks once a day, only once.
 fn start_daily() {
     {
         let mut s = state();
@@ -217,12 +226,14 @@ fn start_daily() {
         .ok();
 }
 
+/// Switches the daily look on or off and saves the choice.
 pub fn set_auto(on: bool) {
     let mut s = state();
     s.auto = on;
     save_state(&s);
 }
 
+/// What the clients show about the sensor list and its updates.
 pub fn status_json() -> J {
     let s = state();
     json!({"version": catalog::current().version, "built_in_version": catalog::embedded_version(), "auto": s.auto, "checked_at": s.checked_at,

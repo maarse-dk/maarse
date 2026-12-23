@@ -24,7 +24,9 @@ use maarse_core::sensor::catalog::{Field, I2cDesc};
 use maarse_core::sensor::program::{self, Head, Program, Report, Step, Trigger};
 use maarse_core::sensor::{self, Action, Cmp, Cond, Edge, Input, Map, Pull, Recipe, Rule, Sample, Source, Value};
 
+/// Note flag: the trigger tells no alarm.
 const NO_ALARM: u8 = 1;
+/// Note flag: nothing is told when the alarm ends.
 const SILENT_END: u8 = 2;
 /// The bytes of a BME280's calibration message: id, then three register blocks.
 const BME_CAL: usize = 33;
@@ -39,6 +41,7 @@ enum Way {
     Bme { off: u8, what: u8 },
 }
 
+/// One source: its channel, kind, where its bytes are and its map.
 #[derive(Clone, Copy, Debug)]
 struct Chan {
     chan: u8,
@@ -48,6 +51,7 @@ struct Chan {
     map: Option<[i32; 4]>,
 }
 
+/// What the host needs to know about one trigger.
 struct Note {
     rule: u8,
     chan: usize,
@@ -55,6 +59,7 @@ struct Note {
     text: String,
 }
 
+/// A program made from a recipe, with what to tell the person.
 pub struct Lowered {
     pub bytes: Vec<u8>,
     pub warnings: Vec<String>,
@@ -62,6 +67,7 @@ pub struct Lowered {
     pub waits_for_calibration: bool,
 }
 
+/// Appends a signed number in one to five bytes.
 fn put_v(out: &mut Vec<u8>, v: i32) {
     let mut z = ((v << 1) ^ (v >> 31)) as u32;
     while z >= 0x80 {
@@ -71,14 +77,17 @@ fn put_v(out: &mut Vec<u8>, v: i32) {
     out.push(z as u8);
 }
 
+/// Reads the notes of a program from the front.
 struct Rd<'a>(&'a [u8]);
 
 impl Rd<'_> {
+    /// The next byte.
     fn u8(&mut self) -> Option<u8> {
         let (&b, rest) = self.0.split_first()?;
         self.0 = rest;
         Some(b)
     }
+    /// The next signed number, as `put_v` wrote it.
     fn v(&mut self) -> Option<i32> {
         let mut z = 0u32;
         for shift in (0..35).step_by(7) {
@@ -90,6 +99,7 @@ impl Rd<'_> {
         }
         None
     }
+    /// The next `n` bytes.
     fn bytes(&mut self, n: usize) -> Option<&[u8]> {
         let (a, b) = self.0.split_at_checked(n)?;
         self.0 = b;
@@ -97,6 +107,7 @@ impl Rd<'_> {
     }
 }
 
+/// Writes one channel into the notes.
 fn put_chan(out: &mut Vec<u8>, c: &Chan) {
     let top = if c.map.is_some() { 0x80 } else { 0 };
     out.extend([c.chan, c.kind]);
@@ -115,6 +126,7 @@ fn put_chan(out: &mut Vec<u8>, c: &Chan) {
     }
 }
 
+/// Reads one channel from the notes.
 fn read_chan(r: &mut Rd) -> Option<Chan> {
     let (chan, kind, t) = (r.u8()?, r.u8()?, r.u8()?);
     let from = match t & 0x7f {
@@ -134,6 +146,7 @@ fn read_chan(r: &mut Rd) -> Option<Chan> {
     Some(Chan { chan, kind, from, map })
 }
 
+/// The channels and trigger notes of a program.
 fn notes(p: &Program) -> Option<(Vec<Chan>, Vec<Note>)> {
     let mut r = Rd(p.notes);
     let chans = (0..r.u8()?.min(sensor::MAX_SOURCES as u8)).map(|_| read_chan(&mut r)).collect::<Option<Vec<_>>>()?;
@@ -149,6 +162,7 @@ fn notes(p: &Program) -> Option<(Vec<Chan>, Vec<Note>)> {
     Some((chans, list))
 }
 
+/// The calibration numbers of a BME280 message, and whether the chip measures humidity.
 fn calib(cal: &[u8]) -> Option<(Calib, bool)> {
     if cal.len() != BME_CAL {
         return None;
@@ -221,6 +235,7 @@ impl Chan {
         plain.value(&all, cal)
     }
 
+    /// The value of the channel in a report, after its map.
     fn value(&self, raw: &[u8], cal: &[u8]) -> Option<i32> {
         let v = self.unmapped(raw.get(self.range())?, cal)?;
         Some(match self.map {
@@ -345,6 +360,7 @@ impl Chan {
     }
 }
 
+/// The pull setting as the two bits of a pin mode.
 fn pull_bits(p: Pull) -> u8 {
     match p {
         Pull::None => 0,
@@ -359,6 +375,7 @@ struct Plan<'a> {
     chans: Vec<Chan>,
 }
 
+/// The steps that read the sources of a recipe, and where each number ends up in the report.
 fn plan<'a>(r: &Recipe, keep: &'a mut Vec<I2cDesc>) -> Result<Plan<'a>, String> {
     for s in &r.sources {
         if let Input::I2c(d) = s.input
@@ -554,9 +571,6 @@ pub fn lower(r: &Recipe, cal: Option<&[u8]>) -> Result<Lowered, String> {
     Ok(Lowered { bytes: bytes.to_vec(), warnings, waits_for_calibration: waits })
 }
 
-/// A node's report as the messages the host keeps and shows (readings and
-/// alarms, without the content type byte). `None`: the report does not fit the
-/// program.
 /// The numbers of a program that a node can summarize over a day: the ones a
 /// limit could be set on, the air pressure chips left out.
 pub fn daily_fields(program_bytes: &[u8]) -> heapless::Vec<daily::Field, { daily::MAX_FIELDS }> {
@@ -584,6 +598,9 @@ pub fn daily_fields(program_bytes: &[u8]) -> heapless::Vec<daily::Field, { daily
     out
 }
 
+/// A node's report as the messages the host keeps and shows (readings and
+/// alarms, without the content type byte). `None`: the report does not fit the
+/// program.
 pub fn readable(program_bytes: &[u8], cal: &[u8], report: &Report) -> Option<Vec<Vec<u8>>> {
     let p = Program::parse(program_bytes).ok()?;
     let (chans, list) = notes(&p)?;
