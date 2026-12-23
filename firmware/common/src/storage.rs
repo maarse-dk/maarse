@@ -1141,6 +1141,8 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
     }
 
+    /// Stores a message for `recipient` and returns the flash address of the entry as its id. When the area is
+    /// full it is compacted once; `None` if the message is over `MAIL_MAX` bytes, still does not fit or the write fails.
     fn mail_add(&mut self, recipient: &Address, sealed: &[u8]) -> Option<u32> {
         if sealed.len() > MAIL_MAX {
             return None;
@@ -1164,6 +1166,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         Some(end)
     }
 
+    /// Calls `f` with the id and the bytes of every active entry for `recipient`.
     fn mail_for(&mut self, recipient: &Address, f: &mut dyn FnMut(u32, &[u8])) {
         let mut buf = [0u8; MAIL_MAX];
         let want = *recipient;
@@ -1175,6 +1178,8 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         });
     }
 
+    /// Marks the entry at `id` as removed; the space is taken back at the next compaction. An id outside the
+    /// mailbox or without an active entry there is ignored.
     fn mail_remove(&mut self, id: u32) {
         if id < self.mail || id >= self.mail_end() {
             return;
@@ -1186,6 +1191,7 @@ impl<F: NorFlash> crate::node::Settings for FlashSettings<F> {
         }
     }
 
+    /// (recipients, messages) among the active entries; recipients are counted up to 32.
     fn mail_count(&mut self) -> (u32, u32) {
         let mut seen: heapless::Vec<Address, 32> = heapless::Vec::new();
         let mut msgs = 0;

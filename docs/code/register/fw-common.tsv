@@ -663,21 +663,21 @@ firmware/common/src/node/tests.rs	a_file_the_recipient_cancels_is_reported_faile
 firmware/common/src/node/tests.rs	a_file_the_recipient_lost_is_not_reported_delivered	1	function	d5e026a07355	f624858ee554	read	fwc-C		not needed	Test: a file the recipient lost is reported failed
 firmware/common/src/node/tests.rs	a_full_outbox_does_not_give_up_a_message_that_is_still_being_sent	1	function	c45ac218c58d	10cae7dddbea	read	fwc-C		not needed	Test: a full outbox keeps a message still being sent
 firmware/common/src/node/tests.rs	a_late_acknowledgement_still_counts_for_a_sensor_report	1	function	53d479cda79e	976fcb67d14d	read	fwc-C		not needed	Test: a late acknowledgement still counts
-firmware/common/src/node/tests.rs	a_lost_report_is_sent_again	1	function	da549daea8db	9dfd126a13c6	listed
+firmware/common/src/node/tests.rs	a_lost_report_is_sent_again	1	function	da549daea8db	9dfd126a13c6	read	reader-fwc-D		not needed	Test: a lost trial report is sent again until the administrator answers
 firmware/common/src/node/tests.rs	a_message_at_a_post_office_is_shown_once_also_when_this_radio_carries_it	1	function	3f1f68612c30	83164543c928	read	fwc-C		not needed	Test: a message held by a post office is shown once
 firmware/common/src/node/tests.rs	a_modem_keeps_reading_its_sensor	1	function	2f1bc1f2e465	df9b22f296b9	read	fwc-C		not needed	Scenario: a modem still reads its sensor
-firmware/common/src/node/tests.rs	a_node_on_trial_reports_to_the_administrator_and_is_confirmed_at_once	1	function	29c8e041d879	947bf48df0a9	listed
+firmware/common/src/node/tests.rs	a_node_on_trial_reports_to_the_administrator_and_is_confirmed_at_once	1	function	29c8e041d879	947bf48df0a9	read	reader-fwc-D		not needed	Test: a node on trial reports to the administrator along the stored route and is confirmed once
 firmware/common/src/node/tests.rs	a_packet_the_radio_task_cannot_take_is_counted	1	function	ccb64eb529dd	322685e8ba0c	read	fwc-C		not needed	Test: a packet the radio queue cannot take is counted
 firmware/common/src/node/tests.rs	a_post_office_without_room_does_not_take_a_message	1	function	4abc3ea08b28	c2daec172ae4	read	fwc-C		not needed	Test: a full post office takes nothing until there is room
-firmware/common/src/node/tests.rs	a_question_is_answered_when_every_report_was_lost	1	function	5b735431c27d	ef185e89f5f3	listed
+firmware/common/src/node/tests.rs	a_question_is_answered_when_every_report_was_lost	1	function	5b735431c27d	ef185e89f5f3	read	reader-fwc-D		not needed	Test: after all reports were lost a status question with a new session is still answered
 firmware/common/src/node/tests.rs	a_radio_said_to_move_counts_as_moving_and_so_does_one_whose_position_moves	1	function	6cc37f5eaf69	28985c0cb3d5	read	fwc-C		not needed	Test: moving radios are marked mobile and stop after a while
-firmware/common/src/node/tests.rs	a_received_channel_message_carries_the_area_it_was_sent_to	1	function	599feb351b49	03b8cb510f49	listed
-firmware/common/src/node/tests.rs	a_restart_that_was_no_update_tells_nothing_and_forgets_the_starter	1	function	9eb08e4f720c	74442b703242	listed
-firmware/common/src/node/tests.rs	a_rollback_is_reported_once_the_old_firmware_is_back	1	function	5ae3775096ba	5e6e9068d754	listed
+firmware/common/src/node/tests.rs	a_received_channel_message_carries_the_area_it_was_sent_to	1	function	599feb351b49	03b8cb510f49	read	reader-fwc-D		not needed	Test: a received channel message is reported with the region it was sent to
+firmware/common/src/node/tests.rs	a_restart_that_was_no_update_tells_nothing_and_forgets_the_starter	1	function	9eb08e4f720c	74442b703242	read	reader-fwc-D		not needed	Test: a restart without an update sends nothing and forgets the starter
+firmware/common/src/node/tests.rs	a_rollback_is_reported_once_the_old_firmware_is_back	1	function	5ae3775096ba	5e6e9068d754	read	reader-fwc-D		not needed	Test: after a rollback the administrator is told and the starter is forgotten
 firmware/common/src/node/tests.rs	a_sensor_reports_to_its_server_and_to_its_owner_when_that_is_silent	1	function	38daebcd5d50	cd8018fd4dfa	read	fwc-C		not needed	Scenario: sensor report to the server with fallback to the owner
 firmware/common/src/node/tests.rs	a_sleeping_sensor_node_wakes_its_radio_in_modem_mode	1	function	436a5efef7ee	e1055dc31cbe	read	fwc-C		not needed	Scenario: a sleeping sensor node wakes its radio in modem mode too
 firmware/common/src/node/tests.rs	a_strangers_file_is_not_sent_before_it_is_taken	1	function	a5312508c87f	1abf680d4173	read	fwc-C		not needed	Test: a stranger's file waits for a yes
-firmware/common/src/node/tests.rs	a_trial_the_administrator_never_answers_is_rolled_back	1	function	805a5e0c07bd	3147276fab7a	listed
+firmware/common/src/node/tests.rs	a_trial_the_administrator_never_answers_is_rolled_back	1	function	805a5e0c07bd	3147276fab7a	read	reader-fwc-D		not needed	Test: a trial that is never confirmed is rolled back after the trial time with few packets
 firmware/common/src/node/tests.rs	a_usb_modem_whose_host_went_silent_is_a_node_again	1	function	8d76a1c24739	e0e0774ac4b7	read	fwc-C		not needed	Scenario: a silent USB host loses the modem mode
 firmware/common/src/node/tests.rs	all_accounted_for	1	function	71cd5bf757a3	fe7ec95b2172	read	fwc-C		not needed	Checks every burst command was accepted once or refused
 firmware/common/src/node/tests.rs	alone	1	function	0d5651523e8a	98a9be77de70	read	fwc-C		not needed	Serializes tests and empties the global channels
@@ -697,41 +697,41 @@ firmware/common/src/node/tests.rs	impl Air	1	type	83d8e84e9334	69dfb27c53a8	read
 firmware/common/src/node/tests.rs	impl OtaPort for Store	1	type	6d3bcfbf75b3	7283781ac90e	read	fwc-C		not needed	Method block: impl OtaPort for Store in tests.rs
 firmware/common/src/node/tests.rs	impl Settings for Store	1	type	dce664d854ff	d14c245a8941	read	fwc-C		not needed	Method block: impl Settings for Store in tests.rs
 firmware/common/src/node/tests.rs	impl Staging for Store	1	type	316bde588d45	0ab5d012be71	read	fwc-C		not needed	Method block: impl Staging for Store in tests.rs
-firmware/common/src/node/tests.rs	joining_a_channel_again_changes_its_area_and_the_app_hears_it	1	function	fcbdc1942d0a	e7fcccd81b62	listed
+firmware/common/src/node/tests.rs	joining_a_channel_again_changes_its_area_and_the_app_hears_it	1	function	fcbdc1942d0a	e7fcccd81b62	read	reader-fwc-D		not needed	Test: joining a channel again with another area keeps one channel and tells the app the new name
 firmware/common/src/node/tests.rs	messages_lost_in_a_row_can_still_be_read_when_they_are_sent_again	1	function	93ca43452833	147f1fd25d09	read	fwc-C		not needed	Test: messages lost in a row are read when resent
 firmware/common/src/node/tests.rs	node	1	function	da1914c8c235	8f2a7e34f2a7	read	fwc-C		not needed	A fresh node with a new identity
 firmware/common/src/node/tests.rs	node_with	1	function	68bf41ad199c	d14b186fd494	read	fwc-C		not needed	Builds a leaked node from an identity and flash
 firmware/common/src/node/tests.rs	offers_of_pushed_out_messages_make_room_for_new_ones	1	function	6717c93fef3e	9dfd5c6c8548	read	fwc-C		not needed	Test: offers of pushed out messages make room for new ones
 firmware/common/src/node/tests.rs	one_too_many	1	function	8fa7164105a2	537ab5ed072c	read	fwc-C		not needed	Fills the outbox so that one message is pushed out
-firmware/common/src/node/tests.rs	only_an_administrator_gets_the_report	1	function	adaae54b5d1a	25ed10cef861	listed
-firmware/common/src/node/tests.rs	relay	1	module	4a23c469a3ba	5da048b4c1da	listed
-firmware/common/src/node/tests.rs	relay::a_stranger_and_a_replayed_command_change_nothing	1	function	b55c52114891	84879048fdb7	listed
-firmware/common/src/node/tests.rs	relay::an_administrator_switches_the_relay_on_for_its_default_time	1	function	892f4ae7ade1	4a0761058f84	listed
-firmware/common/src/node/tests.rs	relay::an_owner_comes_in_two_pieces_and_a_known_person_keeps_their_slot	1	function	7b4aa392b56a	1c5b69368485	listed
-firmware/common/src/node/tests.rs	relay::no_deep_sleep_while_an_output_is_on_and_the_state_is_reported	1	function	518fcb2e3009	72a82344ca14	listed
-firmware/common/src/node/tests.rs	relay::relay_node	1	function	4cd0ba260be7	226a0f4bbbc1	listed
-firmware/common/src/node/tests.rs	relay::seconds_in_the_command_override_the_default	1	function	691958f5275c	80f4c4dbcf51	listed
-firmware/common/src/node/tests.rs	relay::secs	1	function	2675ce3dcfc1	d8f688a202d0	listed
-firmware/common/src/node/tests.rs	relay::the_longest_time_clamps_every_request_and_a_repeat_cannot_stretch_it	1	function	a0eb3eb746a7	ff725531e30b	listed
-firmware/common/src/node/tests.rs	relay::zero_seconds_means_constant_unless_a_longest_time_is_set	1	function	9cbc4895dd8f	a6a57e723bb9	listed
-firmware/common/src/node/tests.rs	remote	1	function	b3f4d802e742	d0243f8a0e2a	listed
+firmware/common/src/node/tests.rs	only_an_administrator_gets_the_report	1	function	adaae54b5d1a	25ed10cef861	read	reader-fwc-D		not needed	Test: an update starter who is not an administrator gets no report
+firmware/common/src/node/tests.rs	relay	1	module	4a23c469a3ba	5da048b4c1da	read	reader-fwc-D		not needed	Tests of the relay output of a sensor node
+firmware/common/src/node/tests.rs	relay::a_stranger_and_a_replayed_command_change_nothing	1	function	b55c52114891	84879048fdb7	read	reader-fwc-D		not needed	Test: a stranger, a replayed counter and bad data change nothing
+firmware/common/src/node/tests.rs	relay::an_administrator_switches_the_relay_on_for_its_default_time	1	function	892f4ae7ade1	4a0761058f84	read	reader-fwc-D		not needed	Test: a relay switched on without seconds goes off after the default time
+firmware/common/src/node/tests.rs	relay::an_owner_comes_in_two_pieces_and_a_known_person_keeps_their_slot	1	function	7b4aa392b56a	1c5b69368485	read	reader-fwc-D		not needed	Test: an owner sent in two pieces is added once and a repeat keeps the slot
+firmware/common/src/node/tests.rs	relay::no_deep_sleep_while_an_output_is_on_and_the_state_is_reported	1	function	518fcb2e3009	72a82344ca14	read	reader-fwc-D		not needed	Test: an active output keeps the node awake and the change is reported
+firmware/common/src/node/tests.rs	relay::relay_node	1	function	4cd0ba260be7	226a0f4bbbc1	read	reader-fwc-D		not needed	Helper: a sensor node with one relay and one administrator
+firmware/common/src/node/tests.rs	relay::seconds_in_the_command_override_the_default	1	function	691958f5275c	80f4c4dbcf51	read	reader-fwc-D		not needed	Test: seconds in the command override the default and off works before the time
+firmware/common/src/node/tests.rs	relay::secs	1	function	2675ce3dcfc1	d8f688a202d0	read	reader-fwc-D		not needed	Helper: advances the mock clock by whole seconds
+firmware/common/src/node/tests.rs	relay::the_longest_time_clamps_every_request_and_a_repeat_cannot_stretch_it	1	function	a0eb3eb746a7	ff725531e30b	read	reader-fwc-D		not needed	Test: the longest time limits every request and a repeated command does not extend it
+firmware/common/src/node/tests.rs	relay::zero_seconds_means_constant_unless_a_longest_time_is_set	1	function	9cbc4895dd8f	a6a57e723bb9	read	reader-fwc-D		not needed	Test: zero seconds stays on unless the program sets a longest time
+firmware/common/src/node/tests.rs	remote	1	function	b3f4d802e742	d0243f8a0e2a	read	reader-fwc-D		not needed	Helper: the first radio sends a remote command to the second
 firmware/common/src/node/tests.rs	restart_scenario	1	function	5a1578dc5478	cea5a2129ed6	read	fwc-C		comment	Scenario: the second node restarts
 firmware/common/src/node/tests.rs	scan_scenario	1	function	f5cffa96ec7b	489666ac7603	read	fwc-C		comment	Scenario: a scan answered by a repeater
 firmware/common/src/node/tests.rs	send_file	1	function	892251c6afe6	f9af77db67f5	read	fwc-C		comment	Sends a file as a friend of the recipient
 firmware/common/src/node/tests.rs	send_file_from_anyone	1	function	e80133c85ff6	fb277951f8eb	read	fwc-C		not needed	Uploads and sends a file without the friend list
 firmware/common/src/node/tests.rs	send_to_absent	1	function	6aec325feca5	0b876dc63900	read	fwc-C		not needed	Sends to an absent contact with the second node as post office
-firmware/common/src/node/tests.rs	states	1	function	abef61cafd51	7a32ae0a8c88	listed
+firmware/common/src/node/tests.rs	states	1	function	abef61cafd51	7a32ae0a8c88	read	reader-fwc-D		not needed	Helper: firmware update states the first radio received from the second
 firmware/common/src/node/tests.rs	stopping_another_file_changes_nothing	1	function	a98814f79113	620a4acb77b2	read	fwc-C		not needed	Test: stopping another file ID changes nothing
 firmware/common/src/node/tests.rs	talking	1	function	8cd521aeb3d1	b500d07a5baf	read	fwc-C		not needed	Two nodes with sessions in both directions
 firmware/common/src/node/tests.rs	the_app_hears_deposited_when_the_post_office_answers	1	function	998ebe131213	c4b35daa8424	read	fwc-C		not needed	Test: deposited is reported when the post office answers
 firmware/common/src/node/tests.rs	the_app_of_the_recipient_can_stop_a_file	1	function	6dab862aef0e	67d6ea5e552b	read	fwc-C		not needed	Test: the recipient's app can stop a file
 firmware/common/src/node/tests.rs	the_app_of_the_sender_can_stop_a_file	1	function	efb706962b98	8563b2aba622	read	fwc-C		not needed	Test: the sender's app can stop a file
 firmware/common/src/node/tests.rs	the_node_lets_the_other_tasks_run_between_commands	1	function	2156d3d31588	74f9435141ca	read	fwc-C		not needed	Test: the node yields between commands
-firmware/common/src/node/tests.rs	the_route_stored_before_the_radio_switch_outlives_the_one_in_the_router	1	function	98799de84543	ab2b5ff835fa	listed
+firmware/common/src/node/tests.rs	the_route_stored_before_the_radio_switch_outlives_the_one_in_the_router	1	function	98799de84543	ab2b5ff835fa	read	reader-fwc-D		not needed	Test: the stored route to the update starter is kept when the router forgets it
 firmware/common/src/node/tests.rs	the_sender_hears_not_delivered_yet_also_when_its_post_office_is_out_of_reach	1	function	84ccb434c826	0eafa04a114d	read	fwc-C		not needed	Test: held notice also when the post office is out of reach
 firmware/common/src/node/tests.rs	turn	1	function	dedaafd3a9cd	001e4dec954c	read	fwc-C		not needed	Polls the node loop once
 firmware/common/src/node/tests.rs	two_radios_post_office_mail_receipts_replays_and_forged_packets	1	function	ada73b8cf36f	a69c2598d4f6	read	fwc-C		not needed	Test: post office mail, receipts, replays and forged packets, then further scenarios
-firmware/common/src/node/tests.rs	updated	1	function	f14f1b888fcd	2357cb6bddf4	listed
+firmware/common/src/node/tests.rs	updated	1	function	f14f1b888fcd	2357cb6bddf4	read	reader-fwc-D		not needed	Helper: the second radio restarts as after an update the first one started
 firmware/common/src/node/tones.rs	<top>	1	top	7f8f6d85b530	3064df44bd0f	read	fwc-C		comment
 firmware/common/src/node/tones.rs	FwNode::ring	1	function	9adbd97c6ead	db4d912a529d	read	fwc-C		not needed
 firmware/common/src/node/tones.rs	FwNode::ring_message	1	function	54f0b87baf81	4a255fe18e37	read	fwc-C		not needed
@@ -918,11 +918,11 @@ firmware/common/src/storage.rs	FlashSettings::load_tones	1	function	6742ed1eeaaa
 firmware/common/src/storage.rs	FlashSettings::load_update_starter	1	function	01561dfc08f3	bcdc698b94b2	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::load_wifi	1	function	f7596664561b	5fa814a3fd5e	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::load_wifi::get	1	function	dab0ead042fa	ba087b9cfbcb	read	fwc-C		not needed
-firmware/common/src/storage.rs	FlashSettings::mail_add	1	function	51b078c09a79	5223260e894c	listed
-firmware/common/src/storage.rs	FlashSettings::mail_count	1	function	628d4141c203	f577a41539f4	listed
+firmware/common/src/storage.rs	FlashSettings::mail_add	1	function	24d7369be50b	5223260e894c	read	reader-fwc-D		comment
+firmware/common/src/storage.rs	FlashSettings::mail_count	1	function	e4e46586249c	f577a41539f4	read	reader-fwc-D		comment
 firmware/common/src/storage.rs	FlashSettings::mail_end	1	function	30cb73b98dbc	74d97466c30a	read	fwc-C		not needed
-firmware/common/src/storage.rs	FlashSettings::mail_for	1	function	3744c24d37d3	8fc9b62751d4	listed
-firmware/common/src/storage.rs	FlashSettings::mail_remove	1	function	599c879b0e43	330ce821c4ec	listed
+firmware/common/src/storage.rs	FlashSettings::mail_for	1	function	7f44869588df	8fc9b62751d4	read	reader-fwc-D		comment
+firmware/common/src/storage.rs	FlashSettings::mail_remove	1	function	f345bddb5b77	330ce821c4ec	read	reader-fwc-D		comment
 firmware/common/src/storage.rs	FlashSettings::new	1	function	5e3514b22c4c	8288062e2517	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::on_trial	1	function	e44884e3aad0	8a0b6d1b76e3	read	fwc-C		not needed
 firmware/common/src/storage.rs	FlashSettings::ota	1	function	14193f45800c	23c6a5f733f9	read	fwc-C		not needed
@@ -1041,81 +1041,81 @@ firmware/common/src/storage.rs	impl Staging for FlashSettings	1	type	63e6f6304e1
 firmware/common/src/storage.rs	put_sector	1	function	0938be9ed0e5	8cf23501928e	read	fwc-C		comment
 firmware/common/src/storage.rs	rec_len	1	function	de4b05e2e62f	49e39772139f	read	fwc-C		not needed
 firmware/common/src/storage.rs	scan	1	function	e154806d212e	0b2c0ccdd430	read	fwc-C		comment
-firmware/common/src/storage.rs	tests	1	module	1160cc409c58	068eb0149d28	listed
-firmware/common/src/storage.rs	tests::BENCH	1	const	642d9235c610	5dac4ffa6492	listed
-firmware/common/src/storage.rs	tests::Counting	1	type	fd997f5b4402	e14ac9ecd369	listed
-firmware/common/src/storage.rs	tests::Counting::fill_bytes	1	function	449c1deb4710	ceb5e17f4407	listed
-firmware/common/src/storage.rs	tests::Counting::next_u32	1	function	e7385e529e9f	3ee9aeb4b8c7	listed
-firmware/common/src/storage.rs	tests::Counting::next_u64	1	function	ecb841a12162	4e62475fe593	listed
-firmware/common/src/storage.rs	tests::Counting::try_fill_bytes	1	function	6d49a5c97fd7	fe0e427998de	listed
-firmware/common/src/storage.rs	tests::Cut	1	type	9aaac812ef61	6474f1038437	listed
-firmware/common/src/storage.rs	tests::Cut::ERASE_SIZE	1	const	9ade76c763ba	99343597ab6f	listed
-firmware/common/src/storage.rs	tests::Cut::READ_SIZE	1	const	d2723505e878	97cca2a5125c	listed
-firmware/common/src/storage.rs	tests::Cut::WRITE_SIZE	1	const	68688678e99a	97cca2a5125c	listed
-firmware/common/src/storage.rs	tests::Cut::at	1	function	881d24ec1730	ebbe65941532	listed
-firmware/common/src/storage.rs	tests::Cut::bytes	1	function	ecf19cb96f0c	c9aed7ca62ee	listed
-firmware/common/src/storage.rs	tests::Cut::capacity	1	function	f4eeb3dbab2e	2cd529533086	listed
-firmware/common/src/storage.rs	tests::Cut::erase	1	function	dd0daa66226d	f90de492439b	listed
-firmware/common/src/storage.rs	tests::Cut::new	1	function	c700e00caf30	e4709824e779	listed
-firmware/common/src/storage.rs	tests::Cut::page	1	function	9a600fdf27c3	85c5446a797e	listed
-firmware/common/src/storage.rs	tests::Cut::put	1	function	1158cf24f24a	3c7f9df5085e	listed
-firmware/common/src/storage.rs	tests::Cut::read	1	function	a703f1600c44	222823974cc4	listed
-firmware/common/src/storage.rs	tests::Cut::restart	1	function	78fb93b96d4c	24b4b12bc38f	listed
-firmware/common/src/storage.rs	tests::Cut::write	1	function	99feb99b970c	457288d84c13	listed
-firmware/common/src/storage.rs	tests::ESP	1	const	02f4cd6383b7	0ea811a96655	listed
-firmware/common/src/storage.rs	tests::ESP_AREAS	1	const	13c60cef3f64	87dab2e76e35	listed
-firmware/common/src/storage.rs	tests::Layout	1	type	221d3117c6b4	0fde96c000a8	listed
-firmware/common/src/storage.rs	tests::NRF	1	const	6c6db59f2746	e34aba0c18f2	listed
-firmware/common/src/storage.rs	tests::NRF_AREAS	1	const	cd46d7776041	5fcbd93247af	listed
-firmware/common/src/storage.rs	tests::Ram	1	type	b39861a0ea6b	ff0a92441d94	listed
-firmware/common/src/storage.rs	tests::Ram::ERASE_SIZE	1	const	9ade76c763ba	99343597ab6f	listed
-firmware/common/src/storage.rs	tests::Ram::READ_SIZE	1	const	d1e18428858b	cce4d7e3eff0	listed
-firmware/common/src/storage.rs	tests::Ram::WRITE_SIZE	1	const	68688678e99a	97cca2a5125c	listed
-firmware/common/src/storage.rs	tests::Ram::capacity	1	function	65d4ff59eb7e	dd2b713c60bf	listed
-firmware/common/src/storage.rs	tests::Ram::erase	1	function	b260741faeb6	a19f13be4dc7	listed
-firmware/common/src/storage.rs	tests::Ram::read	1	function	286ceb882a70	bd85b7f539f8	listed
-firmware/common/src/storage.rs	tests::Ram::write	1	function	ecc2d9f231f0	ab1163f02452	listed
-firmware/common/src/storage.rs	tests::Refused	1	type	9486dd6910e5	f47e8ff73910	listed
-firmware/common/src/storage.rs	tests::Refused::kind	1	function	dd7b0d6a7263	9db518aa989a	listed
-firmware/common/src/storage.rs	tests::SIZE	1	const	f427bdb09a2c	bd3abd9b6253	listed
-firmware/common/src/storage.rs	tests::SPARE	1	const	5fc6ad249101	7d624652cb42	listed
-firmware/common/src/storage.rs	tests::TORN_ERASE	1	const	b99c3362e6cb	fe0e89bbc4a5	listed
-firmware/common/src/storage.rs	tests::TORN_WRITE	1	const	99181b7909cb	b5ddea0dfb3d	listed
-firmware/common/src/storage.rs	tests::WRITES	1	const	5fd63452602e	fefd08c3c6a7	listed
-firmware/common/src/storage.rs	tests::Write	1	type	0d644053ced0	d401167eac14	listed
-firmware/common/src/storage.rs	tests::a_cut_during_a_restore_of_a_blank_page	1	function	39936fe1fd37	8a61ad20de84	listed
-firmware/common/src/storage.rs	tests::a_damaged_settings_page_is_restored_or_left_alone	1	function	30fc9e6281b7	509e90e6ab7d	listed
-firmware/common/src/storage.rs	tests::a_new_identity_does_not_keep_what_another_firmware_left_in_the_page	1	function	c2fc0d002625	0fae063e8f2e	listed
-firmware/common/src/storage.rs	tests::a_power_cut_at_any_point_of_a_settings_write_keeps_identity_and_settings	1	function	e86ec2074431	c6be5c714cb8	listed
-firmware/common/src/storage.rs	tests::a_power_cut_during_the_first_start_leaves_a_lasting_identity	1	function	866e8208ddce	5e1504287e88	listed
-firmware/common/src/storage.rs	tests::a_second_power_cut_during_the_recovery_is_survived_too	1	function	a54b76c8edec	d21b5c872a8c	listed
-firmware/common/src/storage.rs	tests::board_after_other_firmware	1	function	ddec9e9899c8	9bf036361f7d	listed
-firmware/common/src/storage.rs	tests::board_with_sensor_sector	1	function	6e44a0710d90	c68228d1819f	listed
-firmware/common/src/storage.rs	tests::boot	1	function	322a557d5109	569b49853322	listed
-firmware/common/src/storage.rs	tests::both_sectors_hold_the_new_mail_keys_after_a_write	1	function	07ea45ca5d67	1fa77630b89e	listed
-firmware/common/src/storage.rs	tests::every_cut	1	function	96003f5a9c7e	c88f5d363d9a	listed
-firmware/common/src/storage.rs	tests::flash_of_older_firmware_is_taken_over_on_every_board	1	function	45c6274cc84c	7bb4cccdda26	listed
-firmware/common/src/storage.rs	tests::impl CryptoRng for Counting	1	type	e49297b0312b	c1e87e80421b	listed
-firmware/common/src/storage.rs	tests::impl Cut	1	type	a853d5bdac61	02b205c82e29	listed
-firmware/common/src/storage.rs	tests::impl ErrorType for Cut	1	type	0c75c0abe41a	3bd7102d8460	listed
-firmware/common/src/storage.rs	tests::impl ErrorType for Ram	1	type	a0a096f6802d	df89ba382a18	listed
-firmware/common/src/storage.rs	tests::impl NorFlash for Cut	1	type	f0cddd151122	5647fd0dcb6e	listed
-firmware/common/src/storage.rs	tests::impl NorFlash for Ram	1	type	98f6af4c5ba1	ac153368804d	listed
-firmware/common/src/storage.rs	tests::impl NorFlashError for Refused	1	type	0a6641396948	59e5e53f4fcb	listed
-firmware/common/src/storage.rs	tests::impl ReadNorFlash for Cut	1	type	d9cb61d5e6b0	12425421480f	listed
-firmware/common/src/storage.rs	tests::impl ReadNorFlash for Ram	1	type	91272200768d	84dddb960a3b	listed
-firmware/common/src/storage.rs	tests::impl RngCore for Counting	1	type	1bae2f3b569d	2aaf565410e9	listed
-firmware/common/src/storage.rs	tests::leftover_remote_counters_can_be_replaced_and_nothing_else_is_lost	1	function	edb992b3c726	418520e9e8bb	listed
-firmware/common/src/storage.rs	tests::mail_keys_are_stored_next_to_the_other_settings	1	function	497d08d69475	fcadf30bf4fe	listed
-firmware/common/src/storage.rs	tests::pages	1	function	ce388d7e5bc3	e069030a9f97	listed
-firmware/common/src/storage.rs	tests::replays	1	function	321c0051192f	995fa08e0dae	listed
-firmware/common/src/storage.rs	tests::replays_are_appended_kept_and_survive_sensor_writes	1	function	3c7bdc1a99e8	e611cde88d4e	listed
-firmware/common/src/storage.rs	tests::survives	1	function	17c699491070	1b8d10dfc889	listed
-firmware/common/src/storage.rs	tests::the_bluetooth_name_survives_a_restart_and_can_be_removed	1	function	a02761ddf5db	8aa657dc6501	listed
-firmware/common/src/storage.rs	tests::tones_are_kept_and_a_torn_write_gives_the_built_in_ones	1	function	e36ed40c90a9	4b8d15d3f63d	listed
-firmware/common/src/storage.rs	tests::used_board	1	function	9b7fdf8de03f	f5f34e350447	listed
-firmware/common/src/storage.rs	tests::what_older_firmware_wrote_after_a_downgrade_wins_over_the_spare_sector	1	function	00be4d6cdaed	99566b2699f0	listed
-firmware/common/src/storage.rs	tests::who_started_an_update_survives_a_restart_and_can_be_forgotten	1	function	82e432da7f81	2b6651974adc	listed
+firmware/common/src/storage.rs	tests	1	module	1160cc409c58	068eb0149d28	read	reader-fwc-D		not needed	Tests of the flash settings and mailbox, including power cuts
+firmware/common/src/storage.rs	tests::BENCH	1	const	642d9235c610	5dac4ffa6492	read	reader-fwc-D		not needed	Layout used by the bench board
+firmware/common/src/storage.rs	tests::Counting	1	type	fd997f5b4402	e14ac9ecd369	read	reader-fwc-D		not needed	Counting random source for repeatable identities
+firmware/common/src/storage.rs	tests::Counting::fill_bytes	1	function	449c1deb4710	ceb5e17f4407	read	reader-fwc-D		not needed	Fills the buffer with increasing bytes
+firmware/common/src/storage.rs	tests::Counting::next_u32	1	function	e7385e529e9f	3ee9aeb4b8c7	read	reader-fwc-D		not needed	Next 32 bits from the counter
+firmware/common/src/storage.rs	tests::Counting::next_u64	1	function	ecb841a12162	4e62475fe593	read	reader-fwc-D		not needed	Next 64 bits from the counter
+firmware/common/src/storage.rs	tests::Counting::try_fill_bytes	1	function	6d49a5c97fd7	fe0e427998de	read	reader-fwc-D		not needed	Fills the buffer and never fails
+firmware/common/src/storage.rs	tests::Cut	1	type	9aaac812ef61	6474f1038437	read	reader-fwc-D		not needed	Simulated flash that loses power at a chosen operation
+firmware/common/src/storage.rs	tests::Cut::ERASE_SIZE	1	const	9ade76c763ba	99343597ab6f	read	reader-fwc-D		not needed	Erase size of the power-cut flash
+firmware/common/src/storage.rs	tests::Cut::READ_SIZE	1	const	d2723505e878	97cca2a5125c	read	reader-fwc-D		not needed	Read size of the power-cut flash
+firmware/common/src/storage.rs	tests::Cut::WRITE_SIZE	1	const	68688678e99a	97cca2a5125c	read	reader-fwc-D		not needed	Write size of the power-cut flash
+firmware/common/src/storage.rs	tests::Cut::at	1	function	881d24ec1730	ebbe65941532	read	reader-fwc-D		not needed	One byte of the simulated flash
+firmware/common/src/storage.rs	tests::Cut::bytes	1	function	ecf19cb96f0c	c9aed7ca62ee	read	reader-fwc-D		not needed	A copy of n bytes from an address
+firmware/common/src/storage.rs	tests::Cut::capacity	1	function	f4eeb3dbab2e	2cd529533086	read	reader-fwc-D		not needed	Capacity of the power-cut flash
+firmware/common/src/storage.rs	tests::Cut::erase	1	function	dd0daa66226d	f90de492439b	read	reader-fwc-D		not needed	Erases sectors and stops half way at the chosen operation
+firmware/common/src/storage.rs	tests::Cut::new	1	function	c700e00caf30	e4709824e779	read	reader-fwc-D		not needed	An erased power-cut flash that never cuts
+firmware/common/src/storage.rs	tests::Cut::page	1	function	9a600fdf27c3	85c5446a797e	read	reader-fwc-D		not needed	The sector holding an address, created erased
+firmware/common/src/storage.rs	tests::Cut::put	1	function	1158cf24f24a	3c7f9df5085e	read	reader-fwc-D		not needed	Writes bytes directly, without cut or NOR rules
+firmware/common/src/storage.rs	tests::Cut::read	1	function	a703f1600c44	222823974cc4	read	reader-fwc-D		not needed	Reads whole words from the sparse sectors
+firmware/common/src/storage.rs	tests::Cut::restart	1	function	78fb93b96d4c	24b4b12bc38f	read	reader-fwc-D		not needed	Restores power: no further cut
+firmware/common/src/storage.rs	tests::Cut::write	1	function	99feb99b970c	457288d84c13	read	reader-fwc-D		not needed	Writes word by word and stops half way at the chosen operation
+firmware/common/src/storage.rs	tests::ESP	1	const	02f4cd6383b7	0ea811a96655	read	reader-fwc-D		not needed	Flash addresses of the ESP32 boards
+firmware/common/src/storage.rs	tests::ESP_AREAS	1	const	13c60cef3f64	87dab2e76e35	read	reader-fwc-D		not needed	Flash areas in use on the ESP32 boards
+firmware/common/src/storage.rs	tests::Layout	1	type	221d3117c6b4	0fde96c000a8	read	reader-fwc-D		not needed	Where a board keeps settings, spare and mailbox
+firmware/common/src/storage.rs	tests::NRF	1	const	6c6db59f2746	e34aba0c18f2	read	reader-fwc-D		not needed	Flash addresses of the nRF52840 boards
+firmware/common/src/storage.rs	tests::NRF_AREAS	1	const	cd46d7776041	5fcbd93247af	read	reader-fwc-D		not needed	Flash areas in use on the nRF52840 boards
+firmware/common/src/storage.rs	tests::Ram	1	type	b39861a0ea6b	ff0a92441d94	read	reader-fwc-D		not needed	Simulated NOR flash in RAM
+firmware/common/src/storage.rs	tests::Ram::ERASE_SIZE	1	const	9ade76c763ba	99343597ab6f	read	reader-fwc-D		not needed	Erase size of the RAM flash
+firmware/common/src/storage.rs	tests::Ram::READ_SIZE	1	const	d1e18428858b	cce4d7e3eff0	read	reader-fwc-D		not needed	Read size of the RAM flash
+firmware/common/src/storage.rs	tests::Ram::WRITE_SIZE	1	const	68688678e99a	97cca2a5125c	read	reader-fwc-D		not needed	Write size of the RAM flash
+firmware/common/src/storage.rs	tests::Ram::capacity	1	function	65d4ff59eb7e	dd2b713c60bf	read	reader-fwc-D		not needed	Capacity of the RAM flash
+firmware/common/src/storage.rs	tests::Ram::erase	1	function	b260741faeb6	a19f13be4dc7	read	reader-fwc-D		not needed	Sets a range of the RAM flash to 0xFF
+firmware/common/src/storage.rs	tests::Ram::read	1	function	286ceb882a70	bd85b7f539f8	read	reader-fwc-D		not needed	Copies bytes out of the RAM flash
+firmware/common/src/storage.rs	tests::Ram::write	1	function	ecc2d9f231f0	ab1163f02452	read	reader-fwc-D		not needed	Writes by clearing bits, as NOR flash does
+firmware/common/src/storage.rs	tests::Refused	1	type	9486dd6910e5	f47e8ff73910	read	reader-fwc-D		not needed	Error of the simulated flash
+firmware/common/src/storage.rs	tests::Refused::kind	1	function	dd7b0d6a7263	9db518aa989a	read	reader-fwc-D		not needed	Reports every test flash error as Other
+firmware/common/src/storage.rs	tests::SIZE	1	const	f427bdb09a2c	bd3abd9b6253	read	reader-fwc-D		not needed	Size of the simulated flash
+firmware/common/src/storage.rs	tests::SPARE	1	const	5fc6ad249101	7d624652cb42	read	reader-fwc-D		not needed	Address of the spare settings sector in the RAM flash
+firmware/common/src/storage.rs	tests::TORN_ERASE	1	const	b99c3362e6cb	fe0e89bbc4a5	read	reader-fwc-D		not needed	Number of ways to leave an erase half done
+firmware/common/src/storage.rs	tests::TORN_WRITE	1	const	99181b7909cb	b5ddea0dfb3d	read	reader-fwc-D		not needed	Number of ways to leave a word write half done
+firmware/common/src/storage.rs	tests::WRITES	1	const	5fd63452602e	fefd08c3c6a7	read	reader-fwc-D		not needed	The settings writes that are cut in the power-cut tests
+firmware/common/src/storage.rs	tests::Write	1	type	0d644053ced0	d401167eac14	read	reader-fwc-D		not needed	Type of one settings write used in the power-cut tests
+firmware/common/src/storage.rs	tests::a_cut_during_a_restore_of_a_blank_page	1	function	39936fe1fd37	8a61ad20de84	read	reader-fwc-D		not needed	Test: a power cut during the restore of a blank page is survived
+firmware/common/src/storage.rs	tests::a_damaged_settings_page_is_restored_or_left_alone	1	function	30fc9e6281b7	509e90e6ab7d	read	reader-fwc-D		not needed	Test: a damaged settings page is restored from the spare sector or left untouched
+firmware/common/src/storage.rs	tests::a_new_identity_does_not_keep_what_another_firmware_left_in_the_page	1	function	c2fc0d002625	0fae063e8f2e	read	reader-fwc-D		not needed	Test: a new identity does not keep leftovers of other firmware in the settings page
+firmware/common/src/storage.rs	tests::a_power_cut_at_any_point_of_a_settings_write_keeps_identity_and_settings	1	function	e86ec2074431	c6be5c714cb8	read	reader-fwc-D		not needed	Test: a power cut anywhere in a settings write keeps identity and old or new settings
+firmware/common/src/storage.rs	tests::a_power_cut_during_the_first_start_leaves_a_lasting_identity	1	function	866e8208ddce	5e1504287e88	read	reader-fwc-D		not needed	Test: a power cut during the first start leaves one lasting identity
+firmware/common/src/storage.rs	tests::a_second_power_cut_during_the_recovery_is_survived_too	1	function	a54b76c8edec	d21b5c872a8c	read	reader-fwc-D		not needed	Test: a second power cut during recovery is survived
+firmware/common/src/storage.rs	tests::board_after_other_firmware	1	function	ddec9e9899c8	9bf036361f7d	read	reader-fwc-D		not needed	Helper: a board whose settings page holds leftovers of other firmware
+firmware/common/src/storage.rs	tests::board_with_sensor_sector	1	function	6e44a0710d90	c68228d1819f	read	reader-fwc-D		not needed	Helper: a board with a sensor sector after the settings page
+firmware/common/src/storage.rs	tests::boot	1	function	322a557d5109	569b49853322	read	reader-fwc-D		not needed	Helper: one power-up that runs f on the settings and hands the flash back
+firmware/common/src/storage.rs	tests::both_sectors_hold_the_new_mail_keys_after_a_write	1	function	07ea45ca5d67	1fa77630b89e	read	reader-fwc-D		not needed	Test: both sectors hold the new mail keys after a write
+firmware/common/src/storage.rs	tests::every_cut	1	function	96003f5a9c7e	c88f5d363d9a	read	reader-fwc-D		not needed	Helper: runs f on the flash after a power cut at every point of work
+firmware/common/src/storage.rs	tests::flash_of_older_firmware_is_taken_over_on_every_board	1	function	45c6274cc84c	7bb4cccdda26	read	reader-fwc-D		not needed	Test: the old settings layout is taken over on every board without writing other flash
+firmware/common/src/storage.rs	tests::impl CryptoRng for Counting	1	type	e49297b0312b	c1e87e80421b	read	reader-fwc-D		not needed	Marks the counter as a crypto random source for the tests
+firmware/common/src/storage.rs	tests::impl Cut	1	type	a853d5bdac61	02b205c82e29	read	reader-fwc-D		not needed	Methods of the power-cut flash
+firmware/common/src/storage.rs	tests::impl ErrorType for Cut	1	type	0c75c0abe41a	3bd7102d8460	read	reader-fwc-D		not needed	Error type of the power-cut flash
+firmware/common/src/storage.rs	tests::impl ErrorType for Ram	1	type	a0a096f6802d	df89ba382a18	read	reader-fwc-D		not needed	Error type of the RAM flash
+firmware/common/src/storage.rs	tests::impl NorFlash for Cut	1	type	f0cddd151122	5647fd0dcb6e	read	reader-fwc-D		not needed	Write and erase side with power cuts
+firmware/common/src/storage.rs	tests::impl NorFlash for Ram	1	type	98f6af4c5ba1	ac153368804d	read	reader-fwc-D		not needed	Write and erase side of the RAM flash
+firmware/common/src/storage.rs	tests::impl NorFlashError for Refused	1	type	0a6641396948	59e5e53f4fcb	read	reader-fwc-D		not needed	Flash error trait for the test error
+firmware/common/src/storage.rs	tests::impl ReadNorFlash for Cut	1	type	d9cb61d5e6b0	12425421480f	read	reader-fwc-D		not needed	Read side of the power-cut flash
+firmware/common/src/storage.rs	tests::impl ReadNorFlash for Ram	1	type	91272200768d	84dddb960a3b	read	reader-fwc-D		not needed	Read side of the RAM flash
+firmware/common/src/storage.rs	tests::impl RngCore for Counting	1	type	1bae2f3b569d	2aaf565410e9	read	reader-fwc-D		not needed	Random source trait for the counter
+firmware/common/src/storage.rs	tests::leftover_remote_counters_can_be_replaced_and_nothing_else_is_lost	1	function	edb992b3c726	418520e9e8bb	read	reader-fwc-D		not needed	Test: unreadable remote counters can be replaced without losing the identity
+firmware/common/src/storage.rs	tests::mail_keys_are_stored_next_to_the_other_settings	1	function	497d08d69475	fcadf30bf4fe	read	reader-fwc-D		not needed	Test: mail keys are stored next to the identity and other settings
+firmware/common/src/storage.rs	tests::pages	1	function	ce388d7e5bc3	e069030a9f97	read	reader-fwc-D		not needed	Helper: the settings page before and after one write
+firmware/common/src/storage.rs	tests::replays	1	function	321c0051192f	995fa08e0dae	read	reader-fwc-D		not needed	Helper: collects the stored replay ids
+firmware/common/src/storage.rs	tests::replays_are_appended_kept_and_survive_sensor_writes	1	function	3c7bdc1a99e8	e611cde88d4e	read	reader-fwc-D		not needed	Test: replay entries are appended, the newest kept, and sensor writes do not lose them
+firmware/common/src/storage.rs	tests::survives	1	function	17c699491070	1b8d10dfc889	read	reader-fwc-D		not needed	Helper: checks that after a restart the settings are wholly old or new
+firmware/common/src/storage.rs	tests::the_bluetooth_name_survives_a_restart_and_can_be_removed	1	function	a02761ddf5db	8aa657dc6501	read	reader-fwc-D		not needed	Test: the Bluetooth name survives a restart and an empty name removes it
+firmware/common/src/storage.rs	tests::tones_are_kept_and_a_torn_write_gives_the_built_in_ones	1	function	e36ed40c90a9	4b8d15d3f63d	read	reader-fwc-D		not needed	Test: stored tones are read back and a damaged block gives the built-in tones
+firmware/common/src/storage.rs	tests::used_board	1	function	9b7fdf8de03f	f5f34e350447	read	reader-fwc-D		not needed	Helper: a board with identity and settings stored
+firmware/common/src/storage.rs	tests::what_older_firmware_wrote_after_a_downgrade_wins_over_the_spare_sector	1	function	00be4d6cdaed	99566b2699f0	read	reader-fwc-D		not needed	Test: a settings page rewritten by older firmware wins over the spare sector
+firmware/common/src/storage.rs	tests::who_started_an_update_survives_a_restart_and_can_be_forgotten	1	function	82e432da7f81	2b6651974adc	read	reader-fwc-D		not needed	Test: the update starter and its route survive a restart and can be removed
 firmware/common/src/test_stubs.rs	<top>	1	top	b85588fafc9b	cfbcf1fa330c	read	fwc-C		not needed	Stubs the PC test binary needs to link; nothing is logged
 firmware/common/src/test_stubs.rs	_critical_section_1_0_acquire	1	function	f35e24fddbd0	bf64e1074f46	read	fwc-C		not needed	Stub: critical section acquire
 firmware/common/src/test_stubs.rs	_critical_section_1_0_release	1	function	bff742453806	abcd13cd39a4	read	fwc-C		not needed	Stub: critical section release
