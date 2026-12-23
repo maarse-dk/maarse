@@ -66,6 +66,7 @@ pub const OP_CALIB: u8 = 4;
 /// Longest report (without the content type byte).
 pub const MAX_REPORT: usize = 10 + MAX_RAW;
 
+/// One step of a program, as written in its bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step<'a> {
     Battery,
@@ -102,6 +103,7 @@ impl Step<'_> {
         }
     }
 
+    /// Appends the step's bytes to `out`, with the `ONCE` bit if `once`; `TooLarge` when `out` is full.
     pub fn encode<const N: usize>(&self, once: bool, out: &mut Vec<u8, N>) -> Result<(), RecipeError> {
         let top = if once { ONCE } else { 0 };
         let mut put = |b: &[u8]| out.extend_from_slice(b).map_err(|_| RecipeError::TooLarge);
@@ -132,12 +134,15 @@ impl Step<'_> {
     }
 }
 
+/// Takes `n` bytes from the front of `b`; `Malformed` if fewer are left.
 fn take<'a>(b: &mut &'a [u8], n: usize) -> Result<&'a [u8], RecipeError> {
     let (head, rest) = b.split_at_checked(n).ok_or(RecipeError::Malformed)?;
     *b = rest;
     Ok(head)
 }
 
+/// Takes one step and its `ONCE` mark from the front of `b`. Errors: `Malformed` if cut short, `Invalid` for an
+/// unknown step.
 fn next_step<'a>(b: &mut &'a [u8]) -> Result<(Step<'a>, bool), RecipeError> {
     let op = take(b, 1)?[0];
     let step = match op & !ONCE {
@@ -189,6 +194,7 @@ pub struct Trigger {
 }
 
 impl Trigger {
+    /// The trigger as it is stored in a program.
     pub fn to_bytes(&self) -> [u8; TRIGGER_LEN] {
         let mut b = [0u8; TRIGGER_LEN];
         b[0..2].copy_from_slice(&self.bit_off.to_le_bytes());
@@ -202,6 +208,7 @@ impl Trigger {
         b
     }
 
+    /// Reads a trigger from `TRIGGER_LEN` bytes, a count of 0 as 1; `Invalid` for an unknown comparison.
     fn from_bytes(b: &[u8]) -> Result<Trigger, RecipeError> {
         let le = |i: usize| i32::from_le_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]]);
         Ok(Trigger {
@@ -260,6 +267,8 @@ pub struct Program<'a> {
 }
 
 impl<'a> Program<'a> {
+    /// Splits program bytes into header, steps, triggers and notes and checks them. Errors: `TooLarge`, `Version`,
+    /// `Malformed` or `Invalid`.
     pub fn parse(bytes: &'a [u8]) -> Result<Program<'a>, RecipeError> {
         if bytes.len() > MAX_RECIPE {
             return Err(RecipeError::TooLarge);
@@ -284,6 +293,8 @@ impl<'a> Program<'a> {
         Ok(p)
     }
 
+    /// Checks the interval, every step, the size and wait totals, and that each trigger's number lies inside the
+    /// report bytes.
     fn check(&self, n_triggers: usize) -> Result<(), RecipeError> {
         if self.interval_s < MIN_INTERVAL_S || n_triggers > MAX_TRIGGERS {
             return Err(RecipeError::Invalid);
@@ -331,10 +342,12 @@ impl<'a> Program<'a> {
         core::iter::from_fn(move || if rest.is_empty() { None } else { next_step(&mut rest).ok() })
     }
 
+    /// Number of triggers.
     pub fn n_triggers(&self) -> usize {
         self.triggers.len() / TRIGGER_LEN
     }
 
+    /// Trigger `i`, `None` if there is none or it cannot be read.
     pub fn trigger(&self, i: usize) -> Option<Trigger> {
         let at = i.checked_mul(TRIGGER_LEN)?;
         Trigger::from_bytes(self.triggers.get(at..at + TRIGGER_LEN)?).ok()
@@ -345,6 +358,7 @@ impl<'a> Program<'a> {
         self.steps().fold((0, 0), |(raw, cal), (s, once)| if once { (raw, cal + s.out_len()) } else { (raw + s.out_len(), cal) })
     }
 
+    /// Whether the node sleeps between cycles.
     pub fn sleeps(&self) -> bool {
         self.flags & FLAG_SLEEP != 0
     }
@@ -536,6 +550,7 @@ impl Watch {
         changed
     }
 
+    /// The state as bytes.
     pub fn to_bytes(&self) -> [u8; WATCH_LEN] {
         let mut b = [0u8; WATCH_LEN];
         b[0] = self.raised;
@@ -548,6 +563,7 @@ impl Watch {
         b
     }
 
+    /// Reads what `to_bytes` made; `None` unless the length is `WATCH_LEN`.
     pub fn from_bytes(b: &[u8]) -> Option<Watch> {
         let b: &[u8; WATCH_LEN] = b.try_into().ok()?;
         let mut w = Watch { raised: b[0], muted: b[1], ..Watch::default() };
@@ -573,6 +589,7 @@ pub struct Report<'a> {
 }
 
 impl<'a> Report<'a> {
+    /// The report as a message; report bytes beyond `MAX_RAW` are cut off.
     pub fn encode(&self) -> Vec<u8, MAX_REPORT> {
         let mut v = Vec::new();
         let _ = v.extend_from_slice(&[OP_REPORT, self.seq]);
@@ -584,6 +601,7 @@ impl<'a> Report<'a> {
         v
     }
 
+    /// Reads a report message; `None` if the type or length is wrong.
     pub fn decode(msg: &'a [u8]) -> Option<Report<'a>> {
         if msg.len() < 10 || msg[0] != OP_REPORT || msg.len() > MAX_REPORT {
             return None;

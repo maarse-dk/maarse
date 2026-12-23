@@ -10,6 +10,7 @@ use crate::packet::Path;
 /// overwritten by a worse route.
 pub const ROUTE_STALE_MS: u64 = 30 * 60 * 1000;
 
+/// One known source path to a destination, with the times used for replacing, evicting and confirming it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Route {
     pub dest: Address,
@@ -25,23 +26,27 @@ pub struct Route {
     pub confirmed_ms: u64,
 }
 
+/// A table of at most `N` routes, one per destination.
 pub struct RouteTable<const N: usize> {
     entries: heapless::Vec<Route, N>,
 }
 
 impl<const N: usize> Default for RouteTable<N> {
+    /// An empty table.
     fn default() -> Self {
         Self::new()
     }
 }
 
 impl<const N: usize> RouteTable<N> {
+    /// An empty table.
     pub const fn new() -> Self {
         RouteTable {
             entries: heapless::Vec::new(),
         }
     }
 
+    /// The route to `dest`, if one is stored.
     pub fn get(&self, dest: &Address) -> Option<&Route> {
         self.entries.iter().find(|r| r.dest == *dest)
     }
@@ -89,19 +94,23 @@ impl<const N: usize> RouteTable<N> {
         self.entries.push(route).is_ok()
     }
 
+    /// Takes out the route to `dest` and returns it, `None` if there was none.
     pub fn remove(&mut self, dest: &Address) -> Option<Route> {
         let i = self.entries.iter().position(|r| r.dest == *dest)?;
         Some(self.entries.swap_remove(i))
     }
 
+    /// Number of routes stored.
     pub fn len(&self) -> usize {
         self.entries.len()
     }
 
+    /// Whether no route is stored.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
 
+    /// All stored routes, in no particular order.
     pub fn iter(&self) -> impl Iterator<Item = &Route> {
         self.entries.iter()
     }

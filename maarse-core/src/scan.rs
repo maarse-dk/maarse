@@ -47,6 +47,7 @@ pub const BOOT_SCAN_MAX_MS: u64 = 35_000;
 pub const MOVE_SCAN_M: u32 = 500;
 pub const MOVE_SCAN_EVERY_MS: u64 = 60_000;
 
+/// What a scan frame says: a question, a question under a passing name, or an answer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Kind {
     Ask,
@@ -72,6 +73,8 @@ pub struct Frame<'a> {
     pub mail: &'a [u8],
 }
 
+/// Writes a scan frame into `out`, replacing its content. The time flag follows `frame.time`; in an answer, mail
+/// IDs that do not fit in `MAX_PAYLOAD` are left out whole.
 pub fn encode(frame: &Frame, out: &mut heapless::Vec<u8, MAX_PAYLOAD>) {
     out.clear();
     let flags = if frame.time.is_some() { frame.flags | HELLO_TIME } else { frame.flags & !HELLO_TIME };
@@ -150,6 +153,7 @@ pub struct MoveTrigger {
 }
 
 impl MoveTrigger {
+    /// A trigger that has not seen a position yet.
     pub const fn new() -> Self {
         MoveTrigger { last: None }
     }
@@ -183,6 +187,7 @@ pub struct Movement {
 }
 
 impl Movement {
+    /// A node with no position that is not moving.
     pub const fn new() -> Self {
         Movement { place: None, moved_ms: None }
     }

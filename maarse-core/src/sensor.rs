@@ -37,7 +37,8 @@
 //!
 //! `report_to` and `alarm_to` say who gets readings and alarms: bits 0-3 are
 //! the node's owners (the first four on its list), bit 4 is the recipe's
-//! private channel. The public channel is never allowed.
+//! private channel. `Recipe::validate` does not check the channel address, and
+//! the host refuses recipes that send to a channel when it makes a node program.
 
 pub mod catalog;
 pub mod daily;
@@ -109,6 +110,7 @@ pub mod kind {
         }
     }
 
+    /// The unit a value of this kind is shown in; empty for kinds without one.
     pub fn unit(kind: u8) -> &'static str {
         match kind {
             TEMPERATURE => "°C",
@@ -123,6 +125,7 @@ pub mod kind {
         }
     }
 
+    /// The display name of a kind; "Value" for the owner's own and unknown kinds.
     pub fn name(kind: u8) -> &'static str {
         match kind {
             TEMPERATURE => "Temperature",
@@ -140,6 +143,7 @@ pub mod kind {
         }
     }
 
+    /// Whether a recipe may use this kind: 1 to 11, or `CUSTOM` and up.
     pub fn is_known(kind: u8) -> bool {
         (1..=11).contains(&kind) || kind >= CUSTOM
     }
@@ -147,6 +151,7 @@ pub mod kind {
 
 // ---------------------------------------------------------------- recipe
 
+/// Why a recipe was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecipeError {
     /// Too short, or a count points past the end.
@@ -196,6 +201,7 @@ pub enum Input {
     I2c(I2cDesc),
 }
 
+/// One thing the node reads or drives, under its channel and kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Source {
     pub chan: u8,
@@ -203,6 +209,7 @@ pub struct Source {
     pub input: Input,
 }
 
+/// How a value is compared with a limit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cmp {
     Lt,
@@ -214,6 +221,7 @@ pub enum Cmp {
 }
 
 impl Cmp {
+    /// The comparison with this code in the recipe bytes, `None` for an unknown code.
     fn from_u8(v: u8) -> Option<Cmp> {
         Some(match v {
             0 => Cmp::Lt,
@@ -225,6 +233,7 @@ impl Cmp {
             _ => return None,
         })
     }
+    /// The code of the comparison in the recipe bytes.
     pub fn code(self) -> u8 {
         match self {
             Cmp::Lt => 0,
@@ -235,9 +244,11 @@ impl Cmp {
             Cmp::Ne => 5,
         }
     }
+    /// Whether `v` compared with `limit` is true.
     pub fn holds(self, v: i32, limit: i32) -> bool {
         self.compare(v as i64, limit as i64)
     }
+    /// As `holds`, for 64-bit values.
     pub fn compare(self, v: i64, limit: i64) -> bool {
         match self {
             Cmp::Lt => v < limit,
@@ -258,6 +269,7 @@ pub enum Edge {
     Any,
 }
 
+/// What makes a rule fire.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cond {
     /// Every `secs` seconds.
@@ -272,6 +284,7 @@ pub enum Cond {
     Edge { src: u8, to: Edge },
 }
 
+/// One thing a rule does when it fires.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
     /// Send readings: the sources in `mask` (bit i = source i; 0xFF = all) to
@@ -287,6 +300,7 @@ pub enum Action {
     SetInterval { secs: u16 },
 }
 
+/// A condition and the actions it starts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Rule {
     pub id: u8,
@@ -311,6 +325,8 @@ pub struct Map {
 }
 
 impl Map {
+    /// The reading mapped to the output range, cut off at the ends of the input range. Panics when `in_lo` equals
+    /// `in_hi`, which `validate` refuses.
     pub fn apply(&self, v: i32) -> i32 {
         let (lo, hi) = (self.in_lo.min(self.in_hi) as i64, self.in_lo.max(self.in_hi) as i64);
         let v = (v as i64).clamp(lo, hi);
@@ -331,6 +347,7 @@ pub struct OutTime {
     pub max_s: u16,
 }
 
+/// Everything a sensor node is told to do; `to_bytes` and `from_bytes` convert it to and from the recipe format.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Recipe {
     pub flags: u8,
@@ -347,6 +364,7 @@ pub struct Recipe {
 }
 
 impl Default for Recipe {
+    /// An empty recipe that sleeps between cycles, runs every 900 s and sends to the first owner.
     fn default() -> Self {
         Recipe {
             flags: FLAG_SLEEP,
@@ -363,20 +381,25 @@ impl Default for Recipe {
     }
 }
 
+/// A reader that takes recipe bytes from the front.
 struct Rd<'a>(&'a [u8]);
 
 impl<'a> Rd<'a> {
+    /// Takes one byte; `Malformed` at the end.
     fn u8(&mut self) -> Result<u8, RecipeError> {
         let (&b, rest) = self.0.split_first().ok_or(RecipeError::Malformed)?;
         self.0 = rest;
         Ok(b)
     }
+    /// Takes a little endian u16; `Malformed` if cut short.
     fn u16(&mut self) -> Result<u16, RecipeError> {
         Ok(u16::from_le_bytes([self.u8()?, self.u8()?]))
     }
+    /// Takes a little endian i32; `Malformed` if cut short.
     fn i32(&mut self) -> Result<i32, RecipeError> {
         Ok(i32::from_le_bytes([self.u8()?, self.u8()?, self.u8()?, self.u8()?]))
     }
+    /// Takes `n` bytes; `Malformed` if fewer are left.
     fn take(&mut self, n: usize) -> Result<&'a [u8], RecipeError> {
         if self.0.len() < n {
             return Err(RecipeError::Malformed);
@@ -387,6 +410,7 @@ impl<'a> Rd<'a> {
     }
 }
 
+/// The pull in the two low bits of a source's `b` byte.
 fn pull_from(v: u8) -> Pull {
     match v & 3 {
         1 => Pull::Up,
@@ -395,6 +419,7 @@ fn pull_from(v: u8) -> Pull {
     }
 }
 
+/// The two-bit code of a pull.
 fn pull_to(p: Pull) -> u8 {
     match p {
         Pull::None => 0,
@@ -404,6 +429,7 @@ fn pull_to(p: Pull) -> u8 {
 }
 
 impl Input {
+    /// The input type and its two parameter bytes in the recipe format.
     fn code(&self) -> (u8, u8, u8) {
         match *self {
             Input::Battery => (1, 0, 0),
@@ -427,6 +453,8 @@ impl Input {
         }
     }
 
+    /// The input for a type and two parameter bytes, `Invalid` for unknown or out-of-range ones. An I2C source is
+    /// only a placeholder until the tail is read.
     fn from_code(t: u8, a: u8, b: u8) -> Result<Input, RecipeError> {
         Ok(match t {
             1 => Input::Battery,
@@ -445,8 +473,9 @@ impl Input {
 
 impl Recipe {
     /// Which board hardware the recipe needs at start-up: bit 0 = the I2C bus,
-    /// bit 1 = the analogue input. A board that sets these up at boot
-    /// restarts when a new recipe needs a different set.
+    /// bit 1 = the analogue input, bits 2-7 = a checksum of the wake pins (two
+    /// different sets can give the same one). A board that sets these up at boot
+    /// restarts when the plan of a new recipe differs.
     pub fn pin_plan(&self) -> u8 {
         let mut plan = 0;
         let mut wake = 0u8;
@@ -585,6 +614,7 @@ impl Recipe {
         Ok(())
     }
 
+    /// Encodes the recipe, at most `MAX_RECIPE` bytes. Errors: whatever `validate` refuses, or `TooLarge`.
     pub fn to_bytes(&self) -> Result<Vec<u8, MAX_RECIPE>, RecipeError> {
         self.validate()?;
         let mut v: Vec<u8, MAX_RECIPE> = Vec::new();
@@ -670,6 +700,8 @@ impl Recipe {
         Ok(v)
     }
 
+    /// Decodes and validates recipe bytes; trailing bytes, unused I2C descriptions and unknown tail tags are
+    /// refused.
     pub fn from_bytes(b: &[u8]) -> Result<Recipe, RecipeError> {
         if b.len() > MAX_RECIPE {
             return Err(RecipeError::TooLarge);
@@ -804,6 +836,7 @@ pub enum Effect {
     SetOut { src: u8, on: bool },
 }
 
+/// What the engine remembers about one rule between cycles.
 #[derive(Clone, Copy, Default)]
 struct RuleState {
     active: bool,
@@ -831,10 +864,12 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// An engine for `recipe` with no rule active.
     pub fn new(recipe: Recipe) -> Self {
         Engine { recipe, st: [RuleState::default(); MAX_RULES], interval_override: None }
     }
 
+    /// The recipe being run.
     pub fn recipe(&self) -> &Recipe {
         &self.recipe
     }
@@ -1043,12 +1078,14 @@ pub struct Sample {
 pub const OP_READINGS: u8 = 1;
 pub const OP_ALARM: u8 = 2;
 
+/// A decoded sensor message: readings or an alarm.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Message {
     Readings { seq: u8, samples: Vec<Sample, 8> },
     Alarm { rule: u8, raised: bool, age_s: u16, value: Value, text: Vec<u8, 48> },
 }
 
+/// Appends `v` as a zigzag varint; false if the message is full.
 fn put_varint(out: &mut Vec<u8, MAX_MSG>, v: i32) -> bool {
     let mut z = ((v << 1) ^ (v >> 31)) as u32;
     loop {
@@ -1064,6 +1101,7 @@ fn put_varint(out: &mut Vec<u8, MAX_MSG>, v: i32) -> bool {
     }
 }
 
+/// Reads a zigzag varint and advances `b`; `None` if it is cut short or longer than 5 bytes.
 fn get_varint(b: &mut &[u8]) -> Option<i32> {
     let mut z = 0u32;
     for shift in (0..35).step_by(7) {
@@ -1115,6 +1153,8 @@ pub fn encode_alarm(rule: u8, raised: bool, age_s: u16, v: Value, text: &str) ->
     out
 }
 
+/// Reads a READINGS or ALARM message (without the content type byte); `None` for anything else or a malformed one.
+/// Alarm text is cut at 48 bytes.
 pub fn decode(msg: &[u8]) -> Option<Message> {
     let (&op, mut b) = msg.split_first()?;
     match op {
@@ -1182,7 +1222,7 @@ pub mod op {
     /// `slot (1)`.
     pub const REMOVE_OWNER: u8 = 7;
     pub const GET_OWNERS: u8 = 8;
-    /// `output (1) | state (1: on, 0: off) | seconds (u16 LE, optional)`: switches output `output`. Without
+    /// `output (1) | state (1: on, 0: off) | seconds (u16 little endian, optional)`: switches output `output`. Without
     /// seconds it stays on for the output's default time; 0 seconds means until switched off. Owners only.
     pub const SET_OUTPUT: u8 = 9;
     /// `index (1) | count (1) | bytes`: `ADD_OWNER`'s data in pieces of at most [`super::OWNER_PIECE`] bytes, because
@@ -1192,7 +1232,7 @@ pub mod op {
     pub const ADD_OWNER_PIECE: u8 = 10;
     /// Host: the sensors it knows (`EV_LIST`).
     pub const LIST: u8 = 0x81;
-    /// Host: `node (16) | channel (1) | from (u32 LE, Unix s) | to (u32)`.
+    /// Host: `node (16) | channel (1) | from (u32 little endian, epoch seconds) | to (u32)`.
     pub const SERIES: u8 = 0x82;
     /// Host: `scenario (1) | recipe`; runs the recipe on test data.
     pub const SIMULATE: u8 = 0x83;
@@ -1213,7 +1253,7 @@ pub mod op {
     /// Events: a message from a sensor (`sensor::decode`).
     pub const EV_MESSAGE: u8 = 3;
     /// Events: owners, each `slot (1) | person address (16) | list version
-    /// (u32 LE) | devices in the list (1)`.
+    /// (u32 little endian) | devices in the list (1)`.
     pub const EV_OWNERS: u8 = 4;
     pub const EV_LIST: u8 = 0x81;
     pub const EV_SERIES: u8 = 0x82;
@@ -1283,6 +1323,7 @@ pub mod error {
 }
 
 impl RecipeError {
+    /// The `error` value that reports this refusal in a `Status`.
     pub fn code(self) -> u8 {
         match self {
             RecipeError::Malformed => error::MALFORMED,
@@ -1331,6 +1372,7 @@ pub struct Status {
 impl Status {
     pub const LEN: usize = 13;
 
+    /// The status as the 13 bytes of `EV_STATUS`.
     pub fn to_bytes(&self) -> [u8; Self::LEN] {
         let mut b = [0u8; Self::LEN];
         b[0] = self.error;
@@ -1344,6 +1386,7 @@ impl Status {
         b
     }
 
+    /// Reads a status from its first 13 bytes; `None` if there are fewer.
     pub fn from_bytes(b: &[u8]) -> Option<Status> {
         let b = b.get(..Self::LEN)?;
         let u = |i: usize| u16::from_le_bytes([b[i], b[i + 1]]);

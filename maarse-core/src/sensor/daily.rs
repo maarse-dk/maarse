@@ -27,6 +27,7 @@ pub struct Field {
     pub little: bool,
 }
 
+/// Lowest, highest, total and count of one number during a day.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct Sum {
     min: i32,
@@ -95,6 +96,7 @@ impl Day {
         b
     }
 
+    /// Reads what `to_bytes` made; `None` unless the length is `DAY_LEN`.
     pub fn from_bytes(b: &[u8]) -> Option<Day> {
         let b: &[u8; DAY_LEN] = b.try_into().ok()?;
         let mut d = Day { start: u32::from_le_bytes(b[..4].try_into().ok()?), ..Day::default() };

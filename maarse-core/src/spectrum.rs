@@ -34,7 +34,7 @@ pub const MOVE_US: u32 = 1_500;
 /// Time for one image calibration.
 pub const CAL_MS: u32 = 4;
 
-/// The two bytes of the SX126x `CalibrateImage` command (the band from 4 x `.0` to 4 x `.1` MHz) for a frequency:
+/// The two bytes of the SX126x image calibration command (the band from 4 x `.0` to 4 x `.1` MHz) for a frequency:
 /// the datasheet's bands, and blocks of 20 MHz between them.
 pub fn image_cal(khz: u32) -> (u8, u8) {
     match khz {

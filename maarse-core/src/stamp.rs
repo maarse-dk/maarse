@@ -1,4 +1,5 @@
-//! Proof of work ("stamp") on announces and path requests.
+//! Proof of work ("stamp") on announces, path requests, key requests, mail
+//! syncs and deposits.
 //!
 //! Inspired by Reticulum 1.6. A stamp is a nonce such that
 //!
@@ -6,8 +7,9 @@
 //! SHA-256("maarse/stamp" | version | packet type | destination | binding | nonce)
 //! ```
 //!
-//! has at least `D` leading zero bits. The hash input is at most 50 bytes, so
-//! it fits in one SHA-256 block: verification costs one block compression.
+//! has at least `D` leading zero bits. For announces and path requests the hash
+//! input is at most 50 bytes, so it fits in one SHA-256 block: verification
+//! costs one block compression.
 //! Making a stamp costs `2^D` attempts on average.
 //!
 //! The stamp is at the end of the payload and is [`STAMP_LEN`] bytes:
@@ -23,6 +25,8 @@
 //! * `PathRequest`: the destination (the target) and the reply token (the payload's
 //!   first 16 bytes, random per request). The sender is not in
 //!   the packet, so it cannot be bound.
+//! * `KeyRequest`, `MailSync`, `Deposit`: the destination and the whole payload
+//!   before the stamp.
 //!
 //! The difficulty is a constant per packet type and stamp version. The version
 //! is in the stamp, so it can be raised later: a new version gets a higher
@@ -67,6 +71,7 @@ pub const PATH_REQUEST_BITS: u32 = 8;
 
 const DOMAIN: &[u8] = b"maarse/stamp";
 
+/// Why a stamp was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StampError {
     /// The payload is too short for stamp and binding.
@@ -107,6 +112,7 @@ fn binding(ptype: PacketType, body: &[u8]) -> Option<&[u8]> {
     }
 }
 
+/// The hash state over everything in a stamp's input except the nonce.
 fn prefix(version: u8, ptype: PacketType, dest: &Address, binding: &[u8]) -> Sha256 {
     let mut h = Sha256::new();
     h.update(DOMAIN);

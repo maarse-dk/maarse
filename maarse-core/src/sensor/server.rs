@@ -14,6 +14,7 @@ pub const OP_SEALED: u8 = 6;
 pub const MIN_GAP_S: u32 = 600;
 pub const LINK_MAX: usize = 48 + MAX_FIELDS * 4;
 
+/// Where a sensor sends its readings, the key it locks them with and what to summarize.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Link {
     pub server: [u8; 16],
@@ -23,6 +24,7 @@ pub struct Link {
 }
 
 impl Link {
+    /// The link as bytes.
     pub fn to_bytes(&self) -> Vec<u8, LINK_MAX> {
         let mut v = Vec::new();
         let _ = v.extend_from_slice(&self.server);
@@ -34,6 +36,7 @@ impl Link {
         v
     }
 
+    /// Reads a link; `None` if it is cut short, uneven or has more than `MAX_FIELDS` fields.
     pub fn from_bytes(b: &[u8]) -> Option<Link> {
         let server = b.get(..16)?.try_into().ok()?;
         let key = b.get(16..48)?.try_into().ok()?;

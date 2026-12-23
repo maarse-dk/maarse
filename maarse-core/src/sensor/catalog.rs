@@ -68,6 +68,8 @@ pub struct I2cDesc {
 }
 
 impl I2cDesc {
+    /// A description for the chip at `addr` that reads two bytes directly and takes them as one unsigned 16-bit
+    /// number.
     pub const fn new(addr: u8) -> I2cDesc {
         I2cDesc {
             addr,
@@ -84,12 +86,15 @@ impl I2cDesc {
         }
     }
 
+    /// The used part of `init`.
     pub fn init_bytes(&self) -> &[u8] {
         &self.init[..self.init_len as usize]
     }
+    /// The used part of `trigger`.
     pub fn trigger_bytes(&self) -> &[u8] {
         &self.trigger[..self.trigger_len as usize]
     }
+    /// The used part of `ptr`.
     pub fn ptr_bytes(&self) -> &[u8] {
         &self.ptr[..self.ptr_len as usize]
     }
@@ -123,6 +128,7 @@ impl I2cDesc {
         if self.crc { self.read_len as usize / 3 * 2 } else { self.read_len as usize }
     }
 
+    /// Whether the address, lengths, wait, field position and set-up commands are all within their limits.
     pub fn validate(&self) -> bool {
         let f = &self.field;
         if !(1..=0x77).contains(&self.addr)

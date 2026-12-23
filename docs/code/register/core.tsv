@@ -1214,620 +1214,620 @@ maarse-core/src/router.rs	is_store	1	function	f5cdd45fc4d8	d934c1bf1422	read	rea
 maarse-core/src/router.rs	parse_path	1	function	d58ab6d19e7d	f92be805bd57	read	reader-core-G		comment
 maarse-core/src/router.rs	reversed	1	function	6ea672812467	46239c26b236	read	reader-core-E		not needed
 maarse-core/src/router.rs	tests	1	module	fcbdaa469a8c	8cc56f39fcda	read	reader-core-G		not needed	Tests of the router.
-maarse-core/src/router.rs	tests::FAR	1	const	c5937848b6bb	c5354324ae6b	listed
-maarse-core/src/router.rs	tests::PATIENCE	1	const	d26a4bf046ac	09dc2d518119	listed
-maarse-core/src/router.rs	tests::PROOF	1	const	930ad1f7f5bd	25aab73bb76a	listed
+maarse-core/src/router.rs	tests::FAR	1	const	c5937848b6bb	c5354324ae6b	read	reader-core-I		not needed	The destination used by the pacing tests.
+maarse-core/src/router.rs	tests::PATIENCE	1	const	d26a4bf046ac	09dc2d518119	read	reader-core-I		not needed	The time after which an unacknowledged paced message stops holding the next one back.
+maarse-core/src/router.rs	tests::PROOF	1	const	930ad1f7f5bd	25aab73bb76a	read	reader-core-I		not needed	A fixed proof value used by the tests that follow.
 maarse-core/src/router.rs	tests::R	1	type	b60860e6be07	73155094bef2	read	reader-core-G		not needed	Router type used by the tests.
-maarse-core/src/router.rs	tests::REP	1	const	12a4b787df71	5a37a684a8af	listed
-maarse-core/src/router.rs	tests::a_bundle_is_acknowledged_only_with_the_signature	1	function	bbc06bc8eff4	c20126915528	listed
-maarse-core/src/router.rs	tests::a_carried_message_is_known_to_be_carried	1	function	a158cbe083cf	6c9cb4f07ff7	listed
-maarse-core/src/router.rs	tests::a_carried_message_is_not_carried_again_after_its_lifetime	1	function	5647830c5e7d	15217172276c	listed
-maarse-core/src/router.rs	tests::a_client_does_not_answer	1	function	fc9e3b4ae802	58518884ec91	listed
-maarse-core/src/router.rs	tests::a_delivered_notice_removes_the_routed_copy_too	1	function	9346e5420529	765d935892d3	listed
-maarse-core/src/router.rs	tests::a_deposit_to_store_is_acknowledged_only_when_stored	1	function	426b539ef4f8	8318656b7653	listed
-maarse-core/src/router.rs	tests::a_deposited_message_is_sent_once_when_its_recipient_is_found_and_never_by_time	1	function	1c4bf54d3c22	660dc3c746c8	listed
+maarse-core/src/router.rs	tests::REP	1	const	12a4b787df71	5a37a684a8af	read	reader-core-I		not needed	Path ID of the repeater used in the hello and edge bridge tests.
+maarse-core/src/router.rs	tests::a_bundle_is_acknowledged_only_with_the_signature	1	function	bbc06bc8eff4	c20126915528	read	reader-core-I		not needed	A mail bundle is acknowledged only with the app's signature, which the post office then has to accept.
+maarse-core/src/router.rs	tests::a_carried_message_is_known_to_be_carried	1	function	a158cbe083cf	6c9cb4f07ff7	read	reader-core-I		not needed	A node knows which messages it is carrying.
+maarse-core/src/router.rs	tests::a_carried_message_is_not_carried_again_after_its_lifetime	1	function	5647830c5e7d	15217172276c	read	reader-core-I		not needed	A carried message is not carried again after its lifetime ends.
+maarse-core/src/router.rs	tests::a_client_does_not_answer	1	function	fc9e3b4ae802	58518884ec91	read	reader-core-I		not needed	A client does not answer a scan.
+maarse-core/src/router.rs	tests::a_delivered_notice_removes_the_routed_copy_too	1	function	9346e5420529	765d935892d3	read	reader-core-I		not needed	A delivery notice also removes the copy waiting for a route.
+maarse-core/src/router.rs	tests::a_deposit_to_store_is_acknowledged_only_when_stored	1	function	426b539ef4f8	8318656b7653	read	reader-core-I		not needed	A deposit to store is acknowledged only once the app stored it; a refused one is offered again.
+maarse-core/src/router.rs	tests::a_deposited_message_is_sent_once_when_its_recipient_is_found_and_never_by_time	1	function	1c4bf54d3c22	660dc3c746c8	read	reader-core-I		not needed	A post office copy is sent once when its recipient turns up, never on a timer.
 maarse-core/src/router.rs	tests::a_direct_probe_ignores_the_known_route_and_is_never_passed_on	1	function	c736cb88be0a	4d85ed9dd522	read	reader-core-G		not needed	A direct probe ignores the known route and is not passed on.
-maarse-core/src/router.rs	tests::a_forged_delivered_notice_does_not_stop_the_sender	1	function	0e0f207ed25c	ec9b1982e602	listed
-maarse-core/src/router.rs	tests::a_forwarding_loop_between_anchors_ends	1	function	8201e5683f96	3381afbe90cf	listed
-maarse-core/src/router.rs	tests::a_held_node_does_not_take_a_bundle	1	function	9f59205b60c8	6808f4256b35	listed
-maarse-core/src/router.rs	tests::a_late_acknowledgement_leaves_other_messages_waiting_for_the_route	1	function	474b920824bf	86713e64de48	listed
-maarse-core/src/router.rs	tests::a_late_acknowledgement_removes_the_queued_resend	1	function	097d232e556b	fd43b8bf155e	listed
-maarse-core/src/router.rs	tests::a_late_copy_gets_the_same_answer_after_the_duplicate_filter_forgot_it	1	function	d901f85c15d1	ecc9b189547c	listed
-maarse-core/src/router.rs	tests::a_late_reply_confirms_only_the_message_its_request_carried	1	function	d49ac1ad2190	ed4b8999c8b3	listed
-maarse-core/src/router.rs	tests::a_late_reply_still_confirms_the_message_it_did_carry	1	function	96b85105b0a6	54335268be47	listed
-maarse-core/src/router.rs	tests::a_message_at_a_post_office_is_not_sent_again	1	function	6d96b6f76b90	fd39f6f34e25	listed
-maarse-core/src/router.rs	tests::a_message_sent_again_by_the_application_is_carried_for_a_new_time_only	1	function	9f7d9492614b	728078ecd671	listed
-maarse-core/src/router.rs	tests::a_message_the_app_cannot_open_is_never_acknowledged	1	function	f0520fe8ee10	b8dff2aab239	listed
-maarse-core/src/router.rs	tests::a_message_with_proof_is_acknowledged_on_the_first_and_later_sends	1	function	0e758c3d09c4	45ba0a44f441	listed
-maarse-core/src/router.rs	tests::a_message_without_an_acknowledgement_does_not_hold_the_others_up_long	1	function	b772cf721f0a	ee64574c5d71	listed
-maarse-core/src/router.rs	tests::a_moving_neighbour_keeps_the_short_time	1	function	60b4b43ec013	a9f36e5d9670	listed
-maarse-core/src/router.rs	tests::a_moving_node_keeps_the_short_times	1	function	e7b7215b23c3	fcf9db9f9da5	listed
-maarse-core/src/router.rs	tests::a_next_hop_that_answers_the_scan_is_kept	1	function	6beafe13e221	4a4efb8b7b66	listed
+maarse-core/src/router.rs	tests::a_forged_delivered_notice_does_not_stop_the_sender	1	function	0e0f207ed25c	ec9b1982e602	read	reader-core-I		not needed	A forged delivery notice leaves the message carried; only a notice with the proof stops the sender.
+maarse-core/src/router.rs	tests::a_forwarding_loop_between_anchors_ends	1	function	8201e5683f96	3381afbe90cf	read	reader-core-I		not needed	A forwarding loop between two anchors dies, and an immediate return is not forwarded.
+maarse-core/src/router.rs	tests::a_held_node_does_not_take_a_bundle	1	function	9f59205b60c8	6808f4256b35	read	reader-core-I		not needed	A held node does not take a mail bundle.
+maarse-core/src/router.rs	tests::a_late_acknowledgement_leaves_other_messages_waiting_for_the_route	1	function	474b920824bf	86713e64de48	read	reader-core-I		not needed	A late acknowledgement leaves other messages waiting for the same route.
+maarse-core/src/router.rs	tests::a_late_acknowledgement_removes_the_queued_resend	1	function	097d232e556b	fd43b8bf155e	read	reader-core-I		not needed	A late acknowledgement removes the queued resend and its path request.
+maarse-core/src/router.rs	tests::a_late_copy_gets_the_same_answer_after_the_duplicate_filter_forgot_it	1	function	d901f85c15d1	ecc9b189547c	read	reader-core-I		not needed	A late copy gets the same proof again after the duplicate filter forgot the packet.
+maarse-core/src/router.rs	tests::a_late_reply_confirms_only_the_message_its_request_carried	1	function	d49ac1ad2190	ed4b8999c8b3	read	reader-core-I		not needed	A late reply to a bare request does not acknowledge the message a lost repeat carried.
+maarse-core/src/router.rs	tests::a_late_reply_still_confirms_the_message_it_did_carry	1	function	96b85105b0a6	54335268be47	read	reader-core-I		not needed	A late reply acknowledges the message only when the answered request carried it.
+maarse-core/src/router.rs	tests::a_message_at_a_post_office_is_not_sent_again	1	function	6d96b6f76b90	fd39f6f34e25	read	reader-core-I		not needed	A message left at a post office is not resent, but a late acknowledgement still counts.
+maarse-core/src/router.rs	tests::a_message_sent_again_by_the_application_is_carried_for_a_new_time_only	1	function	9f7d9492614b	728078ecd671	read	reader-core-I		not needed	A message sent again by the app gets a new carry time that also ends.
+maarse-core/src/router.rs	tests::a_message_the_app_cannot_open_is_never_acknowledged	1	function	f0520fe8ee10	b8dff2aab239	read	reader-core-I		not needed	A message the app cannot open is never acknowledged.
+maarse-core/src/router.rs	tests::a_message_with_proof_is_acknowledged_on_the_first_and_later_sends	1	function	0e758c3d09c4	45ba0a44f441	read	reader-core-I		not needed	The proof comes back both for the first send in a path request and for a later send along the route.
+maarse-core/src/router.rs	tests::a_message_without_an_acknowledgement_does_not_hold_the_others_up_long	1	function	b772cf721f0a	ee64574c5d71	read	reader-core-I		not needed	A paced message without an acknowledgement holds the next one back only for the patience time.
+maarse-core/src/router.rs	tests::a_moving_neighbour_keeps_the_short_time	1	function	60b4b43ec013	a9f36e5d9670	read	reader-core-I		not needed	A moving neighbor is remembered only for the short window.
+maarse-core/src/router.rs	tests::a_moving_node_keeps_the_short_times	1	function	e7b7215b23c3	fcf9db9f9da5	read	reader-core-I		not needed	A moving node uses the short windows.
+maarse-core/src/router.rs	tests::a_next_hop_that_answers_the_scan_is_kept	1	function	6beafe13e221	4a4efb8b7b66	read	reader-core-I		not needed	A next hop that answers the scan is kept.
 maarse-core/src/router.rs	tests::a_node_with_few_neighbours_forwards_every_path_request	1	function	11e7ae4361be	f615c90826ac	read	reader-core-G		not needed	A node with few neighbours forwards every path request.
-maarse-core/src/router.rs	tests::a_path_request_for_a_queued_message_is_not_pushed_out	1	function	344deff2df23	2a9e32c54e16	listed
-maarse-core/src/router.rs	tests::a_path_request_without_a_forwarder_scans	1	function	9e74eb34092e	1da51d4987bb	listed
-maarse-core/src/router.rs	tests::a_post_office_that_does_not_answer_gives_way_to_another_one	1	function	0ddd47ebe19c	879badc6247a	listed
-maarse-core/src/router.rs	tests::a_proof_is_still_required_after_many_newer_messages	1	function	4d3efa5810fd	634dba07012a	listed
-maarse-core/src/router.rs	tests::a_queued_message_keeps_its_path_request_when_many_are_open	1	function	2315b9bc45d0	8f86330a4626	listed
-maarse-core/src/router.rs	tests::a_refused_bundle_is_given_to_the_app_again	1	function	478a31ca22a8	a0cf32a127a3	listed
-maarse-core/src/router.rs	tests::a_reliable_link_or_an_acknowledgement_ends_the_hop_retries	1	function	8e5b8c356e8f	279e256ca187	listed
-maarse-core/src/router.rs	tests::a_repeated_acknowledgement_counts_for_a_message_awaited_again	1	function	b1d1b2819021	7c90d9c2d3de	listed
-maarse-core/src/router.rs	tests::a_repeater_answers_a_scan_with_how_well_it_heard	1	function	ef7957376d05	3fc0f3b00bf0	listed
-maarse-core/src/router.rs	tests::a_repeater_that_appears_is_told_once	1	function	b440c9f102ee	13bbe2ad4506	listed
-maarse-core/src/router.rs	tests::a_resend_that_does_not_fit_leaves_the_queued_messages_their_request	1	function	5e8d5852f8b0	9ad8f0d76138	listed
-maarse-core/src/router.rs	tests::a_resent_deposit_is_the_same_packet	1	function	68d401ae0055	2e7943422ecc	listed
-maarse-core/src/router.rs	tests::a_route_is_found_although_the_first_message_cannot_be_opened	1	function	96cc88704ac6	9696a3aff9bb	listed
-maarse-core/src/router.rs	tests::a_scan_answer_with_our_mail_sets_the_hint	1	function	74a4ab5a34b5	8a57e7f79d4f	listed
-maarse-core/src/router.rs	tests::a_scan_under_another_name_is_answered_but_not_remembered	1	function	90d882450d08	e88dedc20036	listed
-maarse-core/src/router.rs	tests::a_send_by_the_application_gets_its_own_resends	1	function	839dc85f4d76	85164131ef60	listed
-maarse-core/src/router.rs	tests::a_send_just_before_the_carry_time_ends_is_not_dropped_with_a_route	1	function	b88bdd2f2249	129ce47809fa	listed
-maarse-core/src/router.rs	tests::a_send_just_before_the_carry_time_ends_is_not_dropped_without_a_route	1	function	1b573b3d3d0b	934346ea3550	listed
-maarse-core/src/router.rs	tests::a_silent_next_hop_is_forgotten_and_scanned_for	1	function	c52bef5891a2	791e29c96194	listed
-maarse-core/src/router.rs	tests::a_waiting_message_is_not_resent_and_gets_its_turn_when_one_is_given_up	1	function	63cf84d7d788	939b24ae969b	listed
-maarse-core/src/router.rs	tests::a_waiting_message_left_at_a_post_office_is_not_sent	1	function	081495d8447a	0f06e8cef176	listed
-maarse-core/src/router.rs	tests::a_wanted_message_is_given_up_after_the_window_and_others_are_not_kept	1	function	cc7905484fcd	da1155973957	listed
-maarse-core/src/router.rs	tests::a_wanted_message_is_tried_for_hours_and_arrives_when_the_recipient_is_back	1	function	a8369e07f0b6	113bc8445bdd	listed
+maarse-core/src/router.rs	tests::a_path_request_for_a_queued_message_is_not_pushed_out	1	function	344deff2df23	2a9e32c54e16	read	reader-core-I		not needed	A trace is not sent when it would push out a path request a queued message needs.
+maarse-core/src/router.rs	tests::a_path_request_without_a_forwarder_scans	1	function	9e74eb34092e	1da51d4987bb	read	reader-core-I		not needed	A path request without a known forwarder also sends a scan.
+maarse-core/src/router.rs	tests::a_post_office_that_does_not_answer_gives_way_to_another_one	1	function	0ddd47ebe19c	879badc6247a	read	reader-core-I		not needed	A silent post office gives way to another one until its next hello.
+maarse-core/src/router.rs	tests::a_proof_is_still_required_after_many_newer_messages	1	function	4d3efa5810fd	634dba07012a	read	reader-core-I		not needed	Each of MAX_AWAIT messages still requires its own proof after newer ones.
+maarse-core/src/router.rs	tests::a_queued_message_keeps_its_path_request_when_many_are_open	1	function	2315b9bc45d0	8f86330a4626	read	reader-core-I		not needed	Open traces do not take the place of a queued message's path request.
+maarse-core/src/router.rs	tests::a_refused_bundle_is_given_to_the_app_again	1	function	478a31ca22a8	a0cf32a127a3	read	reader-core-I		not needed	A refused bundle gets no signature and is handed to the app again on the next copy.
+maarse-core/src/router.rs	tests::a_reliable_link_or_an_acknowledgement_ends_the_hop_retries	1	function	8e5b8c356e8f	279e256ca187	read	reader-core-I		not needed	A reliable link to the next hop, or the returning acknowledgement, ends the hop retries.
+maarse-core/src/router.rs	tests::a_repeated_acknowledgement_counts_for_a_message_awaited_again	1	function	b1d1b2819021	7c90d9c2d3de	read	reader-core-I		not needed	A repeated acknowledgement counts again for the same text sent again.
+maarse-core/src/router.rs	tests::a_repeater_answers_a_scan_with_how_well_it_heard	1	function	ef7957376d05	3fc0f3b00bf0	read	reader-core-I		not needed	A repeater answers a scan after a delay with the signal it heard.
+maarse-core/src/router.rs	tests::a_repeater_that_appears_is_told_once	1	function	b440c9f102ee	13bbe2ad4506	read	reader-core-I		not needed	A repeater that appears, or returns after long silence, is reported once.
+maarse-core/src/router.rs	tests::a_resend_that_does_not_fit_leaves_the_queued_messages_their_request	1	function	5e8d5852f8b0	9ad8f0d76138	read	reader-core-I		not needed	A resend that does not fit the queue leaves the queued messages their path request.
+maarse-core/src/router.rs	tests::a_resent_deposit_is_the_same_packet	1	function	68d401ae0055	2e7943422ecc	read	reader-core-I		not needed	A resent deposit is the same bytes, is delivered once and is acknowledged.
+maarse-core/src/router.rs	tests::a_route_is_found_although_the_first_message_cannot_be_opened	1	function	96cc88704ac6	9696a3aff9bb	read	reader-core-I		not needed	One path request attempt goes without the message, so a route is found even if the recipient cannot open it.
+maarse-core/src/router.rs	tests::a_scan_answer_with_our_mail_sets_the_hint	1	function	74a4ab5a34b5	8a57e7f79d4f	read	reader-core-I		not needed	A scan answer naming our mail sets the mail hint.
+maarse-core/src/router.rs	tests::a_scan_under_another_name_is_answered_but_not_remembered	1	function	90d882450d08	e88dedc20036	read	reader-core-I		not needed	A scan under an alias is answered but the alias is not remembered as a neighbor.
+maarse-core/src/router.rs	tests::a_send_by_the_application_gets_its_own_resends	1	function	839dc85f4d76	85164131ef60	read	reader-core-I		not needed	A send by the application resets the resend count of a carried message.
+maarse-core/src/router.rs	tests::a_send_just_before_the_carry_time_ends_is_not_dropped_with_a_route	1	function	b88bdd2f2249	129ce47809fa	read	reader-core-I		not needed	A send just before the carry time ends is delivered when there is a route.
+maarse-core/src/router.rs	tests::a_send_just_before_the_carry_time_ends_is_not_dropped_without_a_route	1	function	1b573b3d3d0b	934346ea3550	read	reader-core-I		not needed	A send just before the carry time ends is delivered when there is no route.
+maarse-core/src/router.rs	tests::a_silent_next_hop_is_forgotten_and_scanned_for	1	function	c52bef5891a2	791e29c96194	read	reader-core-I		not needed	A silent next hop is forgotten and a scan is sent.
+maarse-core/src/router.rs	tests::a_waiting_message_is_not_resent_and_gets_its_turn_when_one_is_given_up	1	function	63cf84d7d788	939b24ae969b	read	reader-core-I		not needed	A held paced message is not resent and is sent when there is room.
+maarse-core/src/router.rs	tests::a_waiting_message_left_at_a_post_office_is_not_sent	1	function	081495d8447a	0f06e8cef176	read	reader-core-I		not needed	A waiting message left at a post office is skipped.
+maarse-core/src/router.rs	tests::a_wanted_message_is_given_up_after_the_window_and_others_are_not_kept	1	function	cc7905484fcd	da1155973957	read	reader-core-I		not needed	A wanted message is given up after the retry window; other messages are not kept.
+maarse-core/src/router.rs	tests::a_wanted_message_is_tried_for_hours_and_arrives_when_the_recipient_is_back	1	function	a8369e07f0b6	113bc8445bdd	read	reader-core-I		not needed	A message the app wants delivered is kept for hours and arrives when the recipient returns.
 maarse-core/src/router.rs	tests::about_four_fifths_of_path_requests_are_forwarded_where_there_are_other_neighbours	1	function	6ec15b669ec1	693e2b514c5b	read	reader-core-G		not needed	About four fifths of path requests are forwarded with other neighbours.
-maarse-core/src/router.rs	tests::ack	1	function	978493906b4b	c16a621147df	listed
-maarse-core/src/router.rs	tests::acked	1	function	26ed796fa2c6	e395c6d5ae94	listed
-maarse-core/src/router.rs	tests::after_announce_says_mail_is_waiting	1	function	39cdb30260ec	7c913691090d	listed
-maarse-core/src/router.rs	tests::an_acknowledgement_for_nothing_awaited_is_not_counted_twice	1	function	dcd3a4c6e9e3	9f72b27fbaad	listed
-maarse-core/src/router.rs	tests::an_acknowledgement_just_after_the_carry_lifetime_still_counts	1	function	ef1ac3136d60	8cb60894198e	listed
-maarse-core/src/router.rs	tests::an_anchor_forwards_the_resend_of_a_lost_message	1	function	5d9e604798ff	1366f904f3d6	listed
-maarse-core/src/router.rs	tests::an_anchor_passes_the_repeated_acknowledgement_back	1	function	45f40fc6a6c5	16ef78e91a09	listed
-maarse-core/src/router.rs	tests::an_answer_says_whether_the_node_moves	1	function	d7bad6c46c3a	cf39461b1d70	listed
-maarse-core/src/router.rs	tests::an_event_sends_one_hello_at_most_once_a_minute	1	function	06affafcccd4	dd024ed9ff4b	listed
-maarse-core/src/router.rs	tests::an_old_sender_is_acknowledged_by_a_recipient_with_app_acks	1	function	bd7e0298c985	2135c3a6c4bd	listed
-maarse-core/src/router.rs	tests::an_unanswered_deposit_is_not_sent_for_ever	1	function	5943465f8f7b	3618559ee486	listed
+maarse-core/src/router.rs	tests::ack	1	function	978493906b4b	c16a621147df	read	reader-core-I		not needed	Test helper: acknowledges a message and returns the data packets then sent.
+maarse-core/src/router.rs	tests::acked	1	function	26ed796fa2c6	e395c6d5ae94	read	reader-core-I		not needed	Whether node 0 got the acknowledgement for the message among the events.
+maarse-core/src/router.rs	tests::after_announce_says_mail_is_waiting	1	function	39cdb30260ec	7c913691090d	read	reader-core-I		not needed	After an announce a post office says mail is waiting, once.
+maarse-core/src/router.rs	tests::an_acknowledgement_for_nothing_awaited_is_not_counted_twice	1	function	dcd3a4c6e9e3	9f72b27fbaad	read	reader-core-I		not needed	An acknowledgement for a message no longer awaited is not reported twice.
+maarse-core/src/router.rs	tests::an_acknowledgement_just_after_the_carry_lifetime_still_counts	1	function	ef1ac3136d60	8cb60894198e	read	reader-core-I		not needed	An acknowledgement just after the carry lifetime still counts.
+maarse-core/src/router.rs	tests::an_anchor_forwards_the_resend_of_a_lost_message	1	function	5d9e604798ff	1366f904f3d6	read	reader-core-I		not needed	An anchor forwards the resend of a lost deposit.
+maarse-core/src/router.rs	tests::an_anchor_passes_the_repeated_acknowledgement_back	1	function	45f40fc6a6c5	16ef78e91a09	read	reader-core-I		not needed	An anchor passes a repeated acknowledgement back.
+maarse-core/src/router.rs	tests::an_answer_says_whether_the_node_moves	1	function	d7bad6c46c3a	cf39461b1d70	read	reader-core-I		not needed	A scan answer says whether the node moves.
+maarse-core/src/router.rs	tests::an_event_sends_one_hello_at_most_once_a_minute	1	function	06affafcccd4	dd024ed9ff4b	read	reader-core-I		not needed	A role change sends one hello, at most once a minute.
+maarse-core/src/router.rs	tests::an_old_sender_is_acknowledged_by_a_recipient_with_app_acks	1	function	bd7e0298c985	2135c3a6c4bd	read	reader-core-I		not needed	A sender expecting no proof is still acknowledged by a recipient with app acks.
+maarse-core/src/router.rs	tests::an_unanswered_deposit_is_not_sent_for_ever	1	function	5943465f8f7b	3618559ee486	read	reader-core-I		not needed	An unanswered deposit is sent in one version only and given up.
 maarse-core/src/router.rs	tests::anchors_carry_messages_beyond_twelve_hops	1	function	6deeeb6d85ce	53f0aea756d6	read	reader-core-G		not needed	Anchors carry messages beyond twelve hops.
-maarse-core/src/router.rs	tests::answer	1	function	796226fcd581	ac906acdef32	listed
-maarse-core/src/router.rs	tests::answers_stop_when_somebody_keeps_asking	1	function	1c4cd837318f	fa78ab12fd3d	listed
-maarse-core/src/router.rs	tests::app_sends_a_carried_message_again	1	function	b9e7b353783d	c01ce6a9287a	listed
-maarse-core/src/router.rs	tests::at_most_a_window_of_messages_is_on_its_way	1	function	8497f96cae82	c023ee9f6ebc	listed
-maarse-core/src/router.rs	tests::boundary_lets_a_repeated_inward_request_through	1	function	decca0669fef	fc6a7daf33ae	listed
-maarse-core/src/router.rs	tests::carry_hands_off_and_delivers	1	function	a4cebec1ee35	e4982615e5f8	listed
+maarse-core/src/router.rs	tests::answer	1	function	796226fcd581	ac906acdef32	read	reader-core-I		not needed	Test helper: the destination's reply to a path request.
+maarse-core/src/router.rs	tests::answers_stop_when_somebody_keeps_asking	1	function	1c4cd837318f	fa78ab12fd3d	read	reader-core-I		not needed	Answers to an asker that keeps asking are limited to the refill rate and resume after a quiet spell.
+maarse-core/src/router.rs	tests::app_sends_a_carried_message_again	1	function	b9e7b353783d	c01ce6a9287a	read	reader-core-I		not needed	Test helper: the app sends the same bytes again just before the carry time ends and that copy is lost.
+maarse-core/src/router.rs	tests::at_most_a_window_of_messages_is_on_its_way	1	function	8497f96cae82	c023ee9f6ebc	read	reader-core-I		not needed	At most PACE_WINDOW paced messages are on their way.
+maarse-core/src/router.rs	tests::boundary_lets_a_repeated_inward_request_through	1	function	decca0669fef	fc6a7daf33ae	read	reader-core-I		not needed	A boundary relay drops an inward path request once and lets the repeated one through.
+maarse-core/src/router.rs	tests::carry_hands_off_and_delivers	1	function	a4cebec1ee35	e4982615e5f8	read	reader-core-I		not needed	A carried message is handed to another relay, delivered once and expires.
 maarse-core/src/router.rs	tests::channel_delivered_to_subscribers_and_limited_in_scope	1	function	e14e9df8b921	647e3baacf83	read	reader-core-G		not needed	A channel message reaches subscribers and stops at its hop limit.
 maarse-core/src/router.rs	tests::clients_do_not_forward	1	function	320f1732771a	f05aca3b24a6	read	reader-core-G		not needed	Clients do not forward.
-maarse-core/src/router.rs	tests::data_sent	1	function	ffaf47cc4b6d	0e63365ac591	listed
-maarse-core/src/router.rs	tests::dead_last_repeater_is_bypassed_to_the_destination	1	function	370450e82a91	1c1a3c1c8d2b	listed
-maarse-core/src/router.rs	tests::dead_next_hop_is_bypassed	1	function	702ff1c91e29	a0320d7b4165	listed
-maarse-core/src/router.rs	tests::delivered_notice_stops_carriers_and_acks_the_sender	1	function	f10fd2e99549	06bb4091814d	listed
+maarse-core/src/router.rs	tests::data_sent	1	function	ffaf47cc4b6d	0e63365ac591	read	reader-core-I		not needed	Test helper: the message IDs of the data packets among the actions.
+maarse-core/src/router.rs	tests::dead_last_repeater_is_bypassed_to_the_destination	1	function	370450e82a91	1c1a3c1c8d2b	read	reader-core-I		not needed	A silent last repeater is bypassed by sending straight to the destination.
+maarse-core/src/router.rs	tests::dead_next_hop_is_bypassed	1	function	702ff1c91e29	a0320d7b4165	read	reader-core-I		not needed	A silent next hop is skipped for a later node we hear, and used again once heard.
+maarse-core/src/router.rs	tests::delivered_notice_stops_carriers_and_acks_the_sender	1	function	f10fd2e99549	06bb4091814d	read	reader-core-I		not needed	A delivery notice makes carriers drop their copies and acknowledges the sender.
 maarse-core/src/router.rs	tests::destination_overhearing_early_still_gets_final_copy	1	function	cf3dc69e2146	964c4db6083e	read	reader-core-G		not needed	The destination still gets the final copy after overhearing early.
-maarse-core/src/router.rs	tests::destination_prefers_a_strong_last_hop	1	function	1b7e3a91e741	5205ee106e3e	listed
+maarse-core/src/router.rs	tests::destination_prefers_a_strong_last_hop	1	function	1b7e3a91e741	5205ee106e3e	read	reader-core-I		not needed	The destination answers over the path copy with the stronger last hop.
 maarse-core/src/router.rs	tests::drops_packets_without_valid_stamp	1	function	8d2180476457	cf73c82e46fc	read	reader-core-G		not needed	Packets without a valid stamp are dropped.
 maarse-core/src/router.rs	tests::duplicates_are_dropped	1	function	6e5ac3b6278c	aa8039e05765	read	reader-core-G		not needed	Duplicates are dropped.
-maarse-core/src/router.rs	tests::edge_bridge_ignores_group_copies_but_not_repeater_copies	1	function	ce4887ce4873	05e201b5d8d5	listed
-maarse-core/src/router.rs	tests::edge_bridge_needs_a_repeater_and_an_uncovered_forwarder	1	function	ac6ab42319f3	49a15f98f8ad	listed
-maarse-core/src/router.rs	tests::edge_bridge_trusts_the_neighbors_own_report	1	function	fac822e49191	9623e278c5f1	listed
+maarse-core/src/router.rs	tests::edge_bridge_ignores_group_copies_but_not_repeater_copies	1	function	ce4887ce4873	05e201b5d8d5	read	reader-core-I		not needed	An edge bridge ignores group copies of a flood but cancels on a repeater copy.
+maarse-core/src/router.rs	tests::edge_bridge_needs_a_repeater_and_an_uncovered_forwarder	1	function	ac6ab42319f3	49a15f98f8ad	read	reader-core-I		not needed	A relay is an edge bridge only when it hears a repeater and an uncovered forwarder.
+maarse-core/src/router.rs	tests::edge_bridge_trusts_the_neighbors_own_report	1	function	fac822e49191	9623e278c5f1	read	reader-core-I		not needed	A neighbor's own report of hearing a repeater decides whether a relay is an edge bridge.
 maarse-core/src/router.rs	tests::far_repeaters_forward_first_and_low_battery_waits	1	function	ca47c2916048	5f5c9482a77c	read	reader-core-G		not needed	Far repeaters forward first and low battery waits longer.
 maarse-core/src/router.rs	tests::finds_route_delivers_and_acks_over_two_repeaters	1	function	1a13f9bee175	ced3aad311e9	read	reader-core-G		not needed	A route is found over two repeaters and messages are acknowledged.
 maarse-core/src/router.rs	tests::first_message_rides_along_with_the_path_request	1	function	12129b00cec4	35436fb511dc	read	reader-core-G		not needed	The first message rides along with the path request.
 maarse-core/src/router.rs	tests::flood_is_cancelled_after_hearing_enough_copies	1	function	1583905a1fd8	eb0df06fa507	read	reader-core-G		not needed	A flood is cancelled after hearing a strong copy.
 maarse-core/src/router.rs	tests::forwarded_of_400	1	function	8cdb9f831ee8	aaf60abd1c87	read	reader-core-G		not needed	Counts forwarded path requests out of 400.
-maarse-core/src/router.rs	tests::forwarded_request	1	function	ed715a111a78	4a9799ebde75	listed
-maarse-core/src/router.rs	tests::fragments_need_a_route_and_are_acked	1	function	ceb7d034a15b	6ab47bc06c3a	listed
-maarse-core/src/router.rs	tests::free_slots_after_traces	1	function	ce3f996398c0	02723f893d24	listed
-maarse-core/src/router.rs	tests::giving_up_also_drops_a_message_that_waits_for_a_route	1	function	a2fa14458559	04396dee9780	listed
-maarse-core/src/router.rs	tests::hello_tells_neighbors_role_coverage_and_bridge_choice	1	function	bab91c69d694	ed971647e40b	listed
-maarse-core/src/router.rs	tests::hello_trickle_doubles_and_resets_on_change	1	function	dee7c04125aa	5599a5f69e69	listed
-maarse-core/src/router.rs	tests::hop_is_retransmitted_until_next_repeater_is_heard	1	function	0dd438d50dfe	d8f90df2fbcc	listed
-maarse-core/src/router.rs	tests::hop_retries_give_up	1	function	6d5761e52d0b	377035aa9c98	listed
-maarse-core/src/router.rs	tests::idle	1	function	ef372837bebc	8d39fb88e149	listed
-maarse-core/src/router.rs	tests::key_request_is_delivered_and_forwarded_locally	1	function	b7f7d2587555	92b48e52edcf	listed
-maarse-core/src/router.rs	tests::last_hop_is_not_tracked	1	function	0d7d846cc4a3	f82ecf1e0dbc	listed
-maarse-core/src/router.rs	tests::learned_line	1	function	bf9f8c7edf31	5c5d6216984b	listed
+maarse-core/src/router.rs	tests::forwarded_request	1	function	ed715a111a78	4a9799ebde75	read	reader-core-I		not needed	Test helper: builds a stamped path request to another node, forwarded along path.
+maarse-core/src/router.rs	tests::fragments_need_a_route_and_are_acked	1	function	ceb7d034a15b	6ab47bc06c3a	read	reader-core-I		not needed	A fragment needs a known route and is acknowledged end to end.
+maarse-core/src/router.rs	tests::free_slots_after_traces	1	function	ce3f996398c0	02723f893d24	read	reader-core-I		not needed	Test helper: how many messages the queue still takes after a number of traces have timed out.
+maarse-core/src/router.rs	tests::giving_up_also_drops_a_message_that_waits_for_a_route	1	function	a2fa14458559	04396dee9780	read	reader-core-I		not needed	give_up also removes a message still waiting for a route.
+maarse-core/src/router.rs	tests::hello_tells_neighbors_role_coverage_and_bridge_choice	1	function	bab91c69d694	ed971647e40b	read	reader-core-I		not needed	A hello tells neighbors the sender's role and that it hears a repeater, and is not forwarded.
+maarse-core/src/router.rs	tests::hello_trickle_doubles_and_resets_on_change	1	function	dee7c04125aa	5599a5f69e69	read	reader-core-I		not needed	Hello intervals grow and a role change brings the next one forward.
+maarse-core/src/router.rs	tests::hop_is_retransmitted_until_next_repeater_is_heard	1	function	0dd438d50dfe	d8f90df2fbcc	read	reader-core-I		not needed	A repeater retransmits a routed packet until it hears the next repeater forward it.
+maarse-core/src/router.rs	tests::hop_retries_give_up	1	function	6d5761e52d0b	377035aa9c98	read	reader-core-I		not needed	Hop retries stop after HOP_RETRIES retransmissions.
+maarse-core/src/router.rs	tests::idle	1	function	ef372837bebc	8d39fb88e149	read	reader-core-I		not needed	Test helper: ticks a node up to a time, losing what it sends.
+maarse-core/src/router.rs	tests::key_request_is_delivered_and_forwarded_locally	1	function	b7f7d2587555	92b48e52edcf	read	reader-core-I		not needed	A key request is delivered to the app and forwarded by a repeater.
+maarse-core/src/router.rs	tests::last_hop_is_not_tracked	1	function	0d7d846cc4a3	f82ecf1e0dbc	read	reader-core-I		not needed	The last repeater does not wait to hear a further hop.
+maarse-core/src/router.rs	tests::learned_line	1	function	bf9f8c7edf31	5c5d6216984b	read	reader-core-I		not needed	Test helper: a line with one repeater and the route already learned.
 maarse-core/src/router.rs	tests::line	1	function	c9e9dc6b53e6	8c1b0171b160	read	reader-core-G		not needed	Builds a chain of nodes with anchors at the given places.
 maarse-core/src/router.rs	tests::low_energy_skips_channels_critical_skips_all	1	function	132b11149150	8398af18de1e	read	reader-core-G		not needed	Low battery skips channels, critical skips everything.
-maarse-core/src/router.rs	tests::mail_sync_travels_two_hops_and_hello_names_recipients	1	function	fe458f236b09	f17dafffaaa9	listed
-maarse-core/src/router.rs	tests::missing_ack_repairs_route_and_resends	1	function	b70119e34943	434ff610b916	listed
-maarse-core/src/router.rs	tests::mobile_node_refreshes_old_routes	1	function	c23ea7ef38f3	184b18b3909b	listed
-maarse-core/src/router.rs	tests::new_mail_waiting_sends_one_hello	1	function	153c385dba39	262c733ff265	listed
-maarse-core/src/router.rs	tests::next_sent	1	function	682796769fdc	7a54bd0c59c0	listed
-maarse-core/src/router.rs	tests::no_bypass_without_a_node_in_range	1	function	6fd6d39322df	ee305f7581bf	listed
+maarse-core/src/router.rs	tests::mail_sync_travels_two_hops_and_hello_names_recipients	1	function	fe458f236b09	f17dafffaaa9	read	reader-core-I		not needed	A mail sync travels two hops and a post office hello names a waiting recipient.
+maarse-core/src/router.rs	tests::missing_ack_repairs_route_and_resends	1	function	b70119e34943	434ff610b916	read	reader-core-I		not needed	A missing acknowledgement drops the route and sends a new path request carrying the message.
+maarse-core/src/router.rs	tests::mobile_node_refreshes_old_routes	1	function	c23ea7ef38f3	184b18b3909b	read	reader-core-I		not needed	A mobile node asks for a new path when its route is older than MOBILE_ROUTE_MS.
+maarse-core/src/router.rs	tests::new_mail_waiting_sends_one_hello	1	function	153c385dba39	262c733ff265	read	reader-core-I		not needed	New mail waiting sends one hello.
+maarse-core/src/router.rs	tests::next_sent	1	function	682796769fdc	7a54bd0c59c0	read	reader-core-I		not needed	Test helper: ticks a node until it has sent the wanted number of packets.
+maarse-core/src/router.rs	tests::no_bypass_without_a_node_in_range	1	function	6fd6d39322df	ee305f7581bf	read	reader-core-I		not needed	No local repair happens when no later node on the path is heard.
 maarse-core/src/router.rs	tests::node	1	function	9a12a6523042	52bea1dcf7b1	read	reader-core-G		not needed	Test router with path ID n that forwards every path request.
-maarse-core/src/router.rs	tests::nothing_but_the_proof_counts_as_delivered	1	function	bbdc078ea435	a8a2640ce05b	listed
-maarse-core/src/router.rs	tests::nothing_is_sent_far_beyond_a_message_that_is_not_acknowledged	1	function	958ec6812e01	b367924808da	listed
-maarse-core/src/router.rs	tests::one_answer_serves_several_askers_and_at_most_one_per_five_seconds	1	function	40b90250e894	db1faa4ed898	listed
+maarse-core/src/router.rs	tests::nothing_but_the_proof_counts_as_delivered	1	function	bbdc078ea435	a8a2640ce05b	read	reader-core-I		not needed	An empty, wrong or truncated acknowledgement does not count; only the proof does.
+maarse-core/src/router.rs	tests::nothing_is_sent_far_beyond_a_message_that_is_not_acknowledged	1	function	958ec6812e01	b367924808da	read	reader-core-I		not needed	Nothing is sent more than PACE_SPAN beyond an unacknowledged message.
+maarse-core/src/router.rs	tests::one_answer_serves_several_askers_and_at_most_one_per_five_seconds	1	function	40b90250e894	db1faa4ed898	read	reader-core-I		not needed	One scan answer serves several askers, at most one every five seconds.
 maarse-core/src/router.rs	tests::only_the_named_repeater_forwards_source_routed	1	function	3446ca8c2251	4a1e109abfa6	read	reader-core-G		not needed	Only the named repeater forwards a source-routed packet.
-maarse-core/src/router.rs	tests::outage_behind	1	function	5912e2ae47ee	8019ba9a1f4e	listed
-maarse-core/src/router.rs	tests::paced	1	function	7f85b127ac6b	cc059522352a	listed
-maarse-core/src/router.rs	tests::paced_messages_are_refused_rather_than_pushed_out	1	function	c031ccc83132	7b4d3d0e02dd	listed
-maarse-core/src/router.rs	tests::paced_messages_wait_for_the_window_and_go_in_order	1	function	76fd4e887570	c60a3eafc02a	listed
-maarse-core/src/router.rs	tests::path_request_quota_under_high_load	1	function	65d10d81a7de	7b359e74a11a	listed
-maarse-core/src/router.rs	tests::proving_line	1	function	83e999470a1d	0d655eb7fc48	listed
-maarse-core/src/router.rs	tests::quiet	1	function	968451cb13f1	ac45e74d79a8	listed
-maarse-core/src/router.rs	tests::quiet_keeps_relays_and_clients_for_the_usual_time	1	function	9210c8fe5c42	123c29928970	listed
-maarse-core/src/router.rs	tests::quiet_remembers_a_fixed_repeater_for_thirteen_hours	1	function	a4bf6a9a18a7	fcb1404ab296	listed
-maarse-core/src/router.rs	tests::quiet_sends_one_boot_scan_then_nothing_for_a_day	1	function	bd310f48a074	fe01ac03595e	listed
-maarse-core/src/router.rs	tests::rejects_oversized_direct_message	1	function	cae39680e2fe	7db5e4969142	listed
-maarse-core/src/router.rs	tests::relay_forwards_within_its_limit_and_waits_longer	1	function	abe67ea2e8d5	c38cbd88b33f	listed
-maarse-core/src/router.rs	tests::repeated_message_is_acked_again_but_delivered_once	1	function	9688dee2d9b6	2ae92f2a9dbc	listed
+maarse-core/src/router.rs	tests::outage_behind	1	function	5912e2ae47ee	8019ba9a1f4e	read	reader-core-I		not needed	Test helper: loses one packet type beyond the middle node of a learned line until just before the resend; returns (delivered, acknowledged).
+maarse-core/src/router.rs	tests::paced	1	function	7f85b127ac6b	cc059522352a	read	reader-core-I		not needed	Test helper: a router with a route and a number of paced messages, their IDs and how many went at once.
+maarse-core/src/router.rs	tests::paced_messages_are_refused_rather_than_pushed_out	1	function	c031ccc83132	7b4d3d0e02dd	read	reader-core-I		not needed	Paced messages are refused when full rather than pushed out.
+maarse-core/src/router.rs	tests::paced_messages_wait_for_the_window_and_go_in_order	1	function	76fd4e887570	c60a3eafc02a	read	reader-core-I		not needed	Paced messages go one by one in order as each is acknowledged.
+maarse-core/src/router.rs	tests::path_request_quota_under_high_load	1	function	65d10d81a7de	7b359e74a11a	read	reader-core-I		not needed	On a busy channel flood delay doubles and path requests over the per-minute quota wait for the next minute.
+maarse-core/src/router.rs	tests::proving_line	1	function	83e999470a1d	0d655eb7fc48	read	reader-core-I		not needed	Test helper: a line of nodes whose last node waits for its app before acknowledging.
+maarse-core/src/router.rs	tests::quiet	1	function	968451cb13f1	ac45e74d79a8	read	reader-core-I		not needed	Test helper: a node with hello and quiet mode on.
+maarse-core/src/router.rs	tests::quiet_keeps_relays_and_clients_for_the_usual_time	1	function	9210c8fe5c42	123c29928970	read	reader-core-I		not needed	Quiet mode keeps relays and clients for the usual window.
+maarse-core/src/router.rs	tests::quiet_remembers_a_fixed_repeater_for_thirteen_hours	1	function	a4bf6a9a18a7	fcb1404ab296	read	reader-core-I		not needed	In quiet mode a fixed repeater is remembered for thirteen hours.
+maarse-core/src/router.rs	tests::quiet_sends_one_boot_scan_then_nothing_for_a_day	1	function	bd310f48a074	fe01ac03595e	read	reader-core-I		not needed	A quiet node sends one boot scan and nothing else for a day.
+maarse-core/src/router.rs	tests::rejects_oversized_direct_message	1	function	cae39680e2fe	7db5e4969142	read	reader-core-I		not needed	An oversized direct message is refused with TooLarge.
+maarse-core/src/router.rs	tests::relay_forwards_within_its_limit_and_waits_longer	1	function	abe67ea2e8d5	c38cbd88b33f	read	reader-core-I		not needed	A relay waits longer than a repeater and does not forward a flood past its hop limit.
+maarse-core/src/router.rs	tests::repeated_message_is_acked_again_but_delivered_once	1	function	9688dee2d9b6	2ae92f2a9dbc	read	reader-core-I		not needed	A repeated message is acknowledged again but delivered only once.
 maarse-core/src/router.rs	tests::reply	1	function	12dd2223a1e6	917168d394ad	read	reader-core-G		not needed	Waits out the reply slot and returns what is sent.
-maarse-core/src/router.rs	tests::ring_search_stops_at_the_ring_and_the_retry_goes_everywhere	1	function	2fc0553cc0c6	123ac22fc22f	listed
+maarse-core/src/router.rs	tests::ring_search_stops_at_the_ring_and_the_retry_goes_everywhere	1	function	2fc0553cc0c6	123ac22fc22f	read	reader-core-I		not needed	A ring search stops at the ring, and the retry is not limited.
 maarse-core/src/router.rs	tests::router_size_in_firmware	1	function	64125dcb958c	ae338c584071	read	reader-core-G		not needed	The router stays under 96 KB.
 maarse-core/src/router.rs	tests::run_line	1	function	346befe35327	3484754f643c	read	reader-core-G		not needed	Runs a simulated chain of nodes.
 maarse-core/src/router.rs	tests::run_line_losing	1	function	74c35e28cf2e	7374b747d15c	read	reader-core-G		not needed	Runs a chain where chosen packets are lost.
-maarse-core/src/router.rs	tests::run_until	1	function	775399e98d20	1019ce9de9dd	listed
-maarse-core/src/router.rs	tests::run_with_app	1	function	d4073f29af45	5ff04c620379	listed
-maarse-core/src/router.rs	tests::scan_is_limited_to_one_per_ten_seconds	1	function	b2286220a199	68233b857961	listed
-maarse-core/src/router.rs	tests::scan_kind	1	function	1d1bc2b435a5	e337e1f68429	listed
+maarse-core/src/router.rs	tests::run_until	1	function	775399e98d20	1019ce9de9dd	read	reader-core-I		not needed	Test helper: ticks a node at every deadline up to a time and collects what it sent.
+maarse-core/src/router.rs	tests::run_with_app	1	function	d4073f29af45	5ff04c620379	read	reader-core-I		not needed	Test helper: runs a line of nodes with an app on the last node that answers each message with the proof, or stays silent.
+maarse-core/src/router.rs	tests::scan_is_limited_to_one_per_ten_seconds	1	function	b2286220a199	68233b857961	read	reader-core-I		not needed	Scans are limited to one per ten seconds.
+maarse-core/src/router.rs	tests::scan_kind	1	function	1d1bc2b435a5	e337e1f68429	read	reader-core-I		not needed	Test helper: the scan kind of a hello packet, or nothing.
 maarse-core/src/router.rs	tests::scoped_channel_forwarded_only_inside_region	1	function	0a61e1ed633a	350c98c227dc	read	reader-core-G		not needed	A scoped channel message is forwarded only inside its region.
-maarse-core/src/router.rs	tests::send_expecting	1	function	e9886d550bf1	29c8a8a9d385	listed
-maarse-core/src/router.rs	tests::set_slot_scales_timeouts_only_when_asked	1	function	7fcfccef055f	9a71c201f400	listed
+maarse-core/src/router.rs	tests::send_expecting	1	function	e9886d550bf1	29c8a8a9d385	read	reader-core-I		not needed	Test helper: sends one message over the line with the sender expecting PROOF.
+maarse-core/src/router.rs	tests::set_slot_scales_timeouts_only_when_asked	1	function	7fcfccef055f	9a71c201f400	read	reader-core-I		not needed	set_slot scales ack, path retry and hop timeouts only when asked, never below the defaults.
 maarse-core/src/router.rs	tests::stamped_announce_is_delivered_without_stamp_and_forwarded_with_it	1	function	0688ccce5b6a	087014832cda	read	reader-core-G		not needed	A stamped announce is delivered without the stamp and forwarded with it.
-maarse-core/src/router.rs	tests::started	1	function	7568a590e95c	8d55b6bb41e2	listed
-maarse-core/src/router.rs	tests::statistics_are_counted	1	function	87df29713af2	fbba57caad27	listed
-maarse-core/src/router.rs	tests::the_proof_comes_through_anchors	1	function	cc05bf569867	e4f94d64c975	listed
-maarse-core/src/router.rs	tests::the_proof_follows_a_message_into_the_queue_and_the_carry_store	1	function	ad75819e54f0	6cba89185809	listed
+maarse-core/src/router.rs	tests::started	1	function	7568a590e95c	8d55b6bb41e2	read	reader-core-I		not needed	Test helper: a quiet node that has done its boot scan.
+maarse-core/src/router.rs	tests::statistics_are_counted	1	function	87df29713af2	fbba57caad27	read	reader-core-I		not needed	Originated, received, duplicate, invalid and forwarded packets are counted.
+maarse-core/src/router.rs	tests::the_proof_comes_through_anchors	1	function	cc05bf569867	e4f94d64c975	read	reader-core-I		not needed	The proof comes back through anchors on a long line.
+maarse-core/src/router.rs	tests::the_proof_follows_a_message_into_the_queue_and_the_carry_store	1	function	ad75819e54f0	6cba89185809	read	reader-core-I		not needed	The expected proof follows a message into the resend queue and the carry store.
 maarse-core/src/router.rs	tests::time_is_learned_from_a_neighbours_hello	1	function	b0e685c5d19c	a01368c27f1d	read	reader-core-G		not needed	Time and waiting mail are learned from a neighbour's hello.
 maarse-core/src/router.rs	tests::trace_route_records_snr_both_ways_and_neighbors	1	function	676b13bb00b6	e534383e30e8	read	reader-core-G		not needed	A trace route records SNR both ways and neighbours.
 maarse-core/src/router.rs	tests::transmits	1	function	84b8f1f17fca	3053a41930f1	read	reader-core-G		not needed	Picks the packets to transmit out of actions.
-maarse-core/src/router.rs	tests::unanswered_path_request_is_retried_with_new_token	1	function	50e8267d8ddb	f008743b9541	listed
-maarse-core/src/router.rs	tests::waiting_messages_are_carried_when_the_recipient_is_not_found	1	function	b3f20ceee24e	0d5c526fc6dc	listed
-maarse-core/src/router.rs	tests::without_a_route_no_more_paced_messages_wait_than_the_queue_holds	1	function	82950d0a2280	1ca49063945e	listed
+maarse-core/src/router.rs	tests::unanswered_path_request_is_retried_with_new_token	1	function	50e8267d8ddb	f008743b9541	read	reader-core-I		not needed	An unanswered path request is retried with a new token, given up, and can be asked again.
+maarse-core/src/router.rs	tests::waiting_messages_are_carried_when_the_recipient_is_not_found	1	function	b3f20ceee24e	0d5c526fc6dc	read	reader-core-I		not needed	Waiting paced messages are carried when the recipient is not found.
+maarse-core/src/router.rs	tests::without_a_route_no_more_paced_messages_wait_than_the_queue_holds	1	function	82950d0a2280	1ca49063945e	read	reader-core-I		not needed	Without a route no more paced messages are accepted than the queue holds.
 maarse-core/src/router.rs	tests::without_anchors_twenty_two_hops_is_too_far	1	function	bf753c5aa6a1	fde464fe9d36	read	reader-core-G		not needed	Without anchors the chain is too long.
-maarse-core/src/router.rs	tests::without_quiet_the_windows_are_as_before	1	function	3c0ccab4f216	36b00bcde972	listed
+maarse-core/src/router.rs	tests::without_quiet_the_windows_are_as_before	1	function	3c0ccab4f216	36b00bcde972	read	reader-core-I		not needed	Without quiet mode a repeater is remembered for the edge window.
 maarse-core/src/router.rs	weak_snr_for_sf	1	function	e3661b6ecdce	c2abfd8664ec	read	reader-core-E		comment
-maarse-core/src/routes.rs	<top>	1	top	8d0b24fb20cc	bc4399c47ca8	listed
-maarse-core/src/routes.rs	ROUTE_STALE_MS	1	const	5b58898b4082	a29a90f396e6	listed
-maarse-core/src/routes.rs	Route	1	type	185310981281	be827ae60300	listed
-maarse-core/src/routes.rs	RouteTable	1	type	881f42cf9bad	8331db9754a9	listed
-maarse-core/src/routes.rs	RouteTable::confirm	1	function	cac5d1c5eafe	c7cdf32eff49	listed
-maarse-core/src/routes.rs	RouteTable::default	1	function	dc9bffa68327	aefc30da52c9	listed
-maarse-core/src/routes.rs	RouteTable::get	1	function	93ed64a5d62e	a67b0c1054a0	listed
-maarse-core/src/routes.rs	RouteTable::is_empty	1	function	68558bb598b9	ead16b9e81ba	listed
-maarse-core/src/routes.rs	RouteTable::iter	1	function	fd15b8db1f12	6ecad393ba24	listed
-maarse-core/src/routes.rs	RouteTable::len	1	function	dde31d5a3332	16b247ac07b2	listed
-maarse-core/src/routes.rs	RouteTable::new	1	function	dac7837ef56c	e2b919e4ec86	listed
-maarse-core/src/routes.rs	RouteTable::remove	1	function	d01068342912	31b021c2a6e8	listed
-maarse-core/src/routes.rs	RouteTable::touch	1	function	f99eef9b72bc	6952017e80bf	listed
-maarse-core/src/routes.rs	RouteTable::upsert	1	function	55461c4843a1	6d01557d5bee	listed
-maarse-core/src/routes.rs	impl Default for RouteTable	1	type	8240eda4f3c7	bad80f4964eb	listed
-maarse-core/src/routes.rs	impl RouteTable	1	type	3363a95bb204	a7a6f2949c84	listed
-maarse-core/src/routes.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	listed
-maarse-core/src/routes.rs	tests::evicts_least_recently_used	1	function	b201346689fc	40926f3cae72	listed
-maarse-core/src/routes.rs	tests::keeps_better_route	1	function	67f1cc9a09db	df5fbbd78e4d	listed
-maarse-core/src/routes.rs	tests::replaces_stale_route	1	function	1c32ab09855c	c7b350027063	listed
-maarse-core/src/routes.rs	tests::route	1	function	9b5003bedb62	6e57678436c4	listed
-maarse-core/src/scan.rs	<top>	1	top	1c256936b156	417aed0ee0d5	listed
-maarse-core/src/scan.rs	ALIAS_MS	1	const	416677146527	fd5c0c5d28ce	listed
-maarse-core/src/scan.rs	ANSWER_BURST	1	const	48fe95edaaf1	5ecfa8c5c970	listed
-maarse-core/src/scan.rs	ANSWER_EVERY_MS	1	const	7f27d2384e6e	635e944bf2d9	listed
-maarse-core/src/scan.rs	ANSWER_MAX_MS	1	const	cef5bdab3a88	d50dd3cb5384	listed
-maarse-core/src/scan.rs	ANSWER_MIN_MS	1	const	992c70f2c58f	2db9f361297f	listed
-maarse-core/src/scan.rs	ANSWER_REFILL_MS	1	const	62823e8813e5	4abe8e798ad9	listed
-maarse-core/src/scan.rs	BOOT_SCAN_MAX_MS	1	const	adab6b9cb116	940bd937a493	listed
-maarse-core/src/scan.rs	BOOT_SCAN_MIN_MS	1	const	56a46976ec2b	635e944bf2d9	listed
-maarse-core/src/scan.rs	Frame	1	type	d8b486fee097	d47f18bbcb3b	listed
-maarse-core/src/scan.rs	KIND_ANSWER	1	const	dfbfc2a315c6	064dea644ef8	listed
-maarse-core/src/scan.rs	KIND_ASK	1	const	307c18cc36ab	6c9821ca7495	listed
-maarse-core/src/scan.rs	KIND_ASK_UNNAMED	1	const	d64d0f91abe0	b5ddea0dfb3d	listed
-maarse-core/src/scan.rs	Kind	1	type	96328daeccab	aa71aae8b478	listed
-maarse-core/src/scan.rs	MAX_ASKERS	1	const	9a838268c42f	697665f2756b	listed
-maarse-core/src/scan.rs	MAX_PAYLOAD	1	const	5a5091184d69	826503726fde	listed
-maarse-core/src/scan.rs	MOVE_SCAN_EVERY_MS	1	const	8d09f98ee9dd	049b991a46c3	listed
-maarse-core/src/scan.rs	MOVE_SCAN_M	1	const	7b4bf2095ad6	cb302e3a1410	listed
-maarse-core/src/scan.rs	MOVING_M	1	const	841b6e147003	950575a127b5	listed
-maarse-core/src/scan.rs	MOVING_MS	1	const	5f7749e148f8	02a1c2a09952	listed
-maarse-core/src/scan.rs	MoveTrigger	1	type	344e14c1fd7e	b6898322d15b	listed
-maarse-core/src/scan.rs	MoveTrigger::due	1	function	8932b9b564f3	023a70fa8a78	listed
-maarse-core/src/scan.rs	MoveTrigger::new	1	function	d0b9fa9547c9	847d966c1770	listed
-maarse-core/src/scan.rs	Movement	1	type	c16b5317dc72	322f3185060b	listed
-maarse-core/src/scan.rs	Movement::new	1	function	82bbb11b22fa	5184dd4c039b	listed
-maarse-core/src/scan.rs	Movement::update	1	function	757179b2bd11	c7c00c1935b3	listed
-maarse-core/src/scan.rs	SCAN_EVERY_MS	1	const	6a858ae72a84	13accf49c131	listed
-maarse-core/src/scan.rs	SCAN_FLAG	1	const	c794cc076975	42a691803dca	listed
-maarse-core/src/scan.rs	decode	1	function	79a153a1ab7a	df78c138db06	listed
-maarse-core/src/scan.rs	encode	1	function	71e739fd6d8f	daf39de51f5a	listed
-maarse-core/src/scan.rs	farther_than	1	function	2fe05a18502b	d0777248c39c	listed
-maarse-core/src/scan.rs	impl MoveTrigger	1	type	d06bf291c872	a0d02df9be6c	listed
-maarse-core/src/scan.rs	impl Movement	1	type	0b30314b30b8	60d9f938c234	listed
-maarse-core/src/scan.rs	is_scan	1	function	4a41389a43ae	360a3b4de0ca	listed
-maarse-core/src/scan.rs	tests	1	module	d1556fc2d797	e095a72671b7	listed
-maarse-core/src/scan.rs	tests::an_old_node_sees_an_unknown_role	1	function	dd096ac61d3c	4bc9c767a48f	listed
-maarse-core/src/scan.rs	tests::an_unnamed_ask_round_trips	1	function	1421d05d215c	f96bca4e7b90	listed
-maarse-core/src/scan.rs	tests::answer_round_trips_with_four_askers	1	function	201ffaba9a37	2aff18725f89	listed
-maarse-core/src/scan.rs	tests::ask	1	function	c141c09bb829	a0bbbcc083d6	listed
-maarse-core/src/scan.rs	tests::ask_round_trips	1	function	4edc523f9528	aceea14b0f0c	listed
-maarse-core/src/scan.rs	tests::bytes	1	function	cbadbe1cdf67	87eba1c1ed5c	listed
-maarse-core/src/scan.rs	tests::move_trigger_needs_distance_and_time	1	function	c43f99767b95	cb542a3d7014	listed
-maarse-core/src/scan.rs	tests::movement_needs_a_real_distance_and_fades	1	function	c638b026f025	017e2959ccbc	listed
-maarse-core/src/scan.rs	tests::plain_hello_is_not_a_scan_frame	1	function	34a019ad0940	c27bed39f84b	listed
-maarse-core/src/scan.rs	tests::scan_packets_are_told_from_everything_else	1	function	5e0a376bbf9b	1693e2a6675d	listed
-maarse-core/src/scan.rs	tests::truncated_frames_are_rejected	1	function	039e384b0bd0	46d56bc4f819	listed
-maarse-core/src/sensor.rs	<top>	1	top	a079751d7fed	2c207ccd01c3	listed
-maarse-core/src/sensor.rs	<top>	2	top	1e64a8802b68	e3b0c44298fc	listed
-maarse-core/src/sensor.rs	Action	1	type	2fc9165af9d2	95e72e77a670	listed
-maarse-core/src/sensor.rs	Cmp	1	type	a5b3d5cca2d4	05858d554571	listed
-maarse-core/src/sensor.rs	Cmp::code	1	function	e9bd684a26ea	5edd26e80b06	listed
-maarse-core/src/sensor.rs	Cmp::compare	1	function	a74756ecdbd2	2a3a2c7be5af	listed
-maarse-core/src/sensor.rs	Cmp::from_u8	1	function	dbc7a5f0a4d7	ac9b805f9f41	listed
-maarse-core/src/sensor.rs	Cmp::holds	1	function	6f2015976d0b	48e907087aec	listed
-maarse-core/src/sensor.rs	Cond	1	type	ba46249f4c81	4a18817cc5a7	listed
-maarse-core/src/sensor.rs	DEFAULT_ON_S	1	const	32fc86c4f37b	5e98923dbe70	listed
-maarse-core/src/sensor.rs	Edge	1	type	dca9628191fe	2eb6cba28509	listed
-maarse-core/src/sensor.rs	Effect	1	type	29a24a057d43	3665c90d0931	listed
-maarse-core/src/sensor.rs	Engine	1	type	190512789f56	8e6d3cd5e766	listed
-maarse-core/src/sensor.rs	Engine::interval_s	1	function	cfb640dcb771	857ed4b07b47	listed
-maarse-core/src/sensor.rs	Engine::new	1	function	4839a2de68dc	20609906da4a	listed
-maarse-core/src/sensor.rs	Engine::pin_woke	1	function	fd3477dfccfa	3dd1c4daa359	listed
-maarse-core/src/sensor.rs	Engine::recipe	1	function	7f9ed4d81620	4f601e632926	listed
-maarse-core/src/sensor.rs	Engine::restore_state	1	function	95c12bcc30d4	4be7b775e754	listed
-maarse-core/src/sensor.rs	Engine::save_state	1	function	e4dae651e70f	ff6fc10223f8	listed
-maarse-core/src/sensor.rs	Engine::step	1	function	a8e0525aeaa5	b60cf7aefc70	listed
-maarse-core/src/sensor.rs	FLAG_CHANNEL	1	const	195bf117fd15	a3a8d9c21e30	listed
-maarse-core/src/sensor.rs	FLAG_EXT	1	const	00eb4b03db57	4698f89adcac	listed
-maarse-core/src/sensor.rs	FLAG_SLEEP	1	const	fd9a15377924	c185c7fba562	listed
-maarse-core/src/sensor.rs	Input	1	type	50b41a0b6b9f	a2a1c2c3ca4e	listed
-maarse-core/src/sensor.rs	Input::code	1	function	b603c8dec02c	77ad23ec9df6	listed
-maarse-core/src/sensor.rs	Input::from_code	1	function	af7b8b290ab4	6696938e13a5	listed
-maarse-core/src/sensor.rs	Input::i2c_desc	1	function	c08604cac5a0	016740246d37	listed
-maarse-core/src/sensor.rs	MAX_ACTIONS	1	const	bf80f4a6ec8d	6658419bb69c	listed
-maarse-core/src/sensor.rs	MAX_FIELDS	1	const	4522c8d89591	69edf271d1c7	listed
-maarse-core/src/sensor.rs	MAX_MAPS	1	const	6ff356c65de5	697665f2756b	listed
-maarse-core/src/sensor.rs	MAX_MSG	1	const	86797a6ddfe1	0509994987a7	listed
-maarse-core/src/sensor.rs	MAX_OUTPUTS	1	const	48789938ad5e	10d95131dd60	listed
-maarse-core/src/sensor.rs	MAX_OWNERS	1	const	c0b49e93cb8f	697665f2756b	listed
-maarse-core/src/sensor.rs	MAX_READS	1	const	87387d293fc2	697665f2756b	listed
-maarse-core/src/sensor.rs	MAX_RECIPE	1	const	c242b7e6fe28	479faea438e1	listed
-maarse-core/src/sensor.rs	MAX_RULES	1	const	4021bf80abfc	69edf271d1c7	listed
-maarse-core/src/sensor.rs	MAX_SOURCES	1	const	85559e0cebed	69edf271d1c7	listed
-maarse-core/src/sensor.rs	MAX_TEXT	1	const	7171db1a0352	af59b6de4ada	listed
-maarse-core/src/sensor.rs	MIN_INTERVAL_S	1	const	39a4619d445b	03a15113b30f	listed
-maarse-core/src/sensor.rs	Map	1	type	3e1811087fb7	0ebf0c94daeb	listed
-maarse-core/src/sensor.rs	Map::apply	1	function	5de35acf9a1b	e06c1b7a70e9	listed
-maarse-core/src/sensor.rs	Message	1	type	c3c48d93a00d	97dd140e3189	listed
-maarse-core/src/sensor.rs	OP_ALARM	1	const	0841149d5000	2630f9ef7fd9	listed
-maarse-core/src/sensor.rs	OP_READINGS	1	const	1eb4ffcd4103	53ecdce4432c	listed
-maarse-core/src/sensor.rs	OWNER_PIECE	1	const	1cb8b3492075	060607e67cbb	listed
-maarse-core/src/sensor.rs	OutTime	1	type	5bc02a23e2a2	79e3a499b47b	listed
-maarse-core/src/sensor.rs	Pull	1	type	f5591e8d2a29	b438fc39f9ac	listed
-maarse-core/src/sensor.rs	RECIPE_VERSION	1	const	a6608466cb36	53ecdce4432c	listed
-maarse-core/src/sensor.rs	Rd	1	type	63d19df613c8	d2c4f9300cfc	listed
-maarse-core/src/sensor.rs	Rd::i32	1	function	9ec03774c7e7	9d6206dd7870	listed
-maarse-core/src/sensor.rs	Rd::take	1	function	a2a8cac79611	e4c0cf69f557	listed
-maarse-core/src/sensor.rs	Rd::u16	1	function	2590ebcdbf4c	9aa551131e1b	listed
-maarse-core/src/sensor.rs	Rd::u8	1	function	8464d7503093	ef42c6e66927	listed
-maarse-core/src/sensor.rs	Recipe	1	type	ad57c32c404a	2834356b4674	listed
-maarse-core/src/sensor.rs	Recipe::alarm_text	1	function	0f907884386d	d7b8a90febba	listed
-maarse-core/src/sensor.rs	Recipe::apply_maps	1	function	e16e013bf906	9c2f0cd355fc	listed
-maarse-core/src/sensor.rs	Recipe::default	1	function	f9b6392e5cf8	1ade5218b748	listed
-maarse-core/src/sensor.rs	Recipe::from_bytes	1	function	e52bea9209a8	23c68ccca9d7	listed
-maarse-core/src/sensor.rs	Recipe::i2c_parts	1	function	f9ebe91af191	76b6d7182d1a	listed
-maarse-core/src/sensor.rs	Recipe::is_output	1	function	6bf68dfce293	1df6c29b8a56	listed
-maarse-core/src/sensor.rs	Recipe::out_time	1	function	6d1d3e9fd16b	6c0d8bebdf00	listed
-maarse-core/src/sensor.rs	Recipe::pin_plan	1	function	5920d25cfc97	83b358837b4b	listed
-maarse-core/src/sensor.rs	Recipe::to_bytes	1	function	4fa62f78c85d	3cbfd6cb70fb	listed
-maarse-core/src/sensor.rs	Recipe::validate	1	function	4176a4791161	a64cb669032f	listed
-maarse-core/src/sensor.rs	Recipe::wake_pins	1	function	2ab6f4862b1e	02d8b95d34fd	listed
-maarse-core/src/sensor.rs	RecipeAssembler	1	type	65f8cf1f5a49	1f968d12dd5d	listed
-maarse-core/src/sensor.rs	RecipeAssembler::push	1	function	bc497bcdf1db	293cb2132d76	listed
-maarse-core/src/sensor.rs	RecipeError	1	type	2815977a190d	d9c54744781f	listed
-maarse-core/src/sensor.rs	RecipeError::code	1	function	6e1667388b08	bd23d66f01e4	listed
-maarse-core/src/sensor.rs	Rule	1	type	90e8704d9a45	a912569585b8	listed
-maarse-core/src/sensor.rs	RuleState	1	type	36afe3e36aad	4cbbbe2ca9c2	listed
-maarse-core/src/sensor.rs	STATE_LEN	1	const	a92b753e715f	9411c4888cbf	listed
-maarse-core/src/sensor.rs	Sample	1	type	c3048203d8b0	c15d3e8a70c4	listed
-maarse-core/src/sensor.rs	Source	1	type	957c7d04be9d	51372253fd29	listed
-maarse-core/src/sensor.rs	Status	1	type	1e3c7843b516	c894cb408553	listed
-maarse-core/src/sensor.rs	Status::LEN	1	const	8e3432ce9599	f632602b21e3	listed
-maarse-core/src/sensor.rs	Status::from_bytes	1	function	f7ff78668b79	e5aa16f6e0ad	listed
-maarse-core/src/sensor.rs	Status::to_bytes	1	function	fceecfcda7c9	2492e067473e	listed
-maarse-core/src/sensor.rs	TO_CHANNEL	1	const	a064d78beb7d	dfbc75157049	listed
-maarse-core/src/sensor.rs	Value	1	type	91c88b6c1024	4397c9c28e58	listed
-maarse-core/src/sensor.rs	bme280	1	module	5d60b6cf2152	4a55b8ef4409	listed
-maarse-core/src/sensor.rs	bme280::Calib	1	type	7733270cd45e	d499cd72228d	listed
-maarse-core/src/sensor.rs	bme280::Calib::compensate	1	function	7eecfe5b13bd	66d1c85465d5	listed
-maarse-core/src/sensor.rs	bme280::Calib::from_regs	1	function	88922223d75f	6b5c9411be6b	listed
-maarse-core/src/sensor.rs	bme280::ID_BME280	1	const	ce24b9b63bda	b2e4db6d4d33	listed
-maarse-core/src/sensor.rs	bme280::ID_BMP280	1	const	5d18f6494cdf	aa5ac77766f4	listed
-maarse-core/src/sensor.rs	bme280::impl Calib	1	type	1d1ca54c2d37	059ee19911de	listed
-maarse-core/src/sensor.rs	crc16	1	function	acba53863f87	d87e5bb90731	listed
-maarse-core/src/sensor.rs	decode	1	function	e7f32f3d4d8a	5d05d5d69243	listed
-maarse-core/src/sensor.rs	encode_alarm	1	function	913c42540ec7	92a208b77c0e	listed
-maarse-core/src/sensor.rs	encode_readings	1	function	6dac67332763	67079f99c595	listed
-maarse-core/src/sensor.rs	error	1	module	932c632344fa	4a55b8ef4409	listed
-maarse-core/src/sensor.rs	error::INVALID	1	const	868cc1fae183	d3fac544d081	listed
-maarse-core/src/sensor.rs	error::MALFORMED	1	const	dff509a994e6	2630f9ef7fd9	listed
-maarse-core/src/sensor.rs	error::NONE	1	const	d13d30525632	7c31aedc189d	listed
-maarse-core/src/sensor.rs	error::NOT_OWNER	1	const	86d6c4702732	53ecdce4432c	listed
-maarse-core/src/sensor.rs	error::NO_SENSORS	1	const	d3f1f992ca3e	33a8fef9e5be	listed
-maarse-core/src/sensor.rs	error::SEQUENCE	1	const	63e82ff85a49	07359e3abf39	listed
-maarse-core/src/sensor.rs	error::STORAGE	1	const	b40df5d848ab	5519ea2cefde	listed
-maarse-core/src/sensor.rs	error::TOO_LARGE	1	const	2d92406f01c8	f16f4e919580	listed
-maarse-core/src/sensor.rs	error::VERSION	1	const	f78ba9213dc1	6470db2ac7ef	listed
-maarse-core/src/sensor.rs	get_varint	1	function	61084ea9858f	974a71328f96	listed
-maarse-core/src/sensor.rs	impl Cmp	1	type	b4de54da2dcb	1f48b692b1db	listed
-maarse-core/src/sensor.rs	impl Default for Recipe	1	type	5e9a559aeb51	5c18d9b14b42	listed
-maarse-core/src/sensor.rs	impl Engine	1	type	30d25a256d75	3978e226724f	listed
-maarse-core/src/sensor.rs	impl Input	1	type	c0284a71c81a	b1e6c7fc47af	listed
-maarse-core/src/sensor.rs	impl Map	1	type	f0d77d5e61b7	b57029d615cc	listed
-maarse-core/src/sensor.rs	impl Rd	1	type	4a86738ce3ca	0fa200e27db4	listed
-maarse-core/src/sensor.rs	impl Recipe	1	type	2fe2054668da	9b59a3302b96	listed
-maarse-core/src/sensor.rs	impl RecipeAssembler	1	type	099464bdaf1d	8a6713fe79d5	listed
-maarse-core/src/sensor.rs	impl RecipeError	1	type	577ea50627ad	28850c4f288c	listed
-maarse-core/src/sensor.rs	impl Status	1	type	dcef3a642ca5	9b00c01e7159	listed
-maarse-core/src/sensor.rs	kind	1	module	ae6b5199e8cc	4a55b8ef4409	listed
-maarse-core/src/sensor.rs	kind::ACCEL	1	const	9ca17cf48dae	d6fa182a400e	listed
-maarse-core/src/sensor.rs	kind::CO2	1	const	eb591837462b	c01c42af684b	listed
-maarse-core/src/sensor.rs	kind::COUNTER	1	const	f898c3e5348d	07359e3abf39	listed
-maarse-core/src/sensor.rs	kind::CUSTOM	1	const	d95fe582f738	0ee7472410b9	listed
-maarse-core/src/sensor.rs	kind::DIGITAL	1	const	6339eb04778c	d3fac544d081	listed
-maarse-core/src/sensor.rs	kind::DISTANCE	1	const	7ddb292fdb40	33a8fef9e5be	listed
-maarse-core/src/sensor.rs	kind::HUMIDITY	1	const	bf760c96a72f	2630f9ef7fd9	listed
-maarse-core/src/sensor.rs	kind::LIGHT	1	const	1db186ec4e56	94d022f3bcd7	listed
-maarse-core/src/sensor.rs	kind::PERCENT	1	const	075e9b4f8d5c	5519ea2cefde	listed
-maarse-core/src/sensor.rs	kind::PRESSURE	1	const	5461405edfaf	6470db2ac7ef	listed
-maarse-core/src/sensor.rs	kind::TEMPERATURE	1	const	abe4b9398cfa	53ecdce4432c	listed
-maarse-core/src/sensor.rs	kind::VOLTAGE	1	const	991cd1b9163f	f16f4e919580	listed
-maarse-core/src/sensor.rs	kind::is_known	1	function	9d16aa9bf3ca	109e2c17dc8e	listed
-maarse-core/src/sensor.rs	kind::name	1	function	e9a9eada1667	53aad4975ba1	listed
-maarse-core/src/sensor.rs	kind::scale	1	function	95b5634377ad	ff3a4eedb42d	listed
-maarse-core/src/sensor.rs	kind::unit	1	function	e6db86f60769	594431f4c4df	listed
-maarse-core/src/sensor.rs	op	1	module	74335dbcb8af	4a55b8ef4409	listed
-maarse-core/src/sensor.rs	op::ADD_OWNER	1	const	3eb87c2b6868	07359e3abf39	listed
-maarse-core/src/sensor.rs	op::ADD_OWNER_PIECE	1	const	e56fd81a438f	c01c42af684b	listed
-maarse-core/src/sensor.rs	op::EV_LIST	1	const	35dfe5f32b81	9a0a57cf0364	listed
-maarse-core/src/sensor.rs	op::EV_MESSAGE	1	const	11a36b5da0e2	6470db2ac7ef	listed
-maarse-core/src/sensor.rs	op::EV_OWNERS	1	const	8db3efe3ed3b	f16f4e919580	listed
-maarse-core/src/sensor.rs	op::EV_OWNER_INFO	1	const	a3d770a67889	1092f21c3403	listed
-maarse-core/src/sensor.rs	op::EV_RECIPE	1	const	cd88ef1723fc	53ecdce4432c	listed
-maarse-core/src/sensor.rs	op::EV_SERIES	1	const	fd4e9f95fdf7	26569658ecaf	listed
-maarse-core/src/sensor.rs	op::EV_SIMULATION	1	const	a27bd3a18b88	67f270eacdf6	listed
-maarse-core/src/sensor.rs	op::EV_STATUS	1	const	d3533f258b0a	2630f9ef7fd9	listed
-maarse-core/src/sensor.rs	op::FAVOURITE	1	const	162a8d3f555a	46303d2abde7	listed
-maarse-core/src/sensor.rs	op::FORGET	1	const	4851a5c040c8	64456614a340	listed
-maarse-core/src/sensor.rs	op::GET_OWNERS	1	const	45043f24a5cc	33a8fef9e5be	listed
-maarse-core/src/sensor.rs	op::GET_RECIPE	1	const	f1318623269b	53ecdce4432c	listed
-maarse-core/src/sensor.rs	op::GET_STATUS	1	const	d7cfcd51c7e6	f16f4e919580	listed
-maarse-core/src/sensor.rs	op::LIST	1	const	5ac071bff7dc	9a0a57cf0364	listed
-maarse-core/src/sensor.rs	op::OWNER_INFO	1	const	31718504ab2b	1092f21c3403	listed
-maarse-core/src/sensor.rs	op::READ_NOW	1	const	b6399cf35420	6470db2ac7ef	listed
-maarse-core/src/sensor.rs	op::REMOVE_OWNER	1	const	c3a6ae7c1787	5519ea2cefde	listed
-maarse-core/src/sensor.rs	op::RENAME	1	const	d260f07229c3	96d0c008f8bf	listed
-maarse-core/src/sensor.rs	op::SERIES	1	const	5a0f080628a6	26569658ecaf	listed
-maarse-core/src/sensor.rs	op::SERVER	1	const	0e13b46cd1d9	d3fac544d081	listed
-maarse-core/src/sensor.rs	op::SET_OUTPUT	1	const	780e4ede509e	94d022f3bcd7	listed
-maarse-core/src/sensor.rs	op::SIMULATE	1	const	8d385137b669	67f270eacdf6	listed
-maarse-core/src/sensor.rs	op::WRITE_RECIPE	1	const	40f967feeb2f	2630f9ef7fd9	listed
-maarse-core/src/sensor.rs	parse_set_output	1	function	105f67db1d0f	1dfd63aba695	listed
-maarse-core/src/sensor.rs	pull_from	1	function	6d2ce48690d4	56ae653b5711	listed
-maarse-core/src/sensor.rs	pull_to	1	function	303e643169d0	ea6d4cf832eb	listed
-maarse-core/src/sensor.rs	put_varint	1	function	692b58bf7f3a	e6de5e4bcdcf	listed
-maarse-core/src/sensor.rs	recipe_outputs	1	function	9399fe39f7f5	9d6cf853c252	listed
-maarse-core/src/sensor.rs	recipe_pin_plan	1	function	fad94e4d42d7	daf749dd0c02	listed
-maarse-core/src/sensor.rs	recipe_sleeps	1	function	df963e6c4f16	ecc2776dd946	listed
-maarse-core/src/sensor.rs	recipe_wake_pins	1	function	9c53cf8497c7	d28165cf868d	listed
-maarse-core/src/sensor.rs	set_output_data	1	function	856905b75b9d	5e701a147b3e	listed
-maarse-core/src/sensor.rs	status	1	module	d3d262aea086	4a55b8ef4409	listed
-maarse-core/src/sensor.rs	status::CLOCK_SET	1	const	253ba8ec8c1a	162e39b31576	listed
-maarse-core/src/sensor.rs	status::HAS_RECIPE	1	const	5a4a50cfdb75	c185c7fba562	listed
-maarse-core/src/sensor.rs	status::ON_USB	1	const	9c00e9666e6d	4698f89adcac	listed
-maarse-core/src/sensor.rs	status::SLEEPS	1	const	78e4964aa314	a3a8d9c21e30	listed
-maarse-core/src/sensor.rs	tests	1	module	e63b4b794063	8cc56f39fcda	listed
-maarse-core/src/sensor.rs	tests::a_default_longer_than_the_longest_is_invalid	1	function	ad2286934127	45407b746990	listed
-maarse-core/src/sensor.rs	tests::a_missing_time_means_sixty_seconds_and_no_limit	1	function	ad834889f95a	6a05670addb2	listed
-maarse-core/src/sensor.rs	tests::a_pin_wake_fires_the_edge_rule_even_after_a_long_sleep	1	function	384e90b226f4	50baca9c64d7	listed
-maarse-core/src/sensor.rs	tests::a_time_for_a_source_that_is_not_an_output_is_invalid	1	function	78f526c3bc64	512270314296	listed
-maarse-core/src/sensor.rs	tests::a_wake_pin_needs_a_pull_against_its_wake_level	1	function	2e59fdba2137	31d912967218	listed
-maarse-core/src/sensor.rs	tests::alarm_message_round_trips	1	function	36ccacbdc7b3	dd9d0c6ad27b	listed
-maarse-core/src/sensor.rs	tests::alarm_rate_limit_holds_back_a_second_alarm	1	function	86c9da1f3e65	ced05ed4e703	listed
-maarse-core/src/sensor.rs	tests::bad_i2c_and_map_recipes_are_refused	1	function	65b33c084064	fb3388e657d0	listed
-maarse-core/src/sensor.rs	tests::bad_recipes_are_refused	1	function	238652d64575	8020e00fa207	listed
-maarse-core/src/sensor.rs	tests::bme280_humidity_stays_in_range	1	function	ecc3a2faf936	39d0cc32144b	listed
-maarse-core/src/sensor.rs	tests::bme280_matches_the_data_sheet_example	1	function	4a38d2e983f6	20a468ea9a1c	listed
-maarse-core/src/sensor.rs	tests::change_rule_reports_a_move_and_set_interval_lasts_while_active	1	function	d29dbf0cebae	4397724b8171	listed
-maarse-core/src/sensor.rs	tests::edge_rule_fires_on_the_change_not_on_the_level	1	function	4b65aace0cab	76eb744eed16	listed
-maarse-core/src/sensor.rs	tests::frost_alarm_needs_two_readings_clears_with_hysteresis_and_runs_the_heater	1	function	72590264cf8c	90b791200438	listed
-maarse-core/src/sensor.rs	tests::frost_recipe	1	function	238153684d4d	981af19353fd	listed
-maarse-core/src/sensor.rs	tests::garbage_never_panics	1	function	ea088b6dc155	ce4e2a57eb4b	listed
-maarse-core/src/sensor.rs	tests::i2c_and_mapped_sources_round_trip_and_chips_share_their_read	1	function	f8a990650ae2	22a47916fca5	listed
-maarse-core/src/sensor.rs	tests::output_times_round_trip_in_the_tail	1	function	8d57f3ba1794	a9d002eb871b	listed
-maarse-core/src/sensor.rs	tests::program_pieces_are_put_together_and_checked	1	function	426611dbbea5	9d0b4857eb49	listed
-maarse-core/src/sensor.rs	tests::readings_round_trip_and_fit_the_message_limit	1	function	dd7446ebd904	9dd1ddc57b48	listed
-maarse-core/src/sensor.rs	tests::recipe_round_trips_and_is_small	1	function	f1c229218264	4e01ee2651da	listed
-maarse-core/src/sensor.rs	tests::recipe_with_channel_round_trips	1	function	359ad4d51914	74b24217a91f	listed
-maarse-core/src/sensor.rs	tests::run	1	function	296c8fcb1f5d	90f5abb1773f	listed
-maarse-core/src/sensor.rs	tests::set_output_bytes_round_trip_with_and_without_seconds	1	function	d5b53ceab2a8	306299d133c9	listed
-maarse-core/src/sensor.rs	tests::set_output_with_a_wrong_length_or_state_is_none	1	function	fb98cfded0b8	7f40a15046c9	listed
-maarse-core/src/sensor.rs	tests::sht	1	function	f611beb1d2fe	8ecb405135d8	listed
-maarse-core/src/sensor.rs	tests::state_survives_a_deep_sleep	1	function	fb3a42639746	c54a40b24e32	listed
-maarse-core/src/sensor.rs	tests::status_round_trips_and_crc_is_the_standard_one	1	function	b20c8329f606	71938bfd3b5b	listed
-maarse-core/src/sensor.rs	tests::varints_cover_the_range	1	function	71c7658d07a5	315c67db8635	listed
-maarse-core/src/sensor.rs	tests::with_relay	1	function	5ba28f5f0b3d	11059a1dfb3c	listed
-maarse-core/src/sensor/catalog.rs	<top>	1	top	cf3438a3007a	13323b27684b	listed
-maarse-core/src/sensor/catalog.rs	FIELD_LEN	1	const	c8fb2e5a46ee	76a73de7b0ff	listed
-maarse-core/src/sensor/catalog.rs	Field	1	type	f2ae618cd238	ed77d029c58c	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc	1	type	4e16aa291ec2	3a8a5a3809d9	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::data_len	1	function	caa7921e1423	eab479cfd560	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::extract	1	function	ebb1193025f7	bcb3983a2a00	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::field_bytes	1	function	aa77676347df	28e102ae62ad	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::from_parts	1	function	5c2772078f32	c5b717deeddc	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::init_bytes	1	function	117a64c64ed9	c489a9ff441f	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::init_commands	1	function	4c5c3b356831	b3454f648922	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::new	1	function	1b84d4d36f5b	30e704e35638	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::ptr_bytes	1	function	814a55db4037	28331e0bca69	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::read_bytes	1	function	5ee0281ecc7e	7235a54b3c9c	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::same_read	1	function	e2bd2bcb311f	e1c118a1b9f2	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::trigger_bytes	1	function	772d2e2fbb5d	c76e6d02082b	listed
-maarse-core/src/sensor/catalog.rs	I2cDesc::validate	1	function	f2967be916e0	d762f8019d37	listed
-maarse-core/src/sensor/catalog.rs	MAX_INIT	1	const	0473c810af56	69edf271d1c7	listed
-maarse-core/src/sensor/catalog.rs	MAX_PTR	1	const	52a2ae729a13	10d95131dd60	listed
-maarse-core/src/sensor/catalog.rs	MAX_READ	1	const	10d73995508f	74dc2a8d81f1	listed
-maarse-core/src/sensor/catalog.rs	MAX_TRIGGER	1	const	b7e4fa99e9b3	697665f2756b	listed
-maarse-core/src/sensor/catalog.rs	MAX_WAIT_MS	1	const	839be788ce98	c195c9b45bd9	listed
-maarse-core/src/sensor/catalog.rs	crc8	1	function	9c7420050fe2	5056e2b7e371	listed
-maarse-core/src/sensor/catalog.rs	impl I2cDesc	1	type	2dff53d78cfc	57314a68e3a7	listed
-maarse-core/src/sensor/catalog.rs	tests	1	module	8a8d0e9fdc6a	8cc56f39fcda	listed
-maarse-core/src/sensor/catalog.rs	tests::bits_are_taken_out_of_the_answer	1	function	fc75e8c05319	40416d97c936	listed
-maarse-core/src/sensor/catalog.rs	tests::sht	1	function	ed7a9e0e79ac	a1d53e8f4f81	listed
-maarse-core/src/sensor/catalog.rs	tests::the_crc_matches_the_data_sheet	1	function	da2928224c40	8a1fa3977129	listed
-maarse-core/src/sensor/catalog.rs	tests::the_two_parts_put_together_again_and_bad_ones_are_refused	1	function	3ee38efc7631	2196c6200135	listed
-maarse-core/src/sensor/catalog.rs	tests::with_crc	1	function	47f019095ff5	1df25f91e11f	listed
-maarse-core/src/sensor/daily.rs	<top>	1	top	3bbdd268179c	1c050a1383b8	listed
-maarse-core/src/sensor/daily.rs	DAY_LEN	1	const	77b540d893c8	6a85e07091bb	listed
-maarse-core/src/sensor/daily.rs	DAY_S	1	const	002940c76437	ca45df868229	listed
-maarse-core/src/sensor/daily.rs	Day	1	type	719ab7e235b3	1ef1fb08fa21	listed
-maarse-core/src/sensor/daily.rs	Day::add	1	function	8da2f044a9cd	b21e3f4de382	listed
-maarse-core/src/sensor/daily.rs	Day::close	1	function	fdac8aaa0d1f	734f2591a65b	listed
-maarse-core/src/sensor/daily.rs	Day::from_bytes	1	function	38f6fca9a5e0	7b98d5153c4a	listed
-maarse-core/src/sensor/daily.rs	Day::to_bytes	1	function	4c0434b80b76	5cec1b17e118	listed
-maarse-core/src/sensor/daily.rs	Field	1	type	0330c07fb8e3	e26f91db48b4	listed
-maarse-core/src/sensor/daily.rs	MAX_DAY	1	const	e6a0cb71ab7c	3c11290db459	listed
-maarse-core/src/sensor/daily.rs	MAX_FIELDS	1	const	5fd393c382e4	64483ae98a15	listed
-maarse-core/src/sensor/daily.rs	OP_DAY	1	const	b88ad42483e4	d3fac544d081	listed
-maarse-core/src/sensor/daily.rs	Sum	1	type	9ba70db33ab4	591b556e2ef8	listed
-maarse-core/src/sensor/daily.rs	impl Day	1	type	72a449eedb62	47f2b51f85a3	listed
-maarse-core/src/sensor/daily.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	listed
-maarse-core/src/sensor/daily.rs	tests::TEMP	1	const	808c1229273d	916607dd06c6	listed
-maarse-core/src/sensor/daily.rs	tests::a_day_gives_lowest_average_and_highest	1	function	729565b183e6	20123a142621	listed
-maarse-core/src/sensor/daily.rs	tests::a_number_never_read_is_marked	1	function	e751d6f0a0c1	06cc2118e28f	listed
-maarse-core/src/sensor/program.rs	<top>	1	top	77cebe009692	809f2d3d98bb	listed
-maarse-core/src/sensor/program.rs	HEADER	1	const	3fa5bb882357	ba2ebfe5bb8e	listed
-maarse-core/src/sensor/program.rs	Head	1	type	83717ac72796	fdd29c3044ed	listed
-maarse-core/src/sensor/program.rs	MAX_CAL	1	const	a095b3616b4a	6d5b84245306	listed
-maarse-core/src/sensor/program.rs	MAX_OUTPUTS	1	const	8cf52aec00a8	74dc2a8d81f1	listed
-maarse-core/src/sensor/program.rs	MAX_OUT_STEPS	1	const	a37f7862caa8	10d95131dd60	listed
-maarse-core/src/sensor/program.rs	MAX_RAW	1	const	5faa87b1aa36	6d5b84245306	listed
-maarse-core/src/sensor/program.rs	MAX_READ	1	const	27d84a34a82d	826503726fde	listed
-maarse-core/src/sensor/program.rs	MAX_REPORT	1	const	99d11142f09a	9afcadbd2887	listed
-maarse-core/src/sensor/program.rs	MAX_TRIGGERS	1	const	f1cbc62ac811	69edf271d1c7	listed
-maarse-core/src/sensor/program.rs	MAX_WAIT_MS	1	const	3fd58efe76c8	3713a42d50fa	listed
-maarse-core/src/sensor/program.rs	MAX_WRITE	1	const	9a3b02aa343d	69edf271d1c7	listed
-maarse-core/src/sensor/program.rs	ONCE	1	const	7c23c63d3d25	42a691803dca	listed
-maarse-core/src/sensor/program.rs	OP_CALIB	1	const	936efe795bd2	f16f4e919580	listed
-maarse-core/src/sensor/program.rs	OP_REPORT	1	const	c3fafdc0dce8	6470db2ac7ef	listed
-maarse-core/src/sensor/program.rs	OUT_ACTIVE_LOW	1	const	403e5de391f5	53ecdce4432c	listed
-maarse-core/src/sensor/program.rs	OutputSpec	1	type	6074f2ef1094	ffcfc6b95fad	listed
-maarse-core/src/sensor/program.rs	Program	1	type	3a8b32b54214	c8704ff9df36	listed
-maarse-core/src/sensor/program.rs	Program::check	1	function	c7f81a9d6883	34465c6c4235	listed
-maarse-core/src/sensor/program.rs	Program::hit_by_failure	1	function	0e9c427d4402	23ddb460e485	listed
-maarse-core/src/sensor/program.rs	Program::lengths	1	function	3ca3678f702f	9756402c80fe	listed
-maarse-core/src/sensor/program.rs	Program::n_triggers	1	function	5007ff709771	66c1959f09eb	listed
-maarse-core/src/sensor/program.rs	Program::output_byte	1	function	b348ed3e85d6	78ddf4929a27	listed
-maarse-core/src/sensor/program.rs	Program::outputs	1	function	9e15a748ec76	0a6aabef7c0e	listed
-maarse-core/src/sensor/program.rs	Program::parse	1	function	58264ec9071a	a9fe6393e040	listed
-maarse-core/src/sensor/program.rs	Program::pin_byte	1	function	7251f3cd1623	73d2cdf399c3	listed
-maarse-core/src/sensor/program.rs	Program::pin_plan	1	function	8ba4d403e50f	cd2ecb9bdb63	listed
-maarse-core/src/sensor/program.rs	Program::sleeps	1	function	d6e0e5778af8	0741295eaaa6	listed
-maarse-core/src/sensor/program.rs	Program::steps	1	function	bfdab3f99285	244b935f8040	listed
-maarse-core/src/sensor/program.rs	Program::trigger	1	function	b4d30b8d1b36	09455c6d908a	listed
-maarse-core/src/sensor/program.rs	Program::wake_pins	1	function	c585644b89f8	1a6092cd14a8	listed
-maarse-core/src/sensor/program.rs	Report	1	type	0c83c2d81427	1ed7d3264dc5	listed
-maarse-core/src/sensor/program.rs	Report::decode	1	function	3bc62770930d	44dc591f7f76	listed
-maarse-core/src/sensor/program.rs	Report::encode	1	function	1547bb3f5574	c5a0128d6c9a	listed
-maarse-core/src/sensor/program.rs	Step	1	type	6c07dda0d770	a66ea0237dc8	listed
-maarse-core/src/sensor/program.rs	Step::encode	1	function	8f604d3e539d	1fd4fc8a791a	listed
-maarse-core/src/sensor/program.rs	Step::out_len	1	function	f4140b37f6fc	1ec711ad2979	listed
-maarse-core/src/sensor/program.rs	TRIGGER_LEN	1	const	b5339a6f8cf3	76a73de7b0ff	listed
-maarse-core/src/sensor/program.rs	Trigger	1	type	08ad8805da95	13451064f515	listed
-maarse-core/src/sensor/program.rs	Trigger::from_bytes	1	function	5e61eb845618	7a5ed9c6bfde	listed
-maarse-core/src/sensor/program.rs	Trigger::to_bytes	1	function	01c8a4f08b00	0ed5fd4caf83	listed
-maarse-core/src/sensor/program.rs	VERSION	1	const	38233dc20b4e	2630f9ef7fd9	listed
-maarse-core/src/sensor/program.rs	WATCH_LEN	1	const	6a4421cd83e1	987e0a95d34a	listed
-maarse-core/src/sensor/program.rs	Watch	1	type	f2e527680dd7	1648082c84f8	listed
-maarse-core/src/sensor/program.rs	Watch::from_bytes	1	function	7eebe69cec6f	3ec809aaab49	listed
-maarse-core/src/sensor/program.rs	Watch::step	1	function	74eb20885832	c93111e7105f	listed
-maarse-core/src/sensor/program.rs	Watch::to_bytes	1	function	3d090737c3d4	25a0bf9a3ae6	listed
-maarse-core/src/sensor/program.rs	decode_calib	1	function	984e0fff349f	8084abb688e3	listed
-maarse-core/src/sensor/program.rs	encode	1	function	7719d95266e6	0d9b9f5c331e	listed
-maarse-core/src/sensor/program.rs	extract	1	function	dadc1b978c63	04c8bf52f01b	listed
-maarse-core/src/sensor/program.rs	impl Program	1	type	74b2f3c5c8da	0497f615f1c1	listed
-maarse-core/src/sensor/program.rs	impl Report	1	type	304796fad52a	acbaaa7fb2c3	listed
-maarse-core/src/sensor/program.rs	impl Step	1	type	b084067f0574	51185d9cf102	listed
-maarse-core/src/sensor/program.rs	impl Trigger	1	type	1d14e28f2ddd	73508b13605f	listed
-maarse-core/src/sensor/program.rs	impl Watch	1	type	b2a23bc91630	50c603fcbbe1	listed
-maarse-core/src/sensor/program.rs	next_step	1	function	eb7f82fac491	e084dbcdf7af	listed
-maarse-core/src/sensor/program.rs	take	1	function	ccfdeb7365cb	e4425e759db5	listed
-maarse-core/src/sensor/program.rs	tests	1	module	c344e388c577	8cc56f39fcda	listed
-maarse-core/src/sensor/program.rs	tests::a_broken_program_is_refused	1	function	cb7125b87911	d9675ff4528f	listed
-maarse-core/src/sensor/program.rs	tests::a_failed_read_raises_nothing	1	function	cc1fd8ea783b	7459b6c1fe0b	listed
-maarse-core/src/sensor/program.rs	tests::a_program_reads_back_as_written	1	function	f6a36f03702d	8020f4493b9e	listed
-maarse-core/src/sensor/program.rs	tests::a_program_with_three_outputs_is_refused	1	function	5767f5914b8a	514b48e9e56c	listed
-maarse-core/src/sensor/program.rs	tests::a_trigger_waits_clears_and_keeps_quiet	1	function	aa073080b826	1bd8f64d1ce0	listed
-maarse-core/src/sensor/program.rs	tests::cold	1	function	a17901b7477c	f3f44a35d397	listed
-maarse-core/src/sensor/program.rs	tests::head	1	function	4073b419dd89	fb94c6829fb5	listed
-maarse-core/src/sensor/program.rs	tests::numbers_are_taken_from_the_bytes	1	function	988bbaedfc0c	a2b13dee4676	listed
-maarse-core/src/sensor/program.rs	tests::output_index_and_byte_place_follow_step_order	1	function	5d66954708dc	79460e577227	listed
-maarse-core/src/sensor/program.rs	tests::output_step_round_trips_and_gives_one_byte	1	function	57c37526fdfb	adf28f828f6b	listed
-maarse-core/src/sensor/program.rs	tests::raw	1	function	c6c786b5b2f2	a7bf30447428	listed
-maarse-core/src/sensor/program.rs	tests::relay	1	function	554d4085c81e	65e2cec9e022	listed
-maarse-core/src/sensor/program.rs	tests::reports_read_back	1	function	715dc47b64bd	d6467161aaa0	listed
-maarse-core/src/sensor/program.rs	tests::sht_steps	1	function	39fca5317cc4	5022161f8438	listed
-maarse-core/src/sensor/program.rs	tests::wake_pins_and_their_place_in_the_bytes	1	function	cc995d31a10b	a524b56b5eb5	listed
-maarse-core/src/sensor/server.rs	<top>	1	top	bc88ff28fbcf	cbb72f137601	listed
-maarse-core/src/sensor/server.rs	LINK_MAX	1	const	fbc5fe7838ba	f0a9d1602a95	listed
-maarse-core/src/sensor/server.rs	Link	1	type	5a7ab2d71007	58d816ccec5a	listed
-maarse-core/src/sensor/server.rs	Link::every	1	function	14fb28cc8343	ca0c276eb813	listed
-maarse-core/src/sensor/server.rs	Link::from_bytes	1	function	10b49871e28b	4ef3294fa139	listed
-maarse-core/src/sensor/server.rs	Link::to_bytes	1	function	8dc5ba486b5f	2e87e1eb0bbf	listed
-maarse-core/src/sensor/server.rs	MIN_GAP_S	1	const	01200e281aea	881236ac9327	listed
-maarse-core/src/sensor/server.rs	OP_SEALED	1	const	2cb146638c15	07359e3abf39	listed
-maarse-core/src/sensor/server.rs	impl Link	1	type	40b21e2a558b	2ad8c58fabb9	listed
-maarse-core/src/sensor/server.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	listed
-maarse-core/src/sensor/server.rs	tests::a_link_survives_its_bytes_and_readings_are_spaced	1	function	3e9aadc9051e	5f531b75ba8a	listed
-maarse-core/src/sort.rs	<top>	1	top	05bcad64fe24	e3b0c44298fc	listed
-maarse-core/src/sort.rs	sort_by	1	function	d0a05cf35dd3	f6a143083e15	listed
-maarse-core/src/sort.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	listed
-maarse-core/src/sort.rs	tests::sorts_like_the_standard_library	1	function	ea3b282a7f37	57c7f968fa59	listed
-maarse-core/src/spectrum.rs	<top>	1	top	844e3f6216c0	e3b0c44298fc	listed
-maarse-core/src/spectrum.rs	ARM_MS	1	const	7a8e4c2890d1	639f19c23c76	listed
-maarse-core/src/spectrum.rs	CAL_MS	1	const	03943b7ba5c4	37b48c2161af	listed
-maarse-core/src/spectrum.rs	Limits	1	type	88a11d062975	288d4a6264fe	listed
-maarse-core/src/spectrum.rs	MOVE_US	1	const	b384b18b3ce8	c6d00e22593b	listed
-maarse-core/src/spectrum.rs	PLAIN_STEP_KHZ	1	const	4d7dc503a736	b53a7c10fbde	listed
-maarse-core/src/spectrum.rs	Plan	1	type	8deee1ccb17c	0bff54393459	listed
-maarse-core/src/spectrum.rs	Plan::bandwidth_khz	1	function	ccacc0c9c7df	ed4cc2559b17	listed
-maarse-core/src/spectrum.rs	Plan::estimate_ms	1	function	829fa210d1e3	89b6a8f5cc69	listed
-maarse-core/src/spectrum.rs	Plan::new	1	function	0f1938cd7567	dcdae69f4118	listed
-maarse-core/src/spectrum.rs	Plan::samples	1	function	92d13654edfe	dd58f9085142	listed
-maarse-core/src/spectrum.rs	REARM_KHZ	1	const	4f75d5e5fd77	34982079110c	listed
-maarse-core/src/spectrum.rs	SAMPLE_KHZ	1	const	9b950849f1e2	cb302e3a1410	listed
-maarse-core/src/spectrum.rs	SX1262_868	1	const	cff25761091d	b7e71c9a8368	listed
-maarse-core/src/spectrum.rs	Sample	1	type	1838e68a065e	d91f21ab3b48	listed
-maarse-core/src/spectrum.rs	image_cal	1	function	3f3c527ae129	139ec6da2f63	listed
-maarse-core/src/spectrum.rs	impl Plan	1	type	06b6080098e7	cce365c115e1	listed
-maarse-core/src/spectrum.rs	tests	1	module	fd479e621ec5	1b3cbc6cff5d	listed
-maarse-core/src/spectrum.rs	tests::L	1	const	c713a6acd6de	b316002cdf6b	listed
-maarse-core/src/spectrum.rs	tests::a_range_outside_the_design_band_is_calibrated_and_covered	1	function	6c0dfd830eb8	48a84f3887ba	listed
-maarse-core/src/spectrum.rs	tests::frequencies_outside_the_radio_are_refused	1	function	1620f3630289	fc2c7df69d8f	listed
-maarse-core/src/spectrum.rs	tests::image_calibration_bands_cover_the_datasheet_and_everything_between	1	function	948edca623c4	ec05ff3597c9	listed
-maarse-core/src/spectrum.rs	tests::plan	1	function	618a3937223a	ab02b6164fcc	listed
-maarse-core/src/spectrum.rs	tests::step	1	function	0c47ccbd488b	b079c119ae7c	listed
-maarse-core/src/spectrum.rs	tests::sweep_times	1	function	ab221647f5ba	18c990db24e7	listed
-maarse-core/src/spectrum.rs	tests::the_default_sweep_is_plain_and_reads_the_same_frequencies_as_before	1	function	5d3ea62f635c	5f58ab936019	listed
-maarse-core/src/spectrum.rs	tests::the_whole_range_stays_inside_the_limits_with_no_gap_over_the_sample_width	1	function	2526db47435b	0ad69ebc2524	listed
-maarse-core/src/stamp.rs	<top>	1	top	13455b37bc5c	a1b8774effa4	listed
-maarse-core/src/stamp.rs	ANNOUNCE_BITS	1	const	b930a259e173	408c6b9a6c92	listed
-maarse-core/src/stamp.rs	DOMAIN	1	const	212b1f42f6b0	09e6600b4975	listed
-maarse-core/src/stamp.rs	PATH_REQUEST_BITS	1	const	fcdaff24b5ed	8193e1de5788	listed
-maarse-core/src/stamp.rs	STAMP_LEN	1	const	482c79b48ab8	89eec215a0d7	listed
-maarse-core/src/stamp.rs	STAMP_VERSION	1	const	f1663857f9db	53ecdce4432c	listed
-maarse-core/src/stamp.rs	StampError	1	type	0a87660b13f2	387d6611280d	listed
-maarse-core/src/stamp.rs	StampSearch	1	type	da16a9db2402	44aef589c496	listed
-maarse-core/src/stamp.rs	StampSearch::new	1	function	f6587bb9d46e	4e8915ce7332	listed
-maarse-core/src/stamp.rs	StampSearch::step	1	function	0e9389d5456f	5f82382edf70	listed
-maarse-core/src/stamp.rs	StampSearch::tries	1	function	3b5c0b0064ba	2ccad1a07be0	listed
-maarse-core/src/stamp.rs	StampSearch::with_bits	1	function	a371e1867f1c	2bf883a225db	listed
-maarse-core/src/stamp.rs	append	1	function	6e91ce4978a3	d9b38b3d7626	listed
-maarse-core/src/stamp.rs	binding	1	function	c27eb0628d80	e795c627484d	listed
-maarse-core/src/stamp.rs	compute	1	function	5121e61ee0f4	5458103fa799	listed
-maarse-core/src/stamp.rs	difficulty	1	function	74731a88f8c2	349d42622912	listed
-maarse-core/src/stamp.rs	impl StampSearch	1	type	b4f5e28ccb8a	c027939c555d	listed
-maarse-core/src/stamp.rs	leading_zero_bits	1	function	3f8417da876c	dd16549e618c	listed
-maarse-core/src/stamp.rs	prefix	1	function	4a7b7817bba9	9ba95e7692dd	listed
-maarse-core/src/stamp.rs	required	1	function	dcbf76ffe1fa	90a92c792f2a	listed
-maarse-core/src/stamp.rs	split	1	function	53f045bf7356	44b58376f4d2	listed
-maarse-core/src/stamp.rs	strip	1	function	0796cf541823	2ce37bf04793	listed
-maarse-core/src/stamp.rs	tests	1	module	fa760150b0aa	8cc56f39fcda	listed
-maarse-core/src/stamp.rs	tests::announce_body	1	function	50d32c3d60c9	4462e62e9cec	listed
-maarse-core/src/stamp.rs	tests::chunked_search_matches_one_shot	1	function	cf9693cde185	b02537f32a1a	listed
-maarse-core/src/stamp.rs	tests::difficulty_boundary	1	function	8544e81176a5	d47ed1d8c7bc	listed
-maarse-core/src/stamp.rs	tests::leading_zeros	1	function	a33db7f05f05	23b52d5552d2	listed
-maarse-core/src/stamp.rs	tests::stamp_benchmark	1	function	6e5f7b66c4f6	b92d63d0db9e	listed
-maarse-core/src/stamp.rs	tests::valid_stamp_is_accepted_and_stripped	1	function	a56fbbf85772	302a98139538	listed
-maarse-core/src/stamp.rs	tests::wrong_or_missing_stamp_is_rejected	1	function	3070a51791be	f8ca45595112	listed
-maarse-core/src/stamp.rs	verify	1	function	ceb6e0f2040c	28a1e9540e55	listed
+maarse-core/src/routes.rs	<top>	1	top	8d0b24fb20cc	bc4399c47ca8	read	reader-core-I		not needed
+maarse-core/src/routes.rs	ROUTE_STALE_MS	1	const	5b58898b4082	a29a90f396e6	read	reader-core-I		comment
+maarse-core/src/routes.rs	Route	1	type	80b13a7f94c3	be827ae60300	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable	1	type	ec711d213709	8331db9754a9	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::confirm	1	function	cac5d1c5eafe	c7cdf32eff49	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::default	1	function	a5706ad339c4	aefc30da52c9	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::get	1	function	804c76dcefd5	a67b0c1054a0	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::is_empty	1	function	61764bf59073	ead16b9e81ba	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::iter	1	function	0d8470ef744d	6ecad393ba24	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::len	1	function	fb1e669d0d7d	16b247ac07b2	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::new	1	function	36b563b48222	e2b919e4ec86	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::remove	1	function	8ce823764070	31b021c2a6e8	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::touch	1	function	f99eef9b72bc	6952017e80bf	read	reader-core-I		comment
+maarse-core/src/routes.rs	RouteTable::upsert	1	function	55461c4843a1	6d01557d5bee	read	reader-core-I		comment
+maarse-core/src/routes.rs	impl Default for RouteTable	1	type	8240eda4f3c7	bad80f4964eb	read	reader-core-I		not needed
+maarse-core/src/routes.rs	impl RouteTable	1	type	3363a95bb204	a7a6f2949c84	read	reader-core-I		not needed
+maarse-core/src/routes.rs	tests	1	module	0f71c337d2d8	8cc56f39fcda	read	reader-core-I		not needed	Tests of replacing and evicting routes.
+maarse-core/src/routes.rs	tests::evicts_least_recently_used	1	function	b201346689fc	40926f3cae72	read	reader-core-I		not needed	A full table evicts the least recently used route.
+maarse-core/src/routes.rs	tests::keeps_better_route	1	function	67f1cc9a09db	df5fbbd78e4d	read	reader-core-I		not needed	A shorter route replaces a longer one, not the other way round.
+maarse-core/src/routes.rs	tests::replaces_stale_route	1	function	1c32ab09855c	c7b350027063	read	reader-core-I		not needed	A stale route is replaced by a worse one.
+maarse-core/src/routes.rs	tests::route	1	function	9b5003bedb62	6e57678436c4	read	reader-core-I		not needed	Test helper: a route to an address over the given hops.
+maarse-core/src/scan.rs	<top>	1	top	1c256936b156	417aed0ee0d5	read	reader-core-I		not needed
+maarse-core/src/scan.rs	ALIAS_MS	1	const	416677146527	fd5c0c5d28ce	read	reader-core-I		comment
+maarse-core/src/scan.rs	ANSWER_BURST	1	const	48fe95edaaf1	5ecfa8c5c970	read	reader-core-I		comment
+maarse-core/src/scan.rs	ANSWER_EVERY_MS	1	const	7f27d2384e6e	635e944bf2d9	read	reader-core-I		comment
+maarse-core/src/scan.rs	ANSWER_MAX_MS	1	const	cef5bdab3a88	d50dd3cb5384	read	reader-core-I		not needed
+maarse-core/src/scan.rs	ANSWER_MIN_MS	1	const	992c70f2c58f	2db9f361297f	read	reader-core-I		comment
+maarse-core/src/scan.rs	ANSWER_REFILL_MS	1	const	62823e8813e5	4abe8e798ad9	read	reader-core-I		not needed
+maarse-core/src/scan.rs	BOOT_SCAN_MAX_MS	1	const	adab6b9cb116	940bd937a493	read	reader-core-I		not needed
+maarse-core/src/scan.rs	BOOT_SCAN_MIN_MS	1	const	56a46976ec2b	635e944bf2d9	read	reader-core-I		comment
+maarse-core/src/scan.rs	Frame	1	type	d8b486fee097	d47f18bbcb3b	read	reader-core-I		comment
+maarse-core/src/scan.rs	KIND_ANSWER	1	const	dfbfc2a315c6	064dea644ef8	read	reader-core-I		not needed
+maarse-core/src/scan.rs	KIND_ASK	1	const	307c18cc36ab	6c9821ca7495	read	reader-core-I		not needed
+maarse-core/src/scan.rs	KIND_ASK_UNNAMED	1	const	d64d0f91abe0	b5ddea0dfb3d	read	reader-core-I		not needed
+maarse-core/src/scan.rs	Kind	1	type	7cf44422d916	aa71aae8b478	read	reader-core-I		comment
+maarse-core/src/scan.rs	MAX_ASKERS	1	const	9a838268c42f	697665f2756b	read	reader-core-I		comment
+maarse-core/src/scan.rs	MAX_PAYLOAD	1	const	5a5091184d69	826503726fde	read	reader-core-I		comment
+maarse-core/src/scan.rs	MOVE_SCAN_EVERY_MS	1	const	8d09f98ee9dd	049b991a46c3	read	reader-core-I		not needed
+maarse-core/src/scan.rs	MOVE_SCAN_M	1	const	7b4bf2095ad6	cb302e3a1410	read	reader-core-I		comment
+maarse-core/src/scan.rs	MOVING_M	1	const	841b6e147003	950575a127b5	read	reader-core-I		comment
+maarse-core/src/scan.rs	MOVING_MS	1	const	5f7749e148f8	02a1c2a09952	read	reader-core-I		comment
+maarse-core/src/scan.rs	MoveTrigger	1	type	344e14c1fd7e	b6898322d15b	read	reader-core-I		comment
+maarse-core/src/scan.rs	MoveTrigger::due	1	function	8932b9b564f3	023a70fa8a78	read	reader-core-I		comment
+maarse-core/src/scan.rs	MoveTrigger::new	1	function	5457da658fa6	847d966c1770	read	reader-core-I		comment
+maarse-core/src/scan.rs	Movement	1	type	c16b5317dc72	322f3185060b	read	reader-core-I		comment
+maarse-core/src/scan.rs	Movement::new	1	function	cf5371421a69	5184dd4c039b	read	reader-core-I		comment
+maarse-core/src/scan.rs	Movement::update	1	function	757179b2bd11	c7c00c1935b3	read	reader-core-I		comment
+maarse-core/src/scan.rs	SCAN_EVERY_MS	1	const	6a858ae72a84	13accf49c131	read	reader-core-I		comment
+maarse-core/src/scan.rs	SCAN_FLAG	1	const	c794cc076975	42a691803dca	read	reader-core-I		comment
+maarse-core/src/scan.rs	decode	1	function	79a153a1ab7a	df78c138db06	read	reader-core-I		comment
+maarse-core/src/scan.rs	encode	1	function	39c1160593d1	daf39de51f5a	read	reader-core-I		comment
+maarse-core/src/scan.rs	farther_than	1	function	2fe05a18502b	d0777248c39c	read	reader-core-I		comment
+maarse-core/src/scan.rs	impl MoveTrigger	1	type	d06bf291c872	a0d02df9be6c	read	reader-core-I		not needed
+maarse-core/src/scan.rs	impl Movement	1	type	0b30314b30b8	60d9f938c234	read	reader-core-I		not needed
+maarse-core/src/scan.rs	is_scan	1	function	4a41389a43ae	360a3b4de0ca	read	reader-core-I		comment
+maarse-core/src/scan.rs	tests	1	module	d1556fc2d797	e095a72671b7	read	reader-core-I		not needed	Tests of the scan frames and movement tracking.
+maarse-core/src/scan.rs	tests::an_old_node_sees_an_unknown_role	1	function	dd096ac61d3c	4bc9c767a48f	read	reader-core-I		not needed	An old node reads a scan frame's first byte as an unknown role.
+maarse-core/src/scan.rs	tests::an_unnamed_ask_round_trips	1	function	1421d05d215c	f96bca4e7b90	read	reader-core-I		not needed	An ask under a passing name round-trips.
+maarse-core/src/scan.rs	tests::answer_round_trips_with_four_askers	1	function	201ffaba9a37	2aff18725f89	read	reader-core-I		not needed	An answer with four askers round-trips and overflowing mail is dropped whole.
+maarse-core/src/scan.rs	tests::ask	1	function	c141c09bb829	a0bbbcc083d6	read	reader-core-I		not needed	Test helper: an ask frame with a time.
+maarse-core/src/scan.rs	tests::ask_round_trips	1	function	4edc523f9528	aceea14b0f0c	read	reader-core-I		not needed	An ask round-trips through encode and decode.
+maarse-core/src/scan.rs	tests::bytes	1	function	cbadbe1cdf67	87eba1c1ed5c	read	reader-core-I		not needed	Test helper: the encoded bytes of a frame.
+maarse-core/src/scan.rs	tests::move_trigger_needs_distance_and_time	1	function	c43f99767b95	cb542a3d7014	read	reader-core-I		not needed	The move trigger needs both distance and time, also east-west.
+maarse-core/src/scan.rs	tests::movement_needs_a_real_distance_and_fades	1	function	c638b026f025	017e2959ccbc	read	reader-core-I		not needed	Movement needs a real distance and fades after MOVING_MS.
+maarse-core/src/scan.rs	tests::plain_hello_is_not_a_scan_frame	1	function	34a019ad0940	c27bed39f84b	read	reader-core-I		not needed	An ordinary hello and empty input are not scan frames.
+maarse-core/src/scan.rs	tests::scan_packets_are_told_from_everything_else	1	function	5e0a376bbf9b	1693e2a6675d	read	reader-core-I		not needed	Only Hello packets with the scan bit count as scans.
+maarse-core/src/scan.rs	tests::truncated_frames_are_rejected	1	function	039e384b0bd0	46d56bc4f819	read	reader-core-I		not needed	Cut, unknown and oversized scan frames are refused.
+maarse-core/src/sensor.rs	<top>	1	top	cafa6825a5f3	2c207ccd01c3	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	<top>	2	top	1e64a8802b68	e3b0c44298fc	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	Action	1	type	16f7e1d8dd91	95e72e77a670	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Cmp	1	type	8ceba413ec29	05858d554571	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Cmp::code	1	function	6f09aedb7c34	5edd26e80b06	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Cmp::compare	1	function	68461a0ca051	2a3a2c7be5af	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Cmp::from_u8	1	function	4e87fae0511c	ac9b805f9f41	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Cmp::holds	1	function	7516022e01fb	48e907087aec	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Cond	1	type	d16c50848d08	4a18817cc5a7	read	reader-core-I		comment
+maarse-core/src/sensor.rs	DEFAULT_ON_S	1	const	32fc86c4f37b	5e98923dbe70	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Edge	1	type	dca9628191fe	2eb6cba28509	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Effect	1	type	29a24a057d43	3665c90d0931	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Engine	1	type	190512789f56	8e6d3cd5e766	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Engine::interval_s	1	function	cfb640dcb771	857ed4b07b47	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Engine::new	1	function	4186c5ce3513	20609906da4a	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Engine::pin_woke	1	function	fd3477dfccfa	3dd1c4daa359	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Engine::recipe	1	function	76ee8d50717d	4f601e632926	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Engine::restore_state	1	function	95c12bcc30d4	4be7b775e754	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Engine::save_state	1	function	e4dae651e70f	ff6fc10223f8	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Engine::step	1	function	a8e0525aeaa5	b60cf7aefc70	read	reader-core-I		comment
+maarse-core/src/sensor.rs	FLAG_CHANNEL	1	const	195bf117fd15	a3a8d9c21e30	read	reader-core-I		comment
+maarse-core/src/sensor.rs	FLAG_EXT	1	const	00eb4b03db57	4698f89adcac	read	reader-core-I		comment
+maarse-core/src/sensor.rs	FLAG_SLEEP	1	const	fd9a15377924	c185c7fba562	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Input	1	type	50b41a0b6b9f	a2a1c2c3ca4e	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Input::code	1	function	d6d4547deabd	77ad23ec9df6	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Input::from_code	1	function	18c4db069ec9	6696938e13a5	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Input::i2c_desc	1	function	c08604cac5a0	016740246d37	read	reader-core-I		comment
+maarse-core/src/sensor.rs	MAX_ACTIONS	1	const	bf80f4a6ec8d	6658419bb69c	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	MAX_FIELDS	1	const	4522c8d89591	69edf271d1c7	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	MAX_MAPS	1	const	6ff356c65de5	697665f2756b	read	reader-core-I		comment
+maarse-core/src/sensor.rs	MAX_MSG	1	const	86797a6ddfe1	0509994987a7	read	reader-core-I		comment
+maarse-core/src/sensor.rs	MAX_OUTPUTS	1	const	48789938ad5e	10d95131dd60	read	reader-core-I		comment
+maarse-core/src/sensor.rs	MAX_OWNERS	1	const	c0b49e93cb8f	697665f2756b	read	reader-core-I		comment
+maarse-core/src/sensor.rs	MAX_READS	1	const	87387d293fc2	697665f2756b	read	reader-core-I		comment
+maarse-core/src/sensor.rs	MAX_RECIPE	1	const	c242b7e6fe28	479faea438e1	read	reader-core-I		comment
+maarse-core/src/sensor.rs	MAX_RULES	1	const	4021bf80abfc	69edf271d1c7	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	MAX_SOURCES	1	const	85559e0cebed	69edf271d1c7	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	MAX_TEXT	1	const	7171db1a0352	af59b6de4ada	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	MIN_INTERVAL_S	1	const	39a4619d445b	03a15113b30f	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Map	1	type	3e1811087fb7	0ebf0c94daeb	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Map::apply	1	function	3515820e2dc6	e06c1b7a70e9	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Message	1	type	79537a9dd70c	97dd140e3189	read	reader-core-I		comment
+maarse-core/src/sensor.rs	OP_ALARM	1	const	0841149d5000	2630f9ef7fd9	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	OP_READINGS	1	const	1eb4ffcd4103	53ecdce4432c	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	OWNER_PIECE	1	const	1cb8b3492075	060607e67cbb	read	reader-core-I		comment
+maarse-core/src/sensor.rs	OutTime	1	type	5bc02a23e2a2	79e3a499b47b	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Pull	1	type	f5591e8d2a29	b438fc39f9ac	read	reader-core-I		comment
+maarse-core/src/sensor.rs	RECIPE_VERSION	1	const	a6608466cb36	53ecdce4432c	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	Rd	1	type	80a5c29123af	d2c4f9300cfc	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Rd::i32	1	function	d012260fe111	9d6206dd7870	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Rd::take	1	function	61ea2997e009	e4c0cf69f557	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Rd::u16	1	function	658750d1895a	9aa551131e1b	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Rd::u8	1	function	9e3875648fde	ef42c6e66927	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe	1	type	5dc1a4b29fc1	2834356b4674	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::alarm_text	1	function	0f907884386d	d7b8a90febba	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::apply_maps	1	function	e16e013bf906	9c2f0cd355fc	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::default	1	function	0447041d3275	1ade5218b748	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::from_bytes	1	function	2614f245681a	23c68ccca9d7	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::i2c_parts	1	function	f9ebe91af191	76b6d7182d1a	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::is_output	1	function	6bf68dfce293	1df6c29b8a56	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::out_time	1	function	6d1d3e9fd16b	6c0d8bebdf00	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::pin_plan	1	function	4ddfaef1b31d	83b358837b4b	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::to_bytes	1	function	6a8075353ef2	3cbfd6cb70fb	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::validate	1	function	4176a4791161	a64cb669032f	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Recipe::wake_pins	1	function	2ab6f4862b1e	02d8b95d34fd	read	reader-core-I		comment
+maarse-core/src/sensor.rs	RecipeAssembler	1	type	65f8cf1f5a49	1f968d12dd5d	read	reader-core-I		comment
+maarse-core/src/sensor.rs	RecipeAssembler::push	1	function	bc497bcdf1db	293cb2132d76	read	reader-core-I		comment
+maarse-core/src/sensor.rs	RecipeError	1	type	0eddd2503b3b	d9c54744781f	read	reader-core-I		comment
+maarse-core/src/sensor.rs	RecipeError::code	1	function	8892a8158536	bd23d66f01e4	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Rule	1	type	d9a2007aaa85	a912569585b8	read	reader-core-I		comment
+maarse-core/src/sensor.rs	RuleState	1	type	29ccc06bd623	4cbbbe2ca9c2	read	reader-core-I		comment
+maarse-core/src/sensor.rs	STATE_LEN	1	const	a92b753e715f	9411c4888cbf	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Sample	1	type	c3048203d8b0	c15d3e8a70c4	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Source	1	type	134937607e0e	51372253fd29	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Status	1	type	1e3c7843b516	c894cb408553	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Status::LEN	1	const	8e3432ce9599	f632602b21e3	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	Status::from_bytes	1	function	130045d2c3d9	e5aa16f6e0ad	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Status::to_bytes	1	function	7be762a7b823	2492e067473e	read	reader-core-I		comment
+maarse-core/src/sensor.rs	TO_CHANNEL	1	const	a064d78beb7d	dfbc75157049	read	reader-core-I		comment
+maarse-core/src/sensor.rs	Value	1	type	91c88b6c1024	4397c9c28e58	read	reader-core-I		comment
+maarse-core/src/sensor.rs	bme280	1	module	5d60b6cf2152	4a55b8ef4409	read	reader-core-I		comment
+maarse-core/src/sensor.rs	bme280::Calib	1	type	7733270cd45e	d499cd72228d	read	reader-core-I		comment
+maarse-core/src/sensor.rs	bme280::Calib::compensate	1	function	7eecfe5b13bd	66d1c85465d5	read	reader-core-I		comment
+maarse-core/src/sensor.rs	bme280::Calib::from_regs	1	function	88922223d75f	6b5c9411be6b	read	reader-core-I		comment
+maarse-core/src/sensor.rs	bme280::ID_BME280	1	const	ce24b9b63bda	b2e4db6d4d33	read	reader-core-I		comment
+maarse-core/src/sensor.rs	bme280::ID_BMP280	1	const	5d18f6494cdf	aa5ac77766f4	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	bme280::impl Calib	1	type	1d1ca54c2d37	059ee19911de	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	crc16	1	function	acba53863f87	d87e5bb90731	read	reader-core-I		comment
+maarse-core/src/sensor.rs	decode	1	function	8c975d52b82f	5d05d5d69243	read	reader-core-I		comment
+maarse-core/src/sensor.rs	encode_alarm	1	function	913c42540ec7	92a208b77c0e	read	reader-core-I		comment
+maarse-core/src/sensor.rs	encode_readings	1	function	6dac67332763	67079f99c595	read	reader-core-I		comment
+maarse-core/src/sensor.rs	error	1	module	932c632344fa	4a55b8ef4409	read	reader-core-I		comment
+maarse-core/src/sensor.rs	error::INVALID	1	const	868cc1fae183	d3fac544d081	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	error::MALFORMED	1	const	dff509a994e6	2630f9ef7fd9	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	error::NONE	1	const	d13d30525632	7c31aedc189d	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	error::NOT_OWNER	1	const	86d6c4702732	53ecdce4432c	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	error::NO_SENSORS	1	const	d3f1f992ca3e	33a8fef9e5be	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	error::SEQUENCE	1	const	63e82ff85a49	07359e3abf39	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	error::STORAGE	1	const	b40df5d848ab	5519ea2cefde	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	error::TOO_LARGE	1	const	2d92406f01c8	f16f4e919580	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	error::VERSION	1	const	f78ba9213dc1	6470db2ac7ef	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	get_varint	1	function	30e3e771d910	974a71328f96	read	reader-core-I		comment
+maarse-core/src/sensor.rs	impl Cmp	1	type	b4de54da2dcb	1f48b692b1db	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl Default for Recipe	1	type	5e9a559aeb51	5c18d9b14b42	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl Engine	1	type	30d25a256d75	3978e226724f	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl Input	1	type	c0284a71c81a	b1e6c7fc47af	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl Map	1	type	f0d77d5e61b7	b57029d615cc	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl Rd	1	type	4a86738ce3ca	0fa200e27db4	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl Recipe	1	type	2fe2054668da	9b59a3302b96	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl RecipeAssembler	1	type	099464bdaf1d	8a6713fe79d5	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl RecipeError	1	type	577ea50627ad	28850c4f288c	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	impl Status	1	type	dcef3a642ca5	9b00c01e7159	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind	1	module	ae6b5199e8cc	4a55b8ef4409	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::ACCEL	1	const	9ca17cf48dae	d6fa182a400e	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::CO2	1	const	eb591837462b	c01c42af684b	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::COUNTER	1	const	f898c3e5348d	07359e3abf39	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::CUSTOM	1	const	d95fe582f738	0ee7472410b9	read	reader-core-I		comment
+maarse-core/src/sensor.rs	kind::DIGITAL	1	const	6339eb04778c	d3fac544d081	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::DISTANCE	1	const	7ddb292fdb40	33a8fef9e5be	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::HUMIDITY	1	const	bf760c96a72f	2630f9ef7fd9	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::LIGHT	1	const	1db186ec4e56	94d022f3bcd7	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::PERCENT	1	const	075e9b4f8d5c	5519ea2cefde	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::PRESSURE	1	const	5461405edfaf	6470db2ac7ef	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::TEMPERATURE	1	const	abe4b9398cfa	53ecdce4432c	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::VOLTAGE	1	const	991cd1b9163f	f16f4e919580	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	kind::is_known	1	function	87e4c2c81216	109e2c17dc8e	read	reader-core-I		comment
+maarse-core/src/sensor.rs	kind::name	1	function	0c01501d3d58	53aad4975ba1	read	reader-core-I		comment
+maarse-core/src/sensor.rs	kind::scale	1	function	95b5634377ad	ff3a4eedb42d	read	reader-core-I		comment
+maarse-core/src/sensor.rs	kind::unit	1	function	92c738c65613	594431f4c4df	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op	1	module	74335dbcb8af	4a55b8ef4409	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::ADD_OWNER	1	const	3eb87c2b6868	07359e3abf39	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::ADD_OWNER_PIECE	1	const	e56fd81a438f	c01c42af684b	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::EV_LIST	1	const	35dfe5f32b81	9a0a57cf0364	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	op::EV_MESSAGE	1	const	11a36b5da0e2	6470db2ac7ef	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::EV_OWNERS	1	const	103771aaa008	f16f4e919580	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::EV_OWNER_INFO	1	const	a3d770a67889	1092f21c3403	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::EV_RECIPE	1	const	cd88ef1723fc	53ecdce4432c	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::EV_SERIES	1	const	fd4e9f95fdf7	26569658ecaf	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	op::EV_SIMULATION	1	const	a27bd3a18b88	67f270eacdf6	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	op::EV_STATUS	1	const	d3533f258b0a	2630f9ef7fd9	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::FAVOURITE	1	const	162a8d3f555a	46303d2abde7	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::FORGET	1	const	4851a5c040c8	64456614a340	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::GET_OWNERS	1	const	45043f24a5cc	33a8fef9e5be	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	op::GET_RECIPE	1	const	f1318623269b	53ecdce4432c	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	op::GET_STATUS	1	const	d7cfcd51c7e6	f16f4e919580	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	op::LIST	1	const	5ac071bff7dc	9a0a57cf0364	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::OWNER_INFO	1	const	31718504ab2b	1092f21c3403	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::READ_NOW	1	const	b6399cf35420	6470db2ac7ef	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	op::REMOVE_OWNER	1	const	c3a6ae7c1787	5519ea2cefde	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::RENAME	1	const	d260f07229c3	96d0c008f8bf	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::SERIES	1	const	ce2f6c1fd470	26569658ecaf	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::SERVER	1	const	0e13b46cd1d9	d3fac544d081	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::SET_OUTPUT	1	const	d03aa0602af0	94d022f3bcd7	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::SIMULATE	1	const	8d385137b669	67f270eacdf6	read	reader-core-I		comment
+maarse-core/src/sensor.rs	op::WRITE_RECIPE	1	const	40f967feeb2f	2630f9ef7fd9	read	reader-core-I		comment
+maarse-core/src/sensor.rs	parse_set_output	1	function	105f67db1d0f	1dfd63aba695	read	reader-core-I		comment
+maarse-core/src/sensor.rs	pull_from	1	function	2dde95a7e92d	56ae653b5711	read	reader-core-I		comment
+maarse-core/src/sensor.rs	pull_to	1	function	b4cd35baec5d	ea6d4cf832eb	read	reader-core-I		comment
+maarse-core/src/sensor.rs	put_varint	1	function	ccfe86ee3288	e6de5e4bcdcf	read	reader-core-I		comment
+maarse-core/src/sensor.rs	recipe_outputs	1	function	9399fe39f7f5	9d6cf853c252	read	reader-core-I		comment
+maarse-core/src/sensor.rs	recipe_pin_plan	1	function	fad94e4d42d7	daf749dd0c02	read	reader-core-I		comment
+maarse-core/src/sensor.rs	recipe_sleeps	1	function	df963e6c4f16	ecc2776dd946	read	reader-core-I		comment
+maarse-core/src/sensor.rs	recipe_wake_pins	1	function	9c53cf8497c7	d28165cf868d	read	reader-core-I		comment
+maarse-core/src/sensor.rs	set_output_data	1	function	856905b75b9d	5e701a147b3e	read	reader-core-I		comment
+maarse-core/src/sensor.rs	status	1	module	d3d262aea086	4a55b8ef4409	read	reader-core-I		comment
+maarse-core/src/sensor.rs	status::CLOCK_SET	1	const	253ba8ec8c1a	162e39b31576	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	status::HAS_RECIPE	1	const	5a4a50cfdb75	c185c7fba562	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	status::ON_USB	1	const	9c00e9666e6d	4698f89adcac	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	status::SLEEPS	1	const	78e4964aa314	a3a8d9c21e30	read	reader-core-I		not needed
+maarse-core/src/sensor.rs	tests	1	module	e63b4b794063	8cc56f39fcda	read	reader-core-I		not needed	Tests of recipes, the engine, messages and BME280.
+maarse-core/src/sensor.rs	tests::a_default_longer_than_the_longest_is_invalid	1	function	ad2286934127	45407b746990	read	reader-core-I		not needed	A default on time longer than the longest is refused.
+maarse-core/src/sensor.rs	tests::a_missing_time_means_sixty_seconds_and_no_limit	1	function	ad834889f95a	6a05670addb2	read	reader-core-I		not needed	An output without a time gets sixty seconds and no limit.
+maarse-core/src/sensor.rs	tests::a_pin_wake_fires_the_edge_rule_even_after_a_long_sleep	1	function	384e90b226f4	50baca9c64d7	read	reader-core-I		not needed	A pin wake fires the edge rule after a restart and not again.
+maarse-core/src/sensor.rs	tests::a_time_for_a_source_that_is_not_an_output_is_invalid	1	function	78f526c3bc64	512270314296	read	reader-core-I		not needed	A time for a source that is not an output is refused.
+maarse-core/src/sensor.rs	tests::a_wake_pin_needs_a_pull_against_its_wake_level	1	function	2e59fdba2137	31d912967218	read	reader-core-I		not needed	A wake pin needs a pull against its wake level, and the pin plan follows the wake pins.
+maarse-core/src/sensor.rs	tests::alarm_message_round_trips	1	function	36ccacbdc7b3	dd9d0c6ad27b	read	reader-core-I		not needed	An alarm message round-trips; cut and unknown ones are refused.
+maarse-core/src/sensor.rs	tests::alarm_rate_limit_holds_back_a_second_alarm	1	function	86c9da1f3e65	ced05ed4e703	read	reader-core-I		not needed	The alarm limit holds back a second alarm.
+maarse-core/src/sensor.rs	tests::bad_i2c_and_map_recipes_are_refused	1	function	65b33c084064	fb3388e657d0	read	reader-core-I		not needed	Bad maps, broken I2C tails and too many reads are refused.
+maarse-core/src/sensor.rs	tests::bad_recipes_are_refused	1	function	238652d64575	8020e00fa207	read	reader-core-I		not needed	Wrong version, cut, padded and inconsistent recipes are refused.
+maarse-core/src/sensor.rs	tests::bme280_humidity_stays_in_range	1	function	ecc3a2faf936	39d0cc32144b	read	reader-core-I		not needed	Compensated humidity stays within 0 to 100 %.
+maarse-core/src/sensor.rs	tests::bme280_matches_the_data_sheet_example	1	function	4a38d2e983f6	20a468ea9a1c	read	reader-core-I		not needed	Temperature and pressure match the data sheet example.
+maarse-core/src/sensor.rs	tests::change_rule_reports_a_move_and_set_interval_lasts_while_active	1	function	d29dbf0cebae	4397724b8171	read	reader-core-I		not needed	A change rule reports a move and SetInterval lasts while its rule is active.
+maarse-core/src/sensor.rs	tests::edge_rule_fires_on_the_change_not_on_the_level	1	function	4b65aace0cab	76eb744eed16	read	reader-core-I		not needed	An edge rule fires on the change only.
+maarse-core/src/sensor.rs	tests::frost_alarm_needs_two_readings_clears_with_hysteresis_and_runs_the_heater	1	function	72590264cf8c	90b791200438	read	reader-core-I		not needed	The frost alarm needs two readings, clears with hysteresis and switches the heater.
+maarse-core/src/sensor.rs	tests::frost_recipe	1	function	238153684d4d	981af19353fd	read	reader-core-I		not needed	Test helper: a recipe with a report rule, a frost alarm with heater and a door alarm.
+maarse-core/src/sensor.rs	tests::garbage_never_panics	1	function	ea088b6dc155	ce4e2a57eb4b	read	reader-core-I		not needed	Random bytes never panic the recipe or message decoder.
+maarse-core/src/sensor.rs	tests::i2c_and_mapped_sources_round_trip_and_chips_share_their_read	1	function	f8a990650ae2	22a47916fca5	read	reader-core-I		not needed	I2C and mapped sources round-trip, sources of one chip share a read, and maps cut off at the ends.
+maarse-core/src/sensor.rs	tests::output_times_round_trip_in_the_tail	1	function	8d57f3ba1794	a9d002eb871b	read	reader-core-I		not needed	Output times round-trip in the tail.
+maarse-core/src/sensor.rs	tests::program_pieces_are_put_together_and_checked	1	function	426611dbbea5	9d0b4857eb49	read	reader-core-I		not needed	Program pieces are assembled in order and bad ones refused.
+maarse-core/src/sensor.rs	tests::readings_round_trip_and_fit_the_message_limit	1	function	dd7446ebd904	9dd1ddc57b48	read	reader-core-I		not needed	Readings round-trip and are cut to the message limit.
+maarse-core/src/sensor.rs	tests::recipe_round_trips_and_is_small	1	function	f1c229218264	4e01ee2651da	read	reader-core-I		not needed	A recipe round-trips and stays small.
+maarse-core/src/sensor.rs	tests::recipe_with_channel_round_trips	1	function	359ad4d51914	74b24217a91f	read	reader-core-I		not needed	A recipe with a channel round-trips; a channel recipient without a channel is refused.
+maarse-core/src/sensor.rs	tests::run	1	function	296c8fcb1f5d	90f5abb1773f	read	reader-core-I		not needed	Test helper: one engine cycle with a temperature and door reading.
+maarse-core/src/sensor.rs	tests::set_output_bytes_round_trip_with_and_without_seconds	1	function	d5b53ceab2a8	306299d133c9	read	reader-core-I		not needed	SET_OUTPUT data round-trips with and without seconds.
+maarse-core/src/sensor.rs	tests::set_output_with_a_wrong_length_or_state_is_none	1	function	fb98cfded0b8	7f40a15046c9	read	reader-core-I		not needed	SET_OUTPUT data with a wrong length or state is refused.
+maarse-core/src/sensor.rs	tests::sht	1	function	f611beb1d2fe	8ecb405135d8	read	reader-core-I		not needed	Test helper: an I2C description of a chip like the SHT series.
+maarse-core/src/sensor.rs	tests::state_survives_a_deep_sleep	1	function	fb3a42639746	c54a40b24e32	read	reader-core-I		not needed	Saved engine state keeps a rule active; wrong input is ignored.
+maarse-core/src/sensor.rs	tests::status_round_trips_and_crc_is_the_standard_one	1	function	b20c8329f606	71938bfd3b5b	read	reader-core-I		not needed	Status round-trips and the CRC matches its check value.
+maarse-core/src/sensor.rs	tests::varints_cover_the_range	1	function	71c7658d07a5	315c67db8635	read	reader-core-I		not needed	Varints round-trip across the i32 range.
+maarse-core/src/sensor.rs	tests::with_relay	1	function	5ba28f5f0b3d	11059a1dfb3c	read	reader-core-I		not needed	Test helper: a recipe with a battery source and an output.
+maarse-core/src/sensor/catalog.rs	<top>	1	top	cf3438a3007a	13323b27684b	read	reader-core-I		not needed
+maarse-core/src/sensor/catalog.rs	FIELD_LEN	1	const	c8fb2e5a46ee	76a73de7b0ff	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	Field	1	type	f2ae618cd238	ed77d029c58c	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc	1	type	4e16aa291ec2	3a8a5a3809d9	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::data_len	1	function	caa7921e1423	eab479cfd560	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::extract	1	function	ebb1193025f7	bcb3983a2a00	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::field_bytes	1	function	aa77676347df	28e102ae62ad	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::from_parts	1	function	5c2772078f32	c5b717deeddc	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::init_bytes	1	function	ec04b15fd733	c489a9ff441f	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::init_commands	1	function	4c5c3b356831	b3454f648922	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::new	1	function	9159a3a29679	30e704e35638	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::ptr_bytes	1	function	1e3905ac82da	28331e0bca69	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::read_bytes	1	function	5ee0281ecc7e	7235a54b3c9c	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::same_read	1	function	e2bd2bcb311f	e1c118a1b9f2	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::trigger_bytes	1	function	4bd63715d3b7	c76e6d02082b	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	I2cDesc::validate	1	function	10ac82204b57	d762f8019d37	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	MAX_INIT	1	const	0473c810af56	69edf271d1c7	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	MAX_PTR	1	const	52a2ae729a13	10d95131dd60	read	reader-core-I		not needed
+maarse-core/src/sensor/catalog.rs	MAX_READ	1	const	10d73995508f	74dc2a8d81f1	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	MAX_TRIGGER	1	const	b7e4fa99e9b3	697665f2756b	read	reader-core-I		not needed
+maarse-core/src/sensor/catalog.rs	MAX_WAIT_MS	1	const	839be788ce98	c195c9b45bd9	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	crc8	1	function	9c7420050fe2	5056e2b7e371	read	reader-core-I		comment
+maarse-core/src/sensor/catalog.rs	impl I2cDesc	1	type	2dff53d78cfc	57314a68e3a7	read	reader-core-I		not needed
+maarse-core/src/sensor/catalog.rs	tests	1	module	8a8d0e9fdc6a	8cc56f39fcda	read	reader-core-I		not needed	Tests of the CRC, field extraction and the description bytes.
+maarse-core/src/sensor/catalog.rs	tests::bits_are_taken_out_of_the_answer	1	function	fc75e8c05319	40416d97c936	read	reader-core-I		not needed	Numbers are taken out of answers in several bit layouts and a wrong check byte is refused.
+maarse-core/src/sensor/catalog.rs	tests::sht	1	function	ed7a9e0e79ac	a1d53e8f4f81	read	reader-core-I		not needed	Test helper: a description like an SHT3x temperature read.
+maarse-core/src/sensor/catalog.rs	tests::the_crc_matches_the_data_sheet	1	function	da2928224c40	8a1fa3977129	read	reader-core-I		not needed	The CRC matches the data sheet value.
+maarse-core/src/sensor/catalog.rs	tests::the_two_parts_put_together_again_and_bad_ones_are_refused	1	function	3ee38efc7631	2196c6200135	read	reader-core-I		not needed	Read and field parts make the same description again; bad ones are refused.
+maarse-core/src/sensor/catalog.rs	tests::with_crc	1	function	47f019095ff5	1df25f91e11f	read	reader-core-I		not needed	Test helper: words followed by their check bytes.
+maarse-core/src/sensor/daily.rs	<top>	1	top	3bbdd268179c	1c050a1383b8	read	reader-core-I		not needed
+maarse-core/src/sensor/daily.rs	DAY_LEN	1	const	77b540d893c8	6a85e07091bb	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	DAY_S	1	const	002940c76437	ca45df868229	read	reader-core-I		not needed
+maarse-core/src/sensor/daily.rs	Day	1	type	719ab7e235b3	1ef1fb08fa21	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	Day::add	1	function	8da2f044a9cd	b21e3f4de382	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	Day::close	1	function	fdac8aaa0d1f	734f2591a65b	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	Day::from_bytes	1	function	ef4a606d0902	7b98d5153c4a	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	Day::to_bytes	1	function	4c0434b80b76	5cec1b17e118	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	Field	1	type	0330c07fb8e3	e26f91db48b4	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	MAX_DAY	1	const	e6a0cb71ab7c	3c11290db459	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	MAX_FIELDS	1	const	5fd393c382e4	64483ae98a15	read	reader-core-I		not needed
+maarse-core/src/sensor/daily.rs	OP_DAY	1	const	b88ad42483e4	d3fac544d081	read	reader-core-I		not needed
+maarse-core/src/sensor/daily.rs	Sum	1	type	cf7589af960b	591b556e2ef8	read	reader-core-I		comment
+maarse-core/src/sensor/daily.rs	impl Day	1	type	72a449eedb62	47f2b51f85a3	read	reader-core-I		not needed
+maarse-core/src/sensor/daily.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	read	reader-core-I		not needed	Tests of the daily summary.
+maarse-core/src/sensor/daily.rs	tests::TEMP	1	const	808c1229273d	916607dd06c6	read	reader-core-I		not needed	A signed 16-bit little endian field used by the tests.
+maarse-core/src/sensor/daily.rs	tests::a_day_gives_lowest_average_and_highest	1	function	729565b183e6	20123a142621	read	reader-core-I		not needed	A day gives lowest, average and highest and starts over.
+maarse-core/src/sensor/daily.rs	tests::a_number_never_read_is_marked	1	function	e751d6f0a0c1	06cc2118e28f	read	reader-core-I		not needed	A number never read is marked with lowest above highest.
+maarse-core/src/sensor/program.rs	<top>	1	top	77cebe009692	809f2d3d98bb	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	HEADER	1	const	3fa5bb882357	ba2ebfe5bb8e	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	Head	1	type	83717ac72796	fdd29c3044ed	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	MAX_CAL	1	const	a095b3616b4a	6d5b84245306	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	MAX_OUTPUTS	1	const	8cf52aec00a8	74dc2a8d81f1	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	MAX_OUT_STEPS	1	const	a37f7862caa8	10d95131dd60	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	MAX_RAW	1	const	5faa87b1aa36	6d5b84245306	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	MAX_READ	1	const	27d84a34a82d	826503726fde	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	MAX_REPORT	1	const	99d11142f09a	9afcadbd2887	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	MAX_TRIGGERS	1	const	f1cbc62ac811	69edf271d1c7	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	MAX_WAIT_MS	1	const	3fd58efe76c8	3713a42d50fa	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	MAX_WRITE	1	const	9a3b02aa343d	69edf271d1c7	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	ONCE	1	const	7c23c63d3d25	42a691803dca	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	OP_CALIB	1	const	936efe795bd2	f16f4e919580	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	OP_REPORT	1	const	c3fafdc0dce8	6470db2ac7ef	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	OUT_ACTIVE_LOW	1	const	403e5de391f5	53ecdce4432c	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	OutputSpec	1	type	6074f2ef1094	ffcfc6b95fad	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program	1	type	3a8b32b54214	c8704ff9df36	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::check	1	function	d9d7ca6cd773	34465c6c4235	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::hit_by_failure	1	function	0e9c427d4402	23ddb460e485	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::lengths	1	function	3ca3678f702f	9756402c80fe	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::n_triggers	1	function	0a251364aab2	66c1959f09eb	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::output_byte	1	function	b348ed3e85d6	78ddf4929a27	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::outputs	1	function	9e15a748ec76	0a6aabef7c0e	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::parse	1	function	fc6498c2a329	a9fe6393e040	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::pin_byte	1	function	7251f3cd1623	73d2cdf399c3	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::pin_plan	1	function	8ba4d403e50f	cd2ecb9bdb63	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::sleeps	1	function	a3d9efb20ca5	0741295eaaa6	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::steps	1	function	bfdab3f99285	244b935f8040	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::trigger	1	function	5c039740b8b1	09455c6d908a	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Program::wake_pins	1	function	c585644b89f8	1a6092cd14a8	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Report	1	type	0c83c2d81427	1ed7d3264dc5	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Report::decode	1	function	e6892dc435f4	44dc591f7f76	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Report::encode	1	function	bcdc95da462e	c5a0128d6c9a	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Step	1	type	ef9e3681526c	a66ea0237dc8	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Step::encode	1	function	a37ab070b552	1fd4fc8a791a	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Step::out_len	1	function	f4140b37f6fc	1ec711ad2979	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	TRIGGER_LEN	1	const	b5339a6f8cf3	76a73de7b0ff	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	Trigger	1	type	08ad8805da95	13451064f515	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Trigger::from_bytes	1	function	16bb6d2f983f	7a5ed9c6bfde	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Trigger::to_bytes	1	function	910665d11490	0ed5fd4caf83	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	VERSION	1	const	38233dc20b4e	2630f9ef7fd9	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	WATCH_LEN	1	const	6a4421cd83e1	987e0a95d34a	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Watch	1	type	f2e527680dd7	1648082c84f8	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Watch::from_bytes	1	function	26614464cab9	3ec809aaab49	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Watch::step	1	function	74eb20885832	c93111e7105f	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	Watch::to_bytes	1	function	cdbc5bc3bb38	25a0bf9a3ae6	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	decode_calib	1	function	984e0fff349f	8084abb688e3	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	encode	1	function	7719d95266e6	0d9b9f5c331e	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	extract	1	function	dadc1b978c63	04c8bf52f01b	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	impl Program	1	type	74b2f3c5c8da	0497f615f1c1	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	impl Report	1	type	304796fad52a	acbaaa7fb2c3	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	impl Step	1	type	b084067f0574	51185d9cf102	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	impl Trigger	1	type	1d14e28f2ddd	73508b13605f	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	impl Watch	1	type	b2a23bc91630	50c603fcbbe1	read	reader-core-I		not needed
+maarse-core/src/sensor/program.rs	next_step	1	function	c68ccc5204a3	e084dbcdf7af	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	take	1	function	a440b7e45755	e4425e759db5	read	reader-core-I		comment
+maarse-core/src/sensor/program.rs	tests	1	module	c344e388c577	8cc56f39fcda	read	reader-core-I		not needed	Tests of programs, triggers and reports.
+maarse-core/src/sensor/program.rs	tests::a_broken_program_is_refused	1	function	cb7125b87911	d9675ff4528f	read	reader-core-I		not needed	Cut, out-of-range and random program bytes are refused or read without a crash.
+maarse-core/src/sensor/program.rs	tests::a_failed_read_raises_nothing	1	function	cc1fd8ea783b	7459b6c1fe0b	read	reader-core-I		not needed	A failed read raises nothing.
+maarse-core/src/sensor/program.rs	tests::a_program_reads_back_as_written	1	function	f6a36f03702d	8020f4493b9e	read	reader-core-I		not needed	A program reads back as written.
+maarse-core/src/sensor/program.rs	tests::a_program_with_three_outputs_is_refused	1	function	5767f5914b8a	514b48e9e56c	read	reader-core-I		not needed	Three outputs or a bad output step are refused.
+maarse-core/src/sensor/program.rs	tests::a_trigger_waits_clears_and_keeps_quiet	1	function	aa073080b826	1bd8f64d1ce0	read	reader-core-I		not needed	A trigger waits, clears at the clear point and keeps quiet, also across a sleep.
+maarse-core/src/sensor/program.rs	tests::cold	1	function	a17901b7477c	f3f44a35d397	read	reader-core-I		not needed	Test helper: a trigger for a low value.
+maarse-core/src/sensor/program.rs	tests::head	1	function	4073b419dd89	fb94c6829fb5	read	reader-core-I		not needed	Test helper: a program header.
+maarse-core/src/sensor/program.rs	tests::numbers_are_taken_from_the_bytes	1	function	988bbaedfc0c	a2b13dee4676	read	reader-core-I		not needed	Numbers are taken from the bytes in both byte orders.
+maarse-core/src/sensor/program.rs	tests::output_index_and_byte_place_follow_step_order	1	function	5d66954708dc	79460e577227	read	reader-core-I		not needed	Output numbers and byte places follow the step order.
+maarse-core/src/sensor/program.rs	tests::output_step_round_trips_and_gives_one_byte	1	function	57c37526fdfb	adf28f828f6b	read	reader-core-I		not needed	An output step round-trips and gives one byte.
+maarse-core/src/sensor/program.rs	tests::raw	1	function	c6c786b5b2f2	a7bf30447428	read	reader-core-I		not needed	Test helper: report bytes with a temperature.
+maarse-core/src/sensor/program.rs	tests::relay	1	function	554d4085c81e	65e2cec9e022	read	reader-core-I		not needed	Test helper: an output step.
+maarse-core/src/sensor/program.rs	tests::reports_read_back	1	function	715dc47b64bd	d6467161aaa0	read	reader-core-I		not needed	Reports and calibration read back.
+maarse-core/src/sensor/program.rs	tests::sht_steps	1	function	39fca5317cc4	5022161f8438	read	reader-core-I		not needed	Test helper: steps that read an SHT sensor and the battery.
+maarse-core/src/sensor/program.rs	tests::wake_pins_and_their_place_in_the_bytes	1	function	cc995d31a10b	a524b56b5eb5	read	reader-core-I		not needed	Wake pins and their byte places are found.
+maarse-core/src/sensor/server.rs	<top>	1	top	bc88ff28fbcf	cbb72f137601	read	reader-core-I		not needed
+maarse-core/src/sensor/server.rs	LINK_MAX	1	const	fbc5fe7838ba	f0a9d1602a95	read	reader-core-I		not needed
+maarse-core/src/sensor/server.rs	Link	1	type	80597d548213	58d816ccec5a	read	reader-core-I		comment
+maarse-core/src/sensor/server.rs	Link::every	1	function	14fb28cc8343	ca0c276eb813	read	reader-core-I		comment
+maarse-core/src/sensor/server.rs	Link::from_bytes	1	function	c63e0f660edb	4ef3294fa139	read	reader-core-I		comment
+maarse-core/src/sensor/server.rs	Link::to_bytes	1	function	ae0f6dcf5556	2e87e1eb0bbf	read	reader-core-I		comment
+maarse-core/src/sensor/server.rs	MIN_GAP_S	1	const	01200e281aea	881236ac9327	read	reader-core-I		comment
+maarse-core/src/sensor/server.rs	OP_SEALED	1	const	2cb146638c15	07359e3abf39	read	reader-core-I		not needed
+maarse-core/src/sensor/server.rs	impl Link	1	type	40b21e2a558b	2ad8c58fabb9	read	reader-core-I		not needed
+maarse-core/src/sensor/server.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-core-I		not needed	Test of the server link.
+maarse-core/src/sensor/server.rs	tests::a_link_survives_its_bytes_and_readings_are_spaced	1	function	3e9aadc9051e	5f531b75ba8a	read	reader-core-I		not needed	A link round-trips and plain readings are spaced.
+maarse-core/src/sort.rs	<top>	1	top	05bcad64fe24	e3b0c44298fc	read	reader-core-I		not needed
+maarse-core/src/sort.rs	sort_by	1	function	d0a05cf35dd3	f6a143083e15	read	reader-core-I		comment
+maarse-core/src/sort.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-core-I		not needed	Test of the sort.
+maarse-core/src/sort.rs	tests::sorts_like_the_standard_library	1	function	ea3b282a7f37	57c7f968fa59	read	reader-core-I		not needed	The sort agrees with the standard library.
+maarse-core/src/spectrum.rs	<top>	1	top	844e3f6216c0	e3b0c44298fc	read	reader-core-I		not needed
+maarse-core/src/spectrum.rs	ARM_MS	1	const	7a8e4c2890d1	639f19c23c76	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	CAL_MS	1	const	03943b7ba5c4	37b48c2161af	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	Limits	1	type	88a11d062975	288d4a6264fe	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	MOVE_US	1	const	b384b18b3ce8	c6d00e22593b	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	PLAIN_STEP_KHZ	1	const	4d7dc503a736	b53a7c10fbde	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	Plan	1	type	8deee1ccb17c	0bff54393459	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	Plan::bandwidth_khz	1	function	ccacc0c9c7df	ed4cc2559b17	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	Plan::estimate_ms	1	function	829fa210d1e3	89b6a8f5cc69	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	Plan::new	1	function	0f1938cd7567	dcdae69f4118	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	Plan::samples	1	function	92d13654edfe	dd58f9085142	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	REARM_KHZ	1	const	4f75d5e5fd77	34982079110c	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	SAMPLE_KHZ	1	const	9b950849f1e2	cb302e3a1410	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	SX1262_868	1	const	cff25761091d	b7e71c9a8368	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	Sample	1	type	1838e68a065e	d91f21ab3b48	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	image_cal	1	function	0ed02f793fe4	139ec6da2f63	read	reader-core-I		comment
+maarse-core/src/spectrum.rs	impl Plan	1	type	06b6080098e7	cce365c115e1	read	reader-core-I		not needed
+maarse-core/src/spectrum.rs	tests	1	module	fd479e621ec5	1b3cbc6cff5d	read	reader-core-I		not needed	Tests of sweep planning and image calibration.
+maarse-core/src/spectrum.rs	tests::L	1	const	c713a6acd6de	b316002cdf6b	read	reader-core-I		not needed	The limits used by the tests.
+maarse-core/src/spectrum.rs	tests::a_range_outside_the_design_band_is_calibrated_and_covered	1	function	6c0dfd830eb8	48a84f3887ba	read	reader-core-I		not needed	A sweep outside the design band calibrates and picks its bandwidth.
+maarse-core/src/spectrum.rs	tests::frequencies_outside_the_radio_are_refused	1	function	1620f3630289	fc2c7df69d8f	read	reader-core-I		not needed	Frequencies outside the radio are refused.
+maarse-core/src/spectrum.rs	tests::image_calibration_bands_cover_the_datasheet_and_everything_between	1	function	948edca623c4	ec05ff3597c9	read	reader-core-I		not needed	Image calibration bands cover every frequency.
+maarse-core/src/spectrum.rs	tests::plan	1	function	618a3937223a	ab02b6164fcc	read	reader-core-I		not needed	Test helper: a plan of 64 steps.
+maarse-core/src/spectrum.rs	tests::step	1	function	0c47ccbd488b	b079c119ae7c	read	reader-core-I		not needed	Test helper: the step the apps choose for a range.
+maarse-core/src/spectrum.rs	tests::sweep_times	1	function	ab221647f5ba	18c990db24e7	read	reader-core-I		not needed	The default sweep time matches the number the apps use.
+maarse-core/src/spectrum.rs	tests::the_default_sweep_is_plain_and_reads_the_same_frequencies_as_before	1	function	5d3ea62f635c	5f58ab936019	read	reader-core-I		not needed	The default sweep is plain and reads each step once.
+maarse-core/src/spectrum.rs	tests::the_whole_range_stays_inside_the_limits_with_no_gap_over_the_sample_width	1	function	2526db47435b	0ad69ebc2524	read	reader-core-I		not needed	A sweep over the whole range stays inside the limits without gaps.
+maarse-core/src/stamp.rs	<top>	1	top	f3cb2f4c9444	a1b8774effa4	read	reader-core-I		not needed
+maarse-core/src/stamp.rs	ANNOUNCE_BITS	1	const	b930a259e173	408c6b9a6c92	read	reader-core-I		comment
+maarse-core/src/stamp.rs	DOMAIN	1	const	212b1f42f6b0	09e6600b4975	read	reader-core-I		not needed
+maarse-core/src/stamp.rs	PATH_REQUEST_BITS	1	const	fcdaff24b5ed	8193e1de5788	read	reader-core-I		comment
+maarse-core/src/stamp.rs	STAMP_LEN	1	const	482c79b48ab8	89eec215a0d7	read	reader-core-I		comment
+maarse-core/src/stamp.rs	STAMP_VERSION	1	const	f1663857f9db	53ecdce4432c	read	reader-core-I		comment
+maarse-core/src/stamp.rs	StampError	1	type	e219049665b0	387d6611280d	read	reader-core-I		comment
+maarse-core/src/stamp.rs	StampSearch	1	type	da16a9db2402	44aef589c496	read	reader-core-I		comment
+maarse-core/src/stamp.rs	StampSearch::new	1	function	f6587bb9d46e	4e8915ce7332	read	reader-core-I		comment
+maarse-core/src/stamp.rs	StampSearch::step	1	function	0e9389d5456f	5f82382edf70	read	reader-core-I		comment
+maarse-core/src/stamp.rs	StampSearch::tries	1	function	3b5c0b0064ba	2ccad1a07be0	read	reader-core-I		comment
+maarse-core/src/stamp.rs	StampSearch::with_bits	1	function	a371e1867f1c	2bf883a225db	read	reader-core-I		comment
+maarse-core/src/stamp.rs	append	1	function	6e91ce4978a3	d9b38b3d7626	read	reader-core-I		comment
+maarse-core/src/stamp.rs	binding	1	function	c27eb0628d80	e795c627484d	read	reader-core-I		comment
+maarse-core/src/stamp.rs	compute	1	function	5121e61ee0f4	5458103fa799	read	reader-core-I		comment
+maarse-core/src/stamp.rs	difficulty	1	function	74731a88f8c2	349d42622912	read	reader-core-I		comment
+maarse-core/src/stamp.rs	impl StampSearch	1	type	b4f5e28ccb8a	c027939c555d	read	reader-core-I		not needed
+maarse-core/src/stamp.rs	leading_zero_bits	1	function	3f8417da876c	dd16549e618c	read	reader-core-I		comment
+maarse-core/src/stamp.rs	prefix	1	function	6342b5a990d9	9ba95e7692dd	read	reader-core-I		comment
+maarse-core/src/stamp.rs	required	1	function	dcbf76ffe1fa	90a92c792f2a	read	reader-core-I		comment
+maarse-core/src/stamp.rs	split	1	function	53f045bf7356	44b58376f4d2	read	reader-core-I		comment
+maarse-core/src/stamp.rs	strip	1	function	0796cf541823	2ce37bf04793	read	reader-core-I		comment
+maarse-core/src/stamp.rs	tests	1	module	fa760150b0aa	8cc56f39fcda	read	reader-core-I		not needed	Tests of making and checking stamps.
+maarse-core/src/stamp.rs	tests::announce_body	1	function	50d32c3d60c9	4462e62e9cec	read	reader-core-I		not needed	Test helper: an announce payload.
+maarse-core/src/stamp.rs	tests::chunked_search_matches_one_shot	1	function	cf9693cde185	b02537f32a1a	read	reader-core-I		not needed	A search in pieces finds the same stamp as one go.
+maarse-core/src/stamp.rs	tests::difficulty_boundary	1	function	8544e81176a5	d47ed1d8c7bc	read	reader-core-I		not needed	A stamp with exactly the needed bits passes and one bit fewer fails.
+maarse-core/src/stamp.rs	tests::leading_zeros	1	function	a33db7f05f05	23b52d5552d2	read	reader-core-I		not needed	Leading zero bits are counted.
+maarse-core/src/stamp.rs	tests::stamp_benchmark	1	function	6e5f7b66c4f6	b92d63d0db9e	read	reader-core-I		not needed	Ignored benchmark of stamp attempts per second.
+maarse-core/src/stamp.rs	tests::valid_stamp_is_accepted_and_stripped	1	function	a56fbbf85772	302a98139538	read	reader-core-I		not needed	A valid stamp is accepted and stripped.
+maarse-core/src/stamp.rs	tests::wrong_or_missing_stamp_is_rejected	1	function	3070a51791be	f8ca45595112	read	reader-core-I		not needed	A wrong, missing or unknown stamp is refused.
+maarse-core/src/stamp.rs	verify	1	function	ceb6e0f2040c	28a1e9540e55	read	reader-core-I		comment
 maarse-core/src/sweeprec.rs	<top>	1	top	da5be904d911	c308c8aff2d4	listed
 maarse-core/src/sweeprec.rs	BINS	1	const	a3a456f46cf1	af59b6de4ada	listed
 maarse-core/src/sweeprec.rs	CELLS	1	const	e45c87c4076e	53623f900f6d	listed
