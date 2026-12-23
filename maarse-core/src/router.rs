@@ -314,10 +314,9 @@ const ANCHOR_REPEATS: u8 = 8;
 pub const PROXY_ROUTE_MS: u64 = 300_000;
 /// How far announces are forwarded by default. Nodes further away get a key
 /// with a key request (answered by hosts' caches too) when they need it.
-/// maarse-sim (regression suite): against 8 hops, 20 % less airtime in the
-/// national scenario and 22 % on the outage journey, 5-8 points more
-/// delivered in the town and on the journey, the car unchanged (8 seeds).
-/// Announces from mobile nodes keep `LOCAL_SCOPE`.
+/// Announces from mobile nodes keep `LOCAL_SCOPE` (8 hops). In maarse-sim, 3
+/// hops instead of 8 cut airtime by 16-32 % in every scenario with the same or
+/// better delivery (docs/denmark/README.md).
 pub const ANNOUNCE_SCOPE: u8 = 3;
 /// Expanding ring search: the first path request goes at most `ring` hops
 /// (marked in its reply token: byte 12 = ring, bytes 13-14 = "RG"; older
@@ -520,18 +519,19 @@ struct PendingReply {
 }
 
 /// A leg an anchor remembers: replies to `key` (reply token or
-/// ack token) are sent back along `back`. `target` is the target of a
-/// path request (otherwise unused).
+/// ack token) are sent back along `back`. `target` is the node the leg goes
+/// to: the target of a path request, or the destination of a forwarded message.
 struct Anchored {
     key: Address,
     target: Address,
     back: Path,
     until_ms: u64,
-    /// A message we forwarded along our own route (not a request leg): if
-    /// no ack comes back before `until_ms`, that route is dropped.
+    /// A message we forwarded along our own route (not a request leg). With
+    /// `proxy_reply` or `drop_unacked_routes`, that route is dropped if no ack
+    /// comes back before `until_ms` and it was not confirmed lately.
     forward: bool,
-    /// Nothing more is passed back (until a copy of the message is forwarded
-    /// again): the acknowledgement went back, or none came in time.
+    /// No further acknowledgement is passed back (until a copy of the message is
+    /// forwarded again): one went back, or none came in time.
     done: bool,
     /// Copies of the message we have forwarded again (see `ANCHOR_REPEATS`).
     repeats: u8,
@@ -659,8 +659,10 @@ const MAX_OWED: usize = 8;
 /// Bundles waiting for the app's signature, and signatures kept to answer a
 /// repeated bundle.
 const MAX_SIGN: usize = 2;
-/// Deposits to store waiting for the app, and those stored lately.
+/// Most deposits that wait for the app to store them; a further one pushes out
+/// the oldest.
 const MAX_STORES: usize = 4;
+/// Most stored deposits remembered, to recognise a copy.
 const MAX_STORED: usize = 16;
 /// Sent messages whose acknowledgement must be signed.
 const MAX_EXPECT_SIGNED: usize = 16;
@@ -1102,7 +1104,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
             .map_err(|_| SendError::TooManyChannels)
     }
 
-    /// Forgets a route, e.g. after several lost acknowledgements.
+    /// Removes the route to `dest` from the route table, if there is one.
     pub fn forget_route(&mut self, dest: &Address) {
         self.routes.remove(dest);
     }
@@ -1370,8 +1372,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
     }
 
     /// How long what a neighbour said counts: `short`, but [`FIXED_WINDOW_MS`] in quiet mode for a repeater or an
-    /// anchor, while neither of us moves. (maarse-sim: remembering relays and clients that long too gave a town more
-    /// relays and 3 % more airtime, tools/sim-experiments/quiet.mjs.)
+    /// anchor, while neither of us moves. (Tried in maarse-sim with the older packet sizes: remembering relays and
+    /// clients for 13 h too gave a town more relays and 3 % more airtime, docs/denmark/README.md.)
     fn window(&self, moving: bool, role: Option<Role>, short: u64) -> u64 {
         if self.is_quiet() && !self.mobile && !moving && matches!(role, Some(Role::Repeater | Role::Anchor)) { FIXED_WINDOW_MS } else { short }
     }
@@ -1412,10 +1414,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.role == Role::Relay && self.hears_repeater(now_ms) && self.has_uncovered_neighbor(now_ms)
     }
 
-    /// Is a recent neighbor already an edge bridge (a relay that reports it
-    /// hears a repeater)? Returns the lowest such neighbor ID, so automatic
-    /// forest mode can leave the bridging to one node per stretch of the
-    /// coverage edge.
+    /// The lowest ID among the neighbors heard within the info window that are
+    /// relays and report that they hear a repeater; `None` if there is none.
     pub fn bridge_neighbor(&self, now_ms: u64) -> Option<PathId> {
         self.neighbors
             .iter()
@@ -2019,8 +2019,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
             .min(3) as u8
     }
 
-    /// Does a neighbor without coverage need us as its bridge? Only a neighbor that reports fewer than `enough`
-    /// bridges, or does not say, counts (a client asks for 1: none yet; a bridge for 2: it is the only one).
+    /// Is there a recent neighbor, not a repeater or anchor, that reports it hears no repeater and has fewer than
+    /// `enough` bridges (or does not say how many)?
     pub fn needs_bridge(&self, now_ms: u64, enough: u8) -> bool {
         self.neighbors.iter().any(|n| {
             !matches!(n.role, Some(Role::Repeater | Role::Anchor))
@@ -2030,10 +2030,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         })
     }
 
-    /// Recent neighbors that forward (relays, repeaters, anchors): the
-    /// density check for automatic forest mode (after Thread's
-    /// router-eligible end devices, which become routers only where few
-    /// routers are around).
+    /// How many neighbors that forward (relays, repeaters, anchors) were heard
+    /// within the edge window.
     pub fn forwarding_neighbors(&self, now_ms: u64) -> usize {
         self.neighbors
             .iter()
@@ -2042,8 +2040,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
     }
 
     /// Is there a recent neighbor (not a repeater or anchor) that does not
-    /// hear a repeater itself? Independent of our own role, so automatic
-    /// forest mode can keep a node at the edge of coverage a relay.
+    /// hear a repeater itself? A neighbor that does not say counts as such if it
+    /// forwarded within `EDGE_WINDOW_MS` and was not covered within it. Our own
+    /// role is not looked at.
     pub fn has_uncovered_neighbor(&self, now_ms: u64) -> bool {
         let fresh = |t: u64| t != 0 && now_ms.saturating_sub(t) < EDGE_WINDOW_MS;
         self.neighbors.iter().any(|n| {
@@ -3296,8 +3295,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
         out
     }
 
-    /// Our own delivered notice: with the proof, and then without it for
-    /// carriers from before proofs (they drop a notice with a payload).
+    /// Sends our own delivered notice for `id`; with a proof, a second notice is
+    /// requested without it, for carriers from before proofs, which ignore a
+    /// notice with a payload (docs/protocol-spec.md 5.5).
     fn emit_delivered(&mut self, id: u64, proof: Option<Proof>, now_ms: u64, out: &mut Actions) {
         self.emit_carry_notice(id, proof, now_ms, out);
         if proof.is_some() {

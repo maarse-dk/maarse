@@ -534,7 +534,8 @@ impl Recipe {
         }
     }
 
-    /// A source of this kind of input is read, not set.
+    /// Is source `src` an output (`Input::GpioOut`), which is set rather than
+    /// read? False for an index without a source.
     pub fn is_output(&self, src: u8) -> bool {
         matches!(self.sources.get(src as usize).map(|s| s.input), Some(Input::GpioOut { .. }))
     }

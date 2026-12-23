@@ -1,7 +1,8 @@
-//! A small sort. The standard library's sort adds 1-2 KB of firmware for
-//! every type it is used with, and the nRF52840's app area is nearly full.
-//! Shell sort is a few dozen bytes per use and fast enough for the few
-//! thousand elements the firmware sorts at most. Not stable.
+//! A small Shell sort, used instead of the standard library's sort to keep the
+//! firmware small. Not stable.
+// Earlier figures: the standard library's sort adds 1-2 KB of firmware for every
+// type it is used with, and this one a few dozen bytes per use; the firmware
+// sorts a few thousand elements at most; the nRF52840's app area is nearly full.
 
 /// Sorts `s` so that no element is `less` than the one before it.
 pub fn sort_by<T>(s: &mut [T], mut less: impl FnMut(&T, &T) -> bool) {

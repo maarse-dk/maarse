@@ -21,16 +21,17 @@ pub struct Limits {
 /// Semtech SX1262 (datasheet: 150 to 960 MHz) on the 868/915 MHz boards Må:rse supports.
 pub const SX1262_868: Limits = Limits { min_khz: 150_000, max_khz: 960_000, design_lo_khz: 863_000, design_hi_khz: 928_000 };
 
-/// Widest step that is still a plain sweep, and the largest distance between two readings inside a step.
+/// Largest distance between two readings inside a step that is read at several frequencies. Half of it is the
+/// largest step of a plain sweep.
 pub const SAMPLE_KHZ: u32 = 500;
 /// Largest step of a plain sweep.
 pub const PLAIN_STEP_KHZ: u32 = SAMPLE_KHZ / 2;
 /// The receiver is set up again after moving this far, so the synthesiser is calibrated for where it is.
 pub const REARM_KHZ: u32 = 4_000;
-/// Time for a reading that sets the receiver up (measured: 64 such steps took 835 ms).
-pub const ARM_MS: u32 = 13;
-/// Time for a reading that only moves the frequency, in microseconds (measured: 64 took about 100 ms).
-pub const MOVE_US: u32 = 1_500;
+/// Estimated time in ms of a reading that sets the receiver up, used by `Plan::estimate_ms`.
+pub const ARM_MS: u32 = 13; // measured: 64 such steps took 835 ms
+/// Estimated time in microseconds of a reading that only moves the frequency, used by `Plan::estimate_ms`.
+pub const MOVE_US: u32 = 1_500; // measured: 64 took about 100 ms
 /// Time for one image calibration.
 pub const CAL_MS: u32 = 4;
 

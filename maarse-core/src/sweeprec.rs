@@ -371,9 +371,8 @@ impl Recorder {
         self.sweeps
     }
 
-    /// Takes one sweep. `t_ms` is the time since the recording began. `masked` marks a sweep that
-    /// says nothing about the band (a known packet was on the air, or the receiver was overloaded):
-    /// it counts as time but not as a measurement. Rows that are not [`BINS`] long are ignored.
+    /// Takes one sweep. `t_ms` is the time since the recording began. A `masked` sweep counts as time
+    /// but its readings are not used. Rows that are not [`BINS`] long are ignored.
     pub fn push(&mut self, t: &mut Tables, t_ms: u32, rssi: &[u8], masked: bool) {
         if rssi.len() != BINS {
             return;

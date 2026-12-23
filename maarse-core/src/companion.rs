@@ -1143,7 +1143,8 @@ pub mod stat {
     pub const HEAP_FREE: u8 = 88;
     /// Smallest free heap since boot (bytes).
     pub const HEAP_MIN_FREE: u8 = 89;
-    /// Crashes in a row (firmware restarts from a panic), see Wi-Fi guard.
+    /// Wi-Fi start attempts in a row that did not survive, as counted at boot
+    /// (ESP32 Wi-Fi guard). A panic does not raise the count by itself.
     pub const CRASHES: u8 = 90;
     /// Line of the last panic (firmware diagnostics, 0 = none).
     pub const PANIC_LINE: u8 = 91;

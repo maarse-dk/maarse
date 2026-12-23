@@ -41,16 +41,18 @@ use super::{Cmp, FLAG_SLEEP, MAX_RECIPE, MIN_INTERVAL_S, RecipeError};
 use heapless::Vec;
 
 pub const VERSION: u8 = 2;
-/// Bytes one report carries from the steps, and the calibration.
+/// Most bytes the steps put in one report.
 pub const MAX_RAW: usize = 48;
+/// Most bytes of the read-once (calibration) steps.
 pub const MAX_CAL: usize = 48;
 /// Steps that give bytes (one bit each in a report's `failed`).
 pub const MAX_OUTPUTS: usize = 16;
 pub const MAX_TRIGGERS: usize = 8;
 /// Longest wait in one cycle, all steps together.
 pub const MAX_WAIT_MS: u32 = 10_000;
-/// Most bytes one I2C step writes or reads.
+/// Most bytes of an I2C write step, or written by a read step before it reads.
 pub const MAX_WRITE: usize = 8;
+/// Most bytes one I2C read step reads.
 pub const MAX_READ: usize = 32;
 /// Top bit of a step: read once, for the calibration message.
 pub const ONCE: u8 = 0x80;
@@ -364,7 +366,8 @@ impl<'a> Program<'a> {
     }
 
     /// What a board sets up at start: bit 0 the I2C bus, bit 1 the analogue
-    /// input, bits 2-7 which pins wake it.
+    /// input, bits 2-7 a 6-bit checksum of the wake pins (XOR of `pin * 7 + 1`),
+    /// so different sets of wake pins can give the same value.
     pub fn pin_plan(&self) -> u8 {
         let (mut plan, mut wake) = (0u8, 0u8);
         for (s, _) in self.steps() {
