@@ -656,245 +656,245 @@ android/app/src/main/java/dk/maarse/app/DhtCheck.kt	DhtCheck::start	1	function	c
 android/app/src/main/java/dk/maarse/app/DhtCheck.kt	DhtCheck::timer	1	const	3d7e4982d8ad	44b7916f57e2	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/DhtCheck.kt	DhtCheck::worst	1	function	a2c14e5d5d7f	ad18137ffd31	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/Drive.kt	<top>	1	top	3ac2ec2061f5	6bc9b9771a8e	checked	reader-andA	checker-andA	not needed
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive	1	type	bb600140ae11	9af874923177	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::AHEAD_DEGREES	1	const	3c1430384e03	35d313902e65	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::ARRIVED_KM	1	const	51f80285c68b	7936e28dfcda	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::Ahead	1	type	0bcb0e55dc10	0c729e30b779	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::EARTH_KM	1	const	69fc48f3248e	0bc3e5f0ecb2	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::FRESH_POSITION_S	1	const	15090700c3d7	c9f5ec63a335	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::FRESH_S	1	const	bcd36e5cf627	8f1d6b9c3baf	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::ahead	1	function	ec8a77bd87b1	0f2950a88d71	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::bearing	1	function	8d0c5569bd4f	a701afb87dfc	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::emergencyText	1	function	932106e62407	b6081469b97f	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::km	1	function	79f627044893	d021916f8abf	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::record	1	function	8f3da0f01cab	249241076dd3	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::report	1	function	a8d45d139dcd	f4879dd0b23a	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Emergency.kt	<top>	1	top	b1dd77fc6b65	e145b95f9dcb	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency	1	type	06351be081a8	9af874923177	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency::CHANNEL	1	const	3ebc48539296	1ad83f61c955	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency::channel	1	function	04f429730b94	e70da3822cea	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency::favourites	1	function	6130607902d9	3cacb7775322	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency::send	1	function	d1c60d8dfaa2	33a59a485470	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	<top>	1	top	87aeb77a6981	d92ff11c60a5	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware	1	type	7895ce5b5e22	9af874923177	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::BOARDS	1	const	4ffd69a54dc7	ad681e454298	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::BOARD_NAMES	1	const	465f6b5145b3	acd2ba0ec00e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::Flow	1	type	39c3c8bf61c0	883e1709ff65	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::LATEST	1	const	5c2fa19dcbef	b250557c7706	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::NOT_SPEED	1	const	163ca1a16677	201e97364034	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::PRODUCTS	1	const	e2244f5c0a6e	427423778854	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::Question	1	type	060ac75a457b	893b61dd37b1	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::Step	1	type	32ffede8263d	0c2ab0014c54	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::api	1	function	55b5b6877e85	8c8fbe779ea9	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::available	1	function	38cd212ce56c	83e57c34f73b	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::begin	1	function	692e08755057	818d32547828	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::busy	1	const	2ce7a8bf2998	e735a9db5f1b	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::call	1	function	54e45b716ddf	fc30da39b3f4	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::check	1	function	b9d7558e5f6d	580062524727	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::checkSteps	1	function	62d858aa2cc3	43604dfae623	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::checkSteps::problem	1	function	75b227b295f8	c7afb961f411	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::choose	1	function	1e27c199c8b8	75e8fcbedc5d	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::confirm	1	function	21197b7fc38b	295df4f23349	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::connecting	1	function	08fd4e5025e4	6654de519b0f	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::data	1	const	79a56322d583	c16f459fe41b	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::devices	1	function	2d909391c3c4	b1d9ee941367	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::download	1	function	bbd3f32ce5ce	2702d0ac962e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::fail	1	function	def2b1e365c1	d8c1b467ae55	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::fetchNew	1	function	d8c0ea710ac9	ef0832ba56e7	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::fetchRelease	1	function	7ac09550fb83	c3a55385d6de	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::flow	1	const	012f6c0063ba	51cbb812ad0e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::follow	1	function	33f2d5bfe239	21c6a81ced27	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::give	1	function	ed9a3f4601c6	25be338ad8c6	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::go	1	function	933fff5d371d	df416ccb8dbb	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::hits	1	const	933abac70c11	2c1b63c06074	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::home	1	function	301b1844a218	68d5e8958da6	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::http	1	const	57232556110f	86c0c964f5ca	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::json	1	const	8567c4219938	122c75720460	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::keepCopy	1	function	ca3a18ff1c34	d15d35cddfa0	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::kept	1	const	948c4ea6101e	6193f0e4e405	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::keptNames	1	function	35ad688734e8	421b964dff73	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::main	1	const	e225327cca7f	7e089a896e2e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::message	1	const	e728ec9f6991	ae7073eac8eb	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::octet	1	const	e81f847edd40	2f8a417470bd	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::offer	1	function	5f1a73302015	c766eba75910	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::onReply	1	function	46605c1d75a9	2373114188a0	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::onScan	1	function	d9e558f55328	faf1998b0844	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::own	1	const	4d322dbdca69	e735a9db5f1b	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::question	1	const	02a8b24a4986	475f679cfe21	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::refresh	1	function	24f704460862	28d665a8ff1a	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::refreshCopy	1	function	d01e3de9b6c5	f4315575a096	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::runCheck	1	function	a3339269b95a	26211f659c40	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::saved	1	function	fe24d11e51a9	162eed9a6af4	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::scope	1	const	dd6ed97737b8	383519178b55	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::senders	1	function	ddffde092030	0564a8470d49	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::set	1	function	8b5383178c37	716200454eac	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::speed	1	function	4cc72fe9ecba	19e59bed8ae5	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::start	1	function	4c21623be779	92aebc7544c3	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::startSteps	1	function	627b6a1e85e8	f9f8775a878b	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::stop	1	function	ab6b74958484	c1772c6adbf7	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::take	1	function	e853606b597b	930f3a8fbeb5	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::uploadOwn	1	function	e22e88aea68a	0dc9b43dd793	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::ver	1	function	2a3e026e4bc4	06ffd1a78095	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::waitForRadio	1	function	7543f6907798	7a757c4c2eae	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::work	1	const	a23eb31cbb74	44b7916f57e2	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Firmware.kt	radioConnecting	1	function	78a763af326c	a1ada0b79944	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	<top>	1	top	1909f4a5b595	9e816ff8b656	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary	1	type	efb931255b10	9af874923177	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::DAY_MS	1	const	b38c6f4d6edd	b5d4205a7fe3	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::RELEASE	1	const	692ac1a5e2b9	b250557c7706	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::Status	1	type	1f3eba321efc	10b356dda9a6	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::_status	1	const	80c0411f2ca8	397d87c841dd	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::autoUpdate	1	function	e3d7b6a91329	5d2673786a23	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::dir	1	function	6ae0407dc0fa	88aee46693fe	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::fetch	1	function	8a8fccc2d69f	05bc124646e5	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::fresh	1	function	afa7120283b8	27ee99ad2174	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::index	1	function	e76c28e4ab8c	85bfc0cd3c75	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::kept	1	function	204774f7cddb	5bd66786ce8a	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::newestVersion	1	function	45cbdc58d7dd	68b3e147bb7e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::note	1	function	d45ad6929bd8	c4a39cdc4e9b	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::open	1	function	abf60897f213	33f49f3c5b99	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::refresh	1	function	1a84c0355263	acba2762a19f	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::remove	1	function	8f7394b822da	05a5869db31b	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::scope	1	const	34e5bafe5f56	1f149d84d57e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::sha256	1	function	559c21f59c0c	883321db4bc8	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::status	1	const	4d0b449d466a	a2479d30eac7	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::store	1	function	afc041130c47	78d792df4fd4	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::sums	1	function	da00d5761fe2	36eec7fb55f7	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::update	1	function	3bfc8502680f	2f043750f9ed	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::versionIn	1	function	9bde0535adc3	0caf216d2777	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	<top>	1	top	de0e43ac8662	09bb5e4d012d	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom	1	type	db5dafcd746a	42f866e72be0	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::attach	1	function	322f254ad421	ab91eef1c56d	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::command	1	function	8c28f565119b	76fafb0de785	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::deflate	1	function	08e8142f266e	4e575b0c40de	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::enterLoader	1	function	cbcfc12077c4	369ca3a4413e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::eraseAll	1	function	2702e8a0c725	a909100114e0	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::frame	1	function	ff2e7510f4d6	f0f26c674604	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::restart	1	function	bcc988766b7c	3eddac5d2f47	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::sumOnBoard	1	function	9841d9bcd0c5	359195fe225c	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::sync	1	function	9c11717f6cdf	5a930ba35f32	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::unslip	1	function	48aa47ba0173	3559904d4ab2	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::write	1	function	5c432ce89e01	9c8ff7bc54ab	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::writePart	1	function	8819e7072e22	5733ff29898d	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	FlashBoard	1	type	1cab4264d07b	31237efb25f0	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	FlashBoard::ALL	1	const	9400f60dd8f0	51c073a24364	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	FlashBoard::Companion	1	type	e3b8381a8111	0ecc3dacec34	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	FlashError	1	type	65591c5de464	e7042bfcda74	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	Layout	1	type	73988668ce5b	ab3b90778493	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	NRF_FAMILY	1	const	5cf6b0d24c13	7ad1f50e94ac	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	NRF_GUARD	1	const	17cdf35dab21	46a18e5dced3	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	NRF_WIPE_MAGIC	1	const	eae651059f02	55e55020c908	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	NRF_WIPE_MARK	1	const	c94c86fe21b9	14699f80462c	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	PARTITIONS	1	const	42a417fb29ad	f84f0045a73b	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	PARTITIONS_LEN	1	const	27cbe8257851	e54e5f49b809	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	Sectors	1	type	26ba08eefcaa	46fc7b402e4c	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	Sectors::read	1	function	0454c1bf4655	e9deb85395bf	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	Sectors::write	1	function	b47a8f23ddc0	9475ba0f81e1	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo	1	type	775ad5776a05	46fc7b402e4c	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo::lines	1	function	5ab88bfe390e	e0dd8b8ab776	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo::pause	1	function	47bcd0b4ed84	5bfb5ef4d1d7	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo::read	1	function	6e913011dcf2	666afb1231a1	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo::write	1	function	f546053402ba	da663bec28b8	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	espImageProblem	1	function	fc3e052e22d0	cb8bf7ee07f9	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	layout	1	function	ecc83c4bd849	ab03c75b02ee	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	le32	1	function	259083edcd2d	0b9acf7f7cc9	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	md5Hex	1	function	640f89751e36	f1f9b9eee9bb	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	nvsArea	1	function	8acc7948345b	36db393dbad1	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	slip	1	function	3b54261cecea	dfc05f793cbe	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	trimEspImage	1	function	f6e8749fe248	78bf439080f0	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	u16	1	function	d0c365820932	e2fde80a8a51	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	u32	1	function	5a641ee44424	b7fb5ae0982f	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	u8	1	function	8c571c1dc674	08cc306ccc4f	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Info	1	function	a548a4ed4811	fd4cd14d2612	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Problem	1	function	cf9f0cf05d3e	38b3405a0045	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Refusal	1	function	232579ffb05c	8d939cf552a8	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Start	1	function	a9869e2279dc	5b8d0d02d236	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Wipe	1	function	bf5f44a1dc5f	7e5f9da2230a	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Write	1	function	9959a46c608a	2cdc300a7d9c	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	<top>	1	top	28c7d6404809	380eb067aaa5	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc	1	type	eb5fc79fa39c	fe420d8169f3	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc::baud	1	function	0fd420a70d09	b77a533129f8	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc::lines	1	function	82e6c5922f42	3fbd2570c176	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc::read	1	function	540feedc8f6e	69fd2f4c3e31	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc::write	1	function	d6e6c2241ee4	9f3734f0e57d	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher	1	type	ca4200d0bc6c	9af874923177	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::ACTION	1	const	3efd1dca11c3	cc619a53524c	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage	1	type	2f513364bc4f	e2cf210d8144	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::move	1	function	0df7af19823d	62d1746268df	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::read	1	function	03a11a0bc4b6	9c0aa3490af5	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::rw	1	function	7aa2d1414fa8	50c82388fabd	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::scsi	1	function	c53f440fe939	13fed9a3e942	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::write	1	function	80cf96cb7120	d5546ec15107	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::State	1	type	bda8d3c900bb	1246563ccd0e	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::_state	1	const	69f533af8b56	11552ddf170c	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::allow	1	function	5e245fbb5009	c293cec9e523	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::download	1	function	ce6776775a6e	334bdee34de5	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::drive	1	function	69606acae540	2b647bae49f8	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::find	1	function	38efdffc7a8f	ff2d728076db	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::flashEsp	1	function	f71de2eb0b62	dbc268be5c77	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::flashNrf	1	function	b5b5fa9f9a2b	627290befdbd	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::install	1	function	129fefaa9fde	0a2b73f3f2ad	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::manager	1	function	01d417759ff1	5167f1e0b48e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::reset	1	function	3cd97285257b	ddddb0b3029c	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::scope	1	const	34e5bafe5f56	1f149d84d57e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::state	1	const	b9f992a0b8b0	41f550af8a8c	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::step	1	function	852ce5cd4e4a	c64a74470a6a	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::touch	1	function	150fad1ea8db	6a9bd46a6387	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	<top>	1	top	dccb77f05103	343a5d6f9050	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	ChessTap	1	type	112859215262	80b4a2800990	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	ChessTap::Preview	1	type	3f3ae1b3f384	1c96b4602949	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	ChessTap::Promotion	1	type	9e4b1670632b	fcdc08fc2044	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	ChessTap::Select	1	type	5043bd273b0a	dcac7bc81b1c	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	EVENT_LINES	1	const	9c8c9ce80be0	4061f37632ec	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	Game	1	type	fd50d06edfa2	dd312b2773df	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	Game::statusWords	1	function	b6967bc4e61f	46233ab2fa94	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards	1	type	449f26b5b6c7	9af874923177	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::CHESS_END	1	const	c2e417212dbd	15dd22230300	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::ChessMove	1	type	d18195028491	d2cfc6f7934a	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::Step	1	type	355fd24f1d2d	3fbaf729d723	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::backgammonSend	1	function	88fd124472fe	4ed6c37ecbfa	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::chessMoves	1	function	de6b8874560d	70b73ad5f69b	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::chessSend	1	function	c41e5687b472	1807ae1877f6	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::chessTap	1	function	51c3fbc50a23	bcbefb89e8cd	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::fingerAxis	1	function	f291313da56c	841137b31790	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::join	1	function	01c1c6e7eec2	cd57a4bc7807	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::lastTurn	1	function	453f28f216d8	3264fb8cc194	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::lift	1	function	7c7f2c217868	c4176d6c1c52	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::plural	1	function	141c7f5de38c	4e7d655b656e	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::pointAt	1	function	77b12bc4ef92	3e27751a0305	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::rackArrange	1	function	754a9276610d	a82c55fa4ee0	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::rackReorder	1	function	c21082884c05	ae9d53d8a7e7	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::slotAt	1	function	4a41f7961304	d9a58d924773	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::squareAt	1	function	55f79766223e	3213c9c34292	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::squareName	1	function	e210ce2e4f0f	45a16955679d	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::stepPart	1	function	3e2736e22f9e	1eeb4585fa25	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::stepTo	1	function	556808228913	d887d0a5c2d1	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::steps	1	function	004bcf2039fe	e2d1cdb3f470	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::usedDice	1	function	66a48a59100b	468970611c30	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsHint	1	function	f1c7746183ea	97665e1d5f39	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsIsBlank	1	function	54df84f01147	63326fd652a8	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsLeft	1	function	0d19ec5b9944	cff61d12605c	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsMovePart	1	function	a2b93b416ccd	e3ad3bc121a7	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsPart	1	function	075cc2108856	42bbf694df4a	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsPlaced	1	function	5122438daacf	be538ee5e8ee	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsPremium	1	function	d2d15d816fad	a4bb159fd794	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsSwap	1	function	7e44e87e712b	e0ab6bee6077	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsWithout	1	function	181f96533838	a2c2c564fcf8	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameEvent	1	type	263ea7581e31	13fb71147d69	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameKind	1	type	ad8d79b1fd9a	7ea4c07d222f	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameReply	1	type	fb4924a7621e	5f39abd5dd75	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameReply::Companion	1	type	b8613e605468	0ecc3dacec34	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameReply::objects	1	function	2a108fb41567	bc181b07d35b	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameReply::parse	1	function	c838b6bc5839	402d971de78e	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText	1	type	7ccf258ac787	9af874923177	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::BYTES	1	const	28059360b46d	49d9443e49de	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::display	1	function	8383446c548a	33485f2b1a6c	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::isGame	1	function	ce41ac70f94d	6a32f7f21f4a	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::isUnreadable	1	function	31ecf96743e3	3b431138f9e1	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::shown	1	function	73bca262aa62	3185fbdaa143	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/GameModel.kt	event	1	function	5ef649849249	786e807f4d43	read	reader-andA		comment
-android/app/src/main/java/dk/maarse/app/Games.kt	<top>	1	top	bdf5ad4a8338	ffcf44dcd0fa	read	reader-andA		not needed
-android/app/src/main/java/dk/maarse/app/Games.kt	Games	1	type	dcccb491e12f	7a932b7c9af9	read	reader-andA		comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive	1	type	bb600140ae11	9af874923177	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::AHEAD_DEGREES	1	const	3c1430384e03	35d313902e65	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::ARRIVED_KM	1	const	51f80285c68b	7936e28dfcda	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::Ahead	1	type	0bcb0e55dc10	0c729e30b779	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::EARTH_KM	1	const	69fc48f3248e	0bc3e5f0ecb2	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::FRESH_POSITION_S	1	const	15090700c3d7	c9f5ec63a335	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::FRESH_S	1	const	bcd36e5cf627	8f1d6b9c3baf	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::ahead	1	function	ec8a77bd87b1	0f2950a88d71	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::bearing	1	function	8d0c5569bd4f	a701afb87dfc	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::emergencyText	1	function	932106e62407	b6081469b97f	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::km	1	function	79f627044893	d021916f8abf	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::record	1	function	8f3da0f01cab	249241076dd3	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Drive.kt	Drive::report	1	function	a8d45d139dcd	f4879dd0b23a	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Emergency.kt	<top>	1	top	b1dd77fc6b65	e145b95f9dcb	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency	1	type	06351be081a8	9af874923177	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency::CHANNEL	1	const	3ebc48539296	1ad83f61c955	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency::channel	1	function	04f429730b94	e70da3822cea	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency::favourites	1	function	6130607902d9	3cacb7775322	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Emergency.kt	Emergency::send	1	function	d1c60d8dfaa2	33a59a485470	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	<top>	1	top	87aeb77a6981	d92ff11c60a5	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware	1	type	7895ce5b5e22	9af874923177	listed	reader-andA	checker-andB	comment	not shown: The host sends the firmware to a radio on USB, Bluetooth or Wi-Fi; the radio che (line 47)
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::BOARDS	1	const	4ffd69a54dc7	ad681e454298	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::BOARD_NAMES	1	const	465f6b5145b3	acd2ba0ec00e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::Flow	1	type	39c3c8bf61c0	883e1709ff65	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::LATEST	1	const	5c2fa19dcbef	b250557c7706	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::NOT_SPEED	1	const	163ca1a16677	201e97364034	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::PRODUCTS	1	const	e2244f5c0a6e	427423778854	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::Question	1	type	060ac75a457b	893b61dd37b1	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::Step	1	type	32ffede8263d	0c2ab0014c54	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::api	1	function	55b5b6877e85	8c8fbe779ea9	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::available	1	function	38cd212ce56c	83e57c34f73b	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::begin	1	function	692e08755057	818d32547828	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::busy	1	const	2ce7a8bf2998	e735a9db5f1b	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::call	1	function	54e45b716ddf	fc30da39b3f4	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::check	1	function	b9d7558e5f6d	580062524727	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::checkSteps	1	function	62d858aa2cc3	43604dfae623	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::checkSteps::problem	1	function	75b227b295f8	c7afb961f411	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::choose	1	function	1e27c199c8b8	75e8fcbedc5d	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::confirm	1	function	21197b7fc38b	295df4f23349	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::connecting	1	function	08fd4e5025e4	6654de519b0f	listed	reader-andA	checker-andB	not needed	false: True while this phone's radio is expected but has not answered the host. (line 250)
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::data	1	const	79a56322d583	c16f459fe41b	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::devices	1	function	2d909391c3c4	b1d9ee941367	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::download	1	function	bbd3f32ce5ce	2702d0ac962e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::fail	1	function	def2b1e365c1	d8c1b467ae55	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::fetchNew	1	function	d8c0ea710ac9	ef0832ba56e7	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::fetchRelease	1	function	7ac09550fb83	c3a55385d6de	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::flow	1	const	012f6c0063ba	51cbb812ad0e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::follow	1	function	33f2d5bfe239	21c6a81ced27	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::give	1	function	ed9a3f4601c6	25be338ad8c6	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::go	1	function	933fff5d371d	df416ccb8dbb	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::hits	1	const	933abac70c11	2c1b63c06074	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::home	1	function	301b1844a218	68d5e8958da6	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::http	1	const	57232556110f	86c0c964f5ca	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::json	1	const	8567c4219938	122c75720460	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::keepCopy	1	function	ca3a18ff1c34	d15d35cddfa0	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::kept	1	const	948c4ea6101e	6193f0e4e405	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::keptNames	1	function	35ad688734e8	421b964dff73	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::main	1	const	e225327cca7f	7e089a896e2e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::message	1	const	e728ec9f6991	ae7073eac8eb	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::octet	1	const	e81f847edd40	2f8a417470bd	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::offer	1	function	5f1a73302015	c766eba75910	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::onReply	1	function	46605c1d75a9	2373114188a0	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::onScan	1	function	d9e558f55328	faf1998b0844	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::own	1	const	4d322dbdca69	e735a9db5f1b	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::question	1	const	02a8b24a4986	475f679cfe21	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::refresh	1	function	24f704460862	28d665a8ff1a	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::refreshCopy	1	function	d01e3de9b6c5	f4315575a096	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::runCheck	1	function	a3339269b95a	26211f659c40	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::saved	1	function	fe24d11e51a9	162eed9a6af4	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::scope	1	const	dd6ed97737b8	383519178b55	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::senders	1	function	ddffde092030	0564a8470d49	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::set	1	function	8b5383178c37	716200454eac	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::speed	1	function	4cc72fe9ecba	19e59bed8ae5	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::start	1	function	4c21623be779	92aebc7544c3	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::startSteps	1	function	627b6a1e85e8	f9f8775a878b	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::stop	1	function	ab6b74958484	c1772c6adbf7	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::take	1	function	e853606b597b	930f3a8fbeb5	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::uploadOwn	1	function	e22e88aea68a	0dc9b43dd793	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::ver	1	function	2a3e026e4bc4	06ffd1a78095	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::waitForRadio	1	function	7543f6907798	7a757c4c2eae	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Firmware.kt	Firmware::work	1	const	a23eb31cbb74	44b7916f57e2	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Firmware.kt	radioConnecting	1	function	78a763af326c	a1ada0b79944	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	<top>	1	top	1909f4a5b595	9e816ff8b656	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary	1	type	efb931255b10	9af874923177	listed	reader-andA	checker-andB	comment	false: The newest released firmware for every board "New radio by cable" offers, kept o (line 138)
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::DAY_MS	1	const	b38c6f4d6edd	b5d4205a7fe3	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::RELEASE	1	const	692ac1a5e2b9	b250557c7706	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::Status	1	type	1f3eba321efc	10b356dda9a6	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::_status	1	const	80c0411f2ca8	397d87c841dd	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::autoUpdate	1	function	e3d7b6a91329	5d2673786a23	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::dir	1	function	6ae0407dc0fa	88aee46693fe	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::fetch	1	function	8a8fccc2d69f	05bc124646e5	listed	reader-andA	checker-andB	comment	false: Lines 54-62: declaration, open and the buffer (line 59)
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::fresh	1	function	afa7120283b8	27ee99ad2174	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::index	1	function	e76c28e4ab8c	85bfc0cd3c75	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::kept	1	function	204774f7cddb	5bd66786ce8a	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::newestVersion	1	function	45cbdc58d7dd	68b3e147bb7e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::note	1	function	d45ad6929bd8	c4a39cdc4e9b	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::open	1	function	abf60897f213	33f49f3c5b99	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::refresh	1	function	1a84c0355263	acba2762a19f	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::remove	1	function	8f7394b822da	05a5869db31b	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::scope	1	const	34e5bafe5f56	1f149d84d57e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::sha256	1	function	559c21f59c0c	883321db4bc8	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::status	1	const	4d0b449d466a	a2479d30eac7	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::store	1	function	afc041130c47	78d792df4fd4	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::sums	1	function	da00d5761fe2	36eec7fb55f7	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::update	1	function	3bfc8502680f	2f043750f9ed	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FirmwareLibrary.kt	FirmwareLibrary::versionIn	1	function	9bde0535adc3	0caf216d2777	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	<top>	1	top	de0e43ac8662	09bb5e4d012d	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom	1	type	db5dafcd746a	42f866e72be0	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::attach	1	function	322f254ad421	ab91eef1c56d	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::command	1	function	8c28f565119b	76fafb0de785	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::deflate	1	function	08e8142f266e	4e575b0c40de	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::enterLoader	1	function	cbcfc12077c4	369ca3a4413e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::eraseAll	1	function	2702e8a0c725	a909100114e0	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::frame	1	function	ff2e7510f4d6	f0f26c674604	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::restart	1	function	bcc988766b7c	3eddac5d2f47	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::sumOnBoard	1	function	9841d9bcd0c5	359195fe225c	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::sync	1	function	9c11717f6cdf	5a930ba35f32	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::unslip	1	function	48aa47ba0173	3559904d4ab2	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::write	1	function	5c432ce89e01	9c8ff7bc54ab	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	EspRom::writePart	1	function	8819e7072e22	5733ff29898d	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	FlashBoard	1	type	1cab4264d07b	31237efb25f0	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	FlashBoard::ALL	1	const	9400f60dd8f0	51c073a24364	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	FlashBoard::Companion	1	type	e3b8381a8111	0ecc3dacec34	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	FlashError	1	type	65591c5de464	e7042bfcda74	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	Layout	1	type	73988668ce5b	ab3b90778493	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	NRF_FAMILY	1	const	5cf6b0d24c13	7ad1f50e94ac	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	NRF_GUARD	1	const	17cdf35dab21	46a18e5dced3	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	NRF_WIPE_MAGIC	1	const	eae651059f02	55e55020c908	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	NRF_WIPE_MARK	1	const	c94c86fe21b9	14699f80462c	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	PARTITIONS	1	const	42a417fb29ad	f84f0045a73b	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	PARTITIONS_LEN	1	const	27cbe8257851	e54e5f49b809	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	Sectors	1	type	26ba08eefcaa	46fc7b402e4c	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	Sectors::read	1	function	0454c1bf4655	e9deb85395bf	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	Sectors::write	1	function	b47a8f23ddc0	9475ba0f81e1	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo	1	type	775ad5776a05	46fc7b402e4c	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo::lines	1	function	5ab88bfe390e	e0dd8b8ab776	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo::pause	1	function	47bcd0b4ed84	5bfb5ef4d1d7	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo::read	1	function	6e913011dcf2	666afb1231a1	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	SerialIo::write	1	function	f546053402ba	da663bec28b8	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	espImageProblem	1	function	fc3e052e22d0	cb8bf7ee07f9	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	layout	1	function	ecc83c4bd849	ab03c75b02ee	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	le32	1	function	259083edcd2d	0b9acf7f7cc9	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	md5Hex	1	function	640f89751e36	f1f9b9eee9bb	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	nvsArea	1	function	8acc7948345b	36db393dbad1	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	slip	1	function	3b54261cecea	dfc05f793cbe	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	trimEspImage	1	function	f6e8749fe248	78bf439080f0	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	u16	1	function	d0c365820932	e2fde80a8a51	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	u32	1	function	5a641ee44424	b7fb5ae0982f	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	u8	1	function	8c571c1dc674	08cc306ccc4f	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Info	1	function	a548a4ed4811	fd4cd14d2612	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Problem	1	function	cf9f0cf05d3e	38b3405a0045	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Refusal	1	function	232579ffb05c	8d939cf552a8	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Start	1	function	a9869e2279dc	5b8d0d02d236	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Wipe	1	function	bf5f44a1dc5f	7e5f9da2230a	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/FlashProtocol.kt	uf2Write	1	function	9959a46c608a	2cdc300a7d9c	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	<top>	1	top	28c7d6404809	380eb067aaa5	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc	1	type	eb5fc79fa39c	fe420d8169f3	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc::baud	1	function	0fd420a70d09	b77a533129f8	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc::lines	1	function	82e6c5922f42	3fbd2570c176	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc::read	1	function	540feedc8f6e	69fd2f4c3e31	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Cdc::write	1	function	d6e6c2241ee4	9f3734f0e57d	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher	1	type	ca4200d0bc6c	9af874923177	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::ACTION	1	const	3efd1dca11c3	cc619a53524c	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage	1	type	2f513364bc4f	e2cf210d8144	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::move	1	function	0df7af19823d	62d1746268df	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::read	1	function	03a11a0bc4b6	9c0aa3490af5	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::rw	1	function	7aa2d1414fa8	50c82388fabd	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::scsi	1	function	c53f440fe939	13fed9a3e942	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::MassStorage::write	1	function	80cf96cb7120	d5546ec15107	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::State	1	type	bda8d3c900bb	1246563ccd0e	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::_state	1	const	69f533af8b56	11552ddf170c	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::allow	1	function	5e245fbb5009	c293cec9e523	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::download	1	function	ce6776775a6e	334bdee34de5	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::drive	1	function	69606acae540	2b647bae49f8	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::find	1	function	38efdffc7a8f	ff2d728076db	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::flashEsp	1	function	f71de2eb0b62	dbc268be5c77	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::flashNrf	1	function	b5b5fa9f9a2b	627290befdbd	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::install	1	function	129fefaa9fde	0a2b73f3f2ad	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::manager	1	function	01d417759ff1	5167f1e0b48e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::reset	1	function	3cd97285257b	ddddb0b3029c	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::scope	1	const	34e5bafe5f56	1f149d84d57e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::state	1	const	b9f992a0b8b0	41f550af8a8c	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::step	1	function	852ce5cd4e4a	c64a74470a6a	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Flasher.kt	Flasher::touch	1	function	150fad1ea8db	6a9bd46a6387	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	<top>	1	top	dccb77f05103	343a5d6f9050	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	ChessTap	1	type	112859215262	80b4a2800990	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	ChessTap::Preview	1	type	3f3ae1b3f384	1c96b4602949	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	ChessTap::Promotion	1	type	9e4b1670632b	fcdc08fc2044	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	ChessTap::Select	1	type	5043bd273b0a	dcac7bc81b1c	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	EVENT_LINES	1	const	9c8c9ce80be0	4061f37632ec	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	Game	1	type	fd50d06edfa2	dd312b2773df	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	Game::statusWords	1	function	b6967bc4e61f	46233ab2fa94	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards	1	type	449f26b5b6c7	9af874923177	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::CHESS_END	1	const	c2e417212dbd	15dd22230300	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::ChessMove	1	type	d18195028491	d2cfc6f7934a	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::Step	1	type	355fd24f1d2d	3fbaf729d723	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::backgammonSend	1	function	88fd124472fe	4ed6c37ecbfa	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::chessMoves	1	function	de6b8874560d	70b73ad5f69b	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::chessSend	1	function	c41e5687b472	1807ae1877f6	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::chessTap	1	function	51c3fbc50a23	bcbefb89e8cd	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::fingerAxis	1	function	f291313da56c	841137b31790	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::join	1	function	01c1c6e7eec2	cd57a4bc7807	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::lastTurn	1	function	453f28f216d8	3264fb8cc194	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::lift	1	function	7c7f2c217868	c4176d6c1c52	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::plural	1	function	141c7f5de38c	4e7d655b656e	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::pointAt	1	function	77b12bc4ef92	3e27751a0305	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::rackArrange	1	function	754a9276610d	a82c55fa4ee0	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::rackReorder	1	function	c21082884c05	ae9d53d8a7e7	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::slotAt	1	function	4a41f7961304	d9a58d924773	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::squareAt	1	function	55f79766223e	3213c9c34292	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::squareName	1	function	e210ce2e4f0f	45a16955679d	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::stepPart	1	function	3e2736e22f9e	1eeb4585fa25	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::stepTo	1	function	556808228913	d887d0a5c2d1	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::steps	1	function	004bcf2039fe	e2d1cdb3f470	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::usedDice	1	function	66a48a59100b	468970611c30	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsHint	1	function	f1c7746183ea	97665e1d5f39	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsIsBlank	1	function	54df84f01147	63326fd652a8	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsLeft	1	function	0d19ec5b9944	cff61d12605c	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsMovePart	1	function	a2b93b416ccd	e3ad3bc121a7	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsPart	1	function	075cc2108856	42bbf694df4a	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsPlaced	1	function	5122438daacf	be538ee5e8ee	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsPremium	1	function	d2d15d816fad	a4bb159fd794	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsSwap	1	function	7e44e87e712b	e0ab6bee6077	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameBoards::wordsWithout	1	function	181f96533838	a2c2c564fcf8	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameEvent	1	type	263ea7581e31	13fb71147d69	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameKind	1	type	ad8d79b1fd9a	7ea4c07d222f	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameReply	1	type	fb4924a7621e	5f39abd5dd75	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameReply::Companion	1	type	b8613e605468	0ecc3dacec34	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameReply::objects	1	function	2a108fb41567	bc181b07d35b	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameReply::parse	1	function	c838b6bc5839	402d971de78e	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText	1	type	7ccf258ac787	9af874923177	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::BYTES	1	const	28059360b46d	49d9443e49de	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::display	1	function	8383446c548a	33485f2b1a6c	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::isGame	1	function	ce41ac70f94d	6a32f7f21f4a	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::isUnreadable	1	function	31ecf96743e3	3b431138f9e1	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	GameText::shown	1	function	73bca262aa62	3185fbdaa143	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/GameModel.kt	event	1	function	5ef649849249	786e807f4d43	checked	reader-andA	checker-andB	comment
+android/app/src/main/java/dk/maarse/app/Games.kt	<top>	1	top	bdf5ad4a8338	ffcf44dcd0fa	checked	reader-andA	checker-andB	not needed
+android/app/src/main/java/dk/maarse/app/Games.kt	Games	1	type	dcccb491e12f	7a932b7c9af9	listed	reader-andA	checker-andB	comment	not shown: All calls on the main thread. (line 14)
 android/app/src/main/java/dk/maarse/app/Games.kt	Games::SHIPPED_LANGUAGES	1	const	ba151c86d3fb	0f844a08bc02	read	reader-andA		not needed
 android/app/src/main/java/dk/maarse/app/Games.kt	Games::assets	1	const	fbb35ad75b72	8cd6603fc1c1	read	reader-andA		not needed
 android/app/src/main/java/dk/maarse/app/Games.kt	Games::call	1	function	eeb97f36dd1e	e9bdd5c9231e	read	reader-andA		comment
