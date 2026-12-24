@@ -11,8 +11,22 @@
 //! key = SHA-256("maarse/modem-key" | passphrase)
 //! ```
 //!
+//! A modem that listens for its host (`listen:<port>`) asks the same the other
+//! way round, before it sends or takes anything, so that whoever reaches its
+//! port cannot use the radio:
+//!
+//! ```text
+//! modem -> host: 'M' 'H' | nonce (16)                               (in place of `MM`)
+//! host  -> modem: tag (16)
+//! tag = first 16 bytes of SHA-256("maarse/modem-host" | key | nonce)
+//! ```
+//!
+//! Then `MM` and the stream follow as above. The other label keeps one side's
+//! answer from being used as the other's.
+//!
 //! The passphrase itself never crosses the network, and a recorded answer is
-//! worthless for the next (random) challenge.
+//! worthless for the next (random) challenge. The stream itself is neither
+//! encrypted nor signed: someone on the path can still take it over.
 
 use sha2::{Digest, Sha256};
 
@@ -24,6 +38,8 @@ pub const RESPONSE: [u8; 3] = [0xFF, b'M', b'R'];
 pub const RESPONSE_MARK: u8 = 0x7F;
 pub const NONCE_LEN: usize = 16;
 pub const TAG_LEN: usize = 16;
+/// Start of a listening modem's challenge to the host.
+pub const HOST_CHALLENGE: [u8; 2] = *b"MH";
 
 /// The key a passphrase gives (stored in the modem, kept by the host).
 pub fn key(passphrase: &[u8]) -> [u8; 32] {
@@ -38,10 +54,27 @@ pub fn tag(key: &[u8; 32], nonce: &[u8]) -> [u8; TAG_LEN] {
     t
 }
 
-/// Compares in constant time.
+/// The host's answer to a listening modem's challenge.
+pub fn host_tag(key: &[u8; 32], nonce: &[u8]) -> [u8; TAG_LEN] {
+    let h: [u8; 32] = Sha256::new().chain_update(b"maarse/modem-host").chain_update(key).chain_update(nonce).finalize().into();
+    let mut t = [0u8; TAG_LEN];
+    t.copy_from_slice(&h[..TAG_LEN]);
+    t
+}
+
+/// Whether two tags are the same, compared in constant time.
+fn same(tag: &[u8; TAG_LEN], answer: &[u8]) -> bool {
+    answer.len() == TAG_LEN && tag.iter().zip(answer).fold(0u8, |acc, (a, b)| acc | (a ^ b)) == 0
+}
+
+/// Whether `answer` is the modem's answer to `nonce`.
 pub fn check(key: &[u8; 32], nonce: &[u8], answer: &[u8]) -> bool {
-    let t = tag(key, nonce);
-    answer.len() == TAG_LEN && t.iter().zip(answer).fold(0u8, |acc, (a, b)| acc | (a ^ b)) == 0
+    same(&tag(key, nonce), answer)
+}
+
+/// Whether `answer` is the host's answer to `nonce`.
+pub fn check_host(key: &[u8; 32], nonce: &[u8], answer: &[u8]) -> bool {
+    same(&host_tag(key, nonce), answer)
 }
 
 #[cfg(test)]
@@ -56,5 +89,9 @@ mod tests {
         assert!(!check(&key(b"other"), &n, &tag(&k, &n)));
         assert!(!check(&k, &[8u8; NONCE_LEN], &tag(&k, &n)));
         assert!(!check(&k, &n, &tag(&k, &n)[..15]));
+        assert!(check_host(&k, &n, &host_tag(&k, &n)));
+        // Neither side's answer passes for the other's.
+        assert!(!check_host(&k, &n, &tag(&k, &n)));
+        assert!(!check(&k, &n, &host_tag(&k, &n)));
     }
 }

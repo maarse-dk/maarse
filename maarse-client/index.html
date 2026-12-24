@@ -7223,6 +7223,7 @@ function renderRadioCards(w, c, remote, host) {
 // hotspot) and keeps a TCP link to a maarse-host, so a LoRa group reaches
 // the rest of the network. Only shown when the node answered GetWifi.
 const WIFI_STATES = ["Off", "Joining the Wi-Fi network…", "On the network, connecting to the host…", "Connected to the host"];
+WIFI_STATES[11] = "Not started: check the network name and password. A host of the form listen:<port> needs LoRa modem mode and a modem key.";
 // The Wi-Fi backbone card of an ESP32 node.
 function renderWifi(box) {
   const wf = state.wifi;
@@ -7230,6 +7231,7 @@ function renderWifi(box) {
   w.insertAdjacentHTML("beforeend", "<p class=\"cardnote\">The node joins a Wi-Fi network (e.g. a phone hotspot) and keeps a connection to a " +
     "maarse-host, so everyone who can reach this node over LoRa can reach the rest of the network. The host must be reachable " +
     "on its backbone port (<code>--listen</code>, default 4242), e.g. over a VPN or a forwarded port. Saving restarts the node.</p>");
+  w.append(el("p", { className: "cardnote", textContent: "With listen:<port> as the host, the node waits for the host instead. That needs LoRa modem mode and a modem key." }));
   const site = document.createElement("p"); site.className = "hint";
   site.textContent = "Status: " + (WIFI_STATES[wf.state] || "?") + (wf.ip !== "0.0.0.0" ? ` (IP ${wf.ip})` : "") +
     (wf.enabled && wf.state === 0 ? " — restart the node to start Wi-Fi" : "");

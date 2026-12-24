@@ -1722,7 +1722,8 @@ commands from the link, ignores the "allow an older version" flag there and
 refuses `OtaConfirm` without keep ("go back" would be a downgrade); it checks
 signature, board, version and SHA-256 itself, so the link needs no trust (a host
 that is not yours can send an update the node refuses, or keep a signed image
-that is already running on trial, nothing more). Going back by hand needs USB,
+that is already running on trial, nothing more; a host that connects to a
+listening modem must prove the modem key first). Going back by hand needs USB,
 Bluetooth or a restart of the radio. Chunks are 240 bytes (a multiple of 4, and the whole frame stays under
 the 255-byte packet limit). The host keeps up to 8 chunks in flight
 (`WINDOW`), follows the highest `next` the node reports, and when nothing moves
@@ -1752,7 +1753,13 @@ that connects from another machine (not loopback).
 A Wi-Fi modem also sends its status to the host every 30 s: `length | 0x7E |
 event frame without length` (`Stats` twice, then `Radio`). With its host set to
 `listen:<port>` the modem accepts the host's connection instead of connecting
-out (the host uses `--modem-ip`); the stream is the same after `MM`.
+out (the host uses `--modem-ip`). Then the host is asked first: the modem sends
+`'M' 'H' | nonce (16)` and the host answers with the 16 bytes (no length
+prefix on either) tag = first 16 bytes of SHA-256("maarse/modem-host" | key |
+nonce). Without the right answer within 10 s the modem closes; it sends and
+takes nothing else before. After it, `MM` and the stream are the same, and the
+host challenges the modem as above. A node without a modem key, or not in modem
+mode, does not listen.
 
 **Capabilities** (`dht::Caps`): `version (str) | flags (bit 0 server, 1 radio,
 2 post office, 3 relay, 4 call test, 5 observation collector, 6 open channel names) |

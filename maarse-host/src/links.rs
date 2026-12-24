@@ -20,7 +20,8 @@
 //! * host -> node: `length (u16 LE) | packet`           (to send over LoRa)
 //! The link is named `wifi-modem <address>` and, like a serial modem, counts
 //! as LoRa (not `tcp …`). A modem that connects from another machine must
-//! prove the modem key (see `maarse_core::modemauth`).
+//! prove the modem key; a modem set to `listen:<port>`, which we connect to,
+//! first asks us to prove it (see `maarse_core::modemauth`).
 //!
 //! Every link is also kept in a small registry for the device list in the
 //! web client (`/api/devices`, see [`devices_json`]).
@@ -320,12 +321,14 @@ pub fn spawn_modem_dial(addr: String, tx: Sender<In>) {
                 Ok(mut s) => {
                     let mut first = [0u8; 2];
                     let _ = s.set_read_timeout(Some(Duration::from_secs(10)));
-                    if s.read_exact(&mut first).is_ok() && first == MODEM_HELLO {
-                        let _ = s.set_read_timeout(None);
-                        // We chose the address: a modem there proves the key when we have one.
-                        run_tcp_modem(s, format!("wifi-modem {addr}"), tx.clone(), false);
-                    } else {
-                        println!("[tcp] {addr} is not a Wi-Fi modem (no MM greeting)");
+                    let _ = s.set_write_timeout(Some(Duration::from_secs(10)));
+                    match dialed_modem_greeting(&mut s, MODEM_AUTH.get().and_then(|a| a.1.as_ref())) {
+                        Ok(()) => {
+                            let _ = s.set_read_timeout(None);
+                            // We chose the address: a modem there proves the key when we have one.
+                            run_tcp_modem(s, format!("wifi-modem {addr}"), tx.clone(), false);
+                        }
+                        Err(why) => println!("[tcp] the Wi-Fi modem at {addr}: {why}"),
                     }
                 }
                 Err(e) => println!("[tcp] could not reach the modem at {addr}: {e}"),
@@ -333,6 +336,23 @@ pub fn spawn_modem_dial(addr: String, tx: Sender<In>) {
             thread::sleep(Duration::from_secs(10));
         }
     });
+}
+
+/// Reads the greeting of a modem we connected to: `MM`, or first its challenge to us, which we answer with
+/// the modem key (a modem that listens lets nobody use it without).
+fn dialed_modem_greeting(s: &mut TcpStream, key: Option<&[u8; 32]>) -> Result<(), &'static str> {
+    use maarse_core::modemauth::{HOST_CHALLENGE, NONCE_LEN, host_tag};
+    const NOT_A_MODEM: &str = "not a Wi-Fi modem (no MM greeting)";
+    let mut first = [0u8; 2];
+    s.read_exact(&mut first).map_err(|_| NOT_A_MODEM)?;
+    if first == HOST_CHALLENGE {
+        let mut nonce = [0u8; NONCE_LEN];
+        s.read_exact(&mut nonce).map_err(|_| NOT_A_MODEM)?;
+        let key = key.ok_or("it asks for the modem key: set the Wi-Fi modem key in the settings (--modem-key)")?;
+        s.write_all(&host_tag(key, &nonce)).map_err(|_| "could not answer its key challenge")?;
+        s.read_exact(&mut first).map_err(|_| "it closed the connection: wrong modem key")?;
+    }
+    if first == MODEM_HELLO { Ok(()) } else { Err(NOT_A_MODEM) }
 }
 
 /// All addresses behind a seed name ("name" or "name:port", port 4242 by
@@ -719,6 +739,28 @@ mod tests {
         let (mut host, _modem) = pair();
         assert!(modem_challenge(&mut host, true).is_err());
         assert!(modem_challenge(&mut host, false).is_ok());
+    }
+
+    /// A listening modem's challenge is answered with the key; without one the connection is given up.
+    #[test]
+    fn a_listening_modem_gets_the_hosts_proof() {
+        use maarse_core::modemauth::{HOST_CHALLENGE, check_host, key};
+        let k = key(b"long modem passphrase");
+        let nonce = [5u8; 16];
+        let (mut host, mut modem) = pair();
+        let t = thread::spawn(move || {
+            modem.write_all(&[&HOST_CHALLENGE[..], &nonce].concat()).unwrap();
+            let mut tag = [0u8; 16];
+            modem.read_exact(&mut tag).unwrap();
+            assert!(check_host(&k, &nonce, &tag));
+            modem.write_all(&MODEM_HELLO).unwrap();
+        });
+        assert_eq!(dialed_modem_greeting(&mut host, Some(&k)), Ok(()));
+        t.join().unwrap();
+
+        let (mut host, mut modem) = pair();
+        modem.write_all(&[&HOST_CHALLENGE[..], &nonce].concat()).unwrap();
+        assert!(dialed_modem_greeting(&mut host, None).unwrap_err().contains("modem key"));
     }
 
     /// The modem's own counters (marker 0x7E) are companion frames of up to 300 bytes, longer than a

@@ -9984,6 +9984,8 @@
     "On the new device: Profile and account → \"Link this device to my account\". Paste the link code it shows (or its link), then select Link device:": "På den nye enhed: Profil og konto → \"Forbind denne enhed med min konto\". Indsæt forbindelseskoden, den viser (eller dens link), og vælg derefter Forbind enheden:",
     "At least 12 characters, the same as in the radio. A radio that connects over the network as this computer's modem is refused without it.": "Mindst 12 tegn, det samme som i radioen. En radio, der forbinder over netværket som denne computers modem, afvises uden den.",
     "At least 12 characters, the same as in the radio. A radio that connects over the network as this phone's modem is refused without it.": "Mindst 12 tegn, det samme som i radioen. En radio, der forbinder over netværket som denne telefons modem, afvises uden den.",
-    "Copy this key to the host's settings (Wi-Fi modem key) before you save.": "Kopiér denne nøgle til værtens indstillinger (Nøgle til Wi-Fi-modem), før du gemmer."
+    "Copy this key to the host's settings (Wi-Fi modem key) before you save.": "Kopiér denne nøgle til værtens indstillinger (Nøgle til Wi-Fi-modem), før du gemmer.",
+    "Not started: check the network name and password. A host of the form listen:<port> needs LoRa modem mode and a modem key.": "Ikke startet: tjek netværksnavn og kodeord. En vært på formen listen:<port> kræver LoRa-modemtilstand og en modemnøgle.",
+    "With listen:<port> as the host, the node waits for the host instead. That needs LoRa modem mode and a modem key.": "Med listen:<port> som vært venter enheden i stedet på værten. Det kræver LoRa-modemtilstand og en modemnøgle."
   }
 }

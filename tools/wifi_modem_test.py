@@ -1,6 +1,7 @@
 # Test of a Wi-Fi LoRa modem at a fixed address (--modem-ip) with a modem key,
 # and of the modem's counters reaching the server's telemetry over Wi-Fi.
-# A fake modem listens; maarse-server connects to it.
+# A fake modem listens (as a node set to listen:<port>): it asks the host for the
+# key first; maarse-server connects to it.
 #   python tools/wifi_modem_test.py [target/release]
 import hashlib, http.cookiejar, json, os, socket, struct, subprocess, sys, tempfile, threading, time, urllib.request
 
@@ -10,15 +11,23 @@ SERVER = os.path.abspath(os.path.join(BIN, "maarse-server" + EXE))
 TMP = tempfile.mkdtemp(prefix="maarse-wifimodem-test-")
 PASS = "fixed address modem key"
 KEY = hashlib.sha256(b"maarse/modem-key" + PASS.encode()).digest()
-state = {"challenged": False, "stats_sent": 0}
+state = {"host_proved": False, "challenged": False, "stats_sent": 0}
 
 
 def fake_modem(port):
     ls = socket.socket(); ls.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     ls.bind(("127.0.0.1", port)); ls.listen(1)
     c, _ = ls.accept()
-    c.sendall(b"MM")
     c.settimeout(10)
+    # Before anything else the host must prove the key.
+    nonce = os.urandom(16)
+    c.sendall(b"MH" + nonce)
+    answer = c.recv(16)
+    if answer != hashlib.sha256(b"maarse/modem-host" + KEY + nonce).digest()[:16]:
+        c.close()
+        return
+    state["host_proved"] = True
+    c.sendall(b"MM")
     n = struct.unpack("<H", c.recv(2))[0]
     body = c.recv(n)
     if body.startswith(b"\xffMK"):
@@ -51,8 +60,9 @@ try:
         if t.get("modems"):
             found = t["modems"]
             break
-    print("challenged:", state["challenged"], "| stats frames sent:", state["stats_sent"])
+    print("host proved:", state["host_proved"], "| challenged:", state["challenged"], "| stats frames sent:", state["stats_sent"])
     print("server telemetry modems:", {k: dict(v["last"]) for k, v in (found or {}).items()})
+    assert state["host_proved"], "the server must prove the key to a listening modem"
     assert state["challenged"], "the server must ask the modem for its key"
     assert found and any(dict(v["last"]).get(40) == 5000 and dict(v["last"]).get(93) == 3 for v in found.values()), "both stats frames merged"
     print("RESULT: OK")

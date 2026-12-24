@@ -18,7 +18,7 @@ use embassy_futures::select::{Either, Either4, select, select4};
 use embassy_net::dns::DnsQueryType;
 use embassy_net::tcp::TcpSocket;
 use embassy_net::{IpAddress, Ipv4Address, Runner, Stack, StackResources};
-use embassy_time::{Duration, Timer};
+use embassy_time::{Duration, Timer, with_timeout};
 use esp_radio::wifi::sta::StationConfig;
 use esp_radio::wifi::{AuthenticationMethodConfig, Config, Interface, WifiController};
 use maarse_core::MAX_PACKET;
@@ -37,8 +37,9 @@ const REGION_HELLO: [u8; 3] = [0xFF, b'R', b'G'];
 /// A host's firmware-update command: `0xFF 'O' 'T' | companion frame (no
 /// length)`, acted on in modem mode only. Only `OtaBegin`/`OtaChunk`/`OtaEnd`/
 /// `OtaStatus` and `OtaConfirm` (keep) are passed to the node. The node checks
-/// the image's signature, board and version, but the sender of a command is not
-/// authenticated. "Go back" (`OtaConfirm` without keep) is refused here: it
+/// the image's signature, board and version. A host that connects to us has
+/// proven the modem key; one we connect to is the peer in the settings and is
+/// not asked to. "Go back" (`OtaConfirm` without keep) is refused here: it
 /// would let anyone on the network force a downgrade. The reply goes back as
 /// `length | 0x7D | OtaState frame`.
 const OTA_MARK: [u8; 3] = [0xFF, b'O', b'T'];
@@ -72,6 +73,13 @@ fn set_state(s: u8) {
 pub fn start(spawner: &Spawner, wifi: esp_hal::peripherals::WIFI<'static>, settings: WifiSettings, seed: u64) -> bool {
     set_state(wifi_state::OFF);
     if !settings.enabled || settings.ssid.is_empty() || settings.peer.is_empty() {
+        return false;
+    }
+    // Listening, anyone who reaches the port could use the radio: only as a host's modem, and only with a
+    // key the host must prove.
+    let listens = settings.peer.starts_with(b"listen:");
+    if listens && (!settings.modem || settings.modem_key.is_none()) {
+        set_state(wifi_state::BAD_SETTINGS);
         return false;
     }
     let Some(station) = station_config(&settings) else {
@@ -146,9 +154,27 @@ fn split_peer(peer: &str) -> (&str, u16) {
     }
 }
 
+/// Asks a host that connected to us to prove the modem key, before anything else is sent or taken: `MH` and a
+/// random nonce, answered with a tag within 10 s (see `maarse_core::modemauth`).
+async fn host_proves_key(socket: &mut TcpSocket<'_>, key: &[u8; 32]) -> bool {
+    use maarse_core::modemauth::{HOST_CHALLENGE, NONCE_LEN, TAG_LEN, check_host};
+    let mut ask = [0u8; 2 + NONCE_LEN];
+    ask[..2].copy_from_slice(&HOST_CHALLENGE);
+    // True random numbers: the Wi-Fi radio is on.
+    esp_hal::rng::Rng::new().read(&mut ask[2..]);
+    let (mut reader, mut writer) = socket.split();
+    let proof = async {
+        write_all(&mut writer, &ask).await?;
+        let mut tag = [0u8; TAG_LEN];
+        read_exact(&mut reader, &mut tag).await?;
+        check_host(key, &ask[2..], &tag).then_some(())
+    };
+    matches!(with_timeout(Duration::from_secs(10), proof).await, Ok(Some(())))
+}
+
 /// Keeps the TCP link up: connects to the peer, or with `listen:<port>` waits for a host to connect.
 ///
-/// The connecting host is not authenticated.
+/// A host that connects to us must prove the modem key first; without a key nothing is accepted.
 #[embassy_executor::task]
 async fn link_task(stack: Stack<'static>, peer: heapless::Vec<u8, 64>, modem: bool, key: Option<[u8; 32]>) -> ! {
     static RX: StaticCell<[u8; 2048]> = StaticCell::new();
@@ -172,8 +198,12 @@ async fn link_task(stack: Stack<'static>, peer: heapless::Vec<u8, 64>, modem: bo
             socket.set_timeout(Some(Duration::from_secs(180)));
             socket.set_keep_alive(Some(Duration::from_secs(30)));
             if socket.accept(lp).await.is_ok() {
-                set_state(wifi_state::LINKED);
-                run_link(&mut socket, modem, key.as_ref()).await;
+                if let Some(k) = key.as_ref()
+                    && host_proves_key(&mut socket, k).await
+                {
+                    set_state(wifi_state::LINKED);
+                    run_link(&mut socket, modem, key.as_ref()).await;
+                }
                 socket.abort();
                 let _ = socket.flush().await;
             }
