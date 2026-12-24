@@ -95,6 +95,16 @@ def show(index, graph, name, blind=False):
     return out
 
 
+def _code_only(index, piece):
+    """The numbered code of a piece without its comments, so that the second reader
+    can look up called code without seeing what was written about it."""
+    from .batches import comment_lines
+    lines = index.lines_of(piece)
+    hidden = comment_lines([t for _, t in lines], index.files[piece["path"]]["lang"])
+    shown = ["%5d| %s" % (n, t) for i, (n, t) in enumerate(lines) if i not in hidden and t.strip()]
+    return ["CODE"] + cut(shown, 120)
+
+
 def _show_one(index, graph, piece, blind=False):
     k = key(piece)
     record = description(index.root, piece) or {}
@@ -104,6 +114,7 @@ def _show_one(index, graph, piece, blind=False):
     out += signature(index, piece)
     if blind:
         record = {}
+        out += _code_only(index, piece)
     else:
         out += _wrap("WHAT", record.get("what") or doc_comment(index, piece) or "not described yet")
         why = row["why_source"] if row else ""

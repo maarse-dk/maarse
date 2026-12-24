@@ -14,8 +14,8 @@ them. Some are false on purpose; if you miss them the whole batch is rejected.
    this one is false. Check numbers, conditions, order and negations exactly.
    "Probably" is `not shown`.
 3. You may read called code (`python tools/codemap.py show --blind <name>`
-   or a small part of the file). Always use `--blind`: plain `show` prints the
-   recorded description. Do not use `find`, and do not open `docs/maybe/code-review/records/`, other
+   which prints its code without comments). Always use `--blind`: plain `show` prints the
+   recorded description. Do not use `find`, never print source files (that shows comments), and do not open `docs/maybe/code-review/records/`, other
    files in `target/codemap/` than your own batch, or the comment you are
    checking in the source file.
 4. Write `target/codemap/verdict-<batch>.json` as shown at the top of the batch
