@@ -1362,7 +1362,7 @@ maarse-host/src/gateway_firmware.rs	tests::uploads_are_checked_and_limited	1	fun
 maarse-host/src/gateway_firmware.rs	tests::use_test_key	1	function	ca8a17236afd	2c21bcde96f6	read	hostC		not needed	Makes the test key the release key
 maarse-host/src/gateway_firmware.rs	tests::wait_until	1	function	c17b0848b87d	affd30fc5c03	read	hostC		not needed	Waits until a condition holds or panics
 maarse-host/src/gateway_firmware.rs	tests::write_hybrid	1	function	786650011c63	fe7519393aba	read	hostC		not needed	Writes the status file of a hybrid gateway
-maarse-host/src/gateway_firmware.rs	update	1	function	2cea34caba10	1345508e3de7	read	checker-hostT		comment
+maarse-host/src/gateway_firmware.rs	update	1	function	2cea34caba10	1345508e3de7	read	checker-hostU		comment
 maarse-host/src/gateway_firmware.rs	upload	1	function	7ff3d26599b9	49e85a9da997	checked	hostC	checker-hostO	comment
 maarse-host/src/gateway_firmware.rs	ver	1	function	49268b2ea4e9	a2b01a2af861	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	verdict	1	function	ee7e078ffb42	c73eb88ea176	checked	hostC	checker-hostK	comment
@@ -1611,7 +1611,7 @@ maarse-host/src/history.rs	tests::pruning	1	function	e294344b0157	b3363fe6e421	r
 maarse-host/src/history.rs	unhex	1	function	cb7cf96fc619	67a9738e7526	checked	hostD	checker-hostO	comment
 maarse-host/src/hub/api.rs	<top>	1	top	c4ef1b364cac	1621a91373f5	checked	hostD	checker-hostO	not needed
 maarse-host/src/hub/api.rs	api	1	function	572b2c422184	796a18909a1e	checked	hostD	checker-hostO	comment
-maarse-host/src/hub/api.rs	api_at	1	function	aeb57c61f788	1451d558be50	read	checker-hostT		comment
+maarse-host/src/hub/api.rs	api_at	1	function	aeb57c61f788	1451d558be50	checked	checker-hostT	checker-hostU	comment
 maarse-host/src/hub/api.rs	entry	1	function	97558b097b88	36d987d6ab6b	checked	hostD	checker-hostO	comment
 maarse-host/src/hub/api.rs	error	1	function	35984c640b05	d1f8e29fa5e2	checked	hostD	checker-hostO	comment
 maarse-host/src/hub/api.rs	failed	1	function	8a0da25d6a0e	ff80121bf121	checked	hostD	checker-hostO	comment
@@ -1730,7 +1730,7 @@ maarse-host/src/hub/mod.rs	HUB	1	const	0e3e80327dcb	78c9b3c77073	checked	hostC	c
 maarse-host/src/hub/mod.rs	Hub	1	type	d364933a7e43	5b423cdf2833	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::accept	1	function	371376a4da00	2f5f4fd99205	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::command_target	1	function	d5ee1f1a109a	a5339f165e55	checked	hostC	checker-hostP	comment
-maarse-host/src/hub/mod.rs	Hub::connect	1	function	eca08ed06686	af6dfcc421e4	read	checker-hostT		comment
+maarse-host/src/hub/mod.rs	Hub::connect	1	function	eca08ed06686	af6dfcc421e4	read	checker-hostU		comment
 maarse-host/src/hub/mod.rs	Hub::disconnect	1	function	7c7642af4c81	d6ebb7ff69ff	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::graph	1	function	d97260bf1230	c05b15c5f67c	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::history_bytes	1	function	b919f511867f	68880812fec2	checked	hostC	checker-hostP	comment
@@ -2941,7 +2941,7 @@ maarse-host/src/node.rs	Node::on_deposit	1	function	9a1a1dd395c6	378b880e18bd	ch
 maarse-host/src/node.rs	Node::on_file_cancel	1	function	c3b9e6148a7d	50c90f96cdf7	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::on_file_offer	1	function	104c1db978ae	172883ab5a79	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::on_file_request	1	function	a1f2fea1bd5e	e7f8626f5e92	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::on_mail_sync	1	function	f1519a9262d0	410c6bc3e9b8	read	checker-hostT		comment
+maarse-host/src/node.rs	Node::on_mail_sync	1	function	f1519a9262d0	410c6bc3e9b8	checked	checker-hostT	checker-hostU	comment
 maarse-host/src/node.rs	Node::on_sealed_request	1	function	9e6ecbf5ce4d	bbc50c682a8a	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::on_signed_ack	1	function	4a9b09cf8eae	e361ccd0e5d7	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::open_channel_name	1	function	c9b03af5a0ae	a6cf22142f76	checked	hostC	checker-hostQ	comment
@@ -4222,7 +4222,7 @@ maarse-host/src/sensors.rs	compile	1	function	c3890526d48a	84c31fbbcbff	checked	
 maarse-host/src/sensors.rs	compile_for	1	function	ecb2dcde4361	3bbc204c36f9	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	compile_json	1	function	57100dac2817	0ed39166d04c	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	compile_json_for	1	function	e608a7e9876c	1c86a8118877	checked	hostD	checker-hostS	comment
-maarse-host/src/sensors.rs	custom_from	1	function	f2c8b491bd67	5d1077cf0881	read	checker-hostT		comment
+maarse-host/src/sensors.rs	custom_from	1	function	f2c8b491bd67	5d1077cf0881	checked	checker-hostT	checker-hostU	comment
 maarse-host/src/sensors.rs	custom_json	1	function	9ce03c41931a	cc84df7e890a	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	decompile	1	function	0acee875d109	d86b35fe067d	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	find_text	1	function	2f519c20568e	31916f0bc120	checked	hostD	checker-hostS	comment
@@ -4889,7 +4889,7 @@ maarse-host/src/wardriving/api.rs	tests::requests_are_limited_per_address	1	func
 maarse-host/src/wardriving/api.rs	tests::wrong_or_missing_key_is_401	1	function	9713e086009e	8dd67a7e3ff9	read	hostF		not needed	Test: wrong or missing key is N
 maarse-host/src/wardriving/api.rs	trusted_proxy	1	function	66c041efa1b1	c5ced0b75b43	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/api.rs	with_service	1	function	4687ca4a7679	ed7c45568f02	checked	hostF	checker-hostS	comment
-maarse-host/src/wardriving/dashboard.js	<anon call>	1	anon	2c1b94c49f72	7513e84e3b0d	read	checker-hostT		comment
+maarse-host/src/wardriving/dashboard.js	<anon call>	1	anon	2c1b94c49f72	7513e84e3b0d	checked	checker-hostT	checker-hostU	comment
 maarse-host/src/wardriving/dashboard.js	<anon call>::<anon addEventListener click>	1	anon	a800ee0f18e4	0b7ee5cb03f0	checked	hostF	checker-hostS	not needed
 maarse-host/src/wardriving/dashboard.js	<anon call>::act	1	function	34988c5dc687	6175d6843c29	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/dashboard.js	<anon call>::api	1	function	a4fdecb1c169	8847f4c579d9	checked	hostF	checker-hostS	comment
