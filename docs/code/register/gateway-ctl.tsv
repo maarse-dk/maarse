@@ -36,12 +36,12 @@ firmware/meshcore-gateway/firmware/maarse_repeater/ctl/ControlService.h	maarse::
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/ControlService.h	maarse::ctl::wire::REBOOT_DELAY_MS	1	const	0ecb20c1a588	84074215470f	checked	reader-voice	checker-voice	not needed
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/ControlService.h	maarse::ctl::wire::REPLY_BIT	1	const	fc297773df30	fb86cfce63dd	checked	reader-voice	checker-voice	not needed
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/ControlService.h	maarse::ctl::wire::SCHEMA	1	const	dce6d65b3168	e1b4353e932e	checked	reader-voice	checker-voice	not needed
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	<top>	1	top	2d26b96016ed	eda3af8c90fe	read	reader-fix1		comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	<top>	1	top	2d26b96016ed	eda3af8c90fe	checked	reader-fix1	checker-fix1	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	N	1	macro	88b79d20ca88	bfb04b4776fb	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::canon	1	function	6e4be29f26db	023d300e6588	checked	reader-voice	checker-voice	comment
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::classifyCli	1	function	fe8e1575e43f	cd1bb92512ec	read	reader-second-7101b5a		comment
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::consoleLine	1	function	d2f8b6d126d1	65e1be8922a5	read	reader-second-7101b5a		comment
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::fitsUpstream	1	function	80fdf4b9c206	21d9fa45fae3	read	reader-fix1		comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::classifyCli	1	function	fe8e1575e43f	cd1bb92512ec	checked	reader-second-7101b5a	checker-fix1	comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::consoleLine	1	function	d2f8b6d126d1	65e1be8922a5	checked	reader-second-7101b5a	checker-fix1	comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::fitsUpstream	1	function	80fdf4b9c206	21d9fa45fae3	checked	reader-fix1	checker-fix1	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::isLocalOnlyKey	1	function	195c33d688b3	85a462d5661d	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::isRadioKey	1	function	adb455196c24	e337dcf3ab9f	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::isSecretKey	1	function	6df58e025010	cca84ecd1f5b	checked	reader-voice	checker-voice	comment
@@ -53,17 +53,17 @@ firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::kUpstreamSecrets	1	const	a146db997f44	b6c37973965a	checked	reader-voice-2	checker-recheck	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::keyAllowed	1	function	8de07c2bf09b	7ac0a6fddcc5	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::lower	1	function	58ab1b08f670	b0f150b4043f	checked	reader-voice	checker-voice	comment
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::maskReply	1	function	e1b0b84f898a	9044dca24290	read	reader-fix1		comment
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::splitWord	1	function	f6ee80f54ed7	563e90e1e71f	read	reader-second-7101b5a		comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::maskReply	1	function	e1b0b84f898a	9044dca24290	checked	reader-fix1	checker-fix1	comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::splitWord	1	function	f6ee80f54ed7	563e90e1e71f	checked	reader-second-7101b5a	checker-fix1	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::startsWith	1	function	0f5d93fe8579	4830e3d524f0	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::tableHas	1	function	4fd2d658d9eb	065a2af79ad6	checked	reader-voice	checker-voice	comment
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::trimmed	1	function	08d8a312390f	b42168b94090	read	reader-second-7101b5a		comment
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	<top>	1	top	d3f43ccdf3f6	703648f11257	read	reader-fix1		comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.cpp	maarse::ctl::trimmed	1	function	08d8a312390f	b42168b94090	checked	reader-second-7101b5a	checker-fix1	comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	<top>	1	top	d3f43ccdf3f6	703648f11257	checked	reader-fix1	checker-fix1	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	maarse::ctl::CliVerdict	1	type	a3f64747aef4	7c04227503d5	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	maarse::ctl::CliVerdict::Kind	1	type	712c83f7e028	9b461bc0ba63	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	maarse::ctl::kDeniedText	1	const	cc48957dfd5b	f0531baf5301	checked	reader-voice	checker-voice	not needed
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	maarse::ctl::kMaskText	1	const	61d40a1957d5	c17a57c72cd4	checked	reader-voice	checker-voice	not needed
-firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	maarse::ctl::kMaxUpstreamLine	1	const	fa88b62698e4	ab3b2f1cc66e	read	reader-fix1		comment
+firmware/meshcore-gateway/firmware/maarse_repeater/ctl/CtlPolicy.h	maarse::ctl::kMaxUpstreamLine	1	const	fa88b62698e4	ab3b2f1cc66e	checked	reader-fix1	checker-fix1	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/TrialChange.cpp	<top>	1	top	f1f1f0103d1a	b2b52ab260a9	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/TrialChange.cpp	maarse::ctl::TrialChange::clear	1	function	1f039b599e16	121d410bbbe0	checked	reader-voice	checker-voice	comment
 firmware/meshcore-gateway/firmware/maarse_repeater/ctl/TrialChange.cpp	maarse::ctl::TrialChange::confirm	1	function	bbe8558ccbe1	5b3312b105bc	checked	reader-voice	checker-voice	comment

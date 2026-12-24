@@ -35,8 +35,8 @@ maarse-nrfboot/src/lib.rs	impl NorFlashError for Error	1	type	45fd97d577f1	ddc24
 maarse-nrfboot/src/lib.rs	impl ReadNorFlash for Area	1	type	c9494f2cb80e	79f90d52ff8f	checked	reader-hr	checker-J	not needed
 maarse-nrfboot/src/lib.rs	log_len	1	function	10894ea20cc4	300153c939db	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	map	1	module	d6d034c91453	4a55b8ef4409	checked	reader-hr	checker-J	comment
-maarse-nrfboot/src/lib.rs	map::APP	1	const	af5d934b4d62	6df63bacacd8	read	checker-P		commit:1ea15ea
-maarse-nrfboot/src/lib.rs	map::APP_SIZE	1	const	5e37e0a927c6	56c842725268	read	checker-P		comment
+maarse-nrfboot/src/lib.rs	map::APP	1	const	af5d934b4d62	6df63bacacd8	checked	checker-P	checker-fix1	commit:1ea15ea
+maarse-nrfboot/src/lib.rs	map::APP_SIZE	1	const	5e37e0a927c6	56c842725268	checked	checker-P	checker-fix1	comment
 maarse-nrfboot/src/lib.rs	map::BOOTLOADER	1	const	3066ba711704	eabe494c6898	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	map::BOOT_LOG	1	const	ef6efaa0be3f	010f25211c06	checked	reader-hr	checker-J	comment
 maarse-nrfboot/src/lib.rs	map::DATA	1	const	8597600a60da	fb04f07301b6	checked	reader-hr	checker-J	comment

@@ -30,7 +30,7 @@ maarse-fuzz/tests/crypto.rs	fuzz_open_compact	1	function	821b2b1b813c	ba7eca6374
 maarse-fuzz/tests/crypto.rs	fuzz_open_direct	1	function	cf487cfd95a0	e6d3d9479cef	checked	reader-hr	checker-J	not needed
 maarse-fuzz/tests/crypto.rs	fuzz_open_ratchet	1	function	33ec4d8c66ce	1426af7c9d94	read	reader-hr		not needed	Fuzzes opening ratchet messages.
 maarse-fuzz/tests/crypto.rs	fuzz_ota_manifest	1	function	7fef59b01d51	7d4bae5e8695	read	reader-hr		not needed	Fuzzes the firmware manifest parser and checks.
-maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver	1	function	2e67ce357276	23d471aeb976	read	checker-P		comment	Fuzzes the OTA receiver with arbitrary chunk offsets, lengths and restarts.
+maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver	1	function	2e67ce357276	23d471aeb976	checked	checker-P	checker-fix1	comment
 maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram	1	type	93ff20f8bb15	ea55664f7732	read	reader-hr		not needed	Flash and meta page of the receiver test, in RAM.
 maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram::erase_block	1	function	b0a22003dff3	f4e10a529a5e	read	reader-C		not needed	Erases one block of the in-memory staging area.
 maarse-fuzz/tests/crypto.rs	fuzz_ota_receiver::Ram::erase_meta	1	function	6a1347cf3e52	979d8c2f2b8c	read	reader-C		not needed	Erases the in-memory metadata area.
