@@ -1,4 +1,6 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
+docs/denmark/app.js	<anon call>::window.DKSim.name	1	function	e3b0c44298fc	e3b0c44298fc	listed
+docs/denmark/app.js	<anon call>::window.DKSim.scenario	1	function	e3b0c44298fc	e3b0c44298fc	listed
 maarse-client/flash.html	$	1	function	881b490084a6	6cccf284b38c	checked	reader-webA	checker-webA	not needed
 maarse-client/flash.html	<anon>	1	anon	bf39e6344774	e92de4746095	checked	reader-webA	checker-webA	not needed
 maarse-client/flash.html	<anon>	2	anon	776ffd26f172	f4fe0244c38f	checked	reader-webA	checker-webA	comment
@@ -245,7 +247,7 @@ maarse-client/index.html	<anon>::item	1	function	9564687f89ba	2ae59d690d87	check
 maarse-client/index.html	<anon>::item::b.onclick	1	function	e3b0c44298fc	e3b0c44298fc	listed	reader-webB	checker-webD	not needed	false: One choice of the menu. (line 18032)
 maarse-client/index.html	<top>	1	top	4327bfd6b314	c0d7abecd3c6	checked	reader-webA	checker-webA	unknown
 maarse-client/index.html	<top>	2	top	7d0a45da3c3e	594bde9b50d3	checked	reader-webA	checker-webA	comment
-maarse-client/index.html	<top>	3	top	7a7883905ea1	58d20df6f5de	read	reader-webD		not needed
+maarse-client/index.html	<top>	3	top	7a7883905ea1	58d20df6f5de	listed	reader-webD	checker-webG	not needed	not shown: The Codec2 voice codec as compressed, base64-encoded WebAssembly data (built by  (line 25505)
 maarse-client/index.html	ACR	1	const	ec6cf9c6efb3	e6741d3b93e2	checked	reader-webB	checker-webB	comment
 maarse-client/index.html	ACT_KINDS	1	const	e914fa68fb7c	4a1f66959837	listed	reader-webD	checker-webE	comment	not shown: ---------- activity ---------- (line 21146)
 maarse-client/index.html	ALERT_EVENTS	1	const	a47077e1e757	48e0ece9a153	listed	reader-webD	checker-webF	comment	not shown: ---------- Alerts (Event::Alert, 0xac) ---------- Alerts are verified by maarse- (line 23526)
@@ -395,12 +397,8 @@ maarse-client/index.html	GM_BOARDS.chess::<anon addEventListener pointerdown>::o
 maarse-client/index.html	GM_BOARDS.chess::<anon addEventListener pointerdown>::onRack	1	function	e3b0c44298fc	e3b0c44298fc	listed	reader-webD	checker-webE	not needed	false: A piece may be dropped on its target squares. (line 20148)
 maarse-client/index.html	GM_BOARDS.chess::<anon map>	1	anon	dd19fd5bc0bb	060244c1ba4d	checked	reader-webD	checker-webE	not needed
 maarse-client/index.html	GM_BOARDS.chess::<anon map>::onclick	1	function	36a3fb96dda8	e31fbf53f862	checked	reader-webD	checker-webE	not needed
-maarse-client/index.html	GM_BOARDS.chess::canDrop	1	function	6534e83aa906	285ca75adc61	listed
 maarse-client/index.html	GM_BOARDS.chess::choose	1	function	e3790dc1b502	0a8be9dc6d2e	checked	reader-webD	checker-webE	not needed
-maarse-client/index.html	GM_BOARDS.chess::ghost	1	function	05ddc687c45e	0e9a6b0ca2a2	listed
 maarse-client/index.html	GM_BOARDS.chess::gm.back	1	function	32b00085719b	46fef8cd9fda	checked	reader-webD	checker-webE	not needed
-maarse-client/index.html	GM_BOARDS.chess::onBoard	1	function	e3b0c44298fc	e3b0c44298fc	listed
-maarse-client/index.html	GM_BOARDS.chess::onRack	1	function	e3b0c44298fc	e3b0c44298fc	listed
 maarse-client/index.html	GM_BOARDS.chess::onchange	1	function	00379ecfb4a1	3a4993b487ce	checked	reader-webD	checker-webE	not needed
 maarse-client/index.html	GM_BOARDS.chess::onclick	1	function	b12746b93d5d	b359cb2b6cf3	checked	reader-webD	checker-webE	not needed
 maarse-client/index.html	GM_BOARDS.chess::onclick	2	function	91196fcf90ee	3a0d046b9c76	checked	reader-webD	checker-webE	not needed
@@ -2491,9 +2489,9 @@ maarse-client/index.html	signalWord	1	function	9a05931c4da6	92a9e08dce05	checked
 maarse-client/index.html	siteName	1	function	5db44425a7dd	dbd1a4d1fcae	checked	reader-webD	checker-webE	not needed
 maarse-client/index.html	siteSaved	1	function	98cea289e25e	4d0ffc0ae1e4	listed	reader-webD	checker-webE	comment	not shown: A page node's title and name are kept for this browser: announces can be many ho (line 20979)
 maarse-client/index.html	siteTitle	1	function	debc22d75abf	879d40735113	checked	reader-webD	checker-webE	not needed
-maarse-client/index.html	snAction	1	function	339b85ef8989	a337569be2d4	read	reader-webD		not needed
-maarse-client/index.html	snAction::rm.onclick	1	function	3a5ab9155a0d	ff2b43059dbf	read	reader-webD		not needed
-maarse-client/index.html	snAction::t.oninput	1	function	fdcca4d51624	c0c10582cce7	read	reader-webD		not needed
+maarse-client/index.html	snAction	1	function	339b85ef8989	a337569be2d4	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snAction::rm.onclick	1	function	3a5ab9155a0d	ff2b43059dbf	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snAction::t.oninput	1	function	fdcca4d51624	c0c10582cce7	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snAddDialog	1	function	9a9ab7871503	028009ba227f	listed	reader-webD	checker-webF	comment	false: Lines 24850-24877: builds the search, list and helpers and fills the sensor rows (line 24878)
 maarse-client/index.html	snAddDialog::close	1	function	237118a3ef40	85fda3b3d598	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snAddDialog::draw	1	function	44f86ec0fe5e	9c28fe94ae8d	checked	reader-webD	checker-webF	not needed
@@ -2507,7 +2505,7 @@ maarse-client/index.html	snAddDialog::matches	1	function	3e8d036a163e	ca8285e158
 maarse-client/index.html	snAddDialog::sub	1	function	be63fa2ac745	c439d1e45d31	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snAddDialog::usable	1	function	f424c9cde456	ba561c45d5ea	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snAddDialog::why	1	function	90b878056409	2fee36360ba6	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snAddRule	1	function	ee322b0ac500	8dc10decc734	read	reader-webD		not needed
+maarse-client/index.html	snAddRule	1	function	ee322b0ac500	8dc10decc734	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snAddSensor	1	function	11e5a8794d51	079b152614c7	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snAddSensor::next	1	function	6b09b569482d	d65d3eae5329	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snAddSensor::room	1	function	91ad66e237d0	6162266d7038	checked	reader-webD	checker-webF	not needed
@@ -2567,10 +2565,10 @@ maarse-client/index.html	snDetail::refresh	1	function	e00095ac6447	de2243ca26f8	
 maarse-client/index.html	snDetail::rename	1	function	e1a9a6d12c47	c9849c0af8b9	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snDetail::row	1	function	9e1a489dd8fa	43186ea43603	listed	reader-webD	checker-webF	comment	false: Group "The sensor". (line 24270)
 maarse-client/index.html	snDetail::toggleFav	1	function	63c8098c5c81	8ef8ac35f4ed	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snDiff	1	function	f439825ec9d8	e2b26a2d143d	read	reader-webD		comment
+maarse-client/index.html	snDiff	1	function	f439825ec9d8	e2b26a2d143d	checked	reader-webD	checker-webG	comment
 maarse-client/index.html	snDots	1	function	3660dd8019a8	08de64c52ea2	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snDuration	1	function	a9a2ca273d9c	1e3ab16790bd	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snEventHook	1	function	7e543fe876c4	45bebfc1200a	read	reader-webD		comment
+maarse-client/index.html	snEventHook	1	function	7e543fe876c4	45bebfc1200a	checked	reader-webD	checker-webG	comment
 maarse-client/index.html	snFmt	1	function	57b544253b05	94b083a3ff3d	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snFreeAnalog	1	function	927b22157fd4	4dfbeca62801	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snFreePins	1	function	6afaffbadcf9	a83ffdece3f4	checked	reader-webD	checker-webF	not needed
@@ -2580,7 +2578,7 @@ maarse-client/index.html	snGrid::add.onclick	1	function	d20f57833e26	e7b215366ff
 maarse-client/index.html	snGrid::b.onclick	1	function	9b03af1d5845	9f15c7a74aa1	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snGrid::card.onclick	1	function	e2f06c9d4a79	d178b4f0332c	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snHasHost	1	function	e91cebe9a8f6	d62d98ba6cef	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snHex	1	function	c057f3f88259	8bec5a9006d5	read	reader-webD		comment
+maarse-client/index.html	snHex	1	function	c057f3f88259	8bec5a9006d5	checked	reader-webD	checker-webG	comment
 maarse-client/index.html	snHistory	1	function	3ea06fa7b732	d71776bd941b	listed	reader-webD	checker-webF	comment	false: Lines 23999-24009: splits the readings into runs and says one (line 23999); false: Lines 24010-24010: draws the graph and handles the pointer and keys (line 24010)
 maarse-client/index.html	snHistory::back	1	function	d0f591c5c879	b11de1776aa8	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snHistory::back::b.onclick	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webD	checker-webF	not needed
@@ -2604,7 +2602,7 @@ maarse-client/index.html	snKind	1	function	b11c48e42508	9c6f8637ff77	checked	rea
 maarse-client/index.html	snLoad	1	function	5d89b4ba78d9	2c9bac3eb65d	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snLoadCatalog	1	function	edc64f4cd343	016fa2b00def	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snLoc	1	function	d89ee1f491b6	763ea01d16dc	listed	reader-webD	checker-webF	comment	false: Numbers and dates on the sensor pages follow the language of the app (decimal co (line 23855)
-maarse-client/index.html	snMidName	1	function	2419bcca2be3	b96803a97aa2	read	reader-webD		comment
+maarse-client/index.html	snMidName	1	function	2419bcca2be3	b96803a97aa2	checked	reader-webD	checker-webG	comment
 maarse-client/index.html	snMin	1	function	47f6565737e2	01b351f6e3b7	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snModal	1	function	1314f7b2012e	ccbe2a0e1e35	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snModal::done	1	function	d9166c31a568	f6f82e5fd0d4	checked	reader-webD	checker-webF	not needed
@@ -2615,7 +2613,7 @@ maarse-client/index.html	snNextChan	1	function	4565fbc2da67	78518f42ebf1	checked
 maarse-client/index.html	snNotice	1	function	d1c203b187be	d98f339fac71	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snNum	1	function	977f35acc59f	aa1de27f9148	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snNum::i.oninput	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snOnEvent	1	function	eff7109d64d0	20228d8c5c4c	read	reader-webD		not needed
+maarse-client/index.html	snOnEvent	1	function	eff7109d64d0	20228d8c5c4c	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snOpenDesigner	1	function	745160e0923f	e9557d697347	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snOpenImported	1	function	2b4aaefa5492	2dc36458870d	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snOutputs	1	function	67b1679488fc	a3d9582ea79d	checked	reader-webD	checker-webF	not needed
@@ -2631,7 +2629,7 @@ maarse-client/index.html	snOwnersCard::draw	1	function	6e014feaa193	5a472351d261
 maarse-client/index.html	snOwnersCard::draw::add.onclick	1	function	3940bcff31dd	1fee64379c2b	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snOwnersCard::draw::rm.onclick	1	function	4244dc8d0320	762ba8a45540	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snParseOwnerCode	1	function	b1b689e166d3	e4a3bb686360	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snParseStatus	1	function	1fc29e37e9ac	0254e74f22af	read	reader-webD		not needed
+maarse-client/index.html	snParseStatus	1	function	1fc29e37e9ac	0254e74f22af	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snPasteDialog	1	function	b01983c584a6	9fb2de459324	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snPasteDialog::go.onclick	1	function	c9e0017d1fb2	5b5dd0894a81	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snPickFile	1	function	fb9ab63458f5	3c9ffdb825ba	checked	reader-webD	checker-webF	not needed
@@ -2640,8 +2638,8 @@ maarse-client/index.html	snPowerStep	1	function	7d3d45d14bfd	e703b5718a75	checke
 maarse-client/index.html	snPowerStep::card	1	function	143c0a72f446	4539eb6b0558	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snPowerStep::go.onclick	1	function	54b3c7ce1bc9	f8f0eb12db1d	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snQuiet	1	function	e5e93713820f	aa2bc459d0ae	checked	reader-webD	checker-webF	comment
-maarse-client/index.html	snQuietCard	1	function	8df0dcd693f3	b41b06df435d	read	reader-webD		comment
-maarse-client/index.html	snQuietCard::sw.firstChild.onchange	1	function	456c9451a05c	0ffcea8d0ddb	read	reader-webD		not needed
+maarse-client/index.html	snQuietCard	1	function	8df0dcd693f3	b41b06df435d	checked	reader-webD	checker-webG	comment
+maarse-client/index.html	snQuietCard::sw.firstChild.onchange	1	function	456c9451a05c	0ffcea8d0ddb	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snReadable	1	function	962351b73961	2336e77d8b3f	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snRecipients	1	function	2c0346e1fcbc	d4389b7eebd2	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snRecipients::mk	1	function	5e9f9de3d132	24a9d69a40a5	checked	reader-webD	checker-webF	not needed
@@ -2656,12 +2654,12 @@ maarse-client/index.html	snRenderA::onchange	1	function	0d1410dd055a	29d670e2471
 maarse-client/index.html	snRenderA::onchange	2	function	12d8df96190a	d4a4835cb587	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snRenderA::rm.onclick	1	function	3bc3a8414413	e7b461f7f290	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snRenderA::tg.onclick	1	function	ee8ad526851c	d9e27644ee26	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snRenderB	1	function	3c382fe7c884	5b1c04b3410d	read	reader-webD		not needed
-maarse-client/index.html	snRenderB::addr.onclick	1	function	e74bd0542bd3	11ab8a5e4fcb	read	reader-webD		not needed
-maarse-client/index.html	snRenderB::bt.onclick	1	function	ba2420591df5	35db3bf929a3	read	reader-webD		not needed
-maarse-client/index.html	snRenderB::tpl.onclick	1	function	60dde2d00154	17c86a979b8d	read	reader-webD		not needed
-maarse-client/index.html	snRenderC	1	function	6baf5942c104	ea520d668ae8	read	reader-webD		comment
-maarse-client/index.html	snRenderC::m	1	function	1b537582ead3	fcc469f5d6ec	read	reader-webD		not needed
+maarse-client/index.html	snRenderB	1	function	3c382fe7c884	5b1c04b3410d	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRenderB::addr.onclick	1	function	e74bd0542bd3	11ab8a5e4fcb	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRenderB::bt.onclick	1	function	ba2420591df5	35db3bf929a3	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRenderB::tpl.onclick	1	function	60dde2d00154	17c86a979b8d	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRenderC	1	function	6baf5942c104	ea520d668ae8	checked	reader-webD	checker-webG	comment
+maarse-client/index.html	snRenderC::m	1	function	1b537582ead3	fcc469f5d6ec	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snRenderDesignerParts	1	function	5d55700549b5	0863379c0ca2	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snRenderSide	1	function	481715e4b0aa	4f1f0673d7c6	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snRenderTop	1	function	36b0b7621b7f	74f7483a3c2b	checked	reader-webD	checker-webF	not needed
@@ -2672,28 +2670,28 @@ maarse-client/index.html	snRenderTop::name.oninput	1	function	abdd153902e9	81bfd
 maarse-client/index.html	snRenderTop::open.onclick	1	function	49fee5d61695	f267593665be	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snRenderTop::save.onclick	1	function	886804be65b6	096291a5269d	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snRenderTop::up.onclick	1	function	7f438b21eca9	04302430ecf9	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snRule	1	function	29bc695bd772	36c864df5a7f	read	reader-webD		not needed
-maarse-client/index.html	snRule::<anon snSel>	1	anon	b0b2b44c2948	1df0e22ecead	read	reader-webD		not needed
-maarse-client/index.html	snRule::addA.onchange	1	function	ba3acb809782	13edf469a9df	read	reader-webD		not needed
-maarse-client/index.html	snRule::card.ondragend	1	function	f5a0230531d9	17db9cfaaf30	read	reader-webD		not needed
-maarse-client/index.html	snRule::card.ondragleave	1	function	e9ad1bd91391	cc77063792a3	read	reader-webD		not needed
-maarse-client/index.html	snRule::card.ondragover	1	function	9de5cdd74d35	484cd90e9aab	read	reader-webD		not needed
-maarse-client/index.html	snRule::card.ondragstart	1	function	6033fa6589a9	1b5ce226ed95	read	reader-webD		not needed
-maarse-client/index.html	snRule::card.ondrop	1	function	286e17735383	28d628181c5b	read	reader-webD		not needed
-maarse-client/index.html	snRule::grip.onmousedown	1	function	486eda7985e5	39d84c734c4b	read	reader-webD		not needed
-maarse-client/index.html	snRule::nm.oninput	1	function	c751686932d6	b53ceb4a44ae	read	reader-webD		not needed
-maarse-client/index.html	snRule::rm.onclick	1	function	32f9dd8928db	7878bbcc0ca6	read	reader-webD		not needed
-maarse-client/index.html	snRule::sw.firstChild.onchange	1	function	adf8a19a535a	4f9868d6aa4e	read	reader-webD		not needed
-maarse-client/index.html	snRuleText	1	function	84790b457e55	e512ff14b04b	read	reader-webD		not needed
-maarse-client/index.html	snRuleText::nm	1	function	950114c76d66	17cd20a749e6	read	reader-webD		not needed
-maarse-client/index.html	snRuleText::u	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webD		not needed
+maarse-client/index.html	snRule	1	function	29bc695bd772	36c864df5a7f	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::<anon snSel>	1	anon	b0b2b44c2948	1df0e22ecead	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::addA.onchange	1	function	ba3acb809782	13edf469a9df	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::card.ondragend	1	function	f5a0230531d9	17db9cfaaf30	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::card.ondragleave	1	function	e9ad1bd91391	cc77063792a3	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::card.ondragover	1	function	9de5cdd74d35	484cd90e9aab	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::card.ondragstart	1	function	6033fa6589a9	1b5ce226ed95	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::card.ondrop	1	function	286e17735383	28d628181c5b	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::grip.onmousedown	1	function	486eda7985e5	39d84c734c4b	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::nm.oninput	1	function	c751686932d6	b53ceb4a44ae	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::rm.onclick	1	function	32f9dd8928db	7878bbcc0ca6	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRule::sw.firstChild.onchange	1	function	adf8a19a535a	4f9868d6aa4e	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRuleText	1	function	84790b457e55	e512ff14b04b	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRuleText::nm	1	function	950114c76d66	17cd20a749e6	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snRuleText::u	1	function	e3b0c44298fc	e3b0c44298fc	listed	reader-webD	checker-webG	not needed	false: The name of a channel. (line 25355)
 maarse-client/index.html	snSaveFile	1	function	ea04f0622aa0	5c4729c3c709	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snSel	1	function	f55ca1b5e7ae	b8ff6bb4cabb	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snSel::s.onchange	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snSendOwner	1	function	8399c00d5b10	55e35b5586e0	listed	reader-webD	checker-webF	comment	false: A radio packet is too small for a whole owner (identity and device list): it goe (line 24359)
-maarse-client/index.html	snSendRadio	1	function	4298c3933c40	cb647be8d76f	read	reader-webD		not needed
-maarse-client/index.html	snSendUsb	1	function	a91cb40d4871	387360ab0286	read	reader-webD		comment
-maarse-client/index.html	snSendUsb::call	1	function	88972ca239e0	b9895d4f7759	read	reader-webD		not needed
+maarse-client/index.html	snSendRadio	1	function	4298c3933c40	cb647be8d76f	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snSendUsb	1	function	a91cb40d4871	387360ab0286	checked	reader-webD	checker-webG	comment
+maarse-client/index.html	snSendUsb::call	1	function	88972ca239e0	b9895d4f7759	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snSensorLabel	1	function	880691bc7117	199622dfec5f	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snShareText	1	function	73b018172383	2685d0196f0d	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snShareWithOwner	1	function	0c3a4f096a99	e7c8439e3413	checked	reader-webD	checker-webF	comment
@@ -2717,19 +2715,19 @@ maarse-client/index.html	snStart::back.onclick	1	function	2d110388811e	ada375886
 maarse-client/index.html	snStart::copy.onclick	1	function	8fcf384a104e	25eef1ec931d	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snStart::open.onclick	1	function	ea3729817599	cbed48d7eab1	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snStart::paste.onclick	1	function	38afc3c42302	53dc2ab01ef4	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snStatusWords	1	function	141674e21f23	7dbddc851c10	read	reader-webD		not needed
+maarse-client/index.html	snStatusWords	1	function	141674e21f23	7dbddc851c10	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snTellAlarms	1	function	ee18f904cd38	d3c404ca0d9f	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snTemplateDialog	1	function	562c2ee08887	f6171c9c4b26	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snTemplateDialog::b.onclick	1	function	b7603a763def	29355a17cd6c	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snThresholdChip	1	function	4814fee481fa	828b8da750ce	read	reader-webD		comment
-maarse-client/index.html	snThresholdChip::chip.onclick	1	function	a85ec3a7723b	35308f3d67bb	read	reader-webD		not needed
-maarse-client/index.html	snThresholdChip::chip.onclick::mk	1	function	2f4fe610c218	ce275ca8743d	read	reader-webD		not needed
-maarse-client/index.html	snThresholdChip::chip.onclick::mk::b.onclick	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webD		not needed
-maarse-client/index.html	snThresholdChip::chip.onclick::num.oninput	1	function	ddd1a257ca0d	68f7f051d4bf	read	reader-webD		not needed
-maarse-client/index.html	snThresholdChip::chip.onclick::off	1	function	28079c209060	930bd874ce35	read	reader-webD		not needed
-maarse-client/index.html	snThresholdChip::chip.onclick::pop.onkeydown	1	function	0054e9a95b1e	4631aef0987e	read	reader-webD		not needed
-maarse-client/index.html	snThresholdChip::chip.onclick::set	1	function	c29c9cebfb9a	c5195dba2777	read	reader-webD		not needed
-maarse-client/index.html	snThresholdChip::chip.onclick::sl.oninput	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webD		not needed
+maarse-client/index.html	snThresholdChip	1	function	4814fee481fa	828b8da750ce	checked	reader-webD	checker-webG	comment
+maarse-client/index.html	snThresholdChip::chip.onclick	1	function	a85ec3a7723b	35308f3d67bb	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snThresholdChip::chip.onclick::mk	1	function	2f4fe610c218	ce275ca8743d	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snThresholdChip::chip.onclick::mk::b.onclick	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snThresholdChip::chip.onclick::num.oninput	1	function	ddd1a257ca0d	68f7f051d4bf	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snThresholdChip::chip.onclick::off	1	function	28079c209060	930bd874ce35	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snThresholdChip::chip.onclick::pop.onkeydown	1	function	0054e9a95b1e	4631aef0987e	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snThresholdChip::chip.onclick::set	1	function	c29c9cebfb9a	c5195dba2777	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snThresholdChip::chip.onclick::sl.oninput	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snTicks	1	function	bf44484a8637	d7ee45eb88df	checked	reader-webD	checker-webF	comment
 maarse-client/index.html	snTimeTicks	1	function	7584199af834	8ea35f60ec05	listed	reader-webD	checker-webF	comment	false: Whole hours or days in local time. (line 23964); false: Hour or day ticks between two times with their labels. (line 23964)
 maarse-client/index.html	snTimer	1	const	c6081135fc78	ac16f9817f8a	checked	reader-webD	checker-webF	not needed
@@ -2737,16 +2735,16 @@ maarse-client/index.html	snTranslateTemplate	1	function	e3002770f45a	84feb5ab316
 maarse-client/index.html	snTranslateTemplate::put	1	function	2555958bc0d8	e0054fddfdea	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snUndo	1	function	0a2611352213	ea42b1c8cb03	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snUnit	1	function	2a6ac347ba68	9940c3da7d9c	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snUploadDialog	1	function	04afb4cd93b2	17adf0d32760	read	reader-webD		not needed
-maarse-client/index.html	snUploadDialog::close.onclick	1	function	29f485488648	8974b6d96a57	read	reader-webD		not needed
-maarse-client/index.html	snUploadDialog::copy.onclick	1	function	97d492562ec1	0a2d5ce8c868	read	reader-webD		not needed
-maarse-client/index.html	snUploadDialog::draw	1	function	89a21f289912	1aeadd888fab	read	reader-webD		not needed
-maarse-client/index.html	snUploadDialog::draw::b.onclick	1	function	4e0a56e720bd	87e5cbcbadd4	read	reader-webD		not needed
-maarse-client/index.html	snUploadDialog::go.onclick	1	function	f556ca2d2351	690dc1772f36	read	reader-webD		not needed
-maarse-client/index.html	snUploadDialog::say	1	function	ce0ede2a1d96	eeb80846f704	read	reader-webD		not needed
+maarse-client/index.html	snUploadDialog	1	function	04afb4cd93b2	17adf0d32760	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snUploadDialog::close.onclick	1	function	29f485488648	8974b6d96a57	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snUploadDialog::copy.onclick	1	function	97d492562ec1	0a2d5ce8c868	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snUploadDialog::draw	1	function	89a21f289912	1aeadd888fab	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snUploadDialog::draw::b.onclick	1	function	4e0a56e720bd	87e5cbcbadd4	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snUploadDialog::go.onclick	1	function	f556ca2d2351	690dc1772f36	checked	reader-webD	checker-webG	not needed
+maarse-client/index.html	snUploadDialog::say	1	function	ce0ede2a1d96	eeb80846f704	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snVal	1	function	3add4f854a75	696dba802b62	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snVisible	1	function	a1f599cee22f	0d2d5531b1b3	checked	reader-webD	checker-webF	not needed
-maarse-client/index.html	snWait	1	function	89eb5f31b991	b54443ebac08	read	reader-webD		not needed
+maarse-client/index.html	snWait	1	function	89eb5f31b991	b54443ebac08	checked	reader-webD	checker-webG	not needed
 maarse-client/index.html	snWhen	1	function	2bd824d42e5d	788025dfc66e	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	snrText	1	function	fb8c078d1248	cd0810ee69a6	checked	reader-webA	checker-webB	not needed
 maarse-client/index.html	snrWord	1	function	cd9c4eafdc01	d997ecb9930e	checked	reader-webA	checker-webB	comment
@@ -3295,7 +3293,7 @@ maarse-client/index.html	xpStopLive	1	function	9318f8894e4e	6a3608d94204	checked
 maarse-client/index.html	xpSweepCmd	1	function	14b1bb287d72	574e112997bd	checked	reader-webB	checker-webC	comment
 maarse-client/index.html	xpSweepTime	1	function	eb14e2c39989	9544ed74f786	checked	reader-webB	checker-webC	not needed
 maarse-client/index.html	xpUnB64	1	function	128def6e3417	3aadf2e99803	checked	reader-webB	checker-webC	not needed
-maarse-client/server.html	$	1	function	d10b912ee59d	6cccf284b38c	read	reader-webB		comment
+maarse-client/server.html	$	1	function	d10b912ee59d	6cccf284b38c	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	<anon addEventListener change>	1	anon	269847969003	d00afd34176a	read	reader-webB		comment
 maarse-client/server.html	<anon addEventListener change>	2	anon	7c0e0a4dd825	24e3337875e5	read	reader-webB		not needed
 maarse-client/server.html	<anon addEventListener change>	3	anon	f5822bb5212b	b7f6a5b51628	read	reader-webB		not needed
@@ -3306,7 +3304,7 @@ maarse-client/server.html	<anon addEventListener click>	4	anon	f021d6f11b35	3428
 maarse-client/server.html	<anon addEventListener click>	5	anon	50cd63f2b127	0fe6d048a9d3	read	reader-webB		not needed
 maarse-client/server.html	<anon addEventListener click>	6	anon	aa4eeb02a63b	54f35080a204	read	reader-webB		not needed
 maarse-client/server.html	<anon addEventListener click>	7	anon	21a7068e5010	93ff7cff7dbe	read	reader-webB		not needed
-maarse-client/server.html	<anon addEventListener keydown>	1	anon	db3879e5c328	21707b3220b0	read	reader-webB		comment
+maarse-client/server.html	<anon addEventListener keydown>	1	anon	db3879e5c328	21707b3220b0	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	<anon addEventListener keydown>	2	anon	72bbf23ad0aa	b9a84128f25d	read	reader-webB		not needed
 maarse-client/server.html	<anon call>	1	anon	d445b839ef26	63c1d3825d46	read	reader-webB		comment
 maarse-client/server.html	<anon call>	2	anon	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
@@ -4003,22 +4001,22 @@ maarse-client/server.html	<anon>::wait	1	function	7dfb1a84350a	6760c736d79a	read
 maarse-client/server.html	<destructured>	1	const	de6b7dcfa1db	7bcd02b13bcb	read	reader-webB		not needed
 maarse-client/server.html	<destructured>	2	const	30dc6b9a64ff	cbc413ced7dc	read	reader-webB		not needed
 maarse-client/server.html	<destructured>	3	const	85a5d679dffa	958a68c375da	read	reader-webB		not needed
-maarse-client/server.html	<top>	1	top	fa8a5f61d89c	06436a7cded5	read	reader-webB		not needed
-maarse-client/server.html	<top>	2	top	24914b98e375	90908bcd7438	read	reader-webB		comment
+maarse-client/server.html	<top>	1	top	fa8a5f61d89c	06436a7cded5	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	<top>	2	top	24914b98e375	90908bcd7438	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	<top>	3	top	8eb922ea9040	a31d5747397f	read	reader-webB		not needed
 maarse-client/server.html	<top>	4	top	9a5fc86c485a	e246d7c44da0	read	reader-webB		not needed
 maarse-client/server.html	<top>	5	top	746a9f492aa4	986ad24748ec	read	reader-webB		not needed
 maarse-client/server.html	<top>	6	top	624a33f9eb5d	c731a7b6a603	read	reader-webB		not needed
-maarse-client/server.html	ASKED_PAGE	1	const	69a08b65ca7b	4832dda2af43	read	reader-webB		not needed
+maarse-client/server.html	ASKED_PAGE	1	const	69a08b65ca7b	4832dda2af43	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	AuthApi	1	const	53425b2cd228	aa2810c1bad4	read	reader-webB		comment
 maarse-client/server.html	BACKBONES	1	const	1a227c08938d	d0c3d3693e95	read	reader-webB		comment
 maarse-client/server.html	BBX	1	const	2402908b27dd	fabc7b2fbecb	read	reader-webB		comment
-maarse-client/server.html	BIB_TYPES	1	const	e4c608c6273e	8f9d292e48b1	read	reader-webB		comment
+maarse-client/server.html	BIB_TYPES	1	const	e4c608c6273e	8f9d292e48b1	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	DS	1	const	5a4347c79e37	cd6da16878f3	read	reader-webB		comment
 maarse-client/server.html	DS_ADV	1	function	135d6c949a41	01caad0b57c5	read	reader-webB		not needed
 maarse-client/server.html	DS_MENU	1	const	2bacdf0c6d15	ffeaa1d65bfb	read	reader-webB		comment
 maarse-client/server.html	DS_RANGES	1	const	3c991855b447	98e16b495cb4	read	reader-webB		comment
-maarse-client/server.html	DS_SEL	1	const	2d1e68cabdd8	7296c70df258	read	reader-webB		comment
+maarse-client/server.html	DS_SEL	1	const	2d1e68cabdd8	7296c70df258	listed	reader-webB	checker-webG	comment	false: ---------- navigation ---------- Every page key the dashboard can show. (line 1427); not shown: The menu (the shell script below) groups them under nine entries; the page bodie (line 1427); false: Other scripts add pages here (wardriving, People and access) and call shellRefre (line 1427)
 maarse-client/server.html	EU_NARROW	1	const	21a3f9dfc0db	e5cce3e928fc	read	reader-webB		not needed
 maarse-client/server.html	FIELDS	1	const	ae29135ae9ed	c63741ea98f2	read	reader-webB		comment
 maarse-client/server.html	G	1	const	67e641f5a856	ac16f9817f8a	read	reader-webB		comment
@@ -4026,41 +4024,41 @@ maarse-client/server.html	GD	1	const	5a0406c3ab27	ac16f9817f8a	read	reader-webB	
 maarse-client/server.html	GROUP_NAME	1	const	acfdb7e41446	14c658a8f033	read	reader-webB		not needed
 maarse-client/server.html	GW	1	const	8f0ddb70def8	ac16f9817f8a	read	reader-webB		comment
 maarse-client/server.html	HTTPS_OFFERED	1	const	5fe4ebefe8e4	ef95f55fa3b7	read	reader-webB		not needed
-maarse-client/server.html	KIND	1	const	408c4b53cb6a	45a93ef3598a	read	reader-webB		not needed
+maarse-client/server.html	KIND	1	const	408c4b53cb6a	45a93ef3598a	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	KIND_WORD	1	const	b43d15cceb69	4a79c2e87e3d	read	reader-webB		comment
 maarse-client/server.html	LOGIN	1	const	3ee447f02648	fc1d43d547ce	read	reader-webB		comment
 maarse-client/server.html	M	1	const	10abd022d158	ac16f9817f8a	read	reader-webB		comment
 maarse-client/server.html	ME	1	const	1fc76d579080	389df665eccd	read	reader-webB		comment
 maarse-client/server.html	MODE	1	const	0f8807f292cf	ba37c60ab7dc	read	reader-webB		not needed
-maarse-client/server.html	NAMES	1	const	89d79f1a9614	2211ece2c116	read	reader-webB		not needed
+maarse-client/server.html	NAMES	1	const	89d79f1a9614	2211ece2c116	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	NB	1	const	feab54f269a2	bcfa337f4bb2	read	reader-webB		not needed
-maarse-client/server.html	NODE_SORT	1	const	f33f5e4ee88c	5651978398b1	read	reader-webB		comment
-maarse-client/server.html	NODE_SORT.hops	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
-maarse-client/server.html	NODE_SORT.km	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
-maarse-client/server.html	NODE_SORT.last	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
-maarse-client/server.html	NODE_SORT.name	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
-maarse-client/server.html	NODE_SORT.role	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
+maarse-client/server.html	NODE_SORT	1	const	f33f5e4ee88c	5651978398b1	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	NODE_SORT.hops	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	NODE_SORT.km	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	NODE_SORT.last	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	NODE_SORT.name	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	NODE_SORT.role	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	OVS	1	const	8318f5476864	9f1f35b50f88	read	reader-webB		comment
-maarse-client/server.html	PAGES	1	const	15ff800f68ed	ed1c4fca672c	read	reader-webB		not needed
+maarse-client/server.html	PAGES	1	const	15ff800f68ed	ed1c4fca672c	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	PAGE_HOOKS	1	const	fd88e2903d31	7296c70df258	read	reader-webB		not needed
 maarse-client/server.html	PAGE_HOOKS.account.onShow	1	function	0d697f14458b	d41fe9c634b5	read	reader-webB		not needed
 maarse-client/server.html	PAGE_LABEL	1	const	3aa5f612130d	88332e61a249	read	reader-webB		not needed
 maarse-client/server.html	PAGE_SUB	1	const	11925b7e96b4	cd00b74a7f0b	read	reader-webB		not needed
 maarse-client/server.html	PAGE_TAG	1	const	ca49fa1525ce	05ed5778f1a4	read	reader-webB		not needed
-maarse-client/server.html	PAL	1	const	1bd68dd9e7a0	4f5cf5308f05	read	reader-webB		not needed
+maarse-client/server.html	PAL	1	const	1bd68dd9e7a0	4f5cf5308f05	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	PROXY_SETUP	1	const	fd12b0619673	ef95f55fa3b7	read	reader-webB		not needed
-maarse-client/server.html	PTYPE	1	const	5ef11e1e9659	03758eebec04	read	reader-webB		not needed
+maarse-client/server.html	PTYPE	1	const	5ef11e1e9659	03758eebec04	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	PW_OK	1	const	181f9c9d633d	fd63edde6f91	read	reader-webB		not needed
 maarse-client/server.html	PX	1	const	40ddfe352eb4	4fd071e76d5a	read	reader-webB		comment
 maarse-client/server.html	QR	1	const	7a06c6468c5d	9ecf722603c9	read	reader-webB		comment
 maarse-client/server.html	RD	1	const	95ea66c740a0	d45e161a4c2c	read	reader-webB		comment
-maarse-client/server.html	ROLE_COLOR	1	const	979d893e38f3	9c976bf981cd	read	reader-webB		not needed
-maarse-client/server.html	SERIES_NAMES	1	const	493cbb261f69	7b2304a64400	read	reader-webB		not needed
-maarse-client/server.html	STAT	1	const	ffadc38f23da	cd6988501b76	read	reader-webB		not needed
-maarse-client/server.html	T	1	const	53488b2d83a2	3670e06c2280	read	reader-webB		not needed
+maarse-client/server.html	ROLE_COLOR	1	const	979d893e38f3	9c976bf981cd	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	SERIES_NAMES	1	const	493cbb261f69	7b2304a64400	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	STAT	1	const	ffadc38f23da	cd6988501b76	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	T	1	const	53488b2d83a2	3670e06c2280	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	TL	1	const	1ca1e8e161b9	c2b383648135	read	reader-webB		not needed
 maarse-client/server.html	TR	1	const	4b8612e2dcb2	be778710f5ba	read	reader-webB		comment
-maarse-client/server.html	actx	1	const	e5038c636870	5d40fe9be1cf	read	reader-webB		not needed
+maarse-client/server.html	actx	1	const	e5038c636870	5d40fe9be1cf	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	add	1	const	d3685819eb55	a6f3f970b93b	read	reader-webB		comment
 maarse-client/server.html	addGo	1	function	88d4195b01d0	e61da56afbed	read	reader-webB		not needed
 maarse-client/server.html	addMakeCode	1	function	b4ea204b46a5	479655abde17	read	reader-webB		comment
@@ -4071,48 +4069,48 @@ maarse-client/server.html	addPage	1	function	131a05c502b0	c38424b0b225	read	read
 maarse-client/server.html	addSteps	1	function	64553d194833	8b6fef5cb860	read	reader-webB		not needed
 maarse-client/server.html	addTick	1	function	06253a4ebe52	338a4985f328	read	reader-webB		comment
 maarse-client/server.html	afterGuide	1	function	d89ef9941a52	6f0e0f080c11	read	reader-webB		not needed
-maarse-client/server.html	ago	1	function	b94e042b4906	1befd1dc10b9	read	reader-webB		comment
-maarse-client/server.html	agoText	1	function	dc6bbd518710	86b1fbe4f741	read	reader-webB		comment
+maarse-client/server.html	ago	1	function	b94e042b4906	1befd1dc10b9	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	agoText	1	function	dc6bbd518710	86b1fbe4f741	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	allState	1	function	582569e2da16	6013a79ed9e2	read	reader-webB		comment
 maarse-client/server.html	applyTheme	1	function	2bc0009a8528	d6cd0d9c0102	read	reader-webB		not needed
 maarse-client/server.html	backbone	1	function	6770e7ec53cb	5721598b5a83	read	reader-webB		not needed
 maarse-client/server.html	backbone::<anon map>	1	anon	fea5175ed134	4d795842547c	read	reader-webB		not needed
-maarse-client/server.html	bars	1	function	a72fd6c6e97b	b5a58545d453	read	reader-webB		comment
-maarse-client/server.html	baseTitle	1	const	9b16c16d9765	69472b0458c0	read	reader-webB		not needed
+maarse-client/server.html	bars	1	function	a72fd6c6e97b	b5a58545d453	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	baseTitle	1	const	9b16c16d9765	69472b0458c0	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	bbSel	1	const	3dd44b2d51c1	6439f70bc2d4	read	reader-webB		not needed
-maarse-client/server.html	beep	1	function	ce181f8a009d	ca36ab50a757	read	reader-webB		comment
-maarse-client/server.html	bib	1	const	cdc661ef7603	978b6cb02a22	read	reader-webB		not needed
-maarse-client/server.html	bibEvent	1	function	ac2c3621fbfb	3202dc6d01f8	read	reader-webB		comment
-maarse-client/server.html	bibUi	1	function	63736e57f49b	eff29f86b35d	read	reader-webB		comment
+maarse-client/server.html	beep	1	function	ce181f8a009d	ca36ab50a757	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	bib	1	const	cdc661ef7603	978b6cb02a22	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	bibEvent	1	function	ac2c3621fbfb	3202dc6d01f8	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	bibUi	1	function	63736e57f49b	eff29f86b35d	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	buildMenu	1	function	b430148e3399	5e6678b0ec47	read	reader-webB		not needed
 maarse-client/server.html	buildMenu::<anon map>	1	anon	323668382397	ed626ae01be2	read	reader-webB		not needed
 maarse-client/server.html	buildRange	1	function	d14f6374981b	4b5b8554a3e9	read	reader-webB		not needed
-maarse-client/server.html	canvas	1	function	98965dfb087a	e2427a183c6d	read	reader-webB		comment
+maarse-client/server.html	canvas	1	function	98965dfb087a	e2427a183c6d	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	capsDots	1	function	7639740cf460	80984eb8433d	read	reader-webB		not needed
 maarse-client/server.html	closeDrawer	1	function	24e840a483b8	fa1f9078a1d8	read	reader-webB		not needed
 maarse-client/server.html	closeGuide	1	function	e55c8cbf094a	3bfa3cb3d5b2	read	reader-webB		not needed
 maarse-client/server.html	configOf	1	function	e4860d8c6b00	b13da48774b4	read	reader-webB		not needed
 maarse-client/server.html	createToken	1	function	9fc65c105027	7a4fa71a9cd0	read	reader-webB		not needed
-maarse-client/server.html	css	1	function	ab5ebe18d6d2	7288e1d1d9af	read	reader-webB		comment
+maarse-client/server.html	css	1	function	ab5ebe18d6d2	7288e1d1d9af	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	drawAccount	1	function	8caa02e3cefe	6b60cb35b644	read	reader-webB		not needed
 maarse-client/server.html	drawBackbones	1	function	121469441ea9	3d80c985b08a	read	reader-webB		not needed
 maarse-client/server.html	drawNodeMap	1	function	52daab05539c	5410c1bff838	read	reader-webB		comment
 maarse-client/server.html	drawNotice	1	function	ef6a54c7fdf7	38339ef547fb	read	reader-webB		comment
 maarse-client/server.html	drawerInert	1	function	951ce79105fd	e73abb17c24e	read	reader-webB		not needed
 maarse-client/server.html	dsHistoryMin	1	const	a9e61968ed00	a8bb514f3dff	read	reader-webB		not needed
-maarse-client/server.html	dur	1	function	41f641c6dc0e	62c0b7ac9006	read	reader-webB		comment
+maarse-client/server.html	dur	1	function	41f641c6dc0e	62c0b7ac9006	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	enterApp	1	function	8d4a0f8f1661	1e01128cd3a8	read	reader-webB		not needed
 maarse-client/server.html	entryOf	1	function	a7c023c123d3	a4bf53042eb3	read	reader-webB		not needed
-maarse-client/server.html	esc	1	function	4d500226af0a	4d121e84ebdf	read	reader-webB		comment
-maarse-client/server.html	events	1	const	43b06bdb24c5	d2f9c007bfb1	read	reader-webB		not needed
+maarse-client/server.html	esc	1	function	4d500226af0a	4d121e84ebdf	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	events	1	const	43b06bdb24c5	d2f9c007bfb1	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	fetchKey	1	function	3cc14b50a56d	30e533a71b2e	read	reader-webB		not needed
 maarse-client/server.html	fillRadioForm	1	function	6cd49b994df6	b4246fbcc633	read	reader-webB		not needed
-maarse-client/server.html	fmt	1	function	c98997649bea	f6e4f2b2d780	read	reader-webB		comment
+maarse-client/server.html	fmt	1	function	c98997649bea	f6e4f2b2d780	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	forgetNode	1	function	ff83789654b3	57c89a518eb0	read	reader-webB		comment
 maarse-client/server.html	gatewayAction	1	function	59bf38e3228a	8da49e78b06f	read	reader-webB		not needed
 maarse-client/server.html	gatewayList	1	function	acc04d24dd02	5dc7d1e21b0f	read	reader-webB		not needed
 maarse-client/server.html	gatewayPost	1	function	2866c3893846	6c21173b7320	read	reader-webB		not needed
-maarse-client/server.html	get	1	function	1a84dfc52dd0	79a7ed75f7f8	read	reader-webB		comment
+maarse-client/server.html	get	1	function	1a84dfc52dd0	79a7ed75f7f8	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	groupHtml	1	function	dbf2cfe0c1a1	a3e9b9d7d9c2	read	reader-webB		comment
 maarse-client/server.html	groupName	1	function	e001e8e3bd4c	d01fe1083d75	read	reader-webB		not needed
 maarse-client/server.html	groupNameHtml	1	function	c827f4f735b1	5e81f19d3ef5	read	reader-webB		not needed
@@ -4121,17 +4119,17 @@ maarse-client/server.html	guideCanClose	1	function	03c723b4f29f	e9ef5cdf6a95	rea
 maarse-client/server.html	guideDlg	1	const	e8dbda55364f	fdd7ee9d9a45	read	reader-webB		comment
 maarse-client/server.html	gwId	1	const	b091eaac3131	4a2e5b53d361	read	reader-webB		comment
 maarse-client/server.html	gwState	1	function	9de30524031b	066e7d991f8d	read	reader-webB		comment
-maarse-client/server.html	header	1	function	d38b1d94b034	afc322cab2d6	read	reader-webB		comment
-maarse-client/server.html	hopsWord	1	function	e781a229772b	444cfd0563f4	read	reader-webB		comment
+maarse-client/server.html	header	1	function	d38b1d94b034	afc322cab2d6	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	hopsWord	1	function	e781a229772b	444cfd0563f4	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	isEuNarrow	1	function	d3f35be12e30	0d9ad63aa1bd	read	reader-webB		not needed
 maarse-client/server.html	kindIcon	1	function	6c3a7588a01d	95bce80be19d	read	reader-webB		comment
 maarse-client/server.html	kindWord	1	function	7a8d8333c163	badd236c71e2	read	reader-webB		comment
-maarse-client/server.html	knownReady	1	const	00dfefa93bc6	ef95f55fa3b7	read	reader-webB		not needed
-maarse-client/server.html	lastHour	1	function	7378b6f56444	a62ed7e1a427	read	reader-webB		comment
+maarse-client/server.html	knownReady	1	const	00dfefa93bc6	ef95f55fa3b7	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	lastHour	1	function	7378b6f56444	a62ed7e1a427	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	lastIn	1	const	77083f2b8163	7296c70df258	read	reader-webB		not needed
 maarse-client/server.html	lastModem	1	const	34fa6fae967c	ac16f9817f8a	read	reader-webB		comment
-maarse-client/server.html	lines	1	function	efa1aa7206d7	3a4c5017b6f1	read	reader-webB		comment
-maarse-client/server.html	lines::X	1	function	3421211b5261	0288facda81c	read	reader-webB		comment
+maarse-client/server.html	lines	1	function	efa1aa7206d7	3a4c5017b6f1	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	lines::X	1	function	3421211b5261	0288facda81c	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	links	1	function	820a5f454a41	c4d477422900	read	reader-webB		comment
 maarse-client/server.html	links::<anon map>	1	anon	59639be6726d	1d258dca7b49	read	reader-webB		comment
 maarse-client/server.html	loadGateway	1	function	e4844221c9f0	75701ba57fbf	read	reader-webB		not needed
@@ -4141,11 +4139,11 @@ maarse-client/server.html	loadSettings::cliText	1	function	ceed1671a2e0	27ee04e2
 maarse-client/server.html	loadSettings::field	1	function	adc59f9faa38	5b5eb67a246d	read	reader-webB		not needed
 maarse-client/server.html	loadSettings::fromCli	1	function	1d330c35da49	ab53c046b273	read	reader-webB		not needed
 maarse-client/server.html	lockUi	1	function	441d2ca204a2	042a6392a58e	read	reader-webB		not needed
-maarse-client/server.html	logLines	1	const	6feedcbbea39	21807f1992e3	read	reader-webB		not needed
+maarse-client/server.html	logLines	1	const	6feedcbbea39	21807f1992e3	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	loginBox	1	function	7814177b00b6	6d39f7ec7523	read	reader-webB		not needed
 maarse-client/server.html	loginError	1	function	e75aaa25d172	db9da7d227e9	read	reader-webB		not needed
 maarse-client/server.html	madeTokens	1	const	cafb0910eaf3	7296c70df258	read	reader-webB		comment
-maarse-client/server.html	map	1	const	8cc9101659af	86af6c75ad7e	read	reader-webB		comment
+maarse-client/server.html	map	1	const	8cc9101659af	86af6c75ad7e	listed	reader-webB	checker-webG	comment	not shown: The technical columns of the old table (address, first heard, announces, battery (line 1717)
 maarse-client/server.html	mcConfirm	1	function	d2bb3e407cb5	aa3cc935402c	read	reader-webB		comment
 maarse-client/server.html	mcConfirm::<anon Promise>	1	anon	6890787dfbbe	22287234e816	read	reader-webB		not needed
 maarse-client/server.html	mcConfirm::<anon Promise>::d.onclose	1	function	14bd7f2b8c3d	5e5bb7525327	read	reader-webB		not needed
@@ -4159,22 +4157,22 @@ maarse-client/server.html	mcSetHybrid	1	function	449784351638	552cbdf23fed	read	
 maarse-client/server.html	mcShowTab	1	function	a6964f99b3d9	b2937349935e	read	reader-webB		comment
 maarse-client/server.html	mcT	1	function	fb8dbdb49d5f	e570c54f04ba	read	reader-webB		not needed
 maarse-client/server.html	mcTab	1	const	441daeee8a44	9638fa13d42c	read	reader-webB		not needed
-maarse-client/server.html	meaning	1	function	b302dcd0bb67	3ca339d75a40	read	reader-webB		comment
-maarse-client/server.html	meaningOnly	1	function	c49f15610541	b4a1a38e08c9	read	reader-webB		comment
+maarse-client/server.html	meaning	1	function	b302dcd0bb67	3ca339d75a40	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	meaningOnly	1	function	c49f15610541	b4a1a38e08c9	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	meshcoreGrant	1	function	2936ec2e0c1f	51d723eb9144	read	reader-webB		not needed
-maarse-client/server.html	n	1	function	ae9ffbc735b5	5773781fe0ca	read	reader-webB		comment
-maarse-client/server.html	names	1	function	1789119d2641	9963cbb862e4	read	reader-webB		comment
+maarse-client/server.html	n	1	function	ae9ffbc735b5	5773781fe0ca	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	names	1	function	1789119d2641	9963cbb862e4	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	narrowMQ	1	const	e3a7684589c6	12d86951ac9f	read	reader-webB		comment
 maarse-client/server.html	newRecoveryCodes	1	function	a2dd208d67f7	e8c91e9eabbf	read	reader-webB		comment
 maarse-client/server.html	nodeDetail	1	function	ac8af4977245	e1dc3ac53da0	read	reader-webB		comment
 maarse-client/server.html	nodeDetail::<anon>	1	anon	4045b505227f	51a01754d23d	read	reader-webB		comment
 maarse-client/server.html	nodeDetail::f	1	function	eaf5c46c7d21	1d8bdab88241	read	reader-webB		comment
 maarse-client/server.html	nodeDetail::yn	1	function	a97d145614a7	fe8709fa6bfd	read	reader-webB		comment
-maarse-client/server.html	nodeHeroHtml	1	function	dd4a3a58e016	691208c9610b	read	reader-webB		comment
-maarse-client/server.html	nodeRow	1	function	caa95d33713d	20866eedf40c	read	reader-webB		comment
+maarse-client/server.html	nodeHeroHtml	1	function	dd4a3a58e016	691208c9610b	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	nodeRow	1	function	caa95d33713d	20866eedf40c	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	nodeSel	1	const	9a86747f6713	ac16f9817f8a	read	reader-webB		not needed
 maarse-client/server.html	nodes	1	function	2ce093d7ba29	07f2c1fdaa3a	read	reader-webB		comment
-maarse-client/server.html	nwDots	1	function	d3074dd3929f	e9fe79eae590	read	reader-webB		comment
+maarse-client/server.html	nwDots	1	function	d3074dd3929f	e9fe79eae590	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	openDrawer	1	function	6b795541dafc	97cf9b819d7a	read	reader-webB		not needed
 maarse-client/server.html	openGuide	1	function	2a227d9112c9	35e0afb6ba6a	read	reader-webB		not needed
 maarse-client/server.html	openGuide::guideDlg.oncancel	1	function	7648c38af4fe	490995659859	read	reader-webB		not needed
@@ -4185,22 +4183,22 @@ maarse-client/server.html	peopleOn	1	function	ce9894e84493	b1438d7c71f8	read	rea
 maarse-client/server.html	pick	1	function	55c16c22277f	b6842dd335fc	read	reader-webB		comment
 maarse-client/server.html	pickBackbone	1	function	d55c0c9fd4d7	289a20fe4502	read	reader-webB		not needed
 maarse-client/server.html	pickGateway	1	function	cbb25e403659	2d356ea06a1f	read	reader-webB		comment
-maarse-client/server.html	picked	1	const	c412ba5ae35e	e17ee8343844	read	reader-webB		not needed
+maarse-client/server.html	picked	1	const	c412ba5ae35e	e17ee8343844	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	picks	1	function	e5969ad0b73d	9d2e3e8a8545	read	reader-webB		comment
-maarse-client/server.html	pollEvents	1	function	453644112ef7	3b8fe259b2ec	read	reader-webB		comment
+maarse-client/server.html	pollEvents	1	function	453644112ef7	3b8fe259b2ec	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	pollGuard	1	function	572fa50d79c7	17fede0ed217	read	reader-webB		not needed
-maarse-client/server.html	pollLog	1	function	ee53e3a90ad0	cb62ea12edde	read	reader-webB		comment
-maarse-client/server.html	pollSnapshot	1	function	1c96ede666f1	9fe18dbc07c2	read	reader-webB		comment
-maarse-client/server.html	pollTelemetry	1	function	761d77e48355	5a564e9f0a17	read	reader-webB		comment
+maarse-client/server.html	pollLog	1	function	ee53e3a90ad0	cb62ea12edde	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	pollSnapshot	1	function	1c96ede666f1	9fe18dbc07c2	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	pollTelemetry	1	function	761d77e48355	5a564e9f0a17	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	probeSession	1	function	5e4a2f6612ae	e3b813b5b74c	read	reader-webB		comment
 maarse-client/server.html	radioDirty	1	const	576d98bfce48	5aa6b95dd029	read	reader-webB		comment
 maarse-client/server.html	radioForm	1	function	920dd38af8a2	71422c198783	read	reader-webB		not needed
 maarse-client/server.html	recoveryHtml	1	function	a0528c521432	1f0941604a3e	read	reader-webB		not needed
-maarse-client/server.html	render	1	function	d2899e0fc2f2	e6c968c891b8	read	reader-webB		comment
-maarse-client/server.html	render::conns	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
-maarse-client/server.html	render::log	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
-maarse-client/server.html	render::meshcore	1	function	67379ff47fd6	5361bd05c54b	read	reader-webB		comment
-maarse-client/server.html	render::settings	1	function	e3b0c44298fc	e3b0c44298fc	read	reader-webB		not needed
+maarse-client/server.html	render	1	function	d2899e0fc2f2	e6c968c891b8	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	render::conns	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	render::log	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	render::meshcore	1	function	67379ff47fd6	5361bd05c54b	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	render::settings	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	renderConns	1	function	ab7abd9726ec	b6800f2eb74a	read	reader-webB		comment
 maarse-client/server.html	renderConns::<anon map>	1	anon	128abdeef042	ca57a30d8d3b	read	reader-webB		not needed
 maarse-client/server.html	renderFwPlain	1	function	eb43ff623737	df9b64e8d11c	read	reader-webB		comment
@@ -4230,14 +4228,14 @@ maarse-client/server.html	routes	1	function	5f62b8a94924	30f518907a40	read	reade
 maarse-client/server.html	routes::<anon map>	1	anon	6c52c99111e6	1e36f37dc11f	read	reader-webB		comment
 maarse-client/server.html	routes::<anon map>	2	anon	0516d9f5f38d	4100e992c3a5	read	reader-webB		comment
 maarse-client/server.html	routes::hex	1	function	55c0825c17c9	89cbdfb7939d	read	reader-webB		comment
-maarse-client/server.html	saveBib	1	function	e71b299ff250	b1e28a584f19	read	reader-webB		comment
+maarse-client/server.html	saveBib	1	function	e71b299ff250	b1e28a584f19	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	saveGateway	1	function	69426f7101d2	d53cccd6875d	read	reader-webB		not needed
-maarse-client/server.html	scatter	1	function	2282569cc537	aaeb6e15f1b6	read	reader-webB		comment
-maarse-client/server.html	seenPid	1	const	dd0988bcd48e	cc6eb607eed6	read	reader-webB		not needed
+maarse-client/server.html	scatter	1	function	2282569cc537	aaeb6e15f1b6	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	seenPid	1	const	dd0988bcd48e	cc6eb607eed6	checked	reader-webB	checker-webG	not needed
 maarse-client/server.html	selectedGateway	1	function	7b0c6df319f7	cae41a6552fd	read	reader-webB		not needed
 maarse-client/server.html	sessionReady	1	const	c9ef509e65df	4bd5408123e3	read	reader-webB		not needed
 maarse-client/server.html	setBackbones	1	function	3e99883b2469	e3b3c4872215	read	reader-webB		not needed
-maarse-client/server.html	setConn	1	function	e4b73add1051	ce902276ec9b	read	reader-webB		comment
+maarse-client/server.html	setConn	1	function	e4b73add1051	ce902276ec9b	listed	reader-webB	checker-webG	comment	false: The time range buttons live in the top bar and are built by the shell script (it (line 1443)
 maarse-client/server.html	setHistoryMinutes	1	function	87427efc8354	041fd17cb5a4	read	reader-webB		comment
 maarse-client/server.html	settingsState	1	const	4a752cfc33b2	ac16f9817f8a	read	reader-webB		not needed
 maarse-client/server.html	settingsText	1	function	9e32d4fb4e71	43215f23b74d	read	reader-webB		not needed
@@ -4245,30 +4243,30 @@ maarse-client/server.html	shellConn	1	function	3905ce37d531	118bb8d56007	read	re
 maarse-client/server.html	shellRefresh	1	function	ddc37714373e	e498ecc8b7b4	read	reader-webB		not needed
 maarse-client/server.html	shellSync	1	function	463d2525adc9	cd7a1e942e48	read	reader-webB		not needed
 maarse-client/server.html	shellUnauthorized	1	function	2c6105f43131	68f20a3f1c46	read	reader-webB		not needed
-maarse-client/server.html	short	1	function	d06ee0895f04	585bad3db670	read	reader-webB		comment
-maarse-client/server.html	show	1	function	1b5d48f9019d	7d7b8f1053c0	read	reader-webB		comment
+maarse-client/server.html	short	1	function	d06ee0895f04	585bad3db670	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	show	1	function	1b5d48f9019d	7d7b8f1053c0	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	showLogin	1	function	fd105b18da29	607d59f59f9e	read	reader-webB		not needed
 maarse-client/server.html	showRecovery	1	function	5e39526bb812	8a91692495f3	read	reader-webB		not needed
-maarse-client/server.html	shown	1	const	3fff97aa84fa	15c860418f1a	read	reader-webB		not needed
-maarse-client/server.html	signalCard	1	function	83af10dbbeb4	c5a64bb413a2	read	reader-webB		comment
-maarse-client/server.html	signalCard::adv	1	function	b2a43b8a9811	0536cea97dd5	read	reader-webB		comment
-maarse-client/server.html	signalCard::ms	1	function	daf56f2842ba	ec7594c7ff54	read	reader-webB		comment
-maarse-client/server.html	since	1	const	379cdfc5f5ba	9b2fdf7c4539	read	reader-webB		not needed
-maarse-client/server.html	stackedTime	1	function	c13728805618	d08c7cfd191b	read	reader-webB		comment
+maarse-client/server.html	shown	1	const	3fff97aa84fa	15c860418f1a	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	signalCard	1	function	83af10dbbeb4	c5a64bb413a2	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	signalCard::adv	1	function	b2a43b8a9811	0536cea97dd5	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	signalCard::ms	1	function	daf56f2842ba	ec7594c7ff54	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	since	1	const	379cdfc5f5ba	9b2fdf7c4539	checked	reader-webB	checker-webG	not needed
+maarse-client/server.html	stackedTime	1	function	c13728805618	d08c7cfd191b	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	startGuide	1	function	10231a4d75d9	55a3abf88e2b	read	reader-webB		not needed
 maarse-client/server.html	stepFetch	1	function	8baf6fb8673b	a121b280d587	read	reader-webB		comment
-maarse-client/server.html	sum	1	function	33d1c7958f56	3beacdac6b34	read	reader-webB		comment
+maarse-client/server.html	sum	1	function	33d1c7958f56	3beacdac6b34	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	syncPreset	1	function	fbc12b3218b2	965edabb8d06	read	reader-webB		not needed
-maarse-client/server.html	table	1	function	29185c8bd670	5f76267b3712	read	reader-webB		comment
-maarse-client/server.html	table::cell	1	function	9c8b9cfc7f62	0cb6902bca50	read	reader-webB		comment
-maarse-client/server.html	tiles	1	function	f907c75d3389	4bc4ad5bba05	read	reader-webB		comment
-maarse-client/server.html	timeAxis	1	function	9807d0c76779	3910930328fc	read	reader-webB		comment
-maarse-client/server.html	txUser	1	function	03a65ed2654a	56ab0f3f8137	read	reader-webB		comment
+maarse-client/server.html	table	1	function	29185c8bd670	5f76267b3712	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	table::cell	1	function	9c8b9cfc7f62	0cb6902bca50	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	tiles	1	function	f907c75d3389	4bc4ad5bba05	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	timeAxis	1	function	9807d0c76779	3910930328fc	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	txUser	1	function	03a65ed2654a	56ab0f3f8137	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	updateRadioNow	1	function	c7da048b0209	48cb797960a2	read	reader-webB		comment
-maarse-client/server.html	userText	1	function	386d241b7ae0	12065bbe1342	read	reader-webB		comment
-maarse-client/server.html	usr	1	function	039861a58fc4	b3b4f0c36c7f	read	reader-webB		comment
-maarse-client/server.html	who	1	function	628786d24446	135de836a627	read	reader-webB		comment
-maarse-client/server.html	yaxis	1	function	10f49038818e	9a0de567fd42	read	reader-webB		comment
+maarse-client/server.html	userText	1	function	386d241b7ae0	12065bbe1342	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	usr	1	function	039861a58fc4	b3b4f0c36c7f	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	who	1	function	628786d24446	135de836a627	checked	reader-webB	checker-webG	comment
+maarse-client/server.html	yaxis	1	function	10f49038818e	9a0de567fd42	checked	reader-webB	checker-webG	comment
 maarse-client/server.html	yesNo	1	function	ccea4b309e7d	1cca634bc5d8	read	reader-webB		comment
 maarse-client/sw.js	<anon addEventListener activate>	1	anon	38fe00148603	cb9ef6e50859	read	reader-webB		not needed
 maarse-client/sw.js	<anon addEventListener fetch>	1	anon	12937124080d	fe4fbe449d4d	read	reader-webB		comment
