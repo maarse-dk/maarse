@@ -485,6 +485,11 @@ impl Node {
     pub(super) fn person_on_announce(&mut self, device: Address, app: &[u8]) {
         let Some((person, _)) = appdata::parse(app).person else { return };
         self.persons.claims.insert(device, (person, Instant::now()));
+        // Someone the user has as a friend: ask the device to prove it, so that the clients can show it as
+        // that person.
+        if self.friends.contains(&person) && self.persons.person_of(&device) != Some(person) {
+            self.ask_cert(device);
+        }
         // Only a device that says it is linked: one still waiting cannot read them.
         if self.is_own_person(&person) {
             self.names_heard(device);
@@ -562,6 +567,12 @@ impl Node {
                 // An ordinary contact: show who we are first, so the reply
                 // and our other devices fit together.
                 self.introduce(dest);
+                // It says it is a person's device: ask for the certificate, or it stays a device to us.
+                if let Some(&(p, _)) = self.persons.claims.get(&dest)
+                    && self.persons.person_of(&dest) != Some(p)
+                {
+                    self.ask_cert(dest);
+                }
                 return Some(Command::SendDirect { req, dest, text: msg });
             }
             other => return Some(other),
@@ -1433,6 +1444,9 @@ impl Node {
                     if let Some(ip) = self.persons.early_inbox.remove(&from) {
                         self.note_inbox(person, ip);
                     }
+                    if new {
+                        self.announce_person(from);
+                    }
                     self.tell_if_removed(from);
                     self.person_flush();
                     if self.mailbox.get(&person).is_some_and(|m| !m.is_empty()) {
@@ -1910,6 +1924,35 @@ mod person_of_tests {
 #[cfg(test)]
 mod claim_tests {
     use super::*;
+
+    /// A claim reaches the clients only after the device's certificate has been checked.
+    #[test]
+    fn clients_hear_a_claim_only_when_it_is_checked() {
+        let dir = std::env::temp_dir().join(format!("maarse-claim-client-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let mut node = Node::new(&super::super::file_interop_tests::cfg(dir.clone())).unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        node.clients.insert(1, tx);
+        let master = Identity::generate(&mut rand_core::OsRng);
+        let device = Address([9; 16]);
+        let mut app = appdata::AppBuf::new();
+        appdata::push_person(&mut app, &master.address(), 1);
+        /// The person in the node info events sent so far.
+        fn persons(rx: &std::sync::mpsc::Receiver<Vec<u8>>) -> Vec<Option<(Address, u8)>> {
+            rx.try_iter()
+                .filter_map(|f| match Event::decode(&f[2..]) {
+                    Ok(Event::NodeInfo { person, .. }) => Some(person),
+                    _ => None,
+                })
+                .collect()
+        }
+        node.on_app_data(device, 1, &app);
+        assert!(persons(&rx).iter().all(Option::is_none), "an unchecked claim was passed on");
+        node.on_person(device, op::CERT, &DeviceCert::issue(&master, &device, 1, 1000).to_bytes());
+        assert_eq!(persons(&rx), [Some((master.address(), 1))]);
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     /// An announce that claims to be a device of a node's address does not turn that node into a person.
     #[test]

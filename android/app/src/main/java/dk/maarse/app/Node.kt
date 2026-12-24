@@ -188,19 +188,20 @@ object Node : LinkListener {
         runCatching { db.writableDatabase.delete("msg", "text = ? AND file IS NULL", arrayOf("📎 file (not kept in the history)")) }
     }
 
-    /** Device address to the person it claims to belong to (from announces). A person has no announce of its own. */
+    /** Device address to the person it belongs to (from node info). A person has no announce of its own. */
     private val personOfDevice = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /**
-     * One address per person: a device that announced whose it is, is written to, played with and shown as that
-     * person. The claim comes from the announce and no certificate is checked here.
+     * One address per person: a device known to be a person's is written to, played with and shown as that
+     * person. The host passes on the announce's claim only after it has checked the device's certificate, and a
+     * radio on its own never does.
      */
     fun peerAddr(addr: String): String = personOfDevice[addr] ?: addr
 
     /** The conversation key with a device address turned into the person's address ("dm:<device>" to "dm:<person>"). */
     fun canonConv(conv: String): String = if (conv.startsWith("dm:")) "dm:" + peerAddr(conv.removePrefix("dm:")) else conv
 
-    /** The name a device that claims to belong to this person calls itself (chats and games come from the person's address). */
+    /** The name a device of this person calls itself (chats and games come from the person's address). */
     private fun nameViaDevice(addr: String): String? =
         personOfDevice.entries.firstOrNull { it.value == addr && nodes.value[it.key]?.name?.isNotEmpty() == true }?.let { nodes.value[it.key]?.name }
             ?: runCatching { app.getSharedPreferences("person-names", Context.MODE_PRIVATE).getString(addr, null) }.getOrNull()?.takeIf { it.isNotEmpty() }

@@ -213,8 +213,10 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             }
         }
         let pages = a.caps.is_some_and(|c| c & maarse_core::appdata::CAP_PAGES != 0);
-        if a.position.is_some() || a.telemetry.is_some() || a.name.is_some() || pages || a.role.is_some() || a.person.is_some() {
-            emit(&Event::NodeInfo { addr: from, hops, position: a.position, telemetry: a.telemetry, name: a.name, caps: a.caps, role: a.role, person: a.person });
+        if a.position.is_some() || a.telemetry.is_some() || a.name.is_some() || pages || a.role.is_some() {
+            // The person claim is not passed on: a radio checks no device certificate, and the clients
+            // would show anyone who claims it as that person.
+            emit(&Event::NodeInfo { addr: from, hops, position: a.position, telemetry: a.telemetry, name: a.name, caps: a.caps, role: a.role, person: None });
         }
     }
 

@@ -2058,7 +2058,7 @@ client queue is full, as before.
 | 0xc3 | ScanStarted | sent (1) \| radio settings (16, only when known) | reply to `Scan`; 0: nothing went out (asked less than 10 s ago, or a host without a radio). The settings are those of the radio that sent it (a host: its modem's) |
 | 0xc0 | DhtLine | req (2) \| level (1: 0 info, 1 good, 2 check, 3 problem) \| last (1) \| text (UTF-8, rest of the frame) |
 | 0xa2 | Sharing | sharing (10) |
-| 0xa3 | NodeInfo | addr (16) \| hops (1) \| app-data TLVs `0x03`/`0x04`/`0x05`, `0x06` role, `0x07` capabilities and `0x08` person claim (section 4.2). Role and person are forwarded since 2026-11-27; older hosts and radios leave them out, so a client shows such nodes as unknown kind. The role flags are sent as 0 |
+| 0xa3 | NodeInfo | addr (16) \| hops (1) \| app-data TLVs `0x03`/`0x04`/`0x05`, `0x06` role, `0x07` capabilities and `0x08` person claim (section 4.2). Role and person are forwarded since 2026-11-27; older hosts and radios leave them out, so a client shows such nodes as unknown kind. A host forwards the person only once it has checked the device's certificate; a radio never forwards it The role flags are sent as 0 |
 | 0xa4 | Name | name (text): the name others see |
 | 0xa5 | Call | from (16) \| data |
 | 0xa6 | Wifi | flags (1: bit 0 enabled, bit 1 modem) \| state (1: 0 off, 1 joining, 2 online, 3 linked, 10 skipped after crash, 11 bad settings, 12 driver failed) \| ip (4) \| ssid (str8) \| peer (text) |
@@ -2534,7 +2534,11 @@ device has been removed at some time (contacts are then sent the list).
 **Claims.** The person claim of an announce (`0x08`) is not proven. It tells a
 host which device to ask for a certificate, nothing more: it does not change how
 a node's own address is reached, and only a claim whose certificate has been
-checked makes a device count as that person.
+checked makes a device count as that person. The clients are told of a claim
+only then. A host asks for the certificate of a claiming device when the user
+writes to it, when the claimed person is in the app's friends, and when it keeps
+mail or has a message waiting for that person. A radio on its own checks no
+certificate and shows a linked device as a device of its own.
 
 **Linking.** A device that waits to be linked (10 minutes) makes a random
 32-bit link code and shows it with its address: as 40 hex characters, or in

@@ -298,6 +298,7 @@ impl Node {
         if a.position.is_none() && a.telemetry.is_none() && a.name.is_none() && !pages && a.role.is_none() && a.person.is_none() {
             return;
         }
+        let person = self.checked_person(&from, a.person);
         self.broadcast(&Event::NodeInfo {
             addr: from,
             hops,
@@ -306,7 +307,7 @@ impl Node {
             name: a.name.clone(),
             caps: a.caps,
             role: a.role,
-            person: a.person,
+            person,
         });
         if let Some(m) = self.ext.mqtt.as_mut() {
             if let Some(t) = &a.telemetry {
@@ -319,6 +320,36 @@ impl Node {
         if let (Some(g), Some(p)) = (self.ext.aprs.as_mut(), &a.position) {
             let name = a.name.as_ref().map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_default();
             g.position(self.start.elapsed().as_millis() as u64, &crate::mqtt::hex(&from), &name, p);
+        }
+    }
+
+    /// The person claim of an announce, but only once the device's certificate says the same: the clients
+    /// show a device with a claim as that person, and anyone can claim anything.
+    fn checked_person(&self, device: &Address, claim: Option<(Address, u8)>) -> Option<(Address, u8)> {
+        claim.filter(|(p, _)| self.persons.person_of(device) == Some(*p))
+    }
+
+    /// The name, role and checked person of a node as last announced, as an event for the clients.
+    fn known_node_event(&self, addr: Address) -> Event {
+        let name = self.ext.names.get(&addr);
+        let kind = self.ext.kinds.get(&addr);
+        Event::NodeInfo {
+            addr,
+            hops: name.map(|n| n.1).or(kind.map(|k| k.hops)).unwrap_or(0),
+            position: None,
+            telemetry: None,
+            name: name.map(|n| n.0.clone()),
+            caps: None,
+            role: kind.and_then(|k| k.role),
+            person: self.checked_person(&addr, kind.and_then(|k| k.person)),
+        }
+    }
+
+    /// A device's certificate has been checked after its announce: tells the clients whose device it is.
+    pub(super) fn announce_person(&mut self, device: Address) {
+        if self.ext.kinds.get(&device).is_some_and(|k| k.person.is_some()) {
+            let ev = self.known_node_event(device);
+            self.broadcast(&ev);
         }
     }
 
@@ -414,23 +445,11 @@ impl Node {
         items.push((stat::EXT_POWER, 1));
     }
 
-    /// Known display names, roles and person claims for a client that has just connected.
+    /// Known display names, roles and checked persons for a client that has just connected.
     pub(super) fn send_known_nodes(&self, id: ClientId) {
         let only_kinds = self.ext.kinds.keys().filter(|a| !self.ext.names.contains_key(*a));
         for addr in self.ext.names.keys().chain(only_kinds) {
-            let name = self.ext.names.get(addr);
-            let kind = self.ext.kinds.get(addr);
-            let ev = Event::NodeInfo {
-                addr: *addr,
-                hops: name.map(|n| n.1).or(kind.map(|k| k.hops)).unwrap_or(0),
-                position: None,
-                telemetry: None,
-                name: name.map(|n| n.0.clone()),
-                caps: None,
-                role: kind.and_then(|k| k.role),
-                person: kind.and_then(|k| k.person),
-            };
-            self.send_client(id, &ev);
+            self.send_client(id, &self.known_node_event(*addr));
         }
     }
 }
