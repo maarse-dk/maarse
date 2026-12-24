@@ -242,7 +242,7 @@ maarse-core/src/companion.rs	<top>	1	top	b4c86bec5e67	bb48e8c2ab8b	checked	reade
 maarse-core/src/companion.rs	AlertMeta	1	type	9e0df72d7ec1	32798ab55946	checked	reader-core-A	checker-M	comment
 maarse-core/src/companion.rs	AlertMeta::put	1	function	3bc72a3b5762	209c24cb8130	checked	reader-core-A	checker-M	comment
 maarse-core/src/companion.rs	AlertMeta::take	1	function	03613cf56a60	288b8e5b4ec3	checked	reader-core-A	checker-M	comment
-maarse-core/src/companion.rs	Command	1	type	fa023c508de7	22a81eb3223f	read	reader-webI		comment
+maarse-core/src/companion.rs	Command	1	type	fa023c508de7	22a81eb3223f	checked	reader-webI	checker-webJ	comment
 maarse-core/src/companion.rs	Command::decode	1	function	96289f911418	2dd50dbd808e	checked	reader-core-D	checker-M	comment
 maarse-core/src/companion.rs	Command::encode	1	function	6f92fe83c628	3ef2b292bab4	checked	reader-core-D	checker-M	comment
 maarse-core/src/companion.rs	Command::write	1	function	38a9826cf31d	d74a6bc96853	checked	reader-core-D	checker-M	comment
@@ -1525,7 +1525,7 @@ maarse-core/src/sensor.rs	bme280::impl Calib	1	type	1d1ca54c2d37	059ee19911de	ch
 maarse-core/src/sensor.rs	crc16	1	function	acba53863f87	d87e5bb90731	checked	reader-core-I	checker-N	comment
 maarse-core/src/sensor.rs	decode	1	function	8c975d52b82f	5d05d5d69243	checked	reader-core-I	checker-N	comment
 maarse-core/src/sensor.rs	encode_alarm	1	function	913c42540ec7	92a208b77c0e	checked	reader-core-I	checker-N	comment
-maarse-core/src/sensor.rs	encode_readings	1	function	0f8f83cc30e0	67079f99c595	read	checker-P		not needed
+maarse-core/src/sensor.rs	encode_readings	1	function	0f8f83cc30e0	67079f99c595	checked	checker-P	checker-webJ	not needed
 maarse-core/src/sensor.rs	error	1	module	fdef06aaf59e	4a55b8ef4409	checked	reader-fix-core	checker-P	comment
 maarse-core/src/sensor.rs	error::INVALID	1	const	868cc1fae183	d3fac544d081	checked	reader-core-I	checker-N	not needed
 maarse-core/src/sensor.rs	error::MALFORMED	1	const	dff509a994e6	2630f9ef7fd9	checked	reader-core-I	checker-N	not needed
