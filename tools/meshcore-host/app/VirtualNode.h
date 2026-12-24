@@ -16,14 +16,17 @@
 #include <functional>
 #include "VirtualRadio.h"
 
+// MeshCore's millisecond clock from the program's millis().
 class SystemMillis : public mesh::MillisecondClock {
 public:
+  // Milliseconds since the program started.
   unsigned long getMillis() override { return millis(); }
 };
 
 class SystemRTC : public mesh::RTCClock {  // PC has a real clock - use it
 public:
   uint32_t getCurrentTime() override;
+  // Ignored: the PC clock is not set from the mesh.
   void setCurrentTime(uint32_t) override {}
 };
 
@@ -32,12 +35,14 @@ public:
   void random(uint8_t* dest, size_t sz) override;
 };
 
+// Stored node preferences; written to the node_prefs file as raw bytes.
 struct NodePrefs {
   float airtime_factor;
   char node_name[32];
   double node_lat, node_lon;
 };
 
+// One person's MeshCore chat node: identity, contacts, channels, repeater administration and scan, all kept in its own folder. Runs on the main thread.
 class VirtualNode : public BaseChatMesh, ContactVisitor {
   std::string _dir;
   NodePrefs _prefs;
@@ -50,6 +55,7 @@ class VirtualNode : public BaseChatMesh, ContactVisitor {
   VirtualRadio& _vradio;
 
   // ---- scan / heard
+  // A node heard through adverts or scans.
   struct Heard {
     uint8_t pub_key[PUB_KEY_SIZE];
     char name[32];
@@ -109,6 +115,7 @@ private:
   void publishScanState(bool active);
   unsigned long _nodesPublishedAt = 0;
   void publishNodes();
+  // One answer to an active scan.
   struct ScanResult { uint8_t pub_key[PUB_KEY_SIZE]; uint8_t type; float snr_out, snr_in, rssi; };
   std::vector<ScanResult> _scan;
   uint32_t _scan_tag = 0;
@@ -141,17 +148,22 @@ private:
   void printHeard();
   std::string nameFor(const uint8_t* pub_key) ;
 
+  // Path of a file in the node's folder.
   std::string path(const char* f) const { return _dir + "/" + f; }
   void loadContacts();
   bool saveIdentity(mesh::LocalIdentity& identity);
   void saveContacts();
   void savePrefs();
   void importCard(const char* command);
+  // The node's name, used in the log.
   const char* tag() const { return _prefs.node_name; }
 
 protected:
+  // Airtime budget factor from the preferences.
   float getAirtimeBudgetFactor() const override { return _prefs.airtime_factor; }
+  // No delay before handling a received packet.
   int calcRxDelay(float score, uint32_t air_time) const override { return 0; }
+  // A client node never repeats packets.
   bool allowPacketForward(const mesh::Packet* packet) override { return false; }  // client node: never repeat
   void onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, uint32_t timestamp, const uint8_t* app_data, size_t app_data_len) override;
   void onControlDataRecv(mesh::Packet* packet) override;
@@ -161,21 +173,27 @@ protected:
   ContactInfo* processAck(const uint8_t* data) override;
   void onMessageRecv(const ContactInfo& from, mesh::Packet* pkt, uint32_t sender_timestamp, const char* text) override;
   void onCommandDataRecv(const ContactInfo&, mesh::Packet*, uint32_t, const char*) override;
+  // Command line packets are ignored.
   void onCLICommandRecv(const ContactInfo&, mesh::Packet*, uint32_t, const char*, char*) override {}
+  // Signed messages are ignored.
   void onSignedMessageRecv(const ContactInfo&, mesh::Packet*, uint32_t, const uint8_t*, const char*) override {}
   void onChannelMessageRecv(const mesh::GroupChannel& channel, mesh::Packet* pkt, uint32_t timestamp, const char* text) override;
+  // Requests from contacts get no answer.
   uint8_t onContactRequest(const ContactInfo&, uint32_t, const uint8_t*, uint8_t, uint8_t*) override { return 0; }
   void onContactResponse(const ContactInfo&, const uint8_t*, uint8_t) override;
   uint32_t calcFloodTimeoutMillisFor(uint32_t pkt_airtime_millis) const override;
   uint32_t calcDirectTimeoutMillisFor(uint32_t pkt_airtime_millis, uint8_t path_len) const override;
   void onSendTimeout() override;
+  // Floods to a contact as radio.txt says.
   void sendFloodScoped(const ContactInfo&, mesh::Packet* pkt, uint32_t delay_millis = 0) override { floodOut(pkt, delay_millis); }
+  // Floods a channel message in the channel's area, else as radio.txt says.
   void sendFloodScoped(const mesh::GroupChannel& channel, mesh::Packet* pkt, uint32_t delay_millis = 0) override {
     const std::string area = areaOf(conversationOf(channel));
     if (area.empty()) floodOut(pkt, delay_millis); else floodScoped(pkt, area, delay_millis);
   }
 
 public:
+  // Builds the node on a virtual radio with room for 16 packets.
   VirtualNode(VirtualRadio& radio, mesh::RNG& rng, mesh::RTCClock& rtc)
     : BaseChatMesh(radio, *new SystemMillis(), rng, rtc, *new StaticPoolPacketManager(16), *new SimpleMeshTables()), _vradio(radio) {
     memset(&_prefs, 0, sizeof(_prefs));
@@ -191,7 +209,9 @@ public:
   bool sendNamedChannel(const std::string& name, const char* message);
   void repeaterRequest(bool login, const std::string& key, const char* value);
   void sendDirect(const std::string& contact, const char* message);
+  // The node's 32 byte public key.
   const uint8_t* publicKey() const { return self_id.pub_key; }
+  // The node's name.
   const char* name() const { return _prefs.node_name; }
   void showWelcome();
   void sendSelfAdvert(bool flood);

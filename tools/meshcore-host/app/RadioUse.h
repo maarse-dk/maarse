@@ -13,6 +13,7 @@
 #include <map>
 #include <string>
 
+// Time on air of the gateway radio over a rolling hour, in total, per kind of packet and per person.
 class RadioUse {
 public:
   static constexpr uint64_t WINDOW_MS = 3600ull * 1000ull;
@@ -107,6 +108,7 @@ public:
   }
 
 private:
+  // One sent packet in the window.
   struct Record { uint64_t at; uint32_t air_ms; std::string who; Kind kind; };
 
   std::deque<Record> _records;
@@ -115,8 +117,10 @@ private:
   bool _started = false;
   uint64_t _first_ms = 0;
 
+  // Share of the one hour window in percent.
   static double percent(uint64_t air_ms) { return 100.0 * (double)air_ms / (double)WINDOW_MS; }
 
+  // Drops records older than one hour.
   void prune(uint64_t now_ms) {
     while (!_records.empty() && now_ms - _records.front().at >= WINDOW_MS) _records.pop_front();
   }

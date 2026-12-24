@@ -19,6 +19,7 @@
 
 namespace portable {
 
+// Sleeps for ms milliseconds.
 inline void sleepMs(unsigned long ms) {
 #ifdef _WIN32
   Sleep((DWORD)ms);
@@ -27,6 +28,7 @@ inline void sleepMs(unsigned long ms) {
 #endif
 }
 
+// The id of this process, used in temporary file names.
 inline unsigned long processId() {
 #ifdef _WIN32
   return (unsigned long)GetCurrentProcessId();

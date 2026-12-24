@@ -13,6 +13,7 @@ fn release_version() -> String {
     version
 }
 
+/// Rebuild triggers, the release version and, on Windows, the exe resources.
 fn main() {
     println!("cargo:rerun-if-changed=../packaging/windows/maarse.ico");
     let version = release_version();

@@ -18,6 +18,7 @@
 
 namespace cfg {
 
+// Request subtypes of the gateway control command; a reply carries the subtype with bit 7 set.
 enum Sub : uint8_t { SCHEMA = 0x20, GET = 0x21, SET = 0x22, STATUS = 0x23, CLI = 0x24, CONFIRM = 0x25, REVERT = 0x26 };
 static const uint8_t kErrorMarker = 0xFF;
 static const uint8_t kErrUnsupported = 0x05;  // the firmware does not know the subtype
@@ -25,6 +26,7 @@ static const uint8_t kErrDenied = 0x06;       // policy or deny list
 static const uint8_t kErrBusy = 0x07;         // the radio main loop was busy: ask again
 static const size_t kMaxReply = 64 * 1024;
 
+// Outcome of one request: the reply body, or why it failed (error code, no answer, link lost, unsupported).
 struct Result {
   bool ok = false;
   bool timeout = false;
@@ -34,11 +36,15 @@ struct Result {
   std::string text;  // the reply body, or the error text
 };
 
+// Sends requests to the gateway one at a time and matches the reply pieces to them; not thread safe.
 class Client {
 public:
+  // Hands one request payload to the owner to put on the link.
   using Send = std::function<void(const std::vector<uint8_t>& payload)>;
+  // Called once with the outcome of a request.
   using Done = std::function<void(const Result&)>;
 
+  // Keeps the function that puts a payload on the link.
   explicit Client(Send send) : _send(std::move(send)) {}
 
   // Queues a request. Only one is on the link at a time, in the order they were queued.
@@ -49,7 +55,9 @@ public:
     start(now);
   }
 
+  // True while a request is on the link or waiting.
   bool busy() const { return _active || !_queue.empty(); }
+  // Number of requests waiting, the one on the link included.
   size_t queued() const { return _queue.size() + (_active ? 1 : 0); }
 
   // A control payload from the radio (the bytes after the KISS type byte).
@@ -108,10 +116,12 @@ public:
   }
 
 private:
+  // One queued request with its time limit (ms) and number of attempts.
   struct Pending {
     uint8_t sub = 0; std::string data; Done done; uint32_t timeoutMs = 4000; int attempts = 1;
   };
 
+  // Takes the next queued request and sends it, if none is on the link.
   void start(uint64_t now) {
     if (_active || _queue.empty()) return;
     _cur = std::move(_queue.front());
@@ -121,6 +131,7 @@ private:
     send(now);
   }
 
+  // Sends the current request under a new request id (never 0), drops any partial reply and restarts the time limit.
   void send(uint64_t now) {
     _attemptNo++;
     _reqId = (uint8_t)(_reqId + 1);
@@ -135,6 +146,7 @@ private:
     _send(payload);
   }
 
+  // Ends the current request, calls its callback and starts the next one.
   void finish(const Result& r, uint64_t now) {
     Done done = std::move(_cur.done);
     _active = false;

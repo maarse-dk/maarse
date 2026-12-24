@@ -14,6 +14,7 @@ use maarse_service::ipc::SERVICE_NAME;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
+/// Registers this exe as the auto start service run by LocalSystem (or repoints an existing one), sets restart on failure and starts it.
 pub fn install() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let manager = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT | ServiceManagerAccess::CREATE_SERVICE)
@@ -53,6 +54,7 @@ pub fn install() -> Result<(), String> {
     Ok(())
 }
 
+/// Stops the service (waiting up to 40 times 500 ms) and removes it; the data is kept.
 pub fn uninstall() -> Result<(), String> {
     let manager = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT)
         .map_err(|e| format!("Run this from an administrator prompt ({e})"))?;

@@ -41,25 +41,41 @@ inline char* ltoa(long value, char* buffer, int radix) {
 #endif
 
 // Console "Serial" -> stdout (stdin handled by the app itself)
+// Arduino's Serial, writing to stdout.
 class ConsoleSerial : public Stream {
 public:
+  // Nothing to set up.
   void begin(unsigned long) {}
+  // Writes one byte.
   size_t write(uint8_t b) override { fputc(b, stdout); return 1; }
+  // Writes a block of bytes.
   size_t write(const uint8_t* buf, size_t n) override { fwrite(buf, 1, n, stdout); return n; }
   using Print::write;
+  // Prints formatted text and flushes.
   int printf(const char* fmt, ...) {
     va_list ap; va_start(ap, fmt); int r = vprintf(fmt, ap); va_end(ap); fflush(stdout); return r;
   }
+  // Writes a newline and flushes.
   size_t println() { fputc('\n', stdout); fflush(stdout); return 1; }
+  // Writes a text and a newline.
   size_t println(const char* s) { fputs(s, stdout); return println() + strlen(s); }
+  // Writes a number and a newline.
   size_t println(int v) { return printf("%d\n", v); }
+  // Writes a text.
   size_t print(const char* s) override { fputs(s, stdout); return strlen(s); }
+  // Writes one character.
   size_t print(char c) { fputc(c, stdout); return 1; }
+  // Writes a number, in hex when asked.
   size_t print(int v, int r = DEC) override { return r == HEX ? printf("%X", v) : printf("%d", v); }
+  // Writes an unsigned number, in hex when asked.
   size_t print(unsigned int v, int r = DEC) override { return r == HEX ? printf("%X", v) : printf("%u", v); }
+  // Writes a long in decimal (the base is ignored).
   size_t print(long v, int r = DEC) override { return printf("%ld", v); }
+  // Writes an unsigned long in decimal (the base is ignored).
   size_t print(unsigned long v, int r = DEC) override { return printf("%lu", v); }
+  // Writes a number with p decimals.
   size_t print(double v, int p = 2) override { return printf("%.*f", p, v); }
+  // Flushes stdout.
   void flush() override { fflush(stdout); }
 };
 extern ConsoleSerial Serial;

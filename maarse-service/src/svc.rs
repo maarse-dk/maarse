@@ -13,17 +13,20 @@ use maarse_service::ipc::SERVICE_NAME;
 
 define_windows_service!(ffi_service_main, service_main);
 
+/// Hands the process to the service control manager; fails when not started by it.
 pub fn run_service() -> Result<(), String> {
     service_dispatcher::start(SERVICE_NAME, ffi_service_main)
         .map_err(|e| format!("not started by the service manager ({e}); use 'maarse-service run' to test in a console"))
 }
 
+/// Entry point the service manager calls.
 fn service_main(_args: Vec<OsString>) {
     if let Err(e) = run() {
         core::log_line(&format!("service failed: {e}"));
     }
 }
 
+/// Builds the status report for the service manager.
 fn status(state: ServiceState, accept: ServiceControlAccept, exit: u32) -> ServiceStatus {
     ServiceStatus {
         service_type: ServiceType::OWN_PROCESS,
@@ -36,6 +39,7 @@ fn status(state: ServiceState, accept: ServiceControlAccept, exit: u32) -> Servi
     }
 }
 
+/// Registers the control handler, starts the work, waits for stop or shutdown and reports each state.
 fn run() -> Result<(), String> {
     let handler = service_control_handler::register(SERVICE_NAME, |control| match control {
         ServiceControl::Stop | ServiceControl::Shutdown => {

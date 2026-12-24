@@ -30,13 +30,18 @@
 
 // ---- Arduino shim implementations
 static const auto t0 = std::chrono::steady_clock::now();
+// Milliseconds since the program started (Arduino shim).
 unsigned long millis() {
   return (unsigned long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
 }
+// Sleeps (Arduino shim).
 void delay(unsigned long ms) { portable::sleepMs(ms); }
 static std::mt19937 g_rng{std::random_device{}()};
+// A number from min_v up to but not including max_v (Arduino shim, not for secrets).
 long random(long min_v, long max_v) { return max_v <= min_v ? min_v : min_v + (long)(g_rng() % (unsigned long)(max_v - min_v)); }
+// A number from 0 up to but not including max_v.
 long random(long max_v) { return random(0, max_v); }
+// Seeds the shim's number generator.
 void randomSeed(unsigned long seed) { g_rng.seed(seed); }
 ConsoleSerial Serial;
 
@@ -44,6 +49,7 @@ ConsoleSerial Serial;
 static std::mutex g_mx;
 static std::queue<std::string> g_lines;
 
+// Prints the console commands.
 static void help() {
   printf(
     "Gateway commands:\n"
@@ -65,12 +71,14 @@ static void help() {
     "   whoami\n");
 }
 
+// True for a person's address: 32 lower case hex digits.
 static bool personAddress(const std::string& address) {
   return address.size() == 32 && std::all_of(address.begin(), address.end(), [](char ch) {
     return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f');
   });
 }
 
+// Writes the node's public key to public-key.txt through a temporary file; false on failure.
 static bool publishPublicKey(const std::filesystem::path& folder, const VirtualNode& node) {
   const auto target = folder / "public-key.txt";
   const auto temporary = folder / ("public-key.new." + std::to_string(portable::processId()));
@@ -95,8 +103,11 @@ static bool publishPublicKey(const std::filesystem::path& folder, const VirtualN
 // The gateway this worker serves (--gateway, g1 by default). Several gateways share one data folder, so
 // every file of the gateway carries its id, and the worker takes only the people placed on its gateway.
 static std::string g_gateway = "g1";
+// File with this gateway's radio settings.
 static std::string radioFileName() { return "gateway-" + g_gateway + "-radio.txt"; }
+// File with a command for this gateway.
 static std::string commandFileName() { return "gateway-" + g_gateway + "-command.txt"; }
+// File with this gateway's radio-time statistics.
 static std::string statsFileName() { return "radio-stats-" + g_gateway + ".json"; }
 
 // A person is on the gateway named in gateway.txt in their folder; without the file, on g1.
@@ -132,6 +143,7 @@ static std::string readWhole(const std::filesystem::path& path) {
   return std::string((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
 }
 
+// Loads the saved radio settings into params; false when there is no file or it is not accepted.
 static bool loadRadioFile(const std::filesystem::path& folder, LoRaParams& params) {
   std::error_code error;
   const auto file = folder / radioFileName();
@@ -139,6 +151,7 @@ static bool loadRadioFile(const std::filesystem::path& folder, LoRaParams& param
   return radiosettings::parse(readWhole(file), params);
 }
 
+// Applies changed radio settings and runs and removes a waiting gateway command.
 static void checkGatewayFiles(const std::filesystem::path& folder, KissHub& hub, std::string& lastRadioFile) {
   std::error_code error;
   const auto radio = folder / radioFileName();
@@ -170,6 +183,7 @@ static void checkGatewayFiles(const std::filesystem::path& folder, KissHub& hub,
   }
 }
 
+// Prints a person's new public key.
 static void printProvisioned(const std::string& person, const VirtualNode& node) {
   printf("Provisioned %s ", person.c_str());
   for (size_t index = 0; index < PUB_KEY_SIZE; ++index) printf("%02x", node.publicKey()[index]);
@@ -198,6 +212,7 @@ static int selfTest() {
   return secret && seal && signature_ok ? 0 : 1;
 }
 
+// Parses the arguments, opens the radio link and runs the worker loop: per person files (service mode) or console nodes, gateway management, statistics and commands.
 int main(int argc, char** argv) {
 #ifdef _WIN32
   SetConsoleOutputCP(CP_UTF8);

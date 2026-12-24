@@ -20,9 +20,12 @@ use windows_sys::Win32::System::Threading::{
     CreateProcessAsUserW, CREATE_NO_WINDOW, CREATE_UNICODE_ENVIRONMENT, PROCESS_INFORMATION, STARTUPINFOW,
 };
 
+/// The value Windows gives when no console session exists.
 const NO_SESSION: u32 = 0xFFFF_FFFF;
+/// Time between looks at the console session.
 const EVERY: Duration = Duration::from_secs(10);
 
+/// A path or text as NUL terminated UTF-16.
 fn wide(s: &std::ffi::OsStr) -> Vec<u16> {
     s.encode_wide().chain(std::iter::once(0)).collect()
 }

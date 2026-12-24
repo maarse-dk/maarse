@@ -1,115 +1,115 @@
 path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
-maarse-service/Cargo.toml	<file>	1	file	e3a9bd775d95	e3a9bd775d95	listed
-maarse-service/build.rs	<top>	1	top	466dfc0dd7ca	e3b0c44298fc	listed
-maarse-service/build.rs	main	1	function	a81fad3cf888	60b0bf70ce16	listed
-maarse-service/build.rs	release_version	1	function	f81aad5729fd	d3aa867946da	listed
-maarse-service/build.rs	windows_resources	1	function	60f858e0723b	bb64e53b2875	listed
-maarse-service/src/core.rs	<top>	1	top	8c89e4fa80e8	1e5dc7005e6e	listed
-maarse-service/src/core.rs	CHECK_EVERY	1	const	a723703e7b9a	81478a60bb5a	listed
-maarse-service/src/core.rs	CHILD	1	const	aa28305f90b3	71df83bf1e35	listed
-maarse-service/src/core.rs	CONSOLE	1	const	8644f45f8dc6	80884e6aad10	listed
-maarse-service/src/core.rs	CREATE_NO_WINDOW	1	const	759f4cf394fd	3000593a8a00	listed
-maarse-service/src/core.rs	DETACHED_PROCESS	1	const	4cdb3927cda4	9b7c5bf484e5	listed
-maarse-service/src/core.rs	LAST_ERROR	1	const	21d1ba24f969	9c3648496253	listed
-maarse-service/src/core.rs	LATEST	1	const	6c03dd689a20	47fcb679f261	listed
-maarse-service/src/core.rs	STATE	1	const	67fedd2670df	680b52352ec9	listed
-maarse-service/src/core.rs	STOP	1	const	ea5312e53818	163fa816dcba	listed
-maarse-service/src/core.rs	STOPPING	1	const	b58182e3cf29	f75dd0df63cd	listed
-maarse-service/src/core.rs	SUPERVISOR_ACTIVE	1	const	eeda2d80fc44	f75dd0df63cd	listed
-maarse-service/src/core.rs	State	1	type	63235bcd4de5	d9a54e99b5a6	listed
-maarse-service/src/core.rs	State::name	1	function	eb819c1159e9	b58d28da5f13	listed
-maarse-service/src/core.rs	UPDATES_ENABLED	1	const	1aa7a04537e7	f16e21cd7078	listed
-maarse-service/src/core.rs	VERSION	1	const	3552abb8fe6e	acc56339c436	listed
-maarse-service/src/core.rs	apply_update	1	function	e54dda2daa8b	83db639d06e6	listed
-maarse-service/src/core.rs	begin_update	1	function	6b4d471663d0	451fd31c3903	listed
-maarse-service/src/core.rs	check_for_update	1	function	adcece7c4755	a88999288db9	listed
-maarse-service/src/core.rs	choose_web_port	1	function	56a3b8086186	1e1338066f1e	listed
-maarse-service/src/core.rs	clean_old_files	1	function	1f3d9c9c2cbc	1f0069aea77f	listed
-maarse-service/src/core.rs	client_url	1	function	1b78a71d074c	6364ce441cd8	listed
-maarse-service/src/core.rs	data_dir	1	function	ab615e1cdb86	9eeb0cfffec5	listed
-maarse-service/src/core.rs	first_free_port	1	function	b1c09c8864df	521ab30c7cda	listed
-maarse-service/src/core.rs	handle	1	function	9f6348bddc9b	0e72acf46b12	listed
-maarse-service/src/core.rs	http_addr	1	function	a0b86549f697	cd742daa6c60	listed
-maarse-service/src/core.rs	icacls	1	function	8d721429bdbd	ba8181afe40c	listed
-maarse-service/src/core.rs	impl State	1	type	af486990ee24	cce37b11e127	listed
-maarse-service/src/core.rs	init_first_run	1	function	efc8f1b65e29	f6d1aaef1bdb	listed
-maarse-service/src/core.rs	install_dir	1	function	6e12c064cb0f	995835f57a88	listed
-maarse-service/src/core.rs	log_dir	1	function	0d616c5e549a	b5f71a4ea361	listed
-maarse-service/src/core.rs	log_line	1	function	6d952d34582a	ee35ac1ee5d5	listed
-maarse-service/src/core.rs	request_stop	1	function	5429a79c2999	347f6b63d724	listed
-maarse-service/src/core.rs	root_dir	1	function	c6b5ef07e092	6650bbb1ca72	listed
-maarse-service/src/core.rs	set_state	1	function	653487f09a81	90feba8cd31d	listed
-maarse-service/src/core.rs	shutdown	1	function	dc317590a687	58ac3f615464	listed
-maarse-service/src/core.rs	spawn_host	1	function	b1d7d4bcd38f	c6aa718989ce	listed
-maarse-service/src/core.rs	start	1	function	cd9593a3e5f7	931835ee95f7	listed
-maarse-service/src/core.rs	start_supervisor	1	function	de01e7cfcefb	d7a933b05f30	listed
-maarse-service/src/core.rs	status	1	function	38e5edaa41bb	2e8ed116f2a7	listed
-maarse-service/src/core.rs	stop_host	1	function	84ac8b10b063	490ce9436234	listed
-maarse-service/src/core.rs	stop_host_and_wait	1	function	f8e7dc865ce2	a2d4021cbb16	listed
-maarse-service/src/core.rs	supervise	1	function	86b5f44568d3	2a24bd7e12e3	listed
-maarse-service/src/core.rs	swap_files	1	function	f5cb5972199a	e0b3abfe8c73	listed
-maarse-service/src/core.rs	tests	1	module	cf3d9d7d08a0	8cc56f39fcda	listed
-maarse-service/src/core.rs	tests::a_chosen_port_is_left_alone	1	function	f41856806397	1d84b2a5501e	listed
-maarse-service/src/core.rs	tests::picks_the_first_free_port	1	function	32240f0c3202	4474fb1e18f0	listed
-maarse-service/src/core.rs	wait_for_stop	1	function	fe7127624be8	e793c6872771	listed
-maarse-service/src/core.rs	web_up	1	function	e3c83636aae8	d34af1a94a91	listed
-maarse-service/src/install.rs	<top>	1	top	d863cbb805bd	44cd2a965896	listed
-maarse-service/src/install.rs	CREATE_NO_WINDOW	1	const	759f4cf394fd	3000593a8a00	listed
-maarse-service/src/install.rs	install	1	function	595074c6c884	f8a4458d4d2d	listed
-maarse-service/src/install.rs	uninstall	1	function	162a746728c7	6a27a9ad8586	listed
-maarse-service/src/ipc.rs	<top>	1	top	0640747f2e65	4164312cab61	listed
-maarse-service/src/ipc.rs	PIPE	1	const	d43117064b6a	ed6d18b35ad2	listed
-maarse-service/src/ipc.rs	SERVICE_NAME	1	const	cfa30ce8d00e	f3d9217ff4e6	listed
-maarse-service/src/ipc.rs	Status	1	type	7c25383e6002	a7c2381305ea	listed
-maarse-service/src/ipc.rs	UpdateInfo	1	type	150d81750ad0	ce305d8707e9	listed
-maarse-service/src/ipc.rs	read_answer	1	function	2e97d34d7c0f	e63dc584fef0	listed
-maarse-service/src/ipc.rs	request	1	function	4b07f26d4939	945b827ccb5a	listed
-maarse-service/src/ipc.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	listed
-maarse-service/src/ipc.rs	tests::Disconnected	1	type	bedac67be2e7	0ebd1140a223	listed
-maarse-service/src/ipc.rs	tests::Disconnected::read	1	function	be65d608d7b8	089f8530b48d	listed
-maarse-service/src/ipc.rs	tests::answer_survives_a_disconnected_pipe	1	function	789e32fd2397	2138294e2c45	listed
-maarse-service/src/ipc.rs	tests::impl Read for Disconnected	1	type	1c0f9a91d2a5	29a1205accc6	listed
-maarse-service/src/ipc.rs	tests::status_round_trips	1	function	28534dcedeb5	afa1a709a8f7	listed
-maarse-service/src/lib.rs	<top>	1	top	04753082eb8d	195895e72ad2	listed
-maarse-service/src/main.rs	<top>	1	top	199b58253b16	84ce55f02d72	listed
-maarse-service/src/main.rs	main	1	function	4bc2791111db	45d8259a5752	listed
-maarse-service/src/main.rs	main	2	function	f5495702eb15	a0b102363a97	listed
-maarse-service/src/pipe.rs	<top>	1	top	d01e2cae04b9	8bd2ba87f9d8	listed
-maarse-service/src/pipe.rs	SDDL	1	const	57a1ca752800	028dc5c17916	listed
-maarse-service/src/pipe.rs	serve_one	1	function	f33cfbddf4f7	f2c9a412b2dc	listed
-maarse-service/src/pipe.rs	spawn_server	1	function	7aaedf68ad09	e354a0c6afa4	listed
-maarse-service/src/pipe.rs	wide	1	function	242c2a2f4e59	906fb3ee8c5e	listed
-maarse-service/src/svc.rs	<top>	1	top	2ce15151f9c1	e759445e4356	listed
-maarse-service/src/svc.rs	run	1	function	78bfbcc50996	b8b79e24ab44	listed
-maarse-service/src/svc.rs	run_console	1	function	308a97b2cee8	2eaaeb9cf591	listed
-maarse-service/src/svc.rs	run_service	1	function	aec91924399a	fc928eb67e4b	listed
-maarse-service/src/svc.rs	service_main	1	function	15ee4846e6e2	f1128ba1633a	listed
-maarse-service/src/svc.rs	status	1	function	e84fbb713146	d2091ebfd545	listed
-maarse-service/src/tray_guard.rs	<top>	1	top	0f59cd1fc237	f98902843aa7	listed
-maarse-service/src/tray_guard.rs	EVERY	1	const	5bc7a50c13f6	442576dcbd57	listed
-maarse-service/src/tray_guard.rs	NO_SESSION	1	const	f56b6638f2ab	c2a05d3d4706	listed
-maarse-service/src/tray_guard.rs	launch_for	1	function	03e59334af78	2059e06b13d9	listed
-maarse-service/src/tray_guard.rs	spawn	1	function	70d8e261c4cf	f1bb4415d5cd	listed
-maarse-service/src/tray_guard.rs	tray_running_in	1	function	129b10273d2c	16e29112a7e6	listed
-maarse-service/src/tray_guard.rs	wide	1	function	846ec7557ff7	c1f883a3a52b	listed
-maarse-service/src/update.rs	<top>	1	top	167b05ee07eb	6f8e4451a1ff	listed
-maarse-service/src/update.rs	ASSET	1	const	f5430159a565	3622f2dccd0f	listed
-maarse-service/src/update.rs	REPO	1	const	9a7c75d064c6	635f0164c01b	listed
-maarse-service/src/update.rs	Release	1	type	a5bf6c1d81eb	95cd3cbf4dd1	listed
-maarse-service/src/update.rs	SIG	1	const	6a72d0371223	8372e7969e6b	listed
-maarse-service/src/update.rs	SUMS	1	const	7503df3243d1	077e3e7c5d64	listed
-maarse-service/src/update.rs	curl	1	function	b2ed5b7eaab6	4ddd8329b64d	listed
-maarse-service/src/update.rs	download_verified	1	function	7741125aac88	66291ed1b1c0	listed
-maarse-service/src/update.rs	fetch_latest	1	function	f6ea790c0b87	f7aa972fd7a8	listed
-maarse-service/src/update.rs	hex	1	function	42d6b7417824	155aa6a211a2	listed
-maarse-service/src/update.rs	is_newer	1	function	41c67b7c7de3	7f2c6a8819aa	listed
-maarse-service/src/update.rs	parse_release	1	function	b9c4a5478f3a	8bbb4aa3cd67	listed
-maarse-service/src/update.rs	parse_sig	1	function	f6a1c451c2ef	f2e6b236a434	listed
-maarse-service/src/update.rs	parse_version	1	function	1a6552ce7139	caffd105cbff	listed
-maarse-service/src/update.rs	release_key	1	function	811986e7412b	208328f77fec	listed
-maarse-service/src/update.rs	tests	1	module	37f652b02105	bcf2f877f438	listed
-maarse-service/src/update.rs	tests::only_a_correctly_signed_package_passes	1	function	59237229518c	cc85bc753ad5	listed
-maarse-service/src/update.rs	tests::release_needs_all_three_windows_files	1	function	29851475bed2	16b31eed84f7	listed
-maarse-service/src/update.rs	tests::signed	1	function	4da4d4e0e89d	9e19b5f7dfc2	listed
-maarse-service/src/update.rs	tests::versions_compare_as_numbers	1	function	01a9c293dc35	5841c588128b	listed
-maarse-service/src/update.rs	verify_package	1	function	d77ddf678d1e	ed6fc9244026	listed
+maarse-service/Cargo.toml	<file>	1	file	e3a9bd775d95	e3a9bd775d95	read	reader-service		comment
+maarse-service/build.rs	<top>	1	top	466dfc0dd7ca	e3b0c44298fc	read	reader-service		comment
+maarse-service/build.rs	main	1	function	09e2da9c9e37	60b0bf70ce16	read	reader-service		comment
+maarse-service/build.rs	release_version	1	function	f81aad5729fd	d3aa867946da	read	reader-service		comment
+maarse-service/build.rs	windows_resources	1	function	60f858e0723b	bb64e53b2875	read	reader-service		comment
+maarse-service/src/core.rs	<top>	1	top	8c89e4fa80e8	1e5dc7005e6e	read	reader-service		comment
+maarse-service/src/core.rs	CHECK_EVERY	1	const	a723703e7b9a	81478a60bb5a	read	reader-service		not needed
+maarse-service/src/core.rs	CHILD	1	const	aa28305f90b3	71df83bf1e35	read	reader-service		comment
+maarse-service/src/core.rs	CONSOLE	1	const	8644f45f8dc6	80884e6aad10	read	reader-service		comment
+maarse-service/src/core.rs	CREATE_NO_WINDOW	1	const	759f4cf394fd	3000593a8a00	read	reader-service		not needed
+maarse-service/src/core.rs	DETACHED_PROCESS	1	const	4cdb3927cda4	9b7c5bf484e5	read	reader-service		not needed
+maarse-service/src/core.rs	LAST_ERROR	1	const	21d1ba24f969	9c3648496253	read	reader-service		not needed
+maarse-service/src/core.rs	LATEST	1	const	6c03dd689a20	47fcb679f261	read	reader-service		not needed
+maarse-service/src/core.rs	STATE	1	const	67fedd2670df	680b52352ec9	read	reader-service		not needed
+maarse-service/src/core.rs	STOP	1	const	ea5312e53818	163fa816dcba	read	reader-service		not needed
+maarse-service/src/core.rs	STOPPING	1	const	b58182e3cf29	f75dd0df63cd	read	reader-service		comment
+maarse-service/src/core.rs	SUPERVISOR_ACTIVE	1	const	eeda2d80fc44	f75dd0df63cd	read	reader-service		not needed
+maarse-service/src/core.rs	State	1	type	7d69363ffe98	d9a54e99b5a6	read	reader-service		comment
+maarse-service/src/core.rs	State::name	1	function	1c90afbcae76	b58d28da5f13	read	reader-service		comment
+maarse-service/src/core.rs	UPDATES_ENABLED	1	const	1aa7a04537e7	f16e21cd7078	read	reader-service		comment
+maarse-service/src/core.rs	VERSION	1	const	3552abb8fe6e	acc56339c436	read	reader-service		not needed
+maarse-service/src/core.rs	apply_update	1	function	e54dda2daa8b	83db639d06e6	read	reader-service		comment
+maarse-service/src/core.rs	begin_update	1	function	6b4d471663d0	451fd31c3903	read	reader-service		comment
+maarse-service/src/core.rs	check_for_update	1	function	eddd170c0bbb	a88999288db9	read	reader-service		comment
+maarse-service/src/core.rs	choose_web_port	1	function	56a3b8086186	1e1338066f1e	read	reader-service		comment
+maarse-service/src/core.rs	clean_old_files	1	function	1f3d9c9c2cbc	1f0069aea77f	read	reader-service		comment
+maarse-service/src/core.rs	client_url	1	function	e15a026d8c00	6364ce441cd8	read	reader-service		comment
+maarse-service/src/core.rs	data_dir	1	function	303d0ca16770	9eeb0cfffec5	read	reader-service		comment
+maarse-service/src/core.rs	first_free_port	1	function	44e57f760e51	521ab30c7cda	read	reader-service		comment
+maarse-service/src/core.rs	handle	1	function	9f6348bddc9b	0e72acf46b12	read	reader-service		comment
+maarse-service/src/core.rs	http_addr	1	function	1af6ae2250b9	cd742daa6c60	read	reader-service		comment
+maarse-service/src/core.rs	icacls	1	function	3fe4937adfa3	ba8181afe40c	read	reader-service		comment
+maarse-service/src/core.rs	impl State	1	type	af486990ee24	cce37b11e127	read	reader-service		not needed
+maarse-service/src/core.rs	init_first_run	1	function	efc8f1b65e29	f6d1aaef1bdb	read	reader-service		comment
+maarse-service/src/core.rs	install_dir	1	function	3a6d19af9cd7	995835f57a88	read	reader-service		comment
+maarse-service/src/core.rs	log_dir	1	function	780a70a867c0	b5f71a4ea361	read	reader-service		comment
+maarse-service/src/core.rs	log_line	1	function	286918f89b4c	ee35ac1ee5d5	read	reader-service		comment
+maarse-service/src/core.rs	request_stop	1	function	f469b3ab3bc9	347f6b63d724	read	reader-service		comment
+maarse-service/src/core.rs	root_dir	1	function	67c56bf7c6f5	6650bbb1ca72	read	reader-service		comment
+maarse-service/src/core.rs	set_state	1	function	1f4c9722b3b0	90feba8cd31d	read	reader-service		comment
+maarse-service/src/core.rs	shutdown	1	function	2cc2860a8e08	58ac3f615464	read	reader-service		comment
+maarse-service/src/core.rs	spawn_host	1	function	f3263f0727ee	c6aa718989ce	read	reader-service		comment
+maarse-service/src/core.rs	start	1	function	087790d49400	931835ee95f7	read	reader-service		comment
+maarse-service/src/core.rs	start_supervisor	1	function	de01e7cfcefb	d7a933b05f30	read	reader-service		comment
+maarse-service/src/core.rs	status	1	function	c034c1d45863	2e8ed116f2a7	read	reader-service		comment
+maarse-service/src/core.rs	stop_host	1	function	e694c53cad9a	490ce9436234	read	reader-service		comment
+maarse-service/src/core.rs	stop_host_and_wait	1	function	f8e7dc865ce2	a2d4021cbb16	read	reader-service		comment
+maarse-service/src/core.rs	supervise	1	function	239a599c2567	2a24bd7e12e3	read	reader-service		comment
+maarse-service/src/core.rs	swap_files	1	function	f5cb5972199a	e0b3abfe8c73	read	reader-service		comment
+maarse-service/src/core.rs	tests	1	module	cf3d9d7d08a0	8cc56f39fcda	read	reader-service		not needed	Tests of the port choice.
+maarse-service/src/core.rs	tests::a_chosen_port_is_left_alone	1	function	f41856806397	1d84b2a5501e	read	reader-service		not needed	A chosen port is kept.
+maarse-service/src/core.rs	tests::picks_the_first_free_port	1	function	32240f0c3202	4474fb1e18f0	read	reader-service		not needed	The first free port is picked.
+maarse-service/src/core.rs	wait_for_stop	1	function	64a08c8cd5a7	e793c6872771	read	reader-service		comment
+maarse-service/src/core.rs	web_up	1	function	1a7824fe3f27	d34af1a94a91	read	reader-service		comment
+maarse-service/src/install.rs	<top>	1	top	d863cbb805bd	44cd2a965896	read	reader-service		comment
+maarse-service/src/install.rs	CREATE_NO_WINDOW	1	const	759f4cf394fd	3000593a8a00	read	reader-service		not needed
+maarse-service/src/install.rs	install	1	function	043a8167594c	f8a4458d4d2d	read	reader-service		comment
+maarse-service/src/install.rs	uninstall	1	function	8f576f5eb01b	6a27a9ad8586	read	reader-service		comment
+maarse-service/src/ipc.rs	<top>	1	top	0640747f2e65	4164312cab61	read	reader-service		comment
+maarse-service/src/ipc.rs	PIPE	1	const	4699caf997bb	ed6d18b35ad2	read	reader-service		comment
+maarse-service/src/ipc.rs	SERVICE_NAME	1	const	cfa30ce8d00e	f3d9217ff4e6	read	reader-service		not needed
+maarse-service/src/ipc.rs	Status	1	type	7c25383e6002	a7c2381305ea	read	reader-service		comment
+maarse-service/src/ipc.rs	UpdateInfo	1	type	150d81750ad0	ce305d8707e9	read	reader-service		comment
+maarse-service/src/ipc.rs	read_answer	1	function	2e97d34d7c0f	e63dc584fef0	read	reader-service		comment
+maarse-service/src/ipc.rs	request	1	function	4b07f26d4939	945b827ccb5a	read	reader-service		comment
+maarse-service/src/ipc.rs	tests	1	module	c535184ba5d5	8cc56f39fcda	read	reader-service		not needed	Tests of the pipe protocol.
+maarse-service/src/ipc.rs	tests::Disconnected	1	type	bedac67be2e7	0ebd1140a223	read	reader-service		not needed	Test reader that ends like a disconnected pipe.
+maarse-service/src/ipc.rs	tests::Disconnected::read	1	function	be65d608d7b8	089f8530b48d	read	reader-service		not needed	Gives the data, then end or error 233.
+maarse-service/src/ipc.rs	tests::answer_survives_a_disconnected_pipe	1	function	789e32fd2397	2138294e2c45	read	reader-service		not needed	The answer survives a disconnected pipe.
+maarse-service/src/ipc.rs	tests::impl Read for Disconnected	1	type	1c0f9a91d2a5	29a1205accc6	read	reader-service		not needed	Read for the test reader.
+maarse-service/src/ipc.rs	tests::status_round_trips	1	function	28534dcedeb5	afa1a709a8f7	read	reader-service		not needed	Status survives JSON and missing fields default.
+maarse-service/src/lib.rs	<top>	1	top	04753082eb8d	195895e72ad2	read	reader-service		comment
+maarse-service/src/main.rs	<top>	1	top	199b58253b16	84ce55f02d72	read	reader-service		comment
+maarse-service/src/main.rs	main	1	function	8cc9fe998d47	45d8259a5752	read	reader-service		comment
+maarse-service/src/main.rs	main	2	function	de67cbc9d510	a0b102363a97	read	reader-service		comment
+maarse-service/src/pipe.rs	<top>	1	top	d01e2cae04b9	8bd2ba87f9d8	read	reader-service		comment
+maarse-service/src/pipe.rs	SDDL	1	const	57a1ca752800	028dc5c17916	read	reader-service		comment
+maarse-service/src/pipe.rs	serve_one	1	function	f33cfbddf4f7	f2c9a412b2dc	read	reader-service		comment
+maarse-service/src/pipe.rs	spawn_server	1	function	c69aee41425b	e354a0c6afa4	read	reader-service		comment
+maarse-service/src/pipe.rs	wide	1	function	68a03e3843ee	906fb3ee8c5e	read	reader-service		comment
+maarse-service/src/svc.rs	<top>	1	top	2ce15151f9c1	e759445e4356	read	reader-service		comment
+maarse-service/src/svc.rs	run	1	function	c44339606288	b8b79e24ab44	read	reader-service		comment
+maarse-service/src/svc.rs	run_console	1	function	308a97b2cee8	2eaaeb9cf591	read	reader-service		comment
+maarse-service/src/svc.rs	run_service	1	function	939521442709	fc928eb67e4b	read	reader-service		comment
+maarse-service/src/svc.rs	service_main	1	function	c7b1303f5ed8	f1128ba1633a	read	reader-service		comment
+maarse-service/src/svc.rs	status	1	function	90155dfcb082	d2091ebfd545	read	reader-service		comment
+maarse-service/src/tray_guard.rs	<top>	1	top	0f59cd1fc237	f98902843aa7	read	reader-service		comment
+maarse-service/src/tray_guard.rs	EVERY	1	const	458f32ca0958	442576dcbd57	read	reader-service		comment
+maarse-service/src/tray_guard.rs	NO_SESSION	1	const	f391d1cd7223	c2a05d3d4706	read	reader-service		comment
+maarse-service/src/tray_guard.rs	launch_for	1	function	03e59334af78	2059e06b13d9	read	reader-service		comment
+maarse-service/src/tray_guard.rs	spawn	1	function	70d8e261c4cf	f1bb4415d5cd	read	reader-service		comment
+maarse-service/src/tray_guard.rs	tray_running_in	1	function	129b10273d2c	16e29112a7e6	read	reader-service		comment
+maarse-service/src/tray_guard.rs	wide	1	function	46ffcdc9e777	c1f883a3a52b	read	reader-service		comment
+maarse-service/src/update.rs	<top>	1	top	167b05ee07eb	6f8e4451a1ff	read	reader-service		comment
+maarse-service/src/update.rs	ASSET	1	const	f5430159a565	3622f2dccd0f	read	reader-service		not needed
+maarse-service/src/update.rs	REPO	1	const	9a7c75d064c6	635f0164c01b	read	reader-service		comment
+maarse-service/src/update.rs	Release	1	type	a5bf6c1d81eb	95cd3cbf4dd1	read	reader-service		comment
+maarse-service/src/update.rs	SIG	1	const	6a72d0371223	8372e7969e6b	read	reader-service		not needed
+maarse-service/src/update.rs	SUMS	1	const	7503df3243d1	077e3e7c5d64	read	reader-service		not needed
+maarse-service/src/update.rs	curl	1	function	cdcaaa9583f8	4ddd8329b64d	read	reader-service		comment
+maarse-service/src/update.rs	download_verified	1	function	7741125aac88	66291ed1b1c0	read	reader-service		comment
+maarse-service/src/update.rs	fetch_latest	1	function	f6ea790c0b87	f7aa972fd7a8	read	reader-service		comment
+maarse-service/src/update.rs	hex	1	function	76478bd3753e	155aa6a211a2	read	reader-service		comment
+maarse-service/src/update.rs	is_newer	1	function	27c75322ca9d	7f2c6a8819aa	read	reader-service		comment
+maarse-service/src/update.rs	parse_release	1	function	b9c4a5478f3a	8bbb4aa3cd67	read	reader-service		comment
+maarse-service/src/update.rs	parse_sig	1	function	6605a46c61b4	f2e6b236a434	read	reader-service		comment
+maarse-service/src/update.rs	parse_version	1	function	1a6552ce7139	caffd105cbff	read	reader-service		comment
+maarse-service/src/update.rs	release_key	1	function	811986e7412b	208328f77fec	read	reader-service		comment
+maarse-service/src/update.rs	tests	1	module	37f652b02105	bcf2f877f438	read	reader-service		not needed	Tests of versions, release parsing and the signature check.
+maarse-service/src/update.rs	tests::only_a_correctly_signed_package_passes	1	function	59237229518c	cc85bc753ad5	read	reader-service		not needed	Only a correctly signed, unchanged package passes.
+maarse-service/src/update.rs	tests::release_needs_all_three_windows_files	1	function	29851475bed2	16b31eed84f7	read	reader-service		not needed	A release needs all three Windows files over https.
+maarse-service/src/update.rs	tests::signed	1	function	4da4d4e0e89d	9e19b5f7dfc2	read	reader-service		not needed	Builds a signed checksum list for a test package.
+maarse-service/src/update.rs	tests::versions_compare_as_numbers	1	function	01a9c293dc35	5841c588128b	read	reader-service		not needed	Versions compare as numbers.
+maarse-service/src/update.rs	verify_package	1	function	d77ddf678d1e	ed6fc9244026	read	reader-service		comment

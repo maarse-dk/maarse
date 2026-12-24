@@ -16,6 +16,7 @@
 
 namespace radiosettings {
 
+// True for a bandwidth (Hz) the radio offers.
 inline bool validBandwidthHz(uint32_t bw_hz) {
   static const uint32_t allowed[] = {7800, 10400, 15600, 20800, 31250, 41700, 62500, 125000, 250000, 500000};
   for (uint32_t a : allowed) if (a == bw_hz) return true;
@@ -55,6 +56,7 @@ inline bool parse(const std::string& text, LoRaParams& out) {
   return true;
 }
 
+// True when two settings have the same frequency, bandwidth, spreading factor, coding rate and power (preamble not compared).
 inline bool same(const LoRaParams& a, const LoRaParams& b) {
   return a.freq_hz == b.freq_hz && a.bw_hz == b.bw_hz && a.sf == b.sf && a.cr == b.cr && a.tx_power == b.tx_power;
 }

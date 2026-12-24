@@ -26,6 +26,7 @@
 
 namespace cfg {
 
+// Escapes a text for use inside a JSON string (bytes above 0x7F are copied as they are).
 inline std::string jsonEscape(const std::string& s) {
   std::string out;
   out.reserve(s.size() + 8);
@@ -64,6 +65,7 @@ inline bool looksLikeJson(const std::string& s) {
   return depth == 0 && !inString && (s[b - 1] == '}' || s[b - 1] == ']');
 }
 
+// Removes surrounding white space and trailing NUL bytes.
 inline std::string trimJson(const std::string& s) {
   size_t a = 0, b = s.size();
   while (a < b && (s[a] == ' ' || s[a] == '\n' || s[a] == '\r' || s[a] == '\t')) a++;
@@ -71,10 +73,13 @@ inline std::string trimJson(const std::string& s) {
   return s.substr(a, b - a);
 }
 
+// Runs the dashboard's request files against the gateway and keeps its status file; not thread safe.
 class Manager {
 public:
+  // Whether the radio is hybrid gateway firmware: not known yet, yes, or a plain modem.
   enum Hybrid { UNKNOWN, YES, NO };
 
+  // Works in <folder>, with request files in gateway-<gateway>-rpc.
   Manager(Client& client, std::filesystem::path folder, std::string gateway)
       : _c(client), _folder(std::move(folder)), _gateway(std::move(gateway)) {
     _rpc = _folder / ("gateway-" + _gateway + "-rpc");
@@ -82,15 +87,20 @@ public:
 
   // Firmware update requests ("ota-start", "ota-keep", "ota-revert", "ota-stop"): the answer is a complete reply JSON.
   using OtaHandler = std::function<std::string(const std::string& op, const std::string& data, bool link, uint64_t now, uint64_t unixNow)>;
+  // Sets who answers the "ota-" requests.
   void setOtaHandler(OtaHandler handler) { _ota = std::move(handler); }
 
+  // What is known about the radio's firmware.
   Hybrid hybrid() const { return _hybrid; }
+  // True while a setting is applied on trial and not yet confirmed or reverted.
   bool trialActive() const { return _trial.active; }
 
+  // The radio link is up: polls the status at once, fetches the schema again and writes the status file.
   void onConnected(uint64_t now, uint64_t unixNow) {
     _link = true; _connects++; _nextPoll = now; _schemaPending = true; _failures = 0;
     writeStatus(unixNow);
   }
+  // The radio link is gone: fails every pending request and writes the status file.
   void onLost(uint64_t now, uint64_t unixNow) {
     _link = false;
     _c.linkLost(now);
@@ -108,16 +118,21 @@ public:
 
   // Exposed for the tests.
   std::filesystem::path rpcFolder() const { return _rpc; }
+  // Path of the status file hybrid-<gateway>.json.
   std::filesystem::path statusFile() const { return _folder / ("hybrid-" + _gateway + ".json"); }
+  // Path of the cached settings schema of this gateway.
   std::filesystem::path schemaFile() const { return _folder / ("gateway-" + _gateway + "-schema.json"); }
 
 private:
+  // A setting on trial: when it began, the connect count then, and whether the worker confirms it.
   struct Trial { bool active = false; uint64_t startedAt = 0; uint32_t connectsAtStart = 0; bool autoConfirm = false; };
 
+  // Reads a whole file; an unreadable file gives an empty text.
   static std::string readWhole(const std::filesystem::path& p) {
     std::ifstream in(p, std::ios::binary);
     return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
   }
+  // Writes the text to a .new file and renames it over the target; errors are ignored and the old file stays.
   static void writeAtomic(const std::filesystem::path& target, const std::string& text) {
     auto tmp = target; tmp += ".new";
     {
@@ -130,6 +145,7 @@ private:
     if (e) std::filesystem::remove(tmp, e);
   }
 
+  // Asks the radio for STATUS and sets the next poll: 4000 ms while unknown, 10000 ms for a hybrid gateway, 60000 ms for a plain modem.
   void poll(uint64_t now, uint64_t unixNow, bool modemAlive) {
     _nextPoll = now + (_hybrid == NO ? 60000 : (_hybrid == UNKNOWN ? 4000 : 10000));
     _c.request(STATUS, "", [this, unixNow, modemAlive](const Result& r) {
@@ -137,6 +153,7 @@ private:
     }, now, 3000, 1);
   }
 
+  // Takes in a STATUS answer (schema fetch and trial confirm follow) and writes the status file; an unsupported answer, or three failures from a live modem not yet seen as hybrid, mark it as plain.
   void onStatus(const Result& r, uint64_t unixNow, bool modemAlive) {
     if (r.ok) {
       _failures = 0;
@@ -156,6 +173,7 @@ private:
     writeStatus(unixNow);
   }
 
+  // Fetches the settings schema and caches it in the schema file when the reply looks like JSON.
   void fetchSchema(uint64_t) {
     _schemaPending = false;
     _c.request(SCHEMA, "", [this](const Result& r) {
@@ -175,6 +193,7 @@ private:
     }, _lastNow, 4000, 2);
   }
 
+  // Writes link, firmware kind, trial state, last error and the latest STATUS reply to the status file.
   void writeStatus(uint64_t unixNow) {
     std::ostringstream o;
     o << "{\"updated\":" << unixNow << ",\"hybrid\":\"" << (_hybrid == YES ? "yes" : _hybrid == NO ? "no" : "unknown")
@@ -189,12 +208,14 @@ private:
     writeAtomic(statusFile(), o.str());
   }
 
+  // Builds a failed reply as JSON, with one extra boolean field when flag is given.
   static std::string replyError(const std::string& text, const char* flag = nullptr) {
     std::string s = "{\"ok\":false,\"error\":\"" + jsonEscape(text) + "\"";
     if (flag) s += std::string(",\"") + flag + "\":true";
     return s + "}";
   }
 
+  // Takes the request files in name order and runs them; removes answers and drops requests older than 60 s.
   void scan(uint64_t now, uint64_t unixNow) {
     std::error_code e;
     if (!std::filesystem::is_directory(_rpc, e)) { std::filesystem::create_directories(_rpc, e); return; }
@@ -218,10 +239,12 @@ private:
     }
   }
 
+  // Writes the reply file rep-<stem>.json.
   void answer(const std::string& stem, const std::string& json) {
     writeAtomic(_rpc / ("rep-" + stem + ".json"), json);
   }
 
+  // Parses one request file (operation, flags, data), refuses what cannot run and queues the rest to the radio; the reply file is written when the radio answers. A trial SET that loses the link counts as applied.
   void handle(const std::string& stem, const std::string& text, uint64_t now, uint64_t unixNow) {
     _lastNow = now;
     const auto n1 = text.find('\n');
@@ -278,6 +301,7 @@ private:
     }, now, timeout, attempts);
   }
 
+  // Records that a setting is on trial and writes the status file.
   void startTrial(uint64_t unixNow, bool autoConfirm) {
     _trial.active = true; _trial.startedAt = unixNow; _trial.connectsAtStart = _connects; _trial.autoConfirm = autoConfirm;
     writeStatus(unixNow);

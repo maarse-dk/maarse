@@ -17,14 +17,17 @@
 
 #define PUBLIC_GROUP_PSK  "izOH6cXN6mrJ5e26oRXNcg=="
 
+// Wall clock in seconds for MeshCore.
 uint32_t SystemRTC::getCurrentTime() { return (uint32_t)time(nullptr); }
 
+// Random bytes from the operating system; aborts the program when there are none.
 void SystemRNG::random(uint8_t* dest, size_t sz) {
   if (!portable::randomBytes(dest, sz)) {
     std::abort();
   }
 }
 
+// Name of an advert type.
 static const char* typeName(uint8_t type) {
   if (type == ADV_TYPE_CHAT) return "Chat";
   if (type == ADV_TYPE_REPEATER) return "Repeater";
@@ -33,6 +36,7 @@ static const char* typeName(uint8_t type) {
   return "??";
 }
 
+// The local time of day as HH:MM:SS, for the log.
 static std::string ts() {
   time_t t = time(nullptr); char b[16];
   strftime(b, sizeof(b), "%H:%M:%S", localtime(&t));
@@ -42,6 +46,7 @@ static std::string ts() {
 // ------------------------------------------------------------ persistence
 // same on-disk record layout as simple_secure_chat's /contacts file
 
+// Reads the contacts file until it ends, a record is short or the contact table is full.
 void VirtualNode::loadContacts() {
   FILE* f = fopen(path("contacts").c_str(), "rb");
   if (!f) return;
@@ -64,6 +69,7 @@ void VirtualNode::loadContacts() {
   fclose(f);
 }
 
+// Writes all contacts to the contacts file, overwriting it in place.
 void VirtualNode::saveContacts() {
   FILE* f = fopen(path("contacts").c_str(), "wb");
   if (!f) return;
@@ -83,6 +89,7 @@ void VirtualNode::saveContacts() {
   fclose(f);
 }
 
+// Writes the node preferences file.
 void VirtualNode::savePrefs() {
   FILE* f = fopen(path("node_prefs").c_str(), "wb");
   if (f) { fwrite(&_prefs, sizeof(_prefs), 1, f); fclose(f); }
@@ -104,6 +111,7 @@ bool VirtualNode::saveIdentity(mesh::LocalIdentity& identity) {
   return true;
 }
 
+// Takes over another MeshCore private key (first word, hex) and then the listed contacts ("key type flags [name in hex]" per line). The old key is kept in identity.previous. Returns an error text, or empty on success.
 std::string VirtualNode::importIdentity(const std::string& request, const std::function<bool(const uint8_t*)>& taken, unsigned& added) {
   std::istringstream lines(request);
   std::string hex;
@@ -156,6 +164,7 @@ std::string VirtualNode::importIdentity(const std::string& request, const std::f
   return "";
 }
 
+// Prepares the node in its folder: loads or creates identity and preferences, loads contacts and joins the public channel. False when the folder or identity cannot be used.
 bool VirtualNode::begin(const std::string& data_dir, const char* default_name, bool service) {
   _dir = data_dir;
   _service = service;
@@ -195,12 +204,14 @@ bool VirtualNode::begin(const std::string& data_dir, const char* default_name, b
 
 // ------------------------------------------------------------ mesh callbacks
 
+// Logs a heard advert and saves the contacts.
 void VirtualNode::onDiscoveredContact(ContactInfo& contact, bool is_new, uint8_t path_len, const uint8_t* path) {
   printf("%s [%s] ADVERT %s: %s (%s), hops=%d\n", ts().c_str(), tag(), is_new ? "new" : "upd",
          contact.name, typeName(contact.type), path_len & 63);
   saveContacts();
 }
 
+// Logs a new path to a contact and saves the contacts.
 void VirtualNode::onContactPathUpdated(const ContactInfo& contact) {
   printf("%s [%s] PATH to %s, path_len=%d\n", ts().c_str(), tag(), contact.name, (int)contact.out_path_len);
   saveContacts();
@@ -215,6 +226,7 @@ uint32_t pathHash(const mesh::Packet* pkt, unsigned index) {
   return hash;
 }
 
+// A path hash as hex, two digits per byte.
 std::string hashText(uint32_t hash, unsigned size) {
   char text[9];
   snprintf(text, sizeof(text), "%0*x", static_cast<int>(size * 2), static_cast<unsigned>(hash));
@@ -234,6 +246,7 @@ std::string receivedRoute(mesh::Packet* pkt) {
 }
 }  // namespace
 
+// Marks sent messages whose acknowledgement arrived; always returns NULL.
 ContactInfo* VirtualNode::processAck(const uint8_t* data) {
   for (auto& sent : _sent) {
     if (sent.ack && !sent.delivered && memcmp(data, &sent.ack, 4) == 0) { sent.delivered = true; _sentDirty = true; }
@@ -245,6 +258,7 @@ ContactInfo* VirtualNode::processAck(const uint8_t* data) {
   return NULL;
 }
 
+// Logs a direct message and adds it to that contact's history.
 void VirtualNode::onMessageRecv(const ContactInfo& from, mesh::Packet* pkt, uint32_t sender_timestamp, const char* text) {
   printf("%s [%s] MSG (%s) from %s: %s\n", ts().c_str(), tag(), pkt->isRouteDirect() ? "DIRECT" : "FLOOD", from.name, text);
   fflush(stdout);
@@ -255,6 +269,7 @@ void VirtualNode::onMessageRecv(const ContactInfo& from, mesh::Packet* pkt, uint
   logMessage("direct-" + key, false, sender_timestamp, text, std::string(), receivedRoute(pkt));
 }
 
+// Logs a channel message and adds it to the history of the channel; unknown channels are ignored.
 void VirtualNode::onChannelMessageRecv(const mesh::GroupChannel& channel, mesh::Packet* pkt, uint32_t timestamp, const char* text) {
   printf("%s [%s] PUBLIC (%s, hops %d): %s\n", ts().c_str(), tag(), pkt->isRouteDirect() ? "direct" : "flood",
          pkt->getPathHashCount(), text);
@@ -291,6 +306,7 @@ std::string VirtualNode::receivedArea(const mesh::Packet* pkt) const {
   return "?";
 }
 
+// Appends one line to the conversation's history file, the text in hex; only in service mode.
 void VirtualNode::logMessage(const std::string& conversation, bool outgoing, uint32_t timestamp, const char* message, const std::string& area,
                              const std::string& route) {
   if (!_service) return;
@@ -306,6 +322,7 @@ void VirtualNode::logMessage(const std::string& conversation, bool outgoing, uin
   }
 }
 
+// Sets the joined channels from channels.txt ("name key" per line) when the file has changed.
 void VirtualNode::reloadChannels() {
   std::ifstream file(path("channels.txt"), std::ios::binary);
   const std::string config((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
@@ -362,7 +379,7 @@ bool VirtualNode::regionKey(const std::string& region, std::array<uint8_t, 16>& 
 }
 
 // The transport code of a packet for a region key (HMAC-SHA256 of the payload type and payload, as
-// MeshCore's TransportKey::calcTransportCode); codes 0000 and FFFF are reserved.
+// MeshCore computes it); codes 0000 and FFFF are reserved.
 uint16_t VirtualNode::transportCode(const mesh::Packet* pkt, const std::array<uint8_t, 16>& key) {
   uint16_t code = 0;
   SHA256 sha;
@@ -429,6 +446,7 @@ void VirtualNode::floodOut(mesh::Packet* pkt, uint32_t delay_millis) {
   }
 }
 
+// Sends to a joined channel by name; false when there is none or it cannot be queued.
 bool VirtualNode::sendNamedChannel(const std::string& name, const char* message) {
   for (int index = 1; index < MAX_GROUP_CHANNELS; ++index) {
     ChannelDetails details{};
@@ -437,10 +455,12 @@ bool VirtualNode::sendNamedChannel(const std::string& name, const char* message)
   return false;
 }
 
+// Sends to the public channel; false when it cannot be queued.
 bool VirtualNode::sendPublic(const char* message) {
   return _public && sendChannelMessage(*_public, "public", message);
 }
 
+// Floods "name: message" to a channel in its area, tracks which repeaters pass it on and adds it to the history.
 bool VirtualNode::sendChannelMessage(const ChannelDetails& details, const std::string& conversation, const char* message) {
   uint8_t temp[5 + MAX_TEXT_LEN + 1];
   const uint32_t timestamp = getRTCClock()->getCurrentTime();
@@ -468,6 +488,7 @@ bool VirtualNode::sendChannelMessage(const ChannelDetails& details, const std::s
   return true;
 }
 
+// Sends a direct message to a contact given as a 64 character hex key; failures are written to the conversation's -error.txt file.
 void VirtualNode::sendDirect(const std::string& contact, const char* message) {
   uint8_t key[PUB_KEY_SIZE];
   if (contact.size() != 2 * PUB_KEY_SIZE || !mesh::Utils::fromHex(key, PUB_KEY_SIZE, contact.c_str())) return;
@@ -496,6 +517,7 @@ void VirtualNode::sendDirect(const std::string& contact, const char* message) {
   logMessage(conversation, true, timestamp, message);
 }
 
+// Keeps the last 40 sent messages for delivery and repeater tracking.
 void VirtualNode::trackSent(const Sent& sent) {
   if (!_service) return;
   if (_sent.size() >= 40) _sent.erase(_sent.begin());
@@ -529,6 +551,7 @@ void VirtualNode::logRx(mesh::Packet* packet, int, float) {
   }
 }
 
+// Rewrites the -heard.txt file of every conversation with tracked messages.
 void VirtualNode::publishSent() {
   std::vector<std::string> done;
   for (const auto& first : _sent) {
@@ -550,6 +573,7 @@ void VirtualNode::publishSent() {
   _sentPublishedAt = millis();
 }
 
+// The contact's public key as lower case hex.
 static std::string contactKey(const ContactInfo& contact) {
   char hex[PUB_KEY_SIZE * 2 + 1];
   mesh::Utils::toHex(hex, contact.id.pub_key, PUB_KEY_SIZE);
@@ -558,6 +582,7 @@ static std::string contactKey(const ContactInfo& contact) {
   return key;
 }
 
+// Writes the text shown for a repeater to repeater-<key>.txt and raises the number in its .seq file.
 void VirtualNode::publishRepeater(const std::string& key, const char* text) {
   if (FILE* seq = fopen(path(("repeater-" + key + ".seq").c_str()).c_str(), "wb")) { fprintf(seq, "%u", ++_repeaterSeq); fclose(seq); }
   const auto name = path(("repeater-" + key + ".txt").c_str());
@@ -568,6 +593,7 @@ void VirtualNode::publishRepeater(const std::string& key, const char* text) {
   }
 }
 
+// Logs in to a repeater or room (login, value is the password) or sends it an admin command; a node only heard in a scan is added as a contact first. Answers and refusals go to the repeater's file.
 void VirtualNode::repeaterRequest(bool login, const std::string& key, const char* value) {
   uint8_t bytes[PUB_KEY_SIZE];
   if (key.size() != 2 * PUB_KEY_SIZE || !std::all_of(key.begin(), key.end(), [](unsigned char c) { return std::isxdigit(c); }) ||
@@ -614,6 +640,7 @@ void VirtualNode::repeaterRequest(bool login, const std::string& key, const char
 }
 
 // ---- binary requests: status, telemetry, access list
+// One text line per reading of a Cayenne LPP telemetry answer; stops at an unknown type or a short value.
 static std::string lppText(const uint8_t* d, size_t n) {
   // Cayenne LPP as MeshCore sensors send it: channel, type, value. One "<channel> <label> <value>" line each.
   std::string out;
@@ -670,6 +697,7 @@ static std::string lppText(const uint8_t* d, size_t n) {
   return out;
 }
 
+// Writes the answer to a status, telemetry or access list request to repeater-<key>-<kind>.txt.
 void VirtualNode::publishRequestResult(const std::string& kind, const std::string& body) {
   const auto name = path(("repeater-" + _repeaterKey + "-" + kind + ".txt").c_str());
   const auto temporary = name + ".new";
@@ -679,6 +707,7 @@ void VirtualNode::publishRequestResult(const std::string& kind, const std::strin
   }
 }
 
+// Asks the logged in repeater for status, telemetry or (administrators only) its access list; the answer goes to the file of that kind.
 void VirtualNode::repeaterData(const std::string& key, const std::string& kind) {
   uint8_t bytes[PUB_KEY_SIZE];
   if (key.size() != 2 * PUB_KEY_SIZE || !mesh::Utils::fromHex(bytes, PUB_KEY_SIZE, key.c_str())) return;
@@ -707,6 +736,7 @@ void VirtualNode::repeaterData(const std::string& key, const std::string& kind) 
   _requestDeadline = millis() + timeout + 4000;
 }
 
+// Takes the answer to a pending request and writes it as text, or the answer to a login, which decides administrator or guest for 10 minutes.
 void VirtualNode::onContactResponse(const ContactInfo& contact, const uint8_t* data, uint8_t len) {
   if (_requestPending && !_repeaterPending && contactKey(contact) == _repeaterKey && len >= 4 && memcmp(data, &_requestTag, 4) == 0) {
     _requestPending = false;
@@ -758,20 +788,24 @@ void VirtualNode::onContactResponse(const ContactInfo& contact, const uint8_t* d
   publishRepeater(_repeaterKey, _repeaterAdmin ? "Administrator login accepted." : _repeaterGuest ? "Guest login accepted. Status and sensor readings are available; settings need the administrator password." : "Login was not accepted.");
 }
 
+// Shows a command reply from the repeater where the administrator is logged in.
 void VirtualNode::onCommandDataRecv(const ContactInfo& contact, mesh::Packet*, uint32_t, const char* text) {
   if (_repeaterAdmin && contactKey(contact) == _repeaterKey) publishRepeater(_repeaterKey, text);
 }
 
+// Time to wait for an acknowledgement of a flooded packet, from its airtime.
 uint32_t VirtualNode::calcFloodTimeoutMillisFor(uint32_t pkt_airtime_millis) const {
   return SEND_TIMEOUT_BASE_MILLIS + (FLOOD_SEND_TIMEOUT_FACTOR * pkt_airtime_millis);
 }
 
+// Time to wait for an acknowledgement of a routed packet, from airtime and hop count.
 uint32_t VirtualNode::calcDirectTimeoutMillisFor(uint32_t pkt_airtime_millis, uint8_t path_len) const {
   uint8_t path_hash_count = path_len & 63;
   return SEND_TIMEOUT_BASE_MILLIS +
          ((pkt_airtime_millis * DIRECT_SEND_PERHOP_FACTOR + DIRECT_SEND_PERHOP_EXTRA_MILLIS) * (path_hash_count + 1));
 }
 
+// Reports a direct message that was not acknowledged in time.
 void VirtualNode::onSendTimeout() {
   // simple_secure_chat's processAck() returns NULL (TODO upstream), so the base class
   // still fires the timeout after a successful ACK. Only report a real miss.
@@ -782,12 +816,14 @@ void VirtualNode::onSendTimeout() {
 
 // ------------------------------------------------------------ UI
 
+// Prints the node's name and public key.
 void VirtualNode::showWelcome() {
   printf("[%s] node ready, public key: ", tag());
   mesh::Utils::printHex(Serial, self_id.pub_key, PUB_KEY_SIZE);
   printf("\n");
 }
 
+// Sends the node's advert, with position when set, flooded or to direct neighbours only.
 void VirtualNode::sendSelfAdvert(bool flood) {
   auto pkt = (_prefs.node_lat != 0 || _prefs.node_lon != 0)
                  ? createSelfAdvert(_prefs.node_name, _prefs.node_lat, _prefs.node_lon)
@@ -797,6 +833,7 @@ void VirtualNode::sendSelfAdvert(bool flood) {
   printf("[%s] advert sent (%s)\n", tag(), flood ? "flood" : "zero hop");
 }
 
+// Prints one contact in the console list.
 void VirtualNode::onContactVisit(const ContactInfo& contact) {
   if (contact.type == ADV_TYPE_NONE || !contact.name[0]) return;  // skip reserved anon slots
   char tmp[40];
@@ -805,6 +842,7 @@ void VirtualNode::onContactVisit(const ContactInfo& contact) {
   printf("   %-24s %-8s %s\n", contact.name, typeName(contact.type), tmp);
 }
 
+// Imports a meshcore:// contact card.
 void VirtualNode::importCard(const char* command) {
   while (*command == ' ') command++;
   if (memcmp(command, "meshcore://", 11) == 0) {
@@ -818,6 +856,7 @@ void VirtualNode::importCard(const char* command) {
   printf("   error: invalid format\n");
 }
 
+// Runs one console command for this node (send, public, list, to, advert, reset path, card, import, set, scan, heard, whoami).
 void VirtualNode::handleCommand(const char* command) {
   while (*command == ' ') command++;
 
@@ -882,19 +921,21 @@ void VirtualNode::handleCommand(const char* command) {
 }
 
 // ------------------------------------------------------------ scan / heard
-// Uses the official zero-hop node discovery (same packets as companion_radio's
-// discovery screen and simple_repeater's responder):
+// Uses the official zero-hop node discovery (same packets as the MeshCore companion radio's
+// discovery screen and simple repeater's responder):
 //   REQ : CONTROL  [0x80|prefix_only] [filter] [tag:4] ([since:4])
-//   RESP: CONTROL  [0x90|node_type] [snr_x4 as heard by responder] [tag:4] [pubkey:8|32]
+//   RESP: CONTROL  [0x90|node type] [SNR x4 as heard by responder] [tag:4] [pubkey:8|32]
 #define CTL_TYPE_NODE_DISCOVER_REQ   0x80
 #define CTL_TYPE_NODE_DISCOVER_RESP  0x90
 
+// The name of a key from the heard list or the contacts, else empty.
 std::string VirtualNode::nameFor(const uint8_t* pub_key) {
   for (auto& h : _heard) if (memcmp(h.pub_key, pub_key, PUB_KEY_SIZE) == 0 && h.name[0]) return h.name;
   ContactInfo* c = lookupContactByPubKey(pub_key, PUB_KEY_SIZE);
   return c ? c->name : "";
 }
 
+// Notes every valid advert from others in the heard list, then lets MeshCore handle the contact.
 void VirtualNode::onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, uint32_t timestamp, const uint8_t* app_data, size_t app_data_len) {
   AdvertDataParser parser(app_data, (uint8_t)app_data_len);
   if (parser.isValid() && !id.matches(self_id)) {
@@ -913,6 +954,7 @@ void VirtualNode::onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, u
   BaseChatMesh::onAdvertRecv(packet, id, timestamp, app_data, app_data_len);  // keep normal contact handling
 }
 
+// Collects answers to the node's own running scan, matched by its random tag.
 void VirtualNode::onControlDataRecv(mesh::Packet* packet) {
   uint8_t type = packet->payload[0] & 0xF0;
   if (type != CTL_TYPE_NODE_DISCOVER_RESP || packet->payload_len < 6 + 8) return;
@@ -947,6 +989,7 @@ void VirtualNode::onControlDataRecv(mesh::Packet* packet) {
          typeName(r.type), r.pub_key[0], r.pub_key[1], r.pub_key[2], r.pub_key[3], n.c_str(), r.snr_out, r.snr_in, r.rssi);
 }
 
+// Starts a zero hop node discovery for secs seconds.
 void VirtualNode::startScan(int secs, uint8_t filter) {
   uint8_t data[6];
   data[0] = CTL_TYPE_NODE_DISCOVER_REQ;   // prefix_only = 0 -> responders send full public key
@@ -961,6 +1004,7 @@ void VirtualNode::startScan(int secs, uint8_t filter) {
   printf("[%s] scanning %d s for nearby nodes (zero hop discover)...\n", tag(), secs);
 }
 
+// Takes a new name, saves it and adverts it to the neighbours.
 void VirtualNode::renameTo(const char* name) {
   if (strncmp(_prefs.node_name, name, sizeof(_prefs.node_name)) == 0) return;
   StrHelper::strncpy(_prefs.node_name, name, sizeof(_prefs.node_name));
@@ -968,6 +1012,7 @@ void VirtualNode::renameTo(const char* name) {
   sendSelfAdvert(false);   // tell the neighbours the new name
 }
 
+// Starts a 10 s scan for the dashboard unless one is running.
 void VirtualNode::startServiceScan() {
   if (_scan_tag) return;
   startScan(10, 0xFF);
@@ -986,6 +1031,7 @@ void VirtualNode::publishScanState(bool active) {
   _scanPublishedAt = millis();
 }
 
+// Writes up to 100 scan answers to scan-results.txt and removes the scan request file.
 void VirtualNode::publishScan() {
   const auto temporary = path("scan-results.new");
   FILE* output = fopen(temporary.c_str(), "wb");
@@ -1003,6 +1049,7 @@ void VirtualNode::publishScan() {
   }
 }
 
+// Prints the answers of the scan.
 void VirtualNode::printScan() {
   printf("[%s] scan done: %zu node(s) answered\n", tag(), _scan.size());
   for (auto& r : _scan) {
@@ -1012,6 +1059,7 @@ void VirtualNode::printScan() {
   }
 }
 
+// Prints the heard nodes, nearest and strongest first.
 void VirtualNode::printHeard() {
   std::vector<Heard> v = _heard;
   std::sort(v.begin(), v.end(), [](const Heard& a, const Heard& b) {
@@ -1026,10 +1074,7 @@ void VirtualNode::printHeard() {
   }
 }
 
-// Publishes the nodes this node has heard and the names it knows, for the backbone server:
-//   heard.txt: <pubkey hex> <type> <hops> <snr> <rssi> <last seen unix time> <times heard> <name hex>
-//   names.txt: <pubkey hex> <name hex>      (heard nodes and contacts)
-// The names are hex so that any character is safe. Written at most every 10 seconds, only after a change.
+// Writes a text as lower case hex; `out` needs two bytes per character and the NUL.
 static void hexOf(char* out, const char* text) {
   static const char digits[] = "0123456789abcdef";
   size_t n = 0;
@@ -1037,6 +1082,10 @@ static void hexOf(char* out, const char* text) {
   out[n] = 0;
 }
 
+// Publishes the nodes this node has heard and the names it knows, for the backbone server:
+//   heard.txt: <pubkey hex> <type> <hops> <snr> <rssi> <last seen unix time> <times heard> <name hex>
+//   names.txt: <pubkey hex> <name hex>      (heard nodes and contacts)
+// The names are hex so that any character is safe. Written at most every 10 seconds, only after a change.
 void VirtualNode::publishNodes() {
   const auto write = [&](const char* name, const std::string& body) {
     const std::string target = path(name), temporary = target + ".new";
@@ -1067,6 +1116,7 @@ void VirtualNode::publishNodes() {
   write("names.txt", names);
 }
 
+// One turn of the node: runs MeshCore, publishes changed files and ends expired logins, requests and scans.
 void VirtualNode::loop() {
   BaseChatMesh::loop();
   // While a scan runs the list is published every second, so answers show up as they arrive.

@@ -19,6 +19,7 @@ const VERSION: &str = env!("MAARSE_RELEASE_VERSION");
 const UPDATES_ENABLED: bool = option_env!("MAARSE_VERSION").is_some();
 const CHECK_EVERY: Duration = Duration::from_secs(6 * 3600);
 
+/// What the service is doing with the host, as reported to the tray app.
 #[derive(Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 enum State {
@@ -29,6 +30,7 @@ enum State {
 }
 
 impl State {
+    /// The state's name in the pipe reply.
     fn name(v: u8) -> &'static str {
         match v {
             1 => "running",
@@ -51,28 +53,34 @@ static LAST_ERROR: Mutex<String> = Mutex::new(String::new());
 pub static CONSOLE: AtomicBool = AtomicBool::new(false);
 static STOP: (Mutex<bool>, Condvar) = (Mutex::new(false), Condvar::new());
 
+/// Records the service state.
 fn set_state(s: State) {
     STATE.store(s as u8, Ordering::SeqCst);
 }
 
 // ---- folders ----------------------------------------------------------------
 
+/// The folder of this program; empty if it cannot be found.
 fn install_dir() -> PathBuf {
     std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default()
 }
 
+/// The Maarse folder under ProgramData.
 fn root_dir() -> PathBuf {
     PathBuf::from(std::env::var_os("ProgramData").unwrap_or_else(|| r"C:\ProgramData".into())).join("Maarse")
 }
 
+/// Folder of the host's data (identity, messages, access key, settings).
 fn data_dir() -> PathBuf {
     root_dir().join("data")
 }
 
+/// Folder of the service and host logs.
 fn log_dir() -> PathBuf {
     root_dir().join("logs")
 }
 
+/// Appends a line to service.log; errors are ignored.
 pub fn log_line(text: &str) {
     let _ = fs::create_dir_all(log_dir());
     if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(log_dir().join("service.log")) {
@@ -80,6 +88,7 @@ pub fn log_line(text: &str) {
     }
 }
 
+/// Runs icacls.exe on a path; the result is ignored.
 fn icacls(path: &Path, args: &[&str]) {
     let _ = Command::new("icacls.exe").arg(path).args(args).creation_flags(CREATE_NO_WINDOW).output();
 }
@@ -163,6 +172,7 @@ fn choose_web_port(settings: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// The first port in from..=to that the check accepts.
 fn first_free_port(from: u16, to: u16, free: impl Fn(u16) -> bool) -> Option<u16> {
     (from..=to).find(|p| free(*p))
 }
@@ -180,6 +190,7 @@ fn clean_old_files() {
 
 // ---- the web client address -------------------------------------------------
 
+/// The web client's address: the last --http line in settings.txt, else 127.0.0.1:8080; an any-address becomes loopback.
 fn http_addr() -> String {
     let text = fs::read_to_string(data_dir().join("settings.txt")).unwrap_or_default();
     let mut addr = "127.0.0.1:8080".to_string();
@@ -198,6 +209,7 @@ fn http_addr() -> String {
     addr
 }
 
+/// The web client URL, with the access token in the fragment when the token file can be read.
 fn client_url() -> String {
     let mut url = format!("http://{}/", http_addr());
     if let Ok(t) = fs::read_to_string(data_dir().join("access-key.txt")) {
@@ -209,6 +221,7 @@ fn client_url() -> String {
     url
 }
 
+/// True when something accepts a connection at the web client address (500 ms per address).
 fn web_up() -> bool {
     use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
     let addrs: Vec<SocketAddr> = http_addr().to_socket_addrs().map(|a| a.collect()).unwrap_or_default();
@@ -217,6 +230,7 @@ fn web_up() -> bool {
 
 // ---- host supervisor --------------------------------------------------------
 
+/// Starts maarse-host from the install folder with its output in host.log (moved to host.old.log above 10000000 bytes).
 fn spawn_host() -> Result<Child, String> {
     let exe = install_dir().join("maarse-host.exe");
     let log_path = log_dir().join("host.log");
@@ -251,6 +265,7 @@ fn start_supervisor() {
     });
 }
 
+/// Supervisor loop: starts the host, marks it running when the web client answers, and acts on the exit code; gives up after five crashes in 60 s.
 fn supervise() {
     let mut crashes: Vec<Instant> = Vec::new();
     while !STOPPING.load(Ordering::SeqCst) {
@@ -305,6 +320,7 @@ fn supervise() {
     }
 }
 
+/// Marks the service as stopping and kills the host.
 fn stop_host() {
     STOPPING.store(true, Ordering::SeqCst);
     if let Some(mut c) = CHILD.lock().unwrap().take() {
@@ -331,6 +347,7 @@ fn stop_host_and_wait() {
 
 // ---- update -----------------------------------------------------------------
 
+/// Looks for a newer release and remembers it; only in release builds with a release key.
 fn check_for_update() {
     if !UPDATES_ENABLED || update::release_key().is_none() {
         return;
@@ -457,6 +474,7 @@ fn begin_update() -> bool {
 
 // ---- life cycle and commands --------------------------------------------------
 
+/// Prepares the folders and starts the pipe server, the tray guard, the host supervisor and the update check (at once, then every six hours).
 pub fn start() -> Result<(), String> {
     init_first_run()?;
     clean_old_files();
@@ -475,11 +493,13 @@ pub fn start() -> Result<(), String> {
     Ok(())
 }
 
+/// Asks the service to stop.
 pub fn request_stop() {
     *STOP.0.lock().unwrap() = true;
     STOP.1.notify_all();
 }
 
+/// Blocks until a stop is asked for.
 pub fn wait_for_stop() {
     let mut stopped = STOP.0.lock().unwrap();
     while !*stopped {
@@ -487,10 +507,12 @@ pub fn wait_for_stop() {
     }
 }
 
+/// Ends the host before the service stops.
 pub fn shutdown() {
     stop_host();
 }
 
+/// The reply to a pipe command: version, state, web client URL, last error and newer release.
 fn status() -> Status {
     Status {
         version: VERSION.to_string(),

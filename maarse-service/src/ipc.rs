@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::io::{self, Read, Write};
 use std::time::Duration;
 
+/// Name of the pipe the service listens on.
 pub const PIPE: &str = r"\\.\pipe\maarse-service";
 pub const SERVICE_NAME: &str = "Maarse";
 

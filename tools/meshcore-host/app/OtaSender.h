@@ -25,6 +25,7 @@
 
 namespace otax {
 
+// Subtypes of the firmware update messages inside the control command.
 enum Sub : uint8_t {
   OFFER = 0x10, GET = 0x11, CHUNK = 0x12, DONE = 0x13, STATUS = 0x14,
   KEEP = 0x15, REVERT = 0x16,  // test window: keep the new firmware, or go back to the old one now
@@ -41,8 +42,10 @@ static const size_t kMaxChunk = 400;
 static const int kChunksPerTick = 3;
 static const size_t kMaxImage = 4 * 1024 * 1024;
 
+// Where an update job stands.
 enum class State { IDLE, OFFERING, SENDING, INSTALLING, RESTARTING, TESTING, KEPT, WENT_BACK, FAILED, STOPPED };
 
+// Name of a state as written in the status file.
 inline const char* stateName(State s) {
   switch (s) {
     case State::IDLE: return "idle";
@@ -73,6 +76,7 @@ inline const char* codeFor(uint8_t radioError) {
   }
 }
 
+// The radio's answer to an OTA status question.
 struct RadioStatus {
   uint8_t state = 0, lastError = 0, pending = 0, allow = 0;
   uint32_t running = 0, offered = 0, offset = 0, size = 0;
@@ -80,9 +84,12 @@ struct RadioStatus {
   uint8_t rolledBack = 0;
 };
 
+// Reads a little-endian 32 bit number.
 inline uint32_t get32(const uint8_t* p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+// Writes a little-endian 32 bit number.
 inline void put32(uint8_t* p, uint32_t v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
 
+// Decodes a status reply of at least 21 bytes (26 with trial time, board and rollback flag); false for anything else.
 inline bool decodeStatus(const uint8_t* p, size_t n, RadioStatus& s) {
   if (n < 21 || p[0] != STATUS) return false;
   s.state = p[1]; s.lastError = p[2]; s.pending = p[3]; s.allow = p[4];
@@ -95,12 +102,16 @@ inline bool decodeStatus(const uint8_t* p, size_t n, RadioStatus& s) {
   return true;
 }
 
+// Sends one signed firmware image to the radio at the radio's pace and follows the test window; keeps the status file up to date. Not thread safe.
 class Sender {
 public:
+  // Hands one control payload to the owner to put on the link.
   using Send = std::function<void(const std::vector<uint8_t>& payload)>;
 
+  // Keeps the send function and the path of the status file.
   Sender(Send send, std::filesystem::path statusFile) : _send(std::move(send)), _file(std::move(statusFile)) {}
 
+  // Whether a job was started, with a short reason and a text when it was not.
   struct StartResult { bool ok = false; std::string reason, text; };
 
   // Starts a job. The files were checked by the server; sizes are checked again here.
@@ -125,11 +136,15 @@ public:
     return r = StartResult{true, "", ""};
   }
 
+  // True from the offer until the new firmware is kept, has gone back, failed or was stopped.
   bool active() const {
     return _state == State::OFFERING || _state == State::SENDING || _state == State::INSTALLING || _state == State::RESTARTING || _state == State::TESTING;
   }
+  // Current state of the job.
   State state() const { return _state; }
+  // Failure code of the last job, empty when none.
   const std::string& code() const { return _code; }
+  // Bytes of the image sent or confirmed by the radio.
   uint32_t sentBytes() const { return std::max(_next, _confirmed); }
 
   // A control payload with a subtype in 0x10..0x1F.
@@ -147,6 +162,7 @@ public:
     }
   }
 
+  // Follows the link: a loss during install counts as the restart, and a link that is back gets a new offer or status question.
   void onLink(bool up, uint64_t now, uint64_t unixNow) {
     _link = up;
     if (!active()) return;
@@ -161,6 +177,7 @@ public:
     else { _statusAt = 0; }                                                                            // ask what it runs now
   }
 
+  // Sends due chunks, repeats unanswered offers, asks for status, times out after 10 minutes of installing or restarting, and writes progress.
   void tick(uint64_t now, uint64_t unixNow) {
     if (!active()) return;
     // The radio's pulls: a few chunks per tick.
@@ -199,6 +216,7 @@ public:
     sendBare(KEEP);
     return true;
   }
+  // Asks the radio to go back to the old firmware; false when the link is down.
   bool revert(uint64_t now) {
     if (!_link) return false;
     _reverting = true; _statusAt = 0;
@@ -215,6 +233,7 @@ public:
     return true;
   }
 
+  // The job's progress as JSON for the server (job and code are not escaped).
   std::string json(uint64_t unixNow) const {
     char b[640];
     snprintf(b, sizeof(b),
@@ -242,22 +261,26 @@ public:
   }
 
 private:
+  // Reads a whole file given as a UTF-8 path; an unreadable file gives an empty text.
   static std::string readWhole(const std::string& path) {
     std::ifstream in(std::filesystem::u8path(path), std::ios::binary);  // the server writes UTF-8 paths
     return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
   }
 
+  // Changes state, notes when testing began and writes the status file.
   void setState(State s, uint64_t now, uint64_t unixNow) {
     _state = s; _stateAt = now; _dirty = true;
     if (s == State::TESTING && _testStart == 0) _testStart = unixNow;
     write(unixNow);
   }
 
+  // Ends the job as failed with a plain code and the radio's error number.
   void fail(const char* code, uint8_t radioCode, uint64_t now, uint64_t unixNow) {
     _code = code; _radioCode = radioCode;
     setState(State::FAILED, now, unixNow);
   }
 
+  // Sends the offer (the signed manifest) and restarts the offer timer.
   void sendOffer(uint64_t now) {
     std::vector<uint8_t> f; f.reserve(1 + kManifestLen);
     f.push_back(OFFER);
@@ -265,9 +288,12 @@ private:
     _send(f);
     _offerAt = now; _lastProgress = now;
   }
+  // Sends a message that is only its subtype.
   void sendBare(uint8_t sub) { std::vector<uint8_t> f = {sub}; _send(f); }
+  // Asks the radio for its update status.
   void query() { sendBare(STATUS); }
 
+  // Sends the next chunk of the requested range, at most 400 bytes.
   void sendChunk(uint64_t) {
     const size_t n = std::min<size_t>(kMaxChunk, _end - _next);
     std::vector<uint8_t> f(5 + n);
@@ -277,6 +303,7 @@ private:
     _next += (uint32_t)n;
   }
 
+  // Takes the radio's request for a range of the image: everything before the offset counts as received.
   void onGet(const uint8_t* p, size_t n, uint64_t now, uint64_t unixNow) {
     if (n != 7 || (_state != State::OFFERING && _state != State::SENDING)) return;
     const uint32_t offset = get32(p + 1);
@@ -289,6 +316,7 @@ private:
     if (_state == State::OFFERING) setState(State::SENDING, now, unixNow);
   }
 
+  // Takes an error from the radio: "not newer" after data was sent means it already restarted, anything else fails the job (ignored during the test).
   void onError(uint8_t code, uint64_t now, uint64_t unixNow) {
     if (!active()) return;
     if (_state == State::TESTING) return;  // an old error: the test is judged by STATUS
@@ -300,6 +328,7 @@ private:
     fail(codeFor(code), code, now, unixNow);
   }
 
+  // Judges the radio's status after the image was sent: the new version running means testing or kept, the old one after a restart or revert means it went back.
   void onStatus(const RadioStatus& s, uint64_t now, uint64_t unixNow) {
     _running = s.running; _pending = s.pending != 0; _trialLeft = s.trialLeftS; _board = s.board; _dirty = true;
     if (!active()) return;
@@ -330,15 +359,18 @@ private:
 
 // The request files of the server (ConfigRpc.h: ops "ota-start", "ota-keep", "ota-revert", "ota-stop") as calls on a Sender.
 // Returns the complete reply JSON. "ota-start" data: job id, manifest path, image path, new version, old version (one per line).
+// Makes a text safe inside a JSON string (quotes and backslashes escaped, control characters become spaces).
 inline std::string jsonText(const std::string& s) {
   std::string out;
   for (unsigned char c : s) { if (c == '"' || c == '\\') { out += '\\'; out += (char)c; } else if (c < 0x20) out += ' '; else out += (char)c; }
   return out;
 }
+// Builds the reply JSON of an update request (reason is not escaped).
 inline std::string rpcReply(bool ok, const std::string& reason, const std::string& text) {
   if (ok) return "{\"ok\":true}";
   return "{\"ok\":false,\"reason\":\"" + reason + "\",\"error\":\"" + jsonText(text) + "\"}";
 }
+// Runs one "ota-" request from the server on the sender and returns the reply JSON.
 inline std::string handleRpc(Sender& sender, const std::string& op, const std::string& data, bool link, uint64_t now, uint64_t unixNow) {
   if (op == "ota-start") {
     std::vector<std::string> lines; size_t at = 0;

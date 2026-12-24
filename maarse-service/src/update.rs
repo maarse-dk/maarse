@@ -49,6 +49,7 @@ pub fn parse_version(text: &str) -> Option<(u32, u32, u32)> {
     Some((major, minor, patch))
 }
 
+/// True when the candidate is a higher version; false when either cannot be read.
 pub fn is_newer(current: &str, candidate: &str) -> bool {
     match (parse_version(current), parse_version(candidate)) {
         (Some(c), Some(n)) => n > c,
@@ -77,6 +78,7 @@ pub fn parse_release(json: &str) -> Option<Release> {
     })
 }
 
+/// Runs curl.exe, following redirects; an HTTP error or failure to start is an error text.
 fn curl(args: &[&str]) -> Result<Vec<u8>, String> {
     let out = Command::new("curl.exe")
         .args(["-sSL", "--fail", "-H", "User-Agent: maarse-service"])
@@ -103,6 +105,7 @@ pub fn download_verified(release: &Release, key: &[u8; 32]) -> Result<Vec<u8>, S
     Ok(zip)
 }
 
+/// Reads a 64 byte signature from 128 hex digits.
 fn parse_sig(hex_text: &str) -> Option<[u8; 64]> {
     let t = hex_text.trim().as_bytes();
     if t.len() != 128 {
@@ -135,6 +138,7 @@ pub fn verify_package(key: &[u8; 32], sums: &str, sig_hex: &str, zip: &[u8]) -> 
     }
 }
 
+/// Bytes as lower case hex.
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }

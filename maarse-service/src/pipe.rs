@@ -20,10 +20,12 @@ use maarse_service::ipc::PIPE;
 /// SYSTEM and administrators: full control. Interactive users: read and write.
 const SDDL: &str = "D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)";
 
+/// A text as NUL terminated UTF-16.
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
+/// Serves the pipe on a background thread for as long as the service lives.
 pub fn spawn_server() {
     std::thread::spawn(|| {
         loop {

@@ -11,6 +11,7 @@
 //!   maarse-service uninstall   stop and remove the service (the data folder is kept)
 //!   maarse-service run         run in this console instead of as a service (for testing)
 
+/// Says that the service only exists on Windows.
 #[cfg(not(windows))]
 fn main() {
     eprintln!("maarse-service is Windows only.");
@@ -27,6 +28,7 @@ mod svc;
 #[cfg(windows)]
 mod tray_guard;
 
+/// Runs the command given (install, uninstall, run or none) and logs a fatal error.
 #[cfg(windows)]
 fn main() {
     let arg = std::env::args().nth(1).unwrap_or_default();

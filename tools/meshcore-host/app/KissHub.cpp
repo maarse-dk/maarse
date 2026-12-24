@@ -12,10 +12,15 @@
   #include <ws2tcpip.h>
   using NativeSocket = SOCKET;
   static const NativeSocket kNoSocket = INVALID_SOCKET;
+  // Stores a socket as the handle KissHub keeps (Windows: the value itself).
   static uintptr_t toHandle(NativeSocket s) { return (uintptr_t)s; }
+  // Gives the socket behind a handle (Windows).
   static NativeSocket toSocket(uintptr_t h) { return (NativeSocket)h; }
+  // Closes a socket (Windows).
   static void closeNative(NativeSocket s) { closesocket(s); }
+  // Makes a socket non-blocking; false on failure (Windows).
   static bool setNonBlocking(NativeSocket s) { u_long nb = 1; return ioctlsocket(s, FIONBIO, &nb) == 0; }
+  // True when the last socket call only had nothing to do yet (Windows).
   static bool wouldBlock() { return WSAGetLastError() == WSAEWOULDBLOCK; }
   static const int kSendFlags = 0;
 #else
@@ -28,12 +33,16 @@
   static const NativeSocket kNoSocket = -1;
   // KissHub uses 0 for "no socket", but 0 is a valid descriptor: keep it one higher.
   static uintptr_t toHandle(NativeSocket s) { return (uintptr_t)s + 1; }
+  // Gives the descriptor behind a handle (POSIX).
   static NativeSocket toSocket(uintptr_t h) { return (NativeSocket)(h - 1); }
+  // Closes a socket (POSIX).
   static void closeNative(NativeSocket s) { ::close(s); }
+  // Makes a socket non-blocking; false on failure (POSIX).
   static bool setNonBlocking(NativeSocket s) {
     const int flags = fcntl(s, F_GETFL, 0);
     return flags >= 0 && fcntl(s, F_SETFL, flags | O_NONBLOCK) == 0;
   }
+  // True when the last socket call may be tried again later (POSIX).
   static bool wouldBlock() { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR; }
   #ifdef MSG_NOSIGNAL
     static const int kSendFlags = MSG_NOSIGNAL;   // a closed socket must not kill the process
@@ -42,12 +51,13 @@
   #endif
 #endif
 
-// KISS framing (see docs/kiss_modem_protocol.md)
+// KISS framing bytes, as the MeshCore KISS modem uses them.
 static const uint8_t FEND = 0xC0, FESC = 0xDB, TFEND = 0xDC, TFESC = 0xDD;
 static const uint8_t CMD_DATA = 0x00, CMD_TXDELAY = 0x01, CMD_PERSIST = 0x02, CMD_SLOT = 0x03, CMD_HW = 0x06;
 static const uint8_t HW_SET_RADIO = 0x09, HW_SET_TX_POWER = 0x0A, HW_GET_VERSION = 0x11;
 static const uint8_t HW_GET_RADIO = 0x0B, HW_GET_TX_POWER = 0x0C, HW_GET_CURRENT_RSSI = 0x0D, HW_GET_NOISE_FLOOR = 0x10,
                      HW_GET_STATS = 0x12, HW_GET_BATTERY = 0x13, HW_GET_MCU_TEMP = 0x14, HW_REBOOT = 0x18;
+// Reply code of a modem subcommand: the command with bit 7 set.
 static inline uint8_t hwResp(uint8_t cmd) { return cmd | 0x80; }  // HW_RESP(cmd) in the modem firmware
 static const uint8_t HW_RESP_VERSION = 0x91, HW_RESP_OK = 0xF0, HW_RESP_ERROR = 0xF1,
                      HW_RESP_TX_DONE = 0xF8, HW_RESP_RX_META = 0xF9;
@@ -61,6 +71,7 @@ static uint64_t monoMs() {
 // extra time added on top of LoRa airtime to cover USB/WiFi latency + modem CSMA
 static const uint32_t TX_OVERHEAD_MS = 600;
 
+// Opens a serial port at 115200 baud and sends the radio settings; Windows only, false on failure.
 bool KissHub::open(const std::string& port, const LoRaParams& p) {
   _p = p;
 #ifdef _WIN32
@@ -92,6 +103,7 @@ bool KissHub::open(const std::string& port, const LoRaParams& p) {
 }
 
 // ---- TCP transport (firmware/kiss_modem_wifi, or the backbone server's radio worker socket)
+// Connects to a modem at host:port (port 5055 when none is given); false when the first connection fails.
 bool KissHub::openTcp(const std::string& host_port, const LoRaParams& p) {
   _p = p;
   size_t c = host_port.rfind(':');
@@ -105,6 +117,7 @@ bool KissHub::openTcp(const std::string& host_port, const LoRaParams& p) {
   return true;
 }
 
+// Makes one IPv4 connection (blocking), sends the settings and reports a restored link through onLink (not the first connection).
 bool KissHub::tcpConnect() {
   addrinfo hints = {}, *res = nullptr;
   hints.ai_family = AF_INET; hints.ai_socktype = SOCK_STREAM;
@@ -124,6 +137,7 @@ bool KissHub::tcpConnect() {
   return true;
 }
 
+// Drops the connection: reconnect in 3 s, onLink(false), and the packet in flight counts as failed.
 void KissHub::tcpLost() {
   if (_sock) { closeNative(toSocket(_sock)); _sock = 0; }
   printf("[kiss] connection to gateway lost, reconnecting...\n");
@@ -132,8 +146,10 @@ void KissHub::tcpLost() {
   if (_tx_in_flight) finishTx(false);
 }
 
+// True while a serial port or TCP connection is open.
 bool KissHub::isOpen() const { return _is_tcp ? _sock != 0 : _h != nullptr; }
 
+// Writes bytes to the modem; on TCP it waits up to 2 s for room and then drops the connection.
 void KissHub::rawWrite(const uint8_t* d, size_t n) {
   if (_is_tcp) {
     if (!_sock) return;
@@ -152,6 +168,7 @@ void KissHub::rawWrite(const uint8_t* d, size_t n) {
   }
 }
 
+// Reads what has arrived without blocking; a closed or broken TCP connection is dropped.
 int KissHub::rawRead(uint8_t* d, size_t n) {
   if (_is_tcp) {
     if (!_sock) return 0;
@@ -169,6 +186,7 @@ int KissHub::rawRead(uint8_t* d, size_t n) {
 #endif
 }
 
+// Sends radio settings, power and KISS timing to the modem and forgets the old readings.
 void KissHub::configureModem() {
   // radio params, power, and minimal KISS delays (the MeshCore Dispatcher already
   // does its own TX scheduling; the modem still does CSMA/LBT)
@@ -186,6 +204,7 @@ void KissHub::configureModem() {
   writeHw(HW_GET_VERSION);
 }
 
+// Closes the port or socket.
 void KissHub::close() {
 #ifdef _WIN32
   if (_h) { CloseHandle((HANDLE)_h); _h = nullptr; }
@@ -193,6 +212,7 @@ void KissHub::close() {
   if (_sock) { closeNative(toSocket(_sock)); _sock = 0; }
 }
 
+// Sends one KISS frame with byte stuffing.
 void KissHub::writeFrame(uint8_t type, const uint8_t* data, size_t len) {
   std::vector<uint8_t> out; out.reserve(len * 2 + 3);
   out.push_back(FEND); out.push_back(type);
@@ -206,19 +226,23 @@ void KissHub::writeFrame(uint8_t type, const uint8_t* data, size_t len) {
   rawWrite(out.data(), out.size());
 }
 
+// Sends a modem subcommand (KISS command 0x06).
 void KissHub::writeHw(uint8_t sub, const uint8_t* data, size_t len) {
   std::vector<uint8_t> buf; buf.push_back(sub);
   if (len) buf.insert(buf.end(), data, data + len);
   writeFrame(CMD_HW, buf.data(), buf.size());
 }
 
+// Time on air (ms) with the preamble of the settings.
 uint32_t KissHub::airtimeMillis(int len) const { return airtimeWithPreamble(len, _p.preamble); }
 
+// Time on air (ms) with the preamble the modem really uses for the spreading factor.
 uint32_t KissHub::sentAirtimeMillis(int len) const {
   // RadioLibWrapper::preambleLengthForSF: 32 symbols at SF8 and below, 16 above
   return airtimeWithPreamble(len, _p.sf <= 8 ? 32 : 16);
 }
 
+// LoRa time on air (ms) by the SX126x formula for a given preamble length.
 uint32_t KissHub::airtimeWithPreamble(int len, int preamble) const {
   // Semtech SX126x time-on-air formula (explicit header, CRC on)
   double tsym = std::pow(2.0, _p.sf) / (double)_p.bw_hz * 1000.0;
@@ -229,11 +253,13 @@ uint32_t KissHub::airtimeWithPreamble(int len, int preamble) const {
   return (uint32_t)(tpre + nsym * tsym + 0.5);
 }
 
+// Queues a packet of a virtual radio and sends it when the modem is free.
 void KissHub::queueTx(VirtualRadio* from, uint32_t seq, const uint8_t* bytes, int len) {
   _txq.push_back({from, seq, std::vector<uint8_t>(bytes, bytes + len)});
   startNextTx();
 }
 
+// Sends the next queued packet and sets its deadline, unless one is in flight or the link is down.
 void KissHub::startNextTx() {
   if (_tx_in_flight || _txq.empty() || !isOpen()) return;
   TxItem& it = _txq.front();
@@ -244,6 +270,7 @@ void KissHub::startNextTx() {
   if (verbose) printf("[kiss] TX %zu bytes\n", it.data.size());
 }
 
+// Ends the packet in flight: counts it, records its time on air, tells the sender, hands it to the other virtual radios when sent, and starts the next.
 void KissHub::finishTx(bool ok) {
   if (!_tx_in_flight) return;
   TxItem it = std::move(_txq.front());
@@ -267,6 +294,7 @@ void KissHub::finishTx(bool ok) {
   startNextTx();
 }
 
+// Handles one frame from the modem: control frames, received packets and modem answers. A busy modem gets the packet again at once.
 void KissHub::onFrame(const uint8_t* f, size_t len) {
   if (len < 1) return;
   uint8_t type = f[0] & 0x0F;
@@ -317,6 +345,7 @@ void KissHub::onFrame(const uint8_t* f, size_t len) {
   }
 }
 
+// One turn of the link: reconnect, read and unframe (600 bytes per frame at most, more is dropped), poll the modem, time out a transmit.
 void KissHub::loop() {
   if (_is_tcp && !_sock) {
     if ((long)(millis() - _next_reconnect) > 0) {
@@ -363,6 +392,7 @@ void KissHub::pollModem() {
     writeHw(cmd);
 }
 
+// Takes new radio settings and sends them if the link is up.
 void KissHub::applyRadio(const LoRaParams& p) {
   _p = p;
   if (!isOpen()) return;  // configureModem sends them when the connection is back
@@ -374,10 +404,12 @@ void KissHub::applyRadio(const LoRaParams& p) {
   _next_poll_ms = 0;  // read the settings back soon, so the dashboard shows what the modem really has
 }
 
+// Tells the modem to restart.
 void KissHub::rebootModem() {
   if (isOpen()) writeHw(HW_REBOOT);
 }
 
+// The modem readings as the "modem" member of radio-stats.json.
 std::string KissHub::modemJson(uint64_t now_ms) const {
   std::string out = "\"modem\":{\"connected\":";
   out += isOpen() ? "true" : "false";
@@ -407,17 +439,20 @@ std::string KissHub::modemJson(uint64_t now_ms) const {
 
 // ------------------------------------------------------------------ VirtualRadio
 
+// Queues a heard packet for this virtual node; the queue is cut to about 32.
 void VirtualRadio::deliver(const uint8_t* data, size_t len, unsigned long now, bool has_meta, float snr, float rssi) {
   if (_rxq.size() > 32) _rxq.pop_front();
   _rxq.push_back({std::vector<uint8_t>(data, data + len), snr, rssi, has_meta, now});
 }
 
+// Gives the signal readings to the newest packet that has none yet.
 void VirtualRadio::setMetaForLast(float snr, float rssi) {
   for (auto it = _rxq.rbegin(); it != _rxq.rend(); ++it) {
     if (!it->has_meta) { it->snr = snr; it->rssi = rssi; it->has_meta = true; return; }
   }
 }
 
+// Hands the oldest packet to MeshCore, waiting up to 100 ms for its signal readings; 0 when there is none.
 int VirtualRadio::recvRaw(uint8_t* bytes, int sz) {
   if (_rxq.empty()) return 0;
   RxItem& it = _rxq.front();
@@ -430,10 +465,12 @@ int VirtualRadio::recvRaw(uint8_t* bytes, int sz) {
   return n;
 }
 
+// Airtime estimate for MeshCore, with 600 ms added for the link to the modem.
 uint32_t VirtualRadio::getEstAirtimeFor(int len_bytes) {
   return _hub.airtimeMillis(len_bytes) + TX_OVERHEAD_MS;
 }
 
+// Signal quality score of a packet from its SNR and length, as RadioLibWrapper computes it.
 float VirtualRadio::packetScore(float snr, int packet_len) {
   // same as RadioLibWrapper::packetScoreInt()
   static const float snr_threshold[] = {-7.5f, -10, -12.5f, -15, -17.5f, -20};
@@ -445,6 +482,7 @@ float VirtualRadio::packetScore(float snr, int packet_len) {
   return std::max(0.0f, std::min(1.0f, s * c));
 }
 
+// Queues a transmission on the shared modem.
 bool VirtualRadio::startSendRaw(const uint8_t* bytes, int len) {
   _sending = true; _send_done = false;
   _hub.queueTx(this, ++_seq, bytes, len);

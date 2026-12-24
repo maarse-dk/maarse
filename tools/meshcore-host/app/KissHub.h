@@ -27,6 +27,7 @@ struct ModemInfo {
 
 class VirtualRadio;
 
+// The one link to the radio modem (serial or TCP), shared by all virtual radios: framing, transmit queue, modem readings and control frames.
 class KissHub {
 public:
   bool open(const std::string& port, const LoRaParams& p);          // USB serial (COMx)
@@ -40,6 +41,7 @@ public:
   void rebootModem();
   // What the modem has said about itself, as the "modem" part of radio-stats.json.
   std::string modemJson(uint64_t now_ms) const;
+  // Adds a virtual radio that receives every packet heard.
   void attach(VirtualRadio* r) { _radios.push_back(r); }
   // Name a virtual radio (the person it belongs to) for the radio-time statistics.
   void label(VirtualRadio* r, const std::string& who) { _labels[r] = who; }
@@ -53,6 +55,7 @@ public:
   uint32_t airtimeMillis(int len) const;  // pure LoRa time-on-air
   // Time on air as the modem really sends it: MeshCore uses a longer preamble at SF8 and below.
   uint32_t sentAirtimeMillis(int len) const;
+  // The radio settings in use.
   const LoRaParams& params() const { return _p; }
 
   // Control frames (KISS command 0x0A, the hybrid gateway's configuration channel; see ConfigClient.h).
@@ -60,6 +63,7 @@ public:
   // radio comes back after a loss (not for the first connection) or goes away.
   std::function<void(const uint8_t*, size_t)> onControl;
   std::function<void(bool)> onLink;
+  // Sends a control frame (KISS command 0x0A) to the hybrid gateway.
   void sendControl(const std::vector<uint8_t>& payload) { writeFrame(0x0A, payload.data(), payload.size()); }
 
   bool verbose = false;
@@ -68,6 +72,7 @@ public:
   RadioUse use;  // time on air in the last hour, in total and per person
 
 private:
+  // One packet waiting to be transmitted, with the virtual radio that asked for it.
   struct TxItem { VirtualRadio* from; uint32_t seq; std::vector<uint8_t> data; };
 
   void* _h = nullptr;  // Win32 HANDLE (serial)
