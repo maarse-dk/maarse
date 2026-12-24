@@ -52,11 +52,13 @@ object WarDrive {
     /** Routing roles whose radios stay put: what is heard from them is coverage. */
     private val FIXED_ROLES = setOf(1, 3)
 
+    /** The kind of antenna: the word sent to the server and the label shown. */
     enum class Antenna(val wire: String, val label: String) {
         BUILTIN("builtin", "Built-in"), STICK("stick", "Stick antenna"), MAGNETIC("magnetic", "Magnetic mount"),
         OUTDOOR("outdoor", "Outdoor antenna"), OTHER("other", "Other antenna")
     }
 
+    /** Where the antenna is: the word sent to the server and the label shown. */
     enum class Placement(val wire: String, val label: String) {
         INSIDE("inside", "Inside the car"), ROOF("roof", "On the roof"), OUTSIDE("outside", "Outside, elsewhere"),
         ON_FOOT("on_foot", "On foot or bicycle")
@@ -132,8 +134,10 @@ object WarDrive {
     /** 32 hex characters, for a point or a trip. */
     fun newId(): String = ByteArray(16).also(random::nextBytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
+    /** The value, or JSON null when there is none. */
     private fun orNull(v: Any?): Any = v ?: JSONObject.NULL
 
+    /** A point as the JSON object that is saved and sent to the server. */
     fun json(p: Point): JSONObject = JSONObject()
         .put("id", p.id).put("trip", p.trip).put("t", p.t).put("lat", p.lat).put("lon", p.lon)
         .put("pos", if (p.from == PositionSource.From.RADIO) "radio" else "device").put("acc_m", orNull(p.accM))

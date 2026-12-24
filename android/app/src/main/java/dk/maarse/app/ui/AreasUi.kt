@@ -78,6 +78,7 @@ fun AreaSheet(current: String, meshcore: Boolean, onPick: (String) -> Unit, onDi
     var typed by remember { mutableStateOf("") }
     val typedOk = typed.isEmpty() || Areas.valid(typed.trim().lowercase())
     EditSheet(tr("Who gets your messages?"), onDismiss) {
+        /** One selectable row of the area sheet. */
         @Composable
         fun option(scope: String, label: String, note: String? = null) {
             Row(

@@ -16,8 +16,11 @@ object SpectrumRange {
     const val BINS = 64
     const val MIN_SPAN = 1000L
 
+    /** What the radio can tune to and the band it is made for, in kHz. */
     data class Limits(val min: Long, val max: Long, val designLo: Long, val designHi: Long)
+    /** A chosen range in kHz. */
     data class Range(val lo: Long, val hi: Long)
+    /** The sweep sent to the radio: first frequency, step and number of steps. */
     data class Band(val startKhz: Long, val stepKhz: Int, val count: Int) {
         val endKhz get() = startKhz + stepKhz.toLong() * count
     }
@@ -38,6 +41,7 @@ object SpectrumRange {
         return Range(a, b)
     }
 
+    /** The sweep for a chosen range inside the radio's limits; the normal band when either is unknown. */
     fun band(l: Limits?, r: Range?): Band {
         if (l == null || r == null) return DEFAULT
         val c = clamp(l, r.lo, r.hi)
@@ -48,6 +52,7 @@ object SpectrumRange {
     /** Partly outside the band the radio and its antenna are made for. */
     fun outside(l: Limits, b: Band) = b.startKhz < l.designLo || b.startKhz + b.stepKhz.toLong() * (b.count - 1) > l.designHi
 
+    /** The image calibration code of the block a frequency is in. */
     private fun imageCal(khz: Long): Long = when (khz) {
         in 430_000L..440_000L -> 0x6b6f
         in 470_000L..510_000L -> 0x7581
@@ -94,23 +99,28 @@ object SpectrumRange {
     val range = MutableStateFlow<Range?>(null)
     private var prefs: SharedPreferences? = null
 
+    /** Reads the chosen range from the preferences. */
     fun init(ctx: Context) {
         val p = ctx.applicationContext.getSharedPreferences("spectrum", Context.MODE_PRIVATE)
         prefs = p
         range.value = if (p.contains("lo")) Range(p.getLong("lo", 0), p.getLong("hi", 0)) else null
     }
 
+    /** Sets and remembers the range; null goes back to the normal band. */
     fun choose(r: Range?) {
         range.value = r
         prefs?.edit()?.apply { if (r == null) { remove("lo"); remove("hi") } else { putLong("lo", r.lo); putLong("hi", r.hi) } }?.apply()
     }
 
+    /** Keeps the limits a radio reported. */
     fun onLimits(who: String, ev: Ev.SpectrumInfo) = limits.update { it + (who to Limits(ev.min, ev.max, ev.designLo, ev.designHi)) }
 
+    /** Asks a radio what it can scan: our own when `who` is empty, else that node by remote command. */
     fun ask(who: String) {
         val inner = Cmd.spectrumInfo()
         Node.send(if (who.isEmpty()) inner else Cmd.remote(Node.req(), who, inner))
     }
 
+    /** The sweep to use for a radio with the chosen range. */
     fun current(who: String = "") = band(limits.value[who], range.value)
 }

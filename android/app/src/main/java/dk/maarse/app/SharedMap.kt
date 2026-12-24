@@ -27,10 +27,12 @@ object SharedMap {
     /** Switched on by the person; kept on the phone. */
     val on = MutableStateFlow(false)
 
+    /** Reads from the settings whether the shared map is on. */
     fun load(context: Context) {
         on.value = context.getSharedPreferences("map", Context.MODE_PRIVATE).getBoolean("shared", false)
     }
 
+    /** Switches the shared map on or off and remembers it. */
     fun set(context: Context, value: Boolean) {
         on.value = value
         context.getSharedPreferences("map", Context.MODE_PRIVATE).edit().putBoolean("shared", value).apply()
@@ -42,7 +44,9 @@ object SharedMap {
     /** The view widened to whole steps, so a small move asks for nothing new: "west,south,east,north". */
     fun area(south: Double, west: Double, north: Double, east: Double, radiusM: Int): String {
         val step = if (radiusM == 250) 0.1 else 1.0
+        /** Rounds down to a whole step. */
         fun lo(v: Double) = floor(v / step) * step
+        /** Rounds up to a whole step. */
         fun hi(v: Double) = ceil(v / step) * step
         return String.format(Locale.ROOT, "%.2f,%.2f,%.2f,%.2f", lo(west), lo(south), hi(east), hi(north))
     }

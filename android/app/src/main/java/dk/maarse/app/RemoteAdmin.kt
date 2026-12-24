@@ -53,6 +53,7 @@ object RemoteAdmin {
     /** A node out of reach never answers: after three minutes the question is no longer waiting, so it can be asked again. */
     private fun giveUp(asked: MutableStateFlow<Long?>, at: Long) { scope.launch { delay(180_000); if (asked.value == at) asked.value = null } }
 
+    /** Wraps a command as a remote request to the managed node and hands it to our own radio. */
     private fun send(inner: ByteArray) = Node.send(Cmd.remote(Node.req(), target.value, inner))
 
     /** Starts managing `addr`: forget what we knew of another node. Sends nothing: every request is the person's own press. */
@@ -65,12 +66,14 @@ object RemoteAdmin {
         }
     }
 
+    /** Asks the managed node for its status: all values or only the short list, as chosen. */
     fun fetch() {
         stats.value = emptyMap(); message.value = ""
         val at = System.currentTimeMillis(); statsAsked.value = at; giveUp(statsAsked, at)
         send(if (full.value) Cmd.getStats() else Cmd.getStatsKeys(SHORT))
     }
 
+    /** Asks the managed node for its radio settings. */
     fun askRadio() { radio.value = null; val at = System.currentTimeMillis(); radioAsked.value = at; giveUp(radioAsked, at); send(Cmd.getRadio()) }
 
     /** Asks for the node's name, regions, position sharing, site and Bluetooth name: five small requests, only on the person's press. */
@@ -81,16 +84,24 @@ object RemoteAdmin {
     }
 
     // Each change is sent alone; the node answers with what it now has, which fills the matching card again.
+    /** Sends the managed node a new name, trimmed. */
     fun setName(v: String) = send(Cmd.setName(v.trim()))
+    /** Sends the managed node new regions and whether only those are served. */
     fun setRegions(strict: Boolean, names: String) = send(Cmd.setRegions(strict, names.trim()))
+    /** Sends the managed node new position, telemetry, movement and carrying settings. */
     fun setSharing(prec: Int, latE7: Int, lonE7: Int, telemetry: Boolean, moves: Boolean, carry: Boolean) = send(Cmd.setSharing(prec, latE7, lonE7, telemetry, moves, carry))
+    /** Sends the managed node new site data: antenna height, gain and owner. */
     fun setSite(heightDm: Int, gainHdb: Int, owner: String) = send(Cmd.setSite(heightDm, gainHdb, owner))
+    /** Sends the managed node a new Bluetooth name, trimmed. */
     fun setBleName(v: String) = send(Cmd.setBleName(v.trim()))
 
+    /** Chooses between the full and the short status for the next fetch. */
     fun setFull(on: Boolean) { full.value = on }
 
+    /** Asks the managed node for its direct neighbours. */
     fun askNeighbors() { neighbors.value = null; val at = System.currentTimeMillis(); neighborsAsked.value = at; giveUp(neighborsAsked, at); send(Cmd.getNeighbors()) }
 
+    /** Sends the managed node a new Bluetooth code. */
     fun setBlePin(pin: Int) { blePin.value = null; send(Cmd.setBlePin(pin)) }
 
     /** Tries new radio settings on the node for [TRIAL_MINUTES] minutes. */
@@ -124,8 +135,10 @@ object RemoteAdmin {
         }
     }
 
+    /** Cancels the trial expiry and the repeated confirmation. */
     private fun stopTimers() { expiry?.cancel(); retry?.cancel() }
 
+    /** Takes a reply from the managed node into the state shown; replies from other nodes are ignored. */
     fun onReply(from: String, inner: Ev?) {
         if (from != target.value) return
         when (inner) {

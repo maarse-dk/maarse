@@ -21,6 +21,9 @@ object RegionLookup {
 
     private var cached: Data? = null
 
+    /**
+     * Parses the region outline file into ring lists of (longitude, latitude) points per region name, sorted by name.
+     */
     fun parse(json: String): Data {
         val r = JSONObject(json).getJSONObject("regions")
         return Data(r.keys().asSequence().sorted().associateWith { name ->
@@ -32,10 +35,15 @@ object RegionLookup {
         })
     }
 
+    /** Reads the bundled Danish region outlines once and caches them; null when the asset cannot be read or parsed. */
     fun load(context: Context): Data? = cached ?: runCatching {
         parse(context.assets.open("regions/regions-dk.json").bufferedReader().use { it.readText() })
     }.getOrNull()?.also { cached = it }
 
+    /**
+     * The region a position lies in, or the nearest one whose outline is within 3 km; null further out or for a
+     * non-finite position.
+     */
     fun regionOf(lat: Double, lon: Double, data: Data): String? {
         if (!lat.isFinite() || !lon.isFinite()) return null
         val k = cos(lat * PI / 180)
@@ -59,5 +67,6 @@ object RegionLookup {
         return if (bestD <= 3.0) best else null
     }
 
+    /** The region of a position using the bundled outlines; null when they cannot be read. */
     fun regionOf(context: Context, lat: Double, lon: Double): String? = load(context)?.let { regionOf(lat, lon, it) }
 }

@@ -32,6 +32,7 @@ object SweepRec {
 
     // The context of a cell: the cell before it in time (a), the one before that (a2) and the one for the step below (u).
     private fun zCtx(a: Int, a2: Int, u: Int) = minOf(a, 2) * 3 + minOf(u, 2) + (if (a2 > 0) 9 else 0)
+    /** The context of a level: the cell before it in time, else the one for the step below. */
     private fun vCtx(a: Int, u: Int) = if (a > 0) a else u
 
     /** The range coder of LZMA (11-bit probabilities, shift 5). The first byte (always 0) is left out. */
@@ -43,8 +44,10 @@ object SweepRec {
         private var first = true
         private val bytes = ArrayList<Int>()
 
+        /** Appends one output byte, leaving out the first. */
         private fun byte(b: Int) { if (first) { first = false; return }; bytes.add(b and 255) }
 
+        /** Moves the top byte of `low` out, carrying into the bytes held back. */
         private fun shiftLow() {
             if ((low and 0xFFFFFFFFL) < 0xFF000000L || (low shr 32) != 0L) {
                 val carry = (low shr 32).toInt()
@@ -56,6 +59,7 @@ object SweepRec {
             low = (low and 0x00FFFFFFL) shl 8
         }
 
+        /** Codes one bit with the adaptive probability `pr[i]` and updates it. */
         fun bit(pr: IntArray, i: Int, bit: Boolean) {
             val p = pr[i]
             val bound = (range ushr 11) * p
@@ -71,14 +75,17 @@ object SweepRec {
         }
     }
 
+    /** The decoder for the range coder above; it reads zeros past the end. */
     private class RcDec(private val d: ByteArray, private var pos: Int) {
         private var range = 0xFFFFFFFFL
         private var code = 0L
 
         init { repeat(4) { code = (code shl 8) or next().toLong() } }
 
+        /** The next input byte, or 0 past the end. */
         private fun next(): Int = if (pos < d.size) (d[pos++].toInt() and 255) else { pos++; 0 }
 
+        /** Decodes one bit with the adaptive probability `pr[i]` and updates it. */
         fun bit(pr: IntArray, i: Int): Boolean {
             val p = pr[i]
             val bound = (range ushr 11) * p
@@ -143,6 +150,7 @@ object SweepRec {
             return IntArray(BINS) { maxOf(floor[it], lim) }
         }
 
+        /** Turns the strongest values of a bucket into levels over the floor in the profile grid. */
         private fun levels(k: Int, row: IntArray, f: IntArray) {
             val thr2 = 2 * config.thrDb
             for (b in 0 until BINS) {
@@ -153,6 +161,7 @@ object SweepRec {
             }
         }
 
+        /** Sets the first floor from the warm-up buckets' middle values and fills in their levels. */
         private fun finishWarm(n: Int) {
             for (b in 0 until BINS) {
                 val tmp = ArrayList<Int>()
@@ -164,6 +173,7 @@ object SweepRec {
             warmDone = true
         }
 
+        /** Ends the current time bucket: stores its levels and lets the floor follow the band. */
         private fun closeBucket() {
             val k = curK
             val row = cur.copyOf()
@@ -184,6 +194,7 @@ object SweepRec {
             curCnt = 0
         }
 
+        /** Closes the last bucket; a recording without any sweep gets one empty bucket. */
         private fun end() {
             if (used > 0) { closeBucket(); if (!warmDone) finishWarm(minOf(used, WARM)) } else { used = 1; none[0] = true }
         }
@@ -199,11 +210,13 @@ object SweepRec {
             val sk = config.startKhz
             val peak = if (peakRaw == 255) base else -(peakRaw shr 1)
             val out = ArrayList<Int>()
+            /** Appends one byte to the file. */
             fun u8(v: Int) { out.add(v and 255) }
             u8(77); u8(83); u8(82); u8(50); u8(if (anyNone) 1 else 0); u8(config.thrDb)
             u8(bucketMs); u8(bucketMs shr 8); u8(nb); u8(nb shr 8); u8(sweeps); u8(sweeps shr 8)
             u8(sk.toInt()); u8((sk shr 8).toInt()); u8((sk shr 16).toInt()); u8((sk shr 24).toInt())
             u8(config.stepKhz); u8(config.stepKhz shr 8); u8(peak); u8(config.intervalMs / 100); u8(base)
+            /** The floor of step `i` relative to the base, clipped to four bits. */
             fun d(i: Int) = (dbm[i] - base).coerceIn(-8, 7) and 15
             for (b in 0 until BINS / 2) u8(d(2 * b) or (d(2 * b + 1) shl 4))
             if (anyNone) {
@@ -234,7 +247,9 @@ object SweepRec {
     /** A connected area of the profile: buckets `k0..k1`, steps `b0..b1`, strongest level over the floor in dB. */
     class Event(val k0: Int, val k1: Int, val b0: Int, val b1: Int, val peak: Int)
 
+    /** The kind of an event group. */
     enum class Kind { Constant, Periodic, Rising, Long, Pulses, Single }
+    /** How serious an event group is. */
     enum class Severity { Low, Medium, High }
 
     /** Events that look alike. */
@@ -249,6 +264,7 @@ object SweepRec {
         val startKhz: Long, val stepKhz: Int, val floor: IntArray, val max: IntArray, val duty: IntArray,
         val masked: BooleanArray, private val grid: IntArray, val events: List<Event>, val size: Int,
     ) {
+        /** The frequency of a step in kHz. */
         fun khz(bin: Int): Long = startKhz + stepKhz.toLong() * bin
         val lengthMs: Long get() = buckets.toLong() * bucketMs
         /** Level over the floor in 3 dB steps; 0 = under the threshold. */
@@ -256,13 +272,18 @@ object SweepRec {
         val groups: List<Group> by lazy { makeGroups(this) }
     }
 
+    /** The file is not a spectrum recording that can be read. */
     class BadFile(message: String) : Exception(message)
 
+    /** Reads a recording file, choosing the format by its magic bytes. */
     fun parse(f: ByteArray): Recording =
         if (f.size >= 4 && f[0].toInt() == 77 && f[1].toInt() == 83 && f[2].toInt() == 82 && f[3].toInt() == 50) parse2(f) else parse1(f)
 
+    /** Reads an MSR2 file: header, floor, masked buckets and the range coded grid. */
     private fun parse2(f: ByteArray): Recording {
+        /** The unsigned byte at `o`. */
         fun u8(o: Int) = f[o].toInt() and 255
+        /** The little endian 16 bit number at `o`. */
         fun u16(o: Int) = u8(o) or (u8(o + 1) shl 8)
         if (f.size < HEAD2) throw BadFile("The recording is damaged.")
         val buckets = u16(8)
@@ -351,8 +372,11 @@ object SweepRec {
         return events
     }
 
+    /** Reads an MSR1 file: fixed header, per step statistics, run length coded grid and stored events. */
     private fun parse1(f: ByteArray): Recording {
+        /** The unsigned byte at `o`. */
         fun u8(o: Int) = f[o].toInt() and 255
+        /** The little endian 16 bit number at `o`. */
         fun u16(o: Int) = u8(o) or (u8(o + 1) shl 8)
         if (f.size < HEAD1 || u8(0) != 77 || u8(1) != 83 || u8(2) != 82 || u8(3) != 49) throw BadFile("This is not a spectrum recording.")
         if (u8(4) != BINS) throw BadFile("The recording is damaged.")
@@ -398,6 +422,7 @@ object SweepRec {
             floor, max, duty, masked, grid, events, f.size)
     }
 
+    /** Groups events that look alike and names each group's kind and severity, longest air time first. */
     private fun makeGroups(r: Recording): List<Group> {
         val order = r.events.withIndex().sortedWith(compareBy({ it.value.b0 + it.value.b1 }, { it.value.k0 }, { it.value.b0 }))
         val sums = ArrayList<IntArray>() // sum of 2 x centre, count, width of the first event
@@ -431,6 +456,7 @@ object SweepRec {
                 val e = m[0].value
                 val len = e.k1 - e.k0 + 1
                 if (len >= 6) {
+                    /** The strongest level of the event's steps in one bucket, in dB over the floor. */
                     fun level(k: Int): Int { var x = 0; for (b in e.b0..e.b1) x = maxOf(x, r.cell(b, k)); return x * STEP_DB }
                     val t = maxOf(1, len / 3)
                     var a = 0; var c = 0

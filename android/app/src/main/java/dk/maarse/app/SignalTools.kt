@@ -29,6 +29,7 @@ object SignalTools {
         val nextInS: Int, val startedAt: Long,
     )
 
+    /** The range walk as a screen shows it. */
     data class WalkView(
         val target: String, val startedAt: Long, val running: Boolean, val timeUp: Boolean, val mute: Boolean,
         val dots: List<SignalRules.WalkDot>, val hasPosition: Boolean, val saved: Boolean,
@@ -66,6 +67,7 @@ object SignalTools {
     private val listener = LocationListener { location = it }
     private var polled = 0L
 
+    /** The time now in milliseconds. */
     private fun now() = System.currentTimeMillis()
 
     /** Why a tool cannot be used now, or "". Aiming also works for a radio elsewhere (somebody holds the phone on the roof). */
@@ -88,6 +90,7 @@ object SignalTools {
     fun isFixed(addr: String) = Node.nodes.value[addr]?.role in 1..3
 
     private val tick = object : Runnable {
+        /** One step of the running tool: checks it may still run, sends what the rules ask and publishes. */
         override fun run() {
             val context = app ?: return
             val t = now()
@@ -115,6 +118,7 @@ object SignalTools {
     }
 
     private val beeper = object : Runnable {
+        /** Plays one beep and schedules the next; silent without a fresh reading or with the app hidden. */
         override fun run() {
             val meter = m
             if (!meterOn || !sound || meter == null) return
@@ -128,6 +132,7 @@ object SignalTools {
         }
     }
 
+    /** Sends the scan or trace route the rules asked for. */
     private fun send(action: SignalRules.Send?) {
         when (action) {
             is SignalRules.Send.Scan -> Node.send(Cmd.scan(action.alias))
@@ -139,6 +144,7 @@ object SignalTools {
         }
     }
 
+    /** Copies the sweep, meter and walk into the states the screens read. */
     private fun publish() {
         sweep.value = sw?.let { SweepView(it.target, sweepOn, it.cells, it.pending, it.estimate(), it.mute, it.error, sweepFrom!!) }
         meter.value = m?.let {
@@ -161,6 +167,7 @@ object SignalTools {
         manager?.removeUpdates(listener); manager = null
     }
 
+    /** Stops the running tool and publishes the result. */
     fun stop() {
         end()
         publish()
@@ -221,6 +228,7 @@ object SignalTools {
         if (sound) main.post(beeper)
     }
 
+    /** Switches the meter's beeps on or off. */
     fun setSound(on: Boolean) {
         sound = on
         main.removeCallbacks(beeper)
@@ -235,6 +243,7 @@ object SignalTools {
         return PositionSource.choose(PositionSource.radio(Node.stats.value), phone?.let { CarMap.Geo(it.latitude, it.longitude) }, Node.prefs.usePhoneGps)
     }
 
+    /** Starts a range walk to a repeater, with the phone's GPS when allowed, and keeps the node service alive. */
     @SuppressLint("MissingPermission")
     fun startWalk(context: Context, target: String) {
         val problem = blocked(context, true)
@@ -261,6 +270,7 @@ object SignalTools {
 
     // ---------- what comes back from the radio ----------
 
+    /** Passes a scan acknowledgement to the running tool. */
     fun onScanStarted(sent: Boolean, radio: RadioCfg?) {
         if (w?.running == true) w?.onScanStarted(sent, now(), radio?.sf)
         else if (sweepOn) sw?.onScanStarted(sent, now(), radio?.sf)
@@ -269,6 +279,7 @@ object SignalTools {
         publish()
     }
 
+    /** Passes a scan answer to the running tool. */
     fun onScanAnswer(e: Ev.ScanAnswer) {
         if (w?.running == true) w?.onAnswer(e.addr, e.snr, e.upSnr, e.rssi, now())
         else if (sweepOn) sw?.onAnswer(e.addr, e.snr, e.upSnr, e.rssi, now(), heading)
@@ -277,6 +288,7 @@ object SignalTools {
         publish()
     }
 
+    /** Whether a trace answer or error belongs to the running tool's last question. */
     private fun isOurs(id: Int) = id == req &&
         ((meterOn && m?.method == SignalRules.Method.TRACE) || (sweepOn && !isFixed(sw!!.target)))
 
@@ -298,17 +310,21 @@ object SignalTools {
 
     // ---------- saved walks ----------
 
+    /** The file the walks are kept in. */
     private fun file(context: Context) = File(context.applicationContext.filesDir, "range-walks.json")
 
+    /** Reads the saved walks; an unreadable file gives an empty list. */
     fun load(context: Context) {
         saved.value = runCatching { SignalRules.parseSaved(file(context).readText()) }.getOrDefault(emptyList())
     }
 
+    /** Replaces the saved walks and writes them to the file; a write failure is ignored. */
     private fun keep(context: Context, list: List<SignalRules.Saved>) {
         saved.value = list
         runCatching { file(context).writeText(SignalRules.savedJson(list)) }
     }
 
+    /** Saves the current walk at the top of the list, keeping at most 20. */
     fun saveWalk(context: Context) {
         val walk = w ?: return
         val record = SignalRules.Saved(walk.startedAt, walk.target, Node.label(walk.target), walk.dots)
@@ -317,6 +333,7 @@ object SignalTools {
         publish()
     }
 
+    /** Removes the walk started at `at`. */
     fun delete(context: Context, at: Long) = keep(context, saved.value.filter { it.at != at })
 
     /** Shows a saved walk on the map again. */

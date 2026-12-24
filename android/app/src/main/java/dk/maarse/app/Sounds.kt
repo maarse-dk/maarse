@@ -37,6 +37,7 @@ object Sounds {
     /** A built-in tone: id, name, a short description and its notes (MIDI pitch, 0 = pause; milliseconds). */
     data class Builtin(val id: String, val name: String, val about: String, val notes: List<ToneRules.Note>)
 
+    /** Builds notes from pairs of pitch and milliseconds. */
     private fun n(vararg pm: Int) = pm.toList().chunked(2).map { ToneRules.Note(it[0], it[1]) }
     private val ALARM_BURST = n(96, 200, 91, 200, 96, 200, 91, 200, 96, 200, 91, 200)
 
@@ -52,6 +53,7 @@ object Sounds {
     /** Tones of earlier versions: no longer offered, but a kind that still uses one keeps its name. */
     private val OLD_TONES = mapOf("ding" to "Ding", "chime" to "Chime", "pop" to "Pop", "drops" to "Drops", "bell" to "Bell", "low" to "Low")
 
+    /** The resource Uri of a built-in tone, or null when the app has no such tone. */
     private fun toneUri(ctx: Context, id: String): Uri? {
         val res = ctx.resources.getIdentifier("tone_$id", "raw", ctx.packageName)
         return if (res == 0) null else Uri.parse("android.resource://${ctx.packageName}/$res")
@@ -86,6 +88,7 @@ object Sounds {
         playing = runCatching { RingtoneManager.getRingtone(ctx, u)?.also { it.audioAttributes = attrs(); it.play() } }.getOrNull()
     }
 
+    /** Audio attributes of a notification sound. */
     private fun attrs() = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()

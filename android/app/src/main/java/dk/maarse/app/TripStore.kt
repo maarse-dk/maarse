@@ -14,23 +14,29 @@ class TripStore(private val file: File) {
         if (file.length() > 0) rewrite()
     }
 
+    /** Adds a point and appends it to the file; a failed write is ignored. */
     @Synchronized fun add(p: WarDrive.Point) {
         points += p
         runCatching { file.appendText(line(p)) }
     }
 
+    /** All saved points. */
     @Synchronized fun all(): List<WarDrive.Point> = points.toList()
 
+    /** The points of one trip. */
     @Synchronized fun trip(id: String): List<WarDrive.Point> = points.filter { it.trip == id }
 
+    /** Removes the points with these ids and rewrites the file if any were there. */
     @Synchronized fun remove(ids: Set<String>) {
         if (points.removeAll { it.id in ids }) rewrite()
     }
 
+    /** Removes a trip's points and rewrites the file if any were there. */
     @Synchronized fun deleteTrip(id: String) {
         if (points.removeAll { it.trip == id }) rewrite()
     }
 
+    /** The stored line for a point, with its newline. */
     private fun line(p: WarDrive.Point) = WarDrive.json(p).toString() + "\n"
 
     /** Written beside the file and moved over it, so a crash leaves either the old or the new points. */

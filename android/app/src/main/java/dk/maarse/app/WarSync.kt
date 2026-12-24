@@ -15,6 +15,10 @@ object WarSync {
     const val DEFAULT_SERVER = "https://nj01.dk.eu.maarse.dk"
     private const val EVERY_MS = 60_000L
 
+    /**
+     * What the page shows about uploading: points waiting, sent and refused by reason, the last problem and whether it
+     * is busy.
+     */
     data class State(
         val waiting: Int = 0, val sent: Int = 0, val refused: Map<String, Int> = emptyMap(),
         val problem: WarUpload.Problem? = null, val busy: Boolean = false,
@@ -25,17 +29,22 @@ object WarSync {
     private val worker by lazy { Executors.newSingleThreadExecutor() }
     @Volatile private var triedAt = 0L
 
+    /** The settings file of wardriving. */
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences("wardriving", Context.MODE_PRIVATE)
 
     /** The server the points go to. */
     fun server(context: Context): String = prefs(context).getString("server", null)?.ifBlank { null } ?: DEFAULT_SERVER
 
-    /** Another server has its own contributors: the key and nickname of the old one are kept for it. */
+    /**
+     * Changes the server the points go to and clears the last problem. A key is kept for each server, so the old one
+     * is there if the person goes back; the nickname is one for all servers.
+     */
     fun setServer(context: Context, address: String) {
         prefs(context).edit().putString("server", address.trim().trimEnd('/')).apply()
         state.update { it.copy(problem = null) }
     }
 
+    /** The key for the chosen server and the nickname, read and written in the settings. */
     fun account(context: Context): WarUpload.Account {
         val p = prefs(context)
         val server = server(context)
@@ -78,6 +87,7 @@ object WarSync {
         }
     }
 
+    /** Changes the nickname, on the server too when there is a contributor, and gives the problem to `done`. */
     fun rename(context: Context, nickname: String?, done: (WarUpload.Problem?) -> Unit) =
         ask(context, { WarUpload.rename(account(context), it, nickname) }, done)
 

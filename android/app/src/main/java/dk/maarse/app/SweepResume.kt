@@ -13,6 +13,7 @@ class SweepResume {
     private var sentBand: SpectrumRange.Band? = null // the band sent on the current link; null = nothing sent on it
     private var session = false // a live run is on (the picture belongs to it)
 
+    /** Tells the page whether to send, clear, stop or only show that it is reconnecting. */
     fun step(live: Boolean, linkUp: Boolean, band: SpectrumRange.Band): Step {
         if (!live) { session = false; sentBand = null; return Step(stop = true) }
         if (!linkUp) { sentBand = null; return Step(reconnecting = true) }

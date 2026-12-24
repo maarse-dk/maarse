@@ -101,6 +101,7 @@ fun CallOverlay() {
     }
 }
 
+/** A round call button with a label under it. */
 @Composable
 private fun RoundButton(icon: ImageVector, label: String, bg: Color, small: Boolean = false, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {

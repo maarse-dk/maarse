@@ -2,6 +2,7 @@ package dk.maarse.app
 
 /** The numbers shown beside the car's spectrum picture: plain code, so it can be tested. */
 object SpectrumReading {
+    /** The last usable sweep with its noise level and strongest step. */
     data class Reading(val sweep: Ev.Sweep, val noiseDbm: Float, val strongestDbm: Float, val strongestMhz: Double)
 
     /** dBm of a raw value (-dBm times 2); null for the failure codes (248 and up). */

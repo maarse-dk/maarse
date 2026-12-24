@@ -25,9 +25,11 @@ object WarUpload {
 
     /** One request below `/api/public/wardriving/`: the status and the answer. Throws [IOException] without a connection. */
     interface Http {
+        /** Sends one request with the key as bearer token when there is one. */
         fun call(method: String, path: String, key: String?, body: String?): Pair<Int, String>
     }
 
+    /** Why an upload, rename or delete did not work, with the text shown to the person. */
     enum class Problem(val text: String) {
         NO_NETWORK("No connection to the wardriving server. The points are sent later."),
         NICKNAME_TAKEN("That nickname is taken. Choose another, or leave it empty."),
@@ -40,8 +42,10 @@ object WarUpload {
         SERVER("The server did not answer as expected. The points are sent later."),
     }
 
+    /** The outcome of an upload: points stored, points refused by reason and the problem that stopped it. */
     data class Result(val sent: Int, val refused: Map<String, Int>, val problem: Problem?)
 
+    /** The problem a failing status code stands for. */
     private fun problemOf(status: Int) = when (status) {
         400 -> Problem.SERVER
         401 -> Problem.UNKNOWN_KEY
@@ -53,6 +57,7 @@ object WarUpload {
         else -> Problem.SERVER
     }
 
+    /** The request body with the nickname, or null for none. */
     private fun nicknameBody(nickname: String?) = JSONObject().put("nickname", nickname ?: JSONObject.NULL).toString()
 
     /** Registers if needed. Null when there is a key. */
@@ -70,6 +75,7 @@ object WarUpload {
     fun send(queue: TripStore, account: Account, http: Http): Result {
         var sent = 0
         val refused = HashMap<String, Int>()
+        /** The result so far, with the problem that ends the upload. */
         fun done(problem: Problem?) = Result(sent, refused, problem)
         try {
             while (true) {
@@ -141,6 +147,7 @@ object WarUpload {
 
 /** The requests over the internet. [server] is its address, for example https://nj01.dk.eu.maarse.dk. */
 class WarHttp(private val server: String) : WarUpload.Http {
+    /** Sends the request to the server over HTTPS or HTTP, whichever the address says. */
     override fun call(method: String, path: String, key: String?, body: String?): Pair<Int, String> {
         val url = server.trim().trimEnd('/') + "/api/public/wardriving/" + path
         val request = try {
@@ -154,6 +161,7 @@ class WarHttp(private val server: String) : WarUpload.Http {
         client.newCall(request).execute().use { return it.code to (it.body?.string() ?: "") }
     }
 
+    /** Holds the one HTTP client all requests share. */
     private companion object {
         val client by lazy {
             OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).writeTimeout(30, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()

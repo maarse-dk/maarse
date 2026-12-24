@@ -32,10 +32,12 @@ object Traffic {
     /** The number of the last event taken, so none is added twice. */
     private var lastSeq = 0L
 
+    /** Reads whether the traffic view is shown. */
     fun load(context: Context) {
         shown.value = context.getSharedPreferences("maarse", Context.MODE_PRIVATE).getBoolean("showTraffic", false)
     }
 
+    /** Shows or hides the traffic view and remembers it. */
     fun setShown(context: Context, on: Boolean) {
         context.getSharedPreferences("maarse", Context.MODE_PRIVATE).edit().putBoolean("showTraffic", on).apply()
         shown.value = on
@@ -44,6 +46,7 @@ object Traffic {
     /** Is there a host to ask? A radio alone over Bluetooth has none. */
     fun available() = Node.hostBase() != null
 
+    /** Sends a GET request with the access key to the host; the caller closes the response. */
     private fun get(path: String): okhttp3.Response {
         val base = Node.hostBase() ?: throw Exception("Traffic needs a host: the phone as node, or your home computer.")
         val rb = Request.Builder().url(base.first + path)
@@ -53,6 +56,7 @@ object Traffic {
         return resp
     }
 
+    /** The host's answer to a GET request as JSON. */
     private fun json(path: String): JSONObject = get(path).use { JSONObject(it.body?.string() ?: "{}") }
 
     /** One round: new events and the tables. Call off the main thread, one round at a time. */
@@ -87,6 +91,7 @@ object Traffic {
         }
     }
 
+    /** Empties the events kept in the app. */
     fun clear() { events.value = emptyList() }
 
     /** A message's journey: a direct message by its message ID; a channel message by its channel and time. */
@@ -97,11 +102,13 @@ object Traffic {
             .minByOrNull { kotlin.math.abs(it.optLong("wall") - m.ts) }?.optString("pid")?.ifEmpty { null }
     }
 
+    /** Opens the journey of a message, or keeps it pending until its event is seen. */
     fun open(m: Msg) {
         val id = resolve(m)
         if (id != null) { journey.value = id; pending.value = null } else { journey.value = null; pending.value = m }
     }
 
+    /** A message or packet id as 16 hex digits. */
     fun hex(id: Long): String = java.lang.Long.toHexString(id).padStart(16, '0')
 
     /** The events of one message's journey: its own, and the route search and DHT lookup for its recipient meanwhile. */
@@ -112,6 +119,7 @@ object Traffic {
         val dest = send.optString("dest")
         val t0 = send.optLong("wall") - 1000
         val end = (own.firstOrNull { it.optString("kind") == "ack" }?.optLong("wall") ?: (send.optLong("wall") + 120_000)) + 2000
+        /** Whether an event lies in the time window of the message. */
         fun inTime(e: JSONObject) = e.optLong("wall") in t0..end
         val searches = all.filter { it.optString("kind") == "router" && it.optString("action") == "route search" && it.optString("dest") == dest && inTime(it) }
             .map { it.optString("pid") }.toSet()

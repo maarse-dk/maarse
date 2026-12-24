@@ -5,10 +5,15 @@ package dk.maarse.app
  * was first heard. The list and the statistics of the trip are made from this.
  */
 object WarFound {
+    /**
+     * What a trip found of one repeater: points saved, best signal, farthest distance in metres and first time heard.
+     */
     data class Found(val addr: String, val points: Int, val bestSnr: Int?, val farthestM: Double?, val firstAt: Long)
 
+    /** The order of the list of found repeaters. */
     enum class Order { NEWEST, STRONGEST, FARTHEST }
 
+    /** The totals of a trip for the statistics. */
     data class Summary(val found: Int, val new: Int, val points: Int, val bestSnr: Int?, val farthestM: Double?)
 
     /**
@@ -22,6 +27,7 @@ object WarFound {
         return all + (addr to Found(addr, (old?.points ?: 0) + if (point) 1 else 0, best, far, old?.firstAt ?: now))
     }
 
+    /** The found repeaters in the chosen order. */
     fun sorted(all: Collection<Found>, order: Order): List<Found> = when (order) {
         Order.NEWEST -> all.sortedByDescending { it.firstAt }
         Order.STRONGEST -> all.sortedWith(compareByDescending<Found> { it.bestSnr ?: Int.MIN_VALUE }.thenByDescending { it.points })
@@ -34,6 +40,8 @@ object WarFound {
         bestSnr = all.mapNotNull { it.bestSnr }.maxOrNull(), farthestM = all.mapNotNull { it.farthestM }.maxOrNull(),
     )
 
+    /** A distance as text in metres or kilometres, or a dash when unknown. */
     fun km(m: Double?): String = if (m == null) "–" else if (m < 1000) "${m.toInt()} m" else "%.1f km".format(m / 1000)
+    /** A signal to noise ratio as text with its sign, or a dash when unknown. */
     fun db(snr: Int?): String = if (snr == null) "–" else (if (snr > 0) "+" else "") + "$snr dB"
 }

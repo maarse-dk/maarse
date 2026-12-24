@@ -20,14 +20,16 @@ import java.util.concurrent.LinkedBlockingQueue
  * A Må:rse radio on the phone's USB port (through an OTG cable). The radio is a CDC-ACM serial port and speaks the
  * same length-prefixed companion protocol as over Bluetooth, so everything above [Link] is shared.
  *
- * A radio is stored as the address `usb:VVVV:PPPP` (vendor and product id) in the same setting as a Bluetooth address.
+ * A radio is stored as the address `usb:` with its vendor and product id in the same setting as a Bluetooth address.
  */
 object UsbRadio {
     const val PREFIX = "usb:"
     private const val ACTION_PERMISSION = "dk.maarse.app.USB_PERMISSION"
 
+    /** Whether a stored address names a USB radio. */
     fun isUsb(address: String?) = address?.startsWith(PREFIX) == true
 
+    /** The stored address of a USB device: its vendor and product id in hex. */
     fun addressOf(d: UsbDevice) = PREFIX + "%04x:%04x".format(d.vendorId, d.productId)
 
     /** What the person sees for a radio: the name it reports, else a plain word. */
@@ -36,6 +38,10 @@ object UsbRadio {
     /** The serial interface of a device: a bulk in and a bulk out endpoint, preferably the CDC data interface. */
     internal class Port(val control: UsbInterface?, val data: UsbInterface, val read: UsbEndpoint, val write: UsbEndpoint)
 
+    /**
+     * Finds the bulk endpoints to talk to a device through, preferring the CDC data interface, and the CDC control
+     * interface if one was seen.
+     */
     internal fun portOf(d: UsbDevice): Port? {
         var control: UsbInterface? = null
         var best: Port? = null
@@ -62,6 +68,7 @@ object UsbRadio {
     fun devices(ctx: Context): List<UsbDevice> =
         (ctx.getSystemService(Context.USB_SERVICE) as? UsbManager)?.deviceList?.values.orEmpty().filter { portOf(it) != null }
 
+    /** The attached serial device with this stored address. */
     fun find(ctx: Context, address: String): UsbDevice? = devices(ctx).firstOrNull { addressOf(it) == address }
 
     /** Devices (by Android's device name) the app's own node connection holds right now: never touched by anything else. */
@@ -77,6 +84,7 @@ object UsbRadio {
             onAsk()
             val answer = kotlinx.coroutines.CompletableDeferred<Boolean>()
             val receiver = object : BroadcastReceiver() {
+                /** Passes on the person's answer to the permission dialog. */
                 override fun onReceive(c: Context, i: Intent) {
                     answer.complete(i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false))
                 }
@@ -151,8 +159,13 @@ class UsbLink(private val ctx: Context, private val address: String, private val
         }
     }
 
+    /** Listens for the USB radio being unplugged and for the answer to the permission dialog. */
     private fun watch() {
         val r = object : BroadcastReceiver() {
+            /**
+             * Ends the connection when this radio is unplugged or access is refused, and opens it when access is
+             * given.
+             */
             override fun onReceive(c: Context, i: Intent) {
                 val d = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
                 else @Suppress("DEPRECATION") i.getParcelableExtra(UsbManager.EXTRA_DEVICE)
@@ -169,12 +182,14 @@ class UsbLink(private val ctx: Context, private val address: String, private val
         receiver = r
     }
 
+    /** Asks Android for access to the USB device; the answer arrives as a broadcast. */
     private fun askPermission(d: UsbDevice) {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
         val pi = PendingIntent.getBroadcast(ctx, 0, Intent("dk.maarse.app.USB_PERMISSION").setPackage(ctx.packageName), flags)
         usb.requestPermission(d, pi)
     }
 
+    /** Claims the serial interfaces, sets 115200 8N1 with DTR and RTS on, and starts the reader and writer threads. */
     private fun open(d: UsbDevice) {
         if (closed || conn != null) return
         val port = UsbRadio.portOf(d) ?: return finish("This USB device has no serial port Må:rse can use")
@@ -192,6 +207,10 @@ class UsbLink(private val ctx: Context, private val address: String, private val
         main.post { if (!closed) l.onOpen(this) }
     }
 
+    /**
+     * Reads from the radio until closed and hands the data to the main thread; ends the connection when reads fail and
+     * the device is gone.
+     */
     private fun readLoop(c: UsbDeviceConnection, ep: UsbEndpoint) {
         val buf = ByteArray(maxOf(ep.maxPacketSize, 64) * 8)
         var failures = 0
@@ -208,6 +227,7 @@ class UsbLink(private val ctx: Context, private val address: String, private val
         }
     }
 
+    /** Writes queued frames to the radio in pieces until closed. */
     private fun writeLoop(c: UsbDeviceConnection, ep: UsbEndpoint) {
         while (!closed) {
             val b = out.poll(200, java.util.concurrent.TimeUnit.MILLISECONDS) ?: continue
@@ -222,12 +242,15 @@ class UsbLink(private val ctx: Context, private val address: String, private val
         }
     }
 
+    /** Hands received bytes to the listener, as they are in raw mode, else split into frames. */
     private fun deliver(v: ByteArray) {
         if (raw) l.onFrame(this, v) else for (f in decoder.push(v)) l.onFrame(this, f)
     }
 
+    /** Queues a frame for the writer thread. */
     override fun send(frame: ByteArray) { out.add(frame) }
 
+    /** Closes the connection once: unregisters the receiver, releases the device and tells the listener why. */
     private fun finish(why: String) {
         if (closed) return
         closed = true
@@ -239,5 +262,6 @@ class UsbLink(private val ctx: Context, private val address: String, private val
         l.onClosed(this, why)
     }
 
+    /** Ends the connection from outside, on the main thread. */
     override fun close() { main.post { finish("Disconnected") } }
 }

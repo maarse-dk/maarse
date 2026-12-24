@@ -13,6 +13,7 @@ object ScanNearby {
     /** One node that answered. [upSnr] is how well it heard us (dB), if it answered us; [moving] if it says it moves. */
     data class Hit(val addr: String, val role: Int, val snr: Int, val rssi: Int, val upSnr: Int?, val moving: Boolean = false)
 
+    /** What the last scan has found so far. */
     data class State(
         val scanning: Boolean = false,
         val hits: List<Hit> = emptyList(),
@@ -45,6 +46,7 @@ object ScanNearby {
             .sortedWith(compareByDescending<Hit> { it.upSnr != null }.thenByDescending { it.upSnr ?: 0 }.thenByDescending { it.snr })
     }
 
+    /** Starts a scan for nodes in direct reach; without a connected radio it only leaves a note. */
     fun start() {
         replied = false
         main.removeCallbacks(done)
@@ -58,6 +60,7 @@ object ScanNearby {
         main.postDelayed(done, WAIT_MS)
     }
 
+    /** The radio acknowledged the scan; notes when it did not actually send it over the air. */
     fun onStarted(sent: Boolean) {
         replied = true
         if (!sent) state.update { it.copy(note = "Not sent: the radio scanned a moment ago, or has no LoRa to ask over.") }

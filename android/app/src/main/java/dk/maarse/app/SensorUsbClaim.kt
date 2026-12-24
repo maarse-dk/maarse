@@ -87,8 +87,10 @@ object SensorUsbClaim {
     private class BoardLink(private val io: Cdc) {
         private val decoder = FrameDecoder()
 
+        /** Writes one frame to the board without waiting for an answer. */
         fun send(frame: ByteArray) = io.write(frame)
 
+        /** Sends a frame and reads until an event matches, by default for at most 6 seconds. */
         fun call(frame: ByteArray, ms: Long = 6000, wanted: (Ev) -> Boolean): Ev {
             io.write(frame)
             val end = System.currentTimeMillis() + ms

@@ -33,6 +33,10 @@ import kotlinx.coroutines.delay
 // and the guide "Connect an app". APRS, MQTT and the satellite link are gateways of the node on this phone: their
 // pages show the same settings as the phone node's settings page (settings.txt), nothing new on the host.
 
+/**
+ * The page Connected apps: ATAK, APRS, MQTT and the satellite link with their on or off state, and the guide to
+ * connect one.
+ */
 @Composable
 internal fun AppsPage(go: (MePage) -> Unit) {
     val ctx = LocalContext.current
@@ -70,7 +74,9 @@ internal fun GatewayPage(key: String) {
     HostSection(server = false, only = key)
 }
 
+/** The apps the guide can connect. */
 private enum class AppKind { ATAK, APRS, MQTT }
+/** The steps of the guide. */
 private enum class AppStep { WHICH, SETUP, TEST, DONE, FAILED }
 
 /** The guide "Connect an app": which app, its few settings, a test, and the result. */
@@ -90,6 +96,7 @@ internal fun AppsGuide(go: (MePage) -> Unit, onClose: () -> Unit) {
     val name = when (kind) { AppKind.ATAK -> "ATAK"; AppKind.APRS -> "APRS"; AppKind.MQTT -> "MQTT" }
     val ready = when (kind) { AppKind.ATAK -> true; AppKind.APRS -> call.isNotBlank(); AppKind.MQTT -> broker.isNotBlank() }
     val order = AppStep.entries.take(4)
+    /** One step back in the guide, or closes it from the first step. */
     fun back() { when (step) { AppStep.WHICH -> onClose(); AppStep.SETUP -> step = AppStep.WHICH; else -> step = AppStep.SETUP } }
 
     // The test: switch the app on, then wait for a sign of life where the node reports one.
@@ -175,6 +182,7 @@ internal fun AppsGuide(go: (MePage) -> Unit, onClose: () -> Unit) {
     }
 }
 
+/** The label of an APRS position detail setting. */
 private fun aprsDetail(v: String) = when (v) { "10km" -> "About 10 km"; "precise" -> "Exact (about 1 m)"; else -> "About 1 km (default)" }
 
 /** A numbered step in a list (1, 2, 3) as in the mockup's numbered rows. */

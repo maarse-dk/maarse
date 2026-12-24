@@ -135,6 +135,7 @@ fun AppWindow(
     }
 }
 
+/** The window of the dialog that hosts this view. */
 private fun dialogWindowOf(view: android.view.View): android.view.Window? =
     (view as? DialogWindowProvider)?.window ?: (view.parent as? DialogWindowProvider)?.window
 
@@ -148,6 +149,7 @@ internal val LocalWindowOverlap = compositionLocalOf { WindowOverlap.None }
 data class WindowOverlap(val left: Int, val top: Int, val right: Int, val bottom: Int) {
     val insets: WindowInsets get() = WindowInsets(left, top, right, bottom)
 
+    /** Holds the zero value and the functions that measure and set up a full screen window. */
     companion object {
         val None = WindowOverlap(0, 0, 0, 0)
 
@@ -162,6 +164,7 @@ data class WindowOverlap(val left: Int, val top: Int, val right: Int, val bottom
             bottom = maxOf(0, win[3] - (host[3] - bars[3])),
         )
 
+        /** Reads the activity's insets and works out how far they reach into this view's window. */
         fun measure(view: android.view.View): WindowOverlap {
             if (view.width <= 0 || view.height <= 0) return None
             var c: android.content.Context? = view.context

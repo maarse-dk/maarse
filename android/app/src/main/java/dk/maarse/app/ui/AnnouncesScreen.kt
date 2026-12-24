@@ -38,9 +38,9 @@ import dk.maarse.app.Pages
 import dk.maarse.app.tr
 
 /**
- * Who announces themselves, live. Users: favourites first, then every
- * announce, newest first. Pages: nodes sharing pages with their front page's
- * title, favourites first. Both can be searched; a star makes a favourite.
+ * Who announces themselves, live: repeaters, then people and other radios, named ones first, then by signal and time.
+ * A second view lists nodes sharing Pages, favourites first, but nothing in this function switches to it or sets the
+ * search text.
  */
 @Composable
 fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
@@ -50,6 +50,7 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
     var tab by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
     val q = query.trim().lowercase()
+    /** Whether an address, its name or the extra text matches the search. */
     fun match(a: String, extra: String = "") = q.isEmpty() || Node.label(a).lowercase().contains(q) || a.startsWith(q) || extra.lowercase().contains(q)
     Column(Modifier.fillMaxSize()) {
         val now = System.currentTimeMillis()
@@ -105,6 +106,7 @@ fun AnnouncesPage(onUser: (String) -> Unit = { PagesNav.contact(it) }) {
     }
 }
 
+/** A row for a node in the list of shared pages: favourite star, avatar, name, a second line and an optional action. */
 @Composable
 private fun Line(addr: String, sub: String, kind: Char, title: String? = null, action: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
@@ -119,6 +121,7 @@ private fun Line(addr: String, sub: String, kind: Char, title: String? = null, a
     }
 }
 
+/** How long ago, in seconds, minutes, hours or days. */
 private fun ago(ms: Long): String {
     val s = ms / 1000
     return when {

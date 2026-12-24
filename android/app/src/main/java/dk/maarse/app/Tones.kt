@@ -12,8 +12,11 @@ import kotlinx.coroutines.flow.update
  * the same rules in maarse-client/index.html). A tune is a list of notes: MIDI note (0 = pause) and length.
  */
 object ToneRules {
+    /** A note: MIDI pitch (0 is a pause) and length in milliseconds. */
     data class Note(val pitch: Int, val ms: Int)
+    /** A tune as squares of `step` milliseconds each. */
     data class Grid(val step: Int, val cells: List<Int>)
+    /** A named tune. */
     data class Tune(val name: String, val notes: List<Note>)
 
     const val MAX_MS = 5000
@@ -41,8 +44,10 @@ object ToneRules {
     const val KIND_CHECK_IN = 6
     const val KIND_MESHCORE = 7
 
+    /** The length of a tune in milliseconds. */
     fun total(notes: List<Note>) = notes.sumOf { it.ms }
 
+    /** Packs the notes in two bytes each: 7 bits of pitch and the length in steps of 10 ms. */
     fun bytes(notes: List<Note>): ByteArray {
         val out = ByteArray(notes.size * 2)
         notes.forEachIndexed { i, n ->
@@ -53,6 +58,7 @@ object ToneRules {
         return out
     }
 
+    /** Unpacks notes from their two byte form. */
     fun notes(b: ByteArray): List<Note> = (0 until b.size / 2).map {
         val v = (b[2 * it].toInt() and 255) or ((b[2 * it + 1].toInt() and 255) shl 8)
         Note(v and 127, (v shr 7) * 10)
@@ -117,12 +123,16 @@ object ToneRules {
         return fit(notes).takeIf { it.isNotEmpty() }?.let { Tune(parts[0].trim().ifEmpty { "My tune" }, it) }
     }
 
+    /** A note start, note end or tempo change of a MIDI file. */
     private data class MidiEvent(val tick: Long, val tempo: Long, val note: Int, val on: Boolean)
 
     /** A MIDI file: the highest note sounding at each moment, the drum channel left out. */
     fun midi(b: ByteArray): Tune? {
+        /** The byte at `o`, 0 past the end. */
         fun byte(o: Int) = if (o < b.size) b[o].toInt() and 255 else 0
+        /** The `n` byte big endian number at `o`. */
         fun word(o: Int, n: Int): Long { var v = 0L; for (i in 0 until n) v = v * 256 + byte(o + i); return v }
+        /** The four characters at `o`. */
         fun tag(o: Int) = (0 until 4).joinToString("") { byte(o + it).toChar().toString() }
         if (tag(0) != "MThd") return null
         val division = word(12, 2)
@@ -137,6 +147,7 @@ object ToneRules {
             var o = start + 8
             var tick = 0L
             var status = 0
+            /** Reads a MIDI variable length number and moves past it. */
             fun vlq(): Long { var v = 0L; var c: Int; do { c = byte(o++); v = v * 128 + (c and 127) } while (c and 128 != 0 && o < end); return v }
             while (o < end) {
                 tick += vlq()
@@ -195,6 +206,7 @@ object ToneRules {
 
 /** The connected radio's tones, and listening to them on this phone. */
 object Tones {
+    /** A tone stored on the radio. */
     data class Tone(val id: Int, val name: String, val notes: List<ToneRules.Note>)
     /** [kinds] is null until a radio with a buzzer has answered. */
     data class State(val tones: Map<Int, Tone> = emptyMap(), val kinds: List<Int>? = null)
@@ -220,6 +232,7 @@ object Tones {
         toRadio(Cmd.getTones())
     }
 
+    /** Forgets the radio's tones, for another radio. */
     fun reset() {
         next.clear()
         asked = 0
@@ -227,6 +240,7 @@ object Tones {
         stop()
     }
 
+    /** Collects one tone of the list the radio is sending. */
     fun onTone(id: Int, name: String, notes: ByteArray) {
         next[id] = Tone(id, name, ToneRules.notes(notes))
     }
@@ -244,6 +258,7 @@ object Tones {
         if (state.value.kinds != null) toRadio(Cmd.playTone(kind, byteArrayOf()))
     }
 
+    /** Chooses the tone of one kind of event and plays it. */
     fun choose(kind: Int, id: Int) {
         val kinds = state.value.kinds?.toMutableList() ?: return
         kinds[kind] = id
@@ -269,6 +284,7 @@ object Tones {
         return ToneRules.OWN + slot
     }
 
+    /** Removes an own tone. */
     fun delete(id: Int) {
         state.update { it.copy(tones = it.tones - id) }
         toRadio(Cmd.setTone(id - ToneRules.OWN, "", byteArrayOf()))
@@ -280,6 +296,7 @@ object Tones {
         stop()
     }
 
+    /** Stops the sound on the phone. */
     fun stop() {
         runCatching { track?.stop(); track?.release() }
         track = null
@@ -296,6 +313,7 @@ object Tones {
         if (key != null) playing.value = Playing(key, SystemClock.elapsedRealtime(), total)
     }
 
+    /** Plays a tune on the phone as a square wave; a failure is ignored. */
     private fun sound(notes: List<ToneRules.Note>, total: Int, rate: Int) {
         val pcm = ShortArray(total * rate / 1000)
         var at = 0

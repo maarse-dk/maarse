@@ -6,6 +6,7 @@ package dk.maarse.app
  * format codes (`%d`, `%.1f`, `%s`) for the variable parts; those parts are translated too.
  */
 class Translator(texts: Map<String, String>) {
+    /** A compiled translation pattern with its fixed start and end and the translation. */
     private class Pat(val re: Regex, val pre: String, val suf: String, val min: Int, val out: String, val generic: Boolean)
 
     private val lock = Any()
@@ -36,6 +37,7 @@ class Translator(texts: Map<String, String>) {
         return if (r != n) lead + r + tail else text
     }
 
+    /** Translates a normalised text: exact entry, pattern, or sentence by sentence; results are cached. */
     private fun core(c: String): String {
         synchronized(lock) { cache[c]?.let { return it } }
         var r: String? = dict[c]
@@ -113,7 +115,9 @@ class Translator(texts: Map<String, String>) {
         return Pat(Regex(sb.toString()), pre, suf, fixed, out, generic)
     }
 
+    /** The patterns and word lists the translator matches text with. */
     companion object {
+        /** A variable part of a key: `{n}`, `%s`, `%d`, `%f` or `%.1f`, also zero padded. */
         private val WILD = Regex("""\{\d+\}|%(?:\.\d+)?[dsf]|%\d*d""")
         private val FORMAT = Regex("""%(?:\.\d+)?[dsf]|%\d*d""")
         private val INDEX = Regex("""\{(\d+)\}""")
@@ -121,7 +125,9 @@ class Translator(texts: Map<String, String>) {
         private val SENTENCE = Regex("""[.!?] \S""")
         private val SENTENCE_SPLIT = Regex("""(?<=[.!?]) (?=\S)""")
 
+        /** Punctuation that marks a key as a label, so a short one may still be matched as a pattern. */
         private const val LABEL_MARKS = ":(#=·“”\""
+        /** Common English words. */
         private val ENGLISH_WORDS = (
             "a an the of to is are was were be been it its this that these those you your we our they " +
                 "their them he she his her every each any some all no not or and but if for with about " +
@@ -129,6 +135,7 @@ class Translator(texts: Map<String, String>) {
                 "have has had when which who what how why there here"
             ).split(' ').toSet()
 
+        /** The text with runs of white space made into one space and the ends trimmed. */
         private fun norm(s: String) = s.replace(SPACES, " ").trim()
 
         /** Replaces `{0}`, `{1}` … in [text] by [args]. */

@@ -26,10 +26,15 @@ object SignalRules {
     /** The spreading factor assumed until the radio says its own. */
     const val SF = 9
 
+    /** The two live tools: antenna aiming and fox hunt. */
     enum class Kind { AIM, FOX }
+    /** How a radio is asked: a scan or a direct trace route. */
     enum class Method { SCAN, TRACE }
+    /** Whether a meter runs, ran out of time or failed. */
     enum class Phase { RUN, TIME_UP, ERROR }
+    /** How a reading compares with the one before. */
     enum class Trend(val words: String) { FIRST("First reading"), WARMER("Warmer"), COLDER("Colder"), SAME("About the same"), NONE("No answer") }
+    /** The colour of a range walk dot and its name in saved and exported data. */
     enum class Dot(val wire: String) { GREEN("green"), YELLOW("yellow"), RED("red") }
 
     /** The weakest signal a spreading factor can still be read at (dB), as in maarse-core/src/router.rs. */
@@ -38,10 +43,13 @@ object SignalRules {
         else -> if (sf >= 12) -20 else -13
     }
 
+    /** Clamps to 0 to 1. */
     private fun part(v: Double) = v.coerceIn(0.0, 1.0)
 
+    /** The signal as percent of the way from the spreading factor's floor to 10 dB SNR. */
     fun percent(snr: Int, sf: Int): Int = floor(sf).let { (100 * part((snr - it).toDouble() / (10 - it))).roundToInt() }
 
+    /** The word for a signal percentage. */
     fun word(pct: Int) = when {
         pct >= 70 -> "Very good"
         pct >= 45 -> "Good"
@@ -56,8 +64,10 @@ object SignalRules {
         return (60 + 40 * part(if (rssi != 0) (rssi + 95) / 55.0 else (snr - 5) / 8.0)).roundToInt()
     }
 
+    /** Milliseconds between beeps: shorter the stronger the signal. */
     fun beepMs(pct: Int) = 1600L - 14L * pct
 
+    /** Whether the signal grew, fell or stayed since the reading before; a change under 6 points counts as the same. */
     fun trend(before: Int?, now: Int) = when {
         before == null -> Trend.FIRST
         now - before >= 6 -> Trend.WARMER
@@ -65,18 +75,24 @@ object SignalRules {
         else -> Trend.SAME
     }
 
+    /** Metres between two positions. */
     fun metres(a: CarMap.Geo, b: CarMap.Geo) = PingTest.distanceM(a.lat, a.lon, b.lat, b.lon)
 
+    /** A distance in metres or kilometres for the screen. */
     fun distanceText(m: Double) = if (m < 1000) "${m.roundToInt()} m" else "${"%.1f".format(java.util.Locale.ROOT, m / 1000)} km"
 
+    /** One measured signal: percent, SNR both ways, RSSI and when. */
     data class Reading(val pct: Int, val down: Int, val up: Int?, val rssi: Int, val at: Long)
 
     /** What to send now. */
     sealed class Send {
+        /** Send a scan, with an alias when it is for a range walk. */
         data class Scan(val alias: String?) : Send()
+        /** Send a trace route over the given way. */
         data class Trace(val via: Int) : Send()
     }
 
+    /** A question that is out: when, from where and whether the radio said it sent it. */
     private class Asked(val at: Long, val pos: CarMap.Geo? = null) {
         var done = false
         var sent: Boolean? = null
@@ -100,6 +116,7 @@ object SignalRules {
 
         val live get() = phase == Phase.RUN
 
+        /** Records an answer as the latest reading and updates trend and best. */
         private fun take(down: Int, up: Int?, rssi: Int, at: Long) {
             asked?.done = true
             answers++; misses = 0; mute = false
@@ -116,6 +133,7 @@ object SignalRules {
             nextAt = askedAt + EVERY_MS
         }
 
+        /** What the meter should send now; closes an unanswered question and stops at the time limit. */
         fun tick(now: Long): Send? {
             if (!live) return null
             if (now - startedAt >= LIMIT_MS) { phase = Phase.TIME_UP; return null }
@@ -133,6 +151,7 @@ object SignalRules {
             return if (method == Method.SCAN) Send.Scan(null) else Send.Trace(DIRECT)
         }
 
+        /** The radio acknowledged the scan; a refusal is retried sooner. */
         fun onScanStarted(sent: Boolean, now: Long, radioSf: Int?) {
             radioSf?.let { sf = it }
             val a = asked ?: return
@@ -141,23 +160,27 @@ object SignalRules {
             if (!sent) { a.done = true; nextAt = now + RETRY_MS }
         }
 
+        /** Takes a scan answer from the target that arrived in time. */
         fun onAnswer(addr: String, snr: Int, up: Int?, rssi: Int, now: Long) {
             val a = asked ?: return
             if (method != Method.SCAN || addr != target || !live || now - a.at > WAIT_MS) return
             take(snr, up, rssi, now)
         }
 
+        /** Takes a direct trace answer as a reading; an answer through another radio is ignored. */
         fun onTrace(path: List<Int>, out: List<Int>, back: List<Int>, now: Long) {
             // A way through another radio says nothing about where this one is.
             if (asked == null || !live || path.isNotEmpty() || out.isEmpty() || back.isEmpty()) return
             take(back.last(), out.last(), 0, now)
         }
 
+        /** Stops the meter with the error text. */
         fun onError(text: String) {
             phase = Phase.ERROR; error = text; asked?.done = true
         }
     }
 
+    /** One place of a range walk and how the signal was there. */
     data class WalkDot(val lat: Double, val lon: Double, val at: Long, val q: Dot, val snr: Int?, val up: Int?, val rssi: Int?) {
         val geo get() = CarMap.Geo(lat, lon)
     }
@@ -173,13 +196,16 @@ object SignalRules {
         var sf = SF; private set
         var mute = false; private set
 
+        /** Ends the walk. */
         fun stop() { running = false }
 
+        /** Adds a dot at the place a question was asked from. */
         private fun dot(q: Dot, a: Asked, snr: Int? = null, up: Int? = null, rssi: Int? = null) {
             val p = a.pos ?: return
             dots = dots + WalkDot(p.lat, p.lon, a.at, q, snr, up, rssi)
         }
 
+        /** What the walk should send at this position; marks an unanswered question and stops at the time limit. */
         fun tick(now: Long, pos: CarMap.Geo?): Send? {
             if (!running) return null
             val a = asked
@@ -196,6 +222,7 @@ object SignalRules {
             return Send.Scan(alias)
         }
 
+        /** The radio acknowledged the scan of the walk; a refusal is retried sooner. */
         fun onScanStarted(sent: Boolean, now: Long, radioSf: Int?) {
             radioSf?.let { sf = it }
             val a = asked ?: return
@@ -204,6 +231,7 @@ object SignalRules {
             if (sent) last = a.pos else { a.done = true; nextAt = now + RETRY_MS }
         }
 
+        /** Adds a green or yellow dot for an answer from the repeater. */
         fun onAnswer(addr: String, snr: Int, up: Int?, rssi: Int, now: Long) {
             val a = asked ?: return
             if (addr != target || !running || a.done || now - a.at > WAIT_MS) return
@@ -214,6 +242,7 @@ object SignalRules {
         }
     }
 
+    /** Dot counts of a walk and how far the furthest green one is. */
     data class Summary(val green: Int, val yellow: Int, val red: Int, val farM: Double?, val fromRepeater: Boolean)
 
     /** Counts, and the furthest green dot: from the repeater when it shares its position, otherwise from the first dot. */
@@ -234,6 +263,7 @@ object SignalRules {
         return (listOf("time_iso,repeater,lat,lon,result,we_hear_it_snr_db,it_hears_us_snr_db,rssi_dbm") + rows).joinToString("\n") + "\n"
     }
 
+    /** One saved range walk. */
     data class Saved(val at: Long, val target: String, val name: String, val dots: List<WalkDot>)
 
     /** The saved walks as the text kept on the phone. */
@@ -244,6 +274,7 @@ object SignalRules {
         }))
     }.toString()
 
+    /** The saved walks from their text; empty when it cannot be read. */
     fun parseSaved(text: String): List<Saved> = runCatching {
         val all = JSONArray(text)
         (0 until all.length()).map { i ->
@@ -251,6 +282,7 @@ object SignalRules {
             val dots = w.getJSONArray("dots")
             Saved(w.getLong("at"), w.getString("target"), w.getString("name"), (0 until dots.length()).map { j ->
                 val d = dots.getJSONObject(j)
+                /** The integer at key `k`, or null when it is JSON null or missing. */
                 fun int(k: String) = if (d.isNull(k)) null else d.getInt(k)
                 WalkDot(d.getDouble("lat"), d.getDouble("lon"), d.getLong("at"), Dot.entries.first { it.wire == d.getString("q") }, int("snr"), int("up"), int("rssi"))
             })

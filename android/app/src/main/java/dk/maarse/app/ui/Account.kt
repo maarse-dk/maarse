@@ -136,6 +136,7 @@ internal fun qrBitmap(text: String, size: Int = 512): android.graphics.Bitmap {
 private fun linkAddr(s: String): String =
     Regex("[0-9a-f]{32}").find(s.lowercase())?.value ?: s.trim().lowercase()
 
+/** Puts a text on the clipboard under a label. */
 internal fun copy(ctx: Context, label: String, text: String) {
     ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, text))
 }
@@ -185,6 +186,10 @@ internal fun AccountSection(titled: Boolean = true, profile: ProfileSlots? = nul
     Dialogs()
 }
 
+/**
+ * The account page when there is no account: one row that opens the guides to create an account, link this device or
+ * restore one.
+ */
 @Composable
 private fun NoAccount(titled: Boolean, startFlag: MutableState<Boolean>? = null) {
     var restoring by remember { mutableStateOf(false) }
@@ -287,6 +292,10 @@ private fun NoAccount(titled: Boolean, startFlag: MutableState<Boolean>? = null)
     }
 }
 
+/**
+ * The account page of a device that is in an account: requests to link again, the devices, backup, advanced actions
+ * and leaving the account.
+ */
 @Composable
 private fun Member(slots: ProfileSlots? = null) {
     val ctx = LocalContext.current
@@ -473,6 +482,7 @@ private fun AddDeviceGuide(onClose: () -> Unit) {
     var linked by remember { mutableStateOf(Node.linked.value) }
     val err by Node.lastError.collectAsState()
     val ok = addr.length == 32 && addr.all { it in "0123456789abcdef" }
+    /** Sends the link request for the address and shows the waiting step. */
     fun link(a: String) { Node.lastError.value = null; Node.linkDevice(a); step = 1 }
     val scan = rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { r ->
         r.contents?.let { val s = linkAddr(it); addr = s; if (s.length == 32 && s.all { c -> c in "0123456789abcdef" }) link(s) }
@@ -513,6 +523,7 @@ fun FollowersSection() {
     var removing by remember { mutableStateOf<Triple<String, String, Long>?>(null) }
     var tick by remember { mutableIntStateOf(0) }
     val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
+    /** Fetches the followers and the allowed number from the host. */
     fun load() = Node.hostCall("GET", "/api/clients") { code, body ->
         main.post {
             if (code == 200) {
@@ -574,6 +585,7 @@ fun FollowersSection() {
     }
 }
 
+/** The dialogs that appear over the account page: the new backup, the 24 words and a newly linked device. */
 @Composable
 private fun Dialogs() {
     val ctx = LocalContext.current
@@ -587,6 +599,7 @@ private fun Dialogs() {
     backup?.let { code ->
         var step by remember { mutableStateOf(0) }
         var kept by remember { mutableStateOf(false) }
+        /** Marks the backup as done and closes the backup guide. */
         fun finish() { Node.person.value?.let { Node.prefs.setBackupDone(it.person) }; Node.backupCode.value = null; saved = null }
         FullGuide {
             GuideScaffold("Backup", step, 2, onBack = { if (step > 0) step = 0 else { Node.backupCode.value = null; saved = null } },
@@ -649,6 +662,10 @@ private fun Dialogs() {
 }
 
 
+/**
+ * MeshCore on the account page: access check and identity, then public chat, channels, direct messages, scan and
+ * repeater commands, each sent to the backbone as one request. With `setup` only the setup part is shown.
+ */
 @Composable
 fun MeshCoreAccessSection(setup: Boolean = false) {
     val access by Node.meshcoreAccess.collectAsState()

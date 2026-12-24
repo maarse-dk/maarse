@@ -40,9 +40,12 @@ data class Msg(
  * [path]: the repeaters' path IDs, in order.
  */
 data class MsgInfo(val via: Int, val snr: Int, val tries: Int, val secs: Int, val path: List<String>) {
+    /** The text form of the details, as kept in the database. */
     fun stored() = "$via|$snr|$tries|$secs|" + path.joinToString(",")
 
+    /** Reading of the stored form. */
     companion object {
+        /** Parses the stored form; null when it cannot be read. */
         fun read(s: String): MsgInfo? = runCatching {
             val p = s.split("|")
             MsgInfo(p[0].toInt(), p[1].toInt(), p[2].toInt(), p[3].toInt(), p[4].split(",").filter { it.isNotEmpty() })
@@ -68,10 +71,12 @@ data class NodeEntry(
     val prec: Int = 0,
 )
 
+/** The app's SQLite database: messages, heard nodes, channels and offline pages. */
 class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
     /** The application context, for code that has no Context of its own (a notification from Pages, say). */
     val context: Context = ctx.applicationContext
 
+    /** Creates the message, node and channel tables. */
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE msg (id INTEGER PRIMARY KEY AUTOINCREMENT, conv TEXT NOT NULL, mine INTEGER NOT NULL,
             sender TEXT NOT NULL, text TEXT NOT NULL, ts INTEGER NOT NULL, status TEXT NOT NULL, msg_id INTEGER NOT NULL,
@@ -83,6 +88,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         db.execSQL("CREATE TABLE channel (addr TEXT PRIMARY KEY, name TEXT NOT NULL)")
     }
 
+    /** Adds the attachment columns to a version 1 database. */
     override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
         if (old < 2) {
             db.execSQL("ALTER TABLE msg ADD COLUMN file TEXT")
@@ -90,6 +96,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         }
     }
 
+    /** Adds missing columns and the offline page table on every open and removes Pages files from chats. */
     override fun onOpen(db: SQLiteDatabase) {
         super.onOpen(db)
         // A fresh install creates version 2 through onCreate: add the columns there too.
@@ -108,11 +115,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         runCatching { db.delete("msg", "mime = ?", arrayOf(Pages.PAGE_MIME)) }
     }
 
+    /** Sets the attachment of a message, and its text when given. */
     fun setFile(id: Long, path: String?, mime: String?, text: String? = null) {
         val v = ContentValues().apply { put("file", path); put("mime", mime); if (text != null) put("text", text) }
         writableDatabase.update("msg", v, "id = ?", arrayOf("$id"))
     }
 
+    /** Stores a message; ignored when its history id is already there. */
     fun insert(m: Msg, histId: Long? = null): Long {
         val v = ContentValues().apply {
             put("conv", m.conv); put("mine", if (m.mine) 1 else 0); put("sender", m.from); put("text", m.text)
@@ -151,11 +160,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         arrayOf("$histId", conv, mime, "$ts"),
     ).use { it.moveToFirst() }
 
+    /** Sets a message's delivery status, and its message id when given. */
     fun setStatus(id: Long, status: String, msgId: Long? = null) {
         val v = ContentValues().apply { put("status", status); if (msgId != null) put("msg_id", msgId) }
         writableDatabase.update("msg", v, "id = ?", arrayOf("$id"))
     }
 
+    /** Stores how a message travelled. */
     fun setInfo(id: Long, info: MsgInfo) {
         writableDatabase.update("msg", ContentValues().apply { put("info", info.stored()) }, "id = ?", arrayOf("$id"))
     }
@@ -173,6 +184,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         writableDatabase.execSQL("UPDATE msg SET status = 'unconfirmed', msg_id = ? WHERE id = (SELECT max(id) FROM msg WHERE conv = ? AND mine = 0)", arrayOf<Any>(msg, conv))
     }
 
+    /** The group message `msg` of this conversation is proven to be from its sender: clears the mark. */
     fun confirm(conv: String, msg: Long) {
         writableDatabase.execSQL("UPDATE msg SET status = '' WHERE conv = ? AND msg_id = ? AND mine = 0", arrayOf<Any>(conv, msg))
     }
@@ -183,11 +195,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
             if (it.moveToFirst()) it.getLong(0) else null
         }
 
+    /** The row of our latest sent message with this message id, or null. */
     fun byMsgId(msgId: Long): Long? =
         readableDatabase.rawQuery("SELECT id FROM msg WHERE msg_id = ? AND mine = 1 ORDER BY id DESC LIMIT 1", arrayOf("$msgId")).use {
             if (it.moveToFirst()) it.getLong(0) else null
         }
 
+    /** The newest `limit` messages of a conversation, oldest first. */
     fun messages(conv: String, limit: Int = 300): List<Msg> =
         readableDatabase.rawQuery("SELECT * FROM (SELECT * FROM msg WHERE conv = ? ORDER BY id DESC LIMIT $limit) ORDER BY ts, id", arrayOf(conv)).use { c ->
             buildList { while (c.moveToNext()) add(row(c)) }
@@ -199,10 +213,12 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
             buildList { while (c.moveToNext()) add(row(c)) }
         }
 
+    /** Our own messages still waiting to be sent, oldest first. */
     fun queued(): List<Msg> = readableDatabase.rawQuery("SELECT * FROM msg WHERE mine = 1 AND status = 'queued' ORDER BY id", null).use { c ->
         buildList { while (c.moveToNext()) add(row(c)) }
     }
 
+    /** Deletes one message. */
     fun delete(id: Long) { writableDatabase.delete("msg", "id = ?", arrayOf("$id")) }
 
     /** A message deleted on another screen: same conversation, direction and text, within two minutes. */
@@ -211,8 +227,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
             arrayOf(conv, if (mine) "1" else "0", text, "$ts"))
     }
 
+    /** Deletes all messages of a conversation. */
     fun deleteConv(conv: String) { writableDatabase.delete("msg", "conv = ?", arrayOf(conv)) }
 
+    /** The message of the cursor's current row. */
     private fun row(c: android.database.Cursor) = Msg(
         c.getLong(c.getColumnIndexOrThrow("id")), c.getString(c.getColumnIndexOrThrow("conv")),
         c.getInt(c.getColumnIndexOrThrow("mine")) != 0, c.getString(c.getColumnIndexOrThrow("sender")),
@@ -230,10 +248,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         writableDatabase.insertWithOnConflict("page_offline", null, ContentValues().apply { put("key", key); put("markup", markup); put("at", System.currentTimeMillis()) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    /** The stored markup of an offline page, or null. */
     fun offlineLoad(key: String): String? = readableDatabase.rawQuery("SELECT markup FROM page_offline WHERE key = ?", arrayOf(key)).use { if (it.moveToFirst()) it.getString(0) else null }
 
+    /** Removes an offline page. */
     fun offlineDelete(key: String) { writableDatabase.delete("page_offline", "key = ?", arrayOf(key)) }
 
+    /** Stores or replaces a heard node. */
     fun saveNode(n: NodeEntry) {
         val v = ContentValues().apply {
             put("addr", n.addr); put("name", n.name); put("hops", n.hops); put("last_heard", n.lastHeard)
@@ -243,8 +264,11 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         writableDatabase.insertWithOnConflict("node", null, v, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    /** All stored nodes. */
     fun nodes(): List<NodeEntry> = readableDatabase.rawQuery("SELECT * FROM node", null).use { c ->
+        /** The integer in the named column, or null. */
         fun int(n: String) = c.getColumnIndexOrThrow(n).let { if (c.isNull(it)) null else c.getInt(it) }
+        /** The number in the named column, or null. */
         fun dbl(n: String) = c.getColumnIndexOrThrow(n).let { if (c.isNull(it)) null else c.getDouble(it) }
         buildList {
             while (c.moveToNext()) add(NodeEntry(
@@ -255,12 +279,15 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         }
     }
 
+    /** Stores or renames a channel. */
     fun saveChannel(addr: String, name: String) {
         writableDatabase.insertWithOnConflict("channel", null, ContentValues().apply { put("addr", addr); put("name", name) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    /** Removes a channel. */
     fun deleteChannel(addr: String) { writableDatabase.delete("channel", "addr = ?", arrayOf(addr)) }
 
+    /** All channels, address to name. */
     fun channels(): Map<String, String> = readableDatabase.rawQuery("SELECT addr, name FROM channel", null).use { c ->
         buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
     }
@@ -270,6 +297,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
 /** The person's devices (addresses) and this phone's node address, as last seen on the account. */
 data class OwnDevices(val me: String, val devices: List<String>, val name: String)
 
+/** The app's settings, kept in the private preferences file "maarse". */
 class Prefs(ctx: Context) {
     private val p = ctx.getSharedPreferences("maarse", Context.MODE_PRIVATE)
     var mode: Mode
@@ -281,9 +309,11 @@ class Prefs(ctx: Context) {
     var repeaterAccess: String? get() = p.getString("repeaterAccess", null); set(v) = p.edit().putString("repeaterAccess", v).apply()
     /** The account (person) whose backup the user has made or confirmed; only the main device is asked. */
     fun backupDone(person: String): Boolean = p.getBoolean("backupOk:$person", false)
+    /** Notes that the backup of this account is made. */
     fun setBackupDone(person: String) = p.edit().putBoolean("backupOk:$person", true).apply()
     /** A page node's last known title or name ("title" or "name"). */
     fun pageSite(what: String, addr: String): String = p.getString("page.$what.$addr", "") ?: ""
+    /** Keeps a page node's title or name. */
     fun setPageSite(what: String, addr: String, v: String) = p.edit().putString("page.$what.$addr", v).apply()
     var remoteAddr: String get() = p.getString("remote", "") ?: ""; set(v) = p.edit().putString("remote", v).apply()
     /** The open backbone is the default, so a linked device finds the account's MeshCore without typing the address. */
@@ -305,9 +335,9 @@ class Prefs(ctx: Context) {
     var radioKindsSaved: String get() = p.getString("radioKindsSaved", "") ?: ""; set(v) = p.edit().putString("radioKindsSaved", v).apply()
     /** The You pages opened last (MePage names, newest first), shown as shortcuts on You. */
     var recentPages: List<String> get() = (p.getString("recentPages", "") ?: "").split(",").filter { it.isNotEmpty() }; set(v) = p.edit().putString("recentPages", v.joinToString(",")).apply()
-    /** What Explore shows under Announced now: "all" nearby, only "favs" (favourites and contacts), or "off". */
     /** The phone's own tones (at most [PhoneTones.MAX]), as JSON: id, name, notes (base64) and the sound file's spec. */
     var phoneTones: String get() = p.getString("phoneTones", "[]") ?: "[]"; set(v) = p.edit().putString("phoneTones", v).apply()
+    /** What Explore shows under Announced now: "all" nearby, only "favs" (favourites and contacts), or "off". */
     var pagesFeed: String get() = p.getString("pagesFeed", "all") ?: "all"; set(v) = p.edit().putString("pagesFeed", v).apply()
     /** May the phone's GPS be used when the radio has no position (it has no GPS, or no radio is connected)? */
     var usePhoneGps: Boolean get() = p.getBoolean("phoneGps", true); set(v) = p.edit().putBoolean("phoneGps", v).apply()
@@ -339,7 +369,6 @@ class Prefs(ctx: Context) {
     var ownDevices: OwnDevices?
         get() = p.getString("ownDevices", null)?.let { s -> runCatching { val j = org.json.JSONObject(s); OwnDevices(j.getString("me"), j.getJSONArray("devices").let { a -> (0 until a.length()).map { a.getString(it) } }, j.optString("name")) }.getOrNull() }
         set(v) = p.edit().putString("ownDevices", v?.let { org.json.JSONObject().put("me", it.me).put("devices", org.json.JSONArray(it.devices)).put("name", it.name).toString() }).apply()
-    /** The person's own name as typed in the first start (the owner "me" of a radio). */
     /** The own devices' names by address, for the lists shown while a radio is the node. */
     var deviceNames: Map<String, String>
         get() = runCatching { val j = org.json.JSONObject(p.getString("deviceNames", "{}")!!); j.keys().asSequence().associateWith { j.getString(it) } }.getOrDefault(emptyMap())
@@ -347,20 +376,23 @@ class Prefs(ctx: Context) {
     /** The node that was last part of an account: when it no longer is, it has no name and the person is asked. */
     var memberNode: String get() = p.getString("memberNode", "") ?: ""; set(v) = p.edit().putString("memberNode", v).apply()
     var askName: Boolean get() = p.getBoolean("askName", false); set(v) = p.edit().putBoolean("askName", v).apply()
+    /** The person's own name as typed in the first start (the owner "me" of a radio). */
     var personName: String get() = p.getString("personName", "") ?: ""; set(v) = p.edit().putString("personName", v).apply()
     /** The first-start guide has been through. */
     var onboarded: Boolean get() = p.getBoolean("onboarded", false); set(v) = p.edit().putBoolean("onboarded", v).apply()
     /** The sound chosen for a kind of notification ("dm", "channel", "mention"); see [Sounds]. */
     fun sound(kind: String): String = p.getString("sound-$kind", "") ?: ""
+    /** Sets the sound of a kind of notification. */
     fun setSound(kind: String, spec: String) = p.edit().putString("sound-$kind", spec).apply()
-    /** MeshCore names seen per public key, to name nodes that a scan finds before they advertise. */
     /** Last MeshCore chat list of the account (JSON), so the list shows at once on the next start. */
     var mcCache: String get() = p.getString("mcCache", "")!!; set(v) = p.edit().putString("mcCache", v).apply()
+    /** MeshCore names seen per public key, to name nodes that a scan finds before they advertise. */
     var mcNames: Map<String, String>
         get() = runCatching { JSONObject(p.getString("mcNames", "{}")!!).let { o -> o.keys().asSequence().associateWith { o.getString(it) } } }.getOrDefault(emptyMap())
         set(v) = p.edit().putString("mcNames", JSONObject(v).toString()).apply()
     /** The area filter chosen in each open chat (conversation to scope string), kept on the device. Absent = All. */
     fun areaFilter(conv: String): String? = runCatching { JSONObject(p.getString("areaFilters", "{}")!!).optString(conv).ifEmpty { null } }.getOrNull()
+    /** Remembers or clears the area filter of a chat. */
     fun setAreaFilter(conv: String, value: String?) {
         val o = runCatching { JSONObject(p.getString("areaFilters", "{}")!!) }.getOrDefault(JSONObject())
         if (value == null) o.remove(conv) else o.put(conv, value)
@@ -427,8 +459,10 @@ object ChatMarks {
     val version = kotlinx.coroutines.flow.MutableStateFlow(0)
     const val MUTE_MS = 8L * 60 * 60 * 1000
 
+    /** Whether a conversation is pinned. */
     fun isPinned(conv: String) = conv in Node.prefs.pinnedChats
 
+    /** Pins a conversation at the top, or unpins it. */
     fun togglePin(conv: String) {
         val list = Node.prefs.pinnedChats
         Node.prefs.pinnedChats = if (conv in list) list - conv else listOf(conv) + list
@@ -444,6 +478,7 @@ object ChatMarks {
         return if (until > System.currentTimeMillis()) until else 0
     }
 
+    /** Whether a conversation is muted now. */
     fun isMuted(conv: String) = mutedUntil(conv) > 0
 
     /**
@@ -463,6 +498,7 @@ object ChatMarks {
         return name.removePrefix("#") == Emergency.CHANNEL
     }
 
+    /** Mutes a conversation for eight hours, or unmutes it. */
     fun toggleMute(conv: String) {
         val m = Node.prefs.mutedChats.filterValues { it > System.currentTimeMillis() }.toMutableMap()
         val on = m.remove(conv) == null

@@ -201,6 +201,7 @@ private fun chatTime(ms: Long): String {
     if (ms <= 0) return ""
     val d = java.util.Calendar.getInstance().apply { timeInMillis = ms }
     val now = java.util.Calendar.getInstance()
+    /** A number that grows by one per day within a year, for telling how many days apart two dates are. */
     fun dayNo(c: java.util.Calendar) = c.get(java.util.Calendar.YEAR) * 400 + c.get(java.util.Calendar.DAY_OF_YEAR)
     val days = dayNo(now) - dayNo(d)
     return when {

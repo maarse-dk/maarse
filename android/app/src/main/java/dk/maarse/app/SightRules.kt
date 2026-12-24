@@ -33,6 +33,7 @@ object SightRules {
 
     // ---------- angles ----------
 
+    /** An angle brought into 0 to 360. */
     fun norm(deg: Double) = ((deg % 360) + 360) % 360
 
     /** How far [to] is clockwise from [from], -180 to 180. */
@@ -48,13 +49,22 @@ object SightRules {
 
     private val SHORT = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
     private val WORDS = listOf("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
+    /** The index of the nearest of the eight compass directions. */
     private fun eighth(deg: Double) = (norm(deg) / 45).roundToInt() % 8
+    /** The short compass name of a direction. */
     fun windShort(deg: Double) = SHORT[eighth(deg)]
+    /** The compass word of a direction. */
     fun windWord(deg: Double) = WORDS[eighth(deg)]
 
+    /** On which side of the person a target lies. */
     enum class Side { LEFT, ON, RIGHT }
+    /** Which way to turn and by how many degrees. */
     data class Turn(val side: Side, val deg: Int)
 
+    /**
+     * Which way to turn to face `bearing`; within the larger of the on-target limit and the compass error counts as
+     * on.
+     */
     fun turn(bearing: Double, heading: Double, errorDeg: Double = 0.0): Turn {
         val d = diff(bearing, heading)
         val side = if (abs(d) <= maxOf(ON_TARGET, errorDeg)) Side.ON else if (d > 0) Side.RIGHT else Side.LEFT
@@ -87,6 +97,7 @@ object SightRules {
         private var y = 0.0
         private var last: Long? = null
 
+        /** Feeds a new heading into the average and returns the calmed heading. */
         fun add(deg: Double, now: Long): Double {
             val a = last?.let { 1 - exp(-(now - it).coerceAtLeast(0) / tauMs) } ?: 1.0
             last = now
@@ -101,11 +112,13 @@ object SightRules {
 
     // ---------- what is around us ----------
 
+    /** What a spot on the Sight view is. */
     enum class Kind { REPEATER, PERSON }
 
     /** A radio with a known position. [radiusM] is how far off it may be (0: precise). */
     data class Spot(val addr: String, val name: String, val kind: Kind, val at: CarMap.Geo, val radiusM: Double = 0.0, val lastHeard: Long = 0)
 
+    /** A spot as seen from where we are: its distance and direction. */
     data class Seen(val spot: Spot, val distM: Double, val bearing: Double) {
         /** We are inside the rounding of the position: the direction to it means nothing. */
         val vague get() = spot.radiusM > 0 && distM <= spot.radiusM
@@ -114,8 +127,10 @@ object SightRules {
     /** The size of the grid a shared position is rounded to (docs/protocol-spec.md, "Position precision"). */
     fun radiusOf(precision: Int?) = when (precision) { 1 -> 10_000.0; 2 -> 1_000.0; else -> 0.0 }
 
+    /** The distance and direction from our position to a spot. */
     fun see(me: CarMap.Geo, spot: Spot) = Seen(spot, SignalRules.metres(me, spot.at), bearing(me, spot.at))
 
+    /** The spots to show: the chosen kinds within `maxM` metres, nearest first. */
     fun around(me: CarMap.Geo, spots: List<Spot>, repeaters: Boolean, people: Boolean, maxM: Double?): List<Seen> =
         spots.filter { if (it.kind == Kind.REPEATER) repeaters else people }.map { see(me, it) }
             .filter { maxM == null || it.distM <= maxM }.sortedBy { it.distM }
@@ -139,8 +154,10 @@ object SightRules {
     /** One sector of a sweep that was asked. [score] 0..100 is how strong it was; null: no answer. */
     data class Cell(val score: Int?, val down: Int? = null, val up: Int? = null)
 
+    /** The index of the sweep sector a heading falls in. */
     fun sector(heading: Double) = (norm(heading) / SECTOR_DEG).roundToInt() % SECTORS
 
+    /** How many degrees the heading is from the middle of a sector. */
     private fun off(sector: Int, heading: Double) = abs(diff(heading, sector * SECTOR_DEG))
 
     /**
@@ -161,9 +178,13 @@ object SightRules {
         return Side.ON
     }
 
+    /** What a sweep says about the direction of the target. */
     sealed class Estimate {
+        /** Too few sectors asked or answered. */
         data object NotEnough : Estimate()
+        /** The signal is about the same every way. */
         data object NoDirection : Estimate()
+        /** The estimated direction, `half` degrees to either side. */
         data class Direction(val deg: Double, val half: Int) : Estimate()
     }
 
@@ -211,8 +232,10 @@ object SightRules {
         /** Nothing more will be asked. */
         val over get() = timeUp || !meter.live || measured == SECTORS || (meter.asks >= MAX_ASKS && pending == null)
 
+        /** The direction estimate for the sectors collected so far. */
         fun estimate() = SightRules.estimate(cells)
 
+        /** What the sweep should send now; drives the meter and gives up on an unanswered sector. */
         fun tick(now: Long, heading: Double?): SignalRules.Send? {
             if (now - startedAt >= SignalRules.LIMIT_MS) { timeUp = true; pending = null }
             if (over) return null
@@ -233,17 +256,20 @@ object SightRules {
             return send
         }
 
+        /** Fills the pending sector, but only if the person still faces it. */
         private fun close(cell: Cell, heading: Double?) {
             val s = pending ?: return
             pending = null
             if (heading != null && off(s, heading) <= KEEP_WITHIN) filled[s] = cell
         }
 
+        /** Passes on that the radio acknowledged the scan; drops the pending sector when it was not sent. */
         fun onScanStarted(sent: Boolean, now: Long, radioSf: Int?) {
             meter.onScanStarted(sent, now, radioSf)
             if (!sent) pending = null
         }
 
+        /** Scores a new reading from the meter and fills the pending sector with it. */
         private fun answered(before: Int, heading: Double?) {
             val r = meter.reading ?: return
             if (meter.answers == before) return
@@ -252,6 +278,7 @@ object SightRules {
             close(Cell(score, r.down, r.up), heading)
         }
 
+        /** Takes a scan answer for the pending sector. */
         fun onAnswer(addr: String, snr: Int, up: Int?, rssi: Int, now: Long, heading: Double?) {
             if (pending == null) return
             val before = meter.answers
@@ -259,6 +286,7 @@ object SightRules {
             answered(before, heading)
         }
 
+        /** Takes a trace route answer for the pending sector. */
         fun onTrace(path: List<Int>, out: List<Int>, back: List<Int>, now: Long, heading: Double?) {
             if (pending == null) return
             val before = meter.answers
@@ -266,8 +294,10 @@ object SightRules {
             answered(before, heading)
         }
 
+        /** Passes an error to the meter and drops the pending sector. */
         fun onError(text: String) { meter.onError(text); pending = null }
 
+        /** Which way to turn to fill the next sector. */
         fun turnTo(heading: Double) = SightRules.turnTo(cells, heading)
     }
 
@@ -276,13 +306,17 @@ object SightRules {
     /** One saved bearing to a radio: where we stood and which way it was, [half] degrees to either side. */
     data class Bearing(val target: String, val name: String, val from: CarMap.Geo, val deg: Double, val half: Int, val at: Long)
 
+    /** The result of crossing the saved bearings. */
     sealed class Cross {
+        /** Fewer than two bearings. */
         data object NeedTwo : Cross()
         /** All bearings were taken from about the same place. */
         data object SameSpot : Cross()
+        /** The bearings are too close to parallel to cross. */
         data object Parallel : Cross()
         /** The lines would only meet behind one of the places. */
         data object NoMeet : Cross()
+        /** Where the bearings meet, how far off that may be and how many were used. */
         data class Found(val at: CarMap.Geo, val radiusM: Double, val count: Int) : Cross()
     }
 
@@ -317,6 +351,7 @@ object SightRules {
             val small = (a + d) / 2 - sqrt((a - d) * (a - d) / 4 + b * b)
             return Triple(x, y, 1 / sqrt(small.coerceAtLeast(1e-18)))
         }
+        /** Whether a point lies more than 10 m ahead along every bearing. */
         fun ahead(x: Double, y: Double) = list.indices.all { i -> (x - pos[i].first) * sin(angles[i]) + (y - pos[i].second) * cos(angles[i]) > 10 }
 
         val first = solve { 1.0 } ?: return Cross.Parallel
@@ -342,6 +377,7 @@ object SightRules {
             .put("deg", b.deg).put("half", b.half).put("at", b.at))
     }.toString()
 
+    /** The saved bearings from their text; empty when it cannot be read. */
     fun parseSaved(text: String): List<Bearing> = runCatching {
         val all = JSONArray(text)
         (0 until all.length()).map { i ->

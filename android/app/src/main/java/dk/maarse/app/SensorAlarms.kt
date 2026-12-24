@@ -33,8 +33,10 @@ object SensorAlarms {
         store.edit().putStringSet(TOLD, now.keys.toSet()).apply()
     }
 
+    /** Removes the alarm notification of one sensor node. */
     fun cancel(ctx: Context, node: String) = ctx.getSystemService(NotificationManager::class.java).cancel(PREFIX + node, 0)
 
+    /** Posts one alarm as a message-style notification with reply and mark-as-read actions. */
     private fun post(ctx: Context, nm: NotificationManager, s: SensorInfo) {
         nm.createNotificationChannel(NotificationChannel(CHANNEL, tr("Sensor alarms"), NotificationManager.IMPORTANCE_HIGH).apply {
             description = tr("From your own sensors")

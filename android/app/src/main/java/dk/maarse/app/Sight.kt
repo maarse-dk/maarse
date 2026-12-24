@@ -20,18 +20,23 @@ object Sight {
     val bearings = MutableStateFlow<List<SightRules.Bearing>>(emptyList())
     private const val KEEP = 50
 
+    /** The file the bearings are kept in. */
     private fun file(context: Context) = File(context.applicationContext.filesDir, "sight-bearings.json")
 
+    /** Reads the saved bearings; an unreadable file gives an empty list. */
     fun load(context: Context) {
         bearings.value = runCatching { SightRules.parseSaved(file(context).readText()) }.getOrDefault(emptyList())
     }
 
+    /** Replaces the bearings and writes them to the file; a write failure is ignored. */
     private fun keep(context: Context, list: List<SightRules.Bearing>) {
         bearings.value = list
         runCatching { file(context).writeText(SightRules.savedJson(list)) }
     }
 
+    /** Saves one more bearing, dropping the oldest beyond the limit. */
     fun add(context: Context, b: SightRules.Bearing) = keep(context, (bearings.value + b).takeLast(KEEP))
+    /** Removes the bearing taken at time `at`. */
     fun delete(context: Context, at: Long) = keep(context, bearings.value.filter { it.at != at })
 
     // ---------- compass ----------
@@ -39,6 +44,7 @@ object Sight {
     /** [heading] is the way the phone faces from true north, [pitch] how far the camera looks up. */
     data class Facing(val heading: Double, val pitch: Double, val poor: Boolean, val errorDeg: Double?)
 
+    /** Whether the phone has both a rotation vector sensor and a magnetometer. */
     fun hasCompass(context: Context): Boolean {
         val m = context.getSystemService(SensorManager::class.java) ?: return false
         return m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null && m.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) != null
@@ -58,6 +64,7 @@ object Sight {
             declination = GeomagneticField(at.lat.toFloat(), at.lon.toFloat(), 0f, System.currentTimeMillis()).declination
         }
 
+        /** Starts listening to the sensors; does nothing without a rotation vector sensor. */
         fun start() {
             val rotation = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: return
             manager.registerListener(this, rotation, SensorManager.SENSOR_DELAY_UI)
@@ -65,11 +72,13 @@ object Sight {
             manager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)?.let { manager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
         }
 
+        /** Stops listening and clears the shared heading. */
         fun stop() {
             manager.unregisterListener(this)
             SignalTools.heading = null
         }
 
+        /** Turns a rotation reading into a smoothed true heading and pitch, updating only on a change. */
         override fun onSensorChanged(event: SensorEvent) {
             if (event.sensor.type != Sensor.TYPE_ROTATION_VECTOR) return
             SensorManager.getRotationMatrixFromVector(matrix, event.values)
@@ -83,6 +92,7 @@ object Sight {
             if (next != facing.value) facing.value = next
         }
 
+        /** Keeps the magnetometer's accuracy. */
         override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
             if (sensor.type == Sensor.TYPE_MAGNETIC_FIELD) status = accuracy
         }

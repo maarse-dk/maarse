@@ -12,6 +12,7 @@ object Safety {
     private const val CONTEXT = "maarse/safety-number/v0"
     private const val ITERATIONS = 512
 
+    /** The digit fingerprint of one public identity: repeated SHA-256 over the context string and the key. */
     fun fingerprint(key: ByteArray): String {
         val md = MessageDigest.getInstance("SHA-256")
         md.update(CONTEXT.toByteArray())

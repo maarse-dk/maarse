@@ -13,9 +13,10 @@ import org.json.JSONObject
  * login only shows its status. The record is kept on this device only; [forget] removes it.
  *
  * Keys: a Må:rse address (32 hex digits) or "mc:" + a MeshCore public key. The same rules as the PC client
- * (`repAccess*` in maarse-client/index.html).
+ * (the repeater access code in maarse-client/index.html).
  */
 object RepeaterAccess {
+    /** What the last answer of a repeater says about this device's access. */
     enum class State { CONTROL, GUEST, REFUSED, UNKNOWN }
 
     /**
@@ -40,10 +41,13 @@ object RepeaterAccess {
         else -> State.UNKNOWN
     }
 
+    /** The access state of one repeater, reading the stored records on first use. */
     fun state(key: String): State { load(); return stateOf(records.value[key]) }
+    /** The stored record of one repeater, or null. */
     fun record(key: String): Record? { load(); return records.value[key] }
     /** Every record, read from the settings on first use. */
     fun all(): Map<String, Record> { load(); return records.value }
+    /** The record key of a MeshCore repeater. */
     fun mcKey(key: String) = "mc:$key"
 
     /** A reply that came back from another node over remote control (`Ev.RemoteReply`). */
@@ -69,16 +73,19 @@ object RepeaterAccess {
         update(key) { it.copy(noise = noise ?: it.noise, rssi = rssi ?: it.rssi, snr = snr ?: it.snr, sigAt = now) }
     }
 
+    /** Removes a repeater's record. */
     fun forget(key: String) { load(); records.value = records.value - key; save() }
 
     /** Puts a record back (Undo after [forget]). */
     fun restore(key: String, r: Record) { load(); records.value = records.value + (key to r); save() }
 
+    /** Notes that a repeater accepted or refused a management request just now. */
     private fun mark(addr: String, no: Boolean) {
         val now = System.currentTimeMillis()
         update(addr) { if (no) it.copy(no = now) else it.copy(ok = now) }
     }
 
+    /** Changes one record, keeps the repeater's latest name in it and saves. */
     private fun update(key: String, change: (Record) -> Record) {
         load()
         val old = records.value[key] ?: Record()
@@ -88,6 +95,7 @@ object RepeaterAccess {
         save()
     }
 
+    /** Reads the stored records the first time they are needed. */
     private fun load() {
         if (loaded) return
         loaded = true
@@ -95,16 +103,20 @@ object RepeaterAccess {
         records.value = decode(text)
     }
 
+    /** Stores the records in the settings; a failure is ignored. */
     private fun save() { runCatching { Node.prefs.repeaterAccess = encode(records.value) } }
 
+    /** The records as the JSON text kept in the settings. */
     fun encode(m: Map<String, Record>): String = JSONObject().apply {
         for ((k, r) in m) put(k, JSONObject().put("ok", r.ok).put("no", r.no).put("guest", r.guest).put("sigAt", r.sigAt).apply {
             r.noise?.let { put("noise", it) }; r.rssi?.let { put("rssi", it) }; r.snr?.let { put("snr", it) }; r.name?.let { put("name", it) }
         })
     }.toString()
 
+    /** The records from the stored JSON text; empty when it cannot be read. */
     fun decode(text: String): Map<String, Record> = runCatching {
         val o = JSONObject(text)
+        /** The integer field `n`, or null when the object has none. */
         fun JSONObject.int(n: String): Int? = if (has(n)) optInt(n) else null
         o.keys().asSequence().associateWith { k -> o.getJSONObject(k).let { Record(it.optLong("ok"), it.optLong("no"), it.optLong("guest"), it.int("noise"), it.int("rssi"), it.int("snr"), it.optLong("sigAt"), it.optString("name").ifEmpty { null }) } }
     }.getOrDefault(emptyMap())

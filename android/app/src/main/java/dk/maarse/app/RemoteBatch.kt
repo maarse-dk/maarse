@@ -18,7 +18,9 @@ object RemoteBatch {
     /** How long one repeater has to answer (a LoRa hop or two plus its reply). */
     const val WAIT_MS = 30_000L
 
+    /** How far one repeater of a batch has come. */
     enum class Status { WAITING, SENDING, DONE, NO_ANSWER, REFUSED }
+    /** One repeater of a batch: address, name, status and a note for the person. */
     data class Row(val addr: String, val name: String, val status: Status = Status.WAITING, val note: String = "")
 
     val rows = MutableStateFlow<List<Row>>(emptyList())
@@ -26,6 +28,7 @@ object RemoteBatch {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
 
+    /** Replaces one row of the batch. */
     private fun set(i: Int, row: Row) { rows.value = rows.value.toMutableList().also { it[i] = row } }
 
     /** Sets the regions on every target, one after the other. */
@@ -56,5 +59,6 @@ object RemoteBatch {
         }
     }
 
+    /** Stops a running batch and empties the list. */
     fun clear() { job?.cancel(); running.value = false; rows.value = emptyList() }
 }

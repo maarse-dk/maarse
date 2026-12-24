@@ -27,6 +27,7 @@ data class SensorOutput(
     val defaultS: Int, val maxS: Int,
 )
 
+/** One sensor node as the host reports it: channels, alarm, switches and how fresh it is. */
 data class SensorInfo(
     val node: String, val name: String, val favourite: Boolean, val cloud: Boolean, val ageS: Long,
     val alarm: String?, val alarmT: Long, val channels: List<SensorChan>,
@@ -37,6 +38,7 @@ data class SensorInfo(
     val sleeps: Boolean = false, val intervalS: Int = 0,
 ) { val title get() = name.ifBlank { "Sensor " + node.take(4) } }
 
+/** The setup being worked on in the sensor designer, with its compiled and simulated results. */
 class SensorDesign(var node: String?, var setup: JSONObject) {
     var compiled: JSONObject? = null
     var sim: JSONObject? = null
@@ -47,8 +49,10 @@ class SensorDesign(var node: String?, var setup: JSONObject) {
     var viaUsb by androidx.compose.runtime.mutableStateOf<Boolean?>(null)
 }
 
+/** A ready made setup offered in the designer. */
 class SensorTemplate(val key: String, val title: String, val text: String, val json: String)
 
+/** The app's state and actions for sensor nodes: the list, the designer, sending and owners. */
 object Sensors {
     private val main = Handler(Looper.getMainLooper())
     private val http by lazy { OkHttpClient() }
@@ -68,6 +72,7 @@ object Sensors {
      * shows up as 1209:7a6e, so such a board is the XIAO nRF52840. Other boards are not guessed.
      */
     @Volatile var usbBoard: String? = null
+    /** The sensor catalog board id of a USB device: only the XIAO nRF52840 is recognised, else null. */
     fun boardOfUsb(d: android.hardware.usb.UsbDevice): String? =
         if (d.vendorId == 0x1209 && d.productId == 0x7a6e) "xiao_nrf52840" else null
     /** Radio upload: packets sent so far and in all (null: nothing is being sent). */
@@ -82,6 +87,10 @@ object Sensors {
     /** The boards and sensors the host offers (GET /api/sensors/catalog): the same list the web client draws its pickers from. */
     val catalog = MutableStateFlow<JSONObject?>(null)
 
+    /**
+     * Loads the board and sensor catalog from the host; on a stale list it also has the app fetch a newer one from
+     * GitHub.
+     */
     fun loadCatalog(force: Boolean = false) {
         if (catalog.value != null && !force) return
         call("GET", "/api/sensors/catalog") { r ->
@@ -101,6 +110,7 @@ object Sensors {
         Thread {
             val base = "https://github.com/maarse-dk/maarse/releases/download/sensors/"
             val files = runCatching {
+                /** Downloads one file of the sensor list release as text. */
                 fun get(n: String): String = http.newCall(Request.Builder().url(base + n).header("User-Agent", "maarse-app").build()).execute().use { r ->
                     if (!r.isSuccessful) throw Exception("$n: HTTP ${r.code}")
                     r.body?.string() ?: ""
@@ -121,6 +131,7 @@ object Sensors {
         }.start()
     }
 
+    /** Turns the automatic daily catalog update on or off in the host. */
     fun setCatalogAuto(on: Boolean) {
         call("POST", "/api/sensors/catalog/update", JSONObject().put("auto", on).toString()) { loadCatalog(force = true) }
     }
@@ -131,6 +142,7 @@ object Sensors {
         "heltec_v4" to "Heltec WiFi LoRa 32 V4",
     )
 
+    /** The catalog entry of one board, or null. */
     private fun boardJson(id: String): JSONObject? {
         val a = catalog.value?.optJSONArray("boards") ?: return null
         return (0 until a.length()).map { a.getJSONObject(it) }.firstOrNull { it.getString("id") == id }
@@ -141,12 +153,17 @@ object Sensors {
         val a = catalog.value?.optJSONArray("boards") ?: return FALLBACK
         return (0 until a.length()).map { a.getJSONObject(it) }.map { it.getString("id") to it.getString("name") + if (it.optBoolean("available", true)) "" else " (sensor firmware coming)" }
     }
+    /** The catalog's name of a board, or the id itself when it is unknown. */
     fun boardName(id: String) = boards().firstOrNull { it.first == id }?.second ?: id
+    /** Whether the board's sensor firmware is available; true when the catalog does not say. */
     fun boardAvailable(id: String) = boardJson(id)?.optBoolean("available", true) ?: true
+    /** The catalog's note about a board, or empty. */
     fun boardNote(id: String) = boardJson(id)?.optString("note") ?: ""
+    /** The catalog's text about the board's Grove connector, or empty. */
     fun boardGrove(id: String) = boardJson(id)?.optString("grove") ?: ""
     /** The firmware of this board can switch an output (a relay). */
     fun boardOutputs(id: String) = boardJson(id)?.optBoolean("outputs") ?: (id == "xiao_nrf52840" || id == "heltec_v4" || id == "xiao_esp32s3")
+    /** The text that names the board's I2C pins, with built-in wording for boards the catalog does not describe. */
     fun i2cText(id: String) = boardJson(id)?.optJSONObject("i2c")?.optString("text") ?: if (id == "heltec_v4") "GPIO47 = SDA, GPIO48 = SCL" else "D6 = SDA, D7 = SCL"
 
     /** Pins that are free, by board: pin id to its name on the board. */
@@ -155,6 +172,7 @@ object Sensors {
         val a = b.getJSONArray("pins")
         return (0 until a.length()).map { a.getJSONObject(it) }.map { it.getInt("id") to it.getString("label") }
     }
+    /** The board's default I2C pins (SDA, SCL); null when the catalog lists none for it. */
     fun i2cPins(board: String): List<Int>? {
         val b = boardJson(board) ?: return if (board == "heltec_v4") listOf(47, 48) else listOf(6, 7)
         return b.optJSONObject("i2c")?.let { listOf(it.getInt("sda"), it.getInt("scl")) }
@@ -165,11 +183,14 @@ object Sensors {
         val a = b.getJSONArray("analog")
         return (0 until a.length()).map { a.getJSONObject(it) }.map { it.getInt("id") to it.getString("label") }
     }
+    /** The sensor entries of the catalog, empty before it is loaded. */
     fun catalogSensors(): List<JSONObject> {
         val a = catalog.value?.optJSONArray("sensors") ?: return emptyList()
         return (0 until a.length()).map { a.getJSONObject(it) }
     }
+    /** The catalog sensor with this id, or null. */
     fun sensorById(id: String) = catalogSensors().firstOrNull { it.optString("id") == id }
+    /** The catalog sensor with this device name, or null. */
     fun sensorByDevice(device: String) = catalogSensors().firstOrNull { it.optString("device") == device }
 
     /** The starting points come with the catalogue: a new one needs no new app. */
@@ -180,6 +201,7 @@ object Sensors {
 
     private val BASIC_UNITS = mapOf("temperature" to "°C", "humidity" to "%", "pressure" to "hPa", "voltage" to "V", "percent" to "%", "distance" to "mm", "light" to "lx", "co2" to "ppm", "accel" to "mg")
 
+    /** The measurement kinds of the catalog, empty before it is loaded. */
     private fun kindObjects(): List<JSONObject> {
         val a = catalog.value?.optJSONArray("kinds") ?: return emptyList()
         return (0 until a.length()).mapNotNull { a.optJSONObject(it) }
@@ -191,6 +213,10 @@ object Sensors {
     /** The kinds a person can pick for a sensor of their own. */
     fun kindKeys(): List<String> = kindObjects().map { it.optString("key") }.filter { it != "digital" && it != "counter" }.ifEmpty { listOf("custom", "temperature", "humidity", "pressure", "voltage", "percent", "distance", "light", "co2", "accel") }
 
+    /**
+     * A new design from a starting point: default report and alarm settings, the USB board seen last and the
+     * template's content.
+     */
     fun newSetup(tpl: String): JSONObject {
         val t = templates().firstOrNull { it.key == tpl }
             ?: SensorTemplate("blank", "", "", """{"name":"","sources":[{"chan":1,"kind":"voltage","name":"Battery","input":{"type":"battery"}}],"rules":[]}""")
@@ -207,7 +233,9 @@ object Sensors {
      * makes the sensor: they are stored on the sensor and sent with every alarm.
      */
     private fun translateTemplate(setup: JSONObject) {
+        /** Translates one string field in place when it is not blank. */
         fun put(o: JSONObject, key: String) { val v = o.optString(key); if (v.isNotBlank()) o.put(key, tr(v)) }
+        /** Runs `f` on every object of an array; does nothing without one. */
         fun each(a: JSONArray?, f: (JSONObject) -> Unit) { if (a != null) for (i in 0 until a.length()) f(a.getJSONObject(i)) }
         put(setup, "name")
         each(setup.optJSONArray("sources")) { put(it, "name") }
@@ -216,6 +244,9 @@ object Sensors {
 
     // ----- the host's HTTP API -----
 
+    /**
+     * Makes one HTTP request to the host on a background thread and delivers the body or the error on the main thread.
+     */
     private fun call(method: String, path: String, body: String? = null, done: (Result<String>) -> Unit) {
         val base = Node.hostBase()
         if (base == null) {
@@ -237,6 +268,7 @@ object Sensors {
         }.start()
     }
 
+    /** Fetches the sensor list from the host, sorted with favourites first, and tells new alarms. */
     fun refresh() {
         call("GET", "/api/sensors") { r ->
             r.onSuccess { t ->
@@ -268,6 +300,7 @@ object Sensors {
         }
     }
 
+    /** Fetches the history of one channel over the last `seconds`, at most 200 points; silent on failure. */
     fun series(node: String, chan: Int, seconds: Long, done: (List<Pair<Double, Double?>>) -> Unit) {
         val now = System.currentTimeMillis() / 1000
         call("GET", "/api/sensors/series?node=$node&chan=$chan&from=${now - seconds}&max=200") { r ->
@@ -287,6 +320,7 @@ object Sensors {
         }
     }
 
+    /** Fetches the alarm history of a node as time, raised and text; silent on failure. */
     fun alarms(node: String, done: (List<Triple<Long, Boolean, String>>) -> Unit) {
         call("GET", "/api/sensors/alarms?node=$node") { r ->
             r.onSuccess { t ->
@@ -296,6 +330,7 @@ object Sensors {
         }
     }
 
+    /** Changes a sensor's name, favourite or cloud flag in the host and reloads the list. */
     fun meta(node: String, name: String? = null, favourite: Boolean? = null, cloud: Boolean? = null) {
         val o = JSONObject().put("node", node)
         name?.let { o.put("name", it) }
@@ -318,6 +353,7 @@ object Sensors {
     /** The alarm is read (a mailbox alarm never clears by itself). */
     fun dismiss(node: String) = call("POST", "/api/sensors/dismiss", JSONObject().put("node", node).toString()) { refresh() }
 
+    /** Has the host forget a sensor and reloads the list. */
     fun forget(node: String) = call("POST", "/api/sensors/forget", JSONObject().put("node", node).toString()) { refresh() }
 
     /** An empty setup (a length of nothing) removes the one the sensor runs. The owners and the history stay. */
@@ -328,6 +364,7 @@ object Sensors {
 
     // ----- the designer -----
 
+    /** Opens the designer on a sensor's saved setup, or on a new design from a starting point. */
     fun openDesign(node: String?, tpl: String) {
         loadCatalog()
         val d = SensorDesign(node, newSetup(if (node == null) tpl else "blank"))
@@ -432,11 +469,13 @@ object Sensors {
     private const val LINK = "maarse-sensor:"
     private const val B64 = android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
 
+    /** A setup as a one line link for a chat or email, without its channel. */
     fun shareText(setup: JSONObject): String {
         val s = JSONObject(setup.toString()); s.remove("channel")
         return LINK + android.util.Base64.encodeToString(s.toString().toByteArray(Charsets.UTF_8), B64)
     }
 
+    /** The setup inside a shared link; refuses a missing, oversized or damaged one. */
     fun fromShare(text: String): JSONObject {
         val m = Regex("maarse-sensor:([A-Za-z0-9_-]+)").find(text.trim())
         if (m == null || m.groupValues[1].length > 24000) throw Exception("This is not a Må:rse sensor link.")
@@ -474,6 +513,7 @@ object Sensors {
         }
     }
 
+    /** Saves the design's setup on the host and takes over its name; does nothing before the sensor is known. */
     fun saveSetup() {
         val d = design ?: return
         val node = d.node ?: return
@@ -482,6 +522,7 @@ object Sensors {
         if (name.isNotBlank()) meta(node, name = name)
     }
 
+    /** The text for the error code a sensor returns for a setup. */
     fun statusWords(code: Int) = when (code) {
         0 -> ""; 1 -> "You are not an owner of this sensor."; 2 -> "The setup was damaged on the way."
         3 -> "This firmware does not know that setup version."; 4 -> "The setup is too large."
@@ -582,6 +623,7 @@ object Sensors {
         }
     }
 
+    /** Asks the sensor to drop the owner in `slot`, then reads the list again. */
     fun removeOwner(node: String, slot: Int) {
         Node.send(Cmd.sensor(Node.req(), node, 7, byteArrayOf(slot.toByte())))
         Handler(Looper.getMainLooper()).postDelayed({ askOwners(node) }, 1500)

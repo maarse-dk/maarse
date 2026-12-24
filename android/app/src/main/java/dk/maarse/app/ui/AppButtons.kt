@@ -19,6 +19,10 @@ import androidx.compose.ui.unit.dp
  * get the new look without change; a colour or shape a screen passes on purpose still wins.
  */
 
+/**
+ * Material's filled button in the app's look: at least 48 dp high and in the accent colour unless other colours are
+ * given.
+ */
 @Composable
 fun Button(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, shape: Shape = Radius.button,
@@ -34,6 +38,10 @@ fun Button(
     )
 }
 
+/**
+ * Material's outlined button in the app's look: at least 48 dp high with a thin line and accent text unless given
+ * otherwise.
+ */
 @Composable
 fun OutlinedButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, shape: Shape = Radius.button,
@@ -49,6 +57,10 @@ fun OutlinedButton(
     )
 }
 
+/**
+ * Material's tonal button in the app's look: at least 48 dp high on the second surface colour unless other colours are
+ * given.
+ */
 @Composable
 fun FilledTonalButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, shape: Shape = Radius.button,

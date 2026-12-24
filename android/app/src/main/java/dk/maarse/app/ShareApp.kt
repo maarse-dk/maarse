@@ -30,6 +30,7 @@ object ShareApp {
     /** The size in whole megabytes (0 for a small file), for "about {0} MB". */
     fun megabytes(bytes: Long): Long = (bytes + 500_000) / 1_000_000
 
+    /** SHA-256 of the bytes as lower case hex. */
     fun sha256Hex(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     /** SHA-256 of the signing certificate, as 64 hex characters, or null when Android does not tell. */
@@ -43,8 +44,10 @@ object ShareApp {
     /** The whole APK the Play bundle carries, for a copy that is installed in parts. */
     private const val BUNDLED = "share/maarse.apk"
 
+    /** Whether the app was installed as several APK files. */
     private fun inParts(ctx: Context) = !ctx.applicationInfo.splitSourceDirs.isNullOrEmpty()
 
+    /** Size of the bundled APK asset, or null when there is none. */
     private fun bundledSize(ctx: Context): Long? = runCatching { ctx.assets.openFd(BUNDLED).use { it.length } }.getOrNull()
 
     /** True when what is passed on is the bundled file (signed with another key than a store copy). */
@@ -72,6 +75,7 @@ object ShareApp {
         return null
     }
 
+    /** Size in bytes of the file that would be passed on. */
     fun apkSize(ctx: Context): Long = bundledSize(ctx)?.takeIf { inParts(ctx) } ?: File(ctx.applicationInfo.sourceDir).length()
 
     /** Copies the installed app to the cache (old copies removed) and returns the file. */

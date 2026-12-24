@@ -15,6 +15,7 @@ import java.util.Locale
 
 /** The spectrum recordings (`.msr` files, see [SweepRec]) kept in the app's own folder. */
 object SweepStore {
+    /** One recording file in the list. */
     class Item(val file: File) {
         val name: String get() = file.nameWithoutExtension
         val at: Long get() = file.lastModified()
@@ -26,12 +27,14 @@ object SweepStore {
     /** The recording the Recordings page opens (set when a recording has just been saved). */
     val open = MutableStateFlow<String?>(null)
 
+    /** Sets the recordings folder, loads the chosen range and lists the files. */
     fun init(ctx: Context) {
         dir = File(ctx.applicationContext.filesDir, "recordings").also { it.mkdirs() }
         SpectrumRange.init(ctx)
         refresh()
     }
 
+    /** Lists the recording files again, newest first. */
     fun refresh() {
         items.value = (dir.listFiles { f -> f.extension == "msr" } ?: emptyArray()).map { Item(it) }.sortedByDescending { it.at }
     }
@@ -47,12 +50,14 @@ object SweepStore {
         return Item(f)
     }
 
+    /** The bytes of a recording file. */
     fun read(item: Item): ByteArray = item.file.readBytes()
 
     /** Keeps a recording that came in a chat: the saved copy if the same bytes are already here, else a new one. */
     fun saveOnce(name: String, bytes: ByteArray): Item =
         items.value.firstOrNull { it.file.length() == bytes.size.toLong() && it.file.readBytes().contentEquals(bytes) } ?: save(name, bytes)
 
+    /** Removes a recording file. */
     fun delete(item: Item) { item.file.delete(); refresh() }
 }
 
@@ -64,6 +69,7 @@ object SweepStore {
 object SweepRecording {
     private const val RESTART_MS = 105_000L
 
+    /** The recording being made: its recorder, start time, length, band and number of masked sweeps. */
     class Active(val rec: SweepRec.Recorder, val t0: Long, val durationS: Int, val band: SpectrumRange.Band) { @Volatile var masked = 0 }
 
     val active = MutableStateFlow<Active?>(null)
@@ -74,9 +80,12 @@ object SweepRecording {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
 
+    /** Asks the radio to sweep a band until told to stop. */
     private fun startSweeps(b: SpectrumRange.Band) = Node.send(Cmd.sweep(b.startKhz, b.stepKhz, b.count, 255))
+    /** Stops the radio's sweeps. */
     private fun stopSweeps() = Node.send(Cmd.sweep(0, 0, 0, 0))
 
+    /** Starts a new recording of the current band for `durationS` seconds, restarting the sweeps as needed. */
     fun start(durationS: Int) {
         cancel()
         message.value = ""; saved.value = null
@@ -112,6 +121,7 @@ object SweepRecording {
         a.rec.push(System.currentTimeMillis() - a.t0, ev.rssi, over)
     }
 
+    /** Ends the recording and saves it, or says that no sweeps arrived. */
     fun finish() {
         val a = active.value ?: return
         job?.cancel(); active.value = null
@@ -125,6 +135,7 @@ object SweepRecording {
         message.value = "Saved ${item.name} (${bytes.size} bytes)."
     }
 
+    /** Drops the recording without saving it. */
     fun cancel() {
         if (active.value == null) return
         job?.cancel(); active.value = null; stopSweeps()
@@ -154,6 +165,7 @@ object RadioRec {
     /** Is this MSR file one we asked a radio for (so it goes to Recordings), not one a person sent in a chat? */
     fun expecting(mime: String) = waiting && mime == MIME
 
+    /** Sends a command to the chosen radio, as a remote command when it is another node. */
     private fun send(inner: ByteArray) {
         val to = target.value
         Node.send(if (to.isEmpty()) inner else Cmd.remote(Node.req(), to, inner))
@@ -169,6 +181,7 @@ object RadioRec {
         watch()
     }
 
+    /** Tells the radio to stop recording. */
     fun stop() {
         poll?.cancel()
         waiting = false
@@ -190,6 +203,7 @@ object RadioRec {
         }
     }
 
+    /** Takes a status report from the chosen radio. */
     fun onState(from: String, ev: Ev.SweepRecState) {
         if (from != target.value) return
         state.value = ev
@@ -197,6 +211,7 @@ object RadioRec {
         if (ev.state == 1) watch()
     }
 
+    /** Saves a recording file that arrived from a radio and shows it; an unreadable one is ignored. */
     fun received(from: String, bytes: ByteArray) {
         if (runCatching { SweepRec.parse(bytes) }.isFailure) return
         val who = if (target.value.isEmpty()) "radio" else Node.label(from)
@@ -218,6 +233,7 @@ object RadioRec {
         return true
     }
 
+    /** Notes that the recording file did not arrive. */
     fun failed(why: String) {
         waiting = false
         message.value = "The file did not arrive ($why)."
