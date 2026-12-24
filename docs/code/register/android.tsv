@@ -41,7 +41,7 @@ android/app/src/main/java/dk/maarse/app/Areas.kt	Areas::scopeOf	1	function	869ce
 android/app/src/main/java/dk/maarse/app/Areas.kt	Areas::titleKey	1	function	19e0d95cfb0f	87cbb572748e	checked	reader-andA	checker-andA	comment
 android/app/src/main/java/dk/maarse/app/Areas.kt	Areas::valid	1	function	ba1c8b3d6369	ef141815c0d8	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/AtakBridge.kt	<top>	1	top	dc55669281dd	405a5019e7e3	checked	reader-andA	checker-andA	not needed
-android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge	1	type	10917a55e6b2	9af874923177	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge	1	type	10917a55e6b2	9af874923177	checked	reader-andK	checker-andL	comment
 android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge::BROADCAST_TO	1	const	a0e38743ee1c	be585e20d49d	checked	reader-andA	checker-andA	comment
 android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge::CHATS_PER_MINUTE	1	const	33a5cfbe0261	294af02899b0	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge::FIX_MS	1	const	52eb2503d8e6	9461228ff708	checked	reader-andA	checker-andA	comment
@@ -2596,7 +2596,7 @@ android/app/src/main/java/dk/maarse/app/SweepResume.kt	SweepResume	1	type	08bccd
 android/app/src/main/java/dk/maarse/app/SweepResume.kt	SweepResume::Step	1	type	182e8106540f	92390aa4c492	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/SweepResume.kt	SweepResume::step	1	function	d7de4b38eb44	eb6d4a3a5ad9	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	<top>	1	top	d18c8b41fa83	29a40886756d	checked	andB	checker-andD	not needed
-android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec	1	type	daad5cf72ccc	9af874923177	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec	1	type	daad5cf72ccc	9af874923177	checked	reader-andK	checker-andL	comment
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::MIME	1	const	a62722e18c3d	2462f708f00c	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::expecting	1	function	1a18420c5885	fdebd4496350	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::failed	1	function	dce7d757d6cf	1e3ab072184b	checked	andB	checker-andD	not needed
@@ -2607,7 +2607,7 @@ android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::received	1	funct
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::scope	1	const	787341736ddb	45c05cb65fec	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::send	1	function	7acf2f944345	621d135eb059	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::showRequest	1	const	42a21d38d9ec	97f35bf729ae	checked	andB	checker-andD	comment
-android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::start	1	function	86ca17d48b7f	99620aa17812	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::start	1	function	86ca17d48b7f	99620aa17812	checked	reader-andK	checker-andL	comment
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::state	1	const	3c8e7ddafd2b	ea4332bfa226	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::stop	1	function	519b1f484fa0	5b729b2a49ba	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::target	1	const	4ae18f126bdb	ae7073eac8eb	checked	andB	checker-andD	comment
