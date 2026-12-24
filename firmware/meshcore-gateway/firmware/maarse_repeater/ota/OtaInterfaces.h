@@ -6,8 +6,10 @@
 namespace maarse {
 namespace ota {
 
+// Millisecond clock.
 class Clock {
 public:
+  // Allows deletion through the interface.
   virtual ~Clock() {}
   virtual uint32_t nowMs() = 0;  // wraps after 49 days; the core only uses differences
 };
@@ -15,6 +17,7 @@ public:
 // Writes the new image into the INACTIVE slot, strictly sequentially.
 class FlashWriter {
 public:
+  // Allows deletion through the interface.
   virtual ~FlashWriter() {}
   virtual uint32_t slotSize() = 0;          // largest image that fits
   virtual bool begin(uint32_t imageSize) = 0;
@@ -26,16 +29,20 @@ public:
   virtual bool revertBootPartition() = 0;
 };
 
+// A running SHA-256.
 class Sha256 {
 public:
+  // Allows deletion through the interface.
   virtual ~Sha256() {}
   virtual void begin() = 0;
   virtual void update(const uint8_t* data, size_t n) = 0;
   virtual void finish(uint8_t out[32]) = 0;
 };
 
+// Ed25519 signature check.
 class Ed25519Verifier {
 public:
+  // Allows deletion through the interface.
   virtual ~Ed25519Verifier() {}
   virtual bool verify(const uint8_t sig[64], const uint8_t* msg, size_t n, const uint8_t pub[32]) = 0;
 };
@@ -43,6 +50,7 @@ public:
 // Events for logs / display / the admin console.
 class Reporter {
 public:
+  // Allows deletion through the interface.
   virtual ~Reporter() {}
   virtual void event(const char* what, uint32_t a, uint32_t b) = 0;
 };
@@ -50,6 +58,7 @@ public:
 // What the update needs from the repeater and the tunnel.
 class Host {
 public:
+  // Allows deletion through the interface.
   virtual ~Host() {}
   // Send a control payload (subtype byte first) through the tunnel. False = no room, retry later.
   virtual bool send(const uint8_t* payload, size_t len) = 0;
@@ -64,8 +73,10 @@ public:
 
 // State of the running image, for the rollback validator.
 enum class ResetKind : uint8_t { Normal, PowerOn, Fault };  // Fault = panic, watchdog, brownout
+// State of the running image and rollback.
 class ImageState {
 public:
+  // Allows deletion through the interface.
   virtual ~ImageState() {}
   virtual bool pendingVerify() = 0;      // booted from a freshly installed, not yet confirmed image
   virtual bool markValid() = 0;          // esp_ota_mark_app_valid_cancel_rollback
@@ -78,6 +89,7 @@ public:
 // REVERT end the trial of a freshly installed image; with no answer the trial ends by itself with a rollback.
 class TrialControl {
 public:
+  // Allows deletion through the interface.
   virtual ~TrialControl() {}
   virtual bool onTrial() = 0;                 // the running image has not been confirmed yet
   virtual uint32_t secondsLeft() = 0;         // until the trial ends with a rollback (0 = no trial)

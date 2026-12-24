@@ -10,6 +10,7 @@ object_dir = Path(env.subst("$BUILD_DIR")) / "maarse-repeater"
 env.VariantDir(str(object_dir), str(source_dir), duplicate=False)
 
 
+# Gives overlay sources their own object folder per environment.
 def relocate_overlay_source(node):
     source = Path(node.srcnode().get_abspath())
     if source.parent == source_dir:
@@ -40,11 +41,14 @@ import sys
 DEV_PUBKEY_HEX = "88e8a6bed1c0b11ce46a84bc78105ce7a5cba00802bf2cb3283e19a8108e8fc3"  # maarse-sign sign --dev-key prints it
 
 
+# Prints a build configuration error and stops the build.
 def _fail(msg):
     sys.stderr.write("MAARSE OTA build config error: %s\n" % msg)
     env.Exit(1)
 
 
+# Reads the key, version and trial time from the environment and writes OtaBuildConfig.h when it
+# changed.
 def _gen_ota_config():
     pubkey = os.environ.get("MAARSE_OTA_PUBKEY", "").strip().lower()
     dev = os.environ.get("MAARSE_OTA_DEV_KEY", "").strip() in ("1", "true", "yes")

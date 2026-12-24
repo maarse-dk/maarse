@@ -12,6 +12,7 @@
 namespace maarse {
 namespace glue {
 
+// Runtime figures reported in the status and the telemetry line.
 struct Telemetry {
   uint32_t uptimeS = 0;
   // heap (internal RAM)
@@ -33,6 +34,7 @@ struct Telemetry {
   uint8_t otaState = 255;          // esp_ota_img_states_t of the running slot; 254 = undefined, 255 = not available
 };
 
+// The telemetry figures as JSON.
 inline std::string telemetryJson(const Telemetry& t) {
   return obs::JsonObj()
       .num("uptime_s", t.uptimeS)
@@ -47,6 +49,7 @@ inline std::string telemetryJson(const Telemetry& t) {
       .finish();
 }
 
+// One short telemetry log line, cut to fit a 288 byte buffer.
 inline std::string telemetryLine(const Telemetry& t) {
   char b[288];
   snprintf(b, sizeof b,
@@ -61,6 +64,7 @@ inline std::string telemetryLine(const Telemetry& t) {
 // Longest time between two calls to tick() (call once per main-loop pass).
 class LoopGapTracker {
 public:
+  // Records the gap since the last call.
   void tick(uint32_t nowMs) {
     if (started_) {
       uint32_t gap = nowMs - last_;
@@ -70,8 +74,11 @@ public:
     started_ = true;
     last_ = nowMs;
   }
+  // Longest gap since boot.
   uint32_t maxSinceBoot() const { return maxAll_; }
+  // Longest gap since the window was reset.
   uint32_t maxWindow() const { return maxWindow_; }
+  // Starts a new measuring window.
   void resetWindow() { maxWindow_ = 0; }
 
 private:
@@ -82,7 +89,9 @@ private:
 // Fires once per interval (millis wrap safe).
 class IntervalTimer {
 public:
+  // Sets the interval in milliseconds.
   explicit IntervalTimer(uint32_t everyMs) : every_(everyMs) {}
+  // True once per interval; the first call only starts the timer.
   bool due(uint32_t nowMs) {
     if (!armed_) { armed_ = true; next_ = nowMs + every_; return false; }
     if ((int32_t)(nowMs - next_) < 0) return false;

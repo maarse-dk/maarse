@@ -13,8 +13,10 @@
 namespace maarse {
 namespace glue {
 
+// cfg::FileStore on the upstream SPIFFS filesystem.
 class SpiffsStore : public cfg::FileStore {
 public:
+  // Reads a whole file.
   bool read(const std::string& path, std::string& out) override {
     if (!SPIFFS.exists(path.c_str())) return false;
     File f = SPIFFS.open(path.c_str(), "r");
@@ -27,6 +29,7 @@ public:
     f.close();
     return true;
   }
+  // Writes a whole file and notes the flash activity.
   bool write(const std::string& path, const std::string& data) override {
     File f = SPIFFS.open(path.c_str(), "w");
     if (!f) return false;
@@ -44,6 +47,7 @@ public:
     if (SPIFFS.exists(to.c_str())) SPIFFS.remove(to.c_str());
     return SPIFFS.rename(from.c_str(), to.c_str());
   }
+  // Removes a file; a missing one counts as done.
   bool remove(const std::string& path) override { return !SPIFFS.exists(path.c_str()) || SPIFFS.remove(path.c_str()); }
 
   // At boot: if /maarse.json is missing but /maarse.json.tmp exists (power loss during rename),

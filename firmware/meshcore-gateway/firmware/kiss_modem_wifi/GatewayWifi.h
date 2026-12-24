@@ -6,6 +6,8 @@
 #include <WebServer.h>
 #include <WiFi.h>
 
+// Where and how to reach the backbone server: host, port, token (or pairing secret) and authority
+// certificate.
 struct GatewayBackbone {
   char host[254];
   uint16_t port;
@@ -19,6 +21,7 @@ struct GatewayBackbone {
   bool pairing() const { return strncmp(token, "pair-", 5) == 0; }
 };
 
+// The settings stored in flash: layout version, Wi-Fi network and backbone connection.
 struct GatewaySettings {
   uint32_t version;
   char ssid[33];
@@ -26,8 +29,10 @@ struct GatewaySettings {
   GatewayBackbone backbone;
 };
 
+// Wi-Fi station and setup portal of the gateway, with its stored settings.
 class GatewayWifi {
 public:
+  // Where the Wi-Fi state machine is.
   enum class State { Setup, Connecting, TryingNew, Reconnecting, Online };
 
   void begin(const char* hostname);
@@ -36,11 +41,17 @@ public:
   // Saves the token and the authority certificate (base64 body) the server handed
   // out in a pairing; true when they are stored.
   bool completePairing(const char* token, const char* authorityBody);
+  // The current Wi-Fi state.
   State state() const { return _state; }
+  // True when online and the Wi-Fi library still reports a connection.
   bool online() const { return _state == State::Online && WiFi.status() == WL_CONNECTED; }
+  // The active settings.
   const GatewaySettings& settings() const { return _active; }
+  // Name of the network being tried or used.
   const char* ssid() const { return _state == State::TryingNew ? _trial.ssid : _active.ssid; }
+  // The current setup code.
   const char* code() const { return _code; }
+  // Text shown on the setup page about why the portal is open.
   const char* notice() const { return _notice; }
 
 private:

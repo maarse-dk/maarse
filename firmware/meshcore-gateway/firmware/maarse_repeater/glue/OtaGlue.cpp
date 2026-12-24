@@ -27,22 +27,27 @@ namespace {
 
 using namespace maarse::ota;
 
+// Prints update events on the serial console.
 class Reporter_ : public Reporter {
 public:
+  // Prints one update event with two numbers.
   void event(const char* what, uint32_t a, uint32_t b) override {
     Serial.printf("[ota] %s %lu %lu\n", what, (unsigned long)a, (unsigned long)b);
   }
 };
 
+// What the update receiver needs from the device.
 class Host_ : public Host {
 public:
   net::NetTask* nt = nullptr;
   MaarseMesh* mesh = nullptr;
+  // Sends an update message through the tunnel.
   bool send(const uint8_t* p, size_t n) override { return nt && nt->sendControl(p, n); }
   // Nothing queued in the dispatcher, the inject ring is empty and no injected packet waits for the pool.
   bool radioQuiet() override { return mesh && mesh->radioQuiet(); }
   // G: flash writes only when the radio loop has been idle for 250 ms (no TX, RX or channel activity).
   bool flashWindowOpen() override { return mesh && mesh->flashWindowOpen(millis(), 250); }
+  // Restarts the board into the new image.
   void reboot() override {
     Serial.println("[ota] rebooting into the new image");
     Serial.flush();
@@ -56,6 +61,7 @@ EspClock g_clock;
 // with an HTTP request being parsed).
 class GuardedFlash : public EspFlashWriter {
 public:
+  // Writes to flash and notes the flash activity.
   bool write(const uint8_t* d, size_t n) override {
     const bool ok = EspFlashWriter::write(d, n);
     maarse::flashActivity().note(millis());
@@ -78,6 +84,7 @@ std::atomic<bool> g_initOk{false};
 bool g_initMarked = false;
 uint32_t g_lastValTick = 0;
 
+// The value of a hex digit, -1 for another character.
 int hexNibble(char c) {
   if (c >= '0' && c <= '9') return c - '0';
   if (c >= 'a' && c <= 'f') return c - 'a' + 10;
@@ -85,6 +92,7 @@ int hexNibble(char c) {
   return -1;
 }
 
+// Decodes 64 hex characters into a 32 byte key.
 bool decodeKey(const char* hex, uint8_t out[32]) {
   if (!hex || strlen(hex) != 64) return false;
   for (int i = 0; i < 32; i++) {
@@ -95,6 +103,7 @@ bool decodeKey(const char* hex, uint8_t out[32]) {
   return true;
 }
 
+// Name of the kind of update key built in.
 const char* keyKindText() {
   switch (MAARSE_OTA_KEY_KIND) {
     case 1: return "dev";
@@ -103,12 +112,14 @@ const char* keyKindText() {
   }
 }
 
+// A version number as major.minor.patch.
 std::string versionText(uint32_t v) {
   char b[24];
   snprintf(b, sizeof b, "%u.%u.%u", (unsigned)(v >> 16), (unsigned)((v >> 8) & 0xFF), (unsigned)(v & 0xFF));
   return b;
 }
 
+// Name of the boot state of a partition's image.
 const char* imageStateText(const esp_partition_t* p) {
   esp_ota_img_states_t st;
   if (!p || esp_ota_get_state_partition(p, &st) != ESP_OK) return "none";  // factory/USB image: no otadata state
@@ -122,6 +133,7 @@ const char* imageStateText(const esp_partition_t* p) {
   }
 }
 
+// Name of the validator's phase.
 const char* valPhaseText() {
   if (!g_val) return "off";
   switch (g_val->phase()) {
@@ -133,6 +145,7 @@ const char* valPhaseText() {
   }
 }
 
+// Name of the receiver's state.
 const char* rxStateText() {
   if (!g_rx) return "off";
   switch (g_rx->state()) {
@@ -153,6 +166,8 @@ void trialBackstop(void*) {
 
 }  // namespace
 
+// When the running image is on trial, arms a timer that restarts the board 30 seconds after the trial
+// window; restarts at once if the timer cannot be made.
 void armTrialBackstop() {
   const esp_partition_t* run = esp_ota_get_running_partition();
   esp_ota_img_states_t st;
@@ -166,6 +181,8 @@ void armTrialBackstop() {
   if (esp_timer_create(&args, &timer) != ESP_OK || esp_timer_start_once(timer, us) != ESP_OK) esp_restart();
 }
 
+// Creates the receiver with the built-in key and the trial validator, and hooks them to the tunnel. A
+// bad key leaves a zero key that refuses everything.
 void otaBegin(MaarseMesh& mesh, net::NetTask& nt) {
   g_host.nt = &nt;
   g_host.mesh = &mesh;
@@ -203,8 +220,10 @@ void otaBegin(MaarseMesh& mesh, net::NetTask& nt) {
 #endif
 }
 
+// Notes whether startup succeeded.
 void otaInitDone(bool ok) { g_initOk.store(ok); }
 
+// Network task step: applies console requests to the receiver and runs it.
 void otaNetTick(uint32_t) {
   if (!g_rx) return;
   const uint8_t a = g_allowReq.exchange(255);
@@ -217,6 +236,8 @@ void otaNetTick(uint32_t) {
   g_rx->tick();
 }
 
+// Main loop step: reports the successful start and loop liveness to the validator and ticks it every
+// second.
 void otaLoop(uint32_t now) {
   if (!g_val) return;
   if (!g_initMarked && g_initOk.load()) {  // the first pass of loop() means setup() is complete
@@ -230,12 +251,15 @@ void otaLoop(uint32_t now) {
   }
 }
 
+// Records a new update permission for the network task; a value other than off or any means paired.
 void otaSetAllow(const std::string& v) {
   const uint8_t a = v == "off" ? (uint8_t)AllowRemote::Off : v == "any" ? (uint8_t)AllowRemote::Any : (uint8_t)AllowRemote::Paired;
   g_allowShown.store(a);
   g_allowReq.store(a);
 }
 
+// The console commands of the update: status, apply, abort, keep and revert. keep and revert wait up
+// to two seconds for the network task.
 std::string otaCommand(const std::string& arg) {
   if (!g_rx) return "OTA not available";
   if (arg.empty() || arg == "status") return otaStatusJson();
@@ -261,6 +285,7 @@ std::string otaCommand(const std::string& arg) {
   return "usage: maarse.ota status | allow on|off|paired|any | apply | abort | keep | revert";
 }
 
+// The update state as JSON: partitions, trial, version, key kind and transfer progress.
 std::string otaStatusJson() {
   const esp_partition_t* run = esp_ota_get_running_partition();
   const esp_partition_t* next = esp_ota_get_next_update_partition(nullptr);

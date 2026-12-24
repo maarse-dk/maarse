@@ -9,8 +9,10 @@
 namespace maarse {
 namespace net {
 
+// A calendar date.
 struct Ymd { int y = 0, m = 0, d = 0; };
 
+// True when date a is earlier than b.
 inline bool ymdBefore(const Ymd& a, const Ymd& b) {
   if (a.y != b.y) return a.y < b.y;
   if (a.m != b.m) return a.m < b.m;

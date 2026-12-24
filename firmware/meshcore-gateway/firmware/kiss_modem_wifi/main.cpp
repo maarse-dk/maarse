@@ -44,6 +44,7 @@ static const uint32_t HOLD_RESET_MS = 5000;  // total hold time that arms the Wi
 static uint32_t screenWoke = 0;
 static uint32_t lastFrame = 0;
 
+// Draws the gateway status on the OLED: reset prompt, setup code, Wi-Fi progress or backbone state.
 static void drawStatus() {
   if (!screenPresent || !display.isOn()) return;
   display.startFrame();
@@ -87,6 +88,7 @@ static void drawStatus() {
   display.endFrame();
 }
 
+// Turns the screen on if needed and draws the status now.
 static void wakeScreen(uint32_t now) {
   screenWoke = now;
   if (screenPresent && !display.isOn()) display.turnOn();
@@ -94,6 +96,8 @@ static void wakeScreen(uint32_t now) {
   lastFrame = now;
 }
 
+// Handles the button and screen: a click wakes the screen, a long hold shows a countdown and then arms
+// a settings reset that runs on release, and an idle screen is turned off.
 static void handleButtonAndScreen() {
   const uint32_t now = millis();
   const int event = setupButton.check();
@@ -137,11 +141,15 @@ static void handleButtonAndScreen() {
   }
 }
 #else
+// Arduino Stream over the one TCP client of the plain KISS server.
 class TcpStream : public Stream {
   WiFiServer _server{KISS_TCP_PORT};
   WiFiClient _client;
 public:
+  // Starts the TCP server without Nagle delay.
   void begin() { _server.begin(); _server.setNoDelay(true); }
+  // Accepts a new client, which replaces the old one without any authentication, and closes a dead
+  // one.
   void poll() {
     if (_server.hasClient()) {
       WiFiClient c = _server.accept();
@@ -152,17 +160,26 @@ public:
     }
     if (_client && !_client.connected()) { _client.stop(); Serial.println("[tcp] host disconnected"); }
   }
+  // True while a host is connected.
   bool connected() { return _client && _client.connected(); }
+  // Bytes waiting from the host, 0 without one.
   int available() override { return connected() ? _client.available() : 0; }
+  // Reads one byte from the host, -1 without one.
   int read() override { return connected() ? _client.read() : -1; }
+  // Looks at the next byte, -1 without a host.
   int peek() override { return connected() ? _client.peek() : -1; }
+  // Always reports room for 1024 bytes.
   int availableForWrite() override { return 1024; }
+  // Writes one byte.
   size_t write(uint8_t b) override { return write(&b, 1); }
+  // Writes to the host. Without a host, or when nothing could be written, the bytes are dropped and
+  // reported as written.
   size_t write(const uint8_t* buf, size_t len) override {
     if (!connected()) return len;            // no host: drop
     size_t n = _client.write(buf, len);
     return n ? n : len;                      // never stall the modem on a dead socket
   }
+  // Flushes to a connected host.
   void flush() override { if (connected()) _client.flush(); }
 };
 TcpStream tcp;
@@ -170,6 +187,8 @@ TcpStream tcp;
 #ifndef KISS_BACKBONE
 static uint32_t next_wifi_check_ms = 0;
 
+// Plain build: joins the built-in Wi-Fi network (waits at most 15000 ms), announces the KISS service
+// by mDNS and starts the TCP server.
 void wifiBegin() {
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(WIFI_HOSTNAME);
@@ -190,6 +209,7 @@ void wifiBegin() {
   tcp.begin();
 }
 
+// Plain build: serves the TCP client and every 10000 ms reconnects a lost Wi-Fi.
 void wifiLoop() {
   tcp.poll();
   if ((int32_t)(millis() - next_wifi_check_ms) >= 0) {
@@ -229,10 +249,13 @@ KissModem* modem;
 static uint32_t next_noise_floor_calib_ms = 0;
 static uint32_t next_agc_reset_ms = 0;
 
+// Stops for ever.
 void halt() {
   while (1) ;
 }
 
+// Loads the modem identity from the filesystem, or makes and saves one whose public key does not start
+// with 00 or FF.
 void loadOrCreateIdentity() {
 #if defined(NRF52_PLATFORM) || defined(STM32_PLATFORM)
   InternalFS.begin();
@@ -257,24 +280,29 @@ void loadOrCreateIdentity() {
   }
 }
 
+// KISS callback: applies the radio settings the host asked for.
 void onSetRadio(float freq, float bw, uint8_t sf, uint8_t cr) {
   radio_driver.setParams(freq, bw, sf, cr);
 }
 
+// KISS callback: applies the transmit power the host asked for.
 void onSetTxPower(uint8_t power) {
   radio_driver.setTxPower(power);
 }
 
+// KISS callback: current RSSI from the radio.
 float onGetCurrentRssi() {
   return radio_driver.getCurrentRSSI();
 }
 
+// KISS callback: packets received, sent and receive errors.
 void onGetStats(uint32_t* rx, uint32_t* tx, uint32_t* errors) {
   *rx = radio_driver.getPacketsRecv();
   *tx = radio_driver.getPacketsSent();
   *errors = radio_driver.getPacketsRecvErrors();
 }
 
+// Arduino setup: board, radio, identity, sensors, then Wi-Fi (portal or built-in) and the KISS modem.
 void setup() {
   board.begin();
 
@@ -316,6 +344,8 @@ void setup() {
   board.onBootComplete();
 }
 
+// Arduino loop: button, screen, Wi-Fi and pairing, then the modem, received frames, and periodic radio
+// upkeep.
 void loop() {
 #ifdef KISS_BACKBONE
   handleButtonAndScreen();

@@ -17,6 +17,7 @@ static const uint32_t kOpenTimeoutMs = 60000;
 static const uint32_t kConnackTimeoutMs = 15000;
 static const uint32_t kPubackTimeoutMs = 15000;
 
+// Run time state of one broker slot.
 struct ObserverPublisher::Slot {
   int index = 0;
   SlotConfig cfg;
@@ -48,12 +49,15 @@ struct ObserverPublisher::Slot {
   bool logged = false;
 };
 
+// Sets up the slots from the settings.
 ObserverPublisher::ObserverPublisher(const ObserverConfig& cfg, const PublisherDeps& deps, const QueueLimits& lim)
     : cfg_(cfg), d_(deps), lim_(lim) { setupSlots(); }
+// Closes every open link.
 ObserverPublisher::~ObserverPublisher() {
   for (auto& s : slots_) if (s->top) s->top->close();
 }
 
+// Rebuilds all slots, closing links and staggering the first connects.
 void ObserverPublisher::setupSlots() {
   for (auto& s : slots_) if (s->top) s->top->close();
   slots_.clear();
@@ -72,26 +76,33 @@ void ObserverPublisher::setupSlots() {
   }
 }
 
+// Takes new settings and rebuilds the slots.
 void ObserverPublisher::reconfigure(const ObserverConfig& cfg) { cfg_ = cfg; setupSlots(); }
 
+// The current wall clock time.
 Stamp ObserverPublisher::now() const {
   Stamp t;
   t.unixSecs = d_.clock->unixSeconds();
   t.micros = d_.clock->microsOfSecond();
   return t;
 }
+// This observer's name and public key.
 Origin ObserverPublisher::origin() const {
   Origin o;
   o.name = cfg_.origin;
   o.id = toHexUpper(d_.signer->publicKey(), 32);
   return o;
 }
+// The slot's own IATA code, else the common one.
 std::string ObserverPublisher::iataFor(const Slot& s) const { return s.cfg.iata.empty() ? cfg_.iata : s.cfg.iata; }
+// The topic of a slot for a message type.
 std::string ObserverPublisher::slotTopic(int i, const char* type) const {
   const Slot& s = *slots_[i];
   return expandTopic(s.cfg.topic, iataFor(s), toHexUpper(d_.signer->publicKey(), 32), type, s.cfg.token);
 }
+// The state of a slot.
 SlotState ObserverPublisher::slotState(int i) const { return slots_[i]->state; }
+// The counters of a slot with its current queue size.
 SlotStats ObserverPublisher::slotStats(int i) const {
   SlotStats r = slots_[i]->st;
   r.queued = slots_[i]->queue.size();
@@ -99,8 +110,10 @@ SlotStats ObserverPublisher::slotStats(int i) const {
   return r;
 }
 
+// The last failure of a slot.
 const SlotDiag& ObserverPublisher::slotDiag(int i) const { return slots_[i]->diag; }
 
+// Stores a failure and may log it, at most one line per 2000 ms and slot.
 void ObserverPublisher::noteDiag(Slot& s, uint32_t nowMs, const LinkDiag& why, bool log) {
   if (&why != &s.diag.d) s.diag.d = why;
   s.diag.atMs = nowMs;
@@ -115,6 +128,7 @@ void ObserverPublisher::noteDiag(Slot& s, uint32_t nowMs, const LinkDiag& why, b
   }
 }
 
+// Records a failure and takes the link down.
 void ObserverPublisher::failWith(Slot& s, uint32_t nowMs, const LinkDiag& why, bool charge) {
   noteDiag(s, nowMs, why, charge);
   fail(s, nowMs, charge);
@@ -132,6 +146,7 @@ void ObserverPublisher::openingFailed(Slot& s, uint32_t nowMs, bool timedOut) {
   failWith(s, nowMs, w);
 }
 
+// The status message of this repeater.
 std::string ObserverPublisher::buildStatus(bool online) {
   StatusInfo info;
   info.model = "Heltec V4";
@@ -142,6 +157,7 @@ std::string ObserverPublisher::buildStatus(bool online) {
   return buildStatusJson(origin(), now(), online, info);
 }
 
+// Queues a message, dropping the oldest ones at the limits.
 void ObserverPublisher::enqueue(Slot& s, Msg m, bool front) {
   size_t sz = m.payload->size() + m.topic.size();
   while (!s.queue.empty() && (s.queue.size() >= lim_.maxMessages || s.queueBytes + sz > lim_.maxBytes)) {
@@ -154,6 +170,7 @@ void ObserverPublisher::enqueue(Slot& s, Msg m, bool front) {
   if (front) s.queue.push_front(std::move(m)); else s.queue.push_back(std::move(m));
 }
 
+// Queues one message on every slot that wants it; data is not kept for slots that are down.
 void ObserverPublisher::fanOut(const char* type, const std::string& json, uint8_t qos, bool retainIfAllowed, int payloadType,
                                bool onlyConnected) {
   auto payload = std::make_shared<const std::string>(json);
@@ -173,6 +190,7 @@ void ObserverPublisher::fanOut(const char* type, const std::string& json, uint8_
   }
 }
 
+// True when some slot is connected or connecting.
 bool ObserverPublisher::anyLive() const {
   for (int i = 0; i < kMaxSlots; i++) {
     const Slot& s = *slots_[i];
@@ -181,6 +199,7 @@ bool ObserverPublisher::anyLive() const {
   return false;
 }
 
+// Publishes a received or sent frame to the packets and raw topics.
 void ObserverPublisher::onPacket(bool isTx, const uint8_t* raw, size_t len, float snr, int rssi, float score) {
   if (!cfg_.enabled || (!cfg_.packets && !cfg_.raw)) return;
   if (isTx ? !cfg_.tx : !cfg_.rx) return;
@@ -197,12 +216,15 @@ void ObserverPublisher::onPacket(bool isTx, const uint8_t* raw, size_t len, floa
   if (cfg_.raw) fanOut("raw", buildRawJson(o, t, raw, len), 0, false, pv.payloadType, false);
 }
 
+// Publishes the neighbour list to connected brokers.
 void ObserverPublisher::publishNeighbors(const std::vector<NeighborEntry>& n, const std::string& sc, const std::string& dsc) {
   if (!cfg_.enabled || !cfg_.neighbors) return;
   if (!d_.clock->synced()) { skippedUnsynced_++; return; }
   fanOut("neighbors", buildNeighborsJson(origin(), now(), sc, dsc, n, int(n.size())), 1, false, -1, true);
 }
 
+// Takes a slot down, clears its queue and sets the next attempt, with growing delay when the failure
+// is charged.
 void ObserverPublisher::fail(Slot& s, uint32_t nowMs, bool charge) {
   bool wasConnected = s.state == SlotState::Connected;
   bool stable = wasConnected && nowMs - s.connectedAtMs >= kStableMs;
@@ -226,6 +248,7 @@ void ObserverPublisher::fail(Slot& s, uint32_t nowMs, bool charge) {
   s.stateSinceMs = nowMs;
 }
 
+// Builds the CONNECT options, making a new login token when needed, and starts opening the link.
 void ObserverPublisher::startConnect(Slot& s, uint32_t nowMs) {
   mqtt::ConnectOptions co;
   const std::string device = toHexUpper(d_.signer->publicKey(), 32);
@@ -298,6 +321,7 @@ void ObserverPublisher::startConnect(Slot& s, uint32_t nowMs) {
   s.stateSinceMs = nowMs;
 }
 
+// Sends queued messages, with one QoS 1 message in flight at a time.
 void ObserverPublisher::trySend(Slot& s, uint32_t nowMs) {
   for (int sent = 0; sent < 8; sent++) {
     if (s.client.pendingTx() > mqtt::Client::kTxCap / 2) return;
@@ -322,6 +346,8 @@ void ObserverPublisher::trySend(Slot& s, uint32_t nowMs) {
   }
 }
 
+// Advances one slot: waits for the clock, opens the link, does the MQTT handshake and keeps a
+// connection alive with resend, ping and token renewal.
 void ObserverPublisher::tickSlot(Slot& s, uint32_t nowMs) {
   if (!s.valid) return;
   const bool synced = d_.clock->synced();
@@ -455,6 +481,7 @@ void ObserverPublisher::tickSlot(Slot& s, uint32_t nowMs) {
   }
 }
 
+// Advances every slot and publishes the periodic status.
 void ObserverPublisher::tick(uint32_t nowMs) {
   if (!cfg_.enabled) return;
   for (auto& s : slots_) tickSlot(*s, nowMs);

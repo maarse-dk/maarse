@@ -12,8 +12,11 @@ namespace net {
 
 namespace {
 
+// What the certificate callback needs.
 struct VerifyCtx { bool checkDates; };
 
+// Certificate verification callback: without a synced clock the date errors are cleared, except for a
+// certificate that had expired before the firmware was built.
 int verifyCallback(void* p, mbedtls_x509_crt* crt, int, uint32_t* flags) {
   if (!static_cast<VerifyCtx*>(p)->checkDates) {
     // Clock not synced: the current date is unknown, so "not yet valid" and "expired" cannot be judged
@@ -31,6 +34,7 @@ int verifyCallback(void* p, mbedtls_x509_crt* crt, int, uint32_t* flags) {
   return 0;
 }
 
+// Reads one line without its newline.
 bool readLine(WiFiClientSecure& client, char* out, size_t size, uint32_t timeoutMs) {
   size_t used = 0;
   const uint32_t started = millis();
@@ -54,6 +58,7 @@ bool readLine(WiFiClientSecure& client, char* out, size_t size, uint32_t timeout
 
 }  // namespace
 
+// Checks the server certificate chain and host name against the stored authority certificate only.
 bool verifyAuthority(WiFiClientSecure& client, const char* caPem, const char* host, bool checkDates) {
   const mbedtls_x509_crt* peer = client.getPeerCertificate();
   if (!peer || !caPem || !caPem[0]) return false;
@@ -79,6 +84,7 @@ bool TunnelLink::revalidateDates() {
   return ok;
 }
 
+// Starts the connect worker at priority 0 unless one is running.
 bool TunnelLink::start(bool checkDates) {
   bool expected = false;
   if (!_working.compare_exchange_strong(expected, true)) return false;
@@ -95,6 +101,7 @@ bool TunnelLink::start(bool checkDates) {
   return true;
 }
 
+// FreeRTOS task: pairs or connects a session, leaves the result and deletes itself.
 void TunnelLink::worker(void* self) {
   auto& l = *static_cast<TunnelLink*>(self);
   if (l._s->pairing()) {
@@ -110,6 +117,7 @@ void TunnelLink::worker(void* self) {
   vTaskDelete(nullptr);
 }
 
+// Takes over the result of a finished worker.
 TunnelLink::Result TunnelLink::poll() {
   if (!_finished.exchange(false)) return Result::None;
   if (_paired.load()) return Result::Paired;
@@ -123,6 +131,7 @@ TunnelLink::Result TunnelLink::poll() {
   return Result::Failed;
 }
 
+// Reads waiting bytes from the tunnel.
 int TunnelLink::read(uint8_t* buf, size_t cap) {
   if (!_client) return 0;
   int avail = _client->available();
@@ -132,6 +141,7 @@ int TunnelLink::read(uint8_t* buf, size_t cap) {
   return n > 0 ? n : 0;
 }
 
+// Writes to the tunnel; a short write closes it.
 bool TunnelLink::write(const uint8_t* data, size_t len) {
   if (!_client) return false;
   if (_client->write(data, len) != len) {
@@ -141,10 +151,12 @@ bool TunnelLink::write(const uint8_t* data, size_t len) {
   return true;
 }
 
+// Drops the connection.
 void TunnelLink::close() {
   _client.reset();
 }
 
+// Connects with TLS, verifies the server before sending anything, then logs in with the token.
 std::unique_ptr<WiFiClientSecure> TunnelLink::connectSession() {
   std::unique_ptr<WiFiClientSecure> client(new (std::nothrow) WiFiClientSecure);
   if (!client) { _problem.store((uint8_t)TunnelProblem::Unreachable); return nullptr; }
@@ -183,6 +195,8 @@ std::unique_ptr<WiFiClientSecure> TunnelLink::connectSession() {
   return client;
 }
 
+// Redeems a pairing code: checks the server certificate against the pin before sending the secret,
+// then receives the gateway token and authority certificate.
 // Pairing: token "pair-<secret 20 hex>-<pin 32 hex>". The authority is not known yet, so the
 // certificate is accepted only if the start of its SHA-256 equals the pin, which is checked
 // BEFORE the secret is sent (pin checking is mandatory here, dates are irrelevant to a pin).

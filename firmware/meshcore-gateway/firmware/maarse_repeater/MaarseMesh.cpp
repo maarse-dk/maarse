@@ -15,10 +15,13 @@ void MaarseMesh::logRxRaw(float snr, float rssi, const uint8_t raw[], int len) {
   _rx_tap.push(e);  // drop-oldest, never blocks the radio loop
 }
 
+// Only calls the repeater's own logRx.
 void MaarseMesh::logRx(mesh::Packet* pkt, int len, float score) {
   MyMesh::logRx(pkt, len, score);
 }
 
+// After a transmission: counts it, copies the frame to the observer tap and counts TX_DONE for an
+// injected packet.
 void MaarseMesh::logTx(mesh::Packet* pkt, int len) {
   MyMesh::logTx(pkt, len);
   _tx_seen++;
@@ -38,6 +41,7 @@ void MaarseMesh::logTx(mesh::Packet* pkt, int len) {
   if (_reports.sent(maarse::InjectReportRing::fold(h), millis())) _txdone_ok++;
 }
 
+// A failed transmission: counts it and reports failure for an injected packet.
 void MaarseMesh::logTxFail(mesh::Packet* pkt, int len) {
   MyMesh::logTxFail(pkt, len);
   _tx_fail++;
@@ -46,6 +50,9 @@ void MaarseMesh::logTxFail(mesh::Packet* pkt, int len) {
   if (_reports.failed(maarse::InjectReportRing::fold(h))) _txdone_fail++;
 }
 
+// Queues a frame from the server for injection; drainInject sends it from the loop. Returns true only
+// when an older queued frame had to be dropped; false otherwise, also for a bad length, which is
+// counted.
 bool MaarseMesh::injectRaw(const uint8_t* raw, int len) {
   if (len <= 0 || len > maarse::RING_MAX_FRAME) {
     _inject_bad++;
@@ -70,6 +77,8 @@ void MaarseMesh::refuseInject(uint32_t now) {
   _deny_since = now ? now : 1;
 }
 
+// Sends at most two queued server packets per loop pass when the pool has room, with the priorities of
+// the node's own traffic, and expires injected packets that never got a transmit report.
 void MaarseMesh::drainInject() {
   const uint32_t now = millis();
   // Injected packets the dispatcher dropped before TX never produce logTx/logTxFail: expire them and
@@ -120,6 +129,7 @@ void MaarseMesh::drainInject() {
   }
 }
 
+// The repeater loop plus injection and, every 20 ms, a sample of whether the radio is busy.
 void MaarseMesh::loop() {
   MyMesh::loop();
   drainInject();

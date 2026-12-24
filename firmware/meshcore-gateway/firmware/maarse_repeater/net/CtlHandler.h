@@ -7,8 +7,10 @@
 namespace maarse {
 namespace net {
 
+// Handler of control frames received through the tunnel.
 class CtlHandler {
 public:
+  // Allows deletion through the interface.
   virtual ~CtlHandler() {}
   // NetTask thread: a control frame with subtype 0x20..0x26. payload = subtype + req_id + data. True = handled.
   virtual bool onControl(const uint8_t* payload, size_t len) = 0;

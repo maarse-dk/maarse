@@ -57,12 +57,14 @@ static const uint8_t KISS_FW_VERSION = 1;  // KISS_KISS_FW_VERSION
 // What the shim needs from the repeater. Implemented by NetTask (device) or a fake (tests).
 class ShimHost {
 public:
+  // Allows deletion through the interface.
   virtual ~ShimHost() {}
   // Queue a raw MeshCore packet (1..255 bytes) for transmission. False = inject ring full
   // (the shim answers ERROR/TX_BUSY and KissHub resends the same frame).
   virtual bool injectPacket(const uint8_t* raw, uint16_t len) = 0;
   // Only called when RadioPolicy::Apply is set. Return false when the change was not made.
   virtual bool applyRadio(uint32_t /*freqHz*/, uint32_t /*bwHz*/, uint8_t /*sf*/, uint8_t /*cr*/) { return false; }
+  // Applies a transmit power; by default it is refused.
   virtual bool applyTxPower(uint8_t /*dbm*/) { return false; }
   // Fills the STATUS control payload after the 4-byte nonce; returns bytes written (<= cap).
   virtual size_t controlStatus(uint8_t* out, size_t cap) = 0;
@@ -74,28 +76,33 @@ public:
   // docs/maybe/hybrid-repeater/config-over-tunnel.md). payload = subtype byte + req_id + data. Return true when the
   // handler took it (it answers through KissShim::sendControl); false keeps the reply ERROR/UNSUPPORTED.
   virtual bool onCtlControl(const uint8_t* /*payload*/, size_t /*len*/) { return false; }
+  // Logs a message; does nothing by default.
   virtual void log(const char* /*msg*/) {}
 };
 
 // Where finished frames go (the tunnel socket). One call per complete frame; false = lost.
 class FrameSink {
 public:
+  // Allows deletion through the interface.
   virtual ~FrameSink() {}
   virtual bool writeFrame(const uint8_t* data, size_t len) = 0;
 };
 
+// What a server radio command does.
 enum class RadioPolicy : uint8_t {
   AckIgnore,  // default: answer OK, do not touch the radio, log (the repeater owns the radio)
   Error,      // answer ERROR/INVALID_PARAM (honest; KissHub only logs it)
   Apply,      // forward to ShimHost::applyRadio/applyTxPower (server_may_set_radio = 1)
 };
 
+// Frame counters of the shim.
 struct ShimCounters {
   uint32_t framesIn = 0, framesOut = 0, dataIn = 0, dataBusy = 0, rxOut = 0, txDoneOut = 0;
   uint32_t radioCmds = 0, ctrlIn = 0, badFrames = 0, outDropped = 0, overflow = 0;
   uint32_t ctrlOut = 0, ctrlErr = 0;  // control frames sent / 0xFF error frames sent (answers to our own requests)
 };
 
+// Speaks the KISS modem dialect towards the server on top of the repeater, using member buffers only.
 class KissShim {
   ShimHost& _host;
   FrameSink& _sink;
@@ -109,14 +116,17 @@ class KissShim {
 
   bool emit(uint8_t type, const uint8_t* a, size_t an, const uint8_t* b = 0, size_t bn = 0);
   bool hw(uint8_t sub, const uint8_t* data, size_t len);
+  // Sends a hardware error response.
   void hwError(uint8_t code) { hw(kiss::HW_RESP_ERROR, &code, 1); }
   void processFrame();
   void handleHardware(uint8_t sub, const uint8_t* d, size_t len);
   void handleControl(const uint8_t* d, size_t len);
 
 public:
+  // Keeps the host, sink and radio policy.
   KissShim(ShimHost& host, FrameSink& sink, RadioPolicy policy = RadioPolicy::AckIgnore)
       : _host(host), _sink(sink), _policy(policy) {}
+  // Changes the radio policy.
   void setPolicy(RadioPolicy p) { _policy = p; }
   // New session: drop any half-parsed frame (a new connection clears the KISS session).
   void reset() { _inLen = 0; _esc = false; _active = false; }
@@ -128,6 +138,7 @@ public:
   bool sendControl(const uint8_t* payload, size_t len);
   // After an injected packet went on air (ok) or failed.
   bool sendTxDone(bool ok);
+  // The frame counters.
   const ShimCounters& counters() const { return _c; }
 };
 

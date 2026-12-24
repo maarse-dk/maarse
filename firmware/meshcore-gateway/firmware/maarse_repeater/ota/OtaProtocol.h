@@ -26,6 +26,7 @@ static const uint8_t SUB_KEEP = 0x15;    // server -> radio: empty; confirms the
 static const uint8_t SUB_REVERT = 0x16;  // server -> radio: empty; back to the previous firmware
 static const uint8_t SUB_ERROR = 0x1F;   // both ways: code u8 [, detail u32]
 
+// Update error codes.
 enum ErrCode : uint8_t {
   ERR_NONE = 0,
   ERR_BAD_MANIFEST = 1,
@@ -60,6 +61,7 @@ static const uint8_t FLAG_DOWNGRADE = 0x01;  // reserved, always refused (ERR_BA
 static const uint8_t FLAGS_KNOWN = 0;
 static const size_t MSG_MAX_CHUNK = 400;     // data bytes per CHUNK (KISS frame limit is 512)
 
+// A parsed update manifest.
 struct Manifest {
   uint8_t flags;
   uint16_t board;
@@ -74,6 +76,7 @@ bool parseManifest(const uint8_t* b, size_t len, Manifest& out);
 // The message the Ed25519 signature covers: "maarse/firmware/v1" | manifest[0..48). Returns 66.
 size_t signedMessage(const uint8_t manifest[MANIFEST_LEN], uint8_t out[66]);
 
+// Contents of a STATUS answer.
 struct StatusMsg {
   uint8_t state;     // OtaReceiver::State
   uint8_t lastError; // ErrCode

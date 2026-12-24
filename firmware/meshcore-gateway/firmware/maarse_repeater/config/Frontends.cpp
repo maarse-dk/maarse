@@ -9,6 +9,7 @@
 namespace maarse {
 namespace cfg {
 
+// Removes leading and trailing white space.
 static std::string trim(const std::string& s) {
   size_t a = 0, b = s.size();
   while (a < b && std::isspace((unsigned char)s[a])) a++;
@@ -16,6 +17,7 @@ static std::string trim(const std::string& s) {
   return s.substr(a, b - a);
 }
 
+// The OK reply for a result, noting a needed reboot.
 static std::string okText(const Result& r) { return r.needsReboot ? "OK - reboot to apply" : "OK"; }
 
 // Splits "word rest of line".
@@ -26,6 +28,8 @@ static void head(const std::string& s, std::string& w, std::string& rest) {
   rest = trim(s.substr(i + 1));
 }
 
+// Handles one console line: Må:rse settings get and set, dump, schema, apply and the radio trial.
+// Plain get and set of keys it does not own are left to the repeater.
 bool SerialFront::handle(const std::string& raw, uint32_t nowMs, std::string& reply) {
   std::string line = trim(raw), cmd, rest;
   head(line, cmd, rest);
@@ -71,6 +75,7 @@ bool SerialFront::handle(const std::string& raw, uint32_t nowMs, std::string& re
   return false;
 }
 
+// Value of a request header, matched without regard to case; empty when absent.
 std::string HttpRequest::header(const std::string& name) const {
   auto low = [](std::string s) { for (char& c : s) c = char(std::tolower((unsigned char)c)); return s; };
   std::string n = low(name);
@@ -78,6 +83,7 @@ std::string HttpRequest::header(const std::string& name) const {
   return "";
 }
 
+// Compares two strings in time that does not depend on where they differ.
 bool HttpApi::constantTimeEquals(const std::string& a, const std::string& b) {
   size_t n = a.size() > b.size() ? a.size() : b.size();
   unsigned diff = unsigned(a.size() ^ b.size());
@@ -88,12 +94,14 @@ bool HttpApi::constantTimeEquals(const std::string& a, const std::string& b) {
   return diff == 0;
 }
 
+// A JSON error response with the given status.
 static HttpResponse jerr(int status, const std::string& msg) {
   HttpResponse r;
   r.status = status;
   r.body = obs::JsonObj().boolean("ok", false).str("error", msg).finish();
   return r;
 }
+// The response for a settings result: 400 with the error, else ok with needs_reboot and applied.
 static HttpResponse jres(const Result& r) {
   if (!r.ok) return jerr(400, r.error);
   HttpResponse o;
@@ -101,8 +109,8 @@ static HttpResponse jres(const Result& r) {
   return o;
 }
 
-// Finds (or makes) the lock-out record of one client. Table is bounded: when full, an expired or the
-// least recently used record is reused.
+// The wrong-PIN record of one client address, found or made. The table holds kMaxClients; when full,
+// the first record that is not locked is replaced, and only if all are locked the one unused longest.
 HttpApi::Client& HttpApi::clientFor(const std::string& ip, uint32_t now) {
   for (Client& c : clients_) if (c.ip == ip) { c.lastMs = now; return c; }
   if (clients_.size() < kMaxClients) { clients_.push_back(Client()); }
@@ -122,6 +130,9 @@ HttpApi::Client& HttpApi::clientFor(const std::string& ip, uint32_t now) {
   return c;
 }
 
+// Serves one HTTP settings request. Refuses the setup Wi-Fi and a switched off API, gives schema and
+// defaults without a PIN, and for everything else requires config.pin, locking a client for 60000 ms
+// after 5 wrong ones.
 HttpResponse HttpApi::handle(const HttpRequest& req) {
   std::string path = req.path.substr(0, req.path.find('?'));
   if (req.body.size() > 8192) return jerr(413, "body too large");

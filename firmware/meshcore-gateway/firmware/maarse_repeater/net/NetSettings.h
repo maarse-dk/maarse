@@ -10,6 +10,7 @@
 namespace maarse {
 namespace net {
 
+// Wi-Fi, time server and tunnel settings the network task works from.
 struct NetSettings {
   char ssid[33];
   char password[65];
@@ -22,12 +23,19 @@ struct NetSettings {
   char ca[4097];      // PEM of the server authority; empty while pairing
   uint8_t radioPolicy;  // 0 = answer OK and ignore SET_RADIO/SET_TX_POWER (default), 1 = ERROR, 2 = apply
 
+  // Starts with cleared settings.
   NetSettings() { clear(); }
+  // Zeroes everything and sets the tunnel port to 5056.
   void clear() { memset(this, 0, sizeof(*this)); port = 5056; }
+  // True when a network name is set.
   bool wifiConfigured() const { return ssid[0] != 0; }
+  // True when the token is a waiting pairing secret.
   bool pairing() const { return strncmp(token, "pair-", 5) == 0; }
+  // True when host, port, token and either an authority certificate or a pairing code are set.
   bool tunnelConfigured() const { return host[0] && port && token[0] && (ca[0] || pairing()); }
+  // The time server, pool.ntp.org when none is set.
   const char* ntpServer() const { return ntp[0] ? ntp : "pool.ntp.org"; }
+  // The DHCP host name, maarse-repeater when none is set.
   const char* hostName() const { return hostname[0] ? hostname : "maarse-repeater"; }
 };
 

@@ -12,6 +12,7 @@
 namespace maarse {
 namespace glue {
 
+// Result of applying settings: ok and a message.
 struct ApplyOutcome {
   bool ok = false;
   std::string message;  // "OK" or "<key>: <reason>"

@@ -6,14 +6,18 @@
 namespace maarse {
 namespace net {
 
+// Delay that doubles after each failure up to a maximum.
 class Backoff {
   uint8_t _step = 0;
   uint32_t _lo, _hi;
 
 public:
+  // Sets the shortest and longest delay in milliseconds.
   // Delay grows 1x, 2x, 4x ... of `minMs` up to `maxMs`.
   Backoff(uint32_t minMs, uint32_t maxMs) : _lo(minMs), _hi(maxMs) {}
+  // Starts again at the shortest delay.
   void reset() { _step = 0; }
+  // The number of doublings so far.
   uint8_t step() const { return _step; }
   // Returns the delay for the failure that just happened; `rnd` adds up to 20 % jitter.
   uint32_t next(uint32_t rnd) {

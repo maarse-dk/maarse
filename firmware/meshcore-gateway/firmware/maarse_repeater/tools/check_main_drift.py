@@ -16,6 +16,7 @@ UPSTREAM = GATEWAY / "src" / "examples" / "simple_repeater" / "main.cpp"
 HEADER_LINES = 3
 
 
+# The overlay as upstream would read: header and marked lines removed, replaced lines restored.
 def normalize_ours(text):
     out = []
     for line in text.splitlines()[HEADER_LINES:]:
@@ -28,6 +29,7 @@ def normalize_ours(text):
     return out
 
 
+# Compares the two files and prints a diff when they differ.
 def main():
     upstream = [l.rstrip() for l in UPSTREAM.read_text(encoding="utf-8").splitlines()]
     ours = normalize_ours(OVERLAY.read_text(encoding="utf-8"))

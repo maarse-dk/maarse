@@ -5,6 +5,7 @@
 namespace maarse {
 namespace ota {
 
+// Keeps the dependencies and clears the manifest.
 OtaReceiver::OtaReceiver(const ReceiverConfig& cfg, FlashWriter& flash, Clock& clock, Sha256& sha,
                          Ed25519Verifier& verifier, Reporter& reporter, Host& host)
     : _cfg(cfg), _flash(flash), _clock(clock), _sha(sha), _ver(verifier), _rep(reporter), _host(host) {
@@ -12,18 +13,21 @@ OtaReceiver::OtaReceiver(const ReceiverConfig& cfg, FlashWriter& flash, Clock& c
   memset(&_man, 0, sizeof _man);
 }
 
+// Sends an error to the server.
 void OtaReceiver::sendError(ErrCode e, uint32_t detail, bool withDetail) {
   uint8_t b[8];
   size_t n = encodeError(b, sizeof b, e, detail, withDetail);
   if (n) _host.send(b, n);  // best effort: the server learns from STATUS if this is dropped
 }
 
+// Records and reports a refused offer or command.
 void OtaReceiver::reject(ErrCode e) {  // the offer was refused; any running session is untouched
   _lastError = e;
   _rep.event("offer-rejected", e, 0);
   sendError(e, 0, false);
 }
 
+// Ends the update with an error and drops a half written image.
 void OtaReceiver::fail(ErrCode e, bool tellServer, uint32_t detail, bool withDetail) {
   if (_state == Receiving) _flash.abort();
   _state = Idle;
@@ -33,6 +37,7 @@ void OtaReceiver::fail(ErrCode e, bool tellServer, uint32_t detail, bool withDet
   if (tellServer) sendError(e, detail, withDetail);
 }
 
+// Sends the status of the receiver and of a trial.
 bool OtaReceiver::sendStatus() {
   StatusMsg s;
   const bool trial = _trial && _trial->onTrial();
@@ -53,6 +58,7 @@ bool OtaReceiver::allowed(bool fromPaired, ErrCode& why) const {
   return true;
 }
 
+// Notes the link, plans the announcement of a trial or rollback and resumes a download.
 void OtaReceiver::onLinkUp() {
   _link = true;
   _lastActivity = _clock.nowMs();
@@ -60,11 +66,13 @@ void OtaReceiver::onLinkUp() {
   if (_trial && (_trial->onTrial() || (_trial->rolledBack() && !_rolledBackShown))) _announce = true;
   if (_state == Receiving) { _needGet = true; _retries = 0; }  // resume where we stopped
 }
+// Notes that the link is gone.
 void OtaReceiver::onLinkDown() {
   _link = false;
   _lastActivity = _clock.nowMs();
 }
 
+// Dispatches one control message from the server.
 void OtaReceiver::onMessage(const uint8_t* p, size_t len, bool fromPaired) {
   if (!p || len < 1) return;
   switch (p[0]) {
@@ -82,6 +90,7 @@ void OtaReceiver::onMessage(const uint8_t* p, size_t len, bool fromPaired) {
   }
 }
 
+// Checks an offer (permission, key, signature, board, size, newer version) and starts the download.
 void OtaReceiver::onOffer(const uint8_t* p, size_t len, bool fromPaired) {
   ErrCode why;
   if (!allowed(fromPaired, why)) { reject(why); return; }
@@ -119,6 +128,8 @@ void OtaReceiver::onOffer(const uint8_t* p, size_t len, bool fromPaired) {
   trySendGet();
 }
 
+// Asks for the next window of data when the pause is over and the flash window is open; gives up when
+// it stays closed too long.
 void OtaReceiver::trySendGet() {
   if (_state != Receiving || !_link || !_needGet) return;
   const uint32_t now = _clock.nowMs();
@@ -144,6 +155,7 @@ void OtaReceiver::trySendGet() {
   }
 }
 
+// Writes the next chunk in order, asks again after a gap and finishes at the last byte.
 void OtaReceiver::onChunk(const uint8_t* p, size_t len, bool fromPaired) {
   if (_state != Receiving) return;
   ErrCode why;
@@ -169,6 +181,7 @@ void OtaReceiver::onChunk(const uint8_t* p, size_t len, bool fromPaired) {
   if (_written >= _requestEnd) { _needGet = true; trySendGet(); }
 }
 
+// Checks the hash, closes the image, selects it for boot and reports DONE.
 void OtaReceiver::finish() {
   uint8_t h[32];
   _sha.finish(h);
@@ -184,12 +197,14 @@ void OtaReceiver::finish() {
   _doneSent = _host.send(b, n);
 }
 
+// Asks for the restart of a staged image.
 bool OtaReceiver::applyNow() {
   if (_state != Staged) return false;
   _applyRequested = true;
   return true;
 }
 
+// Cancels a download or a staged image.
 bool OtaReceiver::abort() {
   if (_state == Receiving) { fail(ERR_SERVER_ABORT, false); return true; }
   if (_state == Staged) { cancelStaged(ERR_SERVER_ABORT); return true; }
@@ -206,6 +221,7 @@ void OtaReceiver::cancelStaged(ErrCode why) {
   sendError(why, 0, false);
 }
 
+// Confirms the image on trial.
 uint8_t OtaReceiver::keepNow() {
   if (!_trial || _state == Reverting) return ERR_NO_TRIAL;  // a REVERT already answered wins
   const uint8_t r = _trial->keep();
@@ -213,6 +229,7 @@ uint8_t OtaReceiver::keepNow() {
   return r;
 }
 
+// Plans the rollback after a short delay.
 bool OtaReceiver::revertNow() {
   if (!_trial || !_trial->onTrial() || _state == Reverting) return false;
   _state = Reverting;
@@ -221,6 +238,7 @@ bool OtaReceiver::revertNow() {
   return true;
 }
 
+// Handles KEEP from the server.
 void OtaReceiver::onKeep(bool fromPaired) {
   ErrCode why;
   if (!allowed(fromPaired, why)) { reject(why); return; }
@@ -229,6 +247,7 @@ void OtaReceiver::onKeep(bool fromPaired) {
   sendStatus();
 }
 
+// Handles REVERT from the server.
 void OtaReceiver::onRevert(bool fromPaired) {
   ErrCode why;
   if (!allowed(fromPaired, why)) { reject(why); return; }
@@ -236,12 +255,15 @@ void OtaReceiver::onRevert(bool fromPaired) {
   sendStatus();
 }
 
+// Restarts into the staged image.
 void OtaReceiver::doReboot() {
   _state = Rebooting;
   _rep.event("reboot", _man.version, 0);
   _host.reboot();
 }
 
+// Drives announcements, rollback, timeouts, resends and the restart of a staged image when the radio
+// is quiet.
 void OtaReceiver::tick() {
   uint32_t now = _clock.nowMs();
   if (_announce && _link && sendStatus()) {

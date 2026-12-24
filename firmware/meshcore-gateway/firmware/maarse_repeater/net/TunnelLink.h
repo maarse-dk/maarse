@@ -21,29 +21,37 @@
 namespace maarse {
 namespace net {
 
+// The TLS link to the server with its connect or pairing worker.
 class TunnelLink {
 public:
+  // What a poll of the link reports.
   enum class Result : uint8_t { None, Connected, Failed, Paired };
 
   // `settings` must stay valid and unchanged while busy().
   void begin(const NetSettings* settings) { _s = settings; }
   // Starts the connect (or pairing) worker. False when a worker is already running.
   bool start(bool checkDates);
+  // True while a connect worker runs.
   bool busy() const { return _working.load(); }
   // Call from NetTask. Returns Connected once, Failed once, Paired once.
   Result poll();
 
+  // True while the session is connected.
   bool up() const { return (bool)_client && _client->connected(); }
   int read(uint8_t* buf, size_t cap);  // 0 when nothing is waiting
   bool write(const uint8_t* data, size_t len);
   void close();
 
+  // Why the last attempt failed.
   TunnelProblem problem() const { return (TunnelProblem)_problem.load(); }
+  // True when the certificate dates of the session were checked.
   bool tlsDatesChecked() const { return _datesChecked; }
   // Re-checks the certificate dates of the live session once the clock became valid (the session was
   // opened with an unsynced clock). False = expired or not yet valid: drop the connection.
   bool revalidateDates();
+  // The token received in pairing.
   const char* pairedToken() const { return _newToken; }
+  // The authority certificate body received in pairing.
   const char* pairedAuthority() const { return _newAuthority; }
 
 private:

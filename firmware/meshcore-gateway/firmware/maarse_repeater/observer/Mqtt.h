@@ -11,11 +11,13 @@ namespace maarse {
 namespace obs {
 namespace mqtt {
 
+// MQTT packet type numbers.
 enum PacketType : uint8_t {
   CONNECT = 1, CONNACK = 2, PUBLISH = 3, PUBACK = 4, SUBSCRIBE = 8, SUBACK = 9,
   PINGREQ = 12, PINGRESP = 13, DISCONNECT = 14
 };
 
+// The contents of a CONNECT packet.
 struct ConnectOptions {
   std::string clientId, username, password;
   uint16_t keepAliveSecs = 55;
@@ -35,6 +37,7 @@ void encodePingResp(std::vector<uint8_t>& out);
 void encodeDisconnect(std::vector<uint8_t>& out);
 void encodeConnAck(uint8_t returnCode, std::vector<uint8_t>& out);
 
+// One received packet.
 struct Packet {
   uint8_t type = 0;
   uint8_t flags = 0;
@@ -48,8 +51,10 @@ public:
   // a hostile broker must not be able to make the repeater buffer megabytes while it "waits" for a huge
   // packet (an allocation failure aborts the firmware, exceptions are off). Default = protocol maximum.
   void setMaxBody(size_t n) { maxBody_ = n; }
+  // Appends received bytes unless the decoder has failed.
   void feed(const uint8_t* data, size_t len) { if (!error_) buf_.insert(buf_.end(), data, data + len); }  // after an error nothing is kept
   bool next(Packet& out);
+  // True after a malformed length.
   bool error() const { return error_; }
 private:
   std::vector<uint8_t> buf_;
@@ -58,15 +63,19 @@ private:
 };
 
 bool parseConnect(const Packet&, ConnectOptions& out);
+// The parsed contents of a PUBLISH.
 struct PublishInfo { std::string topic, payload; uint8_t qos = 0; bool retain = false, dup = false; uint16_t packetId = 0; };
 bool parsePublish(const Packet&, PublishInfo& out);
 
 // Non-blocking client state on top of a Transport. The owner calls poll() regularly.
 class Client {
 public:
+  // Events a poll reports.
   enum class Event : uint8_t { None, ConnAck, PubAck, PingResp, Error };
+  // One event with its return code or packet id.
   struct Result { Event event = Event::None; uint8_t connackCode = 0; uint16_t packetId = 0; };
 
+  // Binds a transport and starts with empty buffers.
   void attach(Transport* t) { t_ = t; tx_.clear(); dec_ = Decoder(); dec_.setMaxBody(kMaxRxBody); }
   // Queue packets for sending; false if the TX buffer is over its cap (caller keeps the message).
   bool sendConnect(const ConnectOptions& o);
@@ -75,6 +84,7 @@ public:
   void sendDisconnect();
   // Flush pending TX and parse RX; returns the next event (call until Event::None).
   Result poll();
+  // Bytes in the send buffer.
   size_t pendingTx() const { return tx_.size(); }
   void flush();
   static constexpr size_t kMaxRxBody = 1024;  // a packet announcing more than this closes the connection

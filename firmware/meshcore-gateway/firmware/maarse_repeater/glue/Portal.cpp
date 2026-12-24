@@ -53,19 +53,24 @@ try{const r=await fetch('/save',{method:'POST',body:new URLSearchParams(new Form
 networks();
 </script></body></html>)HTML";
 
+// Appends HTML-escaped text to a String.
 void appendHtml(String& out, const String& in) { out += htmlEscape(in.c_str()).c_str(); }
 }  // namespace
 
+// The single portal.
 Portal& Portal::instance() {
   static Portal p;
   return p;
 }
 
+// Keeps the network task and whether to open the portal on the first tick.
 void Portal::begin(net::NetTask& net, bool openAtBoot) {
   _net = &net;
   _bootOpen = openAtBoot;
 }
 
+// Registers the page, scan, save and fallback handlers; the fallback serves /api/ and the captive
+// redirect.
 void Portal::routes() {
   _routesDone = true;
   _http.on("/", HTTP_GET, [this] {
@@ -93,18 +98,21 @@ void Portal::routes() {
   _http.collectHeaders(hdrs, 3);
 }
 
+// True for a request on the setup access point while it is open; otherwise answers 403.
 bool Portal::fromPortal() {
   if (_active.load() && _http.client().localIP() == kApIp) return true;
   _http.send(403, "text/plain", "Setup is only available on the repeater Wi-Fi (maarse-gate) while it is open.");
   return false;
 }
 
+// Starts an asynchronous Wi-Fi scan unless one is running.
 void Portal::scan() {
   if (WiFi.scanComplete() == WIFI_SCAN_RUNNING) return;
   WiFi.scanDelete();
   WiFi.scanNetworks(true, false);
 }
 
+// Serves the scan result as escaped HTML options, up to 24 networks; 202 while scanning.
 void Portal::networks() {
   const int count = WiFi.scanComplete();
   _http.sendHeader("Cache-Control", "no-store");
@@ -129,6 +137,8 @@ void Portal::networks() {
   _http.send(200, "text/html; charset=utf-8", options);
 }
 
+// Handles the setup form: checks origin, rate and setup code, then applies the filled fields as one
+// batch.
 void Portal::save() {
   const String origin = _http.header("Origin");
   const uint32_t now = millis();
@@ -164,6 +174,7 @@ void Portal::save() {
   }
 }
 
+// Turns a web server request into an HttpRequest and sends the answer of the settings API.
 void Portal::api() {
   cfg::HttpRequest rq;
   switch (_http.method()) {
@@ -185,6 +196,7 @@ void Portal::api() {
   _http.send(resp.status, resp.contentType.c_str(), resp.body.c_str());
 }
 
+// Opens the setup access point with a new code and captive DNS, or only extends an open one.
 void Portal::open(uint32_t nowMs, const char* why) {
   if (_active.load()) { _win.touch(nowMs); return; }
   if (!_routesDone) routes();
@@ -205,6 +217,7 @@ void Portal::open(uint32_t nowMs, const char* why) {
   Serial.printf("[setup] (%s) join Wi-Fi %s, open http://192.168.4.1/, setup code %s\n", why, kSsid, _codeText);
 }
 
+// Closes the setup access point and clears the code.
 void Portal::close(const char* why) {
   if (!_active.load()) return;
   _active.store(false);
@@ -218,6 +231,7 @@ void Portal::close(const char* why) {
   Serial.printf("[setup] closed (%s)\n", why);
 }
 
+// Creates the web server task and its mutex once.
 bool Portal::startHttpTask() {
   if (_httpTask) return true;
   if (!_httpLock) _httpLock = xSemaphoreCreateMutex();
@@ -225,6 +239,7 @@ bool Portal::startHttpTask() {
   return xTaskCreatePinnedToCore(httpTaskMain, "maarse-http", 8192, this, 1, &_httpTask, 0) == pdPASS;
 }
 
+// Entry of the web server task.
 void Portal::httpTaskMain(void* self) { static_cast<Portal*>(self)->httpLoop(); }
 
 // Not subscribed to the task watchdog on purpose: a stalled client may keep this task busy for a while
@@ -241,6 +256,8 @@ void Portal::httpLoop() {
   }
 }
 
+// Network task tick: opens and closes the portal on requests, button clicks and timeout, starts or
+// stops the web server and serves DNS.
 void Portal::tick(uint32_t now) {
   if (_bootOpen) { _bootOpen = false; open(now, "boot, no Wi-Fi configured"); }
   if (_reqOpen.exchange(false)) open(now, "requested");

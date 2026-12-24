@@ -6,6 +6,7 @@
 namespace maarse {
 namespace obs {
 
+// Turns days since 1970 into year, month and day.
 // days since 1970-01-01 -> civil date (Howard Hinnant)
 static void civil(int64_t z, int& y, unsigned& m, unsigned& d) {
   z += 719468;
@@ -20,6 +21,7 @@ static void civil(int64_t z, int& y, unsigned& m, unsigned& d) {
   if (m <= 2) y++;
 }
 
+// UTC time as ISO text with microseconds.
 std::string isoTimestamp(const Stamp& t) {
   int y; unsigned mo, d;
   civil(t.unixSecs / 86400, y, mo, d);
@@ -29,12 +31,14 @@ std::string isoTimestamp(const Stamp& t) {
            t.micros > 999999 ? 999999u : t.micros);
   return b;
 }
+// Time of day as hh:mm:ss.
 std::string timeOfDay(const Stamp& t) {
   unsigned s = t.unixSecs % 86400;
   char b[16];
   snprintf(b, sizeof b, "%02u:%02u:%02u", s / 3600, s / 60 % 60, s % 60);
   return b;
 }
+// Date as dd/mm/yyyy.
 std::string dateDmy(const Stamp& t) {
   int y; unsigned mo, d;
   civil(t.unixSecs / 86400, y, mo, d);
@@ -43,8 +47,10 @@ std::string dateDmy(const Stamp& t) {
   return b;
 }
 
+// A number as text.
 static std::string istr(int v) { return std::to_string(v); }
 
+// The status message; statistics below their minimum are left out.
 std::string buildStatusJson(const Origin& o, const Stamp& t, bool online, const StatusInfo& i) {
   JsonObj j;
   j.str("status", online ? "online" : "offline").str("timestamp", isoTimestamp(t)).str("origin", o.name).str("origin_id", o.id);
@@ -64,6 +70,7 @@ std::string buildStatusJson(const Origin& o, const Stamp& t, bool online, const 
   return j.finish();
 }
 
+// The packet message; signal figures for received frames and the path for direct routes.
 std::string buildPacketJson(const Origin& o, const Stamp& t, bool isTx, const uint8_t* raw, size_t rawLen, const PacketView& p,
                             float snr, int rssi, float score) {
   JsonObj j;
@@ -94,12 +101,14 @@ std::string buildPacketJson(const Origin& o, const Stamp& t, bool isTx, const ui
   return j.finish();
 }
 
+// The raw frame message.
 std::string buildRawJson(const Origin& o, const Stamp& t, const uint8_t* raw, size_t rawLen) {
   JsonObj j;
   j.str("origin", o.name).str("origin_id", o.id).str("timestamp", isoTimestamp(t)).str("type", "RAW").str("data", toHexUpper(raw, rawLen));
   return j.finish();
 }
 
+// The neighbours message with this node's scopes.
 std::string buildNeighborsJson(const Origin& o, const Stamp& t, const std::string& selfScopes, const std::string& selfDefault,
                                const std::vector<NeighborEntry>& n, int total, int queried, bool truncated) {
   JsonObj j;

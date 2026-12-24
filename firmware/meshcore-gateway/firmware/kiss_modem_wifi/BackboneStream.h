@@ -10,6 +10,8 @@
 #include <time.h>
 #include "GatewayWifi.h"
 
+// Arduino Stream over the TLS connection to the backbone server. A connection, or the first-time
+// pairing, is made in its own task so that the main loop is not blocked.
 class BackboneStream : public Stream {
   const GatewayBackbone* _settings = nullptr;
   std::unique_ptr<WiFiClientSecure> _client;
@@ -27,11 +29,14 @@ class BackboneStream : public Stream {
   bool _connecting = false;
   uint32_t _nextAttempt = 0;
 
+  // Drops the connection and holds the next attempt back for 5 seconds.
   void disconnect() {
     _client.reset();
     _nextAttempt = millis() + 5000;
   }
 
+  // FreeRTOS task: runs one connect() (or pairing) attempt, leaves the client in _ready, sets
+  // _finished and deletes itself.
   static void connectTask(void* owner) {
     auto& stream = *static_cast<BackboneStream*>(owner);
     stream._ready = stream.connect().release();
@@ -136,6 +141,9 @@ class BackboneStream : public Stream {
     _paired.store(true);
   }
 
+  // Opens a TLS connection checked against the stored authority certificate and logs in with the
+  // token. With a pairing code as token it only pairs. Returns the client, or null with the reason in
+  // _problem.
   std::unique_ptr<WiFiClientSecure> connect() {
     if (_settings->pairing()) {
       pair();
@@ -181,6 +189,7 @@ public:
     configTime(0, 0, "pool.ntp.org");
   }
 
+  // True while there is an authenticated connection.
   bool online() const { return static_cast<bool>(_client); }
   // Why the last attempt failed, in a few words for the display; null when unknown.
   const char* problem() const {
@@ -195,10 +204,12 @@ public:
   // Pairing: the token and the authority certificate (base64 body) the server
   // handed out, ready to be saved; or null.
   const char* pairedToken() const { return _paired.load() ? _newToken : nullptr; }
+  // The authority certificate from pairing, or null when pairing has not succeeded.
   const char* pairedAuthority() const { return _paired.load() ? _newAuthority : nullptr; }
   // True when pairing cannot work with this code: the server refused it
   // (expired, used or wrong), or it is not the server the code was made for.
   bool pairingFailed() const { return _pairFailed.load(); }
+  // True when pairing stopped because the server's certificate did not match the pin.
   bool pairingWrongServer() const { return _pairWrongServer.load(); }
 
   // A true return starts a new KISS session. The caller resets its parser
@@ -225,13 +236,21 @@ public:
     return false;
   }
 
+  // Bytes waiting on the connection, 0 without one.
   int available() override { return _client ? _client->available() : 0; }
+  // Reads one byte, -1 without a connection or data.
   int read() override { return _client ? _client->read() : -1; }
+  // Looks at the next byte without taking it, -1 without one.
   int peek() override { return _client ? _client->peek() : -1; }
+  // Always reports room for 1024 bytes.
   int availableForWrite() override { return 1024; }
+  // Flushes the connection when there is one.
   void flush() override { if (_client) _client->flush(); }
 
+  // Writes one byte.
   size_t write(uint8_t byte) override { return write(&byte, 1); }
+  // Writes the bytes and drops the connection on a short write. Always reports all bytes as written,
+  // also without a connection, so the data is then lost without an error.
   size_t write(const uint8_t* bytes, size_t length) override {
     if (_client && _client->write(bytes, length) != length) disconnect();
     return length;

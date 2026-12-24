@@ -12,8 +12,10 @@ namespace obs {
 constexpr int kMaxSlots = 4;
 constexpr const char* kDefaultTopicTemplate = "meshcore/{iata}/{device}/{type}";
 
+// How a slot logs in.
 enum class SlotAuth : uint8_t { None, UserPass, Jwt };
 
+// Settings of one broker slot.
 struct SlotConfig {
   std::string preset = "none";  // "none" disables the slot; "custom" uses server/audience/topic below
   std::string server;           // wss://host:443/mqtt, mqtts://..., mqtt://..., ws://...
@@ -26,7 +28,9 @@ struct SlotConfig {
   uint32_t tokenLifetimeSecs = 86400;
   uint32_t packetFilter = 0xFFFF;  // bit n = MeshCore payload type n
 
+  // True when the slot has a preset and a server.
   bool enabled() const { return preset != "none" && !server.empty(); }
+  // Token login when an audience is set, otherwise user name and password.
   SlotAuth auth() const {
     if (!audience.empty()) return SlotAuth::Jwt;
     if (!username.empty()) return SlotAuth::UserPass;
@@ -34,6 +38,7 @@ struct SlotConfig {
   }
 };
 
+// All observer settings.
 struct ObserverConfig {
   bool enabled = true;
   std::string iata, owner, email;

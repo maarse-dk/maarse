@@ -9,6 +9,7 @@
 namespace maarse {
 namespace net {
 
+// State of the Wi-Fi connection.
 enum class WifiState : uint8_t {
   Unconfigured = 0,  // no SSID: Wi-Fi is never started, the repeater works as before
   Connecting = 1,
@@ -16,6 +17,7 @@ enum class WifiState : uint8_t {
   Backoff = 3,       // last attempt failed, waiting before the next one
 };
 
+// State of the server tunnel.
 enum class TunnelState : uint8_t {
   Off = 0,        // no tunnel host/token configured
   WaitWifi = 1,
@@ -25,11 +27,13 @@ enum class TunnelState : uint8_t {
   Pairing = 5,    // a pairing code is being redeemed
 };
 
+// Why the last tunnel attempt failed.
 enum class TunnelProblem : uint8_t {
   None = 0, Unreachable = 1, NoAnswer = 2, TokenRefused = 3, NoWorker = 4,
   CertificateRejected = 5, PairingRefused = 6, WrongServer = 7,
 };
 
+// Status figures written by the network task only; readers get copies.
 struct NetStatus {
   WifiState wifi = WifiState::Unconfigured;
   TunnelState tunnel = TunnelState::Off;

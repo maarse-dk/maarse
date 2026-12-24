@@ -20,14 +20,17 @@
 namespace maarse {
 namespace ota {
 
+// Time limits of the trial.
 struct ValidatorConfig {
   uint32_t trialMs = 15UL * 60 * 1000;  // host must confirm within this time after the boot (default 15 minutes)
   uint32_t maxLoopGapMs = 10000;        // KEEP needs a main loop that ran within this time
   uint32_t initDeadlineMs = 90000;      // init not OK by then -> rollback
 };
 
+// Keeps a new image on trial until it is confirmed.
 class Validator : public TrialControl {
 public:
+  // Steps of the trial.
   enum Phase : uint8_t { NotPending = 0, Waiting = 1, Validated = 2, RolledBack = 3, Keeping = 4 };
   Validator(const ValidatorConfig& cfg, ImageState& img, Clock& clock, Reporter& rep);
   // Call once at boot (before the loop). Detects pending-verify and a faulty reset.
@@ -38,11 +41,15 @@ public:
   void loopAlive() { _lastAlive.store(_clock.nowMs()); _aliveSeen.store(true); }
   // Call from the loop about once a second: ends the trial by timeout.
   void tick();
+  // The current step.
   Phase phase() const { return (Phase)_phase.load(); }
+  // True while the trial is open.
   bool pending() const { Phase p = phase(); return p == Waiting || p == Keeping; }
+  // TrialControl name for pending().
   // TrialControl
   bool onTrial() override { return pending(); }
   uint32_t secondsLeft() override;
+  // True when a rollback had happened before this start.
   bool rolledBack() override { return _rolledBackAtBoot; }
   uint8_t keep() override;
   bool revert() override;

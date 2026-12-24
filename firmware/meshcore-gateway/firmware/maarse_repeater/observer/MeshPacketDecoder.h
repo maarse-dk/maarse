@@ -9,8 +9,10 @@
 namespace maarse {
 namespace obs {
 
+// PacketDecoder built on the upstream mesh packet.
 class MeshPacketDecoder : public PacketDecoder {
 public:
+  // Decodes a raw frame into type, route, hash, path and advert key.
   bool decode(const uint8_t* raw, size_t len, PacketView& out) override {
     mesh::Packet p;
     if (len > 255 || !p.readFrom(raw, uint8_t(len))) return false;

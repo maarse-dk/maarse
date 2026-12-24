@@ -3,6 +3,7 @@
 namespace maarse {
 namespace obs {
 
+// Base64 with the given alphabet, optionally padded.
 static std::string b64(const uint8_t* d, size_t n, const char* alpha, bool pad) {
   std::string s;
   s.reserve((n + 2) / 3 * 4);
@@ -23,15 +24,19 @@ static std::string b64(const uint8_t* d, size_t n, const char* alpha, bool pad) 
   return s;
 }
 
+// Standard padded base64.
 std::string base64Encode(const uint8_t* d, size_t n) {
   return b64(d, n, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", true);
 }
+// URL-safe base64 without padding.
 std::string base64UrlEncode(const uint8_t* d, size_t n) {
   return b64(d, n, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", false);
 }
 
+// Rotates a 32 bit word left.
 static uint32_t rol(uint32_t v, int b) { return (v << b) | (v >> (32 - b)); }
 
+// SHA-1 of a buffer, as the WebSocket handshake needs it.
 void sha1(const uint8_t* data, size_t len, uint8_t out[20]) {
   uint32_t h[5] = {0x67452301u, 0xEFCDAB89u, 0x98BADCFEu, 0x10325476u, 0xC3D2E1F0u};
   std::string m(reinterpret_cast<const char*>(data), len);
@@ -64,21 +69,26 @@ void sha1(const uint8_t* data, size_t len, uint8_t out[20]) {
   }
 }
 
+// Hex text with the given digits.
 static std::string hex(const uint8_t* d, size_t n, const char* digits) {
   std::string s;
   s.reserve(n * 2);
   for (size_t i = 0; i < n; i++) { s += digits[d[i] >> 4]; s += digits[d[i] & 15]; }
   return s;
 }
+// Upper-case hex.
 std::string toHexUpper(const uint8_t* d, size_t n) { return hex(d, n, "0123456789ABCDEF"); }
+// Lower-case hex.
 std::string toHexLower(const uint8_t* d, size_t n) { return hex(d, n, "0123456789abcdef"); }
 
+// The value of a hex digit, -1 otherwise.
 static int nib(char c) {
   if (c >= '0' && c <= '9') return c - '0';
   if (c >= 'a' && c <= 'f') return c - 'a' + 10;
   if (c >= 'A' && c <= 'F') return c - 'A' + 10;
   return -1;
 }
+// Decodes exactly outLen bytes of hex.
 bool fromHex(const std::string& s, uint8_t* out, size_t outLen) {
   if (s.size() != outLen * 2) return false;
   for (size_t i = 0; i < outLen; i++) {

@@ -15,11 +15,13 @@ static const uint32_t kClockValid = 1700000000;  // anything later than Nov 2023
 static const uint32_t kWifiConnectTimeoutMs = 20000;
 static const uint32_t kStableSessionMs = 30000;  // a session shorter than this does not reset the backoff
 
+// The single network task object.
 NetTask& NetTask::instance() {
   static NetTask t;
   return t;
 }
 
+// Takes the first settings and creates the task on core 0.
 bool NetTask::begin(MaarseMesh& mesh, const NetSettings* initial) {
   if (_mesh) return false;
   _mesh = &mesh;
@@ -34,6 +36,7 @@ bool NetTask::begin(MaarseMesh& mesh, const NetSettings* initial) {
   return ok == pdPASS;
 }
 
+// Hands new settings to the task, which applies them on a later pass.
 void NetTask::applySettings(const NetSettings& s) {
   if (!_lock) return;
   xSemaphoreTake(_lock, portMAX_DELAY);
@@ -42,10 +45,14 @@ void NetTask::applySettings(const NetSettings& s) {
   xSemaphoreGive(_lock);
 }
 
+// A copy of the status, read without a lock.
 NetStatus NetTask::status() const { return _st; }
 
+// Entry of the network task.
 void NetTask::taskMain(void* self) { static_cast<NetTask*>(self)->run(); }
 
+// The task loop: settings, Wi-Fi, clock, tunnel, data and the tick hook, feeding the watchdog between
+// them.
 void NetTask::run() {
   esp_task_wdt_add(nullptr);  // no-op error if the TWDT is not initialised
   for (;;) {
@@ -66,6 +73,7 @@ void NetTask::run() {
   }
 }
 
+// Applies waiting settings unless a TLS worker is running: ends the session and resets the retries.
 void NetTask::applyPending() {
   if (!_hasPending.load() || _link.busy()) return;  // never change settings under the TLS worker
   xSemaphoreTake(_lock, portMAX_DELAY);
@@ -89,6 +97,7 @@ void NetTask::applyPending() {
 
 // ---------------------------------------------------------------------------------- Wi-Fi
 
+// Starts a Wi-Fi join, keeping the access point when the portal is open.
 void NetTask::startWifi(uint32_t now) {
   if (!_wifiInited) {
     WiFi.persistent(false);
@@ -105,6 +114,7 @@ void NetTask::startWifi(uint32_t now) {
   _st.wifiAttempts++;
 }
 
+// Runs the Wi-Fi state machine: join, detect loss and retry with a growing delay.
 void NetTask::wifiTick(uint32_t now) {
   if (!_s.wifiConfigured()) {
     if (_wifiInited && _st.wifi != WifiState::Unconfigured) {
@@ -146,6 +156,7 @@ void NetTask::wifiTick(uint32_t now) {
   }
 }
 
+// Starts SNTP once online and marks the clock valid after a completed exchange.
 void NetTask::clockTick() {
   if (_wifiOnline.load() && !_sntpStarted) {
     configTime(0, 0, _s.ntpServer());
@@ -168,6 +179,7 @@ void NetTask::clockTick() {
 
 // ---------------------------------------------------------------------------------- tunnel
 
+// Closes the tunnel and schedules the next attempt.
 void NetTask::endSession(uint32_t now, const char* why) {
   Serial.printf("[net] tunnel session ended: %s\n", why);
   _link.close();
@@ -179,6 +191,8 @@ void NetTask::endSession(uint32_t now, const char* why) {
   _st.tunnel = TunnelState::Backoff;
 }
 
+// Runs the tunnel state machine: checks certificate dates once the clock is valid, takes over finished
+// connects and pairings and starts new attempts.
 void NetTask::tunnelTick(uint32_t now) {
   if (!_s.tunnelConfigured() || _pairingGaveUp) {
     if (_tunnelUp.load()) { _link.close(); setTunnelUp(false); }
@@ -258,6 +272,8 @@ void NetTask::tunnelTick(uint32_t now) {
 
 // ---------------------------------------------------------------------------------- data
 
+// Moves data: received and sent frames to the observer and server, server bytes into the shim (at most
+// 1024 per pass), control replies and TX_DONE.
 void NetTask::pump() {
   // 1. RX tap: always drained, so the ring never stays full while the tunnel is down.
   RxTapEntry e;
@@ -305,25 +321,30 @@ void NetTask::pump() {
 
 // ---------------------------------------------------------------------------------- shim callbacks
 
+// Records the tunnel state and tells the control and update handlers.
 void NetTask::setTunnelUp(bool up) {
   _tunnelUp.store(up);
   if (!up && _ctl) _ctl->linkDown();
   if (_otaLink) _otaLink(up, _otaCtx);
 }
 
+// Sends a control frame when the tunnel is up.
 bool NetTask::sendControl(const uint8_t* payload, size_t len) {
   return _tunnelUp.load() && _shim.sendControl(payload, len);
 }
 
+// Passes an update frame to the update hook.
 bool NetTask::onOtaControl(const uint8_t* payload, size_t len) {
   if (!_otaMsg) return false;
   return _otaMsg(payload, len, _otaCtx);
 }
 
+// Passes a control frame to the control handler.
 bool NetTask::onCtlControl(const uint8_t* payload, size_t len) {
   return _ctl && _ctl->onControl(payload, len);
 }
 
+// Queues a server packet for transmission.
 bool NetTask::injectPacket(const uint8_t* raw, uint16_t len) {
   if (_mesh->injectFull()) return false;
   _mesh->injectRaw(raw, len);
@@ -331,6 +352,7 @@ bool NetTask::injectPacket(const uint8_t* raw, uint16_t len) {
   return true;
 }
 
+// Writes the 24 byte status reply: states, clock flags and five counters.
 size_t NetTask::controlStatus(uint8_t* out, size_t cap) {
   if (cap < 24) return 0;
   out[0] = 1;  // status layout version
@@ -342,8 +364,10 @@ size_t NetTask::controlStatus(uint8_t* out, size_t cap) {
   return 24;
 }
 
+// Prints a network message.
 void NetTask::log(const char* msg) { Serial.printf("[net] %s\n", msg); }
 
+// Writes a KISS frame to the tunnel.
 bool NetTask::writeFrame(const uint8_t* data, size_t len) { return _link.write(data, len); }
 
 }  // namespace net

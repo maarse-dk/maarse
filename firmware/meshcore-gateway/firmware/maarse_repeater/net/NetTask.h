@@ -24,9 +24,12 @@
 namespace maarse {
 namespace net {
 
+// The task that owns Wi-Fi, clock and tunnel and reaches the mesh only through its ring buffers.
 class NetTask : public ShimHost, public FrameSink {
 public:
+  // Callback for a received or sent frame.
   typedef void (*RxObserver)(const RxTapEntry& e, void* ctx);
+  // Callback for a finished pairing.
   typedef void (*PairedCallback)(const char* token, const char* authorityPem, void* ctx);
 
   static NetTask& instance();
@@ -39,20 +42,26 @@ public:
   void applySettings(const NetSettings& s);
   // Hooks for the config layer / observer publisher. Called from the NetTask thread.
   void setRxObserver(RxObserver cb, void* ctx) { _obs = cb; _obsCtx = ctx; }
+  // Sets the callback for a finished pairing.
   void setPairedCallback(PairedCallback cb, void* ctx) { _paired = cb; _pairedCtx = ctx; }
   // E1: TX tap consumer (packets that went on air) and a per-pass hook for glue that must run in
   // the NetTask thread (setup portal web server, MQTT publisher tick). Set both before begin().
   void setTxObserver(RxObserver cb, void* ctx) { _txObs = cb; _txObsCtx = ctx; }
+  // Callback run once per task pass.
   typedef void (*TickHook)(uint32_t nowMs, void* ctx);
+  // Sets the per pass callback.
   void setTickHook(TickHook cb, void* ctx) { _tick = cb; _tickCtx = ctx; }
   // E1: the setup portal owns the soft-AP; Wi-Fi (re)starts must then keep AP+STA mode.
   void setApActive(bool on) { _apActive.store(on); }
+  // True while the setup access point is up.
   bool apActive() const { return _apActive.load(); }
 
   // E2: firmware update receiver. msg gets every control frame with subtype 0x10..0x1F (NetTask thread,
   // the tunnel is the authenticated server connection), link is told when the tunnel goes up or down.
   typedef bool (*OtaMsgHook)(const uint8_t* payload, size_t len, void* ctx);
+  // Callback told when the tunnel goes up or down.
   typedef void (*LinkHook)(bool up, void* ctx);
+  // Sets the update frame and link callbacks.
   void setOtaHooks(OtaMsgHook msg, LinkHook link, void* ctx) { _otaMsg = msg; _otaLink = link; _otaCtx = ctx; }
   // 0.3.0: config/status/CLI control family (subtypes 0x20..0x26); handler runs in the NetTask thread. Set before begin().
   void setCtlHandler(CtlHandler* h) { _ctl = h; }
@@ -60,8 +69,11 @@ public:
   bool sendControl(const uint8_t* payload, size_t len);
 
   NetStatus status() const;           // copy, safe from any task
+  // True once the clock was synced.
   bool clockSynced() const { return _clockSynced.load(); }
+  // True while Wi-Fi is connected.
   bool wifiOnline() const { return _wifiOnline.load(); }
+  // True while the tunnel is up.
   bool tunnelUp() const { return _tunnelUp.load(); }
 
   // ShimHost
@@ -74,6 +86,7 @@ public:
   bool writeFrame(const uint8_t* data, size_t len) override;
 
 private:
+  // Sets up the shim and the retry delays of Wi-Fi and the tunnel.
   NetTask() : _shim(*this, *this), _wifiBackoff(3000, 60000), _tunnelBackoff(5000, 120000) {}
   static void taskMain(void* self);
   void run();

@@ -11,22 +11,26 @@ namespace cfg {
 
 namespace {
 
+// A setting with key, type, store, default, group and label.
 Setting mk(const char* key, Type t, Store st, const char* def, const char* group, const char* label) {
   Setting s;
   s.key = key; s.type = t; s.store = st; s.def = def; s.group = group; s.label = label;
   return s;
 }
 
+// A Må:rse text setting with a longest length, optionally secret.
 Setting str(const char* key, size_t maxLen, const char* def, const char* group, const char* label, bool secret = false) {
   Setting s = mk(key, Type::Str, Store::Maarse, def, group, label);
   s.maxLen = maxLen; s.secret = secret;
   return s;
 }
+// A Må:rse whole number setting with a range.
 Setting num(const char* key, double lo, double hi, const char* def, const char* group, const char* label) {
   Setting s = mk(key, Type::Int, Store::Maarse, def, group, label);
   s.min = lo; s.max = hi;
   return s;
 }
+// A Må:rse on/off setting.
 Setting flag(const char* key, const char* def, const char* group, const char* label) {
   return mk(key, Type::Bool, Store::Maarse, def, group, label);
 }
@@ -39,6 +43,7 @@ Setting mc(const char* key, Type t, const char* cli, const char* label) {
 
 }  // namespace
 
+// Reads on, off, true, false, 1, 0, yes or no in any case.
 bool parseBoolText(const std::string& in, bool& out) {
   std::string v;
   for (char c : in) v += char(std::tolower((unsigned char)c));
@@ -47,6 +52,7 @@ bool parseBoolText(const std::string& in, bool& out) {
   return false;
 }
 
+// Parses the whole text as a number; NaN is refused.
 static bool parseNumber(const std::string& v, double& out) {
   if (v.empty()) return false;
   char* e = nullptr;
@@ -54,6 +60,7 @@ static bool parseNumber(const std::string& v, double& out) {
   return e && *e == 0 && out == out;
 }
 
+// Formats a limit as a whole number or with 6 significant digits.
 static std::string fmtNum(double d, bool isInt) {
   char b[40];
   if (isInt) snprintf(b, sizeof b, "%lld", (long long)d);
@@ -61,12 +68,15 @@ static std::string fmtNum(double d, bool isInt) {
   return b;
 }
 
+// True for exactly n hex digits.
 static bool isHexN(const std::string& v, size_t n) {
   if (v.size() != n) return false;
   for (char c : v) if (!std::isxdigit((unsigned char)c)) return false;
   return true;
 }
 
+// Builds the list of every setting: Wi-Fi, tunnel, MQTT with its broker slots, policy and the
+// repeater's own settings.
 Registry::Registry() {
   list_.reserve(105);  // E1: exact-ish capacity, vector doubling would leave ~30% of 30 KB unused
   auto add = [&](Setting s) { list_.push_back(std::move(s)); };
@@ -153,11 +163,13 @@ Registry::Registry() {
   list_.shrink_to_fit();
 }
 
+// The single registry instance.
 const Registry& Registry::get() {
   static Registry r;
   return r;
 }
 
+// Turns an alias key into its canonical key.
 std::string Registry::canonicalKey(const std::string& key) {
   static const char* const kAlias[][2] = {
       {"wifi.password", "wifi.pwd"}, {"wifi.pass", "wifi.pwd"}, {"hostname", "wifi.hostname"},
@@ -167,12 +179,16 @@ std::string Registry::canonicalKey(const std::string& key) {
   return key;
 }
 
+// Looks up a setting by key or alias.
 const Setting* Registry::find(const std::string& key) const {
   std::string k = canonicalKey(key);
   for (auto& s : list_) if (s.key == k) return &s;
   return nullptr;
 }
 
+// Checks one value against its setting and gives the canonical text. Control characters are refused
+// (newline is allowed in Text), an empty value means the default except for repeater settings, and
+// mqtt values must also pass the observer parser.
 bool validateValue(const Setting& s, const std::string& in, std::string& canon, std::string& err) {
   auto fail = [&](const std::string& m) { err = s.key + ": " + m; return false; };
   canon.clear();
@@ -278,6 +294,7 @@ bool validateValue(const Setting& s, const std::string& in, std::string& canon, 
   return true;
 }
 
+// Splits and checks a pairing code MP1;host;port;secret;pin and lower-cases secret and pin.
 bool parsePairingCode(const std::string& code, PairingCode& out, std::string& err) {
   if (code.size() > 120) { err = "pairing code too long"; return false; }
   std::vector<std::string> p;

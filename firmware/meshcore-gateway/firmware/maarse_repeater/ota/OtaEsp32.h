@@ -9,6 +9,7 @@
 namespace maarse {
 namespace ota {
 
+// Clock on the ESP timer.
 class EspClock : public Clock {
 public:
   uint32_t nowMs() override;
@@ -31,9 +32,12 @@ private:
   bool _open = false;
 };
 
+// SHA-256 on mbedTLS.
 class EspSha256 : public Sha256 {
 public:
+  // Prepares the context.
   EspSha256() { mbedtls_sha256_init(&_ctx); }
+  // Frees the context.
   ~EspSha256() { mbedtls_sha256_free(&_ctx); }
   void begin() override;
   void update(const uint8_t* data, size_t n) override;
@@ -48,6 +52,7 @@ public:
   bool verify(const uint8_t sig[64], const uint8_t* msg, size_t n, const uint8_t pub[32]) override;
 };
 
+// Image state from the ESP32 OTA calls.
 class EspImageState : public ImageState {
 public:
   bool pendingVerify() override;

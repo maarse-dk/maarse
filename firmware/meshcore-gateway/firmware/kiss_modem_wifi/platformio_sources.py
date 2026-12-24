@@ -10,6 +10,7 @@ object_dir = Path(env.subst("$BUILD_DIR")) / "maarse-gateway"
 env.VariantDir(str(object_dir), str(source_dir), duplicate=False)
 
 
+# Moves the object file of a gateway source into the maarse-gateway build directory.
 def relocate_gateway_source(node):
     source = Path(node.srcnode().get_abspath())
     if source.parent == source_dir:

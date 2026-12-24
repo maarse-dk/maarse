@@ -8,8 +8,10 @@
 namespace maarse {
 namespace ota {
 
+// Who may start an update from a distance.
 enum class AllowRemote : uint8_t { Off = 0, Paired = 1, Any = 2 };  // setting ota.allow_remote
 
+// Settings of the receiver.
 struct ReceiverConfig {
   uint16_t board = BOARD_HELTEC_V4_HYBRID;
   uint32_t runningVersion = 0;
@@ -25,13 +27,16 @@ struct ReceiverConfig {
   bool autoReboot = true;             // false = only applyNow() (admin command) reboots
 };
 
+// Receives, verifies and stages a firmware update pulled from the server.
 class OtaReceiver {
 public:
+  // Steps of an update session.
   enum State : uint8_t { Idle = 0, Receiving = 1, Staged = 2, Rebooting = 3, Reverting = 4 };
 
   OtaReceiver(const ReceiverConfig& cfg, FlashWriter& flash, Clock& clock, Sha256& sha,
               Ed25519Verifier& verifier, Reporter& reporter, Host& host);
 
+  // Sets who may start an update.
   void setAllowRemote(AllowRemote a) { _allow = a; }
   // The trial of the running image (Validator): KEEP / REVERT and the status fields. nullptr = no trial support.
   void setTrial(TrialControl* t) { _trial = t; }
@@ -55,11 +60,17 @@ public:
   uint8_t keepNow();      // 0 = confirmed, else ErrCode
   bool revertNow();       // starts the rollback (delayed by revertDelayMs)
 
+  // The current step.
   State state() const { return _state; }
+  // The last error.
   ErrCode lastError() const { return _lastError; }
+  // Bytes received so far.
   uint32_t offset() const { return _written; }
+  // Size of the offered image.
   uint32_t size() const { return _man.size; }
+  // Number of repeated chunks ignored.
   uint32_t duplicates() const { return _dups; }
+  // Number of ticks in which a GET was held back because the radio was busy.
   uint32_t gateWaits() const { return _gateWaits; }  // ticks in which a GET was held back because the radio was busy
 
 private:

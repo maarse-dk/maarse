@@ -9,9 +9,12 @@
 namespace maarse {
 namespace cfg {
 
+// The value type of a setting.
 enum class Type { Str, Int, Float, Bool, Enum, Hex, Radio, Text };
+// Where a setting is stored: by Må:rse or by the repeater.
 enum class Store { Maarse, MeshCore };
 
+// Description of one setting: type, limits, default, flags and CLI line.
 struct Setting {
   std::string key;
   Type type = Type::Str;
@@ -29,9 +32,11 @@ struct Setting {
   std::string group, label, help;
 };
 
+// The read-only list of all settings.
 class Registry {
 public:
   static const Registry& get();
+  // All settings.
   const std::vector<Setting>& all() const { return list_; }
   // Resolves a key or an observer-firmware alias. Returns nullptr if unknown.
   const Setting* find(const std::string& key) const;

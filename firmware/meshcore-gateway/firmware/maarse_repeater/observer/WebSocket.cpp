@@ -4,6 +4,7 @@
 namespace maarse {
 namespace obs {
 
+// Appends one WebSocket frame, masked when asked.
 void wsEncodeFrame(uint8_t opcode, const uint8_t* p, size_t len, bool mask, uint32_t key, std::vector<uint8_t>& out) {
   out.push_back(0x80 | (opcode & 0x0F));
   uint8_t m = mask ? 0x80 : 0;
@@ -18,6 +19,8 @@ void wsEncodeFrame(uint8_t opcode, const uint8_t* p, size_t len, bool mask, uint
   for (size_t i = 0; i < len; i++) out.push_back(mask ? uint8_t(p[i] ^ k[i & 3]) : p[i]);
 }
 
+// Takes one whole frame from the buffer and unmasks it; a frame over the limit is refused from its
+// header.
 bool wsDecodeFrame(std::vector<uint8_t>& b, WsFrame& f, bool* tooBig, size_t maxPayload) {
   if (b.size() < 2) return false;
   f.fin = b[0] & 0x80;
@@ -45,6 +48,7 @@ bool wsDecodeFrame(std::vector<uint8_t>& b, WsFrame& f, bool* tooBig, size_t max
   return true;
 }
 
+// The accept value the server must answer for a WebSocket key.
 std::string wsAcceptFor(const std::string& key) {
   std::string s = key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
   uint8_t d[20];
@@ -52,6 +56,7 @@ std::string wsAcceptFor(const std::string& key) {
   return base64Encode(d, 20);
 }
 
+// Resets the buffers, makes a new key and opens the inner transport.
 bool WsTransport::open(const char* host, uint16_t port, bool tls) {
   diag_.clear();
   tx_.clear(); txOff_ = 0; rxRaw_.clear(); rxData_.clear(); rxOff_ = 0;
@@ -62,18 +67,22 @@ bool WsTransport::open(const char* host, uint16_t port, bool tls) {
   return in_->open(host, port, tls);
 }
 
+// Marks the layer failed, keeping the first reason.
 void WsTransport::failWs(FailStage st, const char* code, const std::string& detail) {
   phase_ = Phase::Failed;
   if (diag_.stage == FailStage::None) diag_.set(st, code, detail.c_str());
 }
 
+// This layer's reason, else the inner transport's.
 bool WsTransport::failure(LinkDiag& out) {
   if (diag_.stage != FailStage::None) { out = diag_; return true; }
   return in_->failure(out);
 }
 
+// What a connecting link is doing.
 FailStage WsTransport::progress() { return phase_ == Phase::Upgrading ? FailStage::WsUpgrade : in_->progress(); }
 
+// Writes queued bytes to the inner transport.
 void WsTransport::drainTx() {
   while (txOff_ < tx_.size()) {
     size_t n = in_->write(tx_.data() + txOff_, tx_.size() - txOff_);
@@ -83,6 +92,8 @@ void WsTransport::drainTx() {
   if (txOff_ == tx_.size()) { tx_.clear(); txOff_ = 0; }
 }
 
+// Drives the link: sends the upgrade request, checks the answer, then unpacks frames, answering ping
+// and close; closes on oversized data.
 void WsTransport::pump() {
   if (phase_ == Phase::Idle || phase_ == Phase::Failed || phase_ == Phase::Closed) return;
   LinkState s = in_->state();
@@ -162,6 +173,7 @@ void WsTransport::pump() {
   drainTx();
 }
 
+// Pumps the link and maps the phase to a link state.
 LinkState WsTransport::state() {
   pump();
   switch (phase_) {
@@ -172,6 +184,7 @@ LinkState WsTransport::state() {
   }
 }
 
+// Sends data as one binary frame.
 size_t WsTransport::write(const uint8_t* d, size_t len) {
   pump();
   if (phase_ != Phase::Open || len == 0) return 0;
@@ -181,6 +194,7 @@ size_t WsTransport::write(const uint8_t* d, size_t len) {
   return len;
 }
 
+// Hands out unwrapped bytes.
 size_t WsTransport::read(uint8_t* buf, size_t cap) {
   pump();
   size_t avail = rxData_.size() - rxOff_;
@@ -191,6 +205,7 @@ size_t WsTransport::read(uint8_t* buf, size_t cap) {
   return n;
 }
 
+// Sends a close frame when open and closes the inner transport.
 void WsTransport::close() {
   if (phase_ == Phase::Open) {
     wsEncodeFrame(8, nullptr, 0, true, rng_->next32(), tx_);

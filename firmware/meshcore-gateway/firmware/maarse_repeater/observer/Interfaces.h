@@ -12,6 +12,7 @@ namespace obs {
 // Signs with the repeater identity. Device side: wraps mesh::LocalIdentity::sign / pub_key.
 class Signer {
 public:
+  // Allows deletion through the interface.
   virtual ~Signer() {}
   virtual const uint8_t* publicKey() const = 0;  // 32 bytes
   virtual void sign(uint8_t out[64], const uint8_t* msg, size_t len) = 0;
@@ -22,20 +23,25 @@ public:
 // Wall clock. Publishing and JWT creation pause while !synced().
 class ClockSource {
 public:
+  // Allows deletion through the interface.
   virtual ~ClockSource() {}
   virtual bool synced() const = 0;
   virtual uint32_t unixSeconds() const = 0;
+  // Microseconds within the current second, 0 by default.
   virtual uint32_t microsOfSecond() const { return 0; }
 };
 
+// Source of random numbers.
 class RandomSource {
 public:
+  // Allows deletion through the interface.
   virtual ~RandomSource() {}
   virtual uint32_t next32() = 0;
 };
 
 // Where a broker connection attempt went wrong. Names (failStageName) are the strings shown in the status.
 enum class FailStage : uint8_t { None, Dns, Tcp, Tls, WsUpgrade, MqttConnect, Connack, Jwt, Clock, Heap, Timeout, Closed };
+// The status name of a failure stage, empty for none.
 inline const char* failStageName(FailStage s) {
   switch (s) {
     case FailStage::Dns: return "dns";
@@ -55,16 +61,20 @@ inline const char* failStageName(FailStage s) {
 
 // One failure reason in fixed buffers (no heap): stage, short machine code, human detail (<= 95 characters).
 constexpr size_t kDiagCodeLen = 24, kDiagDetailLen = 96;
+// One failure reason in fixed buffers.
 struct LinkDiag {
   FailStage stage = FailStage::None;
   char code[kDiagCodeLen] = {0};
   char detail[kDiagDetailLen] = {0};
+  // Removes the failure.
   void clear() { stage = FailStage::None; code[0] = 0; detail[0] = 0; }
+  // Records a failure, cutting code and detail to the buffers.
   void set(FailStage s, const char* c, const char* d) {
     stage = s;
     snprintf(code, sizeof code, "%s", c ? c : "");
     snprintf(detail, sizeof detail, "%s", d ? d : "");
   }
+  // Records a failure with a printf style detail.
   // printf-style detail
   template <typename... A>
   void setf(FailStage s, const char* c, const char* fmt, A... a) {
@@ -74,12 +84,14 @@ struct LinkDiag {
   }
 };
 
+// State of a byte link.
 enum class LinkState : uint8_t { Closed, Connecting, Open, Failed };
 
 // Non-blocking byte pipe. On the device this wraps WiFiClient / WiFiClientSecure
 // (tls=true; certificate checks are the glue's job). Every method must return at once.
 class Transport {
 public:
+  // Allows deletion through the interface.
   virtual ~Transport() {}
   virtual bool open(const char* host, uint16_t port, bool tls) = 0;  // starts connecting
   virtual LinkState state() = 0;

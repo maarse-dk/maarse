@@ -7,6 +7,8 @@
 #include "FlashGate.h"
 #include "RingBuffers.h"
 
+// The repeater with taps for received and sent frames and an inject queue for packets from the server;
+// MeshCore itself is not changed.
 class MaarseMesh : public MyMesh {
   maarse::RxTapRing _rx_tap;
   maarse::TxTapRing _tx_tap;
@@ -40,6 +42,7 @@ protected:
   void logTxFail(mesh::Packet* pkt, int len) override;
 
 public:
+  // Builds the repeater by passing the hardware objects to MyMesh.
   MaarseMesh(mesh::MainBoard& board, mesh::Radio& radio, mesh::MillisecondClock& ms, mesh::RNG& rng,
              mesh::RTCClock& rtc, mesh::MeshTables& tables)
       : MyMesh(board, radio, ms, rng, rtc, tables) {}
@@ -54,6 +57,7 @@ public:
   // E1: read-only figures for status/telemetry. Plain reads from another core: a value can be one
   // step stale, which is fine for statistics.
   int queueLen() { return _mgr->getOutboundTotal(); }
+  // The repeater's error flags.
   uint16_t errFlags() const { return _err_flags; }
   // E2: true when nothing waits for transmission: the dispatcher queue and the inject ring are empty
   // and no injected packet is pending. Read from NetTask (core 0): a value one step stale is fine,
@@ -71,14 +75,23 @@ public:
   // G: also true while the TX queue is deep or the packet pool is low, so the server gets TX_BUSY at once
   // instead of an inject that would take pool slots away from received and forwarded traffic.
   bool injectFull() { return _inject.size() >= 8 || !maarse::injectAdmitted(_mgr->getOutboundTotal(), _mgr->getFreeCount()); }
+  // Injected packets confirmed as sent.
   uint32_t txDoneOk() const { return _txdone_ok.load(); }
+  // Injected packets reported as failed.
   uint32_t txDoneFail() const { return _txdone_fail.load(); }
 
+  // Injected packets handed to the dispatcher.
   uint32_t injectSent() const { return _inject_sent; }
+  // Injected frames refused for a bad length or content.
   uint32_t injectBad() const { return _inject_bad; }
+  // Frames the full inject ring dropped.
   uint32_t injectDropped() const { return _inject.dropped(); }
+  // Loop passes where injection waited for queue or pool room.
   uint32_t injectPoolWait() const { return _inject_pool_wait; }
+  // Injected packets given up: never admitted or never reported.
   uint32_t injectExpired() const { return _inject_expired; }
+  // Transmissions seen.
   uint32_t txSeen() const { return _tx_seen; }
+  // Transmissions that failed.
   uint32_t txFailed() const { return _tx_fail; }
 };

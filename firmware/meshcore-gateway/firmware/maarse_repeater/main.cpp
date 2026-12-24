@@ -18,6 +18,7 @@ SimpleMeshTables tables;
 
 MaarseMesh the_mesh(board, radio_driver, *new ArduinoMillis(), fast_rng, rtc_clock, tables);   // MAARSE-REPLACES: MyMesh the_mesh(board, radio_driver, *new ArduinoMillis(), fast_rng, rtc_clock, tables);
 
+// Stops for ever.
 void halt() {
   while (1) ;
 }
@@ -35,6 +36,8 @@ static unsigned long userBtnDownAt = 0;
 #define USER_BTN_HOLD_OFF_MILLIS 1500
 #endif
 
+// Arduino setup: arms the trial backstop first, then board, radio, identity, the mesh and the Må:rse
+// glue.
 void setup() {
   Serial.begin(115200);
   maarse::glue::armTrialBackstop();   // MAARSE
@@ -124,6 +127,8 @@ void setup() {
   board.onBootComplete();
 }
 
+// Arduino loop: the glue tick, serial and Ethernet commands, the mesh, sensors, display and power
+// saving.
 void loop() {
   maarse::glue::loopTick();   // MAARSE
   // Handle Serial CLI

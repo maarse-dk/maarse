@@ -30,10 +30,13 @@ namespace {
 constexpr const char* kCaPath = "/maarse_ca.pem";   // authority certificate handed out at pairing
 constexpr uint32_t kTelemetryEveryMs = 60000;
 
+// Gives the configuration layer the repeater's own command line.
 // ------------------------------------------------------------------ MeshPrefs: the upstream CLI
 class MeshCli : public cfg::MeshPrefs {
 public:
+  // Keeps the repeater.
   explicit MeshCli(MaarseMesh& m) : _m(m) {}
+  // Runs one line as a local console command of the repeater and returns its reply.
   bool cliExec(const std::string& line, std::string& reply) override {
     char cmd[200];
     if (line.size() >= sizeof cmd) return false;
@@ -44,6 +47,7 @@ public:
     reply = r;
     return true;
   }
+  // Reads a repeater value with get and strips the leading marker and a percent sign.
   bool cliGet(const std::string& key, std::string& value) override {
     std::string rep;
     if (!cliExec("get " + key, rep) || rep.compare(0, 2, "> ") != 0) return false;
@@ -58,6 +62,7 @@ private:
 
 class Hooks;
 
+// All state of the glue, created once by begin().
 struct Ctx {
   MaarseMesh& mesh;
   SpiffsStore store;
@@ -79,6 +84,7 @@ struct Ctx {
   uint32_t battAt = 0, battMv = 0;
   Hooks* hooks = nullptr;
   cfg::HttpApi* api = nullptr;
+  // Builds the configuration, trial, console and change-guard objects around the repeater.
   explicit Ctx(MaarseMesh& m)
       : mesh(m), meshCli(m), config(store, meshCli), trial(config, meshCli), serial(config, trial), trial2(config, store) {}
 };
@@ -86,12 +92,14 @@ struct Ctx {
 Ctx* g = nullptr;
 net::NetSettings g_net;  // BSS (4.4 KB): built on demand, never on a task stack
 
+// Adds a string and a separator to an FNV-1a hash.
 uint32_t fnv(uint32_t h, const std::string& s) {
   for (unsigned char c : s) { h ^= c; h *= 16777619u; }
   h ^= 0xff; h *= 16777619u;
   return h;
 }
 
+// True when s starts with p.
 bool startsWith(const std::string& s, const char* p) { return s.compare(0, strlen(p), p) == 0; }
 
 // Signature of the settings one consumer reads. A change in it is what triggers a hot reload.
@@ -115,6 +123,8 @@ uint32_t signature(bool network) {
   return h;
 }
 
+// Fills the network settings from the configuration. Tunnel fields are filled only when the tunnel is
+// enabled, and the authority certificate only when the token is not a pairing secret.
 void buildNetSettings(net::NetSettings& s) {
   cfg::ConfigService& c = g->config;
   s.clear();
@@ -138,6 +148,7 @@ void buildNetSettings(net::NetSettings& s) {
   s.radioPolicy = c.maarseValue("server_may_set_radio") == "on" ? 2 : 0;
 }
 
+// The observer configuration, with the node name as origin when none is set.
 obs::ObserverConfig buildObserverConfig() {
   obs::ObserverConfig oc = g->config.observerConfig();
   if (oc.origin.empty()) oc.origin = g->mesh.getNodePrefs()->node_name;
@@ -164,6 +175,7 @@ void reloadIfChanged() {
 
 // ------------------------------------------------------------------ telemetry and status
 
+// Gathers the telemetry figures; must run on the main loop task.
 Telemetry collect() {
   Telemetry t;
   t.uptimeS = millis() / 1000;
@@ -192,6 +204,7 @@ Telemetry collect() {
   return t;
 }
 
+// Short text for a Wi-Fi state.
 const char* wifiText(net::WifiState s) {
   switch (s) {
     case net::WifiState::Unconfigured: return "off";
@@ -200,6 +213,7 @@ const char* wifiText(net::WifiState s) {
     default: return "retry";
   }
 }
+// Short text for a tunnel state.
 const char* tunnelText(net::TunnelState s) {
   switch (s) {
     case net::TunnelState::Off: return "off";
@@ -210,6 +224,7 @@ const char* tunnelText(net::TunnelState s) {
     default: return "pairing";
   }
 }
+// Short text for an MQTT slot state.
 const char* slotText(uint8_t s) {
   static const char* const n[] = {"off", "wait-clock", "retry", "opening", "handshake", "connected"};
   return s < 6 ? n[s] : "?";
@@ -218,6 +233,7 @@ const char* slotText(uint8_t s) {
 // Cached by loopTick() (loop task only touches the ADC); any task may read it.
 uint32_t batteryMv() { return g ? g->battMv : 0; }
 
+// Short text for why the board last restarted.
 const char* resetText() {
   switch (esp_reset_reason()) {
     case ESP_RST_POWERON: return "poweron";
@@ -233,6 +249,7 @@ const char* resetText() {
   }
 }
 
+// The device status as JSON: identity, radio, counters, network, MQTT, update and telemetry.
 std::string statusJson() {
   const net::NetStatus ns = net::NetTask::instance().status();
   const ObserverSnapshot os = ObserverGlue::instance().snapshot();
@@ -300,11 +317,16 @@ std::string statusJson() {
       .finish();
 }
 
+// Device hooks of the HTTP settings API.
 class Hooks : public cfg::DeviceHooks {
 public:
+  // Milliseconds since boot.
   uint32_t nowMs() override { return millis(); }
+  // The device status JSON.
   std::string statusJson() override { return glue::statusJson(); }
+  // The built-in defaults preset.
   std::string defaultsJson() override { return kDefaultsJson; }
+  // Schedules a restart 800 ms from now.
   void requestReboot() override {
     g->rebootPending = true;
     g->rebootAt = millis() + 800;  // let the HTTP reply leave first
@@ -313,6 +335,8 @@ public:
 
 // ------------------------------------------------------------------ pairing result (NetTask -> main loop)
 
+// Called when pairing succeeds: on the main loop stores the authority certificate and the new tunnel
+// token and reloads.
 void onPaired(const char* token, const char* pem, void*) {
   const std::string t = token, p = pem;
   g->main.post([t, p] {
@@ -324,6 +348,7 @@ void onPaired(const char* token, const char* pem, void*) {
   }, /*writesFlash=*/true);
 }
 
+// Network task tick: portal, observer and update work.
 void netTick(uint32_t now, void*) {
   Portal::instance().tick(now);
   ObserverGlue::instance().tick(now);
@@ -345,12 +370,17 @@ bool localConsole(const std::string& l, std::string& reply) {
 // Control family over the tunnel (0x20..0x26): runs jobs on the main loop task, talks to the tunnel on NetTask.
 class CtlGlueEnv : public ctl::CtlEnv {
 public:
+  // Runs a function on the main loop and waits for it at most timeoutMs.
   bool onMain(const std::function<void()>& fn, uint32_t timeoutMs, bool writesFlash) override {
     return g->main.run(fn, timeoutMs, writesFlash);
   }
+  // Milliseconds since boot.
   uint32_t nowMs() override { return millis(); }
+  // The device status JSON.
   std::string statusJson() override { return glue::statusJson(); }
+  // Offers a command to localConsole.
   bool extraCommand(const std::string& line, std::string& reply) override { return localConsole(line, reply); }
+  // Runs a line on the repeater's command line as a local console command and returns its reply.
   void meshCommand(const std::string& line, std::string& reply) override {
     char cmd[ctl::kMaxUpstreamLine + 1];
     if (!ctl::fitsUpstream(line)) { reply = "ERR line too long"; return; }
@@ -360,19 +390,24 @@ public:
     g->mesh.handleCommand(0, cmd, r);
     reply = r;
   }
+  // The non-empty secret Må:rse values, so that replies can be masked.
   std::vector<std::string> secretValues() override {
     std::vector<std::string> v;
     for (const cfg::Setting& s : cfg::Registry::get().all())
       if (s.secret && s.store == cfg::Store::Maarse && !s.virt) { std::string x = g->config.maarseValue(s.key); if (!x.empty()) v.push_back(x); }
     return v;
   }
+  // Reloads settings that changed.
   void applied() override { reloadIfChanged(); }
+  // Has the main loop restart the board after delayMs.
   void requestReboot(uint32_t delayMs) override {
     g->main.post([delayMs] { g->rebootPending = true; g->rebootAt = millis() + delayMs; });
   }
+  // Sends a control frame through the tunnel.
   bool sendFrame(const uint8_t* p, size_t n) override { return net::NetTask::instance().sendControl(p, n); }
 };
 
+// Prints a console reply.
 void printReply(const std::string& r) {
   Serial.print("  -> ");
   Serial.println(r.c_str());
@@ -382,8 +417,10 @@ void printReply(const std::string& r) {
 
 // ------------------------------------------------------------------ public API
 
+// The last battery reading in millivolts.
 uint32_t cachedBatteryMv() { return batteryMv(); }
 
+// Applies a batch of settings on the main loop and reloads what changed.
 ApplyOutcome applyChanges(const std::vector<cfg::Change>& changes) {
   ApplyOutcome out;
   if (!g) { out.message = "not ready"; return out; }
@@ -397,6 +434,7 @@ ApplyOutcome applyChanges(const std::vector<cfg::Change>& changes) {
   return out;
 }
 
+// Serves an HTTP settings request on the main loop; writing requests wait for a quiet radio.
 cfg::HttpResponse handleHttp(const cfg::HttpRequest& req) {
   cfg::HttpResponse resp;
   if (!g) { resp.status = 503; resp.body = "{\"ok\":false,\"error\":\"not ready\"}"; return resp; }
@@ -410,6 +448,8 @@ cfg::HttpResponse handleHttp(const cfg::HttpRequest& req) {
   return resp;
 }
 
+// Creates the glue after the repeater has started: loads the settings, undoes an unconfirmed remote
+// change, and starts control, observer, portal, update and the network task.
 void begin(MaarseMesh& mesh) {
   g = new Ctx(mesh);
   g->hooks = new Hooks();
@@ -440,6 +480,7 @@ void begin(MaarseMesh& mesh) {
                 g_net.tunnelConfigured() ? "configured" : "off", anySlotEnabled(g->config.observerConfig()) ? "configured" : "off");
 }
 
+// Handles a serial console line: status, update and portal commands and the Må:rse settings.
 bool serialLine(const char* line) {
   if (!g) return false;
   std::string l = line;
@@ -481,6 +522,8 @@ bool serialLine(const char* line) {
   return true;
 }
 
+// Start of every loop pass: queued jobs, battery reading, delayed restart, revert of unconfirmed
+// changes, update work and telemetry.
 void loopTick() {
   if (!g) return;
   const uint32_t now = millis();
@@ -506,6 +549,7 @@ void loopTick() {
 }
 
 #ifdef DISPLAY_CLASS
+// Draws the setup screen with Wi-Fi name, address and code while the portal is open.
 bool drawSetupScreen(DisplayDriver& d) {
   Portal& p = Portal::instance();
   if (!p.active()) return false;

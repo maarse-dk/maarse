@@ -27,10 +27,12 @@ bool KissShim::emit(uint8_t type, const uint8_t* a, size_t an, const uint8_t* b,
   return true;
 }
 
+// Sends a SETHARDWARE frame with a sub-command.
 bool KissShim::hw(uint8_t sub, const uint8_t* data, size_t len) {
   return emit(CMD_SETHARDWARE, &sub, 1, data, len);
 }
 
+// Sends a received frame as DATA followed by its signal figures.
 bool KissShim::sendRx(float snr, float rssi, const uint8_t* raw, uint16_t len) {
   if (len == 0 || len > MAX_PACKET) return false;
   if (!emit(CMD_DATA, raw, len)) return false;  // upstream sends RX_META only if DATA was queued
@@ -46,6 +48,7 @@ bool KissShim::sendRx(float snr, float rssi, const uint8_t* raw, uint16_t len) {
   return true;
 }
 
+// Sends a control frame of 1 to MAX_PACKET + 150 bytes.
 bool KissShim::sendControl(const uint8_t* payload, size_t len) {
   if (len == 0 || len > MAX_PACKET + 150) return false;
   const bool ok = emit(CMD_MAARSE_CTRL, payload, len);
@@ -53,6 +56,7 @@ bool KissShim::sendControl(const uint8_t* payload, size_t len) {
   return ok;
 }
 
+// Reports whether an injected packet went on air.
 bool KissShim::sendTxDone(bool ok) {
   uint8_t v = ok ? 0x01 : 0x00;  // KissHub: finishTx(d[0] == 0x01)
   bool r = hw(HW_RESP_TX_DONE, &v, 1);
@@ -60,6 +64,8 @@ bool KissShim::sendTxDone(bool ok) {
   return r;
 }
 
+// Decodes KISS framing byte by byte and processes each complete frame; an overlong frame is discarded
+// up to the next FEND.
 void KissShim::feed(const uint8_t* data, size_t len) {
   for (size_t i = 0; i < len; i++) {
     uint8_t b = data[i];
@@ -90,6 +96,8 @@ void KissShim::feed(const uint8_t* data, size_t len) {
   }
 }
 
+// Acts on one frame of port 0: injects data, handles hardware and control commands and ignores timing
+// commands.
 void KissShim::processFrame() {
   _c.framesIn++;
   uint8_t t = _in[0];
@@ -121,6 +129,8 @@ void KissShim::processFrame() {
   }
 }
 
+// The radio commands: by policy acknowledge and ignore, refuse or apply a setting change; answers the
+// version query.
 void KissShim::handleHardware(uint8_t sub, const uint8_t* d, size_t len) {
   switch (sub) {
     case HW_SET_RADIO:
@@ -159,6 +169,8 @@ void KissShim::handleHardware(uint8_t sub, const uint8_t* d, size_t len) {
   }
 }
 
+// Handles the Må:rse control command: ping with status, the config family and firmware update frames;
+// anything else answers an error.
 void KissShim::handleControl(const uint8_t* d, size_t len) {
   _c.ctrlIn++;
   if (len < 1) { _c.badFrames++; return; }

@@ -6,8 +6,10 @@
 namespace maarse {
 namespace net {
 
+// True for an ASCII letter or digit.
 static bool alnum(char c) { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
 
+// True for a DNS name with labels of 1 to 63 letters, digits and inner hyphens.
 bool validDnsName(const char* host) {
   size_t n = strlen(host);
   if (n == 0 || n > 253) return false;
@@ -26,6 +28,7 @@ bool validDnsName(const char* host) {
   return label && prev != '-';
 }
 
+// Wraps a base64 certificate body of 100 to 3000 characters as PEM.
 bool pemFromBody(const char* body, char* out, size_t cap) {
   static const char head[] = "-----BEGIN CERTIFICATE-----\n";
   static const char tail[] = "-----END CERTIFICATE-----\n";

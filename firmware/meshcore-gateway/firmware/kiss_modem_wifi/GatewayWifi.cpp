@@ -59,6 +59,7 @@ fetch('/notice').then(response => response.text()).then(text => { document.getEl
 networks();
 </script></body></html>)HTML";
 
+// Copies a String into a fixed char array; false when it does not fit or contains a zero byte.
 template <size_t Size>
 bool copyField(char (&out)[Size], const String& value) {
   if (value.length() >= Size || strnlen(value.c_str(), Size) != value.length()) return false;
@@ -66,15 +67,18 @@ bool copyField(char (&out)[Size], const String& value) {
   return true;
 }
 
+// True when the fixed char array has a terminating zero.
 template <size_t Size>
 bool terminated(const char (&value)[Size]) {
   return memchr(value, '\0', Size) != nullptr;
 }
 
+// True for an ASCII letter or digit.
 bool asciiAlnum(char value) {
   return (value >= '0' && value <= '9') || (value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z');
 }
 
+// True for a DNS name: at most 253 characters, labels of 1 to 63 letters, digits and inner hyphens.
 bool validDns(const String& host) {
   if (host.isEmpty() || host.length() > 253) return false;
   size_t labelLength = 0;
@@ -92,6 +96,7 @@ bool validDns(const String& host) {
   return labelLength && previous != '-';
 }
 
+// True for a gateway token: 32 to 128 letters, digits, '-' or '_'.
 bool validToken(const String& token) {
   if (token.length() < 32 || token.length() > 128) return false;
   for (size_t i = 0; i < token.length(); ++i) {
@@ -101,6 +106,7 @@ bool validToken(const String& token) {
   return true;
 }
 
+// True when the value is exactly length lower-case hex characters.
 bool lowerHex(const String& value, size_t length) {
   if (value.length() != length) return false;
   for (size_t i = 0; i < length; ++i) {
@@ -110,6 +116,7 @@ bool lowerHex(const String& value, size_t length) {
   return true;
 }
 
+// True for a certificate body in base64 characters, 100 to 3000 long. It does not decode it.
 bool base64Body(const String& body) {
   if (body.length() < 100 || body.length() > 3000) return false;
   for (size_t i = 0; i < body.length(); ++i) {
@@ -146,6 +153,7 @@ bool parsePairing(const String& code, GatewayBackbone& out) {
   return copyField(out.host, host) && copyField(out.token, String("pair-") + secret + "-" + pin);
 }
 
+// Appends input to out with the HTML characters escaped and control characters below 0x20 dropped.
 void appendHtml(String& out, const String& input) {
   for (size_t i = 0; i < input.length(); ++i) {
     switch (input[i]) {
@@ -160,6 +168,9 @@ void appendHtml(String& out, const String& input) {
 }
 }
 
+// Opens the settings store, registers the setup page's HTTP handlers (all limited to the setup access
+// point) and starts: trying unconfirmed settings, connecting with the saved ones, or opening the setup
+// access point.
 void GatewayWifi::begin(const char* hostname) {
   _hostname = hostname;
   _storeReady = _prefs.begin("maarse-gateway", false);
@@ -194,6 +205,8 @@ void GatewayWifi::begin(const char* hostname) {
   else startPortal(_storeReady ? "Select a Wi-Fi network to get started." : "Could not open settings storage.");
 }
 
+// Reads stored settings and checks size, version, a network name and that every string is terminated;
+// clears out when invalid.
 bool GatewayWifi::load(const char* key, GatewaySettings& out) {
   if (!_storeReady || !_prefs.isKey(key) || _prefs.getBytesLength(key) != sizeof(out)) return false;
   const bool valid = _prefs.getBytes(key, &out, sizeof(out)) == sizeof(out) &&
@@ -203,6 +216,8 @@ bool GatewayWifi::load(const char* key, GatewaySettings& out) {
   return valid;
 }
 
+// Starts a station connection with the trial settings (TryingNew) or the active ones and records the
+// state and start time.
 void GatewayWifi::connect(State next) {
   const auto& settings = next == State::TryingNew ? _trial : _active;
   WiFi.mode(WIFI_STA);
@@ -214,6 +229,9 @@ void GatewayWifi::connect(State next) {
   _started = millis();
 }
 
+// Opens the open setup access point, the DNS catch-all and the web server, makes a new setup code,
+// prints it on Serial and starts a scan. Returns early when the access point cannot be started; poll()
+// then tries again.
 void GatewayWifi::startPortal(const char* notice) {
   _state = State::Setup;
   _notice = notice;
@@ -230,6 +248,8 @@ void GatewayWifi::startPortal(const char* notice) {
   scan();
 }
 
+// Main loop step. Serves the portal (and restarts after a save), reconnects a lost connection, keeps
+// new settings once they connect, and falls back to the old settings or the portal after the timeout.
 void GatewayWifi::poll() {
   const uint32_t now = millis();
   if (_state == State::Setup) {
@@ -277,26 +297,32 @@ void GatewayWifi::poll() {
   startPortal("Could not connect to Wi-Fi. Choose a network and try again.");
 }
 
+// Erases all stored gateway settings.
 bool GatewayWifi::reset() {
   return _storeReady && _prefs.clear();
 }
 
+// Makes a new random setup code of six digits.
 void GatewayWifi::newCode() {
   snprintf(_code, sizeof(_code), "%06lu", static_cast<unsigned long>(esp_random() % 1000000));
 }
 
+// True when the request arrived on the setup access point while in setup; otherwise answers 403.
 bool GatewayWifi::fromPortal() {
   if (_state == State::Setup && _http.client().localIP() == SetupIp) return true;
   _http.send(403, "text/plain", "Setup is only available on the gateway Wi-Fi.");
   return false;
 }
 
+// Starts an asynchronous Wi-Fi network scan unless one is running.
 void GatewayWifi::scan() {
   if (WiFi.scanComplete() == WIFI_SCAN_RUNNING) return;
   WiFi.scanDelete();
   WiFi.scanNetworks(true, false);
 }
 
+// Serves the scan result as HTML options: 202 while scanning, else up to 32 networks without empty or
+// repeated names, escaped.
 void GatewayWifi::networks() {
   const int count = WiFi.scanComplete();
   _http.sendHeader("Cache-Control", "no-store");
@@ -322,6 +348,8 @@ void GatewayWifi::networks() {
   _http.send(200, "text/html; charset=utf-8", options);
 }
 
+// Stores the token and authority certificate from a pairing into the active settings, wrapping the
+// base64 body as PEM.
 bool GatewayWifi::completePairing(const char* token, const char* authorityBody) {
   const String body(authorityBody);
   if (!_storeReady || !validToken(String(token)) || !base64Body(body)) return false;
@@ -336,6 +364,8 @@ bool GatewayWifi::completePairing(const char* token, const char* authorityBody) 
   return _prefs.putBytes(ActiveKey, &_active, sizeof(_active)) == sizeof(_active);
 }
 
+// Fills the backbone settings from the setup form: a pairing code wins; all fields empty keeps the
+// saved (or built-in) settings; otherwise all fields are validated.
 bool GatewayWifi::backboneForm(GatewayBackbone& target) {
   String pairing = _http.arg("pairing");
   pairing.trim();
@@ -366,6 +396,8 @@ bool GatewayWifi::backboneForm(GatewayBackbone& target) {
   return copyField(target.host, host) && copyField(target.token, token) && copyField(target.ca, ca);
 }
 
+// Handles the setup form: checks origin, rate (one post per 350 ms) and the setup code (a new code
+// after five wrong ones), stores the new settings as trial settings and marks for restart.
 void GatewayWifi::save() {
   if (_saved) {
     _http.send(409, "text/plain", "Settings already saved. The gateway is restarting.");

@@ -7,6 +7,8 @@ namespace obs {
 
 const char kJwtHeaderB64[] = "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiSldUIn0";
 
+// Builds header.payload.signature signed by the repeater identity, with the signature in hex, and
+// checks it.
 bool createJwt(Signer& signer, const JwtClaims& c, std::string& out, const char** why) {
   JsonObj o;
   o.str("publicKey", toHexUpper(signer.publicKey(), 32));
@@ -29,6 +31,7 @@ bool createJwt(Signer& signer, const JwtClaims& c, std::string& out, const char*
   return true;
 }
 
+// The MQTT user name: v1_ and the public key in hex.
 std::string mqttUsernameForKey(const uint8_t pub[32]) { return "v1_" + toHexUpper(pub, 32); }
 
 }  // namespace obs

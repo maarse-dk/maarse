@@ -18,6 +18,7 @@ namespace obs {
 // Creates the raw byte stream (TCP, or TCP+TLS when open(..., tls=true) is called). One per connect attempt.
 class TransportFactory {
 public:
+  // Allows deletion through the interface.
   virtual ~TransportFactory() {}
   virtual std::unique_ptr<Transport> createStream() = 0;
 };
@@ -25,14 +26,18 @@ public:
 // Supplies the dynamic parts of the status message.
 class StatusSource {
 public:
+  // Allows deletion through the interface.
   virtual ~StatusSource() {}
   virtual void fill(StatusInfo& out) = 0;
 };
 
+// Limits of one slot's queue in messages and bytes.
 struct QueueLimits { size_t maxMessages = 32; size_t maxBytes = 24 * 1024; };
 
+// Connection state of a slot.
 enum class SlotState : uint8_t { Disabled, WaitingClock, Backoff, Opening, Handshake, Connected };
 
+// Counters of one slot.
 struct SlotStats {
   uint32_t connects = 0, failures = 0, published = 0, dropped = 0, acked = 0, retransmits = 0;
   size_t queued = 0, queuedBytes = 0;
@@ -46,6 +51,7 @@ struct SlotDiag {
   uint32_t openMs = 0;     // how long the last successful connect (DNS+TCP+TLS) took
 };
 
+// The services the publisher uses.
 struct PublisherDeps {
   Signer* signer = nullptr;
   ClockSource* clock = nullptr;
@@ -58,6 +64,7 @@ struct PublisherDeps {
   void* logCtx = nullptr;
 };
 
+// Publishes observer messages to up to four brokers.
 class ObserverPublisher {
 public:
   ObserverPublisher(const ObserverConfig& cfg, const PublisherDeps& deps, const QueueLimits& lim = QueueLimits());
@@ -75,11 +82,13 @@ public:
   SlotStats slotStats(int i) const;
   const SlotDiag& slotDiag(int i) const;
   std::string slotTopic(int i, const char* type) const;  // for diagnostics / tests
+  // Packets and neighbour lists skipped because the clock was not set.
   uint32_t skippedUnsynced() const { return skippedUnsynced_; }
   // True when at least one slot has a connection up or being set up (the only slots that take live data).
   bool anyLive() const;
 
 private:
+  // One queued message; the payload is shared between slots.
   struct Msg {
     std::string topic;
     std::shared_ptr<const std::string> payload;

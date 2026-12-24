@@ -12,14 +12,18 @@
 namespace maarse {
 namespace obs {
 
+// The broker URL schemes.
 enum class Scheme : uint8_t { Mqtt, Mqtts, Ws, Wss };
 
+// A parsed broker URL.
 struct BrokerUrl {
   Scheme scheme = Scheme::Mqtt;
   std::string host;
   uint16_t port = 1883;
   std::string path = "/";  // WebSocket request path (ws/wss only)
+  // True for mqtts and wss.
   bool tls() const { return scheme == Scheme::Mqtts || scheme == Scheme::Wss; }
+  // True for ws and wss.
   bool websocket() const { return scheme == Scheme::Ws || scheme == Scheme::Wss; }
 };
 

@@ -10,10 +10,12 @@
 namespace maarse {
 namespace cfg {
 
+// True when a repeater CLI reply means success.
 bool replyIsOk(const std::string& r) {
   return r.compare(0, 2, "OK") == 0 || r.compare(0, 3, "(OK") == 0 || r.compare(0, 12, "password now") == 0;
 }
 
+// Formats a number without decimals when it is whole, else with 6 significant digits.
 static std::string fmtNum(double d) {
   char b[40];
   if (d == (double)(long long)d) snprintf(b, sizeof b, "%lld", (long long)d);
@@ -32,6 +34,8 @@ static std::string typedJson(const Setting& s, const std::string& v) {
   }
 }
 
+// Reads the settings file and keeps the valid Må:rse values that differ from the default. A missing
+// file is fine.
 bool ConfigService::load(std::string* err) {
   values_.clear();
   std::string data;
@@ -52,6 +56,7 @@ bool ConfigService::load(std::string* err) {
   return true;
 }
 
+// The stored value of a Må:rse setting or its default; empty for an unknown key.
 std::string ConfigService::maarseValue(const std::string& key) const {
   auto it = values_.find(key);
   if (it != values_.end()) return it->second;
@@ -59,6 +64,7 @@ std::string ConfigService::maarseValue(const std::string& key) const {
   return s ? s->def : std::string();
 }
 
+// Reads one setting, from the own store or the repeater CLI; secrets are masked unless unmasked.
 bool ConfigService::getValue(const std::string& key, std::string& out, std::string* err, bool unmasked) {
   const Setting* s = Registry::get().find(key);
   if (!s) { if (err) *err = key + ": unknown key"; return false; }
@@ -69,6 +75,8 @@ bool ConfigService::getValue(const std::string& key, std::string& out, std::stri
   return true;
 }
 
+// Validates a batch of changes and expands tunnel.pair into the tunnel settings; the last value for a
+// key wins and a masked secret is left out.
 bool ConfigService::expand(const std::vector<Change>& in, std::vector<Expanded>& out, std::string& err) const {
   const Registry& reg = Registry::get();
   std::map<std::string, size_t> pos;  // last write wins, keep first position
@@ -102,6 +110,7 @@ bool ConfigService::expand(const std::vector<Change>& in, std::vector<Expanded>&
   return true;
 }
 
+// Writes the Må:rse values as the settings file text, in registry order.
 std::string ConfigService::serialize(const std::map<std::string, std::string>& m) {
   // Registry order keeps the file stable and diff-friendly.
   std::string vals;
@@ -119,10 +128,14 @@ std::string ConfigService::serialize(const std::map<std::string, std::string>& m
   return std::string("{\"version\":1,\"values\":{") + vals + "}}";
 }
 
+// Applies one setting.
 Result ConfigService::set(const std::string& key, const std::string& value) {
   return apply({{key, value}});
 }
 
+// Applies changes as one batch: validates all, writes a temporary file, passes repeater keys to its
+// CLI and renames the file into place. On a failure the changes are rolled back, except secrets and
+// regions, which cannot be read back.
 Result ConfigService::apply(const std::vector<Change>& changes) {
   Result r;
   std::vector<Expanded> ex;
@@ -216,6 +229,8 @@ Result ConfigService::apply(const std::vector<Change>& changes) {
   return r;
 }
 
+// Applies a JSON object of settings, flat or under settings; null resets an own key and skips a
+// repeater key.
 Result ConfigService::applyJson(const std::string& body) {
   Result r;
   JVal root;
@@ -239,6 +254,8 @@ Result ConfigService::applyJson(const std::string& body) {
   return apply(ch);
 }
 
+// All settings and their values as JSON, secrets masked; unreadable repeater values and regions are
+// null.
 std::string ConfigService::dumpJson() {
   std::string out;
   for (auto& s : Registry::get().all()) {
@@ -255,6 +272,7 @@ std::string ConfigService::dumpJson() {
   return "{\"version\":1,\"settings\":{" + out + "}}";
 }
 
+// The description of every setting as JSON: type, store, default, limits and flags.
 std::string ConfigService::schemaJson() const {
   static const char* const T[] = {"string", "int", "float", "bool", "enum", "hex", "radio", "text"};
   std::string arr;
@@ -280,6 +298,7 @@ std::string ConfigService::schemaJson() const {
   return "{\"version\":1,\"settings\":[" + arr + "]}";
 }
 
+// Builds the observer configuration from the stored mqtt settings.
 obs::ObserverConfig ConfigService::observerConfig() const {
   obs::ObserverConfig c;
   std::string err;
@@ -294,6 +313,7 @@ obs::ObserverConfig ConfigService::observerConfig() const {
 
 // ---------------------------------------------------------------- radio trial
 
+// Splits and validates a radio spec freq,bw,sf,cr with an optional tx power.
 static bool splitRadio(const std::string& spec, std::string& radio, std::string& tx, std::string& err) {
   size_t commas = std::count(spec.begin(), spec.end(), ',');
   if (commas != 3 && commas != 4) { err = "expected freq,bw,sf,cr[,tx]"; return false; }
@@ -312,6 +332,8 @@ static bool splitRadio(const std::string& spec, std::string& radio, std::string&
   return true;
 }
 
+// Starts a trial radio setting with the repeater's tempradio for 30 to 3600 seconds, rounded up to
+// minutes.
 Result RadioTrial::start(const std::string& spec, uint32_t seconds, uint32_t nowMs) {
   Result r;
   if (state(nowMs) == State::Pending) { r.error = "radio: a trial is already running (confirm or revert it)"; return r; }
@@ -329,6 +351,8 @@ Result RadioTrial::start(const std::string& spec, uint32_t seconds, uint32_t now
   return r;
 }
 
+// Saves the trial values as the repeater's radio and tx settings. It does not check whether the trial
+// window has already passed.
 Result RadioTrial::confirm() {
   Result r;
   if (st_ != State::Pending) { r.error = "radio: no trial to confirm"; return r; }
@@ -341,6 +365,7 @@ Result RadioTrial::confirm() {
   return r;
 }
 
+// Goes back to the saved radio settings by starting a one minute tempradio with them.
 Result RadioTrial::revert() {
   Result r;
   if (st_ != State::Pending) { r.error = "radio: no trial to revert"; return r; }
@@ -353,17 +378,20 @@ Result RadioTrial::revert() {
   return r;
 }
 
+// Returns the trial state and drops to Idle when the window has passed.
 RadioTrial::State RadioTrial::state(uint32_t nowMs) {
   if (st_ == State::Pending && uint32_t(nowMs - startedMs_) >= windowMs_) st_ = State::Idle;  // upstream reverted itself
   return st_;
 }
 
+// Seconds left of the trial, rounded up; 0 without one.
 uint32_t RadioTrial::remainingSeconds(uint32_t nowMs) const {
   if (st_ != State::Pending) return 0;
   uint32_t el = nowMs - startedMs_;
   return el >= windowMs_ ? 0 : (windowMs_ - el + 999) / 1000;
 }
 
+// The trial state as JSON.
 std::string RadioTrial::statusJson(uint32_t nowMs) {
   obs::JsonObj o;
   bool p = state(nowMs) == State::Pending;

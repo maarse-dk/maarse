@@ -9,12 +9,15 @@
 namespace maarse {
 namespace cfg {
 
+// One parsed JSON value.
 struct JVal {
+  // The kind of a JSON value.
   enum T { Null, Bool, Num, Str, Obj, Arr } t = Null;
   bool b = false;
   std::string s;  // string value, or number source text
   std::vector<std::pair<std::string, JVal>> obj;
   std::vector<JVal> arr;
+  // The member with the key, or null.
   const JVal* get(const std::string& k) const {
     for (auto& kv : obj) if (kv.first == k) return &kv.second;
     return nullptr;
@@ -29,8 +32,10 @@ struct JVal {
   }
 };
 
+// Recursive descent JSON parser.
 class JsonParser {
 public:
+  // Parses a whole text; data after the value is an error.
   static bool parse(const std::string& in, JVal& out, std::string* err = nullptr) {
     JsonParser p(in);
     p.ws();
@@ -41,21 +46,26 @@ public:
   }
 
 private:
+  // Parses over the given text, which must outlive the parser.
   explicit JsonParser(const std::string& s) : s_(s) {}
   const std::string& s_;
   size_t i_ = 0;
   std::string err_;
+  // Skips white space.
   void ws() { while (i_ < s_.size() && (s_[i_] == ' ' || s_[i_] == '\n' || s_[i_] == '\r' || s_[i_] == '\t')) i_++; }
+  // Consumes the word when it comes next.
   bool lit(const char* w) {
     size_t n = std::char_traits<char>::length(w);
     if (s_.compare(i_, n, w) == 0) { i_ += n; return true; }
     return false;
   }
+  // Appends a code point below 0x10000 as UTF-8. Surrogate halves are encoded one by one.
   static void utf8(std::string& o, unsigned c) {
     if (c < 0x80) o += char(c);
     else if (c < 0x800) { o += char(0xC0 | (c >> 6)); o += char(0x80 | (c & 63)); }
     else { o += char(0xE0 | (c >> 12)); o += char(0x80 | ((c >> 6) & 63)); o += char(0x80 | (c & 63)); }
   }
+  // Reads a JSON string with its escapes; raw control characters are refused.
   bool str(std::string& o) {
     if (i_ >= s_.size() || s_[i_] != '"') return false;
     i_++;
@@ -90,6 +100,7 @@ private:
     }
     return false;
   }
+  // Reads one value into v, at most 8 levels deep.
   bool value(JVal& v, int depth) {
     if (depth > 8) { err_ = "too deep"; return false; }
     ws();

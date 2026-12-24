@@ -32,14 +32,19 @@
 namespace maarse {
 namespace glue {
 
+// The setup access point and the web server of the repeater.
 class Portal {
 public:
   static Portal& instance();
   void begin(net::NetTask& net, bool openAtBoot);
   void tick(uint32_t nowMs);          // NetTask thread
+  // Asks the network task to open the portal.
   void requestOpen() { _reqOpen.store(true); }    // any task
+  // Asks the network task to close the portal.
   void requestClose() { _reqClose.store(true); }  // any task
+  // True while the setup access point is open.
   bool active() const { return _active.load(); }
+  // The setup code shown while the portal is open.
   const char* code() const { return _codeText; }  // 6 digits, valid while active()
 
 private:

@@ -11,6 +11,7 @@ namespace obs {
 
 // Pure framing helpers (also used by the fake broker in the tests).
 void wsEncodeFrame(uint8_t opcode, const uint8_t* payload, size_t len, bool mask, uint32_t maskKey, std::vector<uint8_t>& out);
+// One WebSocket frame.
 struct WsFrame { uint8_t opcode = 0; bool fin = true; bool masked = false; std::vector<uint8_t> payload; };
 // Returns true and removes the frame from buf when a whole frame is present. Unmasks if needed.
 // A frame that announces more than maxPayload bytes is refused as soon as its header is complete: *tooBig
@@ -18,6 +19,7 @@ struct WsFrame { uint8_t opcode = 0; bool fin = true; bool masked = false; std::
 bool wsDecodeFrame(std::vector<uint8_t>& buf, WsFrame& out, bool* tooBig = nullptr, size_t maxPayload = (1u << 20));
 std::string wsAcceptFor(const std::string& key);
 
+// MQTT byte stream carried over WebSocket.
 class WsTransport : public Transport {
 public:
   // inner and rng must outlive this object.
@@ -31,6 +33,7 @@ public:
   void close() override;
   bool failure(LinkDiag& out) override;
   FailStage progress() override;
+  // Connect time of the inner transport.
   uint32_t connectMs() override { return in_->connectMs(); }
 
   static constexpr size_t kTxCap = 8192;
@@ -46,6 +49,7 @@ private:
   Transport* in_;
   RandomSource* rng_;
   std::string host_, path_, key_;
+  // Steps of the WebSocket connection.
   enum class Phase : uint8_t { Idle, TcpConnecting, Upgrading, Open, Failed, Closed } phase_ = Phase::Idle;
   std::vector<uint8_t> tx_;
   size_t txOff_ = 0;

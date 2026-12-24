@@ -17,8 +17,10 @@ namespace glue {
 
 // Heap needed to even try a TLS connect (mbedTLS needs two 16 KB record buffers plus the handshake).
 constexpr uint32_t kMinHeapForTls = 56 * 1024;
+// Largest free block needed for a plain broker connection.
 constexpr uint32_t kMinHeapForPlain = 12 * 1024;
 
+// Observer figures for status and telemetry.
 struct ObserverSnapshot {
   bool active = false;          // a publisher exists (at least one broker slot is configured)
   uint8_t slotState[obs::kMaxSlots] = {0, 0, 0, 0};  // obs::SlotState
@@ -29,6 +31,7 @@ struct ObserverSnapshot {
   uint32_t slotQueued[obs::kMaxSlots] = {0, 0, 0, 0}, slotLastPublishS[obs::kMaxSlots] = {0, 0, 0, 0};
 };
 
+// Connects the publisher library to the device: keys, clock, random numbers, transports and status.
 class ObserverGlue : public obs::Signer,
                      public obs::ClockSource,
                      public obs::RandomSource,
@@ -47,10 +50,12 @@ public:
   // Last failure of a broker slot (stage, code, detail), refreshed once a second by tick(). Never null for i < kMaxSlots.
   const obs::SlotDiag& slotDiag(int i) const { return _diag[i]; }
 
+  // The node's public key.
   // obs::Signer
   const uint8_t* publicKey() const override { return _mesh->self_id.pub_key; }
   void sign(uint8_t out[64], const uint8_t* msg, size_t len) override;
   bool verify(const uint8_t sig[64], const uint8_t* msg, size_t len) override;
+  // True when the clock is set from NTP.
   // obs::ClockSource
   bool synced() const override { return _net->clockSynced(); }
   uint32_t unixSeconds() const override;

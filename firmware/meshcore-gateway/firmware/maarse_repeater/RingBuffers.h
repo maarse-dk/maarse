@@ -19,6 +19,7 @@ namespace maarse {
 
 static const int RING_MAX_FRAME = 255;
 
+// A frame with its signal figures.
 struct RxTapEntry {
   float snr;
   float rssi;
@@ -26,11 +27,14 @@ struct RxTapEntry {
   uint8_t raw[RING_MAX_FRAME];
 };  // about 264 bytes
 
+// A frame waiting to be injected.
 struct InjectEntry {
   uint16_t len;
   uint8_t raw[RING_MAX_FRAME];
 };
 
+// Ring of N entries (a power of two) for one producer and one consumer; the producer never waits and
+// drops the oldest entry when full.
 template <typename T, uint32_t N>
 class DropOldestRing {
   static_assert((N & (N - 1)) == 0, "N must be a power of two");
@@ -75,13 +79,19 @@ public:
     }
   }
 
+  // Entries waiting.
   uint32_t size() const { return _head.load() - _tail.load(); }
+  // Entries dropped by the producer.
   uint32_t dropped() const { return _dropped.load(); }
+  // Entries pushed.
   uint32_t pushed() const { return _pushed.load(); }
+  // Entries popped.
   uint32_t popped() const { return _popped.load(); }
 };
 
+// Ring of 16 received frames.
 typedef DropOldestRing<RxTapEntry, 16> RxTapRing;
+// Ring of 8 frames to inject.
 typedef DropOldestRing<InjectEntry, 8> InjectRing;
 // E1: frames that went on air (observer "tx" packets); snr/rssi are unused (0).
 typedef DropOldestRing<RxTapEntry, 8> TxTapRing;
@@ -93,17 +103,21 @@ typedef DropOldestRing<RxTapEntry, 8> TxTapRing;
 class InjectReportRing {
   static const int N = 16;
   enum : uint8_t { Free = 0, Pending = 1, Sent = 2 };
+  // One remembered packet: hash, time and state.
   struct E { uint64_t h; uint32_t t; uint8_t st; };
   E _e[N];
   uint8_t _next = 0;
 
 public:
+  // Marks every entry free.
   InjectReportRing() { for (int i = 0; i < N; i++) _e[i] = E{0, 0, Free}; }
+  // Turns the first 8 bytes of a packet hash into one number.
   static uint64_t fold(const uint8_t* hash8) {
     uint64_t v;
     memcpy(&v, hash8, 8);
     return v;
   }
+  // Remembers an injected packet as pending, overwriting the oldest slot.
   void add(uint64_t h, uint32_t nowMs = 0) {
     _e[_next] = E{h, nowMs, Pending};
     _next = (_next + 1) % N;
@@ -130,6 +144,7 @@ public:
     }
     return n;
   }
+  // Counts the entries still waiting for a report.
   int pending() const {
     int n = 0;
     for (int i = 0; i < N; i++) if (_e[i].st == Pending) n++;

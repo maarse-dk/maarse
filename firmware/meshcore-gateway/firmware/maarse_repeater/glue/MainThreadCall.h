@@ -17,8 +17,10 @@
 namespace maarse {
 namespace glue {
 
+// Queue of functions other tasks want run on the main loop task.
 class MainThreadCall {
 public:
+  // The function type of a queued job.
   typedef std::function<void()> Fn;
 
   // Other task: queue `fn`, wait until the loop has run it. False when the loop did not pick it up
@@ -80,8 +82,11 @@ public:
   }
 
 private:
+  // States of a job.
   enum { kQueued = 0, kRunning = 1, kDone = 2, kCancelled = 3 };
+  // A queued function with its state, flash flag and queue time.
   struct Job { Fn fn; std::atomic<int> state{kQueued}; bool flash = false; uint32_t queuedAt = 0; };
+  // Adds a job under the lock; with 16 queued the oldest is discarded.
   void push(std::shared_ptr<Job> j) {
     std::lock_guard<std::mutex> g(_m);
     if (_q.size() >= 16) _q.pop_front();  // never grows without bound (a dropped job is a cancelled wait)

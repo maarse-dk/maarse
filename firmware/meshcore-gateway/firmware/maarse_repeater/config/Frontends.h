@@ -17,6 +17,7 @@ namespace cfg {
 // handle() returns false when the line is not ours: the caller forwards it to the upstream CLI.
 class SerialFront {
 public:
+  // Keeps the configuration service and the radio trial.
   SerialFront(ConfigService& cfg, RadioTrial& trial) : cfg_(cfg), trial_(trial) {}
   bool handle(const std::string& line, uint32_t nowMs, std::string& reply);
 
@@ -25,6 +26,7 @@ private:
   RadioTrial& trial_;
 };
 
+// One HTTP request as the router sees it.
 struct HttpRequest {
   std::string method, path, body;
   std::string clientIp;       // peer address as text; the lock-out after wrong PINs is kept per client
@@ -32,6 +34,7 @@ struct HttpRequest {
   std::vector<std::pair<std::string, std::string>> headers;
   std::string header(const std::string& name) const;  // case-insensitive
 };
+// One HTTP response: status, type and body.
 struct HttpResponse {
   int status = 200;
   std::string contentType = "application/json";
@@ -48,6 +51,7 @@ struct HttpResponse {
 // can sniff the LAN can read it. Use it on a network you trust, or switch the API off.
 class HttpApi {
 public:
+  // Keeps the configuration service, radio trial and device hooks.
   HttpApi(ConfigService& cfg, RadioTrial& trial, DeviceHooks& hooks) : cfg_(cfg), trial_(trial), hooks_(hooks) {}
   HttpResponse handle(const HttpRequest& req);
   static bool constantTimeEquals(const std::string& a, const std::string& b);
@@ -56,6 +60,7 @@ private:
   ConfigService& cfg_;
   RadioTrial& trial_;
   DeviceHooks& hooks_;
+  // Wrong-PIN count and lock of one client address.
   struct Client {
     std::string ip;
     int failures = 0;

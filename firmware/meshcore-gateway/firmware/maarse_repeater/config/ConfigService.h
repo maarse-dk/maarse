@@ -18,8 +18,10 @@ constexpr const char* kConfigPath = "/maarse.json";
 constexpr const char* kConfigTmpPath = "/maarse.json.tmp";
 constexpr const char* kMask = "********";
 
+// One requested change: key and value.
 struct Change { std::string key, value; };
 
+// Outcome of a change: ok, the error, whether a reboot is needed and how many were applied.
 struct Result {
   bool ok = false;
   std::string error;     // "<key>: <reason>" on failure
@@ -27,8 +29,10 @@ struct Result {
   int applied = 0;
 };
 
+// Reads and writes all settings, own ones in /maarse.json and the repeater's through its CLI.
 class ConfigService {
 public:
+  // Keeps the file store and the repeater access.
   ConfigService(FileStore& fs, MeshPrefs& mesh) : fs_(fs), mesh_(mesh) {}
 
   // Reads /maarse.json. A missing file means defaults. A corrupt file is reported and ignored
@@ -54,6 +58,7 @@ public:
   std::string maarseValue(const std::string& key) const;
 
 private:
+  // A validated change: the setting and its canonical value.
   struct Expanded { const Setting* s; std::string canon; };
   bool expand(const std::vector<Change>& in, std::vector<Expanded>& out, std::string& err) const;
   static std::string serialize(const std::map<std::string, std::string>& m);
@@ -66,7 +71,9 @@ private:
 // "Trial radio change with automatic revert" on top of upstream tempradio (see stage-d-report.md).
 class RadioTrial {
 public:
+  // Whether a radio trial is running.
   enum class State { Idle, Pending };
+  // Keeps the configuration service and the repeater access.
   RadioTrial(ConfigService& cfg, MeshPrefs& mesh) : cfg_(cfg), mesh_(mesh) {}
 
   // spec = "f,bw,sf,cr" or "f,bw,sf,cr,tx"; seconds 30..3600 (upstream counts whole minutes: rounded up).

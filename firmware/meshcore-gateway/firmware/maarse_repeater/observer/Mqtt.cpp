@@ -4,11 +4,14 @@ namespace maarse {
 namespace obs {
 namespace mqtt {
 
+// Appends a 16 bit number, high byte first.
 static void putU16(std::vector<uint8_t>& o, uint16_t v) { o.push_back(uint8_t(v >> 8)); o.push_back(uint8_t(v)); }
+// Appends a length prefixed string.
 static void putStr(std::vector<uint8_t>& o, const std::string& s) {
   putU16(o, uint16_t(s.size()));
   o.insert(o.end(), s.begin(), s.end());
 }
+// Appends the first byte and the remaining length.
 static void putHeader(std::vector<uint8_t>& out, uint8_t b0, size_t remaining) {
   out.push_back(b0);
   do {
@@ -19,6 +22,7 @@ static void putHeader(std::vector<uint8_t>& out, uint8_t b0, size_t remaining) {
   } while (remaining);
 }
 
+// Builds a CONNECT packet with optional will, user name and password.
 void encodeConnect(const ConnectOptions& c, std::vector<uint8_t>& out) {
   std::vector<uint8_t> b;
   putStr(b, "MQTT");
@@ -38,6 +42,7 @@ void encodeConnect(const ConnectOptions& c, std::vector<uint8_t>& out) {
   out.insert(out.end(), b.begin(), b.end());
 }
 
+// Builds a PUBLISH packet.
 void encodePublish(const std::string& topic, const std::string& payload, uint8_t qos, bool retain, bool dup, uint16_t id,
                    std::vector<uint8_t>& out) {
   std::vector<uint8_t> b;
@@ -48,12 +53,18 @@ void encodePublish(const std::string& topic, const std::string& payload, uint8_t
   putHeader(out, b0, b.size());
   out.insert(out.end(), b.begin(), b.end());
 }
+// Builds a PUBACK.
 void encodePubAck(uint16_t id, std::vector<uint8_t>& out) { putHeader(out, PUBACK << 4, 2); putU16(out, id); }
+// Builds a PINGREQ.
 void encodePingReq(std::vector<uint8_t>& out) { putHeader(out, PINGREQ << 4, 0); }
+// Builds a PINGRESP.
 void encodePingResp(std::vector<uint8_t>& out) { putHeader(out, PINGRESP << 4, 0); }
+// Builds a DISCONNECT.
 void encodeDisconnect(std::vector<uint8_t>& out) { putHeader(out, DISCONNECT << 4, 0); }
+// Builds a CONNACK with a return code.
 void encodeConnAck(uint8_t rc, std::vector<uint8_t>& out) { putHeader(out, CONNACK << 4, 2); out.push_back(0); out.push_back(rc); }
 
+// Takes the next whole packet out of the buffer; a bad or too large length sets the error state.
 bool Decoder::next(Packet& p) {
   if (error_ || buf_.size() < 2) return false;
   size_t mult = 1, rem = 0, i = 1;
@@ -73,6 +84,7 @@ bool Decoder::next(Packet& p) {
   return true;
 }
 
+// Reads a length prefixed string and advances the position.
 static bool getStr(const std::vector<uint8_t>& b, size_t& pos, std::string& s) {
   if (pos + 2 > b.size()) return false;
   size_t n = (size_t(b[pos]) << 8) | b[pos + 1];
@@ -83,6 +95,7 @@ static bool getStr(const std::vector<uint8_t>& b, size_t& pos, std::string& s) {
   return true;
 }
 
+// Parses a CONNECT packet.
 bool parseConnect(const Packet& p, ConnectOptions& c) {
   if (p.type != CONNECT) return false;
   size_t pos = 0;
@@ -105,6 +118,7 @@ bool parseConnect(const Packet& p, ConnectOptions& c) {
   return true;
 }
 
+// Parses a PUBLISH packet.
 bool parsePublish(const Packet& p, PublishInfo& o) {
   if (p.type != PUBLISH) return false;
   o.qos = (p.flags >> 1) & 3;
@@ -121,26 +135,31 @@ bool parsePublish(const Packet& p, PublishInfo& o) {
   return true;
 }
 
+// Queues a CONNECT and flushes.
 bool Client::sendConnect(const ConnectOptions& o) {
   if (tx_.size() - txOff_ > kTxCap) return false;
   encodeConnect(o, tx_);
   flush();
   return true;
 }
+// Queues a PUBLISH and flushes.
 bool Client::sendPublish(const std::string& topic, const std::string& payload, uint8_t qos, bool retain, bool dup, uint16_t id) {
   if (tx_.size() - txOff_ > kTxCap) return false;
   encodePublish(topic, payload, qos, retain, dup, id, tx_);
   flush();
   return true;
 }
+// Queues a PINGREQ and flushes.
 bool Client::sendPing() {
   if (tx_.size() - txOff_ > kTxCap) return false;
   encodePingReq(tx_);
   flush();
   return true;
 }
+// Queues a DISCONNECT and flushes.
 void Client::sendDisconnect() { encodeDisconnect(tx_); flush(); }
 
+// Writes as much queued data as the transport takes.
 void Client::flush() {
   if (!t_) return;
   while (txOff_ < tx_.size()) {
@@ -151,6 +170,8 @@ void Client::flush() {
   if (txOff_ == tx_.size()) { tx_.clear(); txOff_ = 0; }
 }
 
+// Flushes, reads what is waiting and returns the event of at most one packet; ignored packet types
+// give None.
 Client::Result Client::poll() {
   Result r;
   if (!t_) return r;

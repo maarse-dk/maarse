@@ -28,12 +28,15 @@ struct PacketView {
   uint8_t advertKey[32] = {0};
 };
 
+// Decodes raw frames for publishing.
 class PacketDecoder {
 public:
+  // Allows deletion through the interface.
   virtual ~PacketDecoder() {}
   virtual bool decode(const uint8_t* raw, size_t len, PacketView& out) = 0;
 };
 
+// A wall clock instant.
 struct Stamp {  // wall-clock instant
   uint32_t unixSecs = 0;
   uint32_t micros = 0;
@@ -42,15 +45,18 @@ std::string isoTimestamp(const Stamp& t);  // 2024-01-01T12:00:00.000000+00:00
 std::string timeOfDay(const Stamp& t);     // 12:00:00
 std::string dateDmy(const Stamp& t);       // 01/01/2024
 
+// Name and id of this observer.
 struct Origin {
   std::string name;    // "origin"
   std::string id;      // "origin_id": public key, uppercase hex
 };
 
+// Figures of the status message; values below the minimum mean not known.
 struct StatusStats {
   int batteryMv = -1, uptimeSecs = -1, packetsSent = -1, packetsReceived = -1, errors = -1, queueLen = -1;
   int noiseFloor = -999, txAirSecs = -1, rxAirSecs = -1, recvErrors = -1, internalHeap = -1;
 };
+// The identity fields of the status message.
 struct StatusInfo {
   std::string model, firmwareVersion, radio, clientVersion;
   std::string repeat;  // "on"/"off", empty = omitted
@@ -63,6 +69,7 @@ std::string buildPacketJson(const Origin&, const Stamp&, bool isTx, const uint8_
                             float snr, int rssi, float score);
 std::string buildRawJson(const Origin&, const Stamp&, const uint8_t* raw, size_t rawLen);
 
+// One neighbour in the neighbours message.
 struct NeighborEntry {
   std::string pubkeyHex;
   float snr = 0;

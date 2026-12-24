@@ -17,14 +17,18 @@ namespace glue {
 // Six-digit code shown on the display. Five wrong tries replace it with a new one.
 class SetupCode {
 public:
+  // Outcome of a setup code check.
   enum class Verdict { Ok, Wrong, Renewed };
+  // Makes a new six digit code from a random number and clears the failures.
   void renew(uint32_t random) {
     char b[8];
     snprintf(b, sizeof b, "%06lu", (unsigned long)(random % 1000000u));
     code_ = b;
     failures_ = 0;
   }
+  // The current code.
   const std::string& code() const { return code_; }
+  // Checks a given code; the fifth wrong one replaces it.
   // `freshRandom` is only used when the code has to be replaced.
   Verdict check(const std::string& given, uint32_t freshRandom) {
     if (!code_.empty() && given.size() == code_.size() && constantEq(given, code_)) { failures_ = 0; return Verdict::Ok; }
@@ -33,6 +37,7 @@ public:
   }
 
 private:
+  // Compares two strings without stopping at the first difference.
   static bool constantEq(const std::string& a, const std::string& b) {
     unsigned d = 0;
     for (size_t i = 0; i < a.size() && i < b.size(); i++) d |= (unsigned char)a[i] ^ (unsigned char)b[i];
@@ -46,8 +51,11 @@ private:
 // not a click (the upstream long press powers the board off, so a long press must never count).
 class ClickPattern {
 public:
+  // Sets the number of clicks, the window and the longest press that still counts.
   ClickPattern(int clicks = 5, uint32_t windowMs = 4000, uint32_t maxPressMs = 700)
       : clicks_(clicks), windowMs_(windowMs), maxPressMs_(maxPressMs) {}
+  // Counts short presses of at least 20 ms; true once when enough came within the window. A long press
+  // starts over.
   // Call every pass with the raw (debounced by the caller or not) button level. True once when the gesture completes.
   bool feed(bool pressed, uint32_t nowMs) {
     if (pressed && !down_) { down_ = true; downAt_ = nowMs; }
@@ -75,10 +83,15 @@ private:
 // after it opened.
 class PortalWindow {
 public:
+  // Sets the idle and longest open times in milliseconds.
   PortalWindow(uint32_t idleMs = 10 * 60000u, uint32_t maxMs = 30 * 60000u) : idle_(idleMs), max_(maxMs) {}
+  // Opens the window.
   void open(uint32_t nowMs) { open_ = true; opened_ = nowMs; activity_ = nowMs; }
+  // Notes activity, which extends the idle time.
   void touch(uint32_t nowMs) { activity_ = nowMs; }
+  // Closes the window.
   void close() { open_ = false; }
+  // True while the window is open.
   bool isOpen() const { return open_; }
   // Returns true when the window just expired (and closes it).
   bool expired(uint32_t nowMs) {
@@ -92,6 +105,7 @@ private:
   bool open_ = false;
 };
 
+// Escapes HTML special characters and drops control characters below 0x20.
 inline std::string htmlEscape(const std::string& in) {
   std::string o;
   for (unsigned char c : in) {
@@ -107,6 +121,7 @@ inline std::string htmlEscape(const std::string& in) {
   return o;
 }
 
+// Removes leading and trailing spaces and control characters.
 inline std::string trimCopy(const std::string& s) {
   size_t a = 0, b = s.size();
   while (a < b && (unsigned char)s[a] <= ' ') a++;

@@ -11,6 +11,7 @@
 namespace maarse {
 namespace obs {
 
+// The claims of the token.
 struct JwtClaims {
   std::string audience;
   uint32_t issuedAt = 0;

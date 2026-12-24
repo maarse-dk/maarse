@@ -26,6 +26,7 @@ namespace {
 
 std::atomic<bool> g_connecting{false};  // one broker connect (TLS handshake) at a time
 
+// What one connect worker is given and what it reports back.
 struct ConnectJob {
   std::string host;
   uint16_t port = 0;
@@ -49,6 +50,8 @@ public:
   int hsState = -1;
   bool captured = false;
   unsigned freeHeap = 0, maxBlock = 0, minHeap = 0;
+  // Saves the certificate verify flags, handshake step and heap figures of a failed handshake before
+  // stopping.
   void stop() override {
     if (!captured && _lastError != 0 && sslclient) {
       captured = true;
@@ -60,9 +63,11 @@ public:
     }
     WiFiClientSecure::stop();
   }
+  // The last TLS library error.
   int lastErr() const { return _lastError; }
 };
 
+// Name of a TLS handshake step.
 const char* hsStateName(int s) {
   switch (s) {
     case MBEDTLS_SSL_HELLO_REQUEST: return "start";
@@ -87,6 +92,8 @@ const char* hsStateName(int s) {
 char g_errText[64];
 char g_verifyText[192];
 
+// Turns a failed TLS connect into a diagnosis: handshake timeout, TCP failure, rejected certificate or
+// a library error.
 void describeTlsFailure(ConnectJob& job, DiagSecure& s, uint32_t elapsedMs) {
   const int err = s.lastErr();
   const unsigned mag = (unsigned)(err < 0 ? -err : err);
@@ -118,6 +125,8 @@ void describeTlsFailure(ConnectJob& job, DiagSecure& s, uint32_t elapsedMs) {
   }
 }
 
+// FreeRTOS task for one broker connect: DNS, then TCP or TLS with the built-in certificate bundle. It
+// reports through the job, drops the client when abandoned and deletes itself.
 void connectWorker(void* arg) {
   std::shared_ptr<ConnectJob> job = *static_cast<std::shared_ptr<ConnectJob>*>(arg);
   delete static_cast<std::shared_ptr<ConnectJob>*>(arg);
@@ -169,8 +178,10 @@ void connectWorker(void* arg) {
 // short-lived task; read/write are called from the NetTask thread afterwards.
 class WifiTransport : public obs::Transport {
 public:
+  // Closes the connection.
   ~WifiTransport() override { close(); }
 
+  // Starts a new connection attempt, closing the old one.
   bool open(const char* host, uint16_t port, bool tls) override {
     close();
     _job = std::make_shared<ConnectJob>();
@@ -186,6 +197,7 @@ public:
     return true;
   }
 
+  // The link state; takes over the client once the worker has connected.
   obs::LinkState state() override {
     if (_closed) return obs::LinkState::Closed;
     if (_failed) return obs::LinkState::Failed;
@@ -207,12 +219,14 @@ public:
     return obs::LinkState::Open;
   }
 
+  // Writes to the open connection.
   size_t write(const uint8_t* data, size_t len) override {
     if (!_client || len == 0) return 0;
     const size_t n = _client->write(data, len);
     return n;
   }
 
+  // Reads what is waiting, at most cap bytes.
   size_t read(uint8_t* buf, size_t cap) override {
     if (!_client) return 0;
     int avail = _client->available();
@@ -222,17 +236,21 @@ public:
     return n > 0 ? (size_t)n : 0;
   }
 
+  // Copies the diagnosis of the last failure.
   bool failure(obs::LinkDiag& out) override {
     if (_diag.stage == obs::FailStage::None) return false;
     out = _diag;
     return true;
   }
+  // The stage a pending connect is in.
   obs::FailStage progress() override {
     if (_job && _started && _job->phase.load() == 1) return obs::FailStage::Dns;
     return (_job && _job->tls) ? obs::FailStage::Tls : obs::FailStage::Tcp;
   }
+  // How long the last connect took, in milliseconds.
   uint32_t connectMs() override { return _connectMs; }
 
+  // Closes the connection; a running worker is told to clean up.
   void close() override {
     if (_job && !_client) _job->abandoned.store(true);  // worker (if any) cleans up after itself
     if (_client) { _client->stop(); _client.reset(); }
@@ -241,6 +259,8 @@ public:
   }
 
 private:
+  // Starts the connect worker when there is heap for it and no other connect is running; otherwise it
+  // is tried again later or fails.
   void tryStart() {
     const uint32_t need = _job->tls ? kMinHeapForTls : kMinHeapForPlain;
     if (ESP.getMaxAllocHeap() < need) {  // heap gate: refuse instead of risking the repeater
@@ -276,32 +296,39 @@ private:
 
 }  // namespace
 
+// Makes a new Wi-Fi transport for a broker.
 std::unique_ptr<obs::Transport> ObserverGlue::createStream() { return std::unique_ptr<obs::Transport>(new WifiTransport()); }
 
 // -------------------------------------------------------------------------------- identity, clock, random
 
+// Signs with the node's identity key.
 void ObserverGlue::sign(uint8_t out[64], const uint8_t* msg, size_t len) { _mesh->self_id.sign(out, msg, (int)len); }
 
+// Checks a signature of the node's identity key.
 bool ObserverGlue::verify(const uint8_t sig[64], const uint8_t* msg, size_t len) {
   return _mesh->self_id.verify(sig, msg, (int)len);
 }
 
+// Unix time in seconds.
 uint32_t ObserverGlue::unixSeconds() const {
   struct timeval tv;
   gettimeofday(&tv, nullptr);
   return (uint32_t)tv.tv_sec;
 }
 
+// Microseconds within the current second.
 uint32_t ObserverGlue::microsOfSecond() const {
   struct timeval tv;
   gettimeofday(&tv, nullptr);
   return (uint32_t)tv.tv_usec;
 }
 
+// A hardware random number.
 uint32_t ObserverGlue::next32() { return esp_random(); }
 
 // -------------------------------------------------------------------------------- status message
 
+// Fills the status message: device, radio settings and counters.
 void ObserverGlue::fill(obs::StatusInfo& out) {
   NodePrefs* p = _mesh->getNodePrefs();
   out.model = board.getManufacturerName();
@@ -328,17 +355,20 @@ void ObserverGlue::fill(obs::StatusInfo& out) {
 
 // -------------------------------------------------------------------------------- lifecycle
 
+// The single observer glue.
 ObserverGlue& ObserverGlue::instance() {
   static ObserverGlue g;
   return g;
 }
 
+// True when MQTT is on and at least one broker slot is enabled.
 bool anySlotEnabled(const obs::ObserverConfig& c) {
   if (!c.enabled) return false;
   for (int i = 0; i < obs::kMaxSlots; i++) if (c.slots[i].enabled()) return true;
   return false;
 }
 
+// Keeps mesh and network task, registers the frame observers and applies the first configuration.
 void ObserverGlue::begin(MaarseMesh& mesh, net::NetTask& net, const obs::ObserverConfig& initial) {
   _mesh = &mesh;
   _net = &net;
@@ -348,12 +378,14 @@ void ObserverGlue::begin(MaarseMesh& mesh, net::NetTask& net, const obs::Observe
   requestReconfigure(initial);
 }
 
+// Stores a new configuration for the network task to apply; safe from any task.
 void ObserverGlue::requestReconfigure(const obs::ObserverConfig& c) {
   std::lock_guard<std::mutex> g(_lock);
   _pending = c;
   _hasPending.store(true);
 }
 
+// Drops the publisher and all connections and builds a new one when a broker is configured.
 void ObserverGlue::applyPending() {
   obs::ObserverConfig c;
   {
@@ -382,18 +414,22 @@ void ObserverGlue::applyPending() {
   Serial.println("[obs] publisher configured");
 }
 
+// Prints a publisher log line.
 void ObserverGlue::logLine(void*, const char* line) { Serial.println(line); }
 
+// Passes a received frame to the publisher.
 void ObserverGlue::onRx(const RxTapEntry& e, void* self) {
   auto* g = static_cast<ObserverGlue*>(self);
   if (g->_pub) g->_pub->onPacket(false, e.raw, e.len, e.snr, (int)e.rssi, 0.0f);
 }
 
+// Passes a sent frame to the publisher.
 void ObserverGlue::onTx(const RxTapEntry& e, void* self) {
   auto* g = static_cast<ObserverGlue*>(self);
   if (g->_pub) g->_pub->onPacket(true, e.raw, e.len, 0.0f, obs::kRssiUnknown, 0.0f);
 }
 
+// Applies a waiting configuration, runs the publisher and refreshes the snapshot once a second.
 void ObserverGlue::tick(uint32_t nowMs) {
   if (_hasPending.load()) applyPending();
   if (!_pub) return;
@@ -419,6 +455,7 @@ void ObserverGlue::tick(uint32_t nowMs) {
   }
 }
 
+// A copy of the last snapshot; it is read without a lock.
 ObserverSnapshot ObserverGlue::snapshot() const { return _snap; }
 
 }  // namespace glue

@@ -4,6 +4,7 @@
 namespace maarse {
 namespace obs {
 
+// Splits a broker URL into scheme, host, port and path, with default ports per scheme.
 bool parseBrokerUrl(const std::string& url, BrokerUrl& o, uint16_t defaultPort) {
   std::string rest = url;
   size_t sp = rest.find("://");
@@ -46,6 +47,7 @@ bool parseBrokerUrl(const std::string& url, BrokerUrl& o, uint16_t defaultPort) 
   return !o.host.empty();
 }
 
+// Fills the placeholders of a topic pattern; unknown ones stay.
 std::string expandTopic(const std::string& t, const std::string& iata, const std::string& device,
                         const std::string& type, const std::string& token) {
   std::string out;

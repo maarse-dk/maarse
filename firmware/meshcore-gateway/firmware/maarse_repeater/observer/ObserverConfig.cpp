@@ -5,11 +5,13 @@
 namespace maarse {
 namespace obs {
 
+// Reads on, off, true, false, 1 or 0.
 static bool parseBool(const std::string& v, bool& o) {
   if (v == "on" || v == "1" || v == "true") { o = true; return true; }
   if (v == "off" || v == "0" || v == "false") { o = false; return true; }
   return false;
 }
+// Reads a whole number up to a maximum.
 static bool parseUint(const std::string& v, uint32_t maxV, uint32_t& o, int base = 10) {
   if (v.empty()) return false;
   char* e = nullptr;
@@ -19,6 +21,7 @@ static bool parseUint(const std::string& v, uint32_t maxV, uint32_t& o, int base
   return true;
 }
 
+// Applies one set key to the observer settings.
 bool applyObserverSet(ObserverConfig& c, const std::string& key, const std::string& val, std::string* err) {
   auto fail = [&](const char* m) { if (err) *err = m; return false; };
   bool b;
