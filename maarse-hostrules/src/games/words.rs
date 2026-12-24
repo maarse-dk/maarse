@@ -998,18 +998,24 @@ impl Words {
             PASS => (Some(Act::Pass), 0, vec![], None, 0),
             SWAP => {
                 let c = *body.first().ok_or(bad)?;
-                if c == 0 || c as usize > RACK || self.bagn[p as usize] < SWAP_MIN {
+                if c == 0 || c > self.rl[p as usize] || self.bagn[p as usize] < SWAP_MIN {
                     return Err(bad);
                 }
                 (Some(Act::Swap(c)), 0, vec![], None, 1)
             }
             PLAY => {
                 let n = *body.first().ok_or(bad)? as usize;
-                if n == 0 || n > RACK {
+                // No more tiles than the sender holds: `after` takes them off the rack count.
+                if n == 0 || n > RACK || n > self.rl[p as usize] as usize {
                     return Err(bad);
                 }
                 let tiles = body.get(1..1 + 2 * n).ok_or(bad)?;
                 let put: Vec<Put> = tiles.chunks(2).map(|c| (c[0] as usize, c[1] & !BLANK_FLAG, c[1] & BLANK_FLAG != 0)).collect();
+                // The letter byte comes from the other side: it must name a letter before it is
+                // used as an index (a blank carries the letter it stands for).
+                if put.iter().any(|t| t.1 >= lang.blank()) {
+                    return Err(bad);
+                }
                 let list = list_for(lang).ok_or("There is no word list for this language")?;
                 let kinds = self.put_kinds(&put)?;
                 if !self.within_bag(p, &kinds) {

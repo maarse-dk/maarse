@@ -337,6 +337,40 @@ fn moves_that_break_the_rules_are_ignored_and_change_nothing() {
     assert!(g[0].compose(CTX, 0, "pass", &mut |_| {}).is_err(), "not our turn");
 }
 
+/// A letter byte that names no letter is refused, not used as an index.
+#[test]
+fn a_letter_byte_out_of_range_is_refused() {
+    let mut g = start("test");
+    let m = g[0].compose(CTX, 0, "pass", &mut |_| {}).unwrap();
+    let before = serde_json::to_string(&g[1]).unwrap();
+    let blank = lang_by_code(0).unwrap().blank();
+    for letter in [blank, 0x3f, 0x7f, blank | BLANK_FLAG, 0xff] {
+        let mut bad = m[..fair::LINK].to_vec();
+        bad.extend([PLAY, 1, CENTRE as u8, letter]);
+        assert!(g[1].apply(CTX, 0, &bad).is_err(), "letter byte {letter:#x}");
+    }
+    assert_eq!(before, serde_json::to_string(&g[1]).unwrap(), "nothing changed");
+}
+
+/// A play or swap of more tiles than the sender's rack holds is refused.
+#[test]
+fn more_tiles_than_the_rack_holds_are_refused() {
+    let mut g = start("test");
+    let m = g[0].compose(CTX, 0, "pass", &mut |_| {}).unwrap();
+    g[1].rl[0] = 2;
+    let l = lang_by_code(0).unwrap();
+    let mut play = m[..fair::LINK].to_vec();
+    play.extend([PLAY, 3]);
+    for (i, c) in "ATE".chars().enumerate() {
+        play.extend([(CENTRE + i) as u8, l.index(c).unwrap()]);
+    }
+    assert!(g[1].apply(CTX, 0, &play).is_err());
+    let mut swap = m[..fair::LINK].to_vec();
+    swap.extend([SWAP, 3]);
+    assert!(g[1].apply(CTX, 0, &swap).is_err());
+    assert_eq!(g[1].rl[0], 2);
+}
+
 #[test]
 fn we_cannot_play_tiles_we_do_not_hold_or_swap_a_small_bag() {
     let mut g = start("test");
