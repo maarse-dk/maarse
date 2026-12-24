@@ -1362,7 +1362,7 @@ maarse-host/src/gateway_firmware.rs	tests::uploads_are_checked_and_limited	1	fun
 maarse-host/src/gateway_firmware.rs	tests::use_test_key	1	function	ca8a17236afd	2c21bcde96f6	read	hostC		not needed	Makes the test key the release key
 maarse-host/src/gateway_firmware.rs	tests::wait_until	1	function	c17b0848b87d	affd30fc5c03	read	hostC		not needed	Waits until a condition holds or panics
 maarse-host/src/gateway_firmware.rs	tests::write_hybrid	1	function	786650011c63	fe7519393aba	read	hostC		not needed	Writes the status file of a hybrid gateway
-maarse-host/src/gateway_firmware.rs	update	1	function	2cea34caba10	1345508e3de7	read	checker-hostU		comment
+maarse-host/src/gateway_firmware.rs	update	1	function	2cea34caba10	1345508e3de7	checked	checker-hostU	checker-hostV	comment
 maarse-host/src/gateway_firmware.rs	upload	1	function	7ff3d26599b9	49e85a9da997	checked	hostC	checker-hostO	comment
 maarse-host/src/gateway_firmware.rs	ver	1	function	49268b2ea4e9	a2b01a2af861	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	verdict	1	function	ee7e078ffb42	c73eb88ea176	checked	hostC	checker-hostK	comment
@@ -1730,7 +1730,7 @@ maarse-host/src/hub/mod.rs	HUB	1	const	0e3e80327dcb	78c9b3c77073	checked	hostC	c
 maarse-host/src/hub/mod.rs	Hub	1	type	d364933a7e43	5b423cdf2833	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::accept	1	function	371376a4da00	2f5f4fd99205	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::command_target	1	function	d5ee1f1a109a	a5339f165e55	checked	hostC	checker-hostP	comment
-maarse-host/src/hub/mod.rs	Hub::connect	1	function	eca08ed06686	af6dfcc421e4	read	checker-hostU		comment
+maarse-host/src/hub/mod.rs	Hub::connect	1	function	eca08ed06686	af6dfcc421e4	checked	checker-hostU	checker-hostV	comment
 maarse-host/src/hub/mod.rs	Hub::disconnect	1	function	7c7642af4c81	d6ebb7ff69ff	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::graph	1	function	d97260bf1230	c05b15c5f67c	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::history_bytes	1	function	b919f511867f	68880812fec2	checked	hostC	checker-hostP	comment
