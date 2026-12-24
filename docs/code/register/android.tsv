@@ -4292,93 +4292,93 @@ android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	boardName	1	functio
 android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	copyKey	1	function	6aac1ec3f714	33ddac1c50e5	checked	reader-andD	checker-andH	comment
 android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	<top>	1	top	c7608680e092	ca6acdd23355	checked	reader-andD	checker-andH	not needed
 android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	FoundRow	1	function	162ad7c33e5e	b1b8f17c9bb8	checked	reader-andD	checker-andH	not needed
-android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	Stat	1	function	e0e715e14eda	5dc370409f0a	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	WarFoundCard	1	function	ced21227ce3f	2068b611930e	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	WarFoundPage	1	function	6bc2590d7209	fe2faa1bec5a	read	reader-andD		comment
+android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	Stat	1	function	e0e715e14eda	5dc370409f0a	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	WarFoundCard	1	function	ced21227ce3f	2068b611930e	listed	reader-andD	checker-andI	comment	false: On the Wardriving page: the first few repeaters found on the trip, and the way t (line 74)
+android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	WarFoundPage	1	function	6bc2590d7209	fe2faa1bec5a	checked	reader-andD	checker-andI	comment
 android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	foundName	1	function	ae79ab2a85b7	8bef5c280613	checked	reader-andD	checker-andH	comment
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	<top>	1	top	4358d916b3cc	8d282191448b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	Figure	1	function	1aca46c9ace6	0cb38f985591	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	Figures	1	function	10988feb01fd	ddc9d2f84335	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	FloatingChip	1	function	eff9c2fcd1d7	45dbf85be0d3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	Heading	1	function	1678bc1a5aa6	ecda4d280ce1	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	HeardRow	1	function	9c9294f3189a	a928ca07a2b5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	LastHeard	1	function	eff5e70cf4d9	9b26702b8baf	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	RoundButton	1	function	f0fa28808031	9803ebead825	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	WarMap	1	function	9147eb24e589	856baed13989	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	<top>	1	top	07c2ffe61a56	16b476502618	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	<top>	2	top	844122c24f0a	e3b0c44298fc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ADVANCED_PAGES	1	const	b6ec8781c6ab	07b5c6cbe558	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	AppearancePage	1	function	684414b65737	b023df225151	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	BleCodeSheet	1	function	3fd639c9a088	4a637e24d5b1	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	BleNameSheet	1	function	ceccb2031d72	05019accd4af	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	BluetoothPage	1	function	0e82a0f8c904	5da607b3b3ea	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	CarPage	1	function	f3dc9a46e7d3	24951335125d	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ChainCard	1	function	541a300bec38	e883bc8c0079	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ChoiceList	1	function	5f3adc101f2d	548e66c5f36c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ContactCardSheet	1	function	90d3f86d6410	90bb1efdb8a0	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	HelpPage	1	function	ac16fdc56914	54f868c5fb93	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	HeroNode	1	function	43cc2b7b17a8	0900e2bc5c69	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	LicencesPage	1	function	7d25d7ecb750	e7dc66b2a883	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	NameQuestionSheet	1	function	da59174e0cfb	318428707f6a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	NameSheet	1	function	998d0a41bc6e	d66c575968df	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	NavRow	1	function	8fb9781c1229	c21876e25fd2	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	NotificationsPage	1	function	ecfa7097a5c1	5da8f064df7b	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	OwnNameSheet	1	function	0c71ed249ead	1084bc0ead5d	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	PageIntro	1	function	e5a1251da1f2	9de9fba99281	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	PageNote	1	function	1d1dd2a585a9	89c347963839	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	PositionSheet	1	function	003803e27ff6	1119c5230803	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	PositionSheet::choose	1	function	eab55f6e4b39	f99d656d20a4	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfileCard	1	function	2ef49662ce0f	e47863ca18b0	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfileHero	1	function	dfd652d69758	1111c490f2a0	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfileLink	1	function	13f316a5cdca	cee5751dd5ca	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfilePage	1	function	636d79952a8e	1c77c5bce98a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfilePage::set	1	function	c9196ca49208	cdde1114164f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ROOT_PAGES	1	const	55e6f7e912c4	2c8cf4939e91	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RadioPage	1	function	61b9089c563d	3c67a2130541	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RecentChips	1	function	7afa03999a45	e9090f576519	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RecentPages	1	type	e7fc6d9718ea	9af874923177	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RecentPages::add	1	function	90c7b079f237	b8e60e8726a9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RecentPages::list	1	const	bb04b40019f9	fc3ab537fe0f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace	1	type	5decdd922917	9af874923177	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::MESSAGE_KINDS	1	const	277f1a1ca013	e83a1c6481f0	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::pending	1	const	0f15952cb168	3631676a55c1	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::phoneQuiet	1	function	28713a17b268	62f3a365929f	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::radioConnected	1	function	dd210bc63531	d2997ed6a298	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::set	1	function	007b7b69b6b9	2931e249c285	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::value	1	const	66f2e4327d7b	3ff91f019f85	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ToggleRow	1	function	44adbedcaf85	49751423f501	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	YouEntry	1	type	f9d39b909d9a	aa140f46d0fc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	YouScreen	1	function	d69a04b686e0	f4e6fd3cb6ec	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	YouScreen::p	1	function	4b49d577d5b3	838edabe16bc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	YouScreen::page	1	function	a144186d381e	650c0cb8d5ad	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	asImageBitmapCompat	1	function	584dde0a959d	b9ac3da276ee	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	category	1	function	21cc8c30361f	7ce54e35f1db	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	icon	1	function	e82133b64f22	9db42eb946b5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	lookLine	1	function	17b263bd61e2	cdd24ccac5fc	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	positionName	1	function	794e0622ff3e	956be2347a8f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	questionText	1	function	eae0c44864c7	c22c484b0f75	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	radioLine	1	function	81cae4f3e626	f85749a7c6e0	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	radioSend	1	function	a570b5688d11	277f7339d2c8	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	soundLine	1	function	aaa3b4a3adbb	a267b167dbba	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	themeName	1	function	365ad438d2fd	ff111299daa7	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	youScroll	1	const	df7990f1a529	96b346ddd983	read	reader-andD		comment
-android/app/src/main/res/drawable/ic_back.xml	<file>	1	file	3d45bb605b53	3d45bb605b53	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_contacts.xml	<file>	1	file	7bb892bfcb87	7bb892bfcb87	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_menu.xml	<file>	1	file	c80608a2c04a	c80608a2c04a	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_message.xml	<file>	1	file	11ec7ae822cf	11ec7ae822cf	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_person.xml	<file>	1	file	1b5ed3cbacd2	1b5ed3cbacd2	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_quick.xml	<file>	1	file	2590920e5e38	2590920e5e38	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_recenter.xml	<file>	1	file	e371e96f184a	e371e96f184a	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_record.xml	<file>	1	file	ddca8f69ab92	ddca8f69ab92	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_stat.xml	<file>	1	file	73960764d8d4	73960764d8d4	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_stop.xml	<file>	1	file	cc9962f9fe9f	cc9962f9fe9f	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_zoom_in.xml	<file>	1	file	0533185dcc33	0533185dcc33	read	reader-andD		not needed
-android/app/src/main/res/drawable/ic_zoom_out.xml	<file>	1	file	722f1fe81150	722f1fe81150	read	reader-andD		not needed
-android/app/src/main/res/values/themes.xml	<file>	1	file	587e5e6c15b9	587e5e6c15b9	read	reader-andD		not needed
-android/app/src/main/res/xml/automotive_app_desc.xml	<file>	1	file	07eb8dfde617	07eb8dfde617	read	reader-andD		not needed
-android/app/src/main/res/xml/file_paths.xml	<file>	1	file	4a887835e7d6	4a887835e7d6	read	reader-andD		not needed
-android/app/src/main/res/xml/usb_radios.xml	<file>	1	file	a9435be41133	a9435be41133	read	reader-andD		not needed
-android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	<top>	1	top	2aa29cc48eca	e654f5d94f74	read	reader-andD		not needed	Package line and imports.
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	<top>	1	top	4358d916b3cc	8d282191448b	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	Figure	1	function	1aca46c9ace6	0cb38f985591	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	Figures	1	function	10988feb01fd	ddc9d2f84335	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	FloatingChip	1	function	eff9c2fcd1d7	45dbf85be0d3	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	Heading	1	function	1678bc1a5aa6	ecda4d280ce1	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	HeardRow	1	function	9c9294f3189a	a928ca07a2b5	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	LastHeard	1	function	eff5e70cf4d9	9b26702b8baf	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	RoundButton	1	function	f0fa28808031	9803ebead825	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	WarMap	1	function	9147eb24e589	856baed13989	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	<top>	1	top	07c2ffe61a56	16b476502618	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	<top>	2	top	844122c24f0a	e3b0c44298fc	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ADVANCED_PAGES	1	const	b6ec8781c6ab	07b5c6cbe558	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	AppearancePage	1	function	684414b65737	b023df225151	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	BleCodeSheet	1	function	3fd639c9a088	4a637e24d5b1	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	BleNameSheet	1	function	ceccb2031d72	05019accd4af	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	BluetoothPage	1	function	0e82a0f8c904	5da607b3b3ea	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	CarPage	1	function	f3dc9a46e7d3	24951335125d	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ChainCard	1	function	541a300bec38	e883bc8c0079	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ChoiceList	1	function	5f3adc101f2d	548e66c5f36c	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ContactCardSheet	1	function	90d3f86d6410	90bb1efdb8a0	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	HelpPage	1	function	ac16fdc56914	54f868c5fb93	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	HeroNode	1	function	43cc2b7b17a8	0900e2bc5c69	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	LicencesPage	1	function	7d25d7ecb750	e7dc66b2a883	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	NameQuestionSheet	1	function	da59174e0cfb	318428707f6a	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	NameSheet	1	function	998d0a41bc6e	d66c575968df	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	NavRow	1	function	8fb9781c1229	c21876e25fd2	listed	reader-andD	checker-andI	comment	false: A row of a You page: a neutral tile, a title, an optional subtitle and value, an (line 121)
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	NotificationsPage	1	function	ecfa7097a5c1	5da8f064df7b	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	OwnNameSheet	1	function	0c71ed249ead	1084bc0ead5d	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	PageIntro	1	function	e5a1251da1f2	9de9fba99281	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	PageNote	1	function	1d1dd2a585a9	89c347963839	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	PositionSheet	1	function	003803e27ff6	1119c5230803	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	PositionSheet::choose	1	function	eab55f6e4b39	f99d656d20a4	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfileCard	1	function	2ef49662ce0f	e47863ca18b0	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfileHero	1	function	dfd652d69758	1111c490f2a0	listed	reader-andD	checker-andI	comment	false: The top of Profile and account, built like the Radio page's: you, this phone and (line 564)
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfileLink	1	function	13f316a5cdca	cee5751dd5ca	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfilePage	1	function	636d79952a8e	1c77c5bce98a	listed	reader-andD	checker-andI	comment	false: The address I give out is the account's when there is one, otherwise this phone' (line 463)
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ProfilePage::set	1	function	c9196ca49208	cdde1114164f	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ROOT_PAGES	1	const	55e6f7e912c4	2c8cf4939e91	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RadioPage	1	function	61b9089c563d	3c67a2130541	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RecentChips	1	function	7afa03999a45	e9090f576519	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RecentPages	1	type	e7fc6d9718ea	9af874923177	listed	reader-andD	checker-andI	comment	false: The pages opened last from You, as shortcuts on its front page. (line 446)
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RecentPages::add	1	function	90c7b079f237	b8e60e8726a9	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	RecentPages::list	1	const	bb04b40019f9	fc3ab537fe0f	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace	1	type	5decdd922917	9af874923177	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::MESSAGE_KINDS	1	const	277f1a1ca013	e83a1c6481f0	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::pending	1	const	0f15952cb168	3631676a55c1	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::phoneQuiet	1	function	28713a17b268	62f3a365929f	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::radioConnected	1	function	dd210bc63531	d2997ed6a298	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::set	1	function	007b7b69b6b9	2931e249c285	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	SoundPlace::value	1	const	66f2e4327d7b	3ff91f019f85	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	ToggleRow	1	function	44adbedcaf85	49751423f501	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	YouEntry	1	type	f9d39b909d9a	aa140f46d0fc	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	YouScreen	1	function	d69a04b686e0	f4e6fd3cb6ec	listed	reader-andD	checker-andI	comment	false: Every row says how it is right now. (line 343)
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	YouScreen::p	1	function	4b49d577d5b3	838edabe16bc	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	YouScreen::page	1	function	a144186d381e	650c0cb8d5ad	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	asImageBitmapCompat	1	function	584dde0a959d	b9ac3da276ee	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	category	1	function	21cc8c30361f	7ce54e35f1db	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	icon	1	function	e82133b64f22	9db42eb946b5	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	lookLine	1	function	17b263bd61e2	cdd24ccac5fc	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	positionName	1	function	794e0622ff3e	956be2347a8f	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	questionText	1	function	eae0c44864c7	c22c484b0f75	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	radioLine	1	function	81cae4f3e626	f85749a7c6e0	listed	reader-andD	checker-andI	comment	false: One line about the radio for the You front page and the Radio page. (line 256)
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	radioSend	1	function	a570b5688d11	277f7339d2c8	checked	reader-andD	checker-andI	not needed
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	soundLine	1	function	aaa3b4a3adbb	a267b167dbba	checked	reader-andD	checker-andI	comment
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	themeName	1	function	365ad438d2fd	ff111299daa7	listed	reader-andD	checker-andI	comment	false: The theme's name in the Appearance row and picker. (line 915)
+android/app/src/main/java/dk/maarse/app/ui/YouPages.kt	youScroll	1	const	df7990f1a529	96b346ddd983	checked	reader-andD	checker-andI	comment
+android/app/src/main/res/drawable/ic_back.xml	<file>	1	file	3d45bb605b53	3d45bb605b53	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_contacts.xml	<file>	1	file	7bb892bfcb87	7bb892bfcb87	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_menu.xml	<file>	1	file	c80608a2c04a	c80608a2c04a	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_message.xml	<file>	1	file	11ec7ae822cf	11ec7ae822cf	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_person.xml	<file>	1	file	1b5ed3cbacd2	1b5ed3cbacd2	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_quick.xml	<file>	1	file	2590920e5e38	2590920e5e38	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_recenter.xml	<file>	1	file	e371e96f184a	e371e96f184a	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_record.xml	<file>	1	file	ddca8f69ab92	ddca8f69ab92	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_stat.xml	<file>	1	file	73960764d8d4	73960764d8d4	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_stop.xml	<file>	1	file	cc9962f9fe9f	cc9962f9fe9f	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_zoom_in.xml	<file>	1	file	0533185dcc33	0533185dcc33	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/drawable/ic_zoom_out.xml	<file>	1	file	722f1fe81150	722f1fe81150	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/values/themes.xml	<file>	1	file	587e5e6c15b9	587e5e6c15b9	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/xml/automotive_app_desc.xml	<file>	1	file	07eb8dfde617	07eb8dfde617	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/xml/file_paths.xml	<file>	1	file	4a887835e7d6	4a887835e7d6	checked	reader-andD	checker-andI	not needed
+android/app/src/main/res/xml/usb_radios.xml	<file>	1	file	a9435be41133	a9435be41133	checked	reader-andD	checker-andI	not needed
+android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	<top>	1	top	2aa29cc48eca	e654f5d94f74	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	AccountNameTest	1	type	b7fbd0d567e5	d1d8373f243b	read	reader-andD		not needed	Tests of account name.
 android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	AccountNameTest::aCutNamesEventIsUnknown	1	function	b49f057343fb	6333e84c62fd	read	reader-andD		not needed	Test: a cut names event is unknown.
 android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	AccountNameTest::aDeviceNameAsksForTheAccountNameFirst	1	function	36f168374997	40d6254af334	read	reader-andD		not needed	Test: a device name asks for the account name first.
@@ -4392,8 +4392,8 @@ android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	AccountNameTest::noQu
 android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	AccountNameTest::oneDeviceGetsTheOtherText	1	function	888e225b2491	a600c53b2f57	read	reader-andD		not needed	Test: one device gets the other text.
 android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	AccountNameTest::theNamesEventIsRead	1	function	a632f4bd0723	766c2466811c	read	reader-andD		not needed	Test: the names event is read.
 android/app/src/test/java/dk/maarse/app/AccountNameTest.kt	AccountNameTest::theQuestionSuggestsTheMainDeviceAndGoesAwayWhenAnswered	1	function	4ae6f28cf2a4	75d0de4a7db7	read	reader-andD		not needed	Test: the question suggests the main device and goes away when answered.
-android/app/src/test/java/dk/maarse/app/AdminListTest.kt	<top>	1	top	8aaa98d4f3f0	b0f7b2a84b82	read	reader-andD		not needed	Package line and imports.
-android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest	1	type	b6c8566fa222	8f38f7c74dac	read	reader-andD		comment	Tests of admin list.
+android/app/src/test/java/dk/maarse/app/AdminListTest.kt	<top>	1	top	8aaa98d4f3f0	b0f7b2a84b82	checked	reader-andD	checker-andI	not needed
+android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest	1	type	b6c8566fa222	8f38f7c74dac	checked	reader-andD	checker-andI	comment
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::framesMatchTheProtocol	1	function	c6822ccce44a	f57d93bf960c	read	reader-andD		not needed	Test: frames match the protocol.
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::readsOneAddressPerLine	1	function	43d9d2f4b255	37113d8290fe	read	reader-andD		not needed	Test: reads one address per line.
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::refusesALineThatIsNotAnAddress	1	function	71483175b638	d30b23636340	read	reader-andD		not needed	Test: refuses aline that is not an address.
@@ -4411,11 +4411,11 @@ android/app/src/test/java/dk/maarse/app/BleLostTest.kt	BleLostTest::a paired rad
 android/app/src/test/java/dk/maarse/app/BleLostTest.kt	BleLostTest::any other lost connection only gives its status	1	function	d3f37bfed0fc	5d2940107631	read	reader-andD		not needed	Test: any other lost connection only gives its status.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	<top>	1	top	e0a71306e89d	afd9bccbc0c7	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest	1	type	f4487d141fc0	e7ede9fc4c7f	read	reader-andD		comment	Tests of board gesture.
-android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::Rig	1	type	f699a82acfae	d68b382db821	read	reader-andD		not needed	What a board gesture test looks at: zoom, scroll and taps.
+android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::Rig	1	type	f699a82acfae	d68b382db821	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aDiagonalDragOnTheBoardDoesNotScrollTheBody	1	function	82cc0e35b3dd	cf9c0f2dc69a	read	reader-andD		not needed	Test: a diagonal drag on the board does not scroll the body.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aDoubleTapStillTogglesTheZoom	1	function	7fb1e76d6ae7	ab08f8a833e4	read	reader-andD		not needed	Test: a double tap still toggles the zoom.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aDragOnTheBoardAtFitStillDoesNotScrollTheBody	1	function	9b977e1c761b	0cff135b6a5d	read	reader-andD		not needed	Test: a drag on the board at fit still does not scroll the body.
-android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aDragOutsideTheBoardStillScrollsThePage	1	function	094ce3f3ecb8	99281f997729	read	reader-andD		not needed	Test: a drag outside the board still scrolls the page.
+android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aDragOutsideTheBoardStillScrollsThePage	1	function	094ce3f3ecb8	99281f997729	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aPinchInZoomsOut	1	function	4f4e32752e25	61596fb8bab4	read	reader-andD		not needed	Test: a pinch in zooms out.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aPinchOnTheBoardZoomsIt	1	function	7bd318f4c89a	c342e402522a	read	reader-andD		not needed	Test: a pinch on the board zooms it.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aVerticalDragOnTheBoardPansItAndDoesNotScrollTheBody	1	function	96d0f56588f1	c86e42b07b74	read	reader-andD		not needed	Test: a vertical drag on the board pans it and does not scroll the body.
@@ -4423,7 +4423,7 @@ android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::aV
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::controlWithoutHoldDragsTheSameDragScrollsThePage	1	function	841e30b0b90f	d260b2a0b8bb	read	reader-andD		not needed	Test: control without hold drags the same drag scrolls the page.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::holdDragsKeepsADragOnTheBoardFromScrollingThePage	1	function	05b71ba72545	1dac3a065660	read	reader-andD		not needed	Test: hold drags keeps adrag on the board from scrolling the page.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::holdDragsStillLetsATapThrough	1	function	c72d1da04eec	33d28bddf1cd	read	reader-andD		not needed	Test: hold drags still lets atap through.
-android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::holdDragsStopsAPinchFromScrollingThePage	1	function	dbf3fb268506	e2f707adb88c	read	reader-andD		not needed	Test: hold drags stops apinch from scrolling the page.
+android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::holdDragsStopsAPinchFromScrollingThePage	1	function	dbf3fb268506	e2f707adb88c	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::holdRig	1	function	4b90a589715b	07b8d4f27e79	read	reader-andD		not needed	Runs a test on a board in a scrolling page, with or without holding drags.
 android/app/src/test/java/dk/maarse/app/BoardGestureTest.kt	BoardGestureTest::rig	1	function	b1c0cae07033	0801f14604a5	read	reader-andD		comment	Runs a test on a zoomable board inside a scrolling page.
 android/app/src/test/java/dk/maarse/app/BoardZoomTest.kt	<top>	1	top	bbc07a2cea9e	2b0fa5f213ee	read	reader-andD		not needed	Package line and imports.
@@ -4452,7 +4452,7 @@ android/app/src/test/java/dk/maarse/app/CarBoardTest.kt	CarBoardTest::theLastCol
 android/app/src/test/java/dk/maarse/app/CarGlideTest.kt	<top>	1	top	bbc07a2cea9e	2b0fa5f213ee	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/CarGlideTest.kt	CarGlideTest	1	type	a27c7a31bfe3	3b6ec109b7cc	read	reader-andD		not needed	Tests of car glide.
 android/app/src/test/java/dk/maarse/app/CarGlideTest.kt	CarGlideTest::metres	1	function	0d425a6c9ffc	63ce61c4bd15	read	reader-andD		not needed	How far north of the start the glide shows.
-android/app/src/test/java/dk/maarse/app/CarGlideTest.kt	CarGlideTest::movesBetweenFixesWithoutJumping	1	function	4d107502e518	9a4ecfb2366e	read	reader-andD		not needed	Test: moves between fixes without jumping.
+android/app/src/test/java/dk/maarse/app/CarGlideTest.kt	CarGlideTest::movesBetweenFixesWithoutJumping	1	function	4d107502e518	9a4ecfb2366e	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/CarGlideTest.kt	CarGlideTest::north	1	function	990a2709495b	7d30d4ea09a1	read	reader-andD		not needed	A position that many metres north of the start.
 android/app/src/test/java/dk/maarse/app/CarGlideTest.kt	CarGlideTest::standsStillWhenTheCarDoesOrThePositionStops	1	function	4b23f5d4ff84	aa1665916ade	read	reader-andD		not needed	Test: stands still when the car does or the position stops.
 android/app/src/test/java/dk/maarse/app/CarInboxTest.kt	<top>	1	top	e85178353503	a44c0925edaa	read	reader-andD		not needed	Package line and imports.
@@ -4482,14 +4482,14 @@ android/app/src/test/java/dk/maarse/app/CarMapTest.kt	CarMapTest::spot	1	functio
 android/app/src/test/java/dk/maarse/app/CarMapTest.kt	CarMapTest::spotsFarApartGetCellsOfTheirOwnCloseToThem	1	function	cc839d518187	aa5dd986d88d	read	reader-andD		not needed	Test: spots far apart get cells of their own close to them.
 android/app/src/test/java/dk/maarse/app/CarMapTest.kt	CarMapTest::theCentreIsDrawnInTheMiddleAndNorthIsUp	1	function	0c3a8457848d	7fd00681efa0	read	reader-andD		not needed	Test: the centre is drawn in the middle and north is up.
 android/app/src/test/java/dk/maarse/app/CarMapTest.kt	CarMapTest::theScaleBarIsARoundLengthThatFits	1	function	974a12b03ba5	69a4af874d9c	read	reader-andD		not needed	Test: the scale bar is around length that fits.
-android/app/src/test/java/dk/maarse/app/CarMapTest.kt	CarMapTest::zoomingStaysWithinItsLimits	1	function	0355ecbe48a4	f0fdd8e353c6	read	reader-andD		not needed	Test: zooming stays within its limits.
+android/app/src/test/java/dk/maarse/app/CarMapTest.kt	CarMapTest::zoomingStaysWithinItsLimits	1	function	0355ecbe48a4	f0fdd8e353c6	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/ChatMarksUrgentTest.kt	<top>	1	top	b0d1b8f830fe	04d458ec61b6	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/ChatMarksUrgentTest.kt	ChatMarksUrgentTest	1	type	9a6987e6a4c7	709bb284c0b2	read	reader-andD		comment	Tests of chat marks urgent.
 android/app/src/test/java/dk/maarse/app/ChatMarksUrgentTest.kt	ChatMarksUrgentTest::alarmsAndEmergenciesAreUrgent	1	function	bdb26736f806	5cb7fed143ad	read	reader-andD		not needed	Test: alarms and emergencies are urgent.
 android/app/src/test/java/dk/maarse/app/ChatMarksUrgentTest.kt	ChatMarksUrgentTest::ordinaryMessagesAreNot	1	function	c1ac1ca3f86b	8d4e0302a0df	read	reader-andD		not needed	Test: ordinary messages are not.
 android/app/src/test/java/dk/maarse/app/CotTest.kt	<top>	1	top	c5abd13a3315	7cdf415cffe7	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/CotTest.kt	CotTest	1	type	17f42530b61e	39e7ba09661d	read	reader-andD		comment	Tests of cot.
-android/app/src/test/java/dk/maarse/app/CotTest.kt	CotTest::chatFromAtak	1	function	435b00ec74aa	36a31116dc14	read	reader-andD		not needed	A chat event as ATAK sends it.
+android/app/src/test/java/dk/maarse/app/CotTest.kt	CotTest::chatFromAtak	1	function	435b00ec74aa	36a31116dc14	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/CotTest.kt	CotTest::chatToAtakParsesAsChat	1	function	946ab8527aec	6de1421debec	read	reader-andD		not needed	Test: chat to atak parses as chat.
 android/app/src/test/java/dk/maarse/app/CotTest.kt	CotTest::contactsToShow	1	function	96e70edb7f7f	6c81b5510981	read	reader-andD		not needed	Test: contacts to show.
 android/app/src/test/java/dk/maarse/app/CotTest.kt	CotTest::contactsToShow::n	1	function	9a6d17c2cf49	f5b99a681635	read	reader-andD		not needed	A node entry for the contact test.
@@ -4511,20 +4511,20 @@ android/app/src/test/java/dk/maarse/app/CoverageTest.kt	CoverageTest::everyLayer
 android/app/src/test/java/dk/maarse/app/CoverageTest.kt	CoverageTest::fills	1	function	bf72a587b116	33e807b662b0	read	reader-andD		not needed	The fills one coverage layer gives for measurements.
 android/app/src/test/java/dk/maarse/app/CoverageTest.kt	CoverageTest::oneAnswerWinsOverSilenceInTheSameField	1	function	2b194cc03340	4bf6bdb8c8ad	read	reader-andD		not needed	Test: one answer wins over silence in the same field.
 android/app/src/test/java/dk/maarse/app/CoverageTest.kt	CoverageTest::theSharedMapTakesTheServersFieldsAsTheyAre	1	function	3f7830bb6d5f	cb70275ef90a	read	reader-andD		not needed	Test: the shared map takes the servers fields as they are.
-android/app/src/test/java/dk/maarse/app/CoverageTest.kt	CoverageTest::theSharedMapTakesTheServersFieldsAsTheyAre::of	1	function	b41755af3cfc	a86b1d43853d	read	reader-andD		not needed	The fills of the shared fields for one layer.
+android/app/src/test/java/dk/maarse/app/CoverageTest.kt	CoverageTest::theSharedMapTakesTheServersFieldsAsTheyAre::of	1	function	b41755af3cfc	a86b1d43853d	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	<top>	1	top	9161339a40d9	b786351d6282	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest	1	type	8cc580752688	e704708aedd5	read	reader-andD		comment	Tests of drive.
-android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::at	1	function	692121de438c	87d702d9a786	read	reader-andD		not needed	A point some kilometres north and east of the start.
+android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::at	1	function	692121de438c	87d702d9a786	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::distanceAndDirectionBetweenPlaces	1	function	134ed5538480	a0983927963a	read	reader-andD		not needed	Test: distance and direction between places.
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::headingAcrossNorthStillCountsAsAhead	1	function	4214174d9072	4195cb171b86	read	reader-andD		not needed	Test: heading across north still counts as ahead.
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::onlyAFreshRadioMeasurementIsRecordedAndEachOnlyOnce	1	function	e0a162fbf734	5c9b17ed1efb	read	reader-andD		not needed	Test: only a fresh radio measurement is recorded and each only once.
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::point	1	function	c7bb1b0b9df6	fe75af29e502	read	reader-andD		not needed	A recorded wardriving point.
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::theEmergencyTextCarriesThePositionAndSaysWhenItIsUnknown	1	function	8192442a5e58	26ee4f19c8ea	read	reader-andD		not needed	Test: the emergency text carries the position and says when it is unknown.
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::theNextRepeaterIsTheNearestOneAhead	1	function	07c05edb7393	ff42131ee97b	read	reader-andD		not needed	Test: the next repeater is the nearest one ahead.
-android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::theReportListsEveryPointWithItsQuality	1	function	a81ec7f1c64a	db93e4320bfd	read	reader-andD		not needed	Test: the report lists every point with its quality.
+android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::theReportListsEveryPointWithItsQuality	1	function	a81ec7f1c64a	db93e4320bfd	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/DriveTest.kt	DriveTest::withoutADirectionOrAnythingAheadThereIsNoNextRepeater	1	function	d2d99be49a0b	941b2ac47242	read	reader-andD		not needed	Test: without a direction or anything ahead there is no next repeater.
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	<top>	1	top	946091243168	dd1e5920dc92	read	reader-andD		not needed	Package line and imports.
-android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest	1	type	9ba34c53fd46	709bb284c0b2	read	reader-andD		not needed	Tests of flash protocol.
+android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest	1	type	9ba34c53fd46	709bb284c0b2	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::Board	1	type	138beb5cf3dc	e0ba5796bcd6	read	reader-andD		comment	A fake ROM loader that answers checksums from given images.
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::Board::lines	1	function	babf7cc85014	e4f4a07c6836	read	reader-andD		not needed	Does nothing for the control lines.
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::Board::pause	1	function	2b465d28f7ec	16e2002b0d5c	read	reader-andD		not needed	Does nothing for pauses.
@@ -4550,7 +4550,7 @@ android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::slipEscapesTheFrameBytes	1	function	8b28c97eae34	3ab1c1081700	read	reader-andD		not needed	Test: slip escapes the frame bytes.
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::theBoardIsReadAndAWrongOneRefused	1	function	26fd540f6e4d	5805ffd214f0	read	reader-andD		not needed	Test: the board is read and a wrong one refused.
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::theEraseRequestGoesInTheSwapStatePageAlone	1	function	df140a2aa839	50e205d714c7	read	reader-andD		not needed	Test: the erase request goes in the swap state page alone.
-android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::theNewHeltecBoardsAreListedWithTheRightChipAndFlash	1	function	69021d8f9f84	6bc8ab0c161e	read	reader-andD		not needed	Test: the new heltec boards are listed with the right chip and flash.
+android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::theNewHeltecBoardsAreListedWithTheRightChipAndFlash	1	function	69021d8f9f84	6bc8ab0c161e	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::thePaddingOfTheReleasedImageIsNotWritten	1	function	bde4780d04f0	e8e05c1eae47	read	reader-andD		not needed	Test: the padding of the released image is not written.
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::theProgramAloneIsNotAWholeImage	1	function	d6a667730b35	168b73efe802	read	reader-andD		not needed	Test: the program alone is not a whole image.
 android/app/src/test/java/dk/maarse/app/FlashProtocolTest.kt	FlashProtocolTest::theReleaseListIsRead	1	function	32f910f90b51	e660a43073fd	read	reader-andD		not needed	Test: the release list is read.
@@ -4573,7 +4573,7 @@ android/app/src/test/java/dk/maarse/app/GameFrameTest.kt	GameFrameTest::theDockN
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	<top>	1	top	e85178353503	a44c0925edaa	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest	1	type	92b7ca620bf9	709bb284c0b2	read	reader-andD		not needed	Tests of game model.
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::aPreviewReply	1	function	80fef3e89b7e	a924ccad96d4	read	reader-andD		not needed	Test: a preview reply.
-android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::aReplyFromTheSharedRules	1	function	1c3fdc857252	01ddcf7990c4	read	reader-andD		not needed	Test: a reply from the shared rules.
+android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::aReplyFromTheSharedRules	1	function	1c3fdc857252	01ddcf7990c4	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::backgammonDiceAndLastTurn	1	function	0e226d89b295	240912b23890	read	reader-andD		not needed	Test: backgammon dice and last turn.
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::backgammonPointsAndPlurals	1	function	90eda956a091	be892628f76f	read	reader-andD		not needed	Test: backgammon points and plurals.
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::backgammonPointsAndPlurals::at	1	function	cef4a6473491	6df584edac13	read	reader-andD		comment	The backgammon point under a position of the test board.
@@ -4585,12 +4585,12 @@ android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::fingerOn
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::gameBytesAreNeverShown	1	function	84a0ad442535	5ada72af69e6	read	reader-andD		not needed	Test: game bytes are never shown.
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::gameMessagesAreEvents	1	function	a67da1dae00e	ed2ca36951b1	read	reader-andD		not needed	Test: game messages are events.
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::liftIsAboutOneSquare	1	function	995180ba8db7	aa9311c5db4c	read	reader-andD		not needed	Test: lift is about one square.
-android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::theCarReadsTheLineOnly	1	function	820f48f8c6c0	f7b8f10e49d3	read	reader-andD		not needed	Test: the car reads the line only.
+android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::theCarReadsTheLineOnly	1	function	820f48f8c6c0	f7b8f10e49d3	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::wordBoardReading	1	function	b4b07ab362ea	58275a9e3e5c	read	reader-andD		not needed	Test: word board reading.
-android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::wordLanguagesInTheCatalog	1	function	584bbf3b1204	5a94c8f619a0	read	reader-andD		not needed	Test: word languages in the catalog.
+android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::wordLanguagesInTheCatalog	1	function	584bbf3b1204	5a94c8f619a0	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::wordParts	1	function	664ff537a0af	8c54937c1748	read	reader-andD		not needed	Test: word parts.
 android/app/src/test/java/dk/maarse/app/GameModelTest.kt	GameModelTest::wordTilesLeftInTheRack	1	function	e3cc1d9fb3ae	755977357792	read	reader-andD		not needed	Test: word tiles left in the rack.
-android/app/src/test/java/dk/maarse/app/GuideLinksTest.kt	<top>	1	top	d9838bbe31e0	d422d73517b4	read	reader-andD		not needed	Package line and imports.
+android/app/src/test/java/dk/maarse/app/GuideLinksTest.kt	<top>	1	top	d9838bbe31e0	d422d73517b4	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/GuideLinksTest.kt	GuideLinksTest	1	type	8dd2d84a7a46	709bb284c0b2	read	reader-andD		comment	Tests of guide links.
 android/app/src/test/java/dk/maarse/app/GuideLinksTest.kt	GuideLinksTest::ownRadioRecommendsTheAntennaForThePhone	1	function	665129482b02	79375d270199	read	reader-andD		not needed	Test: own radio recommends the antenna for the phone.
 android/app/src/test/java/dk/maarse/app/GuideLinksTest.kt	GuideLinksTest::repeaterAndRelayAreNeverOfferedAsAnAntennaForThePhone	1	function	1d356f7cc302	cca41ed184ee	read	reader-andD		not needed	Test: repeater and relay are never offered as an antenna for the phone.
@@ -4604,7 +4604,7 @@ android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::exifSegm
 android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::hidden	1	function	0b7f09f60e75	79ebd8f0822f	read	reader-andD		not needed	Whether any of the hidden markers is still in the bytes.
 android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::jpegStripRemovesExifXmpCommentAndTrailerAndKeepsThePixels	1	function	2d78298cef5c	9416a5eb46a7	read	reader-andD		not needed	Test: jpeg strip removes exif xmp comment and trailer and keeps the pixels.
 android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::pngTextAndExifChunksAreRemoved	1	function	f4ff10ad729c	eb2d6c5dd119	read	reader-andD		not needed	Test: png text and exif chunks are removed.
-android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::pngTextAndExifChunksAreRemoved::chunk	1	function	bbaa858c783c	927aea82c33d	read	reader-andD		not needed	A PNG chunk with its checksum.
+android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::pngTextAndExifChunksAreRemoved::chunk	1	function	bbaa858c783c	927aea82c33d	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::segment	1	function	38dbc4eede8c	1bba323900d6	read	reader-andD		not needed	A JPEG marker segment.
 android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::shrinkAndTheLoraVersionsNeverCarryTheHiddenData	1	function	3a0479016df6	2dab7026b06f	read	reader-andD		not needed	Test: shrink and the lora versions never carry the hidden data.
 android/app/src/test/java/dk/maarse/app/ImageMetaTest.kt	ImageMetaTest::theTestPictureReallyCarriesTheSecrets	1	function	a1ac1eb48395	925e73720e8a	read	reader-andD		not needed	Test: the test picture really carries the secrets.
@@ -4618,10 +4618,10 @@ android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest	1	type	
 android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::everyDeviceIsCountedOnceAndNothingIsDrawnAside	1	function	74b588590291	426a756cffbe	read	reader-andD		not needed	Test: every device is counted once and nothing is drawn aside.
 android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::membersOfOnePlaceAreToldApartFromThoseAZoomSeparates	1	function	a8918d182f86	ab8f8595fb02	read	reader-andD		not needed	Test: members of one place are told apart from those a zoom separates.
 android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::pins	1	function	c932c97fe2c3	31805c3a426d	read	reader-andD		not needed	The pins of the test places at a zoom.
-android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::theOldRuleMovedPinsFarFromTheirPlaces	1	function	2cb7eedb18a2	f22f076578bb	read	reader-andD		comment	Test: the old rule moved pins far from their places.
-android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::theRingKeepsItsPinsApart	1	function	b11612f24ffc	934e5e9cc9a8	read	reader-andD		not needed	Test: the ring keeps its pins apart.
-android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::zoomingInSplitsTheBubbles	1	function	a18cc7c0f882	661d08bd9926	read	reader-andD		not needed	Test: zooming in splits the bubbles.
-android/app/src/test/java/dk/maarse/app/MapFollowTest.kt	<top>	1	top	774e17ffe452	95364a4988c2	read	reader-andD		not needed	Package line and imports.
+android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::theOldRuleMovedPinsFarFromTheirPlaces	1	function	2cb7eedb18a2	f22f076578bb	checked	reader-andD	checker-andI	comment
+android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::theRingKeepsItsPinsApart	1	function	b11612f24ffc	934e5e9cc9a8	checked	reader-andD	checker-andI	not needed
+android/app/src/test/java/dk/maarse/app/MapClusterTest.kt	MapClusterTest::zoomingInSplitsTheBubbles	1	function	a18cc7c0f882	661d08bd9926	checked	reader-andD	checker-andI	not needed
+android/app/src/test/java/dk/maarse/app/MapFollowTest.kt	<top>	1	top	774e17ffe452	95364a4988c2	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/MapFollowTest.kt	MapFollowTest	1	type	81e6709dd968	879a06ac7625	read	reader-andD		comment	Tests of map follow.
 android/app/src/test/java/dk/maarse/app/MapFollowTest.kt	MapFollowTest::nothingIsDrawnBeforeTheMapHasShownAFrame	1	function	20810a4a2c23	b883fbf8455a	read	reader-andD		not needed	Test: nothing is drawn before the map has shown a frame.
 android/app/src/test/java/dk/maarse/app/MapFollowTest.kt	MapFollowTest::pinsFollowAPannedAndZoomedCamera	1	function	7a45b5a6b01d	f73d1479b7d6	read	reader-andD		comment	Test: pins follow a panned and zoomed camera.
@@ -4638,7 +4638,7 @@ android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest	1	type	35ee
 android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest::aFileLiesNextToItsManifest	1	function	a23a8aa83170	989ad1e1adb6	read	reader-andD		not needed	Test: a file lies next to its manifest.
 android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest::aManifestThatCouldWriteElsewhereOrCannotBeCheckedIsRefused	1	function	cb8825263038	3411cf86e68d	read	reader-andD		not needed	Test: a manifest that could write elsewhere or cannot be checked is refused.
 android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest::metresPerPixelIsTheZoomTurnedAround	1	function	a7d616802203	b4e0d5613eb0	read	reader-andD		not needed	Test: metres per pixel is the zoom turned around.
-android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest::onlyACompleteFileWithTheRightChecksumIsInstalled	1	function	ffd3a94daa9e	aa74e32e783a	read	reader-andD		not needed	Test: only a complete file with the right checksum is installed.
+android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest::onlyACompleteFileWithTheRightChecksumIsInstalled	1	function	ffd3a94daa9e	aa74e32e783a	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest::theDownloadedFileWinsThenTheOnlineMapThenTheGrid	1	function	69c8369e75f9	d047a97d0f69	read	reader-andD		not needed	Test: the downloaded file wins then the online map then the grid.
 android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest::theManifestListsTheLevelsThatCanBeDownloaded	1	function	62307f141b61	9ddbf5bd6ead	read	reader-andD		not needed	Test: the manifest lists the levels that can be downloaded.
 android/app/src/test/java/dk/maarse/app/MapTilesTest.kt	MapTilesTest::theMapZoomMatchesTheMetresPerPixel	1	function	179842050c3f	30fc3473fe71	read	reader-andD		not needed	Test: the map zoom matches the metres per pixel.
@@ -4647,8 +4647,8 @@ android/app/src/test/java/dk/maarse/app/NamesTest.kt	<top>	1	top	7adefd6cf5ea	30
 android/app/src/test/java/dk/maarse/app/NamesTest.kt	NamesTest	1	type	0b7fe34fb0db	709bb284c0b2	read	reader-andD		not needed	Tests of names.
 android/app/src/test/java/dk/maarse/app/NamesTest.kt	NamesTest::aListRowSplitsOffTheCode	1	function	d1bf4eb650b9	d33ef4c59e80	read	reader-andD		not needed	Test: a list row splits off the code.
 android/app/src/test/java/dk/maarse/app/NamesTest.kt	NamesTest::aNameOrNicknameIsKept	1	function	8d6634890675	52c2a4042e61	read	reader-andD		not needed	Test: a name or nickname is kept.
-android/app/src/test/java/dk/maarse/app/NamesTest.kt	NamesTest::anAddressIsShownAsWhatItIsAndACode	1	function	a40d05bb0970	fb4f9f579d2e	read	reader-andD		not needed	Test: an address is shown as what it is and a code.
-android/app/src/test/java/dk/maarse/app/NavTest.kt	<top>	1	top	36779724e8a8	a0432104bfb0	read	reader-andD		not needed	Package line and imports.
+android/app/src/test/java/dk/maarse/app/NamesTest.kt	NamesTest::anAddressIsShownAsWhatItIsAndACode	1	function	a40d05bb0970	fb4f9f579d2e	checked	reader-andD	checker-andI	not needed
+android/app/src/test/java/dk/maarse/app/NavTest.kt	<top>	1	top	36779724e8a8	a0432104bfb0	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/NavTest.kt	NavTest	1	type	760fb18beb00	709bb284c0b2	read	reader-andD		comment	Tests of nav.
 android/app/src/test/java/dk/maarse/app/NavTest.kt	NavTest::channelGuideHasThreeSteps	1	function	85549e315896	10f5cb8a8439	read	reader-andD		not needed	Test: channel guide has three steps.
 android/app/src/test/java/dk/maarse/app/NavTest.kt	NavTest::chatFiltersSortConversations	1	function	77ce82ca3900	9ac8460e13c0	read	reader-andD		not needed	Test: chat filters sort conversations.
@@ -4670,20 +4670,20 @@ android/app/src/test/java/dk/maarse/app/PhoneTonesTest.kt	PhoneTonesTest::aToneB
 android/app/src/test/java/dk/maarse/app/PhoneTonesTest.kt	PhoneTonesTest::builtInToneFilesMatchTheirNotes	1	function	563c5c2a7394	196113c2c3e6	read	reader-andD		comment	Test: built in tone files match their notes.
 android/app/src/test/java/dk/maarse/app/PhoneTonesTest.kt	PhoneTonesTest::le32	1	function	52c67e113059	9ff077203b0f	read	reader-andD		not needed	Reads a little endian 32 bit number.
 android/app/src/test/java/dk/maarse/app/PlainStatusTest.kt	<top>	1	top	90b53f5d9529	7e0527b3e6a8	read	reader-andD		not needed	Package line and imports.
-android/app/src/test/java/dk/maarse/app/PlainStatusTest.kt	PlainStatusTest	1	type	fa40db3c6f2e	709bb284c0b2	read	reader-andD		comment	Tests of plain status.
-android/app/src/test/java/dk/maarse/app/PlainStatusTest.kt	PlainStatusTest::aClientPassesNothingOnAndWeakSignalsSaySo	1	function	0a48ec38f2cc	de35286a01dc	read	reader-andD		not needed	Test: a client passes nothing on and weak signals say so.
+android/app/src/test/java/dk/maarse/app/PlainStatusTest.kt	PlainStatusTest	1	type	fa40db3c6f2e	709bb284c0b2	checked	reader-andD	checker-andI	comment
+android/app/src/test/java/dk/maarse/app/PlainStatusTest.kt	PlainStatusTest::aClientPassesNothingOnAndWeakSignalsSaySo	1	function	0a48ec38f2cc	de35286a01dc	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/PlainStatusTest.kt	PlainStatusTest::aMeasuredBattery	1	function	52ee2a4504b2	1d0f83df48ca	read	reader-andD		not needed	Test: a measured battery.
 android/app/src/test/java/dk/maarse/app/PlainStatusTest.kt	PlainStatusTest::factsInEverydayWords	1	function	b2f3372dc2e5	c0373b750778	read	reader-andD		not needed	Test: facts in everyday words.
 android/app/src/test/java/dk/maarse/app/PlainStatusTest.kt	PlainStatusTest::missingBatterySaysWhy	1	function	d8b68cb75d93	cb123f59e158	read	reader-andD		not needed	Test: missing battery says why.
 android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	<top>	1	top	90b53f5d9529	7e0527b3e6a8	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	PositionSourceTest	1	type	16bd4f7dd427	7fc6b15058df	read	reader-andD		comment	Tests of position source.
-android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	PositionSourceTest::aClosedConnectionForgetsThePosition	1	function	c3e1f47f1daa	b8dc7faea625	read	reader-andD		not needed	Test: a closed connection forgets the position.
+android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	PositionSourceTest::aClosedConnectionForgetsThePosition	1	function	c3e1f47f1daa	b8dc7faea625	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	PositionSourceTest::aLostFixDoesNotHangOn	1	function	8da74dfe63e0	b152401858b6	read	reader-andD		comment	Test: a lost fix does not hang on.
 android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	PositionSourceTest::otherStatusValuesStayBetweenFrames	1	function	eb56ea60c376	659055dbadb2	read	reader-andD		not needed	Test: other status values stay between frames.
 android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	PositionSourceTest::thePhoneStandsInOnlyWhenChosen	1	function	9bc17f864ee8	af712037ad83	read	reader-andD		not needed	Test: the phone stands in only when chosen.
 android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	PositionSourceTest::theRadiosPositionComesFromItsStatus	1	function	e5fca1e0f59f	dda0fcb319ec	read	reader-andD		not needed	Test: the radios position comes from its status.
 android/app/src/test/java/dk/maarse/app/PositionSourceTest.kt	PositionSourceTest::theRadiosPositionWins	1	function	37dc4295384c	9233c3e9a2f5	read	reader-andD		not needed	Test: the radios position wins.
-android/app/src/test/java/dk/maarse/app/PrivateGroupsTest.kt	<top>	1	top	8aaa98d4f3f0	b0f7b2a84b82	read	reader-andD		not needed	Package line and imports.
+android/app/src/test/java/dk/maarse/app/PrivateGroupsTest.kt	<top>	1	top	8aaa98d4f3f0	b0f7b2a84b82	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/PrivateGroupsTest.kt	PrivateGroupsTest	1	type	31d8d0cf5a30	1ae765bf90d4	read	reader-andD		not needed	Tests of private groups.
 android/app/src/test/java/dk/maarse/app/PrivateGroupsTest.kt	PrivateGroupsTest::anInvitationInsideAMessageIsFound	1	function	421c6b9e4429	b8d248208444	read	reader-andD		not needed	Test: an invitation inside a message is found.
 android/app/src/test/java/dk/maarse/app/PrivateGroupsTest.kt	PrivateGroupsTest::anInvitationIsReadBack	1	function	e33f51448126	b1ea8c293079	read	reader-andD		not needed	Test: an invitation is read back.
@@ -4703,7 +4703,7 @@ android/app/src/test/java/dk/maarse/app/RadioRecProtoTest.kt	RadioRecProtoTest::
 android/app/src/test/java/dk/maarse/app/RadioRecProtoTest.kt	RadioRecProtoTest::historyDeletedUsesItsOwnCode	1	function	03d56b088ffd	d1671293b39d	read	reader-andD		not needed	Test: history deleted uses its own code.
 android/app/src/test/java/dk/maarse/app/RadioRecProtoTest.kt	RadioRecProtoTest::startCommandMatchesTheOtherSides	1	function	f8610a7ef58f	4ab94e62177e	read	reader-andD		not needed	Test: start command matches the other sides.
 android/app/src/test/java/dk/maarse/app/RadioRecProtoTest.kt	RadioRecProtoTest::stateEventIsRead	1	function	4ed51e919889	317aa4e3e4c3	read	reader-andD		not needed	Test: state event is read.
-android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	<top>	1	top	158c1c91598e	9fc4a6ccb9cf	read	reader-andD		not needed	Package line and imports.
+android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	<top>	1	top	158c1c91598e	9fc4a6ccb9cf	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest	1	type	c5a4dab25ac2	cf1d15f58d3c	read	reader-andD		comment	Tests of reach layout.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::check	1	function	c232b86f1e82	5075c224c497	read	reader-andD		comment	Renders content in a window and checks that every clickable node can be reached and is big enough.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::check::whole	1	function	980cef9ac652	76c0fca6bced	read	reader-andD		comment	Whether the current node is wholly inside the window.
@@ -4713,24 +4713,24 @@ android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::dial
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::gameFrameKeepsTheDockInReachBelowASquareBoard	1	function	b832af3b426d	9b76dd1567da	read	reader-andD		not needed	Test: game frame keeps the dock in reach below a square board.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::guideClearsATappableOnlyNavigationBar	1	function	ded797297977	c05730fb6ce0	read	reader-andD		not needed	Test: guide clears a tappable only navigation bar.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::guideClearsAThreeButtonNavigationBar	1	function	221697199664	a3fb414fe892	read	reader-andD		not needed	Test: guide clears a three button navigation bar.
-android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::guideClearsTheGestureBar	1	function	0762095db67e	1026b3301517	read	reader-andD		not needed	Test: guide clears the gesture bar.
+android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::guideClearsTheGestureBar	1	function	0762095db67e	1026b3301517	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::guideClearsTheKeyboard	1	function	11d0ab4b217d	3ae36b43c1de	read	reader-andD		not needed	Test: guide clears the keyboard.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::guideScaffoldKeepsContinueReachable	1	function	e429d2cf5eef	1cdaf486dbee	read	reader-andD		not needed	Test: guide scaffold keeps continue reachable.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::inside	1	function	e3b91ee2439c	6b9afd1e14ae	read	reader-andD		not needed	Whether a box lies inside the window.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::lazyMatrix	1	function	f9e23aedd1af	bfef4efa8371	read	reader-andD		comment	Runs the reach check for a page that is one lazy list.
-android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::lazyMatrix::sizes	1	function	888a5ce8cd16	4b6c7d908179	read	reader-andD		not needed	Checks the size of every control that is wholly visible.
+android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::lazyMatrix::sizes	1	function	888a5ce8cd16	4b6c7d908179	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::matrix	1	function	444c646dd118	953669e9713a	read	reader-andD		not needed	Runs the reach check for every window size and font scale.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::reachScaffoldScrollsItsBodyAndPinsItsButtons	1	function	3c1b360d1c07	f5b7fcc6d233	read	reader-andD		not needed	Test: reach scaffold scrolls its body and pins its buttons.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::repeatersPageIsReachable	1	function	4a81c3822f0c	0f9a14c13454	read	reader-andD		not needed	Test: repeaters page is reachable.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::scaffoldClearsAThreeButtonNavigationBar	1	function	8b4b8a13623d	9af9a1eda02b	read	reader-andD		not needed	Test: scaffold clears a three button navigation bar.
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::sheetContentScrollsUnderItsTitle	1	function	5731ecc514ea	f6aa3ee74c00	read	reader-andD		not needed	Test: sheet content scrolls under its title.
-android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::signalCardIsReachable	1	function	29ea3aacbb08	22ad7af3b39c	read	reader-andD		not needed	Test: signal card is reachable.
-android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::spectrumRangeControlsAreReachableAndBigEnough	1	function	4df5890f6258	0eb36cb12333	read	reader-andD		not needed	Test: spectrum range controls are reachable and big enough.
+android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::signalCardIsReachable	1	function	29ea3aacbb08	22ad7af3b39c	checked	reader-andD	checker-andI	not needed
+android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::spectrumRangeControlsAreReachableAndBigEnough	1	function	4df5890f6258	0eb36cb12333	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/ReachLayoutTest.kt	ReachLayoutTest::withBars	1	function	edad0a959b1e	e78f13c9fbfe	read	reader-andD		not needed	Renders content with the given system bar and keyboard insets and checks the bottom and top controls.
 android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	<top>	1	top	63df96484377	e946725f554b	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	ReachabilityRulesTest	1	type	582cf12f7fd5	8ca7014b5a9f	read	reader-andD		comment	Tests of reachability rules.
-android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	ReachabilityRulesTest::dialogTextScrollsAndNeverPushesTheButtonsOut	1	function	9ec86aa789e8	820a1d67e2d7	read	reader-andD		not needed	Test: dialog text scrolls and never pushes the buttons out.
-android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	ReachabilityRulesTest::everyPinnedBottomBarUsesTheSharedInsets	1	function	ed43cda07978	b95a1123ed7d	read	reader-andD		not needed	Test: every pinned bottom bar uses the shared insets.
+android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	ReachabilityRulesTest::dialogTextScrollsAndNeverPushesTheButtonsOut	1	function	9ec86aa789e8	820a1d67e2d7	checked	reader-andD	checker-andI	not needed
+android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	ReachabilityRulesTest::everyPinnedBottomBarUsesTheSharedInsets	1	function	ed43cda07978	b95a1123ed7d	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	ReachabilityRulesTest::fullScreenWindowsReportRealInsets	1	function	0792ceae24a8	0b40da17f58b	read	reader-andD		not needed	Test: full screen windows report real insets.
 android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	ReachabilityRulesTest::fullWindowColumnsScrollOrAreBuiltOnAScaffold	1	function	6ddf92593238	4e3352a229a5	read	reader-andD		not needed	Test: full window columns scroll or are built on a scaffold.
 android/app/src/test/java/dk/maarse/app/ReachabilityRulesTest.kt	ReachabilityRulesTest::functions	1	function	4831788a3c35	1b274dbb7949	read	reader-andD		comment	Splits a Kotlin file into its functions.
@@ -4759,12 +4759,12 @@ android/app/src/test/java/dk/maarse/app/SafeInsetsTest.kt	SafeInsetsTest::gestur
 android/app/src/test/java/dk/maarse/app/SafeInsetsTest.kt	SafeInsetsTest::keyboardCoversTheNavigationBarSoTheyAreNotAdded	1	function	4cac3402fb6a	12ab58728854	read	reader-andD		not needed	Test: keyboard covers the navigation bar so they are not added.
 android/app/src/test/java/dk/maarse/app/SafeInsetsTest.kt	SafeInsetsTest::neverNegative	1	function	c5d959797353	b6cde5a1f185	read	reader-andD		not needed	Test: never negative.
 android/app/src/test/java/dk/maarse/app/SafeInsetsTest.kt	SafeInsetsTest::threeButtonNavigationClearsFortyEightDp	1	function	b92f497f72e4	807137ba0ebb	read	reader-andD		not needed	Test: three button navigation clears forty eight dp.
-android/app/src/test/java/dk/maarse/app/ScanTest.kt	<top>	1	top	8aaa98d4f3f0	b0f7b2a84b82	read	reader-andD		not needed	Package line and imports.
+android/app/src/test/java/dk/maarse/app/ScanTest.kt	<top>	1	top	8aaa98d4f3f0	b0f7b2a84b82	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/ScanTest.kt	ScanTest	1	type	8e8e37a08927	709bb284c0b2	read	reader-andD		comment	Tests of scan.
 android/app/src/test/java/dk/maarse/app/ScanTest.kt	ScanTest::answer	1	function	c92f802eacd0	eb0c4635af57	read	reader-andD		not needed	A scan answer frame as the radio sends it.
 android/app/src/test/java/dk/maarse/app/ScanTest.kt	ScanTest::theCommandAndTheRepliesAreRead	1	function	b75e62cb99cf	b8c458b5b064	read	reader-andD		not needed	Test: the command and the replies are read.
 android/app/src/test/java/dk/maarse/app/ScanTest.kt	ScanTest::theCommandAndTheRepliesAreRead::le	1	function	3042c16c4ba6	6828a61befdf	read	reader-andD		comment	The bytes of a number, least byte first.
-android/app/src/test/java/dk/maarse/app/ScanTest.kt	ScanTest::theListKeepsOneLineANodeAndTheOnesThatHearUsFirst	1	function	293696211c36	2d30f680a13b	read	reader-andD		not needed	Test: the list keeps one line a node and the ones that hear us first.
+android/app/src/test/java/dk/maarse/app/ScanTest.kt	ScanTest::theListKeepsOneLineANodeAndTheOnesThatHearUsFirst	1	function	293696211c36	2d30f680a13b	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	<top>	1	top	bbc07a2cea9e	2b0fa5f213ee	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest	1	type	f5629bbfb03e	e3806c0e2d86	read	reader-andD		comment	Tests of sensor claim.
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::aHalfRecordIsIgnored	1	function	1ff18450f3c3	135bc120bec2	read	reader-andD		not needed	Test: a half record is ignored.
@@ -4772,7 +4772,7 @@ android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::aLar
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::aShortStatusIsNotAStatus	1	function	faa02d4d0bd1	62d54fbcdea0	read	reader-andD		not needed	Test: a short status is not a status.
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::aSmallSetupIsOnePiece	1	function	f74d40d7fe85	c0c1eb7fbf11	read	reader-andD		not needed	Test: a small setup is one piece.
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::anEmptyListGivesSlotZero	1	function	3f87b2eca1af	04f7f9c2b41b	read	reader-andD		not needed	Test: an empty list gives slot zero.
-android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::anExactMultipleEndsOnTheLastFullPiece	1	function	c02aefc6c0f2	3fb38765d948	read	reader-andD		not needed	Test: an exact multiple ends on the last full piece.
+android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::anExactMultipleEndsOnTheLastFullPiece	1	function	c02aefc6c0f2	3fb38765d948	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::findsMyOwnSlot	1	function	cb8dcc75189f	d7de30481ad6	read	reader-andD		not needed	Test: finds my own slot.
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::hexBecomesBytes	1	function	37aea4dee1d0	7598a1a002d4	read	reader-andD		not needed	Test: hex becomes bytes.
 android/app/src/test/java/dk/maarse/app/SensorClaimTest.kt	SensorClaimTest::nothingToSendMakesNoPieces	1	function	02900a9da78a	24facee220ec	read	reader-andD		not needed	Test: nothing to send makes no pieces.
@@ -4809,7 +4809,7 @@ android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::smooth
 android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::spot	1	function	1ab225565b80	9d54e64ab173	read	reader-andD		not needed	A sight spot at an offset from the test position.
 android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::theStrongestDirectionWithItsRoughness	1	function	88e47a1455bb	4f2b7cb38482	read	reader-andD		not needed	Test: the strongest direction with its roughness.
 android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::turnLeftRightOrOnTarget	1	function	901c1a9122c1	166b7273b6f3	read	reader-andD		not needed	Test: turn left right or on target.
-android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::turningAwayBeforeTheAnswerDoesNotCount	1	function	b3d5b0f7d55c	85b025de4b14	read	reader-andD		not needed	Test: turning away before the answer does not count.
+android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::turningAwayBeforeTheAnswerDoesNotCount	1	function	b3d5b0f7d55c	85b025de4b14	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::twoBearingsCross	1	function	c8878dcea65d	829fe5fdff55	read	reader-andD		not needed	Test: two bearings cross.
 android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::upright	1	function	11239b7a32dc	f825464a898d	read	reader-andD		comment	The rotation matrix of an upright phone facing a heading.
 android/app/src/test/java/dk/maarse/app/SightRulesTest.kt	SightRulesTest::whereToTurnNext	1	function	7899cb968455	192d63e57a13	read	reader-andD		not needed	Test: where to turn next.
@@ -4817,7 +4817,7 @@ android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	<top>	1	top	9161339a4
 android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	SignalRulesTest	1	type	c3de34b41057	bbdf9ff31daf	read	reader-andD		comment	Tests of signal rules.
 android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	SignalRulesTest::aRadioThatSaysNothingIsNotAMiss	1	function	2707df4d5e3d	1126e87aac95	read	reader-andD		not needed	Test: a radio that says nothing is not a miss.
 android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	SignalRulesTest::aimScansAboutEveryTenSecondsAndKeepsTheBest	1	function	287c8642ebbc	f1c91b1f43f2	read	reader-andD		not needed	Test: aim scans about every ten seconds and keeps the best.
-android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	SignalRulesTest::foxHuntProbesTheRadioDirectlyOncePerReading	1	function	2a80834d55b6	89a984707868	read	reader-andD		not needed	Test: fox hunt probes the radio directly once per reading.
+android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	SignalRulesTest::foxHuntProbesTheRadioDirectlyOncePerReading	1	function	2a80834d55b6	89a984707868	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	SignalRulesTest::north	1	function	6fce11bfee01	d37e2dbfff6e	read	reader-andD		comment	A place a number of metres north of the test position.
 android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	SignalRulesTest::outOfReachTheHuntKeepsProbing	1	function	b6d0f8f2c219	d4458de61ef3	read	reader-andD		not needed	Test: out of reach the hunt keeps probing.
 android/app/src/test/java/dk/maarse/app/SignalRulesTest.kt	SignalRulesTest::scale	1	function	425c8d1434fb	af9359f3310b	read	reader-andD		not needed	Test: scale.
@@ -4843,7 +4843,7 @@ android/app/src/test/java/dk/maarse/app/SweepRecTest.kt	<top>	1	top	2dd865850364
 android/app/src/test/java/dk/maarse/app/SweepRecTest.kt	SweepRecTest	1	type	d714e92ba092	604937a3ca5b	read	reader-andD		comment	Tests of sweep rec.
 android/app/src/test/java/dk/maarse/app/SweepRecTest.kt	SweepRecTest::groupsMatchTheRustText	1	function	8da57cf4f32c	f0d6eabdc1e8	read	reader-andD		not needed	Test: groups match the rust text.
 android/app/src/test/java/dk/maarse/app/SweepRecTest.kt	SweepRecTest::matchesTheRustFile	1	function	b2acfce9e60b	4b5e50fab543	read	reader-andD		not needed	Test: matches the rust file.
-android/app/src/test/java/dk/maarse/app/SweepRecTest.kt	SweepRecTest::rejectsOtherFiles	1	function	91574bddb24a	61b8432e3402	read	reader-andD		not needed	Test: rejects other files.
+android/app/src/test/java/dk/maarse/app/SweepRecTest.kt	SweepRecTest::rejectsOtherFiles	1	function	91574bddb24a	61b8432e3402	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/SweepResumeTest.kt	<top>	1	top	bbc07a2cea9e	2b0fa5f213ee	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/SweepResumeTest.kt	SweepResumeTest	1	type	ebe196a33b8d	df12769a6c4d	read	reader-andD		comment	Tests of sweep resume.
 android/app/src/test/java/dk/maarse/app/SweepResumeTest.kt	SweepResumeTest::firstStartSendsAndClears	1	function	5c5aefdf2236	8af4ed7d02b5	read	reader-andD		not needed	Test: first start sends and clears.
@@ -4875,25 +4875,25 @@ android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::aQuest
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::dropsUnusedPart	1	function	e1cd22e4fd0c	56532993efcd	read	reader-andD		not needed	Test: drops unused part.
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::exactText	1	function	801282c6ca60	2cd948c98a01	read	reader-andD		not needed	Test: exact text.
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::fillsArguments	1	function	d55978d974ee	70952c96b98f	read	reader-andD		not needed	Test: fills arguments.
-android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::formatCodes	1	function	53db49c20952	4fb9509ac1d1	read	reader-andD		not needed	Test: format codes.
+android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::formatCodes	1	function	53db49c20952	4fb9509ac1d1	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::genericPatternLeavesSentencesAlone	1	function	8f091bed4a2f	b34d51c652b9	read	reader-andD		not needed	Test: generic pattern leaves sentences alone.
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::genericPatternStillWorksForValues	1	function	7f7e320dd397	2657110ab693	read	reader-andD		not needed	Test: generic pattern still works for values.
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::keepsSpacesAround	1	function	b0571ee77c07	ad52a6307b83	read	reader-andD		not needed	Test: keeps spaces around.
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::numbersAreNotTouched	1	function	cdee7f0fdbc5	a90d5246eef9	read	reader-andD		not needed	Test: numbers are not touched.
-android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::partlyKnownParagraph	1	function	adadf16e6994	1a72bc97b14a	read	reader-andD		not needed	Test: partly known paragraph.
+android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::partlyKnownParagraph	1	function	adadf16e6994	1a72bc97b14a	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::placeholders	1	function	2bfbd50f6501	eccb153d9ada	read	reader-andD		not needed	Test: placeholders.
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::sentencesOfAParagraph	1	function	93a4bf56716c	f387aaeb4071	read	reader-andD		not needed	Test: sentences of a paragraph.
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::unknownStaysEnglish	1	function	c4afe037bd21	2d10be6d570f	read	reader-andD		not needed	Test: unknown stays english.
 android/app/src/test/java/dk/maarse/app/TranslatorTest.kt	TranslatorTest::variablePartIsTranslatedToo	1	function	f95dc047d18f	4aed3a7b43ea	read	reader-andD		not needed	Test: variable part is translated too.
 android/app/src/test/java/dk/maarse/app/TripStoreTest.kt	<top>	1	top	e7e20a3d5945	54b08f90905e	read	reader-andD		not needed	Package line and imports.
-android/app/src/test/java/dk/maarse/app/TripStoreTest.kt	TripStoreTest	1	type	6f022426f4b8	0a061696ddd4	read	reader-andD		comment	Tests of trip store.
+android/app/src/test/java/dk/maarse/app/TripStoreTest.kt	TripStoreTest	1	type	6f022426f4b8	0a061696ddd4	checked	reader-andD	checker-andI	comment
 android/app/src/test/java/dk/maarse/app/TripStoreTest.kt	TripStoreTest::aTornOrForeignLineIsSkipped	1	function	d6b4411e971a	be81caf7dfa9	read	reader-andD		not needed	Test: a torn or foreign line is skipped.
 android/app/src/test/java/dk/maarse/app/TripStoreTest.kt	TripStoreTest::point	1	function	2df7d5cd0a45	56c9a1a176c1	read	reader-andD		not needed	A saved wardriving point for the test.
 android/app/src/test/java/dk/maarse/app/TripStoreTest.kt	TripStoreTest::pointsSurviveReopening	1	function	d597fa9b6b1a	ae3e04004a6b	read	reader-andD		not needed	Test: points survive reopening.
 android/app/src/test/java/dk/maarse/app/TripStoreTest.kt	TripStoreTest::removeAndDeleteTrip	1	function	029e774ed63d	600b7a77c80d	read	reader-andD		not needed	Test: remove and delete trip.
 android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	<top>	1	top	2d5c86db79b3	66e6a60907e9	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest	1	type	1063dd081c17	dc5ff3cee3aa	read	reader-andD		comment	Tests of trip tools.
-android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::aRadioOfOurOwnHasNoInternetLeg	1	function	1a486b610e2c	81df3b1fdbc1	read	reader-andD		not needed	Test: a radio of our own has no internet leg.
+android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::aRadioOfOurOwnHasNoInternetLeg	1	function	1a486b610e2c	81df3b1fdbc1	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::aWaitingOrArrivedAlarmIsNotSentAgain	1	function	ed936017cbd5	6d64011816e8	read	reader-andD		not needed	Test: a waiting or arrived alarm is not sent again.
 android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::alarm	1	function	e83dce0e6a76	929108f2881f	read	reader-andD		not needed	The alarm text of a trip, with or without a position.
 android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::anUnconfirmedAlarmIsSentThreeTimes	1	function	23f8851a31fd	b74a480f0dd2	read	reader-andD		not needed	Test: an unconfirmed alarm is sent three times.
@@ -4905,7 +4905,7 @@ android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::theAlarm
 android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::theSignalOfEachLegBothWays	1	function	7b73a62262fa	e1198e32972d	read	reader-andD		not needed	Test: the signal of each leg both ways.
 android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::theTripSurvivesARestart	1	function	87071e764005	07293f66a124	read	reader-andD		not needed	Test: the trip survives a restart.
 android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::unknownStopsAndMissingValuesAreSaid	1	function	0a5a193adabc	c24a957cf0cf	read	reader-andD		not needed	Test: unknown stops and missing values are said.
-android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::warningComesFirstThenTheAlarm	1	function	6048963e8bec	99c34133cc6d	read	reader-andD		not needed	Test: warning comes first then the alarm.
+android/app/src/test/java/dk/maarse/app/TripToolsTest.kt	TripToolsTest::warningComesFirstThenTheAlarm	1	function	6048963e8bec	99c34133cc6d	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/WarDriveTest.kt	<top>	1	top	7e0a25db1d63	3ba970402d2f	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/WarDriveTest.kt	WarDriveTest	1	type	4eacd721b165	9c4d6d76b779	read	reader-andD		comment	Tests of war drive.
 android/app/src/test/java/dk/maarse/app/WarDriveTest.kt	WarDriveTest::aPointHasTheWireFormatAndSurvivesIt	1	function	408627af3025	027caa1079c5	read	reader-andD		not needed	Test: a point has the wire format and survives it.
@@ -4946,13 +4946,13 @@ android/app/src/test/java/dk/maarse/app/WarUploadTest.kt	WarUploadTest::queue	1	
 android/app/src/test/java/dk/maarse/app/WarUploadTest.kt	WarUploadTest::registersOnceAndSendsInBatchesOfAtMost200	1	function	bb390c14f6eb	de4019befb84	read	reader-andD		not needed	Test: registers once and sends in batches of at most 200.
 android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	<top>	1	top	638e34352f6e	0da83ae2d0e4	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest	1	type	34085ffe122b	709bb284c0b2	read	reader-andD		comment	Test: how far the system bars reach into a window.
-android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest::aLandscapeBarAtTheSideAndACutOutCount	1	function	ce310a79c796	d45c8c6d3f55	read	reader-andD		not needed	Test: a landscape bar at the side and a cut-out count.
+android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest::aLandscapeBarAtTheSideAndACutOutCount	1	function	ce310a79c796	d45c8c6d3f55	checked	reader-andD	checker-andI	not needed
 android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest::aSplitScreenWindowIsMeasuredFromWhereItIs	1	function	fc3f301b01ee	79cd8161c172	read	reader-andD		not needed	Test: a split screen window is measured from where it is.
 android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest::aWindowAsBigAsTheScreenIsCoveredByTheWholeBars	1	function	3b1e27d65bff	f17f2f19d670	read	reader-andD		not needed	Test: a window as big as the screen is covered by the whole bars.
 android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest::aWindowThatReachesHalfwayUnderTheBarGetsTheHalf	1	function	a6781ef9f138	3cb8c0d9f8a2	read	reader-andD		not needed	Test: a window that reaches halfway under the bar gets the half.
 android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest::aWindowThatStopsAboveTheBarNeedsNothingFromIt	1	function	861c574afad9	0d886ab3a049	read	reader-andD		not needed	Test: a window that stops above the bar needs nothing from it.
 android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest::gestureNavigationIsTwentyFourDp	1	function	1245a3ee4a99	e317ef465fa1	read	reader-andD		not needed	Test: gesture navigation is 24 dp.
 android/app/src/test/java/dk/maarse/app/WindowOverlapTest.kt	WindowOverlapTest::of	1	function	16bbea7dc52e	205f7167fc65	read	reader-andD		not needed	Test helper: the overlap of the bars with a window.
-android/build.gradle.kts	<top>	1	top	083f26663012	cd0ff7462591	read	reader-andD		not needed
-android/gradle.properties	<file>	1	file	140417719df6	140417719df6	read	reader-andD		not needed
-android/settings.gradle.kts	<top>	1	top	93b52845defb	12d996d6429a	read	reader-andD		not needed
+android/build.gradle.kts	<top>	1	top	083f26663012	cd0ff7462591	checked	reader-andD	checker-andI	not needed
+android/gradle.properties	<file>	1	file	140417719df6	140417719df6	checked	reader-andD	checker-andI	not needed
+android/settings.gradle.kts	<top>	1	top	93b52845defb	12d996d6429a	checked	reader-andD	checker-andI	not needed
