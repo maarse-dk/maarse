@@ -53,7 +53,6 @@ docs/denmark/shell.js	<anon call>::window.DKShell.palette	maybe	unreachable, but
 docs/denmark/terrain.js	<anon call>::createTile	dead	unreachable and the name is used nowhere else
 firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::injectSent	dead	unreachable and the name is used nowhere else
 firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::injectExpired	dead	unreachable and the name is used nowhere else
-firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::echoSuppressed	dead	unreachable and the name is used nowhere else
 firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::txSeen	dead	unreachable and the name is used nowhere else
 firmware/meshcore-gateway/firmware/maarse_repeater/MaarseMesh.h	MaarseMesh::txFailed	dead	unreachable and the name is used nowhere else
 firmware/meshcore-gateway/firmware/maarse_repeater/RingBuffers.h	maarse::DropOldestRing::pushed	test-only	reached only from tests
