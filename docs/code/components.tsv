@@ -16,4 +16,7 @@ fw-esp	firmware/esp/	3	finished
 host	maarse-host/	4	finished
 web	maarse-client/	5	started
 android	android/	5	started
+gateway-fw	firmware/meshcore-gateway/	6	started
+meshcore-host	tools/meshcore-host/	6	started
+service	maarse-service/	6	started
 rest	*	6	pending
