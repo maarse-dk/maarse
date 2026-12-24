@@ -1590,7 +1590,7 @@ maarse-core/src/sensor.rs	op::READ_NOW	1	const	b6399cf35420	6470db2ac7ef	checked
 maarse-core/src/sensor.rs	op::REMOVE_OWNER	1	const	7f2d62f36eba	5519ea2cefde	read	reader-fix1		comment
 maarse-core/src/sensor.rs	op::RENAME	1	const	1f4c269c22a0	96d0c008f8bf	checked	reader-fix-core	checker-P	comment
 maarse-core/src/sensor.rs	op::SERIES	1	const	09afc0d21c55	26569658ecaf	checked	reader-fix-core	checker-P	comment
-maarse-core/src/sensor.rs	op::SERVER	1	const	0e13b46cd1d9	d3fac544d081	checked	reader-core-I	checker-N	comment
+maarse-core/src/sensor.rs	op::SERVER	1	const	43ef3733fd0a	d3fac544d081	read	reader-fix2		comment
 maarse-core/src/sensor.rs	op::SET_OUTPUT	1	const	0e319fdff894	94d022f3bcd7	read	reader-fix1		comment
 maarse-core/src/sensor.rs	op::SIMULATE	1	const	19a69ac75b81	67f270eacdf6	checked	reader-fix-core	checker-P	comment
 maarse-core/src/sensor.rs	op::WRITE_RECIPE	1	const	40f967feeb2f	2630f9ef7fd9	checked	reader-core-I	checker-N	comment
