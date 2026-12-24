@@ -164,7 +164,8 @@ pub enum EnrollError {
     Full,
 }
 
-/// Approves a new device when `code` is the current pairing code. Returns `(id, key)`; the key is shown once.
+/// Approves a new device when `code` is the pending pairing code, which is then used up. Returns `(id, key)`;
+/// only a hash of the key's secret is kept. `Full` when the list already holds `MAX_CLIENTS` devices.
 pub fn enroll(code: &str, name: &str) -> Result<(String, String), EnrollError> {
     let mut st = STATE.lock().unwrap_or_else(|e| e.into_inner());
     let t = now();

@@ -28,9 +28,8 @@ impl Node {
         crate::sensors::open_catalog(&self.data_dir);
     }
 
-    /// Writes the history now and then (and when asked to), takes the switches and numbers
-    /// that were used in Home Assistant, and sends the output commands that people have
-    /// asked for (see `Store::output_sends`).
+    /// Takes the output commands that came from Home Assistant, sends those that are due to the sensors (see
+    /// `Store::output_sends`) and saves the sensor store every `SAVE_EVERY` seconds.
     pub(super) fn sensors_tick(&mut self) {
         let now = crate::sensors::unix_now();
         let commands = self.ext.mqtt.as_mut().map(|m| m.take_commands()).unwrap_or_default();

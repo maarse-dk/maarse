@@ -43,9 +43,10 @@ pub const ALPHA: usize = 3;
 pub const RECORD_TTL: Duration = Duration::from_secs(2 * 3600);
 /// How often a gateway republishes its records.
 pub const REPUBLISH: Duration = Duration::from_secs(30 * 60);
-/// A node's announce this much newer than another shows that the node has
-/// since been heard elsewhere. Gateways that both hear a node publish
-/// announces closer together than this.
+// Gateways that both hear a node publish announces closer together than this.
+
+/// How much later than another an announce time must be for `clearly_newer` to count it as newer; twice
+/// `REPUBLISH`.
 pub const MOVED_AFTER: Duration = Duration::from_secs(2 * REPUBLISH.as_secs());
 /// First two bytes on a DHT connection.
 pub const MAGIC: [u8; 2] = [0xD7, 0xD7];
@@ -71,9 +72,8 @@ pub struct Contact {
     pub ep: String,
 }
 
-/// What a host or server offers the backbone, announced over the DHT
-/// (`Req::Caps`) and in the backbone link hello. Unknown = as before: post
-/// office and relay assumed.
+/// What a host or server offers the backbone, announced over the DHT (`Req::Caps`) and in the backbone link
+/// hello.
 #[derive(Clone, Debug, PartialEq, Eq, Default, serde::Serialize)]
 pub struct Caps {
     pub version: String,
@@ -304,8 +304,9 @@ impl Table {
         }
     }
 
-    /// Adds a contact or refreshes a known one (most recent last). A known ID with another endpoint is ignored, and so is a new
-    /// contact when its network or bucket is full.
+    /// Adds a contact or refreshes a known one (most recent last). Ignored: this node's own ID, an empty or too
+    /// long endpoint, a known ID with another endpoint, a new contact whose network is full, and a contact for a
+    /// full bucket unless the oldest one has not been heard for over 15 minutes (that one is then evicted).
     pub fn insert(&mut self, c: Contact) {
         let Some(i) = bucket_index(&self.me, &c.id) else {
             return; // ourselves
@@ -1128,11 +1129,11 @@ fn short(a: &Address) -> String {
     a.0[..4].iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// Checks that the DHT does what it should, from this host's point of view: the contacts answer, the
-/// records this host publishes can be found by the other hosts, the hosts agree on where an address is, and
-/// a lookup from here succeeds. `targets` are the addresses this host should be findable under (itself, if it
-/// is public, and the addresses it publishes). `ask` performs one request (replaceable for tests). Returns
-/// the report lines, worst problems first within each topic.
+/// Checks that the DHT does what it should, from this host's point of view: the contacts answer, the records
+/// this host publishes can be found on the other hosts, the hosts agree on where an address is, and a lookup
+/// from here succeeds. `targets` are the addresses this host should be findable under. `ask` performs one
+/// request (replaceable for tests). Returns report lines (level and text): contacts first, then records, then
+/// the lookup.
 pub fn doctor(
     me: &Address,
     seeds: usize,

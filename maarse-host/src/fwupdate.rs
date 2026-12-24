@@ -51,8 +51,10 @@ pub use fast::{Remote, Target, set_remote, start_fast};
 pub const LATEST_URL: &str = "https://github.com/maarse-dk/maarse/releases/latest/download/";
 /// Bytes per `OtaChunk` (a multiple of 4, at most `MAX_TEXT`; a Wi-Fi frame must stay under 255).
 const CHUNK: usize = 240;
-/// Chunks in flight at once. Measured on a Heltec V4 over USB: 1 chunk 13 KB/s, 4 chunks 40 KB/s,
-/// 8 chunks 43 KB/s. The node writes in order and answers a chunk at a wrong offset with where it is.
+// Measured on a Heltec V4 over USB: 1 chunk 13 KB/s, 4 chunks 40 KB/s, 8 chunks 43 KB/s. The node writes in
+// order and answers a chunk at a wrong offset with where it is.
+
+/// Chunks `run_job` keeps in flight at once.
 const WINDOW: usize = 8;
 /// How long a node may be silent before we ask it where it is.
 #[cfg(not(test))]

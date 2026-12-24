@@ -193,7 +193,8 @@ impl Framing {
     }
 }
 
-/// Removes an AX.25 UI header (any number of digipeaters), returns the info field.
+/// Removes the header of an AX.25 UI frame with PID 0xF0 and two to ten address fields, and returns the info
+/// field; `None` for anything else.
 fn strip_ax25(f: &[u8]) -> Option<&[u8]> {
     let mut i = 0;
     loop {

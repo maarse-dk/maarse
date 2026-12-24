@@ -32,7 +32,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The manifest of the rolling release. The files are next to it (same folder).
 pub const DEFAULT_MANIFEST_URL: &str = "https://github.com/maarse-dk/maarse/releases/download/map-dk/map-manifest.json";
-/// Shown on the map and kept in the manifest; ODbL requires the attribution.
+// ODbL requires it.
+
+/// The credit for the map data, sent to the client as `attribution` in the map status.
 pub const ATTRIBUTION: &str = "\u{a9} OpenStreetMap contributors \u{b7} Protomaps";
 const ACTIVE: &str = "denmark.pmtiles";
 const INSTALLED: &str = "installed.json";
@@ -161,7 +163,8 @@ fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
-/// Called once at startup. `manifest_url` is the `--map-url` setting; none = the project's release.
+/// Sets the data folder and manifest address of the offline map and clears the rest of its state.
+/// `DEFAULT_MANIFEST_URL` is used when `manifest_url` is none or empty.
 pub fn configure(data_dir: &Path, manifest_url: Option<&str>) {
     let mut g = STATE.lock().unwrap_or_else(|e| e.into_inner());
     *g = Some(State {
@@ -243,7 +246,9 @@ fn curl_command() -> std::process::Command {
     c
 }
 
-/// Is there a `curl` to download with? (Not on Android: the app downloads and the host only installs.)
+// Android has none: the app downloads and the host only installs.
+
+/// Whether `curl --version` runs successfully; asked once and then cached.
 fn curl_available() -> bool {
     static CACHE: Mutex<Option<bool>> = Mutex::new(None);
     let mut g = CACHE.lock().unwrap_or_else(|e| e.into_inner());

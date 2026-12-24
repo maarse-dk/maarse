@@ -22,15 +22,16 @@ const END: u8 = 3;
 const AUDIO: u8 = 4;
 use maarse_hostrules::calls::test as rule;
 const PACKET: Duration = Duration::from_millis(rule::PACKET_MS);
-/// Bytes of (length | frame) that fit one sealed call datagram: 212 payload
-/// - 69 forward secrecy - 8 datagram mark - 8 call header. Opus is variable
-/// rate, so three frames often did not fit and the packet was dropped.
+// It has to fit one sealed datagram. Opus is variable rate, so three frames often did not fit and the packet
+// was dropped.
+
+/// Most bytes of (length | frame) entries put into one call datagram.
 pub(super) const AUDIO_BUDGET: usize = 119;
 const MUSIC: u8 = rule::MUSIC;
 const ECHO: u8 = rule::ECHO;
 const SPEED: u8 = rule::SPEED;
 const SPEED_FOR: Duration = Duration::from_millis(rule::SPEED_FOR_MS);
-/// Packets per 60 ms in the speed test (about 17 KB/s of payload).
+/// Packets sent each `PACKET` interval in the speed test.
 const SPEED_PACKETS: usize = rule::SPEED_PACKETS;
 const ECHO_DELAY: Duration = Duration::from_millis(rule::ECHO_DELAY_MS);
 /// A call nobody hangs up ends by itself.

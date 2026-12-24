@@ -49,9 +49,10 @@ const ATTEMPTS: u32 = 3;
 const READY_WAIT: Duration = Duration::from_secs(120);
 #[cfg(test)]
 const READY_WAIT: Duration = Duration::from_secs(3);
-/// A start command that got no answer is sent again. A node that restarted
-/// since we last spoke cannot read the first one: it asks for a new encryption
-/// session, and only a command sent after that reaches it.
+// A node that restarted since we last spoke cannot read the first one: it asks for a new encryption session,
+// and only a command sent after that reaches it.
+
+/// How long after a start command without an answer it is sent again (shorter in tests).
 #[cfg(not(test))]
 const START_AGAIN: Duration = Duration::from_secs(25);
 #[cfg(test)]

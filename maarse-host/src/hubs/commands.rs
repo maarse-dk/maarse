@@ -263,8 +263,9 @@ fn gateway_of(args: &Value) -> Result<String, Failure> {
     if ok { Ok(id.to_string()) } else { Err(Failure::new(400, "Name the gateway as g1 to g99.")) }
 }
 
-/// Does the action and writes the outcome to the audit log, with secrets left out. Answers 200 with the result, or
-/// the status of the failure.
+/// Does the action and writes the outcome to the audit log. A terminal command is logged as `mask_command`
+/// leaves it, which does not hide every secret (not `maarse.set`). Answers 200 with the result, or the status
+/// of the failure.
 fn execute(cx: &Context, hub: &HubRecord, who: &str, user_id: &str, action: &str, args: &Value, ip: &str) -> (u16, Value) {
     // What the audit entry says before and after, and the result for the hub.
     let result: Result<(String, Value, Value, Value), Failure> = (|| match action {

@@ -38,7 +38,9 @@ const HELLO: &[u8] = b"MAARSE-KISS/1 ";
 /// `PAIRED <token>` and a second line with the authority certificate (the base64
 /// body), or `ERR`, and closes the connection.
 const PAIR_HELLO: &[u8] = b"MAARSE-PAIR/1 ";
-/// Longest pairing code the dashboard hands out. It has to be easy to copy.
+// It has to be easy to copy.
+
+/// Longest pairing code `create_pairing` hands out.
 const PAIRING_CODE_MAX: usize = 120;
 /// A pairing code works for this long, and once.
 const PAIRING_LIFETIME: u64 = 10 * 60;
@@ -644,8 +646,10 @@ pub fn set_person_gateway(data: &Path, person: &str, id: &str) -> Result<(), Str
     Ok(())
 }
 
-/// Dashboard requests that change gateways, their radio settings or where people are. The caller has
-/// checked the admin login and the origin.
+// The callers check the admin login and the origin.
+
+/// Whether the path is one of the POST requests about gateways, their radio settings and restart command, or
+/// which gateway a person uses.
 pub fn is_admin_path(path: &str) -> bool {
     matches!(
         path,
@@ -818,8 +822,10 @@ fn report_often(last: &AtomicU64, text: &str) {
     }
 }
 
-/// Tells the gateway why it is not let in: `ERR token` (unknown token) or
-/// `ERR worker` (no radio worker is connected). It then shows the reason.
+// The gateway shows the reason.
+
+/// Sends `ERR <reason>` to the gateway and closes the TLS session. The reason is `token` (unknown token) or
+/// `worker` (no radio worker is connected).
 fn refuse(radio: &mut StreamOwned<ServerConnection, GatewaySocket>, reason: &str) {
     let _ = radio.write_all(format!("ERR {reason}\n").as_bytes());
     let _ = radio.flush();
@@ -884,9 +890,10 @@ fn authority_body(data: &Path) -> Result<String, String> {
     Ok(body)
 }
 
-/// The first 16 bytes of the SHA-256 of the server certificate, in hex. The
-/// gateway checks this against the certificate it is shown, before it sends
-/// the pairing secret, so a server it has never met can be recognised.
+// The gateway checks it against the certificate it is shown, before it sends the pairing secret, so a server it
+// has never met can be recognised.
+
+/// The first 16 bytes of the SHA-256 of the server certificate, in hex: the pin in a pairing code.
 fn certificate_pin(data: &Path) -> Result<String, String> {
     let pem = fs::read(data.join(CERT_FILE)).map_err(|e| e.to_string())?;
     let der = CertificateDer::pem_slice_iter(&pem)
@@ -896,11 +903,12 @@ fn certificate_pin(data: &Path) -> Result<String, String> {
     Ok(Sha256::digest(der.as_ref())[..16].iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
-/// Creates a pairing code for a new gateway, replacing any pending one:
-/// `MP1;<name>;<port>;<secret>;<pin>`, at most 120 characters. The secret works
-/// once, for ten minutes. The pin identifies this server's certificate. The
-/// gateway checks it, sends the secret, and gets its own token and the authority
-/// certificate over that connection.
+// The secret works once. The gateway checks the pin, sends the secret and gets its own token and the authority
+// certificate over that connection.
+
+/// Creates a pairing code for a new gateway, replacing any pending one: `MP1;<name>;<port>;<secret>;<pin>`,
+/// at most `PAIRING_CODE_MAX` characters. Returns it with its expiry, `PAIRING_LIFETIME` seconds ahead; only a
+/// hash of the secret is kept.
 pub fn create_pairing(data: &Path, gateway: &str) -> Result<(String, u64), String> {
     ensure_gateway(data, gateway)?;
     let host = read_trimmed(&data.join(HOST_FILE));
@@ -1011,7 +1019,9 @@ pub struct RadioSettings {
 }
 
 impl Default for RadioSettings {
-    /// The EU/DK narrow MeshCore preset, which is also what the worker uses without a file.
+    // The EU/DK narrow MeshCore preset, which is also what the worker uses without a file.
+
+    /// 869.618 MHz, 62.5 kHz, spreading factor 8, coding rate 8 and 22 dBm.
     fn default() -> Self {
         RadioSettings { freq_mhz: 869.618, bw_khz: 62.5, sf: 8, cr: 8, power_dbm: 22 }
     }
@@ -1165,9 +1175,10 @@ fn read_trimmed(path: &Path) -> String {
     fs::read_to_string(path).map(|text| text.trim().to_string()).unwrap_or_default()
 }
 
-/// Saves the gateway settings and makes sure the certificates match the name.
-/// A token is created when none exists. Use `create_token` to replace it. The caller
-/// restarts the server afterwards so the listener uses the new port.
+// Use `create_token` to replace a token. The caller restarts the server so the listener uses the new port.
+
+/// Saves the gateway listen address in the settings (`--meshcore-gateway`) and makes sure the certificates match
+/// the host name. A token is created when there is no valid one.
 pub fn save_config(data: &Path, update: &serde_json::Value) -> Result<(), String> {
     let listen: SocketAddr = update["listen"]
         .as_str()

@@ -338,7 +338,9 @@ fn region_name(name: &str) -> bool {
     (1..=24).contains(&name.len()) && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
 
-/// One to eight region names separated by commas. Every message goes out once per region.
+// Every message goes out once per region.
+
+/// Whether `list` is one to eight region names separated by commas.
 fn region_list(list: &str) -> bool {
     let regions: Vec<&str> = list.split(',').collect();
     regions.len() <= 8 && regions.iter().all(|region| region_name(region))
@@ -904,7 +906,10 @@ fn scan_state(node: &Path) -> (bool, u64) {
     (active, found)
 }
 
-/// The names the radio worker knows, by public key: heard nodes and contacts.
+// The radio worker writes the file: heard nodes and contacts.
+
+/// The names in the worker's `names.txt` by lower-case public key, hex decoded; lines with a bad key or an empty
+/// name are skipped.
 fn node_names(node: &Path) -> std::collections::HashMap<String, String> {
     fs::read_to_string(node.join("names.txt"))
         .unwrap_or_default()

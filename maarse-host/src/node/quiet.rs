@@ -75,8 +75,9 @@ impl Node {
         self.apply(actions.into_iter().collect());
     }
 
-    /// Should this announce, which came over the internet, stay off our radio? Yes if the same node's announce went
-    /// out there within the interval and says the same.
+    /// Should this announce, which came over a backbone link, stay off our radio? Yes if the same node's announce
+    /// was noted here within nine tenths of `send_interval` and says the same; otherwise it is noted and the answer
+    /// is no. Always no for other packets, other links and our own announce.
     pub(super) fn passed_on_recently(&mut self, packet: &[u8]) -> bool {
         let Some(link) = self.rx_link else { return false };
         if !self.links.get(&link).is_some_and(|(n, _)| crate::extra_links::is_backbone(n)) {

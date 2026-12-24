@@ -4,7 +4,7 @@
 //! Two keys must both turn. The first is checked here: the person's groups **on that backbone** hold the function row
 //! of the action and the matching `remote_*` row, and the session has a fresh 2FA code. The second is the ceiling the
 //! backbone has granted this hub; only the backbone checks it, whatever this hub believes. Every attempt is written
-//! to this server's audit chain with the person's name, values masked as the backbone masks them.
+//! to this server's audit chain with the person's name; `masked` says what it keeps of the values.
 
 use super::{Hub, unix_now};
 use crate::access::rows::{Level, Levels, Row};
@@ -15,7 +15,9 @@ use crate::hubs::random_hex;
 use serde_json::{Map, Value, json};
 use std::sync::Arc;
 
-/// The actions a backbone knows, each with the row the same function needs on a server's own dashboard.
+// It is the row the same function needs on a server's own dashboard.
+
+/// The actions this hub can ask a backbone for, each with the function row `may_ask` demands of the person.
 pub const ACTIONS: &[(&str, Row)] = &[
     ("settings.set", Row::ServerSettings),
     ("gateway.config", Row::GatewayTerminal),
@@ -37,7 +39,8 @@ pub fn may_ask_all(caller: &Caller, levels: &Levels) -> Value {
     Value::Object(ACTIONS.iter().map(|(a, _)| (a.to_string(), json!(caller.kind == Kind::Session && may_ask(levels, a)))).collect::<Map<_, _>>())
 }
 
-/// What the audit chain keeps of the arguments: no secret values.
+/// What the audit chain keeps of the arguments. A terminal command goes through `mask_command` without the
+/// schema's secret keys, so not every secret is hidden (not `maarse.set`).
 fn masked(action: &str, args: &Value) -> Value {
     let text = |key: &str| args[key].as_str().unwrap_or("").chars().take(200).collect::<String>();
     match action {
@@ -63,7 +66,7 @@ fn error(status: u16, code: &str, message: impl Into<String>) -> (u16, Value) {
     (status, json!({"error": message.into(), "code": code}))
 }
 
-/// Network failures that happen before anything of the command can have reached the backbone.
+/// Whether `send` reports a failure with this code as `not_sent` rather than `unknown`.
 fn not_sent(code: &str) -> bool {
     matches!(code, "no_backbone" | "refused" | "unreachable" | "certificate")
 }

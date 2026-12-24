@@ -25,7 +25,9 @@ mod imp {
     use super::*;
     use std::sync::Mutex;
 
-    /// Kept alive for as long as the program runs: dropping the daemon would stop the announcement.
+    // Dropping the daemon would stop the announcement.
+
+    /// The mDNS daemon, stored here when `start` has registered the service; a later `start` replaces it.
     static DAEMON: Mutex<Option<mdns_sd::ServiceDaemon>> = Mutex::new(None);
 
     /// A DNS label: letters, digits and hyphens.

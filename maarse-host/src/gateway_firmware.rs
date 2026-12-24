@@ -21,7 +21,9 @@ use std::time::{Duration, Instant};
 use crate::gateway_manage::{audit, fail, hybrid_file, lock, read_json, rpc, supported, Answer, Caller};
 use crate::meshcore_gateway as gateway;
 
-/// Largest accepted file (the hybrid image is about 1.6 MB).
+// The hybrid image is about 1.6 MB.
+
+/// Largest firmware image `save_image` accepts.
 pub const MAX_UPLOAD: usize = 4 * 1024 * 1024;
 /// How long the radio tests the new firmware before it goes back by itself (its own timer; the build default).
 const TEST_SECS: u64 = 15 * 60;
@@ -47,7 +49,7 @@ const STALE_SECS: u64 = 45;
 /// The boards a hybrid gateway can be; manifests for other boards are refused.
 const HYBRID_BOARDS: [u16; 2] = [ota::board::HELTEC_V4_HYBRID, ota::board::HELTEC_V4_HYBRID_TFT];
 
-/// The plain failure codes the dashboard knows (i18n keys `gwfw.code.<code>`).
+/// The failure codes taken over from the radio worker; any other code from it is replaced.
 pub const CODES: [&str; 16] = [
     "not_admin", "no_gateway", "not_supported", "wrong_board", "older", "same", "bad_signature", "no_file", "busy", "link_lost",
     "refused", "rejected_by_radio", "went_back", "stopped", "too_large", "bad_request",
@@ -359,8 +361,9 @@ fn release_base() -> String {
     std::env::var("MAARSE_FIRMWARE_BASE").unwrap_or_else(|_| crate::fwupdate::LATEST_URL.to_string())
 }
 
-/// Downloads the latest hybrid manifests from the release, and the images missing for this gateway, and returns the firmware page.
-/// Holds `FILES` while downloading, so another check or upload waits.
+/// Downloads the latest hybrid manifests from the release, and the images missing for this gateway, and
+/// returns the firmware page. Holds `FILES` while downloading, so another check or upload waits. A download
+/// error is remembered in `state.json` only when no manifest could be saved.
 pub fn check(data: &Path, id: &str, caller: &Caller) -> Answer {
     let files = lock(&FILES);
     let mut found = 0;
@@ -434,8 +437,9 @@ fn pick(data: &Path, source: &str, board: u16) -> Option<Found> {
     scan(data, source).into_iter().filter(|f| f.manifest.board == board).max_by_key(|f| f.manifest.version)
 }
 
-/// Starts an update of the gateway: checks its state and the signed file (board and newer version), asks the radio worker and watches the job on a thread.
-/// Only one update runs at a time on the server. Every outcome is written to the audit log.
+/// Starts an update of the gateway: checks its state and the signed file (board and newer version), asks the
+/// radio worker and watches the job on a thread. Only one update runs at a time on the server. The outcome is
+/// written to the audit log, except for a bad source and a gateway that is a plain modem or has not answered.
 pub fn update(data: &Path, id: &str, body: &Value, caller: &Caller) -> Answer {
     let source = body["source"].as_str().unwrap_or("github");
     if source != "github" && source != "local" {

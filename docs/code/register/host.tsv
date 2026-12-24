@@ -643,7 +643,7 @@ maarse-host/src/aprs.rs	tests::simulated_aprs_is_session	1	function	80ff5e30d315
 maarse-host/src/aprs.rs	tests::stations_expire_and_are_bounded	1	function	0df126126f7c	61f2162efcf4	checked	reader-hostA	checker-hostE	not needed
 maarse-host/src/aprs.rs	tests::stations_table_rules	1	function	165a73e6dc7c	f24ff4e7c03f	read	reader-hostA		not needed	Station table: newest wins, own objects skipped, comments cleaned
 maarse-host/src/aprs.rs	unix_now	1	function	51a70c09c0f3	1d24aa8201a4	checked	reader-hostA	checker-hostE	not needed
-maarse-host/src/audit.rs	<top>	1	top	78f4e79af2ae	ca9a96d6498b	checked	hostB	checker-hostE	comment
+maarse-host/src/audit.rs	<top>	1	top	fbe008f56d5f	ca9a96d6498b	read	reader-hostfix		unknown
 maarse-host/src/audit.rs	ANCHOR_FILE	1	const	2a73839a50f8	15768a40b1ea	checked	hostB	checker-hostE	not needed
 maarse-host/src/audit.rs	AuditLog	1	type	d2806c6d5461	b5e58ffb0451	checked	hostB	checker-hostE	comment
 maarse-host/src/audit.rs	AuditLog::append	1	function	9805564f3ad1	d686186f9517	checked	hostB	checker-hostL	comment
@@ -663,7 +663,7 @@ maarse-host/src/audit.rs	AuditLog::write_line	1	function	9cb51d29608b	50092cfa06
 maarse-host/src/audit.rs	Config	1	type	e58f9817e6cf	646249082470	checked	hostB	checker-hostE	comment
 maarse-host/src/audit.rs	Config::default	1	function	c6892bb176e3	a92233f1b678	checked	hostB	checker-hostE	comment
 maarse-host/src/audit.rs	Entry	1	type	e1199174c3a4	6014a2a20dcb	checked	hostB	checker-hostE	comment
-maarse-host/src/audit.rs	FAILURES_PER_DAY	1	const	4441b186e1e3	f7da54ce9a49	listed	hostB	checker-hostE	comment	not shown: Above it they are only counted, so that a flood of wrong passwords cannot push t (line 41)
+maarse-host/src/audit.rs	FAILURES_PER_DAY	1	const	1f48277f454e	f7da54ce9a49	read	reader-hostfix		comment
 maarse-host/src/audit.rs	FILE	1	const	4bc5eaa738ea	0a44b705c71c	checked	hostB	checker-hostE	not needed
 maarse-host/src/audit.rs	FOLD_SECS	1	const	4e9d14f1c4ab	29cca44ee117	checked	hostB	checker-hostE	comment
 maarse-host/src/audit.rs	Failures	1	type	2329a0822822	9457f33631d5	checked	hostB	checker-hostE	comment
@@ -717,7 +717,7 @@ maarse-host/src/clients.rs	Pairing	1	type	5b740d36c4a8	79754693b3c5	checked	read
 maarse-host/src/clients.rs	STATE	1	const	6313ebbd86ec	739b59ac15a0	checked	reader-hostA	checker-hostL	not needed
 maarse-host/src/clients.rs	State	1	type	1b3d78af0a11	52ce69e72812	checked	reader-hostA	checker-hostL	not needed
 maarse-host/src/clients.rs	clean_name	1	function	bee7604bed9f	bdd44d219e95	checked	reader-hostA	checker-hostL	comment
-maarse-host/src/clients.rs	enroll	1	function	8168c6c5d20c	2ae3e6bd8cc6	listed	reader-hostA	checker-hostL	comment	false: Lines 176-183: checks the code, its life and tries (line 172)
+maarse-host/src/clients.rs	enroll	1	function	bd0d7a939dae	2ae3e6bd8cc6	read	reader-hostfix		comment
 maarse-host/src/clients.rs	esc	1	function	d2e0d04efa5b	7762a7e299cf	checked	reader-hostA	checker-hostL	not needed
 maarse-host/src/clients.rs	hash	1	function	6188964a4856	dd63ab5c3ab4	checked	reader-hostA	checker-hostL	not needed
 maarse-host/src/clients.rs	hex	1	function	808013c031d6	155aa6a211a2	checked	reader-hostA	checker-hostL	not needed
@@ -794,15 +794,15 @@ maarse-host/src/dashboard_tls.rs	tests::one_port_answers_https_and_plain_http	1	
 maarse-host/src/dashboard_tls.rs	tests::temp	1	function	419c15697eee	d75c4f4079a5	read	reader-hostA		not needed	Fresh test folder
 maarse-host/src/dashboard_tls.rs	tests::the_certificate_names_what_people_type_and_keeps_its_authority	1	function	9ab4f9e71f50	21f71847f844	checked	reader-hostA	checker-hostL	not needed
 maarse-host/src/dashboard_tls.rs	tests::trusted	1	function	a02da87bb0a7	de6e385dc1d1	read	reader-hostA		not needed	Root store with the server authority
-maarse-host/src/debug.rs	<top>	1	top	5c36a5795bae	2a9ba6dedecc	checked	reader-hostA	checker-hostH	comment
-maarse-host/src/debug.rs	ENABLED	1	const	c5e451d277ed	fe8f1d3c3816	listed	reader-hostA	checker-hostH	comment	not shown: On from the start on every host; tests may turn it off. (line 41)
+maarse-host/src/debug.rs	<top>	1	top	303a1804b349	2a9ba6dedecc	read	reader-hostfix		unknown
+maarse-host/src/debug.rs	ENABLED	1	const	626a02401c29	fe8f1d3c3816	read	reader-hostfix		unknown
 maarse-host/src/debug.rs	EventPage	1	type	70a47b3fd194	fb9eb30ae5e0	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/debug.rs	JOURNAL	1	const	9535211b6d40	9d55c52068d1	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/debug.rs	JOURNAL_FILE	1	const	d0238f029aa5	8b8482a995d8	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/debug.rs	JOURNAL_MAX	1	const	d8674ee8f8ae	8477cd98afaf	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/debug.rs	JOURNAL_OLD	1	const	311ceb259203	2dacf7e1d757	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/debug.rs	Journal	1	type	903fa3048b32	f479775ac5ae	checked	reader-hostA	checker-hostH	not needed
-maarse-host/src/debug.rs	KEEP	1	const	4494649ceea5	ab53defc4d13	listed	reader-hostA	checker-hostH	comment	not shown: Events kept for the page (about 2-3 MB at most). (line 27)
+maarse-host/src/debug.rs	KEEP	1	const	3fa6244d731d	ab53defc4d13	read	reader-hostfix		unknown
 maarse-host/src/debug.rs	PUBLIC_CHANNEL	1	const	e86f52834843	329194d824e2	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/debug.rs	PUBLIC_MAP	1	const	7825c6ff8dbf	9c3648496253	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/debug.rs	PUBLIC_TRAFFIC	1	const	2baf9093310a	01dc6be628bf	checked	reader-hostA	checker-hostH	not needed
@@ -820,7 +820,7 @@ maarse-host/src/debug.rs	count_public_packet	1	function	d0eee583a0c7	5ea348c547e
 maarse-host/src/debug.rs	enable	1	function	cfffc65b5a4e	75b319758903	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/debug.rs	enabled	1	function	d1f3a1020bd9	c6bceb961569	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/debug.rs	events_after	1	function	560327c26609	354129ae9151	checked	reader-hostA	checker-hostH	comment
-maarse-host/src/debug.rs	events_json	1	function	1535ccd9bcee	27e40fa15e06	listed	reader-hostA	checker-hostH	comment	not shown: `next` is the number of the last event handed out, or of the newest event when t (line 247)
+maarse-host/src/debug.rs	events_json	1	function	48acc1bcf06a	27e40fa15e06	read	reader-hostfix		unknown
 maarse-host/src/debug.rs	events_json_for	1	function	2a48b9a48593	29d3b7719571	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/debug.rs	flush	1	function	34d4c159474c	ca78ad10ea6b	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/debug.rs	hex	1	function	1814367339c3	c2fd044d436a	checked	reader-hostA	checker-hostH	not needed
@@ -842,12 +842,12 @@ maarse-host/src/debug.rs	telemetry	1	function	0196993ce26b	863d4d09b8f3	checked	
 maarse-host/src/debug.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-hostA		not needed	Tests of the event ring
 maarse-host/src/debug.rs	tests::events_are_chosen_by_kind_and_nothing_is_lost_silently	1	function	987d1d60a91a	a36198eadc20	read	reader-hostA		not needed	Events are chosen by kind and dropped ones are counted
 maarse-host/src/dht.rs	<top>	1	top	63039e2da841	bcc60f11b45a	checked	reader-hostA	checker-hostH	comment
-maarse-host/src/dht.rs	<top>	2	top	0df488955523	e3b0c44298fc	checked	reader-hostA	checker-hostH	not needed
+maarse-host/src/dht.rs	<top>	2	top	a3ec55fe7087	e3b0c44298fc	read	reader-hostfix		unknown
 maarse-host/src/dht.rs	ALPHA	1	const	ef741faf3cc4	6658419bb69c	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/dht.rs	AUTH_MAGIC	1	const	b059ebe26834	24cd78bb9e6a	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/dht.rs	CHECK_MAX_CONTACTS	1	const	173239c379da	74dc2a8d81f1	checked	hostB	checker-hostH	comment
 maarse-host/src/dht.rs	CHECK_MAX_TARGETS	1	const	6377960019be	697665f2756b	checked	hostB	checker-hostH	comment
-maarse-host/src/dht.rs	Caps	1	type	8511678aa3e9	dc318820b960	listed	reader-hostA	checker-hostH	comment	not shown: Unknown = as before: post office and relay assumed. (line 77)
+maarse-host/src/dht.rs	Caps	1	type	693075ca19ec	dc318820b960	read	reader-hostfix		unknown
 maarse-host/src/dht.rs	Caps::decode	1	function	199657085a03	0cfca0775153	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/dht.rs	Caps::encode	1	function	d380f75cfe2c	ed2e92a68c96	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/dht.rs	Caps::read	1	function	154a67f39ef4	07488e745c74	checked	reader-hostA	checker-hostH	not needed
@@ -860,7 +860,7 @@ maarse-host/src/dht.rs	MAX_EP	1	const	cd4ab614c5ba	8f249c5859b8	checked	reader-h
 maarse-host/src/dht.rs	MAX_MSG	1	const	3446e55a3799	2d1c6678f092	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/dht.rs	MAX_PER_NET	1	const	4a198b0a2b3e	697665f2756b	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/dht.rs	MAX_RECORDS	1	const	9fab9dc00f58	d27363f3f68f	checked	reader-hostA	checker-hostH	not needed
-maarse-host/src/dht.rs	MOVED_AFTER	1	const	70a2cb58988e	55331ac8334c	listed	reader-hostA	checker-hostH	comment	not shown: Gateways that both hear a node publish announces closer together than this. (line 49)
+maarse-host/src/dht.rs	MOVED_AFTER	1	const	504ba91f5e73	55331ac8334c	read	reader-hostfix		unknown
 maarse-host/src/dht.rs	MUTUAL_MAGIC	1	const	209b5d15d470	9aa25b1190c8	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/dht.rs	RECORD_TTL	1	const	40cfe4032918	98458ac6c40d	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/dht.rs	REPLY_PROOF_LEN	1	const	049683cbd6d9	027d00f07adc	checked	reader-hostA	checker-hostH	not needed
@@ -892,7 +892,7 @@ maarse-host/src/dht.rs	Store::put	1	function	b4ffacdb0fb7	979495062b51	checked	r
 maarse-host/src/dht.rs	Table	1	type	9c59d615a416	980db33948a4	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/dht.rs	Table::all	1	function	e3e5dabf9c27	dcd53fca5b7c	checked	reader-hostA	checker-hostH	comment
 maarse-host/src/dht.rs	Table::closest	1	function	5c8a81209b36	cb458d1d3310	checked	reader-hostA	checker-hostH	not needed
-maarse-host/src/dht.rs	Table::insert	1	function	1ab1b7417454	85a6e06eec38	listed	reader-hostA	checker-hostH	comment	false: A known ID with another endpoint is ignored, and so is a new contact when its ne (line 330)
+maarse-host/src/dht.rs	Table::insert	1	function	8f7c6ccb771c	85a6e06eec38	read	reader-hostfix		unknown
 maarse-host/src/dht.rs	Table::len	1	function	e225456224fd	a1d9327514e5	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/dht.rs	Table::new	1	function	02edb3fffa92	bc2120c61c74	checked	reader-hostA	checker-hostH	not needed
 maarse-host/src/dht.rs	Table::remove	1	function	d091d9e949c6	e4e237a0e760	checked	reader-hostA	checker-hostH	not needed
@@ -904,7 +904,7 @@ maarse-host/src/dht.rs	decode_req	1	function	189fc2865859	c5a0e8348090	checked	h
 maarse-host/src/dht.rs	decode_resp	1	function	2377e0da7fe5	74763dd24611	checked	hostB	checker-hostH	comment
 maarse-host/src/dht.rs	decode_signed_reply	1	function	e7ef20fb015b	0bb294e9a73d	checked	hostB	checker-hostH	comment
 maarse-host/src/dht.rs	distance	1	function	c4c470515787	15a1849c7c9c	checked	reader-hostA	checker-hostH	not needed
-maarse-host/src/dht.rs	doctor	1	function	5206d2b2bd89	ebb75216a3e5	listed	hostB	checker-hostH	comment	false: Returns the report lines, worst problems first within each topic. (line 1180)
+maarse-host/src/dht.rs	doctor	1	function	b821acc477a8	ebb75216a3e5	read	reader-hostfix		comment
 maarse-host/src/dht.rs	encode_req	1	function	17e98917ea8c	9f228cf57de7	checked	hostB	checker-hostH	comment
 maarse-host/src/dht.rs	encode_resp	1	function	8a9d0caca6c1	4884d00a6920	checked	hostB	checker-hostH	comment
 maarse-host/src/dht.rs	exchange	1	function	1abb17aee3f6	d1589aee223b	checked	hostB	checker-hostH	comment
@@ -1066,7 +1066,7 @@ maarse-host/src/framing.rs	impl Default for Unstuffer	1	type	0185553ff522	150879
 maarse-host/src/framing.rs	impl Framing	1	type	a8a3ada09dc9	21454d8bf477	checked	hostB	checker-hostK	comment
 maarse-host/src/framing.rs	impl Unstuffer	1	type	4eb689ee46e3	bbc71bef8dd0	checked	hostB	checker-hostK	comment
 maarse-host/src/framing.rs	kiss_param	1	function	72dad7feacd4	12c2427790ae	checked	hostB	checker-hostK	comment
-maarse-host/src/framing.rs	strip_ax25	1	function	e21e92537665	b190998a1751	listed	hostB	checker-hostK	comment	false: Removes an AX.25 UI header (any number of digipeaters), returns the info field. (line 205)
+maarse-host/src/framing.rs	strip_ax25	1	function	890086e2b7a0	b190998a1751	read	reader-hostfix		unknown
 maarse-host/src/framing.rs	stuff	1	function	f8ab51bd2e3b	a700fe565e56	checked	hostB	checker-hostK	comment
 maarse-host/src/framing.rs	tests	1	module	65b586d635ec	8cc56f39fcda	read	hostB		not needed	Tests of the framing.
 maarse-host/src/framing.rs	tests::bad_crc_is_dropped	1	function	ef48ad6a1186	89f301140b9e	read	hostB		not needed	Test: a bad CRC is dropped.
@@ -1090,7 +1090,7 @@ maarse-host/src/fuzz_tests.rs	fuzz_dht_decode_resp	1	function	078e0fbd52a4	b032c
 maarse-host/src/fuzz_tests.rs	fuzz_link_framing	1	function	014c354e7f68	0c75e01dfd3f	read	reader-hostA		comment	Fuzzes link framing and UDP datagrams
 maarse-host/src/fuzz_tests.rs	record	1	function	8a56dcb9c9b1	8d42fa1d64fb	read	reader-hostA		not needed	A signed record for the fuzz corpus
 maarse-host/src/fwupdate.rs	<top>	1	top	85a8d3fc12f9	428be26eeeae	checked	reader-hostA	checker-hostK	comment
-maarse-host/src/fwupdate.rs	<top>	2	top	1bb51356d338	e3b0c44298fc	checked	reader-hostA	checker-hostK	not needed
+maarse-host/src/fwupdate.rs	<top>	2	top	a31ee7e1826c	e3b0c44298fc	read	reader-hostfix		unknown
 maarse-host/src/fwupdate.rs	CHUNK	1	const	5c641402ffeb	8dedbedfecdf	checked	reader-hostA	checker-hostK	comment
 maarse-host/src/fwupdate.rs	DEVS	1	const	06bbd7963444	3597cc1919a3	checked	reader-hostA	checker-hostK	not needed
 maarse-host/src/fwupdate.rs	Dev	1	type	b798abe754d6	ec24d1001175	checked	reader-hostA	checker-hostK	not needed
@@ -1111,7 +1111,7 @@ maarse-host/src/fwupdate.rs	STOP	1	const	b8db89097dca	f75dd0df63cd	checked	reade
 maarse-host/src/fwupdate.rs	STORE	1	const	f786746acbfe	0947da261636	checked	reader-hostA	checker-hostK	not needed
 maarse-host/src/fwupdate.rs	SendFn	1	type	47d10efe3e59	f31b07bcb6b0	checked	reader-hostA	checker-hostK	comment
 maarse-host/src/fwupdate.rs	Store	1	type	4066bd9b8ab8	fe91d74a36da	checked	reader-hostA	checker-hostK	not needed
-maarse-host/src/fwupdate.rs	WINDOW	1	const	a83fae0c97e1	3dc939f32006	listed	reader-hostA	checker-hostK	comment	not shown: Measured on a Heltec V4 over USB: 1 chunk 13 KB/s, 4 chunks 40 KB/s, 8 chunks 43 (line 56)
+maarse-host/src/fwupdate.rs	WINDOW	1	const	7130ed5a6b7d	3dc939f32006	read	reader-hostfix		unknown
 maarse-host/src/fwupdate.rs	accept_manifest	1	function	73d7f19dfc21	f7b3853b1b98	checked	reader-hostA	checker-hostK	comment
 maarse-host/src/fwupdate.rs	api	1	function	b7ba9873c0e4	046b005db094	checked	reader-hostA	checker-hostK	comment
 maarse-host/src/fwupdate.rs	await_restart	1	function	7bf0e297c724	bf0b20df112a	checked	reader-hostA	checker-hostK	comment
@@ -1135,7 +1135,7 @@ maarse-host/src/fwupdate.rs	query_value	1	function	782be51c73e6	f4854601d286	che
 maarse-host/src/fwupdate.rs	refresh	1	function	394c42428f8c	c0bf2ea666c3	checked	reader-hostA	checker-hostK	comment
 maarse-host/src/fwupdate.rs	release_key	1	function	0afe8a41b2b8	ad984956ab93	checked	reader-hostA	checker-hostK	comment
 maarse-host/src/fwupdate.rs	ring_radios	1	function	1da81dbcf3eb	ed7476b65ad7	checked	reader-hostA	checker-hostK	comment
-maarse-host/src/fwupdate.rs	run_job	1	function	81c6034ac14f	2416925dc94a	listed	reader-hostA	checker-hostK	not needed	false: It is a plain helper, so no reason needs to be recorded for it. (line 488)
+maarse-host/src/fwupdate.rs	run_job	1	function	81c6034ac14f	2416925dc94a	read	reader-hostfix		unknown
 maarse-host/src/fwupdate.rs	save_image	1	function	e57176d63e5f	23b18a494e01	checked	reader-hostA	checker-hostK	not needed
 maarse-host/src/fwupdate.rs	save_manifest	1	function	7e79119b3553	ee0534941bf0	checked	reader-hostA	checker-hostK	not needed
 maarse-host/src/fwupdate.rs	set_job	1	function	c4803b211232	9599f83e43a8	checked	reader-hostA	checker-hostK	not needed
@@ -1177,7 +1177,7 @@ maarse-host/src/fwupdate.rs	tests::uploads_are_recognised_and_a_wrong_file_is_re
 maarse-host/src/fwupdate.rs	to_radios	1	function	eb3f016e330b	da3f8731a13e	checked	reader-hostA	checker-hostK	comment
 maarse-host/src/fwupdate.rs	ver	1	function	311babdc169c	a2b01a2af861	checked	reader-hostA	checker-hostK	not needed
 maarse-host/src/fwupdate.rs	with_message	1	function	7a70483c699b	834a26bc6196	checked	reader-hostA	checker-hostK	not needed
-maarse-host/src/fwupdate/fast.rs	<top>	1	top	abca84e7ea5e	90f15610fe73	checked	hostB	checker-hostK	comment
+maarse-host/src/fwupdate/fast.rs	<top>	1	top	5235a8ce0efa	90f15610fe73	read	reader-hostfix		unknown
 maarse-host/src/fwupdate/fast.rs	ASK_EVERY	1	const	a6f682556b38	bd7b499d81a7	checked	hostB	checker-hostK	not needed
 maarse-host/src/fwupdate/fast.rs	ASK_EVERY	2	const	c98f81d5d1e2	9f8ba5e04c74	read	hostB		not needed	Short ask interval for tests.
 maarse-host/src/fwupdate/fast.rs	ASK_FIRST	1	const	971fea3e82e7	a389f540f888	checked	hostB	checker-hostK	comment
@@ -1203,7 +1203,7 @@ maarse-host/src/fwupdate/fast.rs	RemoteFn	1	type	d93de947c3bb	f6f088afa280	check
 maarse-host/src/fwupdate/fast.rs	SENDER_SILENT	1	const	d851e1314fe7	8b629bc1b978	checked	hostB	checker-hostK	comment
 maarse-host/src/fwupdate/fast.rs	SENDER_SILENT	2	const	bdbe97a200ae	652800686a7b	read	hostB		not needed	Sender silence limit for tests.
 maarse-host/src/fwupdate/fast.rs	SENDER_TOO_OLD	1	const	442152c84bcd	41441dbe113a	checked	hostB	checker-hostK	not needed
-maarse-host/src/fwupdate/fast.rs	START_AGAIN	1	const	abc481504863	a389f540f888	listed	hostB	checker-hostK	comment	not shown: A node that restarted since we last spoke cannot read the first one: it asks for (line 56)
+maarse-host/src/fwupdate/fast.rs	START_AGAIN	1	const	33061468113f	a389f540f888	read	reader-hostfix		unknown
 maarse-host/src/fwupdate/fast.rs	START_AGAIN	2	const	712ba313982c	4c1ef6eb1721	read	hostB		not needed	Short repeat interval for tests.
 maarse-host/src/fwupdate/fast.rs	STOPPED	1	const	fb48d4846b1c	5e32620d3d2d	checked	hostB	checker-hostK	not needed
 maarse-host/src/fwupdate/fast.rs	Target	1	type	198651c1b3d1	67692205dd2f	checked	hostB	checker-hostK	comment
@@ -1280,7 +1280,7 @@ maarse-host/src/games.rs	SHIPPED_LISTS	1	const	6e15e0684f12	405b082c65e2	checked
 maarse-host/src/games.rs	api	1	function	fc5604d31257	dfe1a72549e7	checked	hostC	checker-hostK	comment
 maarse-host/src/games.rs	call	1	function	5986245c4a6c	1b9ba40be565	checked	hostC	checker-hostK	comment
 maarse-host/src/games.rs	error	1	function	4b64d39174df	750ebb068da7	checked	hostC	checker-hostK	comment
-maarse-host/src/games.rs	gunzip	1	function	4c146adb9efa	f12b1922607c	listed	hostC	checker-hostK	comment	false: It can fail with: none for anything that is not such a gzip (line 96)
+maarse-host/src/games.rs	gunzip	1	function	6949e40f9cf8	f12b1922607c	read	reader-hostfix		unknown
 maarse-host/src/games.rs	load_word_lists	1	function	1a9078929b9c	7772dc1d9d5f	checked	hostC	checker-hostK	comment
 maarse-host/src/games.rs	note_link	1	function	fcc4987dc948	57b13db43a88	checked	hostC	checker-hostK	comment
 maarse-host/src/games.rs	same_person	1	function	a96e19660456	a6bcf1071c4b	checked	hostC	checker-hostK	comment
@@ -1293,8 +1293,8 @@ maarse-host/src/games.rs	tests::games_are_saved_per_node	1	function	f7cc884989a3
 maarse-host/src/games.rs	tests::hex	1	function	e4a2a30fa13c	155aa6a211a2	read	hostC		not needed	Bytes as hex
 maarse-host/src/games.rs	tests::host_and_app_paths_give_the_same_fingerprint	1	function	7f27ffaa9e1e	8193ebafd8ac	read	hostC		not needed	Host and app paths give the same fingerprint
 maarse-host/src/games.rs	tests::shipped_lists_are_the_licensed_files	1	function	ea3230d36ab4	e64b57d43cf6	read	hostC		not needed	Shipped lists match the licensed files
-maarse-host/src/gateway_firmware.rs	<top>	1	top	f1db1b0a3ef8	df1220099a85	checked	hostC	checker-hostK	comment
-maarse-host/src/gateway_firmware.rs	CODES	1	const	b16d3f930d46	9e8999d9d712	listed	hostC	checker-hostK	comment	not shown: The plain failure codes the dashboard knows (i18n keys `gwfw.code.<code>`). (line 51)
+maarse-host/src/gateway_firmware.rs	<top>	1	top	4eee9aa7bb18	df1220099a85	read	reader-hostfix		unknown
+maarse-host/src/gateway_firmware.rs	CODES	1	const	fe6c080d5ee4	9e8999d9d712	read	reader-hostfix		unknown
 maarse-host/src/gateway_firmware.rs	FILES	1	const	b8aae149676b	b0a396a74576	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	Found	1	type	85c680e75837	264e53b94b7f	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	HYBRID_BOARDS	1	const	2f43200dc2f1	f09469563c43	checked	hostC	checker-hostK	comment
@@ -1305,7 +1305,7 @@ maarse-host/src/gateway_firmware.rs	JOB_NUMBER	1	const	944e5734db32	819b1a09cf83
 maarse-host/src/gateway_firmware.rs	Job	1	type	8fc4a1fedf4e	815ad0a9ec10	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	KEPT_IMAGES	1	const	15a363b4b816	97cca2a5125c	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	LAST	1	const	46306e598c41	42a9a7e9d61b	checked	hostC	checker-hostK	comment
-maarse-host/src/gateway_firmware.rs	MAX_UPLOAD	1	const	7364ca9384ab	e044df5fd3dc	listed	hostC	checker-hostK	comment	not shown: Largest accepted file (the hybrid image is about 1.6 MB). (line 25)
+maarse-host/src/gateway_firmware.rs	MAX_UPLOAD	1	const	b606efc40272	e044df5fd3dc	read	reader-hostfix		unknown
 maarse-host/src/gateway_firmware.rs	Running	1	type	f3f76e1ffa8b	6ba560727ff0	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	STALE_SECS	1	const	ea43f1d9df5d	8ba3ebd0f08a	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	STATUS_FRESH	1	const	f323516326e4	701b8f2e9bf9	checked	hostC	checker-hostK	comment
@@ -1317,7 +1317,7 @@ maarse-host/src/gateway_firmware.rs	WORKER_PICKUP	1	const	1c7d0975f118	8b629bc1b
 maarse-host/src/gateway_firmware.rs	WORKER_PICKUP	2	const	460acc63c292	524c84ec6df3	read	hostC		not needed	Shorter worker pickup time in tests
 maarse-host/src/gateway_firmware.rs	accept	1	function	fa48e86e713a	5c2a4c57387a	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	act	1	function	05e26329d605	9339e444e6d2	checked	hostC	checker-hostO	comment
-maarse-host/src/gateway_firmware.rs	check	1	function	6859daad9dc5	37df4783966d	listed	hostC	checker-hostO	comment	false: It can fail with: download errors are kept in state.json (line 394)
+maarse-host/src/gateway_firmware.rs	check	1	function	742fcdf51331	37df4783966d	read	reader-hostfix		unknown
 maarse-host/src/gateway_firmware.rs	describe	1	function	f74d3712d4bd	b018d79cea08	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	dir	1	function	0cfe57b97bb1	a39ac3db0bce	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	dispatch	1	function	373fca49e6f4	4974fb90a87c	checked	hostC	checker-hostO	comment
@@ -1333,7 +1333,7 @@ maarse-host/src/gateway_firmware.rs	prune	1	function	70880066df9a	7fd3246c8e92	c
 maarse-host/src/gateway_firmware.rs	rejected_file	1	function	1cfbb9414efb	e85808f1a697	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	release_base	1	function	082a90b0c81d	b0bf922cb82b	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	release_key	1	function	891e849bc248	ea39b5e36fad	checked	hostC	checker-hostK	comment
-maarse-host/src/gateway_firmware.rs	running	1	function	1ce1e0197692	fa88bff2e4e3	listed	hostC	checker-hostK	comment	false: Lines 169-175: clear a stale test state and report freshness and link (line 167)
+maarse-host/src/gateway_firmware.rs	running	1	function	1ce1e0197692	fa88bff2e4e3	read	reader-hostfix		unknown
 maarse-host/src/gateway_firmware.rs	save	1	function	3b16994c3053	8de94c2fb15d	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	save_image	1	function	8c33b66e2541	b143b5f34a32	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	scan	1	function	bd4a9168f372	12a00e295270	checked	hostC	checker-hostK	comment
@@ -1362,7 +1362,7 @@ maarse-host/src/gateway_firmware.rs	tests::uploads_are_checked_and_limited	1	fun
 maarse-host/src/gateway_firmware.rs	tests::use_test_key	1	function	ca8a17236afd	2c21bcde96f6	read	hostC		not needed	Makes the test key the release key
 maarse-host/src/gateway_firmware.rs	tests::wait_until	1	function	c17b0848b87d	affd30fc5c03	read	hostC		not needed	Waits until a condition holds or panics
 maarse-host/src/gateway_firmware.rs	tests::write_hybrid	1	function	786650011c63	fe7519393aba	read	hostC		not needed	Writes the status file of a hybrid gateway
-maarse-host/src/gateway_firmware.rs	update	1	function	83d4344ca6ef	1345508e3de7	listed	hostC	checker-hostO	comment	false: Every outcome is written to the audit log. (line 442)
+maarse-host/src/gateway_firmware.rs	update	1	function	2cea34caba10	1345508e3de7	read	reader-hostfix		unknown
 maarse-host/src/gateway_firmware.rs	upload	1	function	7ff3d26599b9	49e85a9da997	checked	hostC	checker-hostO	comment
 maarse-host/src/gateway_firmware.rs	ver	1	function	49268b2ea4e9	a2b01a2af861	checked	hostC	checker-hostK	comment
 maarse-host/src/gateway_firmware.rs	verdict	1	function	ee7e078ffb42	c73eb88ea176	checked	hostC	checker-hostK	comment
@@ -1401,7 +1401,7 @@ maarse-host/src/gateway_manage.rs	hybrid_file	1	function	1ed0af0ed527	55af8389ff
 maarse-host/src/gateway_manage.rs	is_route	1	function	183597e5f047	3ae5d0118fb0	checked	hostD	checker-hostL	comment
 maarse-host/src/gateway_manage.rs	is_secret_name	1	function	ed52f9e81f1a	3b1401d58206	checked	hostD	checker-hostL	comment
 maarse-host/src/gateway_manage.rs	lock	1	function	bb33968fcb9e	b2a7ced21f3f	checked	hostD	checker-hostL	comment
-maarse-host/src/gateway_manage.rs	mask_command	1	function	d91359371bbe	1f54af10b437	checked	hostD	checker-hostL	comment
+maarse-host/src/gateway_manage.rs	mask_command	1	function	621f90c956e8	1f54af10b437	read	reader-hostfix		unknown
 maarse-host/src/gateway_manage.rs	read_json	1	function	cb6d26d26522	b2bee1376f6a	checked	hostD	checker-hostL	comment
 maarse-host/src/gateway_manage.rs	rpc	1	function	cdd39b149bf1	8dab0f27881b	checked	hostD	checker-hostL	comment
 maarse-host/src/gateway_manage.rs	rpc_folder	1	function	68c1b79985b4	ce3e96b133f4	checked	hostD	checker-hostL	comment
@@ -1413,7 +1413,7 @@ maarse-host/src/gateway_manage.rs	secret_keys	1	function	7fa390297da0	508986bd68
 maarse-host/src/gateway_manage.rs	split	1	function	8cb9d57932e0	d1e23beb3dae	checked	hostD	checker-hostL	comment
 maarse-host/src/gateway_manage.rs	status	1	function	baf88d65aaac	307eb589dfea	checked	hostD	checker-hostL	comment
 maarse-host/src/gateway_manage.rs	supported	1	function	f615e19d9271	e18ea668c19d	checked	hostD	checker-hostL	comment
-maarse-host/src/gateway_manage.rs	terminal	1	function	5ef880824ff1	593548fd1d7e	checked	hostD	checker-hostL	comment
+maarse-host/src/gateway_manage.rs	terminal	1	function	b2dd586df747	593548fd1d7e	read	reader-hostfix		unknown
 maarse-host/src/gateway_manage.rs	tests	1	module	317a2d46ee1c	d92ec0e491bf	read	hostD		not needed	Tests of the gateway management.
 maarse-host/src/gateway_manage.rs	tests::SCHEMA	1	const	95c4dc423502	1da3b7bd1c0f	read	hostD		not needed	Test schema of settings.
 maarse-host/src/gateway_manage.rs	tests::a_plain_modem_and_a_missing_worker_answer_clearly	1	function	c34c5261b47f	c645cf0ebd1d	read	hostD		not needed	Test: a plain modem and a missing worker give clear answers.
@@ -1501,14 +1501,14 @@ maarse-host/src/group.rs	tests::old_news_does_not_undo_newer	1	function	5885f3ae
 maarse-host/src/group.rs	tests::only_the_owner_changes_anything	1	function	c4e22163548b	4b5894851883	read	hostD		not needed	Test: only the owner changes anything.
 maarse-host/src/group.rs	text_line	1	function	97d2b4bd16d1	7e8140fc95cf	checked	hostD	checker-hostL	comment
 maarse-host/src/group.rs	without_no	1	function	71966bade051	b01ad8b2ffa3	checked	hostD	checker-hostL	comment
-maarse-host/src/group_store.rs	<top>	1	top	6f6b9206b680	7669586b0723	checked	hostC	checker-hostL	comment
+maarse-host/src/group_store.rs	<top>	1	top	446ea6315fd4	7669586b0723	read	reader-hostfix		unknown
 maarse-host/src/group_store.rs	EVICT_IDLE_MS	1	const	7c8dfdec61d0	9e8be16c0e45	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	GroupStore	1	type	4421cdac5094	fd77d757887f	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	GroupStore::fetch	1	function	03f9be6d385f	a4e3a8f0a5ea	checked	hostC	checker-hostO	comment
 maarse-host/src/group_store.rs	GroupStore::load	1	function	6a91ede1945e	3997f4d1105c	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	GroupStore::load_in	1	function	f9d5cbd03a91	17a1af1c1651	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	GroupStore::save	1	function	3e99bad6a172	23d71811719d	checked	hostC	checker-hostO	comment
-maarse-host/src/group_store.rs	GroupStore::store	1	function	aa346d58f9ec	e66f8d488204	listed	hostC	checker-hostO	comment	false: Keeps one payload for `by`. (line 465)
+maarse-host/src/group_store.rs	GroupStore::store	1	function	08dca8233f74	e66f8d488204	read	reader-hostfix		unknown
 maarse-host/src/group_store.rs	Item	1	type	ed8424bc9fec	a3d091c3a94b	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	KEEP_MS	1	const	94fae25b82ad	ddac579da63e	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	Kept	1	type	65d029750c7e	7c05daa37df0	checked	hostC	checker-hostL	comment
@@ -1521,7 +1521,7 @@ maarse-host/src/group_store.rs	MAX_GROUPS	1	const	d39c8f399596	34f49a8cd4c5	chec
 maarse-host/src/group_store.rs	MAX_ITEMS	1	const	52530361ec18	46e657141eda	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	MAX_NEW_PER_NODE	1	const	31475bedce32	5d4bf751c8f3	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	MAX_PAYLOAD	1	const	11c4dc606d6b	6c1479676abf	checked	hostC	checker-hostL	comment
-maarse-host/src/group_store.rs	PAGE_BYTES	1	const	8946897ddb31	6a0d6e7b2e92	listed	hostC	checker-hostL	comment	not shown: Bytes of one answer (the request transport takes 4096). (line 25)
+maarse-host/src/group_store.rs	PAGE_BYTES	1	const	9fa12f7b0200	6a0d6e7b2e92	read	reader-hostfix		unknown
 maarse-host/src/group_store.rs	REQUEST_SLACK_MS	1	const	fad98b1082e9	3e52e83888e9	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	file_name	1	function	33aa3b071b1f	13fb6870aad6	checked	hostC	checker-hostL	comment
 maarse-host/src/group_store.rs	impl Default for Limits	1	type	83a121690065	cae089976110	checked	hostC	checker-hostL	comment
@@ -1611,7 +1611,7 @@ maarse-host/src/history.rs	tests::pruning	1	function	e294344b0157	b3363fe6e421	r
 maarse-host/src/history.rs	unhex	1	function	cb7cf96fc619	67a9738e7526	checked	hostD	checker-hostO	comment
 maarse-host/src/hub/api.rs	<top>	1	top	c4ef1b364cac	1621a91373f5	checked	hostD	checker-hostO	not needed
 maarse-host/src/hub/api.rs	api	1	function	572b2c422184	796a18909a1e	checked	hostD	checker-hostO	comment
-maarse-host/src/hub/api.rs	api_at	1	function	eb621a18aace	1451d558be50	listed	hostD	checker-hostO	comment	false: The caller has passed the gate in `access.rs`; every route that names a backbone (line 190)
+maarse-host/src/hub/api.rs	api_at	1	function	eb621a18aace	1451d558be50	read	reader-hostfix		comment
 maarse-host/src/hub/api.rs	entry	1	function	97558b097b88	36d987d6ab6b	checked	hostD	checker-hostO	comment
 maarse-host/src/hub/api.rs	error	1	function	35984c640b05	d1f8e29fa5e2	checked	hostD	checker-hostO	comment
 maarse-host/src/hub/api.rs	failed	1	function	8a0da25d6a0e	ff80121bf121	checked	hostD	checker-hostO	comment
@@ -1649,14 +1649,14 @@ maarse-host/src/hub/client.rs	tests::a_probe_learns_nothing_from_the_answer	1	fu
 maarse-host/src/hub/client.rs	tests::answers_are_parsed	1	function	286d1526b920	b6470c3ff339	checked	hostD	checker-hostO	not needed
 maarse-host/src/hub/client.rs	tests::codes_are_parsed_and_damage_is_refused	1	function	292eb2fece52	31f479f74ba2	read	hostD		not needed	Test: pairing codes are parsed and damaged ones refused.
 maarse-host/src/hub/client.rs	tests::link_local_and_metadata_are_blocked_private_and_loopback_are_not	1	function	676801abeaa8	aa8231253048	read	hostD		not needed	Test: which addresses are blocked.
-maarse-host/src/hub/commands.rs	<top>	1	top	c219a756236b	5802f246c91c	checked	hostC	checker-hostP	comment
-maarse-host/src/hub/commands.rs	ACTIONS	1	const	79b30095ba75	11047ae0b61e	listed	hostC	checker-hostP	comment	not shown: The actions a backbone knows, each with the row the same function needs on a ser (line 20)
+maarse-host/src/hub/commands.rs	<top>	1	top	f358ea6b45b0	5802f246c91c	read	reader-hostfix		unknown
+maarse-host/src/hub/commands.rs	ACTIONS	1	const	baf45626753e	11047ae0b61e	read	reader-hostfix		unknown
 maarse-host/src/hub/commands.rs	entry	1	function	96829ff72dbf	9a1e7a9d70bd	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/commands.rs	error	1	function	57057527c10b	d1f8e29fa5e2	checked	hostC	checker-hostP	comment
-maarse-host/src/hub/commands.rs	masked	1	function	9ed4cd548da4	46f83dd72964	checked	hostC	checker-hostP	comment
+maarse-host/src/hub/commands.rs	masked	1	function	05ca3120802f	46f83dd72964	read	reader-hostfix		unknown
 maarse-host/src/hub/commands.rs	may_ask	1	function	a426c8a43002	72c7d65dff2e	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/commands.rs	may_ask_all	1	function	321bc061221c	55f477dee888	checked	hostC	checker-hostP	comment
-maarse-host/src/hub/commands.rs	not_sent	1	function	0db430f11490	4c557617a966	listed	hostC	checker-hostP	comment	false: Network failures that happen before anything of the command can have reached the (line 139)
+maarse-host/src/hub/commands.rs	not_sent	1	function	c96e7731cffa	4c557617a966	read	reader-hostfix		unknown
 maarse-host/src/hub/commands.rs	send	1	function	2ed72b042453	2a707102248f	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/graph.rs	<top>	1	top	d4d917c3e123	ee2a9ed71ae5	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/graph.rs	Input	1	type	9ad17d491ab2	264627736e44	checked	hostC	checker-hostP	comment
@@ -1666,9 +1666,9 @@ maarse-host/src/hub/graph.rs	build	1	function	ee9012bc0f08	8ba7838b1055	checked	
 maarse-host/src/hub/graph.rs	peer_of	1	function	57b529c2dcf9	2ee492a01fe0	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/graph.rs	tests	1	module	ce32e0092604	8cc56f39fcda	read	hostC		not needed	Tests of the link graph
 maarse-host/src/hub/graph.rs	tests::a_backbone_without_a_snapshot_has_no_edges_and_nothing_is_invented	1	function	e70cf8c61afe	246dd31b4d47	read	hostC		not needed	A backbone without a feed has no edges
-maarse-host/src/hub/graph.rs	tests::a_computer_gives_no_circle_and_is_counted	1	function	10a9816845bc	fe46756effc0	listed	hostC	checker-hostP	not needed	not shown: It is a plain helper, so no reason needs to be recorded for it. (line 275)
+maarse-host/src/hub/graph.rs	tests::a_computer_gives_no_circle_and_is_counted	1	function	10a9816845bc	fe46756effc0	read	reader-hostfix		unknown	A link from a computer draws no line and is counted; the same link from a server draws one.
 maarse-host/src/hub/graph.rs	tests::a_hidden_backbone_is_a_hollow_circle_without_its_name_and_a_late_end_makes_the_line_stale	1	function	32e4c4dfc12b	3ce9d279f76e	read	hostC		not needed	A hidden backbone shows no name and a late end makes a line stale
-maarse-host/src/hub/graph.rs	tests::an_incoming_link_from_a_backbone_known_by_another_name_is_not_a_second_circle	1	function	fecfbc53e6c6	c91ee06b06ad	listed	hostC	checker-hostP	not needed	not shown: It is a plain helper, so no reason needs to be recorded for it. (line 247)
+maarse-host/src/hub/graph.rs	tests::an_incoming_link_from_a_backbone_known_by_another_name_is_not_a_second_circle	1	function	fecfbc53e6c6	c91ee06b06ad	read	reader-hostfix		unknown	Checks how incoming links with shortened addresses combine with the reports of backbones that dial this one.
 maarse-host/src/hub/graph.rs	tests::input	1	function	439ca93c9b91	472f8d281401	read	hostC		not needed	A test backbone with links and rates
 maarse-host/src/hub/graph.rs	tests::pairs	1	function	027d0ac63103	c40b41ac5cee	read	hostC		not needed	The edge end pairs of a graph
 maarse-host/src/hub/graph.rs	tests::peers_are_found_by_the_address_in_the_link_name	1	function	e93590efc63c	8dfb26307896	read	hostC		not needed	Peers are read from link names
@@ -1682,7 +1682,7 @@ maarse-host/src/hub/history.rs	FIELDS	1	const	e25339ebb02e	174791d7bcd5	checked	
 maarse-host/src/hub/history.rs	FINE_SECS	1	const	e3076d56fde4	3130b53fff81	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/history.rs	GAUGE	1	const	b585d790211c	2a402f50383f	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/history.rs	History	1	type	8d6ee757a1f8	8e21252955d5	checked	hostC	checker-hostP	comment
-maarse-host/src/hub/history.rs	History::add	1	function	ea722f95934c	30820247c719	listed	hostC	checker-hostP	comment	false: Refused: minute 0, a time that is not a whole minute, a minute in the future, an (line 151)
+maarse-host/src/hub/history.rs	History::add	1	function	fb11b809284e	30820247c719	read	reader-hostfix		unknown
 maarse-host/src/hub/history.rs	History::bytes	1	function	ce329baa6bf5	5762008dde08	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/history.rs	History::compact	1	function	457cab3dedfb	1b9f3fbf42d1	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/history.rs	History::delete_files	1	function	855dad4d6d44	8dda848927ad	checked	hostC	checker-hostP	comment
@@ -1730,7 +1730,7 @@ maarse-host/src/hub/mod.rs	HUB	1	const	0e3e80327dcb	78c9b3c77073	checked	hostC	c
 maarse-host/src/hub/mod.rs	Hub	1	type	d364933a7e43	5b423cdf2833	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::accept	1	function	371376a4da00	2f5f4fd99205	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::command_target	1	function	d5ee1f1a109a	a5339f165e55	checked	hostC	checker-hostP	comment
-maarse-host/src/hub/mod.rs	Hub::connect	1	function	4f4192bfff6f	af6dfcc421e4	listed	hostC	checker-hostP	comment	false: Lines 439-456: check the code and name (line 447); false: Lines 457-469: check the limit and duplicates (line 458); false: Lines 470-482: pair over pinned TLS (line 472); false: Lines 483-492: check the answer and address (line 484); false: Lines 493-495: store sealed and pull the first feed (line 484)
+maarse-host/src/hub/mod.rs	Hub::connect	1	function	4f4192bfff6f	af6dfcc421e4	read	reader-hostfix		comment
 maarse-host/src/hub/mod.rs	Hub::disconnect	1	function	7c7642af4c81	d6ebb7ff69ff	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::graph	1	function	d97260bf1230	c05b15c5f67c	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::history_bytes	1	function	b919f511867f	68880812fec2	checked	hostC	checker-hostP	comment
@@ -1756,7 +1756,7 @@ maarse-host/src/hub/mod.rs	Hub::retry_now	1	function	2a9be5ad19f9	c2bb4d9ac42e	c
 maarse-host/src/hub/mod.rs	Hub::run	1	function	44d55fc3ac81	ae63c3f6806b	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::save_conns	1	function	58e808ba9d06	9a5d53480a1f	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::save_histories	1	function	1074ee546e88	b9ed82718729	checked	hostC	checker-hostP	comment
-maarse-host/src/hub/mod.rs	Hub::series	1	function	169265db58af	b07be0acf12a	listed	hostC	checker-hostP	comment	false: The minute rows of one backbone (`Some(id)`) or each backbone and their sum (`No (line 835)
+maarse-host/src/hub/mod.rs	Hub::series	1	function	647b79f59d10	b07be0acf12a	read	reader-hostfix		unknown
 maarse-host/src/hub/mod.rs	Hub::series_where	1	function	276100f5a9c2	4bf2a592d27e	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::set_local	1	function	c398628f73a7	0331e99e13b2	checked	hostC	checker-hostP	comment
 maarse-host/src/hub/mod.rs	Hub::sign	1	function	e2487de3362e	c23373f513d1	checked	hostC	checker-hostP	comment
@@ -1976,7 +1976,7 @@ maarse-host/src/hubs/commands.rs	SIGN_DOMAIN	1	const	2e301660c982	d9f6562463d5	c
 maarse-host/src/hubs/commands.rs	audit_remote	1	function	705f7bc99571	6e4ec9cbf637	checked	hostD	checker-hostO	comment
 maarse-host/src/hubs/commands.rs	ceiling_words	1	function	a0669ee1aa71	c8ec44e9975f	checked	hostD	checker-hostO	comment
 maarse-host/src/hubs/commands.rs	class_of	1	function	f04dfa498084	83b9469dc2e2	checked	hostD	checker-hostO	comment
-maarse-host/src/hubs/commands.rs	execute	1	function	fbd318596695	dab80b033465	checked	hostD	checker-hostO	comment
+maarse-host/src/hubs/commands.rs	execute	1	function	b26f6c158afa	dab80b033465	read	reader-hostfix		unknown
 maarse-host/src/hubs/commands.rs	gateway_of	1	function	18ce72ec0cce	f81865e9cb22	checked	hostD	checker-hostO	comment
 maarse-host/src/hubs/commands.rs	harmless	1	function	77253a1d1217	58bc0d402621	checked	hostD	checker-hostO	comment
 maarse-host/src/hubs/commands.rs	impl Failure	1	type	cdeeea0870aa	1d502e62a1a3	checked	hostD	checker-hostO	not needed
@@ -2041,7 +2041,7 @@ maarse-host/src/hubs/feed.rs	FeedSource	1	type	0f8926179bc6	b4ff8f338769	checked
 maarse-host/src/hubs/feed.rs	FeedSource::events	1	function	29714562baa0	1f34f462e4a6	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/feed.rs	FeedSource::snapshot	1	function	8c0b95dc1fe0	c56f9fff8771	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/feed.rs	Group	1	type	2240fa247126	93b6f6426ed0	checked	hostC	checker-hostO	comment
-maarse-host/src/hubs/feed.rs	Identity	1	type	7d2125cb5899	fdf42066db26	listed	hostC	checker-hostO	comment	false: Everything about this backbone a hub may see. (line 269); false: `since`: the `t` of the last minute the hub already has. (line 269)
+maarse-host/src/hubs/feed.rs	Identity	1	type	eb53431b8efa	fdf42066db26	read	reader-hostfix		unknown
 maarse-host/src/hubs/feed.rs	LINK_KEEP_SECS	1	const	bbf80ba6816c	ca6addd1c4e1	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/feed.rs	LINK_UP_SECS	1	const	dfedb81bbff4	e5fee5a27da6	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/feed.rs	LiveSource	1	type	ea64a2c7ee60	4bb1ca22279f	checked	hostC	checker-hostO	comment
@@ -2108,7 +2108,7 @@ maarse-host/src/hubs/feed.rs	tests::who	1	function	0cf892bc6b7d	dcc53379b656	rea
 maarse-host/src/hubs/feed.rs	text	1	function	ab56ada5480b	4ae803f2bc91	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/feed.rs	without_incoming_port	1	function	82615eef218d	a65cf25bf87f	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/mod.rs	<top>	1	top	f1335a5c8eb9	987be6b24263	checked	hostD	checker-hostO	not needed
-maarse-host/src/hubs/mod.rs	<top>	2	top	12f0511ad5f5	e3b0c44298fc	listed	hostD	checker-hostO	not needed	not shown: File-level code with section headings for the ceiling, the stored credentials an (line 53)
+maarse-host/src/hubs/mod.rs	<top>	2	top	12f0511ad5f5	e3b0c44298fc	read	reader-hostfix		unknown
 maarse-host/src/hubs/mod.rs	AUTH_FAILURES_PER_MINUTE	1	const	dd7b3233e0fe	c96426dd8f8a	checked	hostD	checker-hostO	comment
 maarse-host/src/hubs/mod.rs	ActionClass	1	type	7acb6bce96df	4b548e54a016	checked	hostD	checker-hostO	comment
 maarse-host/src/hubs/mod.rs	ActionClass::id	1	function	e538b3ef53aa	af366146e0ef	checked	hostD	checker-hostO	comment
@@ -2291,7 +2291,7 @@ maarse-host/src/hubs/server.rs	Response	1	type	4ee45e465956	809b82453122	checked
 maarse-host/src/hubs/server.rs	SERVICE	1	const	f8596ea90c09	029862c4e7a1	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/server.rs	Service	1	type	57eea66417ba	b104da3263cd	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/server.rs	Service::command	1	function	22e217595522	ac7e386d8c35	checked	hostC	checker-hostO	comment
-maarse-host/src/hubs/server.rs	Service::create_pairing_code	1	function	20861cdc73eb	a9626211015c	listed	hostC	checker-hostO	comment	false: It can fail with: feed off, bad host or name, certificate, listen or store failu (line 151)
+maarse-host/src/hubs/server.rs	Service::create_pairing_code	1	function	20861cdc73eb	a9626211015c	read	reader-hostfix		comment
 maarse-host/src/hubs/server.rs	Service::disconnect	1	function	7e52261649a4	2b21149c8efc	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/server.rs	Service::envelope	1	function	02c749e3128e	e39583858650	checked	hostC	checker-hostO	comment
 maarse-host/src/hubs/server.rs	Service::feed	1	function	a53f0e838dd1	c954ef99e1cd	checked	hostC	checker-hostO	comment
@@ -2367,9 +2367,9 @@ maarse-host/src/i18n.rs	valid_code	1	function	cdd3875ff108	f14122e478f4	checked	
 maarse-host/src/lan_announce.rs	<top>	1	top	867653857873	a6da457f7cb1	checked	hostD	checker-hostO	not needed
 maarse-host/src/lan_announce.rs	SERVICE	1	const	3df656ae8eb8	ce1a69816ddb	checked	hostD	checker-hostO	comment
 maarse-host/src/lan_announce.rs	computer_name	1	function	afe42e4deea9	fa8ca6850ad9	checked	hostD	checker-hostO	comment
-maarse-host/src/lan_announce.rs	imp	1	module	5bcdba78eae6	cc5ba6dee976	checked	hostD	checker-hostO	not needed
+maarse-host/src/lan_announce.rs	imp	1	module	87328b36501b	cc5ba6dee976	read	reader-hostfix		unknown
 maarse-host/src/lan_announce.rs	imp	2	module	a283417ab90f	852b7e894cc5	checked	hostD	checker-hostO	not needed
-maarse-host/src/lan_announce.rs	imp::DAEMON	1	const	771b0a93e6ff	f5b8dad7ec3c	listed	hostD	checker-hostO	comment	not shown: Kept alive for as long as the program runs: dropping the daemon would stop the a (line 29)
+maarse-host/src/lan_announce.rs	imp::DAEMON	1	const	7f700d6a6148	f5b8dad7ec3c	read	reader-hostfix		unknown
 maarse-host/src/lan_announce.rs	imp::host_label	1	function	aea65e4285a4	1767404d70e6	checked	hostD	checker-hostO	comment
 maarse-host/src/lan_announce.rs	imp::start	1	function	29a1aaf2e9c7	b9729b55b03a	checked	hostD	checker-hostO	comment
 maarse-host/src/lan_announce.rs	imp::start	2	function	66e0ec05d282	ac15a89eefef	checked	hostD	checker-hostO	comment
@@ -2378,7 +2378,7 @@ maarse-host/src/lan_announce.rs	tests	1	module	366de4e1b9a5	a7bbff76e319	read	ho
 maarse-host/src/lan_announce.rs	tests::the_announcement_can_be_found_again	1	function	103c6d5e584e	35df2c39e0c5	checked	hostD	checker-hostO	not needed
 maarse-host/src/lib.rs	<top>	1	top	4de3bd0e142f	cb1501c2df51	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	<top>	1	top	eba2133ce9ea	2047b5afc3d5	checked	hostD	checker-hostO	not needed
-maarse-host/src/links.rs	<top>	2	top	c03130a5a1f8	e3b0c44298fc	listed	hostD	checker-hostO	not needed	not shown: File-level code of the links with section headings for the device registry and t (line 39)
+maarse-host/src/links.rs	<top>	2	top	50f2ca53f184	e3b0c44298fc	read	reader-hostfix		unknown
 maarse-host/src/links.rs	HOST_ADDR	1	const	146443e1e057	75c411eb5502	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	KEEPALIVE_EVERY	1	const	7a4f9cf0d3dd	442576dcbd57	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	KEEPALIVE_IDLE	1	const	2310da4d29e5	3bdef79fb2bd	checked	hostD	checker-hostO	comment
@@ -2395,7 +2395,7 @@ maarse-host/src/links.rs	REGION_HELLO	1	const	1293570cbf9c	8083f520396a	checked	
 maarse-host/src/links.rs	REGISTRY	1	const	f50b217769a2	ae4e37a40e64	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	SERIAL_READ_TIMEOUT	1	const	954bae9117aa	5ca32b3f6988	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	SERIAL_WRITE_TIMEOUT	1	const	f75dd7869b6e	25298ed70728	checked	hostD	checker-hostO	not needed
-maarse-host/src/links.rs	SerialPortIo	1	type	becc6bc112f3	998b1d684a27	listed	hostD	checker-hostO	not needed	not shown: A serial port with a short read timeout (so the link loop stays responsive) but  (line 922)
+maarse-host/src/links.rs	SerialPortIo	1	type	c33f2aa80b58	998b1d684a27	read	reader-hostfix		comment
 maarse-host/src/links.rs	SerialPortIo::flush	1	function	fd7d3f294ad9	5363de3ec43a	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	SerialPortIo::read	1	function	b78715d447e8	c4980be25db8	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	SerialPortIo::write	1	function	b9bb1084623e	6cdca1743aa6	checked	hostD	checker-hostO	comment
@@ -2405,7 +2405,7 @@ maarse-host/src/links.rs	disconnect	1	function	9c244b1f765f	d8907ec6f651	checked
 maarse-host/src/links.rs	impl Read for SerialPortIo	1	type	62d063ac7618	e6b1272db031	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	impl Write for SerialPortIo	1	type	16e6ddd46237	5e9e305dac03	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	is_modem_frame_kind	1	function	cc3143cfa789	66e49e679c32	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	modem_challenge	1	function	6757ba2bac3e	e69e351ce30a	listed	hostD	checker-hostO	comment	false: Lines 585-601: Send the challenge and check the answer (line 583)
+maarse-host/src/links.rs	modem_challenge	1	function	6757ba2bac3e	e69e351ce30a	read	reader-hostfix		comment
 maarse-host/src/links.rs	modem_command	1	function	e784d606111e	80586ba2ef6e	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	modem_frame_kind_tests	1	module	afd3ed741a5d	fa49227c1baa	read	hostD		not needed	Tests of the modem frame kinds.
 maarse-host/src/links.rs	modem_frame_kind_tests::the_spectrum_limits_reach_the_clients	1	function	d8c20d2eadbc	84c0db9ec728	checked	hostD	checker-hostO	not needed
@@ -2425,9 +2425,9 @@ maarse-host/src/links.rs	register	1	function	3defff6d4817	a4561cfb57b0	checked	h
 maarse-host/src/links.rs	register_tcp	1	function	107772d187b1	db055c9d29c0	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	resolve_seeds	1	function	f0ad3c544b2c	b3c067e31804	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	run_modem	1	function	fc7e7cc67299	464c627d09a4	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	run_serial	1	function	81ab25b73085	509248cf39aa	listed	hostD	checker-hostO	comment	not shown: The port is deliberately not cloned: on Windows `try_clone` creates a handle tha (line 895)
+maarse-host/src/links.rs	run_serial	1	function	8a7bb9bbac44	509248cf39aa	read	reader-hostfix		comment
 maarse-host/src/links.rs	run_tcp	1	function	c7d06b51eb7a	2ce68176ceb8	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	run_tcp_modem	1	function	429363a78950	9b096a79cc57	listed	hostD	checker-hostO	comment	false: Lines 682-691: Modem frames, packets and close (line 675)
+maarse-host/src/links.rs	run_tcp_modem	1	function	429363a78950	9b096a79cc57	read	reader-hostfix		unknown
 maarse-host/src/links.rs	serve_dht	1	function	fa7b42f41e02	24b650ec1560	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	set_modem_auth	1	function	12159a2ef5c1	eab1e3ed0259	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	spawn_discovered_tcp_peer	1	function	0e2d893b98c7	a3fcf208de77	checked	hostD	checker-hostO	comment
@@ -2448,9 +2448,9 @@ maarse-host/src/links.rs	unregister	1	function	e25ff096b33d	69335232bdc4	checked
 maarse-host/src/links.rs	with_registry	1	function	71ed8b319963	52d7118d1baa	checked	hostD	checker-hostO	comment
 maarse-host/src/main.rs	<top>	1	top	43b13ac73c4d	cb1501c2df51	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	<top>	1	top	d933f36367d4	78bfcb9b54f8	checked	hostC	checker-hostP	comment
-maarse-host/src/map.rs	<top>	2	top	9424238e8e30	e3b0c44298fc	checked	hostC	checker-hostP	comment
+maarse-host/src/map.rs	<top>	2	top	90eacae3777e	e3b0c44298fc	read	reader-hostfix		unknown
 maarse-host/src/map.rs	ACTIVE	1	const	3aaf76bc33c5	3a1d76f6f63a	checked	hostC	checker-hostP	comment
-maarse-host/src/map.rs	ATTRIBUTION	1	const	6de995156ea3	5776f163b181	listed	hostC	checker-hostP	comment	not shown: Shown on the map and kept in the manifest; ODbL requires the attribution. (line 459)
+maarse-host/src/map.rs	ATTRIBUTION	1	const	1c45d372fdd6	5776f163b181	read	reader-hostfix		unknown
 maarse-host/src/map.rs	DEFAULT_MANIFEST_URL	1	const	0e8d2e3cc725	de7eb2fd9548	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	FONTS	1	const	14ab53bc3309	2fa530f1c8c1	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	FileEntry	1	type	9b1eb5c44820	1c35e1c2c895	checked	hostC	checker-hostP	comment
@@ -2472,9 +2472,9 @@ maarse-host/src/map.rs	STYLE_LIGHT	1	const	8a4b5358fce8	99af2d2827e9	checked	hos
 maarse-host/src/map.rs	State	1	type	d1d85607bcd8	1c68a04daecd	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	active_file	1	function	f4ce608958f9	1a5a1af22d8a	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	api	1	function	87cf3bf39e8e	156005e0e0e2	checked	hostC	checker-hostP	comment
-maarse-host/src/map.rs	configure	1	function	8780905ac6f1	84f0f1bdc279	listed	hostC	checker-hostP	comment	not shown: `manifest_url` is the `--map-url` setting; none = the project's release. (line 172)
+maarse-host/src/map.rs	configure	1	function	547256ac5e43	84f0f1bdc279	read	reader-hostfix		unknown
 maarse-host/src/map.rs	ctype_of	1	function	733d6c99511c	f0dfc9b3ff41	checked	hostC	checker-hostP	comment
-maarse-host/src/map.rs	curl_available	1	function	00ef83a3a55f	9a7b207c3f50	listed	hostC	checker-hostP	comment	not shown: (Not on Android: the app downloads and the host only installs.) (line 251)
+maarse-host/src/map.rs	curl_available	1	function	cf05f27be8cb	9a7b207c3f50	read	reader-hostfix		unknown
 maarse-host/src/map.rs	curl_bytes	1	function	610de010bc80	a0e755a91414	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	curl_command	1	function	49d77f558984	dac84db008ea	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	curl_download	1	function	53668fe83c88	824c1f806dc1	checked	hostC	checker-hostP	comment
@@ -2526,7 +2526,7 @@ maarse-host/src/map.rs	tests::temp	1	function	65725fc54f3a	3ef602b4765f	read	hos
 maarse-host/src/map.rs	text	1	function	d050fbecf43e	3b9e18f34923	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	url_decode	1	function	1ec377a61769	d39cdeb9d070	checked	hostC	checker-hostP	comment
 maarse-host/src/map.rs	with	1	function	3852be028ff1	6de497787170	checked	hostC	checker-hostP	comment
-maarse-host/src/meshcore_access.rs	<top>	1	top	7638a79922ca	5580b6437907	checked	hostD	checker-hostP	not needed
+maarse-host/src/meshcore_access.rs	<top>	1	top	85993a7972ad	5580b6437907	read	reader-hostfix		unknown
 maarse-host/src/meshcore_access.rs	DeviceProof	1	type	e2cf21aa7516	2e27eb02b14b	checked	hostD	checker-hostP	not needed
 maarse-host/src/meshcore_access.rs	GRANTS	1	const	7677f5d09900	b0a396a74576	checked	hostD	checker-hostP	not needed
 maarse-host/src/meshcore_access.rs	authorize_device	1	function	753343a411d5	e396ec88bf7c	checked	hostD	checker-hostP	comment
@@ -2543,14 +2543,14 @@ maarse-host/src/meshcore_access.rs	grants	1	function	9017b5028210	05dab63a5f5b	c
 maarse-host/src/meshcore_access.rs	heard_nodes	1	function	03482bbfa905	907d7bb773a3	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_access.rs	import_identity	1	function	38888ec9e317	2dfe6e65c172	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_access.rs	name_change	1	function	44c46c294cba	13db94378304	checked	hostD	checker-hostP	comment
-maarse-host/src/meshcore_access.rs	node_names	1	function	79f3b40e2595	04ddb7644dab	listed	hostD	checker-hostP	comment	not shown: The names the radio worker knows, by public key: heard nodes and contacts. (line 909)
+maarse-host/src/meshcore_access.rs	node_names	1	function	8aa09a437362	04ddb7644dab	read	reader-hostfix		unknown
 maarse-host/src/meshcore_access.rs	path_hashes	1	function	c6745cae01da	caefc97a7872	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_access.rs	person_address	1	function	9f85f646a288	0611ecdff931	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_access.rs	provision	1	function	f3079949e659	be32d503f77e	checked	hostD	checker-hostP	comment
-maarse-host/src/meshcore_access.rs	radio_operation	1	function	a07d6c167fc6	8a8fc9ef18ad	listed	hostD	checker-hostP	comment	not shown: It can fail with: unknown folder or file error (line 547)
+maarse-host/src/meshcore_access.rs	radio_operation	1	function	a07d6c167fc6	8a8fc9ef18ad	read	reader-hostfix		unknown
 maarse-host/src/meshcore_access.rs	radio_settings	1	function	ed8ff5702f60	14af34651d49	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_access.rs	read_grants	1	function	41eb0f5bb3bb	ecdad89da126	checked	hostD	checker-hostP	comment
-maarse-host/src/meshcore_access.rs	region_list	1	function	ddafd779108f	70af8f6f138e	listed	hostD	checker-hostP	comment	not shown: Every message goes out once per region. (line 344)
+maarse-host/src/meshcore_access.rs	region_list	1	function	1daeffff2433	70af8f6f138e	read	reader-hostfix		unknown
 maarse-host/src/meshcore_access.rs	region_name	1	function	056125a7e606	d7cf670a9323	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_access.rs	rename_node	1	function	0fa798f91c84	b5e9475918db	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_access.rs	scan_state	1	function	8611b2497432	9dba9ad254fb	checked	hostD	checker-hostP	comment
@@ -2572,7 +2572,7 @@ maarse-host/src/meshcore_access.rs	valid_message	1	function	665a1e5ad622	610bd2c
 maarse-host/src/meshcore_access.rs	valid_operation	1	function	fe79cb4bd682	27c81486ed8b	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_access.rs	write_scopes	1	function	50baf6050670	14069063d7dc	checked	hostD	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	<top>	1	top	ae9a6f53a475	3d98e3980721	checked	hostC	checker-hostO	comment
-maarse-host/src/meshcore_gateway.rs	<top>	2	top	daa8733a2c33	e3b0c44298fc	checked	hostC	checker-hostO	comment
+maarse-host/src/meshcore_gateway.rs	<top>	2	top	489c22a5b77c	e3b0c44298fc	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	ADDRESS	1	const	ee99a16486eb	9c3648496253	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	AUTHORITY_CERT_FILE	1	const	e43f57526189	74b27bfbdd5e	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	AUTHORITY_KEY_FILE	1	const	ab62135474fa	c29fe55c0796	checked	hostC	checker-hostO	comment
@@ -2605,7 +2605,7 @@ maarse-host/src/meshcore_gateway.rs	MAX_GATEWAYS	1	const	050b5a7f87c6	d7386ca24a
 maarse-host/src/meshcore_gateway.rs	MAX_OPEN_CONNECTIONS	1	const	7296c68e8cf2	fd270eb4d170	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	OPEN_CONNECTIONS	1	const	498975ce4adc	95edaeb8f092	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	PAIRING	1	const	f3b0c3229960	469dc7e49f87	checked	hostC	checker-hostO	comment
-maarse-host/src/meshcore_gateway.rs	PAIRING_CODE_MAX	1	const	61773ef4f433	38dc3f01e3a3	listed	hostC	checker-hostO	comment	not shown: It has to be easy to copy. (line 923)
+maarse-host/src/meshcore_gateway.rs	PAIRING_CODE_MAX	1	const	ae7b2ce1715c	38dc3f01e3a3	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	PAIRING_LIFETIME	1	const	aef2e73ef709	d8bd515c4dbe	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	PAIRING_MAX_FAILURES	1	const	2ad5a5658c92	14a16bad9b77	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	PAIR_HELLO	1	const	fa93a94105e1	3cdedfa46b90	checked	hostC	checker-hostO	comment
@@ -2615,7 +2615,7 @@ maarse-host/src/meshcore_gateway.rs	READ_INTERVAL	1	const	aa64490a1900	22938111f
 maarse-host/src/meshcore_gateway.rs	RENEW_BEFORE	1	const	4cfb4823db54	ec12f3f33029	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	RUNTIME	1	const	d84dd4491a50	1337379d659c	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	RadioSettings	1	type	21ec8ceed03e	34fc20999c0a	checked	hostC	checker-hostP	comment
-maarse-host/src/meshcore_gateway.rs	RadioSettings::default	1	function	9b338b519a2b	db9a22fe1eb7	listed	hostC	checker-hostP	comment	not shown: The EU/DK narrow MeshCore preset, which is also what the worker uses without a f (line 1016)
+maarse-host/src/meshcore_gateway.rs	RadioSettings::default	1	function	9e7671df73ad	db9a22fe1eb7	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	RadioSettings::from_file	1	function	a7c7bd41b6bf	431e05a90f8d	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	RadioSettings::from_json	1	function	4c4adbe2d8e7	73ef6f3d8ff5	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	RadioSettings::to_file	1	function	a53f850dc657	dd6678ddcc38	checked	hostC	checker-hostP	comment
@@ -2634,13 +2634,13 @@ maarse-host/src/meshcore_gateway.rs	add_gateway	1	function	2e54b18e9138	34564773
 maarse-host/src/meshcore_gateway.rs	admin_post	1	function	85be4608e861	d12b67b3794f	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	authority_body	1	function	fe92ca9b25ac	e5f884deda55	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	ca_params	1	function	57910990187c	f71d278d9f99	checked	hostC	checker-hostP	comment
-maarse-host/src/meshcore_gateway.rs	certificate_pin	1	function	21fb037787b8	03711d0f3a7a	listed	hostC	checker-hostP	comment	not shown: The gateway checks this against the certificate it is shown, before it sends the (line 899)
+maarse-host/src/meshcore_gateway.rs	certificate_pin	1	function	1aae1c16ac46	03711d0f3a7a	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	clean_name	1	function	45dbeedd4f18	9d882bd90f16	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	command_file	1	function	f1c4c959b68e	e897c78b13f5	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	config_json	1	function	4bb765112aca	d55ad4411b44	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	config_listen	1	function	95c9af3e1280	3c1836a7924e	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	create_authority	1	function	9a4cc551f264	784dc37d4d4a	checked	hostC	checker-hostP	comment
-maarse-host/src/meshcore_gateway.rs	create_pairing	1	function	1e9b5c250456	a027d49815c4	listed	hostC	checker-hostP	comment	not shown: The gateway checks it, sends the secret, and gets its own token and the authorit (line 921)
+maarse-host/src/meshcore_gateway.rs	create_pairing	1	function	66dc1ae9955c	a027d49815c4	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	create_token	1	function	8edf49db80cc	9a979edaf040	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	create_token_for	1	function	f001d4ddbbd0	0c7b2ea25ce0	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	ensure_certificates	1	function	169b542af3f7	3b000ac8f2eb	checked	hostC	checker-hostP	comment
@@ -2651,12 +2651,12 @@ maarse-host/src/meshcore_gateway.rs	gateway_for_token	1	function	e0764081136c	fa
 maarse-host/src/meshcore_gateway.rs	gateway_ids	1	function	c992a76ee4e2	b5f29bc43dfe	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	gateway_name	1	function	5d192d337bb2	a5290ae78652	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	gateway_number	1	function	13f9a3afe70a	1b62c9e0d94c	checked	hostC	checker-hostO	comment
-maarse-host/src/meshcore_gateway.rs	impl Default for RadioSettings	1	type	2875cb74318b	3aeed1caa7a5	checked	hostC	checker-hostP	comment
+maarse-host/src/meshcore_gateway.rs	impl Default for RadioSettings	1	type	5d80d323200b	3aeed1caa7a5	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	impl Drop for LiveGuard	1	type	93ee96cbaa7c	a86d08ea6d15	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	impl RadioSettings	1	type	d4118c6863c0	453d50b87c5e	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	impl Read for GatewaySocket	1	type	74789851bfd2	88f0bc42cdcf	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	impl Write for GatewaySocket	1	type	7f64b12f679d	a7f2fa8f677f	checked	hostC	checker-hostP	comment
-maarse-host/src/meshcore_gateway.rs	is_admin_path	1	function	a4ab12035c2f	ac5359612018	listed	hostC	checker-hostP	comment	not shown: The caller has checked the admin login and the origin. (line 650)
+maarse-host/src/meshcore_gateway.rs	is_admin_path	1	function	3001493610e1	ac5359612018	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	leaf_params	1	function	00cbe2329dc7	e4e82a5f7351	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	link_state	1	function	d5b74e795c61	617e111f61e4	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	lock	1	function	5e362c045c69	ee64d0417c54	checked	hostC	checker-hostO	comment
@@ -2672,13 +2672,13 @@ maarse-host/src/meshcore_gateway.rs	radio_settings	1	function	d787de73d79d	c73be
 maarse-host/src/meshcore_gateway.rs	radio_status	1	function	13a9d6023b0f	fa59df5e3adb	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	read_radio_stats	1	function	d82c571ce960	62fd94d86798	checked	hostC	checker-hostO	comment
 maarse-host/src/meshcore_gateway.rs	read_trimmed	1	function	e0e2a7f7def5	94bfb2c47434	checked	hostC	checker-hostP	comment
-maarse-host/src/meshcore_gateway.rs	refuse	1	function	6f1dbb8d33a8	f0fba88a155c	listed	hostC	checker-hostP	comment	not shown: It then shows the reason. (line 824)
+maarse-host/src/meshcore_gateway.rs	refuse	1	function	7c6b2ac50fa2	f0fba88a155c	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	relay	1	function	32cdaf7f5d8c	abd2ca139713	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	remove_gateway	1	function	aa074997e4e5	cd18c199e5d9	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	rename_gateway	1	function	ae2904d18ef7	d98d00375842	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	report_often	1	function	d21be6b7c71d	f241c712b7c1	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	restart_workers	1	function	a78b13c0d8d7	68f5a2aae2ca	checked	hostC	checker-hostO	comment
-maarse-host/src/meshcore_gateway.rs	save_config	1	function	2b2674299cc9	cf158a196a84	listed	hostC	checker-hostP	comment	not shown: The caller restarts the server afterwards so the listener uses the new port. (line 1195)
+maarse-host/src/meshcore_gateway.rs	save_config	1	function	b7f72c56ca36	cf158a196a84	read	reader-hostfix		unknown
 maarse-host/src/meshcore_gateway.rs	save_radio_settings	1	function	e3ad27120dc2	0d2a56deae6a	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	send_command	1	function	6bcceed7a32f	49da8c12db83	checked	hostC	checker-hostP	comment
 maarse-host/src/meshcore_gateway.rs	serve	1	function	9bdde78d377c	da7102a4944e	checked	hostC	checker-hostP	comment
@@ -2808,8 +2808,8 @@ maarse-host/src/mqtt.rs	tests::subscribe_packet_has_the_filter	1	function	ed64d5
 maarse-host/src/mqtt.rs	tests::the_state_has_the_relay_only_when_it_is_known	1	function	4d7d93f0076d	d0f8931e0305	read	hostD		not needed	Test: the relay state only when known.
 maarse-host/src/mqtt.rs	tests::view	1	function	2c8915caf2b0	6e3baef306b8	read	hostD		not needed	Test helper: a sensor view.
 maarse-host/src/mqtt.rs	tests::view_with_relay	1	function	5d2eb7480d6e	a17a690e1ceb	read	hostD		not needed	Test helper: a view with relays.
-maarse-host/src/node.rs	<top>	1	top	9017ea2f2e9a	e893ce2b7cea	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	<top>	2	top	99bdbeed3201	5366626562f8	listed	hostC	checker-hostQ	comment	not shown: Imports and constants of the node (line 37)
+maarse-host/src/node.rs	<top>	1	top	7b9c3cc359fe	e893ce2b7cea	read	reader-hostfix		unknown
+maarse-host/src/node.rs	<top>	2	top	99bdbeed3201	5366626562f8	read	reader-hostfix		unknown
 maarse-host/src/node.rs	ANNOUNCE_EVERY	1	const	1da705243ce6	5a7edbe78929	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	APP_POSTBOX	1	const	44302d37ba54	1994074a2565	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	BEACON_DEFER_MAX	1	const	3a24d248762e	1297ab6fd252	checked	hostC	checker-hostQ	comment
@@ -2819,7 +2819,7 @@ maarse-host/src/node.rs	CAPS_FILE	1	const	3dd3f2e8e721	528106345185	checked	host
 maarse-host/src/node.rs	CHANNEL_GAP	1	const	a46d2a7bef24	22da1106ec6f	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	CHANNEL_WAIT_MAX	1	const	a86076dda5a7	79a0f22a507d	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	CHUNK_TIMEOUT	1	const	552663363a03	f589b31aabf2	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	CHUNK_TIMEOUT_LORA	1	const	ddc1eded6108	a36a4ea372b9	listed	hostC	checker-hostQ	comment	not shown: ... (line 80)
+maarse-host/src/node.rs	CHUNK_TIMEOUT_LORA	1	const	54f419635f82	a36a4ea372b9	read	reader-hostfix		unknown
 maarse-host/src/node.rs	Counters	1	type	315e105ec8ee	844332a36302	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	DEPOSIT_AFTER	1	const	e68d127a72ca	82256e83064b	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	DHT_CONTACTS_FILE	1	const	7b510499d59d	082fda4a709a	checked	hostC	checker-hostQ	comment
@@ -2831,12 +2831,12 @@ maarse-host/src/node.rs	FETCHED_MAIL_CEILING	1	const	e4a73257f4e5	16de4c86ca97	c
 maarse-host/src/node.rs	FILE_CONFIRM_TIMEOUT	1	const	e9fc24076c77	1297ab6fd252	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	FILE_TIMEOUT	1	const	92227faa1e84	5a7edbe78929	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	FILE_WINDOW	1	const	f40e9ccd3710	3dc939f32006	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	FILE_WINDOW_LORA	1	const	fb39f60255ce	cce4d7e3eff0	listed	hostC	checker-hostQ	comment	not shown: ... (line 74)
+maarse-host/src/node.rs	FILE_WINDOW_LORA	1	const	4726b4e319df	cce4d7e3eff0	read	reader-hostfix		unknown
 maarse-host/src/node.rs	FRIENDS_FILE	1	const	aefefef77e14	9fe331a846c6	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	HOUSEKEEPING_EVERY	1	const	fef73ee730bf	25298ed70728	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	InFile	1	type	7829934995c4	9cab722bc8f0	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	KEY_ANSWER_EVERY	1	const	25cbb4f88a42	aade6fb2bc6a	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	MAILBOX_PER_RECIPIENT	1	const	35090ac44814	5aecf05316c1	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	MAILBOX_PER_RECIPIENT	1	const	d8c2dfc14f74	5aecf05316c1	read	reader-hostfix		unknown
 maarse-host/src/node.rs	MAILBOX_TTL	1	const	920b180d6200	c117da7638d1	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	MAIL_AGAIN	1	const	d1815c9c9c14	3bdef79fb2bd	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	MAIL_FETCH_EVERY	1	const	e5608ecf2234	fdea65f1f3da	checked	hostC	checker-hostQ	comment
@@ -2849,7 +2849,7 @@ maarse-host/src/node.rs	MAIL_ROUND_SINGLE	1	const	af467ca10e02	3ea1e886dd29	chec
 maarse-host/src/node.rs	MAX_FRIENDS	1	const	dfe7dead0f37	68a2c69626ba	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	MAX_INCOMING_FILES	1	const	3b76c3b82fae	cd4d10383c2f	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	MAX_INCOMING_FILES_PER_SENDER	1	const	f8e9f118760c	3dc939f32006	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	MAX_MAIL_JOBS	1	const	57bb4e2ce812	d7386ca24afa	listed	hostC	checker-hostQ	comment	false: The mailbox keeps at most this many messages per recipient, for this long. (line 4157)
+maarse-host/src/node.rs	MAX_MAIL_JOBS	1	const	64b9044d66a1	d7386ca24afa	read	reader-hostfix		unknown
 maarse-host/src/node.rs	Mail	1	type	8ccbce5a3b47	e73c4de2a691	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	MailTry	1	type	1040b2ff72d4	7ababd97698f	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node	1	type	872903ea7f4a	2fcefeaa3f82	checked	hostC	checker-hostQ	comment
@@ -2863,8 +2863,8 @@ maarse-host/src/node.rs	Node::answer_key_request	1	function	d99fa7e34257	ab5185c
 maarse-host/src/node.rs	Node::apply	1	function	3f123883a1b8	b7cfb6b225de	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::apply_channel	1	function	8e1e6c9d5af0	b3e738f3575c	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::arrival_via	1	function	de100a7fef12	87d8f11bf06f	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::auto_role_step	1	function	e4b21b87d81f	91f8472d5194	listed	hostC	checker-hostQ	comment	false: Automatic forest mode (role auto), every 15 s: client while a repeater is in ran (line 4496)
-maarse-host/src/node.rs	Node::backbone_knows	1	function	85ccd6585196	a0008a8c008e	listed	hostC	checker-hostQ	comment	false: Has the backbone heard `recipient`: in the DHT's heard table, or heard by us ove (line 4199)
+maarse-host/src/node.rs	Node::auto_role_step	1	function	263d9e07b0fd	91f8472d5194	read	reader-hostfix		unknown
+maarse-host/src/node.rs	Node::backbone_knows	1	function	5e1c9b4e7217	a0008a8c008e	read	reader-hostfix		unknown
 maarse-host/src/node.rs	Node::backbone_only	1	function	743f0c45f423	043d67b8238c	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::backbone_upkeep	1	function	472111170957	e80f00dca3dc	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::broadcast	1	function	092d0cd6905e	fe8708e7de2b	checked	hostC	checker-hostQ	comment
@@ -2886,12 +2886,12 @@ maarse-host/src/node.rs	Node::dht_maybe_lookup	1	function	9971feebf1ce	5e338f055
 maarse-host/src/node.rs	Node::dht_maybe_lookup_at	1	function	b817f721e34b	7156dbbc4a50	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::dht_serve	1	function	39c16771615e	666bb09b124f	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::dht_spawn	1	function	960095c2218f	2e08c700641f	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::dht_start	1	function	b79d075df54c	ad68fc3ed346	listed	hostC	checker-hostQ	comment	false: Start list for a lookup: closest known + seeds. (line 5494)
+maarse-host/src/node.rs	Node::dht_start	1	function	497ba4e3d170	ad68fc3ed346	read	reader-hostfix		unknown
 maarse-host/src/node.rs	Node::drop_own_copy	1	function	2dd7f248a28c	60b4a49d1309	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::due_mail	1	function	3a15054d0c39	a5ae082c219f	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::expect_proof	1	function	4d698f0a584d	bdaf38a4746b	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::fetch_file	1	function	f166631ab4e7	5b51d2e593ce	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::fetch_mail	1	function	a2e83863d120	7011fd38b100	listed	hostC	checker-hostQ	comment	false: Asks the replicas for `recipient`'s mail (answers come back as `In::MailFetched` (line 4212)
+maarse-host/src/node.rs	Node::fetch_mail	1	function	39735a916aff	7011fd38b100	read	reader-hostfix		unknown
 maarse-host/src/node.rs	Node::file_all_acked	1	function	f5c2c66308d6	57696c8d44bf	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::file_delivered	1	function	fe5b75dae24e	c470c8ca9e76	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::file_limit	1	function	2df9458b8b68	5761d4d3c5dd	checked	hostC	checker-hostQ	comment
@@ -2937,11 +2937,11 @@ maarse-host/src/node.rs	Node::on_content	1	function	af918bf68678	18d4a9ae72ae	ch
 maarse-host/src/node.rs	Node::on_control	1	function	b7369802665d	7c8a84a783f9	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::on_deliver	1	function	c9aa75a2135d	886903ea8bd0	read	hostC		not needed	Delivers a packet in tests with no region
 maarse-host/src/node.rs	Node::on_deliver_in	1	function	0a0b1fec21bf	e71bb80600f8	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::on_deposit	1	function	6dbcf40e428c	378b880e18bd	listed	hostC	checker-hostQ	comment	false: A `Deposit`: STORE (a sender or a small post office hands us a message), SYNC (d (line 3943)
+maarse-host/src/node.rs	Node::on_deposit	1	function	9a1a1dd395c6	378b880e18bd	read	reader-hostfix		unknown
 maarse-host/src/node.rs	Node::on_file_cancel	1	function	c3b9e6148a7d	50c90f96cdf7	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::on_file_offer	1	function	104c1db978ae	172883ab5a79	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::on_file_request	1	function	a1f2fea1bd5e	e7f8626f5e92	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::on_mail_sync	1	function	1aef86276ead	410c6bc3e9b8	listed	hostC	checker-hostQ	comment	false: Deliver what we hold; if it named us its home post office, fetch the copies firs (line 4260)
+maarse-host/src/node.rs	Node::on_mail_sync	1	function	95c01aae09c1	410c6bc3e9b8	read	reader-hostfix		unknown
 maarse-host/src/node.rs	Node::on_sealed_request	1	function	9e6ecbf5ce4d	bbc50c682a8a	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::on_signed_ack	1	function	4a9b09cf8eae	e361ccd0e5d7	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::open_channel_name	1	function	c9b03af5a0ae	a6cf22142f76	checked	hostC	checker-hostQ	comment
@@ -2999,7 +2999,7 @@ maarse-host/src/node.rs	Node::store_mail	1	function	0b53f9155f16	c2a1f83e35f1	ch
 maarse-host/src/node.rs	Node::store_mail_local	1	function	7415cd7d708a	6ef545b1c078	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::takes_files_from	1	function	e6e7ff943666	c6721a41616d	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::telemetry_upkeep	1	function	a5f372f89cc5	19ae98057451	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::trunk_allows	1	function	959b886224a1	66ef7f28cc38	listed	hostC	checker-hostQ	comment	false: Trunks (long-distance LoRa links) are a backup, like a floating static route: ro (line 1627)
+maarse-host/src/node.rs	Node::trunk_allows	1	function	d943adc4068e	66ef7f28cc38	read	reader-hostfix		unknown
 maarse-host/src/node.rs	Node::update_tim	1	function	cd25dcf2c899	0cfd78449dfe	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::valid_mail_size	1	function	6aa799edf2f0	ea596f1c5374	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::via_satellite	1	function	28f53a789045	8ca24d0fff89	checked	hostC	checker-hostQ	comment
@@ -3013,7 +3013,7 @@ maarse-host/src/node.rs	PENDING_MAX	1	const	b2904f267547	cd4d10383c2f	checked	ho
 maarse-host/src/node.rs	PROBE_LIFETIME	1	const	a88a44cfef50	1e73a6d836fe	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	PROBE_WAIT	1	const	f6d806b58508	bbaa24ff5f7c	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	PULL_MAX_RETRIES	1	const	a3bae50f7959	4042774243b4	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	PULL_REQ_INDEX	1	const	b552728f032e	0763847dd063	listed	hostC	checker-hostQ	comment	false: Pull requests are sealed with the file key like chunks, with an index from here  (line 3301)
+maarse-host/src/node.rs	PULL_REQ_INDEX	1	const	18d3015be45c	0763847dd063	read	reader-hostfix		unknown
 maarse-host/src/node.rs	PULL_STALL	1	const	a6b97bb8df39	3bdef79fb2bd	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	PULL_WINDOW_MAX	1	const	0e1998924ab2	fe0e89bbc4a5	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	PULL_WINDOW_MAX_RELAYED	1	const	668d242eb6e4	064dea644ef8	checked	hostC	checker-hostQ	comment
@@ -3072,7 +3072,7 @@ maarse-host/src/node.rs	damaged_data_tests::mail_kept_over_a_restart_is_announce
 maarse-host/src/node.rs	damaged_data_tests::start	1	function	6457578a5908	f3a78e720983	read	hostC		not needed	Starts a node on a test folder
 maarse-host/src/node.rs	damaged_data_tests::the_list_of_shown_messages_stays_bounded_and_survives_a_cut	1	function	403813f28cae	23a5522f5d2d	checked	hostC	checker-hostQ	not needed
 maarse-host/src/node.rs	damaged_data_tests::unix_now_for_test	1	function	04a80a1cd7b5	d5431ee7c40a	read	hostC		not needed	The clock in seconds for the tests
-maarse-host/src/node.rs	deaf_to_direct	1	function	cee3f88e7324	416a2ba26b8c	listed	hostC	checker-hostQ	comment	false: Test rigs only (debug builds, `MAARSE_TEST_RELAYED_ONLY=1`): drop radio packets  (line 141)
+maarse-host/src/node.rs	deaf_to_direct	1	function	adfa8f12ea07	416a2ba26b8c	read	reader-hostfix		unknown
 maarse-host/src/node.rs	err_ev	1	function	057055e65e82	21957023f86d	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	file_interop_tests	1	module	84a097b47df4	f91fd4270bb1	read	hostC		not needed	Tests of roles and of receiving files from the firmware sender
 maarse-host/src/node.rs	file_interop_tests::a_file_copy_from_our_other_device_shows_with_the_contact	1	function	b1d37f83f525	028f93009e90	read	hostC		not needed	A file copy from our other device shows with the contact
@@ -3107,7 +3107,7 @@ maarse-host/src/node.rs	filebox_node_tests::upload	1	function	d009a9f0cb25	cc1bd
 maarse-host/src/node.rs	format_name	1	function	e8f8d609d47e	b974f2b9e6c0	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	get_backbones_tests	1	module	9aac2c23e1e3	8cc56f39fcda	read	hostC		not needed	Tests of recognising GetBackbones
 maarse-host/src/node.rs	get_backbones_tests::only_the_bare_byte_is_get_backbones	1	function	2257f2e8a693	23361547bfd5	read	hostC		not needed	Only the bare byte is GetBackbones
-maarse-host/src/node.rs	impl Node	1	type	ac8a7bcfe639	a0b945f845d1	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	impl Node	1	type	4a0c0129354f	a0b945f845d1	read	reader-hostfix		unknown
 maarse-host/src/node.rs	impl Node	2	type	20ceedf45817	a0b945f845d1	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	impl Node	3	type	629df6e12477	a0b945f845d1	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	impl OutMsg	1	type	b221974022cb	3b0a878b4021	checked	hostC	checker-hostQ	comment
@@ -3118,14 +3118,14 @@ maarse-host/src/node.rs	lora_chunk_timeout	1	function	fc7620de85c3	b9d4de965496	
 maarse-host/src/node.rs	next_hop_tests	1	module	f289fd37d36f	77588bb50926	read	hostC		not needed	Tests of sending to the next hop only
 maarse-host/src/node.rs	next_hop_tests::node	1	function	7236e684ebfe	08cbf75d7c07	read	hostC		not needed	A test node with two links
 maarse-host/src/node.rs	next_hop_tests::routed_packet_goes_to_one_link_and_a_retry_to_all	1	function	a68aff13fb6c	105e81160a0c	read	hostC		not needed	A routed packet uses one link and a retry all
-maarse-host/src/node.rs	normalize_channel	1	function	70a3ebbd0ac8	d6c9ac6b0bb0	listed	hostC	checker-hostQ	comment	false: `public` -> the public channel, everything else -> `#name`. (line 794)
+maarse-host/src/node.rs	normalize_channel	1	function	a2f96ff55824	d6c9ac6b0bb0	read	reader-hostfix		unknown
 maarse-host/src/node.rs	ota_unsupported	1	function	1ea8ec841a3e	4fc948e77f9f	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	pages_state	1	function	a38215369ef2	b757cc5c8738	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	parse_addr	1	function	b6969ef9baf8	a18044d71b37	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	parse_private_line	1	function	fa6280a0a869	9cbd14fc59a1	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	radio_file_e2e_tests	1	module	72cfa840acd9	77588bb50926	read	hostC		not needed	End to end tests of files and messages between two nodes
 maarse-host/src/node.rs	radio_file_e2e_tests::Radio	1	type	618b413033a1	749b5b1158ea	read	hostC		not needed	A simulated half duplex radio
-maarse-host/src/node.rs	radio_file_e2e_tests::Radio::deaf	1	function	cb62561db8be	736fb0a2d1df	listed	hostC	checker-hostQ	not needed	false: It changes: test state (line 7721)
+maarse-host/src/node.rs	radio_file_e2e_tests::Radio::deaf	1	function	cb62561db8be	736fb0a2d1df	read	reader-hostfix		unknown	Whether the radio transmitted at any time within the period.
 maarse-host/src/node.rs	radio_file_e2e_tests::Radio::new	1	function	6acc1d82493f	a10bf7270fe4	read	hostC		not needed	A new radio with a seeded random generator
 maarse-host/src/node.rs	radio_file_e2e_tests::Radio::push	1	function	932314011f62	5cc2eced16c3	read	hostC		not needed	Queues a packet for sending
 maarse-host/src/node.rs	radio_file_e2e_tests::Radio::rand_ms	1	function	54846c1ca730	b09b687e0e40	read	hostC		not needed	A random delay
@@ -3215,11 +3215,11 @@ maarse-host/src/node.rs	traffic_tests::node	1	function	9d0ff1b7926e	05d10a084d23
 maarse-host/src/node.rs	traffic_tests::reach_says_how_a_contact_is_reached	1	function	e1bbc342dfe9	eab5a45deb4c	read	hostC		not needed	The reach summary of a contact
 maarse-host/src/node.rs	traffic_tests::tx_event	1	function	fd0c4d830481	8bff580e1b25	read	hostC		not needed	The nth tx event of a packet
 maarse-host/src/node.rs	traffic_tests::tx_events_say_which_links_and_why	1	function	a05d2403b960	7bbefac5d4c2	read	hostC		not needed	The tx events name links and reasons
-maarse-host/src/node.rs	unix_ms	1	function	deba5171ac02	9a065f405943	listed	hostC	checker-hostQ	comment	false: It changes: test state (line 7313)
+maarse-host/src/node.rs	unix_ms	1	function	deba5171ac02	9a065f405943	read	reader-hostfix		unknown
 maarse-host/src/node.rs	unix_now	1	function	95eb55e3fc6e	66b4ccf0e6d3	checked	hostC	checker-hostQ	comment
 maarse-host/src/node/alerts.rs	<top>	1	top	7a9cd5cef3b3	bbde3812a3ff	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/alerts.rs	Alerts	1	type	8c971bdd1e20	afb449867691	checked	hostD	checker-hostP	comment
-maarse-host/src/node/alerts.rs	Alerts::active	1	function	3fe657fa2130	7b8734042284	listed	hostD	checker-hostP	comment	not shown: Does this host take part in alerts (and so join the bulletin channel)? (line 55)
+maarse-host/src/node/alerts.rs	Alerts::active	1	function	229916e1d0f4	7b8734042284	read	reader-hostfix		unknown
 maarse-host/src/node/alerts.rs	Alerts::issuer_public	1	function	93198cefb839	3171ec4e8673	checked	hostD	checker-hostP	comment
 maarse-host/src/node/alerts.rs	Alerts::load	1	function	544f376d4037	c4b135136b93	checked	hostD	checker-hostP	comment
 maarse-host/src/node/alerts.rs	Alerts::note_cert	1	function	6b855f4b9bcf	7e9a8271f15c	checked	hostD	checker-hostP	comment
@@ -3230,7 +3230,7 @@ maarse-host/src/node/alerts.rs	Node::send_alert	1	function	2aad8c91145f	2ce3cbda
 maarse-host/src/node/alerts.rs	Node::send_bulletin	1	function	062881a2efa2	6ae42523c29d	checked	hostD	checker-hostP	comment
 maarse-host/src/node/alerts.rs	Node::show_alert	1	function	8b7a4b168d68	c3164f87ab4c	checked	hostD	checker-hostP	comment
 maarse-host/src/node/alerts.rs	clock	1	function	579008414285	b2a40a3fd02e	checked	hostD	checker-hostP	comment
-maarse-host/src/node/alerts.rs	impl Alerts	1	type	893f44dafa0b	78f7a93fcc44	checked	hostD	checker-hostP	not needed
+maarse-host/src/node/alerts.rs	impl Alerts	1	type	c6ccb656b8c3	78f7a93fcc44	read	reader-hostfix		unknown
 maarse-host/src/node/alerts.rs	impl Node	1	type	1349855b9fc7	a0b945f845d1	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/alerts.rs	meta_of	1	function	fa66dd244470	aaf4ab257ff4	checked	hostD	checker-hostP	comment
 maarse-host/src/node/alerts.rs	tests	1	module	d5e752071853	77588bb50926	read	hostD		not needed	Tests of the alerts.
@@ -3243,7 +3243,7 @@ maarse-host/src/node/alerts.rs	tests::sealed	1	function	82f0ae271801	4a815a73d1c
 maarse-host/src/node/alerts.rs	tests::signed	1	function	8233ff194eb7	6836a707b2a2	read	hostD		not needed	Test helper: a signed alert.
 maarse-host/src/node/announce_freshness.rs	<top>	1	top	b246e7a9c47d	4f0a89490bc1	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/announce_freshness.rs	AnnounceFreshness	1	type	f374a1ed6850	9349b08cdf26	checked	hostD	checker-hostP	comment
-maarse-host/src/node/announce_freshness.rs	AnnounceFreshness::accept	1	function	10a1829fa3bd	dd15df60fddb	listed	hostD	checker-hostP	comment	not shown: The caller has verified the announce signature and destination. (line 60)
+maarse-host/src/node/announce_freshness.rs	AnnounceFreshness::accept	1	function	0ec64617d12e	dd15df60fddb	read	reader-hostfix		unknown
 maarse-host/src/node/announce_freshness.rs	AnnounceFreshness::compact	1	function	0a3ee5877f86	38e8a44d8552	checked	hostD	checker-hostP	comment
 maarse-host/src/node/announce_freshness.rs	AnnounceFreshness::open	1	function	f7d89f611e17	a5f65fb0c2f6	checked	hostD	checker-hostP	comment
 maarse-host/src/node/announce_freshness.rs	AnnounceFreshness::record	1	function	43eea9cd668a	6ad28be5938c	checked	hostD	checker-hostP	comment
@@ -3252,7 +3252,7 @@ maarse-host/src/node/announce_freshness.rs	MAX_AGE	1	const	e70225e4f27c	148981a6
 maarse-host/src/node/announce_freshness.rs	MAX_ENTRIES	1	const	ab25cc4a4ae0	d46bfc1522a8	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/announce_freshness.rs	MAX_FUTURE	1	const	a4b0b5537d30	c418323a47dc	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/announce_freshness.rs	RECORD_BYTES	1	const	a39f33c0799c	87e60ef64aba	checked	hostD	checker-hostP	not needed
-maarse-host/src/node/announce_freshness.rs	impl AnnounceFreshness	1	type	378e70dfacbf	6e0fed07ed49	checked	hostD	checker-hostP	not needed
+maarse-host/src/node/announce_freshness.rs	impl AnnounceFreshness	1	type	d0781ac6a91b	6e0fed07ed49	read	reader-hostfix		unknown
 maarse-host/src/node/announce_freshness.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	hostD		not needed	Tests of the freshness store.
 maarse-host/src/node/announce_freshness.rs	tests::a_newer_dated_announce_survives_restart	1	function	49f997cef66e	ce0e0cf532f5	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/backbone.rs	<top>	1	top	4a5f4c0149c3	ee96036529f0	checked	hostD	checker-hostP	not needed
@@ -3263,10 +3263,10 @@ maarse-host/src/node/backbone.rs	Node::send_backbone_frame	1	function	d5e44200b9
 maarse-host/src/node/backbone.rs	frame	1	function	35a7024d0186	32395f7b3ff3	checked	hostD	checker-hostP	comment
 maarse-host/src/node/backbone.rs	impl Node	1	type	6e7b87f504bf	a0b945f845d1	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/backbone.rs	put_str	1	function	bc59a8d181d1	c572910afdec	checked	hostD	checker-hostP	comment
-maarse-host/src/node/calltest.rs	<top>	1	top	626e146e920b	639f7408112f	checked	hostD	checker-hostP	not needed
+maarse-host/src/node/calltest.rs	<top>	1	top	ec70798f8eca	639f7408112f	read	reader-hostfix		unknown
 maarse-host/src/node/calltest.rs	ANSWER	1	const	d3f9a28b11ba	064dea644ef8	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/calltest.rs	AUDIO	1	const	1a44cc6c9b69	5bd122618d9e	checked	hostD	checker-hostP	not needed
-maarse-host/src/node/calltest.rs	AUDIO_BUDGET	1	const	3d9251d6f657	2b54d38dd6cd	listed	hostD	checker-hostP	comment	false: Bytes of (length | frame) that fit one sealed call datagram: 212 payload - 69 fo (line 28); not shown: Opus is variable rate, so three frames often did not fit and the packet was drop (line 171)
+maarse-host/src/node/calltest.rs	AUDIO_BUDGET	1	const	6add40e5c34b	2b54d38dd6cd	read	reader-hostfix		unknown
 maarse-host/src/node/calltest.rs	Call	1	type	2de7bd35db44	b230b15adcd1	checked	hostD	checker-hostP	comment
 maarse-host/src/node/calltest.rs	CallTest	1	type	c7b11351b6f8	7d53aef4f0ca	checked	hostD	checker-hostP	comment
 maarse-host/src/node/calltest.rs	CallTest::enabled	1	function	48bae7ab1fa0	4ecd78d454ae	checked	hostD	checker-hostP	comment
@@ -3282,7 +3282,7 @@ maarse-host/src/node/calltest.rs	PACKET	1	const	3e9ebf0daf3e	bc86575a5a23	checke
 maarse-host/src/node/calltest.rs	RING	1	const	7106e87b4a61	6c9821ca7495	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/calltest.rs	SPEED	1	const	90addda3ef0d	fd365500e28c	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/calltest.rs	SPEED_FOR	1	const	4052ec42b2c3	8f01251826c8	checked	hostD	checker-hostP	not needed
-maarse-host/src/node/calltest.rs	SPEED_PACKETS	1	const	f528bcb1e601	1424b35eb649	listed	hostD	checker-hostP	comment	not shown: Packets per 60 ms in the speed test (about 17 KB/s of payload). (line 34)
+maarse-host/src/node/calltest.rs	SPEED_PACKETS	1	const	3d64b78b5813	1424b35eb649	read	reader-hostfix		unknown
 maarse-host/src/node/calltest.rs	impl CallTest	1	type	64ab64dc0822	93577725a59d	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/calltest.rs	impl Node	1	type	6e7b87f504bf	a0b945f845d1	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/calltest.rs	packet	1	function	b3f2243f8569	9bc580eec8fc	checked	hostD	checker-hostP	comment
@@ -3722,7 +3722,7 @@ maarse-host/src/node/person.rs	order_tests::a_late_removal_list_does_not_use_up_
 maarse-host/src/node/person.rs	order_tests::a_link_whose_messages_overtake_one_another_still_links	1	function	d93665fc6511	7ee36d07f5d5	read	hostC		not needed	Overtaking linking messages still link
 maarse-host/src/node/person.rs	parse_hex_addr	1	function	63cd84050182	87947bf77e7e	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	person_of_tests	1	module	50069eaf74c8	8cc56f39fcda	checked	hostC	checker-hostQ	not needed
-maarse-host/src/node/person.rs	person_of_tests::identity	1	function	15ff0029b28c	bf7e34658c5c	listed	hostC	checker-hostQ	not needed	false: It changes: test state (line 1843)
+maarse-host/src/node/person.rs	person_of_tests::identity	1	function	15ff0029b28c	bf7e34658c5c	read	reader-hostfix		unknown	A test identity from a seed byte.
 maarse-host/src/node/person.rs	person_of_tests::own_devices_map_to_the_person_without_certificates_and_nobody_else_does	1	function	877fffc318d4	044d5c1afc8a	read	hostC		not needed	Own listed devices map to the person and others do not
 maarse-host/src/node/person.rs	person_of_tests::persons_with	1	function	7d1f65fe9a5a	eff9550a0426	checked	hostC	checker-hostQ	not needed
 maarse-host/src/node/person.rs	read_member	1	function	3c629191808c	dd26d35f8aa4	checked	hostD	checker-hostQ	comment
@@ -3734,7 +3734,7 @@ maarse-host/src/node/person/upgrade.rs	DONE_FILE	1	const	aec309863a5b	fe5d25c6e9
 maarse-host/src/node/person/upgrade.rs	OLD_FILE	1	const	72e96b7c42e0	79e922c0cdd6	checked	hostC	checker-hostR	comment
 maarse-host/src/node/person/upgrade.rs	Old	1	type	8f1438ff9663	c062f3b89db9	checked	hostC	checker-hostR	comment
 maarse-host/src/node/person/upgrade.rs	carry_over	1	function	6030d5d5ef34	faa54a4af7e7	checked	hostC	checker-hostR	comment
-maarse-host/src/node/person/upgrade.rs	read	1	function	a1c6a1769982	aaf3c432bbdd	listed	hostC	checker-hostR	comment	false: It can fail with: none on any bad or short field (line 100)
+maarse-host/src/node/person/upgrade.rs	read	1	function	a1c6a1769982	aaf3c432bbdd	read	reader-hostfix		unknown
 maarse-host/src/node/person/upgrade.rs	retire	1	function	749df62c9ca9	9b965741100c	checked	hostC	checker-hostR	comment
 maarse-host/src/node/person/upgrade.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	read	hostC		not needed	Tests of carrying an old account over
 maarse-host/src/node/person/upgrade.rs	tests::a_linked_device_is_linked_again_by_its_master	1	function	c6862dfd02a5	3c384277d703	read	hostC		not needed	A linked device is linked again by its master
@@ -3749,7 +3749,7 @@ maarse-host/src/node/quiet.rs	Node::ask_key	1	function	d0fb3719cc3f	498239224e0c
 maarse-host/src/node/quiet.rs	Node::hello_to_internet	1	function	acf946571594	78358332b579	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::moved_to	1	function	bb103a5de70e	508dfa9ce2d7	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::on_scan_answer	1	function	3f8c86339b90	ccbdb86aa768	checked	hostD	checker-hostR	comment
-maarse-host/src/node/quiet.rs	Node::passed_on_recently	1	function	7a28ccb48a77	a6664a917fce	listed	hostD	checker-hostR	comment	false: Yes if the same node's announce went out there within the interval and says the  (line 90)
+maarse-host/src/node/quiet.rs	Node::passed_on_recently	1	function	6b2038bac129	a6664a917fce	read	reader-hostfix		unknown
 maarse-host/src/node/quiet.rs	Node::periodic_announce	1	function	b67e56e28972	d131cd12fd97	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::radio_announced	1	function	6b753425576d	d6fd5ad75734	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::scan	1	function	d48b27b08a41	14163719f3fc	checked	hostD	checker-hostR	comment
@@ -3865,13 +3865,13 @@ maarse-host/src/node/seen.rs	Seen::sender	1	function	50d6b91ceac2	5debc3a1bcc3	c
 maarse-host/src/node/seen.rs	impl Seen	1	type	1e68197aa970	cce53b952d04	checked	hostC	checker-hostR	comment
 maarse-host/src/node/seen.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	hostC		not needed	Tests of the remembered messages
 maarse-host/src/node/seen.rs	tests::remembers_across_a_restart_and_forgets_the_oldest	1	function	6c998fbb7d8c	d6b8da4932cd	read	hostC		not needed	Remembers across a restart and forgets the oldest
-maarse-host/src/node/sensor_history.rs	<top>	1	top	104534e42f00	10f76f2f77c2	checked	hostC	checker-hostR	comment
+maarse-host/src/node/sensor_history.rs	<top>	1	top	1ba0e92363b5	10f76f2f77c2	read	reader-hostfix		unknown
 maarse-host/src/node/sensor_history.rs	EVERY	1	const	a975e12ef999	1e73a6d836fe	checked	hostC	checker-hostR	comment
 maarse-host/src/node/sensor_history.rs	FROM_SENSOR	1	const	95189f9d1e5d	5c4c32caf120	checked	hostC	checker-hostR	comment
 maarse-host/src/node/sensor_history.rs	History	1	type	0cf785bf5aac	3bc00a6608fc	checked	hostC	checker-hostR	comment
 maarse-host/src/node/sensor_history.rs	History::new	1	function	8023eec5baaf	842430a6868e	checked	hostC	checker-hostR	comment
 maarse-host/src/node/sensor_history.rs	LIVE	1	const	6b9d665fa186	b091aa4b1770	checked	hostC	checker-hostR	comment
-maarse-host/src/node/sensor_history.rs	MAX_ITEMS	1	const	a708ad598eae	da7b6611bdf4	listed	hostC	checker-hostR	comment	not shown: Per stream: a batch an hour for 30 days, with room for two. (line 30); not shown: A sensor that writes itself sends every ten minutes: 4320 in 30 days. (line 30)
+maarse-host/src/node/sensor_history.rs	MAX_ITEMS	1	const	bf1c8bb801b7	da7b6611bdf4	read	reader-hostfix		unknown
 maarse-host/src/node/sensor_history.rs	MAX_PLAIN	1	const	63979671f8bb	126bcec2618d	checked	hostC	checker-hostR	comment
 maarse-host/src/node/sensor_history.rs	MAX_STREAMS	1	const	a67a1e68a028	0d360f1cbf7a	checked	hostC	checker-hostR	comment
 maarse-host/src/node/sensor_history.rs	MAX_STREAM_BYTES	1	const	5aa98d117abe	efb7791aa8ff	checked	hostC	checker-hostR	comment
@@ -3912,7 +3912,7 @@ maarse-host/src/node/sensors.rs	Node::on_sensor_reply	1	function	7e4d3d03844a	08
 maarse-host/src/node/sensors.rs	Node::sensor_command	1	function	200735c2113f	f77f5c161e53	checked	hostC	checker-hostQ	comment
 maarse-host/src/node/sensors.rs	Node::sensors_open	1	function	8aa716438957	56c1815e8e04	checked	hostC	checker-hostQ	comment
 maarse-host/src/node/sensors.rs	Node::sensors_push_list	1	function	37c604ed173e	bc8b2e2c67d6	checked	hostC	checker-hostQ	comment
-maarse-host/src/node/sensors.rs	Node::sensors_tick	1	function	f5c7b2c9748a	b28b971eb068	listed	hostC	checker-hostQ	comment	not shown: Writes the history now and then (and when asked to), takes the switches and numb (line 57)
+maarse-host/src/node/sensors.rs	Node::sensors_tick	1	function	d09a633d37d4	b28b971eb068	read	reader-hostfix		unknown
 maarse-host/src/node/sensors.rs	SAVE_EVERY	1	const	d3bdfb7ee52a	eb27896b6e4c	checked	hostC	checker-hostQ	comment
 maarse-host/src/node/sensors.rs	impl Node	1	type	617acef3f679	a0b945f845d1	checked	hostC	checker-hostQ	comment
 maarse-host/src/node/seq.rs	<top>	1	top	4cbe8373b5a1	310802438c4a	checked	hostD	checker-hostQ	not needed
@@ -3958,7 +3958,7 @@ maarse-host/src/node/tun.rs	Node::tun_tick	1	function	b75304b53135	df4375439f92	
 maarse-host/src/node/tun.rs	Node::tunnel_send	1	function	1a8104a3656c	af004a8a0bba	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/tun.rs	impl Node	1	type	41b0b269d8de	a0b945f845d1	checked	hostD	checker-hostQ	not needed
 maarse-host/src/observe.rs	<top>	1	top	39b40a39d37d	28fa57427d15	checked	hostD	checker-hostQ	not needed
-maarse-host/src/observe.rs	BATCH	1	const	cfa35c0ba97f	ad425d6ab083	listed	hostD	checker-hostQ	not needed	false: Most rows that fit (rows without a path), also the queue limit. (line 361)
+maarse-host/src/observe.rs	BATCH	1	const	8a1a362fd9fd	ad425d6ab083	read	reader-hostfix		unknown
 maarse-host/src/observe.rs	CHANNEL_PREFIX	1	const	504e875b589c	5fc87b6742df	checked	hostD	checker-hostQ	not needed
 maarse-host/src/observe.rs	CONTEXT	1	const	770a5dfa1989	23a2d89cf7d1	checked	hostD	checker-hostQ	not needed
 maarse-host/src/observe.rs	ChannelMessage	1	type	db42f596ce10	8d38df9f353e	checked	hostD	checker-hostQ	comment
@@ -4132,7 +4132,7 @@ maarse-host/src/security_tests.rs	h3_every_forwarded_line_is_read_and_ipv6_count
 maarse-host/src/security_tests.rs	h3_spaces_around_the_login_name_share_its_lock	1	function	ab386cc43a32	1210a35f2bcb	read	hostC		not needed	Spaces around the login name share its lock
 maarse-host/src/security_tests.rs	impl Drop for World	1	type	a6daa014012e	131b862ad029	read	hostC		not needed	Removes the test folder when dropped
 maarse-host/src/security_tests.rs	impl World	1	type	af8f56154c9d	cab676e2872d	read	hostC		not needed	Helpers of the test world
-maarse-host/src/security_tests.rs	ip	1	function	76c1a6e266dc	d434a8692632	listed	hostC	checker-hostS	not needed	not shown: It changes: test state (line 40)
+maarse-host/src/security_tests.rs	ip	1	function	76c1a6e266dc	d434a8692632	read	reader-hostfix		unknown	A test IPv4 address ending in `n`.
 maarse-host/src/security_tests.rs	l1_a_promoted_person_without_2fa_must_log_in_again_and_set_it_up	1	function	e58b6ce5b11b	0df467173d94	read	hostC		not needed	A promoted person must set up two factor login
 maarse-host/src/security_tests.rs	l2_a_password_change_ends_the_first_step_of_a_login	1	function	3bafbd4144fa	aca7f5c03203	read	hostC		not needed	A password change ends a half done login
 maarse-host/src/security_tests.rs	l3_lines_cut_off_the_log_stay_visible_after_a_restart	1	function	3c1b05101868	2de1fb452483	read	hostC		not needed	Cut lines stay visible in the log
@@ -4150,7 +4150,7 @@ maarse-host/src/security_tests.rs	m5_the_audit_log_cannot_be_flushed_by_failures
 maarse-host/src/security_tests.rs	m5_wrong_codes_own_passwords_and_locked_attempts_are_logged	1	function	e95c286074ba	8151fe48366c	read	hostC		not needed	Wrong codes and locked attempts are logged
 maarse-host/src/security_tests.rs	m7_a_damaged_access_file_gives_only_the_owner_rights	1	function	6f69695a318e	079856996952	read	hostC		not needed	A damaged access file gives only owner rights
 maarse-host/src/security_tests.rs	m7_a_damaged_accounts_file_is_not_replaced	1	function	7a3b36b8b7d4	2fe4f4bb615f	read	hostC		not needed	A damaged accounts file is not replaced
-maarse-host/src/security_tests.rs	m8_addresses_are_shortened_in_texts	1	function	b8bce8de0bda	9a42a12e6752	listed	hostC	checker-hostS	not needed	not shown: It changes: test state (line 476)
+maarse-host/src/security_tests.rs	m8_addresses_are_shortened_in_texts	1	function	b8bce8de0bda	9a42a12e6752	read	reader-hostfix		unknown	Checks that addresses in texts are shortened and other text stays.
 maarse-host/src/security_tests.rs	status	1	function	ca0714d829d2	4180d6e80de5	read	hostC		not needed	An admission or refusal as text
 maarse-host/src/security_tests.rs	world	1	function	ec2751692c7f	a97455787956	read	hostC		not needed	A fresh test world with an owner password
 maarse-host/src/sensors.rs	<top>	1	top	64a263eab7fa	1f6efe8302e0	checked	hostD	checker-hostS	not needed
@@ -4184,13 +4184,13 @@ maarse-host/src/sensors.rs	Store::alarm_event	1	function	03abca213994	79e37306b3
 maarse-host/src/sensors.rs	Store::calibration	1	function	5d92159a7afb	c10d57cd2137	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::cloud_slots	1	function	0a85234e4812	958f3da5a7eb	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::dismiss	1	function	10960f7247fb	1949468affc5	checked	hostD	checker-hostS	comment
-maarse-host/src/sensors.rs	Store::from_server	1	function	a173ced57974	72f01fa23919	listed	hostD	checker-hostS	comment	false: Returns the readings and alarms that were new. (line 817); false: It returns: new messages (line 817)
-maarse-host/src/sensors.rs	Store::history_batches	1	function	e1adc171a028	d0fa140cee53	listed	hostD	checker-hostS	comment	false: What a server does not have yet, in batches of at most `max` bytes: `sensor (16) (line 693)
+maarse-host/src/sensors.rs	Store::from_server	1	function	aa6deba53d5c	72f01fa23919	read	reader-hostfix		unknown
+maarse-host/src/sensors.rs	Store::history_batches	1	function	f46ecb82f63c	d0fa140cee53	read	reader-hostfix		unknown
 maarse-host/src/sensors.rs	Store::history_done	1	function	5a25499957b8	5744e02e25c5	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::history_merge	1	function	377f927eaaf1	2d2d7d4b73ac	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::ingest	1	function	17810ad0d376	359ebd86523e	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::is_empty	1	function	140cb1d4627e	19183bf14bcb	checked	hostD	checker-hostS	comment
-maarse-host/src/sensors.rs	Store::is_repeated_alarm	1	function	87820d375730	79cb5cb5a4f2	listed	hostD	checker-hostS	comment	not shown: An alarm we have already kept: a sensor sends a report again until every owner h (line 765)
+maarse-host/src/sensors.rs	Store::is_repeated_alarm	1	function	5f41bfc9b39f	79cb5cb5a4f2	read	reader-hostfix		unknown
 maarse-host/src/sensors.rs	Store::learn_from_server	1	function	f94d5a888815	544b2b256415	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::list_json	1	function	108e4092f058	427dc0505d61	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::managed	1	function	ec0d3db2ab91	81747e2970a7	checked	hostD	checker-hostS	comment
@@ -4198,8 +4198,8 @@ maarse-host/src/sensors.rs	Store::need	1	function	561eb333e3e1	50dbeb0ac2dc	chec
 maarse-host/src/sensors.rs	Store::node	1	function	c13f80050206	9855f36145a4	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::open	1	function	47105b101a3d	a1ad12bf76de	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::output_acked	1	function	8daea8b10582	bbe0b2f9fd6a	checked	hostD	checker-hostS	comment
-maarse-host/src/sensors.rs	Store::output_sends	1	function	7730690dfc23	8b149a1d9d93	listed	hostD	checker-hostS	comment	false: A command is sent when it is new and again after each report from the sensor, un (line 528)
-maarse-host/src/sensors.rs	Store::output_set	1	function	1e707545e3dd	cde27e893bcc	listed	hostD	checker-hostS	comment	false: `secs` is how long it stays on (`None`: the sensor's default; 0: until it is swi (line 487)
+maarse-host/src/sensors.rs	Store::output_sends	1	function	af4c1c27a495	8b149a1d9d93	read	reader-hostfix		unknown
+maarse-host/src/sensors.rs	Store::output_set	1	function	e5b85baeb183	cde27e893bcc	read	reader-hostfix		unknown
 maarse-host/src/sensors.rs	Store::output_switch	1	function	286c12e65592	1d3fdd516b21	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::program_piece	1	function	0a07264edb96	61685994f389	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::read_waiting	1	function	369a26165199	52c2233641a5	checked	hostD	checker-hostS	comment
@@ -4208,7 +4208,7 @@ maarse-host/src/sensors.rs	Store::save	1	function	2dd233e75d1c	20e035654ea4	chec
 maarse-host/src/sensors.rs	Store::series_json	1	function	1ba9b32842e0	86d9c538f604	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::server_links	1	function	6098610c7ebd	e17c3d45c391	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::server_uploads	1	function	78d980cdd669	9115aff8d0ed	checked	hostD	checker-hostS	comment
-maarse-host/src/sensors.rs	Store::set_auto_off	1	function	ff64bf7fd083	dac1a5202660	listed	hostD	checker-hostS	comment	false: How long a switch-on from Home Assistant lasts for an output (0: until switched  (line 504)
+maarse-host/src/sensors.rs	Store::set_auto_off	1	function	490b9d0b56c4	dac1a5202660	read	reader-hostfix		unknown
 maarse-host/src/sensors.rs	Store::set_cloud	1	function	fd77b910786a	deb87fbd4648	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::view	1	function	1e4c5bf6e9cb	338559b7ea3d	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	Store::writes_itself	1	function	03321e453034	99170ac66829	checked	hostD	checker-hostS	comment
@@ -4222,7 +4222,7 @@ maarse-host/src/sensors.rs	compile	1	function	c3890526d48a	84c31fbbcbff	checked	
 maarse-host/src/sensors.rs	compile_for	1	function	ecb2dcde4361	3bbc204c36f9	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	compile_json	1	function	57100dac2817	0ed39166d04c	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	compile_json_for	1	function	e608a7e9876c	1c86a8118877	checked	hostD	checker-hostS	comment
-maarse-host/src/sensors.rs	custom_from	1	function	1a7d86b65cda	5d1077cf0881	listed	hostD	checker-hostS	comment	false: A sensor described by hand: addresses and register numbers are numbers, the byte (line 1109)
+maarse-host/src/sensors.rs	custom_from	1	function	f2c8b491bd67	5d1077cf0881	read	reader-hostfix		unknown
 maarse-host/src/sensors.rs	custom_json	1	function	9ce03c41931a	cc84df7e890a	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	decompile	1	function	0acee875d109	d86b35fe067d	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	find_text	1	function	2f519c20568e	31916f0bc120	checked	hostD	checker-hostS	comment
@@ -4231,7 +4231,7 @@ maarse-host/src/sensors.rs	hex_of	1	function	5b9286c77234	155aa6a211a2	checked	h
 maarse-host/src/sensors.rs	history_tests	1	module	89e8370a1b66	8cc56f39fcda	read	hostF		not needed	Test helpers and cases
 maarse-host/src/sensors.rs	history_tests::history_goes_in_batches_and_comes_back_on_another_device	1	function	41087b5d9fa5	bda9b183d13a	read	hostF		not needed	Test: history goes in batches and comes back on another device
 maarse-host/src/sensors.rs	impl SensorNode	1	type	1e70f1def684	fb729c324903	checked	hostD	checker-hostS	not needed
-maarse-host/src/sensors.rs	impl Store	1	type	32972c462682	c8dabc17b92b	checked	hostD	checker-hostS	not needed
+maarse-host/src/sensors.rs	impl Store	1	type	80e31639b845	c8dabc17b92b	read	reader-hostfix		unknown
 maarse-host/src/sensors.rs	input_from	1	function	2f723a675579	be5fd409c26f	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	input_json	1	function	446586496a7d	175d82580acb	checked	hostD	checker-hostS	comment
 maarse-host/src/sensors.rs	kind_from	1	function	c9310bf0f71a	ecc73cc4e3dc	checked	hostD	checker-hostS	comment
@@ -4464,7 +4464,7 @@ maarse-host/src/sessions.rs	Sessions::set_backup	1	function	c49d24787013	2f92c48
 maarse-host/src/sessions.rs	Sessions::take_backup	1	function	4fd5e737f03d	f099a0821bb5	checked	hostF	checker-hostS	comment
 maarse-host/src/sessions.rs	Sessions::write	1	function	53b063d3cb2e	6ebf47ceea16	checked	hostF	checker-hostS	comment
 maarse-host/src/sessions.rs	TRAILER_LEN	1	const	22a731f03aa5	bebeac806d60	checked	hostF	checker-hostS	not needed
-maarse-host/src/sessions.rs	TRAILER_MAGIC	1	const	7f40d438698b	f883e54310b6	listed	hostF	checker-hostS	comment	not shown: Older versions read whole sessions only and ignore it. (line 52)
+maarse-host/src/sessions.rs	TRAILER_MAGIC	1	const	a193dfef9d3b	f883e54310b6	read	reader-hostfix		unknown
 maarse-host/src/sessions.rs	default_marker	1	function	766a4bcd05a8	3163bbf34a52	checked	hostF	checker-hostS	comment
 maarse-host/src/sessions.rs	impl SessionStore for Sessions	1	type	be6ea710cfc1	80d9a78e5588	checked	hostF	checker-hostS	not needed
 maarse-host/src/sessions.rs	impl Sessions	1	type	bf232cabe740	5728579e52ad	checked	hostF	checker-hostS	not needed
@@ -4483,7 +4483,7 @@ maarse-host/src/sessions.rs	tests::an_old_file_without_epoch_is_read_the_first_t
 maarse-host/src/sessions.rs	tests::established	1	function	888816f28549	00afc949bd0c	read	hostF		not needed	Test: established
 maarse-host/src/sessions.rs	tests::host_send	1	function	bd73205f346f	f3e80a2feade	read	hostF		not needed	Test: host send
 maarse-host/src/sessions.rs	tests::nothing_is_sent_when_the_marker_cannot_be_written	1	function	c683f0908978	4245ce006276	checked	hostF	checker-hostS	not needed
-maarse-host/src/sessions.rs	tests::number	1	function	ef77716a957c	cc72729334f5	listed	hostF	checker-hostS	not needed	not shown: It changes: test state only (line 406)
+maarse-host/src/sessions.rs	tests::number	1	function	ef77716a957c	cc72729334f5	read	reader-hostfix		unknown	The message number in a test message.
 maarse-host/src/sessions.rs	tests::open	1	function	a86ac204390f	c398a7efe68e	read	hostF		not needed	Test: open
 maarse-host/src/sessions.rs	tests::restarts_without_sending_do_not_move_the_chain	1	function	d0fcf94597dc	104ac9ebcd52	read	hostF		not needed	Test: restarts without sending do not move the chain
 maarse-host/src/sessions.rs	tests::saves_and_loads	1	function	5fade36b1bd5	4b43e7f99711	read	hostF		not needed	Test: saves and loads
@@ -4547,7 +4547,7 @@ maarse-host/src/shareapp.rs	parse_ipconfig	1	function	36ab2b1bea25	e4754a5952a5	
 maarse-host/src/shareapp.rs	random_token	1	function	1792fc0bccc0	10f36da5db0c	checked	hostF	checker-hostR	comment
 maarse-host/src/shareapp.rs	reachable_addresses	1	function	af89d08ff1f5	d39cf4aa1cac	checked	hostF	checker-hostR	comment
 maarse-host/src/shareapp.rs	serve	1	function	ce77d7dc654e	50a79b9a6deb	checked	hostF	checker-hostR	comment
-maarse-host/src/shareapp.rs	serve_connection	1	function	1221043c3fb9	a99d42b93019	listed	hostF	checker-hostR	comment	false: It can fail with: read errors end the request (line 135)
+maarse-host/src/shareapp.rs	serve_connection	1	function	1221043c3fb9	a99d42b93019	read	reader-hostfix		unknown
 maarse-host/src/shareapp.rs	set	1	function	e948e82e3afb	a7b2e4dff388	checked	hostF	checker-hostR	comment
 maarse-host/src/shareapp.rs	signing_fingerprint	1	function	ee364e0b8a62	1e434523d144	checked	hostF	checker-hostR	comment
 maarse-host/src/shareapp.rs	size_text	1	function	6cf213ba64b6	8e70b72b7e99	checked	hostF	checker-hostR	comment
@@ -4653,7 +4653,7 @@ maarse-host/src/totp.rs	tests::sha1_known_answers	1	function	638b92ea0f9d	1b9998
 maarse-host/src/totp.rs	tests::six_digit_code_drift_and_replay	1	function	9040d2af1c0f	28b8dff8b0c4	read	hostF		not needed	Test: six digit code drift and replay
 maarse-host/src/totp.rs	verify	1	function	4203efcd7c91	6deae5e51c4f	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	<top>	1	top	9329cbc25bf9	f6061aa858fd	checked	hostF	checker-hostR	comment
-maarse-host/src/trail.rs	<top>	2	top	646564ff102d	4746e4cbdecb	checked	hostF	checker-hostR	not needed
+maarse-host/src/trail.rs	<top>	2	top	cd7b907e0f97	4746e4cbdecb	read	reader-hostfix		unknown
 maarse-host/src/trail.rs	AGENT_LIMIT	1	const	65dcf3fcc75f	46e657141eda	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	AGG_MS	1	const	78404625e970	8be56d4fd945	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	CAP_BYTES	1	const	1de96411ca4f	1130907efc76	checked	hostF	checker-hostR	comment
@@ -4684,8 +4684,8 @@ maarse-host/src/trail.rs	QUEUE	1	const	2f55ae116c2f	b983ed73ee76	checked	hostF	c
 maarse-host/src/trail.rs	Query	1	type	53c0f9d6f7e7	706ce8771014	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	RETRY_AFTER	1	const	9b6928e41a97	3bdef79fb2bd	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	SINGLE	1	const	7049e385f900	03d6917476a8	checked	hostF	checker-hostR	comment
-maarse-host/src/trail.rs	SUMMED	1	const	f54ad680b545	39b06cb62e2b	listed	hostF	checker-hostR	comment	not shown: (Route answers are left out: one per request, to many different addresses, and t (line 55)
-maarse-host/src/trail.rs	SYNC_WAIT	1	const	0a932e29f9da	25298ed70728	listed	hostF	checker-hostR	comment	false: Longest time one search may wait for the writer. (line 284)
+maarse-host/src/trail.rs	SUMMED	1	const	0e748855ad17	39b06cb62e2b	read	reader-hostfix		unknown
+maarse-host/src/trail.rs	SYNC_WAIT	1	const	d4d6689984be	25298ed70728	read	reader-hostfix		unknown
 maarse-host/src/trail.rs	SendCompat	1	type	3a40e78c8a93	d9986b4d4ffb	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	SyncSender::send_timeout_compat	1	function	267ca12c61fd	cff27adafa36	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	TOKEN_PER_MINUTE	1	const	0c2976a74d69	9eeb1cc44930	checked	hostF	checker-hostR	comment
@@ -4708,7 +4708,7 @@ maarse-host/src/trail.rs	Writer::fail	1	function	790664a8ed59	42798b6ea855	check
 maarse-host/src/trail.rs	Writer::flush_file	1	function	5a1baa088ef2	796cfd46b888	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	Writer::flush_pending	1	function	7ac34f8b221a	930ed65f24dc	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	Writer::new	1	function	5cf2f05a0817	3c3f6961a3ff	checked	hostF	checker-hostR	comment
-maarse-host/src/trail.rs	Writer::run	1	function	9ab79f16d86c	3603facd6dc0	listed	hostF	checker-hostR	comment	false: The writer thread: purges, then handles queued messages and flushes about every  (line 397)
+maarse-host/src/trail.rs	Writer::run	1	function	e0a58e57c8f0	3603facd6dc0	read	reader-hostfix		unknown
 maarse-host/src/trail.rs	Writer::write	1	function	2d1750b89e12	23c48c25f633	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	agent_answer	1	function	0f550cc481af	9feaee70b937	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	civil_from_days	1	function	0f2b9ce9c3be	e226c5df94d1	checked	hostF	checker-hostR	comment
@@ -4720,7 +4720,7 @@ maarse-host/src/trail.rs	event_count	1	function	111c6ccb850e	dc65ffd30dc6	checke
 maarse-host/src/trail.rs	event_end	1	function	719b78c57622	2cd84a822465	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	file_name	1	function	8ebd929190c6	3c90a099c24e	checked	hostF	checker-hostR	spec
 maarse-host/src/trail.rs	handle_agent	1	function	e767dc4878ef	ccdbefbabe85	checked	hostF	checker-hostR	comment
-maarse-host/src/trail.rs	handle_search	1	function	a06f0f05811d	8f9e586b4270	listed	hostF	checker-hostR	comment	not shown: `GET /api/trail/search?q=&since=&limit=` (admin only): the answer as JSON, or an (line 1060)
+maarse-host/src/trail.rs	handle_search	1	function	4fce2c19c097	8f9e586b4270	read	reader-hostfix		unknown
 maarse-host/src/trail.rs	impl Collect	1	type	6c4733cc8d48	e91d192b19bc	checked	hostF	checker-hostR	not needed
 maarse-host/src/trail.rs	impl Default for Limits	1	type	83a121690065	cae089976110	checked	hostF	checker-hostR	not needed
 maarse-host/src/trail.rs	impl Drop for Trail	1	type	efbf7af19c14	b6c52a990e5a	checked	hostF	checker-hostR	not needed
@@ -4751,7 +4751,7 @@ maarse-host/src/trail.rs	shorten_ips	1	function	05a3ceafe604	9fd04e63b330	checke
 maarse-host/src/trail.rs	shorten_v4	1	function	5fe3a2f2d122	f2467cef1ab8	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	shorten_v6	1	function	947e482b5240	b043cd60bdf4	checked	hostF	checker-hostR	comment
 maarse-host/src/trail.rs	shorten_value	1	function	bc7ab1548388	3a462d10e64c	checked	hostF	checker-hostR	comment
-maarse-host/src/trail.rs	sync_global	1	function	890c939593e2	7ce4cf72cdc4	listed	hostF	checker-hostR	comment	false: The folder of the host's trail files, and a flush of what is queued, for a searc (line 575)
+maarse-host/src/trail.rs	sync_global	1	function	de4eb38f001b	7ce4cf72cdc4	read	reader-hostfix		unknown
 maarse-host/src/trail.rs	tests	1	module	e63b4b794063	8cc56f39fcda	read	hostF		not needed	Trail tests
 maarse-host/src/trail.rs	tests::FULL	1	const	35bd825aef53	79ce384f77c0	read	hostF		not needed	Texts holding whole IP addresses
 maarse-host/src/trail.rs	tests::OFFICE	1	const	6cb4aa402599	747a1eeabb03	read	hostF		not needed	A test post office address
@@ -4759,7 +4759,7 @@ maarse-host/src/trail.rs	tests::RECIPIENT	1	const	86095dcdd268	a2faf040d4c4	chec
 maarse-host/src/trail.rs	tests::T0	1	const	d4a376061f6b	dd2bd8c393ea	read	hostF		not needed	A fixed test time
 maarse-host/src/trail.rs	tests::a_corrupt_line_is_skipped_and_counted	1	function	13c18ba4c12e	29ab9190783a	read	hostF		not needed	Test: a corrupt line is skipped and counted
 maarse-host/src/trail.rs	tests::a_missing_folder_or_a_full_queue_never_stops_recording	1	function	86355a65655a	97ebd1018316	read	hostF		not needed	Test: a missing folder or a full queue never stops recording
-maarse-host/src/trail.rs	tests::a_new_day_opens_a_new_file_and_the_writer_keeps_the_cap	1	function	7a1c6281cdc6	0a66857bb793	listed	hostF	checker-hostR	not needed	not shown: Test: a new day opens a new file and the writer keeps the cap (line 1567)
+maarse-host/src/trail.rs	tests::a_new_day_opens_a_new_file_and_the_writer_keeps_the_cap	1	function	7a1c6281cdc6	0a66857bb793	read	reader-hostfix		unknown	Checks that today's events get a file and that reopening removes files past the retention.
 maarse-host/src/trail.rs	tests::a_search_for_the_recipient_names_the_delivering_link	1	function	ad63ad3fd1fe	d3a6419fc0d5	read	hostF		not needed	Test: a search for the recipient names the delivering link
 maarse-host/src/trail.rs	tests::busy_packets_are_summed_per_window_and_link	1	function	2fac0e0902b7	70493549e27e	read	hostF		not needed	Test: busy packets are summed per window and link
 maarse-host/src/trail.rs	tests::clearing_removes_the_files_the_waiting_sums_and_the_older_ring_events	1	function	48d752a2f1b2	7cdf82d286e6	checked	hostF	checker-hostR	not needed
@@ -4813,7 +4813,7 @@ maarse-host/src/tunnel.rs	tests::a	1	function	837385215a39	55febe4d8eaf	read	hos
 maarse-host/src/tunnel.rs	tests::deliver	1	function	ccd2edc8d0aa	7d30fff33cd9	read	hostF		not needed	Test: deliver
 maarse-host/src/tunnel.rs	tests::ipv6	1	function	c28f255041d1	57ca0c22ace8	read	hostF		not needed	Test: ipvN
 maarse-host/src/tunnel.rs	tests::large_packet_is_split_and_nack_recovers_lost_piece	1	function	66de2d867516	ba4b33223745	read	hostF		not needed	Test: large packet is split and nack recovers lost piece
-maarse-host/src/tunnel.rs	tests::ping	1	function	73c9b0eb9446	ef8dfd7a7492	listed	hostF	checker-hostS	not needed	not shown: It changes: test state only (line 346)
+maarse-host/src/tunnel.rs	tests::ping	1	function	73c9b0eb9446	ef8dfd7a7492	read	reader-hostfix		unknown	Builds a test ICMPv6 echo packet with its checksum.
 maarse-host/src/tunnel.rs	tests::rng	1	function	294228d87bdd	b5786ff477e1	read	hostF		not needed	Test: rng
 maarse-host/src/tunnel.rs	tests::session_small_packet_one_datagram_and_replay_is_dropped	1	function	86d8f17795a3	c0fd1fe2e554	read	hostF		not needed	Test: session small packet one datagram and replay is dropped
 maarse-host/src/wardriving/api.rs	<top>	1	top	a8dd0dcfc462	38f1bd1cfe82	checked	hostF	checker-hostS	comment
@@ -4889,11 +4889,11 @@ maarse-host/src/wardriving/api.rs	tests::requests_are_limited_per_address	1	func
 maarse-host/src/wardriving/api.rs	tests::wrong_or_missing_key_is_401	1	function	9713e086009e	8dd67a7e3ff9	read	hostF		not needed	Test: wrong or missing key is N
 maarse-host/src/wardriving/api.rs	trusted_proxy	1	function	66c041efa1b1	c5ced0b75b43	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/api.rs	with_service	1	function	4687ca4a7679	ed7c45568f02	checked	hostF	checker-hostS	comment
-maarse-host/src/wardriving/dashboard.js	<anon call>	1	anon	b36899a28a6a	7513e84e3b0d	listed	hostF	checker-hostS	not needed	not shown: maarse-server puts this script at the end of the dashboard page (server.html), s (line 451)
+maarse-host/src/wardriving/dashboard.js	<anon call>	1	anon	0c7ba62931a7	7513e84e3b0d	read	reader-hostfix		unknown
 maarse-host/src/wardriving/dashboard.js	<anon call>::<anon addEventListener click>	1	anon	a800ee0f18e4	0b7ee5cb03f0	checked	hostF	checker-hostS	not needed
 maarse-host/src/wardriving/dashboard.js	<anon call>::act	1	function	34988c5dc687	6175d6843c29	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/dashboard.js	<anon call>::api	1	function	a4fdecb1c169	8847f4c579d9	checked	hostF	checker-hostS	comment
-maarse-host/src/wardriving/dashboard.js	<anon call>::draw	1	function	41fdbc68e495	daaae448d91b	listed	hostF	checker-hostS	comment	not shown: Lines 81-81: Contributor table (line 81)
+maarse-host/src/wardriving/dashboard.js	<anon call>::draw	1	function	80d169febf95	daaae448d91b	read	reader-hostfix		unknown
 maarse-host/src/wardriving/dashboard.js	<anon call>::draw::<anon map>	1	anon	ef2e55c1cacc	10ce257972f0	checked	hostF	checker-hostS	not needed
 maarse-host/src/wardriving/dashboard.js	<anon call>::draw::button	1	function	bef064bfbcfc	78bb2508f40f	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/dashboard.js	<anon call>::load	1	function	adedc8c8023a	afccc6d12965	checked	hostF	checker-hostS	comment
@@ -4906,6 +4906,7 @@ maarse-host/src/wardriving/dashboard.js	<anon call>::say	1	function	6e083214a422
 maarse-host/src/wardriving/dashboard.js	<anon call>::sel	1	function	b17a01e6f7cb	bfb4b8df0415	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/dashboard.js	<anon call>::show	1	function	fd11f5534bb9	ed43d3b9dd45	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/dashboard.js	<anon call>::ws	1	function	a9c4e89fa4e6	c4103b3402ea	checked	hostF	checker-hostS	comment
+maarse-host/src/wardriving/dashboard.js	<top>	1	top	59353dd08f5f	e3b0c44298fc	read	reader-hostfix		unknown
 maarse-host/src/wardriving/hex.rs	<top>	1	top	fdb644ab8e90	e3b0c44298fc	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/hex.rs	CellKey	1	type	0ca23ff15cbc	b3aae2f8556f	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/hex.rs	METRES_PER_DEGREE_LAT	1	const	300590eff64e	e839930f8c64	checked	hostF	checker-hostS	comment
@@ -4921,7 +4922,7 @@ maarse-host/src/wardriving/hex.rs	tests::a_centre_lies_in_its_own_cell	1	functio
 maarse-host/src/wardriving/hex.rs	tests::matches_the_phone	1	function	466fcf029b6b	4b372d7b7c3f	read	hostF		not needed	Test: matches the phone
 maarse-host/src/wardriving/hex.rs	tests::places_1_km_apart_do_not	1	function	d54c83ce2d6f	4c2115db43e3	read	hostF		not needed	Test: places N km apart do not
 maarse-host/src/wardriving/hex.rs	tests::rounding_is_kotlins_half_up	1	function	6e6ecf3e72da	1a935a292ced	read	hostF		not needed	Test: rounding is kotlins half up
-maarse-host/src/wardriving/hex.rs	tests::two_places_30_m_apart_share_a_250_m_cell	1	function	68670f69170a	037788af1df8	listed	hostF	checker-hostS	not needed	not shown: It changes: test state only (line 83)
+maarse-host/src/wardriving/hex.rs	tests::two_places_30_m_apart_share_a_250_m_cell	1	function	68670f69170a	037788af1df8	read	reader-hostfix		unknown	Checks that places 30 m apart from a cell centre share the cell.
 maarse-host/src/wardriving/mod.rs	<top>	1	top	8c9f92f49c5b	a0b7c1c1a395	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/store.rs	<top>	1	top	751b15e5900a	d5b31d606d70	checked	hostF	checker-hostS	comment
 maarse-host/src/wardriving/store.rs	ANTENNAS	1	const	4642bdac2656	9b2f0b6eb7aa	checked	hostF	checker-hostS	not needed
@@ -5072,7 +5073,7 @@ maarse-host/src/wardriving/store.rs	tests::the_owner_sees_their_own_points_at_on
 maarse-host/src/wardriving/store.rs	tests::the_top_list_has_at_most_100_names_most_cells_first	1	function	3d7d8a0604be	88856cd896a6	read	hostF		not needed	Test: the top list has at most N names most cells first
 maarse-host/src/wardriving/store.rs	tests::there_is_no_daily_limit	1	function	cba0eb16c539	24a5a963758d	read	hostF		not needed	Test: there is no daily limit
 maarse-host/src/wardriving/store.rs	too_fast	1	function	07b95d0606ae	6396a8fec727	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	<top>	1	top	e629f7e94ea6	3df8487a6487	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	<top>	1	top	d9476410ef1a	3df8487a6487	read	reader-hostfix		unknown
 maarse-host/src/web.rs	ALLOW_LEGACY_WEB_TOKEN	1	const	e25b47e4c8c6	8f0cbd59ab03	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	BODY_TOO_LARGE	1	const	669e6409ef06	0f11361812a2	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	ConnectionSlot	1	type	d65c2f2f134b	d7ca39b89de1	checked	hostF	checker-hostS	comment
@@ -5099,7 +5100,7 @@ maarse-host/src/web.rs	MeshSlot::drop	1	function	b8a717e0b9b2	2cdc71276bfb	check
 maarse-host/src/web.rs	PUBLIC_CORS	1	const	6c1d52d8c81e	b9e1a4572352	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	PUBLIC_MAP	1	const	9f1006dc4fea	8f0cbd59ab03	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	PUBLIC_TRAFFIC	1	const	f5716073f50a	8f0cbd59ab03	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	REQUIRE_KEY	1	const	15c70e093cd8	8f0cbd59ab03	listed	hostF	checker-hostS	comment	false: * Remote clients must supply the access key. (line 1552)
+maarse-host/src/web.rs	REQUIRE_KEY	1	const	b180faed07e7	8f0cbd59ab03	read	reader-hostfix		unknown
 maarse-host/src/web.rs	SERVER_HTML	1	const	5db577f247e1	ab15b6d1538c	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	SW_JS	1	const	270fcd5e7407	ad1df5e032af	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	Slots	1	type	b4e1e7b125de	fc8a6c2cac18	checked	hostF	checker-hostS	comment
@@ -5126,7 +5127,7 @@ maarse-host/src/web.rs	Ws	1	type	db13b9883df3	bde8dcd2e16a	checked	hostF	checker
 maarse-host/src/web.rs	accept	1	function	57f9197be47b	680d0874fa64	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	access_token	1	function	75ba4022cc70	453896356de6	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	allowed	1	function	e42db99089c8	5792366a97b3	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	api	1	function	5dde159cfa75	4dd50588e67d	listed	hostF	checker-hostS	comment	false: The client web server's `/api/` routes; all but the preflight and pairing enrolm (line 1195)
+maarse-host/src/web.rs	api	1	function	ee0148e8b706	4dd50588e67d	read	reader-hostfix		unknown
 maarse-host/src/web.rs	bearer	1	function	b5c2482087ce	9940bef8d426	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	ct_eq	1	function	eef835d72f5e	554f32803598	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	discard_rest	1	function	b9858d3866f3	cfcc20fb7afd	checked	hostF	checker-hostS	comment

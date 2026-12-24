@@ -1186,8 +1186,7 @@ fn reply(stream: &mut impl Write, status: &str, ctype: &str, body: &str) {
         body.as_bytes());
 }
 
-/// The client web server's `/api/` routes; all but the preflight and pairing enrolment need the access key, a
-/// paired device's key or a request from this computer.
+/// The client web server's `/api/` routes; all but the preflight and pairing enrolment must pass `allowed`.
 #[allow(clippy::too_many_arguments)]
 fn api(mut stream: TcpStream, method: &str, path: &str, query: &str, head: &str, mut req: Vec<u8>, token: &str, data_dir: &Path) {
     let head_end = head.len();
@@ -1505,15 +1504,11 @@ fn service_worker() -> String {
     SW_JS.replacen("\"maarse-v1\"", &format!("\"maarse-{h:016x}\""), 1)
 }
 
-/// Who may control the node over WebSocket?
-///
-/// * From this computer (loopback or its own IP) and from a page with the same host: yes, as
-///   before. The Origin check prevents a web site you visit from sending
-///   messages in your name via localhost.
-/// * Remote clients must supply the access key. Native clients use a bearer
-///   header and browsers offer a credential with the WebSocket subprotocol.
-///
-/// Backbone mode and `--require-key` apply the same policy to loopback.
+// Requests from this computer are otherwise let in without a key when Host and Origin match, which stops a web
+// site you visit from acting in your name via localhost. Native clients send the key as a bearer header,
+// browsers offer it with the WebSocket subprotocol.
+
+/// Set from `--require-key`: a request from this computer then needs a key too (see `allowed`).
 pub static REQUIRE_KEY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// `--trust-ingress`: the Home Assistant Supervisor (172.30.32.2) is let in without the access key. It has
 /// already asked the person to log in to Home Assistant (the add-on's side menu entry).

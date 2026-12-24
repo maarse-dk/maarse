@@ -56,7 +56,11 @@ impl AnnounceFreshness {
         Ok(Self { path: path.to_owned(), latest, log_bytes, next_prune: now })
     }
 
-    /// The caller has verified the announce signature and destination.
+    // The caller has verified the announce signature and destination.
+
+    /// Whether to take an announce of `address` with time `stamp`, remembering a dated one. Without a time (0) it
+    /// is taken only while no fresh dated one is known. A dated one must be within `MAX_AGE` and `MAX_FUTURE`, and
+    /// not older than the last one; a new address is refused while `MAX_ENTRIES` are kept. Errors writing the log.
     pub(super) fn accept(&mut self, address: Address, stamp: u32, now: u32) -> io::Result<bool> {
         let previous = self.latest.get(&address).copied();
         if stamp == 0 {

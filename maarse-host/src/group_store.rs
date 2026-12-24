@@ -21,7 +21,9 @@ pub const KEEP_MS: u64 = 30 * 24 * 3600 * 1000;
 pub const EVICT_IDLE_MS: u64 = 7 * 24 * 3600 * 1000;
 /// New groups one node may start.
 pub const MAX_NEW_PER_NODE: usize = 25;
-/// Bytes of one answer (the request transport takes 4096).
+// The request transport takes 4096.
+
+/// Most bytes of items `GroupStore::fetch` puts in one answer.
 const PAGE_BYTES: usize = 3500;
 
 /// A request may be this old or new (clocks differ).
@@ -180,7 +182,9 @@ impl GroupStore {
         let _ = crate::private_file::write(&path, &data, true);
     }
 
-    /// Keeps one payload for `by`. `false`: not taken.
+    /// Keeps one payload in the history of `address`; `by` is the node it came from, counted against the limit of
+    /// new histories. `false`: not taken (empty, too long, store full or no new history allowed). A payload already
+    /// kept is not added again.
     pub fn store(&mut self, address: Address, by: Address, payload: &[u8], now: u64) -> bool {
         if payload.is_empty() || payload.len() > MAX_PAYLOAD {
             return false;

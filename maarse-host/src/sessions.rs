@@ -47,8 +47,7 @@ pub const SEND_RESERVE: u16 = 32;
 /// After a start where the file may be one write old, every sending chain moves
 /// this far ahead: more than the two reserves that can lie between two files.
 pub const RESTORE_SKIP: u16 = 3 * SEND_RESERVE;
-/// The end of the file: magic and epoch (u64 LE). Older versions read whole
-/// sessions only and ignore it.
+/// Marks the trailer at the end of the sessions file: this magic and the epoch (u64 LE).
 const TRAILER_MAGIC: &[u8; 4] = b"EPO1";
 const TRAILER_LEN: usize = 12;
 

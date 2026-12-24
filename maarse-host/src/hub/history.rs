@@ -144,8 +144,8 @@ pub struct History {
 }
 
 impl History {
-    /// Adds one minute (a newer answer for the same minute replaces the older, partial one). Refused: minute 0, a time
-    /// that is not a whole minute, a minute in the future, and a minute older than the fine period.
+    /// Adds one minute (a newer answer for the same minute replaces the older, partial one). Refused: minute 0, a
+    /// time that is not a whole minute, one more than 120 seconds ahead of `now`, and one older than `FINE_SECS`.
     pub fn add(&mut self, row: Row, now: u64) -> bool {
         let now = now.min(u32::MAX as u64) as u32;
         if row.t == 0 || row.t % 60 != 0 || row.t > now.saturating_add(120) || row.t.saturating_add(FINE_SECS) < now {

@@ -67,16 +67,19 @@ const PENDING_MAX: usize = 32;
 const HOUSEKEEPING_EVERY: Duration = Duration::from_secs(2);
 /// Chunks of a file that may be in flight at once over the internet.
 const FILE_WINDOW: usize = 8;
-/// ... and when LoRa may be on the way: one at a time. A LoRa radio is half
-/// duplex, and a chunk takes about 1.2 s on air (SF9): a burst of 8 kept the
-/// sending radio deaf to the acks for ~10 s, the acks were lost, the route
-/// was "repaired" and everything was sent again (the phone node's modem).
+// A LoRa radio is half duplex, and a chunk takes about 1.2 s on air (SF9): a burst of 8 kept the sending radio
+// deaf to the acks for ~10 s, the acks were lost, the route was "repaired" and everything was sent again (the
+// phone node's modem).
+
+/// Chunks of a file in flight at once when LoRa may be on the way; `FILE_WINDOW` is used over TCP.
 const FILE_WINDOW_LORA: usize = 1;
 /// A chunk is resent if it is not acknowledged within this time.
 const CHUNK_TIMEOUT: Duration = Duration::from_secs(20);
-/// ... when LoRa may be on the way, where chunks go one at a time: a round
-/// trip on one hop is 2-3 s (chunk 1.2 s + ack 0.2 s on air at SF9), and a
-/// lost chunk must not stall the file for 20 s.
+// A round trip on one hop is 2-3 s (chunk 1.2 s + ack 0.2 s on air at SF9), and a lost chunk must not stall the
+// file for 20 s.
+
+/// How long to wait for a chunk's acknowledgement over LoRa before the first round trip sample
+/// (`lora_chunk_timeout`).
 const CHUNK_TIMEOUT_LORA: Duration = Duration::from_secs(8);
 
 /// The resend timeout over LoRa from the measured round trip (the idea from
@@ -103,9 +106,10 @@ const PULL_WINDOW_MAX_RELAYED: u8 = 2;
 /// Requests in a row without a chunk before the recipient gives up asking
 /// (the sender then offers again or puts the file in its mailbox).
 const PULL_MAX_RETRIES: u8 = 12;
-/// Pull requests are sealed with the file key like chunks, with an index
-/// from here up (a fresh one per request, so no nonce is used twice; chunk
-/// indices stay below it: 32768 chunks are far more than the largest file).
+// Chunk indices stay below it: 32768 chunks are far more than the largest file.
+
+/// First nonce index of pull requests: they are sealed with the file key like chunks, with this plus the
+/// request's number (`req_seq`).
 const PULL_REQ_INDEX: u16 = 0x8000;
 
 /// A pull sender that hears no request for this long offers the file again
@@ -132,9 +136,11 @@ const PAGE_REPLY_TIMEOUT: Duration = Duration::from_secs(150);
 /// Post office and backbone timings: the standard profile from
 /// maarse-hostrules (the simulator can load others; the host runs this one).
 const RULES: maarse_hostrules::rules::Rules = maarse_hostrules::rules::Rules::STANDARD;
-/// Test rigs only (debug builds, `MAARSE_TEST_RELAYED_ONLY=1`): drop radio packets heard straight from their
-/// sender (no hop yet), so that two hosts on one desk reach each other only through a repeater
-/// (tools/msgtrace). Collisions and carrier sense stay as they are on the desk.
+// So two hosts on one desk reach each other only through a repeater (tools/msgtrace). Collisions and carrier
+// sense stay as they are on the desk.
+
+/// Test rigs only (debug builds, `MAARSE_TEST_RELAYED_ONLY=1`): whether to drop a packet because it was heard
+/// straight from its sender (no hop yet). Hellos are kept.
 fn deaf_to_direct(packet: &[u8]) -> bool {
     static ON: std::sync::LazyLock<bool> =
         std::sync::LazyLock::new(|| cfg!(debug_assertions) && std::env::var_os("MAARSE_TEST_RELAYED_ONLY").is_some());
@@ -143,10 +149,11 @@ fn deaf_to_direct(packet: &[u8]) -> bool {
 
 /// Without an acknowledgement within this time a message is put in the recipient's mailbox.
 const DEPOSIT_AFTER: Duration = Duration::from_millis(RULES.deposit_after_ms);
-/// The mailbox keeps at most this many messages per recipient, for this long.
+/// Most background jobs for mail network work at once (`start_mail_job`).
 const MAX_MAIL_JOBS: usize = 16;
 const FETCHED_MAIL_CEILING: u64 = 4 * 1024 * 1024;
 const MAIL_RECORD_OVERHEAD: u64 = 16 + 8 + 2;
+/// The mailbox keeps at most this many messages per recipient, for `MAILBOX_TTL`.
 const MAILBOX_PER_RECIPIENT: usize = RULES.mailbox_per_recipient;
 const MAILBOX_TTL: Duration = Duration::from_millis(RULES.mailbox_ttl_ms);
 /// How often the DHT is maintained (bootstrap, publications, expiry).
@@ -786,7 +793,8 @@ fn parse_private_line(line: &str) -> Option<(String, [u8; 32])> {
     Some((name.to_string(), key))
 }
 
-/// `public` -> the public channel, everything else -> `#name`.
+/// `public`, `#public` and an empty name give the public channel; any other name becomes a lower-case `#name`
+/// with its hashtag key.
 fn normalize_channel(name: &str) -> (String, [u8; 32]) {
     let n = name.trim().to_lowercase();
     if matches!(
@@ -1587,15 +1595,16 @@ impl Node {
         self.send_links_only(&packet, Only::Radio);
     }
 
-    /// Trunks (long-distance LoRa links) are a backup, like a floating
-    /// static route: routed packets cross only when the trunk is their next
-    /// hop, alerts and bulletins always, our own hellos and announces, and
-    /// path or key requests only when TCP cannot reach the other end and
-    /// the destination is not known on this side (else on a second
-    /// request). Nothing else: a 10 % LoRa channel carries about one packet
-    /// every two seconds. maarse-sim (docs/denmark/README.md, "Long-distance
-    /// LoRa trunks"): without internet a third more messages across the
-    /// water, with losses near zero; letting every flood across saturates it.
+    // Trunks (long-distance LoRa links) are a backup, like a floating static route. A 10 % LoRa channel carries
+    // about one packet every two seconds. maarse-sim (docs/denmark/README.md, "Long-distance LoRa trunks"): without
+    // internet a third more messages across the water, with losses near zero; letting every flood across saturates it.
+
+    /// Whether a packet may cross a trunk. With a path (not a path request): only when the next hop is at the far
+    /// end, or the path is used up and the trunk has a peer. Hellos and announces: only our own. Channel packets:
+    /// only the bulletin channel. Path and key requests: never when a backbone link is up and a peer of this trunk
+    /// was heard over TCP; else, with a far end summary younger than 30 minutes, when the destination is in it,
+    /// and without one when the destination was not heard by radio on a link that is not a trunk or this one;
+    /// otherwise only on a repeat within `TRUNK_REPEAT`. Nothing else.
     fn trunk_allows(&mut self, link: LinkId, packet: &[u8]) -> bool {
         let Ok(p) = Packet::decode(packet) else { return false };
         let h = &p.header;
@@ -3887,10 +3896,10 @@ impl Node {
 
     // ---------- mailbox ----------
 
-    /// A `Deposit`: STORE (a sender or a small post office hands us a
-    /// message), SYNC (deliver a recipient's mail, wherever it is now) or
-    /// DELIVERED (delete). Older senders send `recipient | sealed` without an
-    /// op byte; that is stored as before.
+    /// Handles a `Deposit`: STORE (keep a message for a recipient and answer the router), SYNC (the recipient is
+    /// here: deliver its mail and ask the replicas), a BUNDLE for us (open the messages; sign for them unless one is
+    /// only held in memory) and a RECEIPT for us (counts as the ack of our message). A payload that does not parse
+    /// but starts with an address is stored as `recipient | sealed`.
     fn on_deposit(&mut self, payload: &[u8], hops: u8) {
         use maarse_core::mail::{self, Deposit};
         let Some(d) = Deposit::parse(payload) else {
@@ -4192,17 +4201,17 @@ impl Node {
         contacts
     }
 
-    /// Has the backbone heard `recipient`: in the DHT's heard table, or
-    /// heard by us over a TCP link?
+    /// Whether the backbone knows `recipient`: alive in the DHT's heard table, a stored DHT record with another
+    /// gateway than us, or heard by us over TCP.
     fn backbone_knows(&self, recipient: &Address) -> bool {
         self.dht.heard.get(recipient).is_some_and(|h| h.alive(Instant::now()))
             || self.dht.store.get(recipient).is_some_and(|r| r.gw != self.addr)
             || self.heard_via.get(recipient).is_some_and(|(_, tcp, _)| *tcp)
     }
 
-    /// Asks the replicas for `recipient`'s mail (answers come back as
-    /// `In::MailFetched`), at most every `MAIL_FETCH_EVERY` per recipient
-    /// unless the recipient has just synced.
+    /// Asks the replicas for `recipient`'s mail in a background job (answers come back as `In::MailFetched`). Does
+    /// nothing without a sender or replicas, within 30 seconds of the last time for this recipient, or when no job
+    /// slot is free.
     fn fetch_mail(&mut self, recipient: Address, have: Vec<u32>) {
         let Some(tx) = self.tx.clone() else { return };
         let replicas = self.mail_replicas(&recipient);
@@ -4244,8 +4253,8 @@ impl Node {
         }
     }
 
-    /// A `MailSync` heard over the radio: the asker is here. Deliver what we
-    /// hold; if it named us its home post office, fetch the copies first.
+    /// A `MailSync` heard over the radio. Passes it to `person_mail_sync`; when we hold mail for the asker or it
+    /// named us its home post office, delivers what we hold, and if it named us also asks the replicas.
     fn on_mail_sync(&mut self, asker: Address, payload: &[u8]) {
         let (home, have) = maarse_core::mail::parse_sync(payload);
         let holds = self.mailbox.get(&asker).is_some_and(|m| !m.is_empty());
@@ -4487,7 +4496,8 @@ impl Node {
         self.router.carry_max = if s.carry { maarse_core::router::CARRY_CAP } else { maarse_core::router::CARRY_MAX };
     }
 
-    /// Automatic forest mode (role auto), every 15 s: client while a repeater is in range, relay when none is.
+    /// Automatic forest mode (role auto): when due, `step` of the automatic role chooses the router role; a change
+    /// is applied, logged and announced.
     fn auto_role_step(&mut self) {
         let now = self.now_ms();
         let Some(auto) = self.auto.as_mut().filter(|a| a.due(now)) else {
@@ -5488,7 +5498,8 @@ impl Node {
         v
     }
 
-    /// Start list for a lookup: closest known + seeds.
+    /// Start list for a lookup: the `dht::K` closest known contacts; when there are fewer, the seeds are added,
+    /// except our own endpoint and endpoints already listed.
     fn dht_start(&self, target: &Address) -> Vec<Contact> {
         let mut v = self.dht.table.closest(target, dht::K);
         if v.len() < dht::K {

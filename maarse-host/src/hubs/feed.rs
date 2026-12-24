@@ -265,7 +265,8 @@ fn alarms(gateways: &[Value]) -> Vec<Value> {
     list
 }
 
-/// Everything about this backbone a hub may see. `since`: the `t` of the last minute the hub already has.
+/// Who `build` makes a feed for and how this backbone names itself in it: its name and address, the hub's
+/// credential and the ceiling granted to it.
 pub struct Identity<'a> {
     pub name: &'a str,
     pub address: &'a str,

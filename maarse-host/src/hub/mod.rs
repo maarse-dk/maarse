@@ -823,8 +823,8 @@ impl Hub {
         self.lock().live.iter().filter(|(id, _)| allowed(id)).map(|(_, l)| l.history.bytes()).sum()
     }
 
-    /// The minute rows of one backbone (`Some(id)`) or each backbone and their sum (`None`), for the last `minutes`.
-    /// A minute that has no row is not in the answer; `gaps` lists the stretches without rows.
+    /// The history rows of one backbone (`Some(id)`) or of each backbone and their sum (`None`) for the last
+    /// `minutes`: `series_where` without a filter. A row covers one minute, or longer for ranges over 2880 minutes.
     pub fn series(&self, only: Option<&str>, minutes: u64, now: u64) -> Option<Value> {
         self.series_where(only, minutes, now, &|_| true)
     }

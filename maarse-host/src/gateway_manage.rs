@@ -491,7 +491,8 @@ pub fn denied(line: &str) -> Option<&'static str> {
     None
 }
 
-/// The command as it is written to the audit log: the value of a secret setting is hidden.
+/// The command as it is written to the audit log. Only the value after `password` or `passwd` and after
+/// `set <secret key>` is hidden; other forms such as `maarse.set <key> <value>` are not.
 pub fn mask_command(line: &str, known: &[String]) -> String {
     let words: Vec<&str> = line.split_whitespace().collect();
     let Some(first) = words.first().map(|w| w.to_ascii_lowercase()) else { return String::new() };
@@ -518,7 +519,8 @@ fn valid_command(line: &str) -> Result<(), &'static str> {
     Ok(())
 }
 
-/// Runs one terminal command on the gateway: refused commands and results go to the audit log with secrets hidden.
+/// Runs one terminal command on the gateway. Refused commands and results go to the audit log as
+/// `mask_command` writes them, which does not hide every secret (not `maarse.set`).
 /// One command per gateway at a time and at most `TERMINAL_PER_MINUTE` a minute (both answer 429).
 fn terminal(data: &Path, id: &str, body: &Value, caller: &Caller) -> Answer {
     let line = body["command"].as_str().unwrap_or("").trim().to_string();

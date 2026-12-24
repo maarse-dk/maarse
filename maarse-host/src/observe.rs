@@ -25,7 +25,7 @@ const HEADER: usize = CONTEXT.len() + 8 + 4 + 8 + 1;
 const ROW: usize = 14;
 /// Room for rows in one report.
 const ROOM: usize = MAX_PACKET - PREFIX.len() - seal::DM_OVERHEAD - HEADER;
-/// Most rows that fit (rows without a path), also the queue limit.
+/// Most rows without a path that fit one report; the queue holds twice as many.
 const BATCH: usize = ROOM / ROW;
 const MAX_AGE_MS: u64 = 30_000;
 const PUBLIC_PACKET_AGE_MS: u64 = 120_000;

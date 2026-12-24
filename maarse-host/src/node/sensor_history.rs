@@ -25,8 +25,10 @@ use std::time::{Duration, Instant};
 pub const SLOTS: u8 = 5;
 /// Streams a server takes (five per person).
 const MAX_STREAMS: usize = 2000;
-/// Per stream: a batch an hour for 30 days, with room for two.
-/// A sensor that writes itself sends every ten minutes: 4320 in 30 days.
+// A batch an hour for 30 days, with room for two. A sensor that writes itself sends every ten minutes: 4320 in
+// 30 days.
+
+/// Most items kept per history stream.
 const MAX_ITEMS: usize = 6000;
 const MAX_STREAM_BYTES: usize = 1024 * 1024;
 /// New streams one node may start (since the server started).

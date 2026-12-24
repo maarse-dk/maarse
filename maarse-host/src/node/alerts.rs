@@ -50,7 +50,9 @@ impl Alerts {
         Ok(a)
     }
 
-    /// Does this host take part in alerts (and so join the bulletin channel)?
+    // Then it takes part in alerts.
+
+    /// Whether this host has alert roots or an issuer key.
     pub(super) fn active(&self) -> bool {
         !self.roots.is_empty() || self.issuer.is_some()
     }

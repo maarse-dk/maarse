@@ -409,7 +409,9 @@ impl Store {
         }
     }
 
-    /// An alarm we have already kept: a sensor sends a report again until every owner has acknowledged it.
+    // A sensor sends a report again until every owner has acknowledged it.
+
+    /// Whether this alarm is already kept: one with the same rule and raised state less than 30 seconds apart.
     pub fn is_repeated_alarm(&self, from: Address, msg: &[u8], now: i64) -> bool {
         let Some(Message::Alarm { rule, raised, age_s, .. }) = sensor::decode(msg) else { return false };
         let t = now - age_s as i64;
@@ -477,8 +479,10 @@ impl Store {
         true
     }
 
-    /// A person wants output `output` of a sensor on or off. `secs` is how long it stays on
-    /// (`None`: the sensor's default; 0: until it is switched off). It is sent by `output_sends`.
+    // `None`: the sensor's default; 0: until it is switched off.
+
+    /// A person wants output `output` of a sensor on or off. `secs` is kept only for on and passed on to the sensor
+    /// by `output_sends`.
     pub fn output_set(&mut self, node: &Address, output: u8, on: bool, secs: Option<u16>, now: i64) -> Result<(), String> {
         let n = self.nodes.get_mut(node).ok_or("No such sensor")?;
         if !n.outputs().iter().any(|o| o.output == output) {
@@ -495,7 +499,9 @@ impl Store {
         self.output_set(node, output, on, secs, now)
     }
 
-    /// How long a switch-on from Home Assistant lasts for an output (0: until switched off).
+    // 0: until switched off.
+
+    /// Sets how long a switch-on from Home Assistant lasts for an output; `output_switch` uses it.
     pub fn set_auto_off(&mut self, node: &Address, output: u8, secs: u16) -> Result<(), String> {
         let n = self.nodes.get_mut(node).ok_or("No such sensor")?;
         if !n.outputs().iter().any(|o| o.output == output) {
@@ -505,11 +511,12 @@ impl Store {
         Ok(())
     }
 
-    /// The commands to send to sensors now: (sensor, output, on, seconds). A command is
-    /// sent when it is new and again after each report from the sensor, until a report
-    /// that came after it shows the state that was asked for. A wanted "on" that has
-    /// waited too long is dropped: the sensor could be asleep for hours, and a late
-    /// "on" must not switch a pump on. A wanted "off" never expires.
+    // The sensor could be asleep for hours, and a late "on" must not switch a pump on.
+
+    /// The commands to send to sensors now: (sensor, output, on, seconds). A command is sent when it is new and
+    /// again after each newer report until the sensor has acknowledged it. It is dropped when a report after the
+    /// sending shows the wanted state, when a report follows the acknowledgement, or when a wanted "on" is older
+    /// than `want_ttl`. A wanted "off" does not expire.
     pub fn output_sends(&mut self, now: i64) -> Vec<(Address, u8, bool, Option<u16>)> {
         let mut sends = Vec::new();
         for (addr, n) in self.nodes.iter_mut() {
@@ -643,10 +650,10 @@ impl Store {
         true
     }
 
-    /// What a server does not have yet, in batches of at most `max` bytes:
-    /// `sensor (16) | name length | name | n x (seconds | channel | kind | value)`,
-    /// the first time as u32 and the others as the difference to the one before.
-    /// `tag` tells the key apart: with a new key everything is sent again.
+    /// What a server does not have yet, in plain batches of at most `max` bytes: `sensor (16) | name length | name |
+    /// first time (four bytes, little endian) | n x (seconds since the one before | channel | kind | value)`. At most `HISTORY_BATCHES`
+    /// of them, readings at least `HISTORY_STEP` apart per channel, and none for a sensor that writes to the server
+    /// itself. `tag` tells the key apart: with a new key everything is sent again.
     pub fn history_batches(&mut self, tag: u32, now: i64, max: usize) -> Vec<Batch> {
         let cloud = self.cloud_slots();
         let mut out = Vec::new();
@@ -802,8 +809,8 @@ impl Store {
         self.dirty = true;
     }
 
-    /// What a sensor wrote to a server at `time`, unlocked. Returns the
-    /// readings and alarms that were new.
+    /// What a sensor wrote to a server at `time`, unlocked. Returns the messages of a report that `ingest` took; a
+    /// calibration or a day summary is stored and gives none.
     pub fn from_server(&mut self, from: Address, msg: &[u8], time: i64) -> Vec<Vec<u8>> {
         let Some(n) = self.node(from, time) else { return Vec::new() };
         (n.writes, n.cloud) = (true, true);
@@ -1072,8 +1079,8 @@ fn hex_of(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
-/// A sensor described by hand: addresses and register numbers are numbers,
-/// the bytes to send are hex strings.
+/// A sensor described by hand: the address, wait, read length and field numbers are JSON numbers; the set-up
+/// commands, the trigger and the register pointer (`ptr`) are hex strings.
 fn custom_from(v: &J) -> Result<I2cDesc, String> {
     let bytes = |key: &str, max: usize| -> Result<Vec<u8>, String> {
         let t = v[key].as_str().unwrap_or("").replace([' ', '_'], "");

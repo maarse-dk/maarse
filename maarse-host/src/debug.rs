@@ -23,7 +23,9 @@ use std::collections::VecDeque;
 use std::sync::Mutex;
 use std::time::Instant;
 
-/// Events kept for the page (about 2-3 MB at most).
+// About 2-3 MB at most.
+
+/// Most events the ring of debug events holds; the oldest are dropped first.
 const KEEP: usize = 5000;
 
 /// The events kept in memory, numbered from 1.
@@ -37,7 +39,7 @@ struct Ring {
 static RING: Mutex<Ring> = Mutex::new(Ring { next: 1, events: VecDeque::new() });
 static SNAPSHOT: Mutex<String> = Mutex::new(String::new());
 static TELEMETRY: Mutex<String> = Mutex::new(String::new());
-/// Collecting at all. On from the start on every host; tests may turn it off.
+/// Whether events are collected (read with `enabled`). It starts as true.
 static ENABLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
 /// Largest size of one journal file before it is rotated (two are kept).
@@ -232,9 +234,7 @@ pub fn push(kind: &str, mut fields: Value) {
     }
 }
 
-/// Events after `since`, at most 1500 per call. `next` is the number of the
-/// last event handed out, or of the newest event when there is nothing new;
-/// it is lower than `since` when the host has restarted.
+/// Events after `since` as JSON, at most 1500 per call: `events_json_for` with the administrator events included.
 pub fn events_json(since: u64) -> String {
     events_json_for(since, true)
 }

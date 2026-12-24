@@ -1,6 +1,7 @@
+// maarse-server puts this script at the end of the dashboard page.
+
 // Wardriving: the dashboard's page (Network > Wardriving) for the contributors and the four wardriving settings.
-// maarse-server puts this script at the end of the dashboard page (server.html), so it adds to what that page
-// defines: PAGES, FIELDS, DS (the shared parts), show, render and table.
+// It adds to what server.html defines: PAGES, FIELDS, DS (the shared parts), show, render and table.
 (() => {
   "use strict";
   PAGES.wardriving = "Wardriving";
@@ -49,7 +50,6 @@
   // The chosen tab of this page.
   const sel = () => DS.segSel.wardriving;
 
-  // Draws the page: a waiting or error box without data, otherwise the totals, the tabs and the contributor table.
   // Draws the page: a waiting or error box without data, otherwise the totals, the tabs and the contributor table.
   function draw() {
     if (!contributors) {

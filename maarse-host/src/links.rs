@@ -858,9 +858,11 @@ pub fn spawn_serial_named(port: String, baud: u32, name: String, tx: Sender<In>)
     });
 }
 
-/// A serial port with a short read timeout (so the link loop stays responsive) but a long write
-/// timeout: a radio that erases a flash sector stops draining USB for ~100 ms, and a 10 ms write
-/// timeout then killed the link in the middle of a firmware push (Windows error 121).
+// The read timeout is short so the link loop stays responsive. A radio that erases a flash sector stops
+// draining USB for ~100 ms, and a 10 ms write timeout killed the link in a firmware push (Windows error 121).
+
+/// A serial port as a link stream: a write uses `SERIAL_WRITE_TIMEOUT` and then puts `SERIAL_READ_TIMEOUT`
+/// back.
 struct SerialPortIo(Box<dyn serialport::SerialPort>);
 
 const SERIAL_READ_TIMEOUT: Duration = Duration::from_millis(10);
@@ -887,10 +889,10 @@ impl std::io::Write for SerialPortIo {
     }
 }
 
-/// Reads and writes in the same thread. The port is deliberately not cloned: on Windows
-/// `try_clone` creates a handle that can be inherited (DuplicateHandle with
-/// bInheritHandle = TRUE), and then the process from a restart would keep the port
-/// locked forever ("Access denied").
+// On Windows `try_clone` creates a handle that can be inherited (DuplicateHandle with bInheritHandle = TRUE),
+// and then the process from a restart would keep the port locked forever ("Access denied").
+
+/// Runs a USB serial port as a modem link: `run_modem` on the port wrapped in `SerialPortIo`, not cloned.
 fn run_serial(port: Box<dyn serialport::SerialPort>, name: String, tx: &Sender<In>) {
     run_modem(SerialPortIo(port), name, "usb-modem", tx);
 }

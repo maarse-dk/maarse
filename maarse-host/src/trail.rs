@@ -45,13 +45,14 @@ const HOUR_MS: u64 = 3_600_000;
 const PURGE_EVERY: u32 = 1000;
 /// After a write error, try again after this long.
 const RETRY_AFTER: Duration = Duration::from_secs(30);
-/// Longest time one search may wait for the writer.
+/// Longest time `Trail::sync` and `Trail::clear` wait for the writer.
 const SYNC_WAIT: Duration = Duration::from_secs(2);
 
 /// Packet types kept one by one.
 const SINGLE: &[&str] = &["Deposit"];
+// Route answers are left out: one per request, to many different addresses, and the largest part of the volume.
+
 /// Packet types summed per window, link and destination.
-/// (Route answers are left out: one per request, to many different addresses, and the largest part of the volume.)
 const SUMMED: &[&str] = &["PathRequest", "Data", "MailSync", "Carry", "Datagram"];
 
 /// How long the trail is kept, how large it may get and how long busy events are summed.
@@ -378,8 +379,8 @@ impl Writer {
         Writer { dir, limits, dropped, file: None, day: 0, pending: HashMap::new(), bucket: 0, written: 0, full: false, retry_at: None, failing: false }
     }
 
-    /// The writer thread: purges, then handles queued messages and flushes about every 2 seconds until the queue
-    /// closes.
+    /// The writer thread: purges, then handles queued messages until the queue closes. When none has come for 2
+    /// seconds it flushes the file, and the summed lines if their window has passed.
     fn run(mut self, rx: std::sync::mpsc::Receiver<Msg>) {
         self.day = now_ms() / DAY_MS;
         purge(&self.dir, self.day, &self.limits);
@@ -571,7 +572,7 @@ pub fn record(raw: &Value) {
     }
 }
 
-/// The folder of the host's trail files, and a flush of what is queued, for a search.
+/// Flushes the running trail (`Trail::sync`) before a search; `false` when no trail is running.
 pub fn sync_global() -> bool {
     match GLOBAL.get() {
         Some(t) => {
@@ -1056,7 +1057,9 @@ fn names_in(snapshot: &Value, needle: &str, out: &mut Vec<String>) {
     }
 }
 
-/// `GET /api/trail/search?q=&since=&limit=` (admin only): the answer as JSON, or an error text.
+// For the administrator only; the route in web.rs sees to that.
+
+/// Searches the trail for `GET /api/trail/search?q=&since=&limit=`: the answer as JSON, or an error text.
 pub fn handle_search(dir: &Path, query: &str, snapshot: &str) -> Result<Value, String> {
     let now = now_ms();
     let q = param(query, "q").unwrap_or_default();

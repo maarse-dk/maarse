@@ -36,8 +36,10 @@ const TRIM_TO_PERCENT: u64 = 90;
 /// The same failure (who, from where, what) within this time is written once and then counted.
 const FOLD_SECS: u64 = 15 * 60;
 const TOKEN_USE: &str = "trail.token_use";
-/// Failures written one by one per day. Above it they are only counted, so that a flood of wrong passwords
-/// cannot push the real history out of the size cap (50 a day for a year stays under half of it).
+// The limit keeps a flood of wrong passwords from pushing the real history out of the size cap.
+
+/// Failures `AuditLog::write_failure` writes one by one per day; the ones above this are only counted and
+/// written as one summary at most once an hour.
 pub const FAILURES_PER_DAY: u32 = 50;
 
 /// The size and age limits of a log.

@@ -81,7 +81,8 @@ const SHIPPED_LISTS: [(&str, &[u8]); 2] = [
     ("en", include_bytes!("../../third-party/wordlists/words/en.txt.gz")),
 ];
 
-/// The text of a gzip file made by `gzip -n` (one member, no extra fields).
+/// The text of a one-member gzip file; `None` when the header is not gzip with deflate, the data does not
+/// inflate or the text is not UTF-8. The checksum and length at the end are not checked.
 fn gunzip(data: &[u8]) -> Option<String> {
     if data.len() < 18 || data[0] != 0x1f || data[1] != 0x8b || data[2] != 8 {
         return None;
