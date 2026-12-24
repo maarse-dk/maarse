@@ -24,6 +24,15 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-analyzer
+      # The Kotlin parser is tested with this compiler version; the one on the runner image is not used.
+      - name: Kotlin compiler
+        run: |
+          curl -sSfL -o kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.4.0/kotlin-compiler-2.4.0.zip
+          echo "ba1b9e6eb6ddc3275079224f2e9ea4a2b02eef7d59ce2d38404f04b22613c20a  kotlin.zip" | sha256sum -c -
+          unzip -q kotlin.zip -d "$RUNNER_TEMP"
+          echo "CODEMAP_KOTLIN_JAR=$RUNNER_TEMP/kotlinc/lib/kotlin-compiler.jar" >> "$GITHUB_ENV"
       - name: Test the tool
         run: |
           python tools/codemap_test.py
