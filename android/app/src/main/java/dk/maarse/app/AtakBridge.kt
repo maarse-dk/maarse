@@ -13,17 +13,18 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
 /**
- * The link between Må:rse and ATAK on the same phone, over loopback (nothing leaves the phone): UDP to ATAK's input,
- * and a TCP server for what ATAK sends (ATAK binds the UDP port of an output itself, so UDP would collide).
+ * The link between Må:rse and ATAK on the same phone: UDP to ATAK's input on 127.0.0.1, and a TCP server for what
+ * ATAK sends, which closes connections that are not from loopback (ATAK binds the UDP port of an output itself, so
+ * UDP would collide).
  *
  *  - Må:rse to ATAK: contacts (with a position, favourites and nicknamed) appear on ATAK's map and in its contact
  *    list; a direct message that arrives shows up in ATAK as a chat message from that contact.
- *  - ATAK to Må:rse: ATAK's own position becomes the shared position (when sharing is on), and a direct chat message
- *    to one of those contacts is sent as a normal Må:rse direct message.
+ *  - ATAK to Må:rse: ATAK's own position becomes the shared position (when sharing is on), and a direct chat
+ *    message to one of those contacts is sent as a normal Må:rse direct message.
  *
- * ATAK is set up once with an input (UDP, port [Prefs.atakInPort], default 4242, which ATAK already has) and an output
- * (TCP to 127.0.0.1:[Prefs.atakListenPort]). Messaging in Må:rse is unchanged; this only adds a second way in and out.
- * Group channels are not bridged. See docs/guides/atak.md.
+ * ATAK is set up once with an input (UDP, port [Prefs.atakInPort], default 4242, which ATAK already has) and an
+ * output (TCP to 127.0.0.1:[Prefs.atakListenPort]). Messaging in Må:rse is unchanged; this only adds a second way in
+ * and out. Group channels are not bridged. See docs/guides/atak.md.
  */
 object AtakBridge {
     /** What the settings screen shows about the bridge: whether it runs, a note, ATAK's uid and the counters. */
@@ -51,12 +52,12 @@ object AtakBridge {
     private val rate = ArrayDeque<Long>()
     /** Messages from Må:rse contacts waiting for ATAK to say who it is (its uid is learned from its first event). */
     private val waiting = ArrayList<Triple<String, String, String>>()
-    /** Contact address to loopback address and back; rebuilt with every contact push. */
+    /** Contact address to its loopback address; replaced when the contacts are pushed to ATAK. */
     @Volatile private var hosts: Map<String, String> = emptyMap()
     @Volatile private var addrByHost: Map<String, String> = emptyMap()
     private val seenObjects = LinkedHashSet<Int>()
     private val objectRate = ArrayDeque<Long>()
-    /** Objects on their way in (file id to buffer). */
+    /** One object being received: its sender, the buffer for its bytes and a counter. */
     private class In(val from: String, val buf: ByteArray, var got: Int = 0)
     private val incoming = HashMap<Long, In>()
 

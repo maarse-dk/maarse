@@ -37,7 +37,7 @@ object SignalRules {
     /** The colour of a range walk dot and its name in saved and exported data. */
     enum class Dot(val wire: String) { GREEN("green"), YELLOW("yellow"), RED("red") }
 
-    /** The weakest signal a spreading factor can still be read at (dB), as in maarse-core/src/router.rs. */
+    /** The weakest signal (dB) taken to be readable at spreading factor [sf]. */
     fun floor(sf: Int) = when (sf) {
         5, 6 -> -5; 7 -> -8; 8 -> -10; 9 -> -13; 10 -> -15; 11 -> -18
         else -> if (sf >= 12) -20 else -13

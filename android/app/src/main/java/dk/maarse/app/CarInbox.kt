@@ -4,7 +4,7 @@ import dk.maarse.app.ui.friendlyName
 
 /** What Android Auto is given to show and read aloud: plain data, so it can be tested without a car. */
 object CarInbox {
-    /** Google recommends at most this many messages per conversation. */
+    /** The message limit per conversation for the car. */
     const val MESSAGES = 5
 
     /** The key of the person using the app, as Android Auto knows them. */

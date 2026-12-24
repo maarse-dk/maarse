@@ -114,7 +114,7 @@ private fun matches(e: JSONObject, f: String, q: String): Boolean {
     return ok
 }
 
-/** Settings > Traffic and debugging. */
+/** The Traffic and debugging page: a switch for showing traffic and, when on, what the host reports, in tabs. */
 @Composable
 fun TrafficPage() {
     val ctx = LocalContext.current

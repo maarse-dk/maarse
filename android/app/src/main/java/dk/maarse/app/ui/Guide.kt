@@ -113,7 +113,7 @@ fun ProgressRing(step: Int, steps: Int, size: androidx.compose.ui.unit.Dp = 40.d
     }
 }
 
-/** The guide's progress island: a small ring, the guide's name and "n/N" (R5.2). */
+/** The guide's progress island: a pill with the guide's name and "n/N". */
 @Composable
 fun FlowIsland(title: String, step: Int, steps: Int, modifier: Modifier = Modifier) {
     val p = Palette.c
@@ -135,8 +135,9 @@ fun StepDots(step: Int, steps: Int) {
 }
 
 /**
- * One guide screen: top bar (back, title, progress ring), step dots, the step's content (scrolls) and at the bottom
- * the primary button, plus Skip where the step can be skipped.
+ * One guide screen: a top bar with a close button and the progress island, step dots, the step's content (scrolls),
+ * then the primary button when [primary] is given and Skip when [onSkip] is. In a short window the buttons are inside
+ * the scrolling body.
  */
 @Composable
 fun GuideScaffold(
@@ -178,7 +179,7 @@ fun GuideScaffold(
     }
 }
 
-/** A step's question, under its illustration. */
+/** A step's question, then its illustration and text when given. */
 @Composable
 fun GuideQuestion(scene: Scene?, question: String, text: String? = null) {
     val p = Palette.c

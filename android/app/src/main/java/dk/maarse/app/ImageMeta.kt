@@ -3,8 +3,8 @@ package dk.maarse.app
 import java.io.ByteArrayOutputStream
 
 /**
- * Removes the hidden data of a picture (EXIF with GPS position and phone model, XMP, IPTC, comments, maker notes,
- * embedded thumbnails and trailers after the picture) without touching the pixels. Pure Kotlin so it runs in JVM tests.
+ * Removes hidden data (such as EXIF with GPS position and phone model) from JPEG, PNG and WebP pictures without
+ * touching the pixels; a GIF is copied unchanged and other formats give null. Pure Kotlin so it runs in JVM tests.
  * Pictures from a camera nearly always carry the place where they were taken: nothing leaves the phone with it.
  */
 object ImageMeta {
@@ -20,7 +20,10 @@ object ImageMeta {
         else -> Kind.OTHER
     }
 
-    /** The picture without hidden data (a copy), or null for a format this cannot clean (HEIC and others: re-encode those). */
+    /**
+     * The picture as a copy without hidden data (JPEG, PNG and WebP); a GIF is copied unchanged. Null for other
+     * formats (HEIC and others: re-encode those) and for a file that cannot be parsed.
+     */
     fun strip(d: ByteArray): ByteArray? = when (kind(d)) {
         Kind.JPEG -> stripJpeg(d)
         Kind.PNG -> stripPng(d)

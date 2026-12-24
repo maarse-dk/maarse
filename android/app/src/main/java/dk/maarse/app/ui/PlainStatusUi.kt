@@ -46,7 +46,7 @@ internal fun BatteryCard(s: Map<Int, Int>, source: StatusSource) {
     }
 }
 
-/** A few facts in everyday words; the numbers behind them are under Details. */
+/** A card "In short" with a label and value per row; nothing when there are no rows. */
 @Composable
 internal fun InShortCard(s: Map<Int, Int>, airtime: Boolean = true) {
     val rows = plainRows(s, airtime)

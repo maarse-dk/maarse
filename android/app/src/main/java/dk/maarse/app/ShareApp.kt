@@ -50,7 +50,7 @@ object ShareApp {
     /** Size of the bundled APK asset, or null when there is none. */
     private fun bundledSize(ctx: Context): Long? = runCatching { ctx.assets.openFd(BUNDLED).use { it.length } }.getOrNull()
 
-    /** True when what is passed on is the bundled file (signed with another key than a store copy). */
+    /** True when what is passed on is the bundled file: the app is installed in several parts and carries it. */
     fun sharesBundled(ctx: Context) = inParts(ctx) && bundledSize(ctx) != null
 
     /** The signing certificate of the file that is passed on: what the other phone will show. */

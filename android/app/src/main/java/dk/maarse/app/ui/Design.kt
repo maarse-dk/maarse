@@ -147,7 +147,7 @@ fun Avatar(title: String, key: String, size: Dp = 48.dp) {
     }
 }
 
-/** A channel or group: a rounded square on surface2 with its icon (people are round). */
+/** A channel or group: a rounded square with its icon. */
 @Composable
 fun ConvTile(icon: ImageVector, size: Dp = 48.dp, meshcore: Boolean = false) {
     Box(
@@ -181,8 +181,8 @@ fun connectionProblem(): Pair<String, String>? {
 }
 
 /**
- * Shown only when something is wrong: not connected, connecting, or no way out (airplane mode, no internet, no
- * radio). Everything fine: nothing. An amber [Banner].
+ * An amber [SlimBanner] shown when not connected or when there is no way out. Nothing while connecting or when all is
+ * fine.
  */
 @Composable
 fun ConnectionBanner(onClick: () -> Unit) {
@@ -231,7 +231,10 @@ fun SlimBanner(kind: BannerKind, icon: ImageVector, title: String, text: String,
     }
 }
 
-/** How we are connected, in a few words (the You page). */
+/**
+ * How we are connected, in a few words: the mode, the state and, for a connected phone node, its number of internet
+ * connections.
+ */
 @Composable
 fun connectionSummary(): String {
     val c by Node.conn.collectAsState()
@@ -392,7 +395,10 @@ fun GroupRow(label: String, sub: String? = null, last: Boolean = false, leading:
     if (!last) RowDivider(if (leading != null) 60.dp else 16.dp)
 }
 
-/** A 30 dp rounded square with an icon: coloured by [category] on the You front page and in search, else neutral. */
+/**
+ * A rounded square (30 dp unless [size] says otherwise) with an icon, coloured for [danger], [meshcore] or
+ * [category], else neutral.
+ */
 @Composable
 fun Tile(icon: ImageVector, category: Category? = null, meshcore: Boolean = false, size: Dp = 30.dp, danger: Boolean = false) {
     val p = Palette.c
@@ -656,15 +662,14 @@ fun UndoHost(modifier: Modifier = Modifier) {
 
 /**
  * The body of a full screen: at least [minHeight] tall (so it fills the space and content can sit in the middle) and
- * scrolling when its content is taller than that. Never give such a body a fixed height or `fillMaxHeight()`.
+ * scrolling when its content is taller than that.
  */
 @Composable
 fun Modifier.reachableBody(minHeight: Dp): Modifier = this.heightIn(min = minHeight).verticalScroll(rememberScrollState())
 
 /**
- * The ONE inset set every pinned bottom bar uses: the union of the system bars, the tappable elements (the three-button
- * navigation bar, 48 dp), the display cut-out and the keyboard, so the bar is cleared whatever the Android version or
- * the maker's navigation (gesture bar 24 dp, three buttons 48 dp, a taskbar) reports. See [SafeInsets] for the arithmetic.
+ * The insets a pinned bottom bar is built on: the union of the safe drawing area's insets, the system bars, the
+ * tappable elements, the display cut-out and the insets from [LocalWindowOverlap].
  */
 val safeInsets: WindowInsets @Composable get() =
     WindowInsets.safeDrawing.union(WindowInsets.systemBars).union(WindowInsets.tappableElement).union(WindowInsets.displayCutout).union(LocalWindowOverlap.current.insets)
@@ -676,7 +681,7 @@ val bottomBarInsets: WindowInsets @Composable get() = safeInsets.only(WindowInse
 @Composable
 fun Modifier.aboveSystemBars(): Modifier = this.windowInsetsPadding(bottomBarInsets)
 
-/** The inset arithmetic behind [bottomBarInsets], in plain numbers so it is tested without a device. */
+/** Inset arithmetic in plain numbers: the space under a pinned bottom bar and the bar's top edge. */
 object SafeInsets {
     /** Space a pinned bottom bar needs under it: the largest of the sources, never their sum (they overlap on screen). */
     fun bottom(navigationBar: Int, tappable: Int, keyboard: Int, cutout: Int = 0): Int = maxOf(navigationBar, tappable, keyboard, cutout, 0)
@@ -685,10 +690,9 @@ object SafeInsets {
 }
 
 /**
- * The shared frame of a full screen (a dialog screen, a guide step, a board): [topBar] stays on top clear of the status
- * bar and a cut-out, the [content] fills the height when it fits and scrolls when it does not, and [bottomBar] (the
- * primary action) stays visible above the navigation bar and the keyboard. Large fonts and small windows only make the
- * body scroll; nothing is cut off. [bodyHeight] receives the height the body has before it scrolls, for fixed-aspect content.
+ * The frame of a full screen: [topBar] on top clear of the status bar and a cut-out, [content] that fills the free
+ * height and scrolls when it is taller (with [scrollBody] false it gets exactly the free height and does not scroll),
+ * and [bottomBar] above the navigation bar and the keyboard. [content] receives the free height of the body.
  */
 @Composable
 fun ReachScaffold(
@@ -787,7 +791,7 @@ fun Modifier.holdDrags(): Modifier = this.pointerInput(Unit) {
 
 // ---------- sheets ----------
 
-/** A bottom sheet: grab handle, title, close button and the content. [Sheet] and [BareSheet] are the only users of ModalBottomSheet (ReachabilityRulesTest). */
+/** A bottom sheet: grab handle, title, close button and the content. */
 @Composable
 fun Sheet(title: String, onDismiss: () -> Unit, rawTitle: Boolean = false, scroll: Boolean = true, trailing: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     SheetShell(onDismiss) { SheetContent(title, onDismiss, rawTitle, scroll, trailing, content) }
@@ -835,10 +839,7 @@ internal fun ColumnScope.SheetContent(title: String, onDismiss: () -> Unit, rawT
     )
 }
 
-/**
- * The one way to change a value: tap its row, change it here, press Save (the PC client shows the same in a dialog).
- * [warning] sits above the fields, in plain words, when a wrong value can do harm.
- */
+/** A sheet for changing a value: [warning], when given, sits above the content. */
 @Composable
 fun EditSheet(title: String, onDismiss: () -> Unit, warning: String? = null, content: @Composable ColumnScope.() -> Unit) {
     val p = Palette.c
@@ -883,7 +884,7 @@ fun SubTopBar(title: String, onBack: () -> Unit, raw: Boolean = false, actions: 
     }
 }
 
-/** An icon button in a top bar: 48 dp, icon in the text colour, optional small badge dot. */
+/** An icon button in a top bar: 48 dp, the icon in [tint], by default the text colour. */
 @Composable
 fun BarIcon(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = Color.Unspecified) {
     IconButton(onClick = onClick, Modifier.size(48.dp)) { Icon(icon, label, tint = if (tint == Color.Unspecified) Palette.c.text else tint) }

@@ -7,9 +7,8 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Games between two contacts. The rules and the protocol are Rust, the same as
- * the web client's (`maarse_hostrules::games`); the app keeps its games, one
- * file per node address, and sends their messages. All calls on the main thread.
+ * Games between two contacts. The rules and the protocol are Rust, the same as the web client's
+ * (`maarse_hostrules::games`); the app keeps its games, one file per node address, and sends their messages.
  */
 object Games {
     val games = MutableStateFlow<List<Game>>(emptyList())
@@ -41,6 +40,7 @@ object Games {
     private var words: File? = null
     private var assets: android.content.res.AssetManager? = null
     private val shippedLoaded = HashSet<String>()
+    /** By file name, the modification time of each of the person's word files when it was last loaded. */
     private val loaded = HashMap<String, Long>()
     private val SHIPPED_LANGUAGES = listOf("da", "en")
 
@@ -75,7 +75,7 @@ object Games {
         call("list")
     }
 
-    /** A direct message from or to `peer`, whose sender the node has checked. */
+    /** Gives a direct message with `peer` to the game rules when it is a game message. */
     fun receive(peer: String, text: String, outgoing: Boolean = false, ts: Long = 0) {
         if (GameText.isGame(text)) call("receive", peer, text = text, outgoing = outgoing, ts = ts)
     }

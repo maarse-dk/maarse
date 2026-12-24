@@ -289,7 +289,10 @@ internal fun ChatListRow(item: ChatItem, query: String = "", onOpen: () -> Unit,
     }
 }
 
-/** The one banner of Chats: an alarm first, then a connection problem, else nothing. */
+/**
+ * The one banner of Chats: a sensor alarm first, then a loud alert that is not dismissed, else the question about the
+ * account's name or the connection banner.
+ */
 @Composable
 private fun ChatsBanner(onAlerts: () -> Unit, onSensor: (String) -> Unit, onConnect: () -> Unit) {
     val alerts by Node.alerts.collectAsState()
@@ -327,8 +330,8 @@ private fun ChatsBanner(onAlerts: () -> Unit, onSensor: (String) -> Unit, onConn
 }
 
 /**
- * The Chats root screen: top bar, banner, the list of conversations and the long press options; asks the host for the
- * MeshCore overview every 15 s while shown.
+ * The Chats root screen: top bar, banner, the list of conversations and the long press options; while MeshCore access
+ * is ready it asks for the MeshCore overview every 15 s.
  */
 @Composable
 fun ChatsScreen(reselected: Int, onOpen: (String) -> Unit, onSearch: () -> Unit, onNew: () -> Unit, onAlerts: () -> Unit, onSensor: (String) -> Unit, onConnect: () -> Unit) {
@@ -611,8 +614,9 @@ private fun AddAddressDialog(onDone: (String?) -> Unit) {
     )
 }
 
-/** Chats tab: kept only so that old callers compile. MeshCore chats are now part of the list, never a mode. */
+/** What is left of the old MeshCore tab mode. MeshCore chats are now part of the list, never a mode. */
 object MeshCoreMode {
+    /** Deprecated flag: MeshCore is no longer a mode. */
     @Deprecated("MeshCore is no longer a mode") var on: Boolean = false
 }
 
@@ -1066,7 +1070,10 @@ internal fun DayPill(day: String) {
     }
 }
 
-/** The message field: rounded, on the surface colour, with a byte counter near the limit. */
+/**
+ * The message field: rounded, on the field colour, with [counter] at the end when given (in the bad colour when
+ * [over]).
+ */
 @Composable
 internal fun ComposerField(text: String, onChange: (String) -> Unit, modifier: Modifier, placeholder: String, counter: String? = null, over: Boolean = false, enabled: Boolean = true, maxLines: Int = 5, trailing: (@Composable () -> Unit)? = null) {
     val p = Palette.c
@@ -1324,7 +1331,9 @@ private fun Bubble(m: Msg, isDm: Boolean, open: Boolean, lastOwn: Boolean, area:
     }
 }
 
-/** The name of the repeater with this path ID (the first two bytes of its address). */
+/**
+ * A name for a path ID: the known node whose address starts with it, "maybe" and the first of several, or "unknown".
+ */
 @Composable
 private fun hopName(id: String): String {
     val found = Node.nodes.value.keys.filter { it.startsWith(id) }
@@ -1372,8 +1381,8 @@ internal fun DetailLine(k: String, v: String) {
 }
 
 /**
- * A route: the label on one line, the stops on their own left-aligned line. More than four stops show
- * "N stops: first › … › last" with a Show all toggle, the same as the PC client.
+ * A route: the label on one line, the stops on their own left-aligned line. More than four stops show "N stops: first
+ * › … › last" with a Show all toggle.
  */
 @Composable
 internal fun RouteLines(stops: List<String>, textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelSmall) {
@@ -1446,7 +1455,7 @@ private fun fileProgress(m: Msg): Float? {
     return (pct / 100f).coerceIn(0f, 1f)
 }
 
-/** Largest file sent over LoRa (maarse-host LORA_MAX_FILE). */
+/** The size in bytes this screen allows a file or picture to have over LoRa. */
 private const val LORA_FILE = 8192
 
 /** How a picture goes over LoRa: colour, grey or dots, each with its real size and air time. */

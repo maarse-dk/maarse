@@ -64,11 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dk.maarse.app.tr
 
-/**
- * Shared building blocks of the "Mesh native" design (redesign C).
- * MeshCore is only ever a marker: a small tag, a section title, a badge. It never recolours a screen.
- * Amber means "waiting" and red means "act"; MeshCore uses its own violet so the meanings never collide.
- */
+/** The MeshCore marker colour, its container and the colours of text on them. */
 object Mc {
     private val onContainerLight = Color(0xFF1F1A5C)
     private val onContainerDark = Color(0xFFE4E0FF)
@@ -97,7 +93,7 @@ fun CountBadge(n: Int, meshcore: Boolean = false) {
     }
 }
 
-/** A section title in a list; `meshcore` adds the MeshCore tag after it. */
+/** A section title in a list; `meshcore` gives it the MeshCore colour and adds the words "separate radio network". */
 @Composable
 fun SectionLabel(text: String, meshcore: Boolean = false, modifier: Modifier = Modifier) {
     Row(modifier.padding(start = 32.dp, end = 16.dp, top = 22.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,7 +113,10 @@ fun SignalBars(snr: Int?, modifier: Modifier = Modifier) {
     }
 }
 
-/** The mockup's signal badge: bars and the value ("+6 dB") in a pill, green, amber or red by how good it is; "not heard" without a value. */
+/**
+ * The signal badge: bars and a value in a pill, green from 0 dB, amber above -8 dB, else red. The value is plain
+ * words in the simple view and dB in the advanced view; [none] is shown without a value.
+ */
 @Composable
 fun SignalBadge(snr: Int?, modifier: Modifier = Modifier, none: String = "not heard") {
     val p = Palette.c
@@ -135,15 +134,14 @@ fun SignalBadge(snr: Int?, modifier: Modifier = Modifier, none: String = "not he
     }
 }
 
-/** A segmented control with equal parts, e.g. Phone | Radio | Both. Same as [SegmentedControl]. */
+/** A [SegmentedControl] with no disabled segments. */
 @Composable
 fun SegmentedTabs(items: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) =
     SegmentedControl(items, selected, onSelect, modifier)
 
 /**
- * Two to four equal segments (each at least 48 dp) on a surface2 track; the selected one is filled green. A segment in
- * [disabled] is dimmed (no strikethrough); a tap on it shows why ([whyDisabled], English, translated when shown).
- * Read by TalkBack as a radio group.
+ * Equal segments (each at least 48 dp) in a row on one track; the selected one is filled green. A segment in
+ * [disabled] is dimmed (no strikethrough); a tap on it shows why ([whyDisabled]). Read by TalkBack as a radio group.
  */
 @Composable
 fun SegmentedControl(
@@ -223,7 +221,10 @@ fun highlight(text: String, query: String): AnnotatedString {
     }
 }
 
-/** A filter pill: selected = filled green. At least 48 dp tall to touch, drawn 36 dp. */
+/**
+ * A filter pill: filled green when selected, or violet with [violet]. At least 48 dp tall to touch, drawn at least 36
+ * dp.
+ */
 @Composable
 fun Pill(label: String, selected: Boolean, onClick: () -> Unit, violet: Boolean = false) {
     val p = Palette.c
@@ -271,7 +272,7 @@ fun unnamedName(kind: NodeKind, code: String): String = unnamedKind(kind) + " ·
 fun mcName(name: String, key: String, type: Int): String =
     name.ifBlank { unnamedName(when (type) { 1 -> NodeKind.PERSON; 2 -> NodeKind.REPEATER; else -> NodeKind.UNKNOWN }, key.take(4)) }
 
-/** What is known about a node by the start of its address; the node sets it when it starts (tests have no node). */
+/** Looks up the kind of node by the start of its address; answers unknown until it is replaced. */
 var nodeKindLookup: (String) -> NodeKind = { NodeKind.UNKNOWN }
 
 /** Shows a node without a name as "Unnamed repeater · 4230" instead of the 8 hex characters. */
@@ -290,12 +291,12 @@ fun listName(label: String): Pair<String, String?> {
 /** The text an avatar draws its letters from: unnamed nodes get "?", not the digits of their address. */
 fun avatarTitle(title: String): String = if (isUnnamed(title)) "?" else title
 
-/** An address that can be a person: 32 hex characters, not all zeros. */
+/** An address that can be a person: 32 characters, not all zeros. */
 fun usableAddr(a: String): Boolean = a.length == 32 && a.any { it != '0' }
 
 /**
- * A picker list with the named entries first. The unnamed ones are folded away behind a button (unless there is
- * nothing else to show, or [open] is set because the person is searching).
+ * A picker list that shows the rows that have a name or that [keep] marks; the other unnamed ones are folded away
+ * behind a button (unless there is nothing else to show, or [open] is set).
  */
 @Composable
 fun <T> NamedFirstGroup(rows: List<T>, unnamed: (T) -> Boolean, keep: (T) -> Boolean, stateKey: String, open: Boolean = false, row: @Composable (T, Boolean) -> Unit) {
@@ -392,13 +393,13 @@ fun MessageText(text: String, color: Color, modifier: Modifier = Modifier, linkC
     RawText(annotated, modifier, color = color, style = body)
 }
 
-/** The simple view shows at most this many rows of a long list of radios; the rest sit behind "Show all N". */
+/** The number of rows a capped list shows in the simple view, when no more rows than that have to be kept. */
 const val SIMPLE_ROW_CAP = 6
 
 /**
- * A grouped list that is capped in the simple view: [rows] arrive in their final order (named first, then signal, then newest);
- * rows that [keep] says are named or looked after always stay in the top part. The rest is behind "Show all N", which expands in
- * place (the rows below the top part just grow, so the scroll position stays). The advanced view shows everything.
+ * A grouped list that is capped in the simple view: the rows [keep] marks come first, then the others, and only the
+ * first [SIMPLE_ROW_CAP] (more when more are kept) are shown, with "Show all N" for the rest. Expanded, and in the
+ * advanced view, all rows show in the order given.
  */
 @Composable
 fun <T> CappedGroup(rows: List<T>, keep: (T) -> Boolean, stateKey: String, modifier: Modifier = Modifier, row: @Composable (T, Boolean) -> Unit) {

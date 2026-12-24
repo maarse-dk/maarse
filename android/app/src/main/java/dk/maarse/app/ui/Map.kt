@@ -103,12 +103,13 @@ internal data class MapPoint(
 )
 
 internal val MAP_FILTERS = listOf("All", "People", "Repeaters", "Sensors", "Pages")
+/** Round distances in kilometres from which the grid's scale step is picked. */
 private val NICE_KM = doubleArrayOf(0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0)
 
 /**
- * The Map place: an offline grid, no tiles and no internet. Only nodes that share a position are drawn
- * (a dot is a person, a rounded square a repeater, a teal square a sensor). Tap one to see who it is.
- * `onNode` opens a person or repeater, `onSensor` a sensor, `onMessage` starts a chat (card button, optional).
+ * The Map place: people, repeaters, sensors and APRS stations with a known position on the map, with filter and layer
+ * controls, or the wardriving view when that is switched on. Tap a point to see who it is. `onNode` opens a person or
+ * repeater, `onSensor` a sensor, `onMessage` starts a chat (card button, optional).
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -456,8 +457,8 @@ fun WalkMap(dots: List<Pair<CarMap.Geo, Color>>, repeater: Pair<String, CarMap.G
 }
 
 /**
- * The map of a message's journey: the stops with a known position, numbered like the list under it, and the way
- * between them. [ends] are the sender and the recipient.
+ * The map of a message's journey: the given stops as points and [lines] between them. A stop named in [ends] is drawn
+ * as a person, the others as repeaters.
  */
 @Composable
 fun JourneyMap(stops: List<Pair<String, CarMap.Geo>>, ends: Set<String>, lines: List<Triple<CarMap.Geo, CarMap.Geo, JourneyRules.Line>>, modifier: Modifier) {
@@ -573,7 +574,7 @@ private val PIN_GAP = 28.dp
 /** A bubble: its members, the middle of their places, and where it is drawn (aside only when a pin would hide it). */
 private class Bubble(val ids: List<String>, val at: Offset, val draw: Offset)
 
-/** Where each pin stands, which pins are gathered into bubbles, and which are only faint dots (filtered away). */
+/** Where each pin stands and which pins are gathered into bubbles. */
 private class Layout(val spots: Map<String, Offset>, val bubbles: List<Bubble>)
 
 /** Places the pins and gathers those that stand closer than a pin apart into bubbles, spreading an open ring. */
@@ -601,7 +602,10 @@ private fun Density.layout(all: List<MapPoint>, shown: List<MapPoint>, selected:
 /** What a tap hit: a pin's id, a bubble's members, or nothing. */
 private class Hit(val id: String? = null, val bubble: List<String>? = null)
 
-/** A pin's head stands above its place; a bubble is hit where it is drawn (48 dp across). */
+/**
+ * What a tap hits: a bubble, within 28 dp of where it is drawn, or else the nearest pin outside bubbles within
+ * [reach] (measured at the pin's head, above its place; for "me" at the place).
+ */
 private fun Density.markerAt(all: List<MapPoint>, shown: List<MapPoint>, selected: String?, ring: List<String>, place: Placement, tap: Offset, reach: Float): Hit {
     val l = layout(all, shown, selected, ring, place)
     val up = PIN_GAP.toPx()
@@ -1046,7 +1050,7 @@ private fun LegendItem(color: Color, round: Boolean, text: String) {
     }
 }
 
-/** The APRS station diamond: the same violet as in the PC web client. */
+/** The violet of the APRS station marker. */
 private val AprsViolet = Color(0xFF7C3AED)
 
 /** How far from the shown point someone may really be, by what they chose to share (see PRECISION). */
@@ -1060,7 +1064,10 @@ private fun sharedHow(prec: Int) = when (prec) {
     else -> ""
 }
 
-/** How the trip is going: distance, time, cells and repeaters; before the first trip it says what the map will show. */
+/**
+ * How the trip is going: the trip line under "On the road" or "Last trip", and the number of points saved. Nothing is
+ * shown when there is no trip line.
+ */
 @Composable
 private fun TripStatus(trip: Mapping.State, spots: List<History.Spot>) {
     val cells = CarMap.cells(spots, WarDrive.FIELD_RADIUS_M).size

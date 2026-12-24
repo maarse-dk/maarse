@@ -344,7 +344,10 @@ object SignalTools {
         publish()
     }
 
-    /** Writes a walk as a table in the phone's Downloads folder; the file name, or null if it could not be written. */
+    /**
+     * Writes a walk as a CSV file: in Download/Maarse from API level 29, else in the app's own external files folder.
+     * The file name, or null if it could not be written.
+     */
     fun export(context: Context, at: Long, target: String, dots: List<SignalRules.WalkDot>): String? {
         val name = "maarse-range-walk-" + java.text.SimpleDateFormat("yyyy-MM-dd-HHmm", java.util.Locale.ROOT).format(java.util.Date(at)) + ".csv"
         val text = SignalRules.csv(target, dots)

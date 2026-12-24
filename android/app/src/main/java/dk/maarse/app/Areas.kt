@@ -1,11 +1,11 @@
 package dk.maarse.app
 
 /**
- * Channel areas (called regions on the air). One set of names for Må:rse and MeshCore; the IDs differ per system.
+ * Channel areas (called regions on the air).
  * A "scope string" is used everywhere in the UI: "" = no area, "?" = an area we do not know, else the area name.
  */
 object Areas {
-    /** The six built-in Danish areas, in the order the sheet shows them (names as in regions-dk.json). */
+    /** The built-in area names: `dk` (all of Denmark) and five Danish regions. */
     val DANISH = listOf("dk", "nordjylland", "midtjylland", "syddanmark", "sjaelland", "hovedstaden")
 
     /** English display names; any other name is shown as typed. */

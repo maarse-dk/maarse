@@ -74,7 +74,7 @@ import dk.maarse.app.StatKey
 import dk.maarse.app.StatusSource
 import dk.maarse.app.formatStat
 
-/** Pages behind the Mesh place's Details list and backbones. */
+/** The sub-pages of the network views, each with its title. */
 enum class NetPage(val title: String) { BACKBONE("Internet server"), BACKBONES("Internet servers"), ALERTS("Alerts"), NEIGHBOURS("Neighbours and routes"), NUMBERS("All numbers"), LOG("Log"), PAGES("Pages"), ANNOUNCES("Nearby") }
 
 /**
@@ -190,8 +190,9 @@ fun NetworkScreen(onPage: (NetPage) -> Unit, onConnect: (() -> Unit)? = null, go
 }
 
 /**
- * The picture at the top of Network: you in the middle, the radios you hear around you (green, solid) and the
- * backbones above (blue, dashed), with the state and three numbers. A tap opens the neighbours.
+ * The picture at the top of Network: you in the middle, up to four radios you hear around you (solid lines, green and
+ * amber in turn) and up to two backbones above (blue, dashed), with the state and pills with numbers. A tap calls
+ * [onClick].
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -271,7 +272,7 @@ private fun HeroPill(value: String, label: String) {
     }
 }
 
-/** The numbers that were on the network page: airtime, battery, in short and the tiles; now at the top of All numbers. */
+/** Cards with numbers about the network and the radio, starting with airtime. */
 @Composable
 private fun NetworkNumbers() {
     val s by Node.stats.collectAsState()
@@ -326,7 +327,7 @@ private fun NetworkNumbers() {
     }
 }
 
-/** The MeshCore status card: shown once a MeshCore radio is set up. A marker, not a theme. */
+/** The MeshCore status card: shown when a MeshCore link is set up and access is allowed. */
 @Composable
 internal fun MeshCoreCard() {
     val link by Node.mcLink.collectAsState()
@@ -393,7 +394,7 @@ private fun NeighboursPage() {
         ScanCard()
         if (nb.isEmpty()) Group { ListRow("No radios heard directly yet", trailing = Trailing.None) }
         else {
-            // Names, not hex; the signal as a badge. later: a sparkline needs a signal history per neighbour.
+            // A neighbour with its address (when known) and the title shown.
             class Row2(val n: dk.maarse.app.Neighbor, val addr: String?, val title: String)
             val list = nb.map { n -> val addr = Node.nodes.value.keys.firstOrNull { it.startsWith(n.prefix) }
                 Row2(n, addr, friendlyName(addr?.let { Node.label(it) } ?: n.prefix.take(8))) }
@@ -566,7 +567,7 @@ private fun BackbonesPage() {
     }
 }
 
-/** Lets a network sub-page open another one (set by the shell). */
+/** How a network sub-page asks for another one to be opened. */
 object NetNav { var open: (NetPage) -> Unit = {} }
 
 /**
@@ -656,8 +657,8 @@ private fun OverviewRow(label: String, value: String, divider: Boolean = false) 
 }
 
 /**
- * The top of the numbers page, in plain words: is the LoRa radio connected, how much data went through
- * it (LoRa, Bluetooth, USB) and what the GPS sees. Same content as the web client's status page.
+ * The top of the numbers page, in plain words: the battery (with [full]), whether the LoRa radio is connected, how
+ * much data went through it (LoRa, Bluetooth, USB) and, with [full], what the GPS sees.
  */
 @Composable
 private fun StatusOverview(s: Map<Int, Int>, full: Boolean = false) {

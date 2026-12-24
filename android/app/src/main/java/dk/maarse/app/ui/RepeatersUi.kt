@@ -187,7 +187,10 @@ fun RepeatersPage(onRepeater: (String) -> Unit, onMcRepeater: (String) -> Unit, 
     if (guide) SetupGuideDialog(onConnect = onConnect, onFlash = { PageNav.open(MePage.FLASH) }) { guide = false }
 }
 
-/** "5 min ago" in the person's language (agoText gives English for logs). */
+/**
+ * How long ago a time in epoch milliseconds was, as "just now" or minutes, hours or days ago, in the person's
+ * language.
+ */
 internal fun heardAgo(ms: Long): String {
     val s = (System.currentTimeMillis() - ms) / 1000
     return when { s < 60 -> tr("just now"); s < 3600 -> tr("{0} min ago", s / 60); s < 86400 -> tr("{0} h ago", s / 3600); else -> tr("{0} d ago", s / 86400) }

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** Connection state shown at the top of every screen. */
+/** The connection mode, the state of the connection and a text about it. */
 data class Conn(val mode: Mode, val state: State, val text: String) {
     /** How far the connection has come. */
     enum class State { OFF, CONNECTING, ONLINE }
@@ -20,9 +20,8 @@ data class Conn(val mode: Mode, val state: State, val text: String) {
 data class Me(val addr: String, val maxText: Int, val maxFile: Long, val repeater: Boolean, val version: Int, val name: String = "")
 
 /**
- * The app's state and the one connection to a node. Lives as long as the
- * app process; [NodeService] keeps the process alive in the background.
- * All calls on the main thread.
+ * The app's state and the one connection to a node. Lives as long as the app process; [NodeService] keeps the process
+ * alive in the background.
  */
 object Node : LinkListener {
     private lateinit var app: Context
@@ -41,6 +40,7 @@ object Node : LinkListener {
     val nodes = MutableStateFlow<Map<String, NodeEntry>>(emptyMap())
     /** Every announce passed on to us (Heard), newest first: (address, hops, time). */
     val announces = MutableStateFlow<List<Triple<String, Int, Long>>>(emptyList())
+    /** When the node's last Info event came. */
     private var infoAt = 0L
     val nicknames = MutableStateFlow<Map<String, String>>(emptyMap())
     /** Our node's public key and the contacts' keys (hex), for safety numbers. */
@@ -538,8 +538,8 @@ object Node : LinkListener {
     }
 
     /**
-     * No way to reach anyone: no internet on the phone (or the host has no
-     * links) and no radio. A radio over Bluetooth always counts as a way.
+     * True when [updateOffline] finds no way to reach anyone: never in Bluetooth mode, and in phone mode only while
+     * the modem bridge is off.
      */
     val offline = MutableStateFlow(false)
     val offlineWhy = MutableStateFlow("")
@@ -679,9 +679,8 @@ object Node : LinkListener {
     private var fileLimitWaiter: ((Ev.FileLimit?) -> Unit)? = null
 
     /**
-     * Asks the node how a file reaches [dest] (internet, LoRa, or unknown
-     * route / post office). A radio node does not know the command: then
-     * [cb] gets null after a short wait. Main thread.
+     * Asks the node how a file reaches [dest] (internet, LoRa, or unknown route / post office). [cb] gets null at
+     * once in Bluetooth mode or when the command cannot be sent, and after 1500 ms without an answer.
      */
     fun queryFileLimit(dest: String, cb: (Ev.FileLimit?) -> Unit) {
         if (prefs.mode == Mode.BLE) return cb(null)
@@ -828,7 +827,10 @@ object Node : LinkListener {
         if (m.mine) m.status == "queued" || m.status.startsWith("sending") || m.status == "filebox" || (m.file != null && m.status == "sent")
         else fileIn.values.any { it.row == m.id } // a file on its way to us
 
-    /** Stops a file on its way (the host stops sending) or a waiting message, and removes it. */
+    /**
+     * Cancels a file or a waiting message: an incoming file on its way is stopped and its line marked cancelled; a
+     * message of one's own is stopped on the host and removed here.
+     */
     fun cancel(m: Msg) {
         // Incoming: the node drops what it has and asks the sender to stop.
         if (!m.mine) {
@@ -847,7 +849,10 @@ object Node : LinkListener {
         deleteMessage(m)
     }
 
-    /** Removes a message here and from the host's history (not from the other person's phone). */
+    /**
+     * Removes a message and its file here; a message without a file is also removed from the host's history when the
+     * host keeps one. Not from the other person's phone.
+     */
     fun deleteMessage(m: Msg) {
         m.file?.let { runCatching { java.io.File(it).delete() } }
         db.delete(m.id)

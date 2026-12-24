@@ -30,7 +30,6 @@ import kotlinx.coroutines.launch
 /** Må:rse on the car screen (Android Auto): a map of the mesh, messages and wardriving. */
 class MaarseCarService : CarAppService() {
     /** Allows only the car hosts of the library's allow list. */
-    // Only Google's own car hosts (Android Auto, also with the Desktop Head Unit) may connect.
     override fun createHostValidator(): HostValidator =
         HostValidator.Builder(applicationContext).addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample).build()
 
@@ -65,10 +64,7 @@ object CarSettings {
     fun forgetAutoStart(context: Context) = prefs(context).edit().remove("auto").apply()
 }
 
-/**
- * The map, as free as the car's rules allow: three buttons in the corner and a panel of a single line (a map
- * app has to have a panel). Everything else the radio reports is drawn small on the map.
- */
+/** The first car screen: the map with a one-row panel, or the bare map and its buttons in the navigation build. */
 private class CarHomeScreen(carContext: CarContext, private val map: CarMapController) : Screen(carContext) {
     private var shown = ""
     private var shownUnread = 0

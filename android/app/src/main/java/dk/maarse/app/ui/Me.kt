@@ -105,9 +105,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** The "Me" side of the app: connection choices, the Settings pages, and the first-start screens. */
+/** A way to connect, as shown on a choice card: the mode, an icon, a title and a text. */
 
-// ---------- switching mode ----------
 
 private data class ModeChoice(val mode: Mode, val icon: ImageVector, val title: String, val text: String)
 
@@ -139,7 +138,10 @@ private val SERVER_CHOICE = ModeChoice(Mode.SERVER, Icons.Outlined.Dns, "Server 
 @Composable
 private fun ModeCard(c: ModeChoice, on: Boolean, onClick: () -> Unit) = ChoiceCard(c.icon, c.title, c.text, on, inset = false, onClick = onClick)
 
-/** The radio as a LoRa modem for a node that runs on this phone (phone node or server): one switch, or a way to choose the radio first. */
+/**
+ * The row for using the radio as a LoRa modem: its name and how it is reached, and a switch with a Change button, or
+ * a Choose button when there is no radio.
+ */
 @Composable
 private fun ModemRow(radio: String?, on: Boolean, onChange: (Boolean) -> Unit, choose: () -> Unit) {
     val cable = UsbRadio.isUsb(Node.prefs.bleAddress)
@@ -250,9 +252,9 @@ fun ModeChooser(advanced: Boolean = false, first: Boolean = false, onConnected: 
 }
 
 /**
- * Links this phone to a computer that runs Må:rse. The computer is found on the network and shows a six-digit code;
- * nobody types an address or a key. The manual way stays behind "Type the address and key instead".
- * Same steps and words as the PC web client's "My devices".
+ * Links this phone to a computer that runs Må:rse. The computer is found on the network and shows a six-digit code.
+ * Typing the address and key is behind "Type the address and key instead", and is also shown in advanced mode for an
+ * address that is not paired.
  */
 @Composable
 private fun PairComputer(address: String, key: String, advanced: Boolean, onAddress: (String) -> Unit, onKey: (String) -> Unit, onPaired: () -> Unit) {
@@ -414,7 +416,7 @@ private fun SendingSheet(radio: Node.McRadio, onDismiss: () -> Unit) {
     }
 }
 
-/** The MeshCore sensors your radio hears (repeaters and rooms are in You › Network › Repeaters). Logging in happens on its page. */
+/** A sheet with the MeshCore sensors among [nodes]; choosing one opens its node page. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RepeaterSheet(onNode: () -> Unit, nodes: List<Node.McNode>, onDismiss: () -> Unit) {

@@ -159,7 +159,7 @@ private class CarNodeScreen(carContext: CarContext, private val map: CarMapContr
         else { Calls.start(addr); invalidate() }
     }
 
-    /** Call, or hang up: a car without its own call screen has no other way to end it. */
+    /** The row that calls this node, or hangs up during a call with it. */
     private fun callRow(): Item? {
         val s = Calls.state.value
         if (repeater || !Calls.possible() || !CallTelecom.available) return null
@@ -295,7 +295,7 @@ class CarMapMenuScreen(carContext: CarContext, private val map: CarMapController
     }
 }
 
-/** The rows that switch what is drawn on the car's ordinary map. Each flips the setting the phone's layer sheet uses, and the map is redrawn at once. */
+/** The rows that switch what is drawn on the car's ordinary map. Each stores its setting and redraws the map. */
 internal fun overlayItems(context: CarContext, map: CarMapController): List<CarListScreen.Item> = map.overlays().map { o ->
     when (o) {
         CarMap.Overlay.SHARED -> CarListScreen.Item(tr("Shared map"), tr("Everybody's published coverage"), on = SharedMap.on.value,
@@ -379,7 +379,7 @@ private class CarRadioScreen(carContext: CarContext, private val map: CarMapCont
     }
 }
 
-/** The experimental tools on the car screen. */
+/** The car screen titled "Tools": rows that open tools. */
 private class CarToolsScreen(carContext: CarContext, private val map: CarMapController) : CarListScreen(carContext, tr("Tools")) {
     /** A row that opens a tool. */
     private fun tool(t: CarTool) = Item(t.title, t.about) { go(CarToolScreen(carContext, map, t)) }

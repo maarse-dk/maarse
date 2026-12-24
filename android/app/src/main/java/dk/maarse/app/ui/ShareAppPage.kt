@@ -27,7 +27,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Settings > This phone > Share Må:rse with another phone. The PC web client has the same page for phones near the computer. */
+/**
+ * The page for sending the app to a phone nearby: the send button, a code to compare and the steps for the other
+ * phone.
+ */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ShareAppPage() {

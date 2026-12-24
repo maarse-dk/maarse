@@ -145,8 +145,8 @@ object SweepRecording {
 /**
  * A spectrum recording made by a radio itself: the radio connected to this phone, or a repeater reached over LoRa
  * (Experimental > Recordings > Record on a radio). The radio records on its own, then sends the finished file back
- * (about 1 KB); it arrives as an incoming file with [MIME] and is saved in [SweepStore]. A radio hears no messages for
- * about 100 ms at each sweep, so by default it sweeps once every 2 s.
+ * (about 1 KB); it arrives as an incoming file with [MIME] and is saved in [SweepStore]. The radio sweeps back to
+ * back and hears no messages meanwhile.
  */
 object RadioRec {
     const val MIME = "application/x-maarse-msr"

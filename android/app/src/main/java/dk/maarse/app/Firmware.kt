@@ -33,15 +33,12 @@ fun radioConnecting(d: JSONObject?, expected: Boolean): Boolean {
 }
 
 /**
- * Firmware updates of the radios attached to the host (the phone's own node, or your home
- * computer): the app's side of `maarse-host/src/fwupdate.rs`. The web client does the same
- * through the same HTTP API.
+ * Firmware updates of the radios attached to the host (the phone's own node, or your home computer): the app's side
+ * of `maarse-host/src/fwupdate.rs`. The web client does the same through the same HTTP API.
  *
- * The host sends the firmware to a radio on USB, Bluetooth or Wi-Fi; the radio checks the
- * signature and the version itself. A phone host has no `curl`, so the app downloads the
- * signed files from the latest GitHub release, keeps a copy of the newest ones for use without
- * internet, and hands them to the host (`/api/firmware/upload?source=github`), which then does
- * the same as on a PC.
+ * A phone host has no `curl`, so the app downloads the signed files from the latest GitHub release, keeps a copy of
+ * the newest ones for use without internet, and hands them to the host (`/api/firmware/upload?source=github`), which
+ * then does the same as on a PC.
  */
 object Firmware {
     private val main = Handler(Looper.getMainLooper())
@@ -94,7 +91,10 @@ object Firmware {
     /** Asks the host for the firmware state. */
     fun refresh() = call("GET", "/api/firmware") { take(it) }
 
-    /** True while this phone's radio is expected but has not answered the host. */
+    /**
+     * [radioConnecting] for the firmware state [d], where a radio of this phone's own is expected in phone or server
+     * mode with a saved Bluetooth address and a radio in use.
+     */
     fun connecting(d: JSONObject?) = radioConnecting(d, (Node.prefs.mode == Mode.PHONE || Node.prefs.mode == Mode.SERVER) && Node.prefs.bleAddress != null && Node.hasRadio())
 
     /** A check begun while the radio is still connecting gives it a little while before saying anything about it. */

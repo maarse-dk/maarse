@@ -10,10 +10,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * DHT check: asks the host (the one built into this app, or the one the app is connected to) to check the
- * backbone DHT: do the contacts answer, can the other hosts find the records this host publishes, do they agree,
- * and does a lookup from here succeed. The host answers with one line per finding. Same behaviour as the web
- * client's DHT check. Costs a few internet requests and no radio airtime.
+ * DHT check: sends the host a check request and gathers the lines of its report. The host answers with one line per
+ * finding. Same behaviour as the web client's DHT check.
  */
 object DhtCheck {
     /** One finding of the report and its level. */

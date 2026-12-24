@@ -242,17 +242,20 @@ private fun noiseFloor(rows: List<dk.maarse.app.Ev.Sweep>): Float {
     return if (v.isEmpty()) -105f else v[v.size / 2]
 }
 
-/** What the finger points at: a frequency step and, on the waterfall, the sweep (index in the buffer) under it. */
+/**
+ * What the finger points at: a frequency step and, on the waterfall, the running number of the sweep under it
+ * (dropped sweeps counted).
+ */
 private class Probe(val bin: Int, val row: Long?)
 
 private const val LINES = 40
 private val SPEEDS = listOf(0.25, 0.5, 1.0, 2.0)
 
 /**
- * Experimental > Spectrum: the radio measures the signal strength on a row of frequencies (a sweep) and the
- * phone draws the shown sweep as a line and the last seconds as a waterfall that glides down. Drag a finger over
- * either to read a frequency. The last minute is kept, so you can pause, slow down (¼×, ½×) and wind back. While the
- * radio sweeps it cannot receive messages, so Live stops by itself (after 2 minutes, or when you leave the page).
+ * Experimental > Spectrum: the radio measures the signal strength on a row of frequencies (a sweep) and the phone
+ * draws the shown sweep as a line and the last seconds as a waterfall that glides down. Drag a finger over either to
+ * read a frequency. You can pause, slow down (¼×, ½×) and wind back. While the radio sweeps it cannot receive
+ * messages, so Live stops by itself (after 2 minutes, or when you leave the page).
  */
 @Composable
 fun SpectrumPage(go: (MePage) -> Unit) {
@@ -414,7 +417,7 @@ fun SpectrumPage(go: (MePage) -> Unit) {
     )
 }
 
-/** A finger on a chart: the step under it (0 until `count - 1`). */
+/** A finger on a chart: the step under it (0 to `count - 1`). */
 private fun binAt(x: Float, width: Float, count: Int) = ((x / width) * count).toInt().coerceIn(0, count - 1)
 
 /** The shown sweep as a line with the highest value seen as a dashed line; a vertical mark where the finger is. */

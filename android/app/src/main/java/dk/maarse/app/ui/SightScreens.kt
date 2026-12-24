@@ -697,7 +697,10 @@ private fun Slices(v: SignalTools.SweepView, heading: Double?) {
     Muted("North is at the top. The line is where you face; a cross means no answer from that way.")
 }
 
-/** The saved bearings of one radio: where they cross on a map, and more or delete. */
+/**
+ * The saved bearings of one radio: a map showing where they cross, facts about the spot, buttons to add a bearing or
+ * show all around, and a list with Delete.
+ */
 @Composable
 private fun WhereStep(target: String, saved: List<SightRules.Bearing>, here: CarMap.Geo?, choose: (String) -> Unit, go: (String) -> Unit) {
     val context = LocalContext.current

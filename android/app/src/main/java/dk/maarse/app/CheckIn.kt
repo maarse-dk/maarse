@@ -25,8 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 /**
  * "Are you OK?" on this phone. The deadlines are kept by Android's alarm clock ([AlarmManager.setAlarmClock]), which
  * also fires with the screen off and in Doze, and starts the app again if Android has closed it. The foreground
- * service ([NodeService]) keeps the connection meanwhile. It cannot work when the phone is off, the app has been
- * force stopped, or nothing can be sent.
+ * service ([NodeService]) keeps the connection meanwhile.
  */
 object CheckIn {
     val trip = MutableStateFlow<CheckInRules.Trip?>(null)
@@ -51,7 +50,7 @@ object CheckIn {
 
     val active get() = trip.value != null
 
-    /** Called when the app process starts, also when an alarm starts it. */
+    /** Keeps the application context and reads the saved trip, the first time only; a kept trip is then resumed. */
     fun load(context: Context) {
         if (::app.isInitialized) return
         app = context.applicationContext
@@ -99,7 +98,10 @@ object CheckIn {
         schedule()
     }
 
-    /** "I am OK": the clock starts again. After an alarm the contact is told. */
+    /**
+     * "I am OK": the clock starts again. When an alarm message may have left the phone, the contact is told to ignore
+     * it.
+     */
     fun ok(context: Context) {
         load(context)
         val t = refreshPos(trip.value ?: return)

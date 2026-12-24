@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.update
 
 /**
  * "Scan nearby": the radio asks, and repeaters and anchors in direct reach answer within a few seconds, saying how
- * well they heard us. A radio with older firmware does not reply at all.
+ * well they heard us.
  */
 object ScanNearby {
     /** One node that answered. [upSnr] is how well it heard us (dB), if it answered us; [moving] if it says it moves. */

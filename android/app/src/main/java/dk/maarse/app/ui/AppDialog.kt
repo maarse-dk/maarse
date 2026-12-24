@@ -101,14 +101,10 @@ internal fun AppDialogCard(
 
 
 /**
- * THE only place that opens a platform dialog window (ReachabilityRulesTest fails on a raw Dialog anywhere else).
- * [fullScreen] gives an edge-to-edge window on the app background that reaches the real insets to Compose twice over:
- *  1. the window is told to draw edge to edge (`decorFitsSystemWindows = false`, full-size layout, cut-out mode), and
- *  2. [WindowOverlap] measures where the window really is on the screen and how far the status bar, the navigation bar and
- *     the cut-out reach into it, from the ACTIVITY's insets, and [safeInsets] uses the larger of that and what the dialog
- *     window reports itself. A dialog window can report no or too small insets (Android 15+, Samsung's three-button bar:
- *     the owner's S26 put the game's buttons half under the bar although the first fix of 0.9.50 was in), and the activity's
- *     insets are always right, so a bar can never end up under the navigation bar however the window reports.
+ * The app's wrapper round the platform [Dialog] (ReachabilityRulesTest fails on a raw Dialog anywhere else).
+ * [fullScreen] gives an edge-to-edge window on the app background:
+ *  1. the window is told to draw edge to edge (`decorFitsSystemWindows = false`), and
+ *  2. [WindowOverlap] measures the window once it is positioned, and the result is handed to the content.
  * Content of a full-screen window must be built on [ReachScaffold], [GameScaffold] or [GuideScaffold].
  * A card dialog needs nothing: the platform keeps it inside the window and [AppDialogCard] scrolls its text.
  */

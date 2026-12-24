@@ -34,9 +34,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Status colours for places without the theme (the light theme's OK, warn and bad); prefer [Palette] in screens. */
+/** Fixed status colours for places without the theme; prefer [Palette] in screens. */
 val Green = Color(0xFF256B43)
+/** A fixed warning colour. */
 val Amber = Color(0xFFB7791F)
+/** A fixed error colour. */
 val Red = Color(0xFFC0392B)
 
 /** A line with how we are connected and what the node is doing; nothing calls it now. */

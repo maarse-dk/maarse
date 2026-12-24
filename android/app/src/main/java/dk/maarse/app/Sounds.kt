@@ -15,14 +15,11 @@ import android.provider.OpenableColumns
 /**
  * Notification sounds the person can choose, one per kind of notification.
  *
- * A sound is stored as a short text ("spec"): "" = the phone's default, "none" = silent,
- * "tone:<id>" = one of the tones that come with the app (res/raw: the five in [BUILTIN], rendered by
- * PhoneTones.wav and checked by SoundsTest; older ids stay playable so earlier choices still sound),
- * "uri:<content uri>" = a system sound or a file the person picked. The same kinds and tone names
- * exist in the web client (TONES in maarse-client/index.html).
+ * A sound is stored as a short text ("spec"): "" is the phone's default, "none" is silent, "tone:<id>" is a tone in
+ * res/raw and "uri:<content uri>" is a sound given by its Uri.
  *
- * Android fixes a channel's sound when the channel is made, so every choice gets its own channel
- * (the id carries a hash of the spec) and the channels of the old choices are removed.
+ * Android fixes a channel's sound when the channel is made, so every choice gets its own channel (the id carries a
+ * hash of the spec) and the channels of the old choices are removed.
  */
 object Sounds {
     /** id -> label of the kinds of notification. */
@@ -41,7 +38,7 @@ object Sounds {
     private fun n(vararg pm: Int) = pm.toList().chunked(2).map { ToneRules.Note(it[0], it[1]) }
     private val ALARM_BURST = n(96, 200, 91, 200, 96, 200, 91, 200, 96, 200, 91, 200)
 
-    /** The five tones that come with Må:rse, the same as on the radio's tone page. */
+    /** The five tones that come with Må:rse. */
     val BUILTIN = listOf(
         Builtin("hej", "Hello", "Short, up", n(91, 100, 96, 200)),
         Builtin("prik", "Dot", "Two equal dots", n(93, 100, 0, 100, 93, 100)),
@@ -114,8 +111,8 @@ object Sounds {
     }
 
     /**
-     * Copies a sound file the person picked into the phone's Notifications folder, so Android's
-     * notification service can read it, and returns its spec. Null if it cannot be saved.
+     * The spec of a sound file the person picked. From API level 29 the file is first copied into
+     * Notifications/Maarse, so that Android's notification service can read it; null if that fails.
      */
     fun saveFile(ctx: Context, src: Uri): String? {
         if (Build.VERSION.SDK_INT < 29) return "uri:$src"

@@ -124,7 +124,10 @@ fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, st
     )
 }
 
-/** Settings > Wardriving: the equipment, what the radio reports, ping, and start and stop. */
+/**
+ * The Wardriving page: start and stop, the first-trip guide, the equipment, the trip settings and what the radio
+ * reports.
+ */
 @Composable
 fun WarDrivingPage(onFound: () -> Unit = {}) {
     val context = LocalContext.current

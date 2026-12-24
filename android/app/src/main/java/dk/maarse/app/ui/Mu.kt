@@ -621,7 +621,7 @@ private fun MuCards(b: MuBlock.Cards, c: MuCtx, version: Int, anchors: HashMap<S
     }
 }
 
-/** A notice board: the newest notes (plain text) and a line to write one. */
+/** A notice board: the notes, each with name, text and time, and a line to post one when the board has a post path. */
 @Composable
 private fun MuBoard(b: MuBlock.Board, c: MuCtx) {
     val small = MaterialTheme.typography.bodySmall

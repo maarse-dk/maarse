@@ -15,7 +15,7 @@ object Mentions {
         return re.containsMatchIn(text)
     }
 
-    /** What to type to mention [name]: "@name " (a name with a space or a bracket goes in "@[ ]"). */
+    /** What to type to mention [name]: "@name " (a name with whitespace goes in "@[ ]"), without a leading "~". */
     fun handle(name: String): String {
         val n = name.trim().removePrefix("~")
         return if (n.any { it.isWhitespace() }) "@[$n] " else "@$n "

@@ -24,7 +24,10 @@ object CarActions {
     /** The person using the app. */
     fun self(): Person = Person.Builder().setName(tr("Me")).setKey(CarInbox.SELF).build()
 
-    /** A sender or the other side of a chat; Android Auto requires both a name and a key. */
+    /**
+     * The [Person] of a message line: [self] for one's own, else the sender's name and key, with "?" and [conv] in
+     * place of blank ones.
+     */
     fun person(line: CarInbox.Line, conv: String): Person =
         if (line.mine) self() else Person.Builder().setName(line.senderName.ifBlank { "?" }).setKey(line.senderKey.ifBlank { conv }).build()
 
@@ -51,7 +54,7 @@ object CarActions {
         addActions(ctx, n, conv)
     }
 
-    /** "Reply" and "mark as read": Android Auto shows a notification as a message only with both. */
+    /** Adds "Reply" and "mark as read" for [conv] to [n] as invisible actions. */
     fun addActions(ctx: Context, n: NotificationCompat.Builder, conv: String) {
         val reply = NotificationCompat.Action.Builder(R.drawable.ic_stat, tr("Reply"), intent(ctx, REPLY, conv, mutable = true))
             .addRemoteInput(RemoteInput.Builder(TEXT).setLabel(tr("Reply")).build())

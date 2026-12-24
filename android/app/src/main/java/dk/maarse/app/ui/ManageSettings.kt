@@ -25,7 +25,7 @@ import dk.maarse.app.tr
 
 /**
  * A node's Bluetooth name: what phones see when they scan. Empty gives it back the factory name. Used for the radio
- * connected to this phone and for a node managed from a distance. The same card as in the PC client.
+ * connected to this phone and for a node managed from a distance.
  */
 @Composable
 internal fun BleNameCard(current: String?, save: (String) -> Unit) {

@@ -36,7 +36,10 @@ object BoardZoom {
     fun startZoom(cellFitPx: Float, comfortPx: Float, startPx: Float): Float =
         if (cellFitPx <= 0f || cellFitPx >= comfortPx) 1f else (startPx / cellFitPx).coerceIn(1f, MAX_ZOOM)
 
-    /** The zoom a double tap or a tap on a small square goes to: [startZoom], and at least [minZoom]. */
+    /**
+     * The zoom a double tap or a tap on a small square goes to: [start] raised to at least [minZoom], then capped at
+     * [MAX_ZOOM].
+     */
     fun zoomedLevel(start: Float, minZoom: Float = 2f) = max(start, minZoom).coerceAtMost(MAX_ZOOM)
 
     /** A double tap: back to fit when zoomed in, else to [level]. */
@@ -68,7 +71,10 @@ object BoardZoom {
         return 0f
     }
 
-    /** True when a square is under the comfortable size, so a tap should zoom in to it first. */
+    /**
+     * True when a square at this zoom is more than half a pixel under [comfortPx] and the zoom is still more than
+     * 0.01 below [MAX_ZOOM].
+     */
     fun tooSmall(cellFitPx: Float, zoom: Float, comfortPx: Float) = cellFitPx * zoom < comfortPx - 0.5f && zoom < MAX_ZOOM - 0.01f
 
     /** True when the board point (fx, fy) is inside the viewport at this zoom and pan. */

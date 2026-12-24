@@ -18,7 +18,10 @@ object MapCluster {
     /** One pin ([ids] has one entry, at its own place) or a bubble at the middle of several. */
     data class Marker(val x: Float, val y: Float, val ids: List<String>)
 
-    /** No member of a bubble is farther from it than this many pin widths. */
+    /**
+     * Two bubbles are joined only when every member of the joined bubble stays within this many pin widths of its
+     * middle.
+     */
     const val REACH = 1.5f
 
     /** [gap] is the width of a pin: two pins closer than that, both ways, would cover each other. */

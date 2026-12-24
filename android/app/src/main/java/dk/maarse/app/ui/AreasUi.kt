@@ -45,7 +45,7 @@ fun areaTitle(scope: String): String = when (scope) {
     else -> Areas.titleKey(scope).let { if (it == scope) scope else tr(it) }
 }
 
-/** The area chip in a channel header. MeshCore uses the violet marker colour. */
+/** A chip with the area's title and a drop-down arrow. MeshCore uses the violet marker colour. */
 @Composable
 fun AreaChip(scope: String, meshcore: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val bg = if (meshcore) Mc.container else MaterialTheme.colorScheme.surfaceContainerHigh

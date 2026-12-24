@@ -88,7 +88,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "maarse.db", null, 2) {
         db.execSQL("CREATE TABLE channel (addr TEXT PRIMARY KEY, name TEXT NOT NULL)")
     }
 
-    /** Adds the attachment columns to a version 1 database. */
+    /** Adds the attachment columns to a database older than version 2. */
     override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
         if (old < 2) {
             db.execSQL("ALTER TABLE msg ADD COLUMN file TEXT")
@@ -482,8 +482,8 @@ object ChatMarks {
     fun isMuted(conv: String) = mutedUntil(conv) > 0
 
     /**
-     * Safety messages that a mute must never hide: the Are you OK? alarm, the emergency message and its channel.
-     * They are recognised by their start, in English and in the language of this phone.
+     * Safety messages that a mute must never hide, recognised by their start: "ALARM:", "EMERGENCY!" or "NØD!",
+     * ignoring case.
      */
     fun isUrgent(text: String): Boolean {
         val t = text.trimStart()

@@ -354,7 +354,11 @@ private fun StatePill(alarm: Boolean, text: String) {
     }
 }
 
-/** One sensor as a card: name, state and age, the leading value, the alarm or quiet text, else the last 24 hours. */
+/**
+ * One sensor as a card: name, state and age, the leading value unless the sensor is quiet, and the alarm text when
+ * there is one. A quiet sensor without an alarm gets a note; otherwise a small graph of the last 24 hours is shown
+ * when there are readings.
+ */
 @Composable
 private fun SensorCard(s: SensorInfo, onClick: () -> Unit) {
     val pal = Palette.c
@@ -808,8 +812,7 @@ private fun SensorPowerStep(onUsb: () -> Unit) {
 
 /**
  * First setup of a new board over USB, from the phone: plug the board in, choose it when there are several, claim it.
- * The claim is the same as the computer does (see [SensorUsbClaim]); the radio the phone itself uses is never offered.
- * [onDone] leads on to the sensor guide.
+ * [onDone] leads on once the board is claimed.
  */
 @Composable
 fun SensorUsbScreen(onBack: (() -> Unit)? = null, onDone: (() -> Unit)? = onBack) {
@@ -946,7 +949,10 @@ private fun sendNow(d: SensorDesign, ctx: android.content.Context, scope: kotlin
     scope.launch { Sensors.sendUsb(ctx, device) }
 }
 
-/** "✓ Fits on the sensor" with the numbers; always visible at the bottom of the designer. */
+/**
+ * The bar that says whether the design fits on the sensor: it fits (with the numbers in the Advanced view), it does
+ * not fit yet (with the reason) or it is being checked.
+ */
 @Composable
 private fun FitBar(d: SensorDesign, @Suppress("UNUSED_PARAMETER") rev: Int) {
     // Reads the revision itself, so the bar follows the check even when its parent did not redraw.
@@ -1121,7 +1127,10 @@ private fun SetupStep(setup: JSONObject, board: String, note: String, @Suppress(
     }
 }
 
-/** Step 2: the rules as sentences, the host's "went quiet" rule, templates and the share link. */
+/**
+ * The rules step: the rules as sentences with a switch each, adding a rule, the host's "went quiet" rule and the
+ * template choice.
+ */
 @Composable
 private fun RulesStep(setup: JSONObject, @Suppress("UNUSED_PARAMETER") rev: Int, open: (String) -> Unit, onRule: (Int) -> Unit) {
     val rules = setup.getJSONArray("rules").objs()
@@ -1607,7 +1616,10 @@ private fun ThresholdSheet(title: String, value: Double, unit: String, clear: Do
     }
 }
 
-/** The page of one rule: its trigger, what it compares and what it then does, each row changed through a dialog. */
+/**
+ * The page of one rule: its name and on switch, its trigger and what it compares, and what it then does. Trigger
+ * values are picked in dialogs.
+ */
 @Composable
 fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
     Sensors.rev.collectAsState().value

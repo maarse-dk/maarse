@@ -41,11 +41,12 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * The history graph of one reading, built like the PC client's: values on the left, time along the bottom,
- * the highest and lowest point marked, and a read-out of the point under the finger. One finger reads
- * (a vertical drag still scrolls the page), two fingers zoom and move along the time axis.
+ * The history graph of one reading: values on the left, time along the bottom, the highest and lowest point marked,
+ * and a read-out of the point under the finger. One finger reads (a vertical drag still scrolls the page), two
+ * fingers zoom and move along the time axis.
  *
- * `points` are (seconds since 1970, value); `from`/`to` are the whole period; `fmt` writes a value with its unit.
+ * `points` are (seconds since 1970, value); `from`/`to` are the whole period; `fmt` writes a value, and `unit` is
+ * added after it.
  */
 @Composable
 internal fun SensorHistoryChart(

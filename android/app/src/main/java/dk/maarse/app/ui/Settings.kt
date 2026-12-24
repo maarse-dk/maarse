@@ -294,7 +294,10 @@ internal fun BleSection() {
     BleNameCard(bleName) { Node.bleName.value = null; Node.send(Cmd.setBleName(it)); Node.send(Cmd.getBleName()) }
 }
 
-/** Two fields for a new Bluetooth code; `save` is called when both hold the same acceptable code. */
+/**
+ * The two fields for a new Bluetooth code and why the last try was refused; [value] gives the code when both fields
+ * hold the same acceptable one.
+ */
 internal class CodeInput {
     var one by mutableStateOf("")
     var two by mutableStateOf("")
@@ -348,8 +351,10 @@ internal fun BleCodeCard(own: Boolean?, send: (Int) -> Unit) {
     }
 }
 
-/** A radio over Bluetooth still has the factory code: the person chooses their own now. The radio does nothing else
- *  until then. Shown over whatever screen is open. */
+/**
+ * Shown while a radio still has the factory Bluetooth code, over whatever screen is open: asks for a new 6-digit
+ * code, or "Later".
+ */
 @Composable
 internal fun OwnCodeDialog() {
     val needed by Node.codeNeeded.collectAsState()
@@ -430,7 +435,7 @@ internal fun roleSummary(): String {
     }
 }
 
-/** What a node in role Auto does right now; null for other roles. [now] is stat 8, sent only in role Auto. */
+/** What a node in role Auto does right now, from [now]; null for other roles or other values. */
 internal fun autoNow(role: Int?, now: Int?): String? = if (role != 4) null else when (now) {
     0 -> "right now a client (a repeater is near)"
     2 -> "right now a relay (no repeater near, or a neighbor needs it)"
@@ -460,11 +465,12 @@ private fun setHostRole(ctx: Context, server: Boolean, role: String) {
 
 // ---------- the phone's own maarse-host ----------
 
-/** HEADING starts a group (label = title; flag is "" or the status key), MORE hides the fields after it until the person asks. */
+/** The kinds of entry in the host settings lists: input fields, a HEADING that starts a group and a MORE marker. */
 private enum class Kind { BOOL, BOOL_OFF, TEXT, LIST, SECRET, SELECT, HEADING, MORE }
 /** One setting of the phone's host: its flag, kind, label, help and choices. */
 private data class Field(val flag: String, val kind: Kind, val label: String, val help: String = "", val choices: List<Pair<String, String>> = emptyList())
 
+/** The settings fields of the phone's host as a flat list, where a heading field starts each group. */
 private val HOST_FIELDS = listOf(
     // The groups of the mockup's "Internet and sharing": Backbone, Post office, Sharing, Announcing and history, Trust.
     Field("backbone", Kind.HEADING, "Backbone"),
@@ -703,7 +709,10 @@ internal fun gatewayOn(ctx: Context, key: String): Boolean = when (key) {
 /** The host's live status of one gateway (connected or not), or null when it does not say. */
 internal fun gatewayConnected(s: org.json.JSONObject?, key: String): Boolean? = s?.optJSONObject(key)?.let { if (it.has("connected")) it.optBoolean("connected") else null }
 
-/** One plain sentence about a gateway, from the host's status (null = nothing to say). */
+/**
+ * What the host's status says about APRS or the satellite link, in plain words; null for other groups or without a
+ * status.
+ */
 private fun gatewayStatus(key: String, s: org.json.JSONObject?): String? {
     // The host reports APRS and the satellite link; the other groups have no status of their own.
     if (s == null || key !in setOf("aprs", "satellite")) return null
@@ -748,7 +757,10 @@ internal fun AppSection() {
     }
 }
 
-/** ATAK on this phone (see [AtakBridge]). It lives in the app's own settings because it needs no radio connection. */
+/**
+ * ATAK on this phone (see [AtakBridge]): the switch, what has been sent and received, how to set ATAK up and, in the
+ * Advanced view, the port settings.
+ */
 @Composable
 internal fun AtakSection() {
     val atak by AtakBridge.state.collectAsState()
@@ -806,7 +818,7 @@ internal fun BackgroundRow(last: Boolean = false) {
 /** The names of the choices in the Language row: Automatic (the device's language), English, or a language file. */
 private fun languageOptions() = listOf(I18n.AUTO to tr("Automatic (device language)"), "en" to "English") + I18n.languages.map { it.code to it.name }
 
-/** Language as a row of the Me screen: the current choice on the right, a menu to change it. */
+/** A row that shows the chosen language on the right, with a menu to change it. */
 @Composable
 internal fun LanguageRow(last: Boolean = false, leading: (@Composable () -> Unit)? = null) {
     val ctx = LocalContext.current

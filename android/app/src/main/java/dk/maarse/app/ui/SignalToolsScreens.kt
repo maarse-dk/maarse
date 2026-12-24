@@ -351,8 +351,8 @@ private fun summaryText(s: SignalRules.Summary): String {
 }
 
 /**
- * The range walk tool: walks or drives away from a repeater, marks on a map where it was reached, and saves or exports
- * the walk.
+ * The range walk tool: walks or drives away from a repeater, marks on a map where it was reached, and saves or
+ * exports the walk.
  */
 @Composable
 fun RangeWalkPage() {

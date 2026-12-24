@@ -36,7 +36,7 @@ import dk.maarse.app.NodeEntry
 /** "1 link", "2 links", in the person's language (the language files hold "{0} link" and "{0} links"). */
 fun plural(n: Int, one: String, many: String = one + "s") = tr("{0} " + if (n == 1) one else many, n)
 
-/** "3 hops", "1 hop", "Nearby". */
+/** [hopsPlain] for a known hop count, else null. */
 fun hopsText(h: Int?): String? = h?.let { hopsPlain(it, SettingsView.advanced) }
 
 /** Plain words for the number of stops: "direct", "via 1 other", "via 3 others"; the Advanced view keeps "3 hops". */
@@ -47,7 +47,7 @@ fun hopsPlain(h: Int, advanced: Boolean = SettingsView.advanced): String =
 /** The signal strength as a word (Good / Fair / Weak) from the signal-to-noise ratio in dB. */
 fun signalWord(snr: Int): String = when { snr >= 4 -> "Good"; snr > -8 -> "Fair"; else -> "Weak" }
 
-/** The sensor colour: teal. Red is alarm, amber is quiet, green is fine. */
+/** The sensor colour, teal, and its container, for the light or dark theme. */
 object SensorColors {
     private val light = Color(0xFF1A7F86)
     private val dark = Color(0xFF5CC8D0)
@@ -63,7 +63,10 @@ fun ChipRow(items: List<String>, selected: Int, onSelect: (Int) -> Unit, violet:
     }
 }
 
-/** "5 min ago", "2 h ago" from a time in epoch seconds (MeshCore) or milliseconds. */
+/**
+ * The age of a time in epoch milliseconds in fixed English words ("just now", "5 min ago", "2 h ago"), "not heard
+ * yet" for 0 or less.
+ */
 fun agoText(ms: Long): String {
     if (ms <= 0) return "not heard yet"
     val s = (System.currentTimeMillis() - ms) / 1000
@@ -79,10 +82,8 @@ fun agoText(ms: Long): String {
 enum class NodeKind { PERSON, REPEATER, UNKNOWN }
 
 /**
- * What a Må:rse node is, from its announce (app-data role byte 0x06 and person claim 0x08):
- * a client role or a person claim is a person (a phone or a radio someone carries), a repeater,
- * relay or anchor role is a repeater, and without either the kind is unknown (shown as "Node").
- * Note: the role is the routing role, so a host on a PC announces as repeater or anchor too.
+ * What a Må:rse node is: a person when the person flag is set or the role is 0, a repeater for roles 1 to 3, else
+ * unknown.
  */
 fun kindOf(n: NodeEntry): NodeKind = when {
     n.person || n.role == 0 -> NodeKind.PERSON
@@ -99,7 +100,7 @@ fun isPerson(n: NodeEntry): Boolean = kindOf(n) == NodeKind.PERSON
 /** Signal in dB to a node we hear directly, from the neighbour list (null when not a neighbour). */
 fun snrOf(addr: String): Int? = Node.neighbors.value.firstOrNull { addr.startsWith(it.prefix) }?.snr
 
-/** The MeshCore actions of a header: Advert and Scan now, shown when a MeshCore radio is connected. */
+/** The MeshCore actions "Advert" and "Scan now". Advert asks whether to send a zero-hop or a flood advert. */
 @Composable
 fun MeshCoreActions(modifier: Modifier = Modifier) {
     val mc by Node.meshcoreAccess.collectAsState()

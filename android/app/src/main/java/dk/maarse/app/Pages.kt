@@ -58,11 +58,13 @@ object Pages {
     var loading = false; private set
     /** Size (compressed) and time of the page shown. */
     var pageBytes = 0; private set
+    /** When the last page finished arriving, in milliseconds. */
     var pageAt = 0L; private set
     /** Recently visited pages, newest first (url, title). */
     val recent = ArrayList<Pair<Url, String>>()
     private val cache = LinkedHashMap<String, String>()
     private val pics = HashMap<String, Pic>()
+    /** Keys of the pages and pictures that have been asked for and are still waited on. */
     private val waits = HashSet<String>()
     private val files = HashMap<Long, InFile>()
     /** Nodes reached over LoRa (pictures then wait for a tap). */

@@ -8,9 +8,8 @@ import java.util.TimeZone
 /**
  * Cursor on Target (CoT), the XML that ATAK speaks, translated to and from Må:rse.
  *
- * Only what matters crosses over: a contact's name, its position and the text of a direct message. CoT is never
- * carried over LoRa (an event is 400-600 bytes as XML); it is built here on the phone for ATAK and read here from ATAK.
- * This file is pure (no Android, no sockets) so it can be tested; the sockets are in [AtakBridge].
+ * Contacts, their positions, direct messages and objects (markers, routes, drawings) cross over. This file is pure
+ * (no Android, no sockets) so it can be tested; the sockets are in [AtakBridge].
  */
 object Cot {
     const val UID_PREFIX = "MAARSE-"
@@ -52,8 +51,7 @@ object Cot {
 
     /**
      * A contact on ATAK's map. [lat] and [lon] null (or 0/0) make a contact without a position: it still appears in
-     * ATAK's contact list, so it can be written to. [endpoint] is where ATAK sends chat for this contact
-     * (`host:port:udp`).
+     * ATAK's contact list, so it can be written to. [endpoint] is written as the contact's endpoint.
      */
     fun position(addr: String, callsign: String, lat: Double?, lon: Double?, role: Int?, endpoint: String, nowMs: Long, staleMs: Long = 15 * 60_000L): String {
         val has = lat != null && lon != null && !(lat == 0.0 && lon == 0.0)
@@ -168,7 +166,7 @@ object Cot {
     const val MAX_OBJECT = 48 * 1024
 
     private val OBJECT_TYPES = listOf("a-", "b-m-", "b-i-", "b-r-", "u-d-", "u-rb-", "u-r-")
-    /** Detail elements that make ATAK fetch or send something by itself; never passed on. */
+    /** Matches the detail elements that [sanitizeObject] cuts out of a received object. */
     private val DANGEROUS_DETAIL = Regex("""<(fileshare|marti|ackrequest|__video|__serverdestination|__geofence|attachment_list|sensor)\b[^>]*?(/>|>.*?</\1>)""", RegexOption.DOT_MATCHES_ALL)
 
     /** The event's uid and type if it is an object to carry, else null. Contacts and people are not objects. */
@@ -220,10 +218,9 @@ object Cot {
     // ---------- one loopback address per contact ----------
 
     /**
-     * ATAK's chat and "Send" go to a contact's endpoint, and a marker sent that way carries no name of the receiver.
-     * Every contact therefore gets its own loopback address (127.0.n.m, all of 127/8 is this phone), and the bridge
-     * reads which address ATAK connected to. 127.0.0.1 is kept for ATAK's output (broadcast). Stable: the same contact
-     * gets the same address as long as the set of contacts does not collide.
+     * Every contact gets its own loopback address (127.0.n.m, all of 127/8 is this phone), and the bridge reads which
+     * address ATAK connected to. 127.0.0.1 is kept for ATAK's output (broadcast). Stable: the same contact gets the
+     * same address as long as the set of contacts does not collide.
      */
     fun contactHosts(addrs: Collection<String>): Map<String, String> {
         val used = HashSet<Int>()

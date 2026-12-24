@@ -99,7 +99,7 @@ enum class MePage(val title: String) {
     APRS("APRS (amateur radio)"), MQTT("MQTT / Home Assistant"), SATELLITE("Satellite link"), CAR("Android Auto"), BACKUP("Backup and restore"), OFFLINE_MAP("Offline map"),
 }
 
-/** The guides that are a screen of their own. More move here with stage 4 of the migration plan. */
+/** The guides that are a screen of their own. */
 enum class GuideId { CHANNEL }
 
 sealed interface Screen {
@@ -117,12 +117,13 @@ sealed interface Screen {
     /** The top of the You place. */
     data object Me : Screen
     data class Page(val page: MePage) : Screen
+    /** The screen of one network sub-page. */
     data class Net(val page: NetPage) : Screen
     data object Welcome : Screen
     data object WelcomeAccount : Screen
     data object WelcomeShare : Screen
     data object WelcomeRadio : Screen
-    /** Sensors (Nodes > Sensors): one sensor, the start page, the designer, a rule and the test-and-send page. */
+    /** The screen of one sensor, by its node. */
     data class Sensor(val node: String) : Screen
     data object SensorStart : Screen
     data object SensorDesign : Screen

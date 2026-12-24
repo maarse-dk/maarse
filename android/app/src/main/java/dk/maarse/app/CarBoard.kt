@@ -10,10 +10,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/**
- * A page of numbers and pictures drawn on the car's surface in place of the map: the experimental tools. Drawing
- * it ourselves keeps the car's limits on lists and on how often a list may change out of the way.
- */
+/** A page of numbers and pictures drawn on the car's surface in place of the map: the experimental tools. */
 class CarBoard(
     val title: String,
     val rows: List<Row> = emptyList(),
@@ -197,7 +194,10 @@ class CarBoard(
             }
         }
 
-        /** The satellites as seen looking up: north at the top, the middle straight above. */
+        /**
+         * The satellites on a round sky plot: north at the top, east to the right, an elevation of 90 degrees in the
+         * middle and 0 at the rim; those in use are drawn in the strong colour.
+         */
         fun sky(satellites: List<GpsSat>): Painter.(RectF) -> Unit = { box ->
             val cx = box.centerX()
             val cy = box.centerY()

@@ -24,6 +24,7 @@ import java.util.concurrent.LinkedBlockingQueue
  */
 object UsbRadio {
     const val PREFIX = "usb:"
+    /** Action name of the USB permission broadcast. */
     private const val ACTION_PERMISSION = "dk.maarse.app.USB_PERMISSION"
 
     /** Whether a stored address names a USB radio. */

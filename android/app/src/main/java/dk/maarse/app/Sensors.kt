@@ -12,13 +12,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Sensor nodes (Nodes > Sensors), the app's side of `docs/sensors.md`. The
- * host (the phone's own node, or your home computer) keeps the readings and
- * does the work for the designer: it turns the setup JSON into the recipe the
- * sensor runs, checks it and runs it on a simulated day. The web client does
- * the same through the same HTTP API (maarse-host/src/sensors.rs).
- */
+/** One channel of a sensor: its number, kind, name, unit, latest value and time. */
 data class SensorChan(val chan: Int, val kind: Int, val name: String, val unit: String, val value: Double?, val t: Long = 0)
 /** A switch of a sensor (a relay, a lamp). [on] is what the sensor last reported; [waiting] means a command has not been confirmed yet. */
 data class SensorOutput(
@@ -52,7 +46,7 @@ class SensorDesign(var node: String?, var setup: JSONObject) {
 /** A ready made setup offered in the designer. */
 class SensorTemplate(val key: String, val title: String, val text: String, val json: String)
 
-/** The app's state and actions for sensor nodes: the list, the designer, sending and owners. */
+/** The app's state and actions for sensor nodes (`docs/sensors.md`): the list, the designer, sending and owners. */
 object Sensors {
     private val main = Handler(Looper.getMainLooper())
     private val http by lazy { OkHttpClient() }
@@ -82,6 +76,7 @@ object Sensors {
     /** True while a send over USB is running. */
     val sending = MutableStateFlow(false)
     private var debounce: Runnable? = null
+    /** Number of the latest designer change; an answer to an older one is dropped. */
     private var busy = 0
 
     /** The boards and sensors the host offers (GET /api/sensors/catalog): the same list the web client draws its pickers from. */
@@ -350,7 +345,7 @@ object Sensors {
         call("POST", "/api/sensors/output", o.toString()) { r -> done(r.exceptionOrNull()?.message); refresh() }
     }
 
-    /** The alarm is read (a mailbox alarm never clears by itself). */
+    /** Tells the host that the alarm of [node] has been read, then reloads the list. */
     fun dismiss(node: String) = call("POST", "/api/sensors/dismiss", JSONObject().put("node", node).toString()) { refresh() }
 
     /** Has the host forget a sensor and reloads the list. */

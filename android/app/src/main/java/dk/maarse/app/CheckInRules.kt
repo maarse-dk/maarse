@@ -82,7 +82,7 @@ object CheckInRules {
         }
     }
 
-    /** A message status that says the other side (or a post office) has it. */
+    /** True for the message statuses "delivered", "mailbox" and "carried". */
     fun arrived(status: String) = status == "delivered" || status == "mailbox" || status == "carried"
     /** A message status that says it will still go out by itself. */
     fun onItsWay(status: String) = status == "queued" || status == "held"
@@ -112,7 +112,7 @@ object CheckInRules {
     /** The message that takes back an alarm. */
     fun clearText() = tr("I am OK after all. Please ignore the alarm.")
 
-    /** The alarm: since when there is no answer, and the last known position with its time. Short enough for one radio message. */
+    /** The alarm: since when there is no answer, and the last known position with its time. */
     fun alarmText(t: Trip, now: Long): String {
         val since = clock(t.answeredAt, now)
         val p = t.pos ?: return tr("ALARM: no answer to Are you OK? since {0}. Please check on me. My position is not known.", since)

@@ -196,8 +196,9 @@ fun OkGuide(onClose: () -> Unit) {
 private enum class WarStep { WHAT, EQUIPMENT, SHARING, READY }
 
 /**
- * The empty state of Wardriving: a card that opens "Your first wardriving trip". With an equipment entered or a
- * trip driven already, it is the row "Run the guide again". [onStart] starts the trip (the page's own start button).
+ * A row that opens the guide "Your first wardriving trip". With an equipment entered or the guide marked done, its
+ * title is "Run the guide again". [onStart] starts the trip; [onClosed] is called when the guide is closed or starts
+ * the trip.
  */
 @Composable
 fun WarFirstTripRow(onStart: () -> Unit, onClosed: () -> Unit = {}) {

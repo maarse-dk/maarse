@@ -154,7 +154,7 @@ object CarMap {
      */
     fun warDriving(mode: Mode, modem: Boolean) = coverageTrusted(mode) || (mode == Mode.PHONE && modem)
 
-    /** The overlays the car's "Show on the map" list offers. */
+    /** The kinds of overlay on the car's map. */
     enum class Overlay { SHARED, WAR_DRIVING, ROUTE }
 
     /** Only the rows that can work: wardriving where the car can drive it, the route only while that layer is on. */

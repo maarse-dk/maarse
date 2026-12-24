@@ -106,7 +106,7 @@ import dk.maarse.app.Node
 import dk.maarse.app.Pages
 import dk.maarse.app.tr
 
-/** A star that adds a user ('u') or a node's pages ('p') to the favourites. */
+/** A star that toggles the favourite of [kind] for [addr]. */
 @Composable
 fun FavStar(kind: Char, addr: String) {
     Pages.version.collectAsState().value
@@ -120,7 +120,7 @@ fun FavStar(kind: Char, addr: String) {
 
 /** How the page browser is shown right now. Kept when the phone is turned. */
 object PageView {
-    /** Only the page: no bars of the app or the phone. */
+    /** Whether the page is shown full screen. */
     var full by mutableStateOf(false)
     /** The bar is away because the reader scrolls down. */
     var barHidden by mutableStateOf(false)
@@ -380,7 +380,7 @@ internal fun PageSendSheet(title: String, link: String, onClose: () -> Unit) {
     }
 }
 
-/** "LoRa" or "Net": how the page comes (pictures wait for a tap over LoRa). */
+/** A badge saying "LoRa" or "Net", each in its own colour. */
 @Composable
 private fun RouteBadge(lora: Boolean) {
     Text(if (lora) "LoRa" else "Net", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold,
@@ -468,7 +468,7 @@ private fun StartPage(@Suppress("UNUSED_PARAMETER") version: Int) {
     }
 }
 
-/** Whether Explore shows its search (the tab's big title steps aside for it). */
+/** Whether the page search is on. */
 object PagesSearchState { val on = mutableStateOf(false) }
 
 /** The host of a Page by name; null when only its address is known. */
@@ -565,7 +565,10 @@ private fun PageActions(title: String, addr: String, onClose: () -> Unit) {
     if (send) PageSendSheet(title, link) { send = false; share = false; onClose() }
 }
 
-/** Search in Pages: by title and host; an address opens at once. Empty, it shows the Pages visited last. */
+/**
+ * Search in Pages: filters the favourite and sharing Pages by name and address; a typed address gets a row that opens
+ * it. Empty, it shows the Pages visited last.
+ */
 @Composable
 private fun PagesSearch(name: (String) -> String, onBack: () -> Unit) {
     androidx.activity.compose.BackHandler(onBack = onBack)
@@ -643,6 +646,7 @@ fun PagesSettingsPage() {
         onConfirm = { Pages.recent.clear(); Pages.version.value++; clear = false }, onDismiss = { clear = false })
 }
 
+/** A picture line: caption, source and an optional style word, where "!" marks a forced style. */
 private val PIC_LINE = Regex("""^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"(grey|dots|colour|color)(!?)")?\)\s*$""")
 
 /** One block of a page, parsed from the markup. */
@@ -676,7 +680,7 @@ private val CENTRE = Regex("""^->\s*(.*?)\s*<-\s*$""")
 /** A quote line; `>!colour` starts a coloured box (callout). */
 private val QUOTE = Regex("""^>(?:!([a-z]+)(?=\s|$))?\s?(.*)$""")
 
-/** Page colours: text colour and soft background, light and dark (the web client's --pf-* and --pb-*). */
+/** Page colours: text colour and soft background, light and dark. */
 private class PageColour(val fgLight: Long, val bgLight: Long, val fgDark: Long, val bgDark: Long)
 private val PAGE_COLOURS = mapOf(
     "red" to PageColour(0xFFB3261E, 0xFFFBDAD6, 0xFFFF8A80, 0xFF4A1D1A),
@@ -692,7 +696,7 @@ private fun pageColour(name: String?): PageColour? = PAGE_COLOURS[if (name == "g
 
 /** Splits pipe-table lines into a header (when the second row is `|---|:--:|`), alignments and rows. */
 internal fun parseTable(lines: List<String>): Block.Table {
-    /** The cells of one pipe-table line, with `\ */
+    /** The cells of one pipe-table line, with `\|` kept as a pipe. */
     fun cells(l: String): List<String> {
         var s = l.trim().removePrefix("|")
         if (s.endsWith("|") && !s.endsWith("\\|")) s = s.dropLast(1)
@@ -877,9 +881,10 @@ internal fun CodeBlock(t: String) {
     }
 }
 
-/** Inline markup: `code`, **bold**, ~~struck~~, *italic*, {red:colour}, {!red:highlight}
- *  and [text](link). Bold, struck, italic and colour may hold other inline markup;
- *  an unknown colour is plain text. The same rules as the web client's pageInline. */
+/**
+ * Inline markup: `code`, **bold**, ~~struck~~, *italic*, {red:colour}, {!red:highlight} and [text](link). Bold,
+ * struck, italic and colour may hold other inline markup; an unknown colour is plain text.
+ */
 private val INLINE = Regex("""`([^`]+)`|\*\*(.+?)\*\*|~~(.+?)~~|\*([^*\s](?:[^*]*[^*\s])?)\*|\{(!?)([a-z]+):([^{}]+)\}|\[([^\]]+)\]\(([^)\s]+)\)""")
 private val LINK_OUT = Regex("^https?://", RegexOption.IGNORE_CASE)
 
@@ -931,7 +936,7 @@ private fun Inline(text: String, base: Pages.Url, style: androidx.compose.ui.tex
     RawText(s, modifier, style = style, fontWeight = if (bold) FontWeight.SemiBold else null, textAlign = align)
 }
 
-/** The copies of a picture a reader can choose (the host makes them all). */
+/** The copies of a picture a reader can choose. */
 private data class PicChoice(val id: String, val name: String, val note: String, val time: String, val net: Boolean = false)
 private val PIC_CHOICES = listOf(
     PicChoice("_fdots", "Dots", "1–3 KB, sharp for drawings", "about 15 s"),
@@ -953,11 +958,12 @@ private fun preview(hint: String): Preview? {
     return Preview(m.groupValues[1].toInt(), m.groupValues[2].toInt(), (0 until 12).map { Color(nib[it * 3] * 17, nib[it * 3 + 1] * 17, nib[it * 3 + 2] * 17) })
 }
 
-/** A picture on a page. The frame has the picture's own shape (from the
- *  host's preview) and shows the blurred preview at once; the best copy that
- *  has come is drawn over it, and while another comes a progress bar lies on
- *  top. A tap opens a menu: which copy to fetch, or full screen. Nothing is
- *  fetched until the reader picks a copy. The layout never changes, so nothing on the page moves. */
+/**
+ * A picture on a page. The frame takes its shape from the preview hint in [words] (else 3:2) and shows the blurred
+ * preview at once; the best copy that has come is drawn over it, and while another comes a progress bar lies on top.
+ * A tap opens a menu: which copy to fetch, or full screen. With [forced] there is no choice: a tap fetches the
+ * picture, or shows it full screen once it has come.
+ */
 @Composable
 internal fun Picture(caption: String, src: String, style: String, base: Pages.Url, @Suppress("UNUSED_PARAMETER") version: Int, forced: Boolean = false, words: String = "") {
     Pages.version.collectAsState().value

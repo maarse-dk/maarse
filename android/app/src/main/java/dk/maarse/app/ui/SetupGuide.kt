@@ -494,7 +494,8 @@ private fun OwnerStep(g: Guide) {
 }
 
 /**
- * The regions step: preselects the region of the chosen place until the person touches the chips, at most 8 regions.
+ * The regions step: preselects the region found for the chosen place until the person touches the chips. A region
+ * typed by hand is added only while fewer than 8 are selected.
  */
 @Composable
 private fun RegionStep(g: Guide) {
@@ -575,7 +576,10 @@ private fun SgChecks(g: Guide) = GuideChecks(g.items.map { Triple(it.text, it.st
 @Composable
 private fun SgBig(mark: String, bad: Boolean, title: String, sub: String) = GuideResult(!bad, title, sub)
 
-/** Wi-Fi networks this phone sees (2.4 GHz first); empty without the location permission. */
+/**
+ * The Wi-Fi step: up to 8 networks this phone sees, strongest first and 5 GHz ones not selectable, fields for name
+ * and password, and the server address under Advanced.
+ */
 @Composable
 private fun WifiStep(g: Guide, wifi: dk.maarse.app.Ev.Wifi?) {
     val ctx = LocalContext.current
@@ -621,7 +625,7 @@ private fun WifiStep(g: Guide, wifi: dk.maarse.app.Ev.Wifi?) {
     }
 }
 
-// ---- the small map of Denmark: the region borders as an outline, a tap puts the pin (same drawing as the web client) ----
+/** Western edge (longitude) of the small map of Denmark, where the region borders are drawn as an outline and a tap puts the pin. */
 private const val MAP_LON0 = 7.9
 private const val MAP_LON1 = 15.3
 private const val MAP_LAT0 = 54.5
@@ -677,10 +681,10 @@ private fun DenmarkMap(g: Guide, modifier: Modifier = Modifier.fillMaxWidth().as
 
 
 /**
- * The street map of the place step: the app's own map component (MapBackground through rememberPhoneTiles, the same as the Map
- * tab), so the same source: the downloaded map file if there is one, else OpenFreeMap over the internet (that server sees
- * this phone's address and the area on screen). Pinch and double-tap zoom come with the map view; + and - buttons are added.
- * Without a map (no internet and no file, or the online map turned off) the outline of Denmark stays, and a hint says so.
+ * The street map of the place step: the app's own map component (MapBackground through rememberPhoneTiles, the same
+ * as the Map tab), so the same source: the downloaded map file if there is one, else OpenFreeMap over the internet
+ * (that server sees this phone's address and the area on screen). Without a map (no internet and no file, or the
+ * online map turned off) the outline of Denmark stays, and a hint says so.
  */
 @Composable
 private fun PlaceMap(g: Guide) {
@@ -801,7 +805,11 @@ private fun planOf(g: Guide): Plan {
 /** True when an event of this type arrived at or after the time. */
 private fun seenSince(type: Class<*>, t0: Long) = (Node.seen[type.simpleName] ?: 0L) >= t0
 
-/** The values the radio reports after the setup, against what was sent. Only answers that came after [t0] count. */
+/**
+ * What differs between what the radio reports and what was sent. Name, owner, antenna, place, regions, administrators
+ * and Bluetooth code count only when a report came at or after [t0]; role and Wi-Fi are read from the last known
+ * values.
+ */
 private fun check(p: Plan, g: Guide, t0: Long, wifi: Boolean, off: Boolean): List<String> {
     val wrong = mutableListOf<String>()
     if (!seenSince(Ev.Name::class.java, t0) || Node.me.value?.name?.trim() != p.name) wrong.add(tr("the name"))

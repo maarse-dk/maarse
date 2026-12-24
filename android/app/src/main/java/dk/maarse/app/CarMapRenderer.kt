@@ -96,7 +96,7 @@ object CarMapRenderer {
             canvas.drawColor(c.ground)
             // The grid: one square is as wide as the scale bar.
             paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(1f); paint.color = c.grid
-            /** The first grid line at or before pixel 0, for a grid through [origin]. */
+            /** The first grid line at or after pixel 0, for a grid through [origin] with lines [stepPx] apart. */
             fun first(origin: Float) = origin - floor(origin / stepPx) * stepPx
             var x = first(view.x(floor(view.center.lon)))
             while (x < width) { canvas.drawLine(x, 0f, x, height, paint); x += stepPx }

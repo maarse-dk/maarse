@@ -120,7 +120,7 @@ import org.json.JSONObject
 
 // The screens of the games; the same texts and steps as the web client's <games> section.
 
-/** What the chat calls the other player: the name, or "Unnamed · b9aa" for a bare address. */
+/** What the chat calls the other player: the node's label, made friendly by [friendlyName]. */
 private fun peerName(peer: String) = friendlyName(Node.label(peer))
 
 /** The one line a game message is shown as, in the chat and in the chat list: "You played in Tilewords". */
@@ -164,6 +164,7 @@ private fun rememberReducedMotion(): Boolean {
 /** Things the screens remember between redraws: the rack order a person chose, and the discs that already fell. */
 private object GameFx {
     val orders = HashMap<String, List<String>>()
+    /** Per game key, the last move seen on the four in a row board, so that only a new disc is animated. */
     val dropSeen = HashMap<String, Int>()
     val rolled = HashMap<String, String>()
     /** Back leaves a sub-mode of the open game (tile swap, promotion choice, blank letter) first; null when there is none. */
@@ -208,7 +209,7 @@ private val RPS_PATHS = mapOf(
     "s" to listOf("M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0", "M8 16 18 4M16 16 6 4"),
 )
 
-/** The game icons, 24 x 24 line drawings with one stroke weight (a "!" in front of a path fills it). The web client draws the same. */
+/** The game icons, 24 x 24 line drawings with one stroke weight (a "!" in front of a path fills it). */
 private val GAME_ICON_PATHS = mapOf(
     "chess" to listOf("M12 4a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 1 0 0-5.600z", "M9.500 11.500h5", "M10.500 11.500c0 3-1.600 4-2.500 7.500h8c-.9-3.500-2.500-4.500-2.500-7.500", "M6.500 20h11"),
     "four" to listOf("M3.800 7a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0", "M13.800 7a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0", "M3.800 17a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0", "M13.800 17a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0",
@@ -224,7 +225,7 @@ private fun parseIcon(d: String) = PathParser().parsePathString(d.removePrefix("
 private val rpsPaths: Map<String, List<Path>> by lazy { RPS_PATHS.mapValues { e -> e.value.map { PathParser().parsePathString(it).toPath() } } }
 private val gameIconPaths: Map<String, List<Pair<Path, Boolean>>> by lazy { GAME_ICON_PATHS.mapValues { e -> e.value.map(::parseIcon) } }
 
-/** The drawn hand of rock, paper or scissors (24 x 24 outline, like the PC client's). */
+/** The drawn hand of rock, paper or scissors (24 x 24 outline). */
 @Composable
 private fun RpsIcon(c: String, size: androidx.compose.ui.unit.Dp, color: Color) {
     val paths = rpsPaths[c] ?: return
@@ -429,7 +430,7 @@ fun GamePicker(peer: String, only: String? = null, onDone: () -> Unit, onStarted
     }
 }
 
-/** The fall of a disc: gravity, then two small bounces. */
+/** The fall of a disc: gravity, then three small bounces. */
 private val BounceEasing = androidx.compose.animation.core.Easing { x ->
     val n = 7.5625f; val d = 2.75f
     when {
@@ -609,7 +610,7 @@ private class PickUi {
     }
 }
 
-/** Colours of the games that are not in the Material scheme: premiums, chess squares and pieces. Same values as the web client's --gm-* tokens. */
+/** Colours of the games that are not in the Material scheme: premiums, chess squares and pieces. */
 private class GameTokens(
     val w3: Color, val w3t: Color, val w2: Color, val w2t: Color, val l3: Color, val l3t: Color, val l2: Color, val l2t: Color,
     val squareLight: Color, val squareDark: Color, val whiteEdge: Color, val blackEdge: Color,
@@ -626,7 +627,7 @@ private fun gameTokens() = if (isSystemInDarkTheme()) GameTokens(
     Color(0xFFE6EEE9), Color(0xFF9DBCAE), Color(0xFF2E3B35), Color(0xFF0F1513),
 )
 
-// The chess pieces are drawn for Må:rse (the web client draws the same shapes): a base, a body and a head per piece.
+/** The base part of a chess piece drawing, as an SVG path. */
 private const val PIECE_BASE = "M10 35h25a2.500 2.500 0 0 1 0 5H10a2.500 2.500 0 0 1 0-5z"
 private val PIECE_PARTS = mapOf(
     'p' to listOf(PIECE_BASE, "M17.500 22c0 6-2.500 9-4.500 13h19c-2-4-4.500-7-4.500-13z", "M15.250 19h14.500a1.750 1.750 0 0 1 0 3.500h-14.500a1.750 1.750 0 0 1 0-3.500z", "M22.500 8a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11z"),
@@ -1031,8 +1032,9 @@ private fun ColumnScope.BackgammonBoard(g: Game, board: JSONObject, can: Boolean
 }
 
 /**
- * Zoom and pan of a board, readable by whoever needs the screen position of a square. Zoom 1 is "fit" (the whole board is visible);
- * the pan is where the board's top-left corner is inside the viewport. The rules are in [BoardZoom] (unit tested).
+ * Zoom and pan of a board, readable by whoever needs the screen position of a square. Zoom 1 is "fit" (the whole
+ * board is visible); the pan is where the board's top-left corner is inside the viewport. The arithmetic is done by
+ * [BoardZoom].
  */
 internal class ZoomState {
     var zoom by mutableFloatStateOf(1f)
@@ -1110,9 +1112,9 @@ internal class ZoomState {
 }
 
 /**
- * The zoomable viewport of a board, the way Wordfeud does it: pinch to zoom (up to 3 x), drag to move with inertia, double tap to
- * toggle between fit and zoomed in; taps on the content still land where they are made. The board is a square of the viewport's
- * smaller side (zoom 1), kept inside the viewport; [state] holds the view for whoever needs the screen position of a square.
+ * The zoomable viewport of a board: pinch to zoom (within [BoardZoom]'s limit), drag to move with inertia, double tap
+ * to toggle between fit and zoomed in. The board is a square of the viewport's smaller side (zoom 1), kept inside the
+ * viewport; [state] holds the view for whoever needs the screen position of a square.
  */
 @Composable
 internal fun ZoomBox(modifier: Modifier, state: ZoomState = remember { ZoomState() }, content: @Composable () -> Unit) {

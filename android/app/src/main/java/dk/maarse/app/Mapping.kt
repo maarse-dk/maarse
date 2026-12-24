@@ -327,8 +327,9 @@ object Mapping {
     }
 
     /**
-     * Saves the current (or latest) trip's points as a table in the phone's Downloads folder. Returns the file
-     * name, or null if there is nothing to save or it could not be written.
+     * Saves the current (or latest) trip's points as a CSV file: in Download/Maarse from API level 29, else in the
+     * app's own external files folder. Returns the file name, or null if there is nothing to save or it could not be
+     * written.
      */
     fun save(context: Context): String? {
         val store = store(context)

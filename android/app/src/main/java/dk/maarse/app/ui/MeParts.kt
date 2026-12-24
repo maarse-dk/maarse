@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 
 /** Small building blocks shared by the Me screen and its pages (Me.kt, Settings.kt, SoundSettings.kt). */
 
-/** A group title for the MeshCore side: violet, with the small MeshCore tag and a plain-words note. */
+/** A group title in the MeshCore violet, with an optional plain-words note. */
 @Composable
 internal fun McGroupTitle(title: String = "MeshCore", note: String? = null) {
     Row(Modifier.padding(start = 28.dp, end = 16.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -37,7 +37,7 @@ internal fun McGroupTitle(title: String = "MeshCore", note: String? = null) {
     }
 }
 
-/** A row's icon on a square of its own colour, as in the You list of the common chat apps. */
+/** A white icon on a rounded square of [color]. */
 @Composable
 internal fun ColorIcon(icon: ImageVector, color: androidx.compose.ui.graphics.Color) {
     Box(Modifier.size(30.dp).clip(Radius.tile).background(color), contentAlignment = Alignment.Center) {
@@ -45,7 +45,7 @@ internal fun ColorIcon(icon: ImageVector, color: androidx.compose.ui.graphics.Co
     }
 }
 
-/** The round icon at the start of a Me row. `meshcore` tints it violet. */
+/** A small icon on a rounded tile at the start of a row. `meshcore` tints it violet. */
 @Composable
 internal fun RowIcon(icon: ImageVector, meshcore: Boolean = false) {
     Box(

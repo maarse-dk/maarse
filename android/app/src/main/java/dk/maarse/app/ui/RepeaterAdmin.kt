@@ -93,7 +93,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** Admin screen for a logged-in MeshCore repeater, room or sensor: status hero and the segments Overview, Radio, Neighbours, Advanced. */
-/** The look of the main app: the green accent for actions, red for errors. MeshCore is only marked with its small violet tag. */
+/** The accent colour of this screen: the theme's primary colour. */
 private val RAmber: Color @Composable get() = MaterialTheme.colorScheme.primary
 private val RAmberDark: Color @Composable get() = MaterialTheme.colorScheme.secondaryContainer
 private val RAmberText: Color @Composable get() = MaterialTheme.colorScheme.onPrimary
@@ -139,7 +139,10 @@ object Rep {
         } finally { busy-- }
     }
 
-    /** Binary request: "status", "telemetry" or "acl". */
+    /**
+     * Asks the repeater for [kind] through the backbone and waits for the data; a failure is returned as an "ERROR
+     * ..." text.
+     */
     suspend fun request(key: String, kind: String): String = lock.withLock {
         busy++
         try {
@@ -180,10 +183,10 @@ private fun duration(seconds: Long): String {
 
 // ------------------------------------------------------------------ The screen
 
-/** The segments of a logged-in MeshCore repeater, the same words and order as a Må:rse repeater and the PC client. */
+/** The segments of a logged-in MeshCore repeater's screen. */
 private val SEGMENTS = listOf("Overview", "Radio", "Neighbours", "Advanced")
 
-/** Which segment each tool lives in (docs/design/repeater-admin.md). Reboot and Log out are red buttons, not rows. */
+/** Which segment (an index into [SEGMENTS]) each tool lives in (docs/design/repeater-admin.md). */
 private val TOOL_SEGMENT = mapOf(
     "owner" to 0, "advert" to 0, "position" to 0, "clock" to 0, "telemetry" to 0, "version" to 0,
     "repeat" to 1, "network" to 1, "intervals" to 1, "regions" to 1,
@@ -612,7 +615,10 @@ private fun nameOf(prefix: String, mc: Node.MeshCoreAccess): String {
     return mc.nodes.firstOrNull { it.key.startsWith(p) }?.name?.ifEmpty { null } ?: (p.take(8) + "…")
 }
 
-/** The repeater's access list with a Remove button per user, and a form to add one by public key. */
+/**
+ * The repeater's access list and a form to add a user by public key. A user has a Remove button when the full key is
+ * known among the MeshCore nodes.
+ */
 @Composable
 private fun AccessPanel(key: String, mc: Node.MeshCoreAccess) {
     val scope = rememberCoroutineScope()

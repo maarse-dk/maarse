@@ -16,9 +16,8 @@ import androidx.compose.ui.unit.TextUnit
 import dk.maarse.app.tr
 
 /**
- * The text of the screens. Same as Material's `Text`, but the text is translated first
- * (see [dk.maarse.app.I18n]). The screens import nothing for `Text`, so this one is used.
- * Text written by people (messages, names) uses `RawText` and is never translated.
+ * The text of the screens. Same as Material's `Text`, but the text is translated first (see [dk.maarse.app.I18n]).
+ * The screens import nothing for `Text`, so this one is used.
  */
 @Composable
 fun Text(

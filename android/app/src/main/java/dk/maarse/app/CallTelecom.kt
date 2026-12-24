@@ -14,11 +14,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/**
- * Tells Android that a Må:rse call is a call. With that, Android Auto shows it on the car screen with answer and
- * hang up, the wheel buttons work, the car's microphone and speakers are used and the microphone stays open while
- * the app is in the background. The call itself stays in [Calls]; this follows its state.
- */
+/** Tells Android that a Må:rse call is a call. The call itself stays in [Calls]; this follows its state. */
 object CallTelecom {
     private lateinit var app: Context
     private var manager: CallsManager? = null

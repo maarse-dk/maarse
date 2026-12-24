@@ -136,7 +136,7 @@ private fun ToneRowBoth(label: String, sub: String, key: String, notes: List<Ton
     if (!last) RowDivider(16.dp)
 }
 
-/** The round play button of a tone: a phone with a small play mark. */
+/** The round play button of a tone: a phone, or with [radio] an antenna, with a small play mark. */
 @Composable
 internal fun PlayButton(radio: Boolean = false, onClick: () -> Unit) {
     val p = Palette.c
@@ -150,7 +150,10 @@ internal fun PlayButton(radio: Boolean = false, onClick: () -> Unit) {
     }
 }
 
-/** Where every play button sounds: "Play on Mobile | Radio". Radio is greyed out without a radio. Kept on this phone. */
+/**
+ * The "Play on" choice between Phone and Radio for the play buttons. Radio is greyed out without a radio. Kept on
+ * this phone.
+ */
 @Composable
 private fun PlayOn(hasRadio: Boolean = true) {
     val context = LocalContext.current
@@ -167,7 +170,7 @@ private fun PlayOn(hasRadio: Boolean = true) {
     }
 }
 
-/** Settings > My radio > Radio tones: which tone plays when, and the tunes themselves. */
+/** The radio tones section: which tone plays when, and the tunes themselves. */
 @Composable
 internal fun TonesSection() {
     val state by Tones.state.collectAsState()

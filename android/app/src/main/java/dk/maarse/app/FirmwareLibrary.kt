@@ -15,8 +15,8 @@ import java.net.URL
 import java.security.MessageDigest
 
 /**
- * The newest released firmware for every board "New radio by cable" offers, kept on the phone when the person wants
- * it, so that a radio can be set up without internet. Looked for once a day, on Wi-Fi.
+ * The newest released firmware for the boards of [FlashBoard], without the hybrid repeater images, kept on the phone
+ * when the person wants it, so that a radio can be set up without internet. Looked for once a day, on Wi-Fi.
  */
 object FirmwareLibrary {
     private const val RELEASE = "https://github.com/maarse-dk/maarse/releases/latest/download/"

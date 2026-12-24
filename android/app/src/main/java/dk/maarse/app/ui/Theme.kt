@@ -88,7 +88,7 @@ object Palette {
     val c: MaarseColors @Composable get() = LocalPalette.current
 }
 
-/** The category colours, used only on the You front page and in search results (never for state). */
+/** The page categories, each with its colour. */
 enum class Category(val color: Long) {
     RADIO(0xFFC2410C), NETWORK(0xFF2563EB), TOOLS(0xFF0F766E), SAFETY(0xFFDC2626), ACCOUNT(0xFF0369A1),
     PEOPLE(0xFFDB2777), SENSORS(0xFF4D7C0F), PAGES(0xFFA16207), APP(0xFF64748B),

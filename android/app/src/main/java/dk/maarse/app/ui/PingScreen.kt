@@ -57,7 +57,10 @@ private fun snr(v: Int?) = if (v == null) "–" else if (SettingsView.advanced) 
 /** The link choices in plain words in the Simple view (the stored values stay the same). */
 private fun viaName(i: Int) = if (SettingsView.advanced) PingTest.VIA_NAMES[i] else listOf("Automatic", "Radio only", "Internet only", "Radio and internet in turn")[i]
 
-/** Experimental > Ping test: repeated trace routes with loss, round trip, hops and SNR, optionally with the phone's position. */
+/**
+ * Experimental > Ping test: the form, Start, and the results of repeated trace routes, optionally saving the phone's
+ * position.
+ */
 @Composable
 fun PingPage() {
     val ctx = LocalContext.current

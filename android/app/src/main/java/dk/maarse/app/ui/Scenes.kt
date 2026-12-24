@@ -183,10 +183,7 @@ fun SceneArt(scene: Scene, modifier: Modifier = Modifier) {
 private fun arc(d: DrawScope, cx: Float, bottom: Float, r: Float, c: Color, s: Float, stroke: Stroke) =
     d.drawArc(c, 180f, 180f, false, Offset((cx - r) * s, (bottom - r) * s), Size(2 * r * s, 2 * r * s), style = stroke)
 
-/**
- * An empty state: a small illustration, a title, one sentence and at most one button. The first-time empty state of
- * something that has to be set up uses the button "Start the guide".
- */
+/** An empty state: a small illustration, a title, one sentence and at most one button. */
 @Composable
 fun EmptyScene(scene: Scene, title: String, text: String, modifier: Modifier = Modifier, button: String? = null, onButton: (() -> Unit)? = null) {
     val p = Palette.c

@@ -85,13 +85,13 @@ object Cmd {
     fun announce() = frame(0x05)
     /** Asks for the status values (0x09). */
     fun getStats() = frame(0x09)
-    /** Only these stat keys (at most 24, one reply). An old node ignores the list and sends everything. */
+    /** Asks for only these stat keys (at most 24, one reply). */
     fun getStatsKeys(keys: List<Int>) = frame(0x09) { bytes(ByteArray(minOf(keys.size, 24)) { keys[it].toByte() }) }
     /** Keep the radio settings a remote administrator tried (see [setRadioTrial]). */
     fun confirmRadio() = frame(0x44)
     /**
-     * As [setRadio], and through [remote] the change is only a trial for `minutes`: the node saves it when [confirmRadio]
-     * arrives, else it goes back to what it had. (An old node saves at once.)
+     * As [setRadio], and through [remote] the change is only a trial for `minutes`: the node saves it when
+     * [confirmRadio] arrives, else it goes back to what it had.
      */
     fun setRadioTrial(c: RadioCfg, minutes: Int) = frame(0x0a) {
         u32(c.freq); u32(c.bw); u8(c.sf); u8(c.cr); u8(c.power); u16(c.duty); u16(c.preamble); u8(c.announce); u8(minutes)
@@ -101,9 +101,9 @@ object Cmd {
     /** A spectrum sweep: `count` steps of `stepKhz` from `startKhz`, `sweeps` times in a row (255 = until stopped or 2 minutes, 0 = stop). */
     fun sweep(startKhz: Long, stepKhz: Int, count: Int, sweeps: Int) = frame(0x3d) { u32(startKhz); u16(stepKhz); u8(count); u8(sweeps) }
     /**
-     * Record the spectrum on the radio itself: 64 steps, one sweep every `intervalDs` tenths of a second (0 = 2 s), for `durationS`
-     * seconds. The radio makes the file and sends it back: over the air when asked through [remote], else as an incoming file.
-     * The radio hears no messages while a sweep runs.
+     * Record the spectrum on the radio itself (0x3e): one sweep every `intervalDs` tenths of a second (0 = the
+     * radio's default) for `durationS` seconds. The radio makes the file and sends it back: over the air when asked
+     * through [remote], else as an incoming file. The radio hears no messages while a sweep runs.
      */
     fun sweepRecStart(startKhz: Long, stepKhz: Int, durationS: Int, intervalDs: Int, thrDb: Int) = frame(0x3e) { u32(startKhz); u16(stepKhz); u16(durationS); u8(intervalDs); u8(thrDb) }
     /** Stops a recording on the radio (0x3f). */
@@ -314,8 +314,8 @@ sealed class Ev {
     /** The Bluetooth name of the node. */
     data class BleName(val name: String) : Ev()
     /**
-     * Whether a scan went out ([sent] false: one went moments ago, or there is no radio) and, when known, the settings
-     * of the radio that sent it. Older firmware does not reply.
+     * Whether a scan went out ([sent] false: one went moments ago, or there is no radio) and, when known, the
+     * settings of the radio that sent it.
      */
     data class ScanStarted(val sent: Boolean, val radio: RadioCfg?) : Ev()
     /** A node answered a scan; [upSnr] is how well it heard us, null if the answer was to somebody else. */

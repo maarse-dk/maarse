@@ -134,7 +134,10 @@ internal fun plainError(e: String) = when {
     else -> "The download did not finish. Check the internet connection and try again."
 }
 
-/** The choice to keep the map of Denmark on the phone, in the same words as the web client. */
+/**
+ * The dialog for keeping the map of Denmark on the phone: download, replace or delete the file, or switch the online
+ * map on or off.
+ */
 @Composable
 fun OfflineMapDialog(onClose: () -> Unit) {
     val s by OfflineMap.state.collectAsState()

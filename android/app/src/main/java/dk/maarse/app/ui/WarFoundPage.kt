@@ -62,7 +62,10 @@ private fun FoundRow(f: WarFound.Found, isNew: Boolean) {
     }
 }
 
-/** On the Wardriving page: the first few repeaters found on the trip, and the way to the whole list. */
+/**
+ * The "Found on this trip" card: the counts, the three newest repeaters found and a button to the whole list. Nothing
+ * without a trip or finds.
+ */
 @Composable
 fun WarFoundCard(onAll: () -> Unit) {
     val trip by Mapping.state.collectAsState()

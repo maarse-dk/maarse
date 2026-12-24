@@ -42,7 +42,7 @@ import dk.maarse.app.RemoteAdmin
 import dk.maarse.app.StatusSource
 import kotlinx.coroutines.delay
 
-/** What a stat key is called, and how its value reads. The same words as the PC client. */
+/** What a stat key is called, and how its value reads. */
 private val STAT_NAMES: Map<Int, Pair<String, (Int) -> String>> = mapOf(
     1 to ("Uptime" to ::duration), 7 to ("Role" to { v -> dk.maarse.app.Names.ROLES.getOrNull(v) ?: "$v" }),
     10 to ("Packets received" to Int::toString), 11 to ("Invalid packets" to Int::toString), 12 to ("Duplicates" to Int::toString),
@@ -68,9 +68,9 @@ private val PRESETS = listOf(
 )
 
 /**
- * The page of one Må:rse repeater (docs/design/repeater-admin.md): a status hero with the access state, Write and Trace
- * (messaging stays), then the segments Overview · Radio · Neighbours · Advanced. Changing parts are dimmed with an
- * explanation when the repeater has refused this device. The same words and order as the PC client (renderRepeater).
+ * The page of one Må:rse repeater (docs/design/repeater-admin.md): a status hero with the access state, Write and
+ * Trace (messaging stays), then the segments Overview · Radio · Neighbours · Advanced. Radio and Neighbours are
+ * disabled when the repeater has refused this device.
  */
 @Composable
 fun RepeaterScreen(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onJourney: () -> Unit = {}) {

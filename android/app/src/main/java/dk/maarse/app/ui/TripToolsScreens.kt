@@ -104,8 +104,8 @@ private fun TripSecond(text: String, onClick: () -> Unit) {
 
 /** The people we can write to: those we know as people, have named, chosen as favourite or have a chat with. */
 /**
- * The mockup's "Choose a device" sheet, one for every tool that needs a node: its name, what it is and how well it was heard.
- * [repeatersOnly] leaves out people and unknown nodes.
+ * The "Choose a device" sheet: each node with its name, what it is and how well it was heard. This device and sensors
+ * are left out; [repeatersOnly] keeps only repeaters.
  */
 @Composable
 internal fun NodePickerSheet(chosen: String, onDismiss: () -> Unit, repeatersOnly: Boolean = false, onPick: (String) -> Unit) {

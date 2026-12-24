@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Network crawl: who hears whom. Starts at one repeater we administer, asks it for its neighbour list over remote
- * control (one small reply), then asks each neighbour we also administer, and so on. One question at a time with a
- * pause between them, so the crawl costs little airtime. Same behaviour as the web client's Network crawl.
+ * Network crawl: who hears whom. Starts at one node, asks it for its neighbour list over remote control, then asks
+ * the neighbours it can match to known addresses, and so on. One question at a time with a pause between them, so the
+ * crawl costs little airtime. Same behaviour as the web client's Network crawl.
  */
 object Crawl {
     /** How the question to one node stands. */

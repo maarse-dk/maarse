@@ -276,7 +276,7 @@ object Tones {
         toRadio(Cmd.setToneKinds(kinds))
     }
 
-    /** Stores a tone: in place of the own tone [id], else in a free slot. False when all are taken. */
+    /** Stores a tone: in place of the own tone [id], else in a free slot. Null when all slots are taken. */
     fun save(id: Int?, name: String, notes: List<ToneRules.Note>): Int? {
         val slot = if (id != null && id >= ToneRules.OWN) id - ToneRules.OWN
         else (0 until ToneRules.SLOTS).firstOrNull { ToneRules.OWN + it !in state.value.tones } ?: return null

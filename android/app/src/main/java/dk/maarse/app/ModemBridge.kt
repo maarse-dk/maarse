@@ -16,14 +16,13 @@ import java.net.Socket
 import java.security.SecureRandom
 
 /**
- * The phone node's LoRa radio over Bluetooth: maarse-host (in the `:host`
- * process) connects to 127.0.0.1:[PORT] with `--modem-tcp` and speaks the
- * serial modem protocol; this bridge passes the bytes to and from the radio
- * over Bluetooth (Nordic UART). The radio then only sends and receives; the
- * phone's host does the routing, the account, the post offices.
+ * The phone node's LoRa radio over Bluetooth or USB: maarse-host (in the `:host` process) connects to
+ * 127.0.0.1:[PORT] with `--modem-tcp` and speaks the serial modem protocol; this bridge passes the bytes to and from
+ * the radio (Nordic UART over Bluetooth). The radio then only sends and receives; the phone's host does the routing,
+ * the account, the post offices.
  *
- * Other apps can reach 127.0.0.1 too, so the host must first send the key
- * from `modem-tcp-key.txt` in its data folder.
+ * Other apps can reach 127.0.0.1 too, so the host must first send the key from `modem-tcp-key.txt` in its data
+ * folder.
  */
 object ModemBridge {
     val PORT = 47081 + BuildConfig.PORT_OFFSET
@@ -37,7 +36,7 @@ object ModemBridge {
     private var madeAgain = false
     private val main = Handler(Looper.getMainLooper())
 
-    /** Turns the bridge on for the host's next start (writes key and flag). */
+    /** Turns the bridge on or off for the host's next start: writes a new key and the flag file, or deletes both. */
     fun configure(ctx: Context, on: Boolean) {
         val dir = HostFiles.dataDir(ctx, false).apply { mkdirs() }
         val flag = File(dir, "modem-bridge.txt")
@@ -54,7 +53,10 @@ object ModemBridge {
     /** Whether the bridge is set up. */
     fun enabled(ctx: Context) = File(HostFiles.dataDir(ctx, false), "modem-bridge.txt").exists()
 
-    /** Starts the thread that the host connects to; [radio] is the radio's Bluetooth address. */
+    /**
+     * Starts the thread that the host connects to; [radio] names the radio, a Bluetooth address or a USB radio.
+     * Without a key it makes one, restarts the host and returns.
+     */
     fun start(ctx: Context, radio: String) {
         if (running) return
         val key = File(HostFiles.dataDir(ctx, false), "modem-tcp-key.txt").readTextOrNull()?.trim()
@@ -93,6 +95,7 @@ object ModemBridge {
     var connected by mutableStateOf(false)
         private set
 
+    /** The link to the radio, over Bluetooth or USB. */
     @Volatile private var modemLink: Link? = null
 
     /** Sends a command to the radio itself (its Bluetooth code and name), past the host that uses it as a modem. */

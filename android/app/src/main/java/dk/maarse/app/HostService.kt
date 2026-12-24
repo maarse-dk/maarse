@@ -116,7 +116,10 @@ object HostFiles {
         settingsFile(ctx, server).writeText(text.lines().joinToString("\n") { it.trimEnd() }.trim() + "\n")
     }
 
-    /** First start: join the open backbone, and do not listen (mobile networks cannot be reached anyway). */
+    /**
+     * First start: join the open backbone; the phone node (not the server) also does not listen (mobile networks
+     * cannot be reached anyway).
+     */
     private fun defaults(server: Boolean) = if (server) "--public\n" else "--public\n--listen off\n"
 
     /** The fixed part of the command line; settings.txt holds the rest. */

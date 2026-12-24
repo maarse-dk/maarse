@@ -83,8 +83,7 @@ private val PROBLEMS = mapOf(
 )
 
 /**
- * Firmware, guided: update my radio, or a repeater near me. Same steps and wording as the web
- * client (`fwFlowBuild` in index.html). The person sees one thing per screen; versions, files and
+ * Firmware, guided: update my radio, or a repeater near me. The person sees one thing per screen; versions, files and
  * everything technical live under "Advanced" at the bottom.
  */
 @Composable
@@ -201,8 +200,8 @@ private fun Quiet(text: String, onClick: () -> Unit) {
 private fun Dots(at: Int, count: Int) = StepDots(at, count)
 
 /**
- * The running update guide: one screen per step (which, check, outcome, ready, progress, result, trial), with Back
- * going one step back except during progress.
+ * The running update guide: one screen per step of [f]. Back is off while the update runs; from the check and its
+ * outcome it goes to the start, from ready to the outcome, else home.
  */
 @Composable
 private fun FlowScreen(f: Firmware.Flow, d: JSONObject) {

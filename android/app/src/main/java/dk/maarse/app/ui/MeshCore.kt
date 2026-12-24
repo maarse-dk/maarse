@@ -114,7 +114,7 @@ private fun payload(c: Node.McConversation, verb: String, argument: String = "")
     }
 }
 
-/** The conversation name the backbone uses for areas: "public" or "channel-<name>" (null for a direct chat). */
+/** The conversation name used for areas: "public" for the public chat, else "channel-<id>". */
 private fun scopeKey(c: Node.McConversation) = if (c.kind == "public") "public" else "channel-${c.id}"
 
 /** The command that asks for the message history of a conversation. */
@@ -212,7 +212,7 @@ private fun kindLabel(c: Node.McConversation, mc: Node.MeshCoreAccess): String =
 
 // ------------------------------------------------------------------ Chats list (a section of the Chats place)
 
-/** One MeshCore row in the Chats list: the same row as a Må:rse chat, with its kind and a violet unread badge. */
+/** One MeshCore conversation row: avatar, title with area, kind tag, time, last message and a violet unread badge. */
 @Composable
 fun McChatRow(c: Node.McConversation, mc: Node.MeshCoreAccess, onClick: () -> Unit) {
     val kind = kindLabel(c, mc)
@@ -242,7 +242,7 @@ fun McChatRow(c: Node.McConversation, mc: Node.MeshCoreAccess, onClick: () -> Un
     }
 }
 
-/** "Sending settings . 1 byte path hash": a quiet row at the top of the MeshCore chats. */
+/** A quiet text button showing the path hash size and any region scope; it opens the sending settings. */
 @Composable
 fun McSendingRow() {
     val mc by Node.meshcoreAccess.collectAsState()
@@ -254,7 +254,7 @@ fun McSendingRow() {
     if (open) McSendingSettings(mc.radio) { open = false }
 }
 
-/** Path hash size and region scope for everything this account sends over MeshCore. */
+/** The sheet "Sending (MeshCore)": edits the path hash size and the default area and saves them with set-radio. */
 @Composable
 fun McSendingSettings(radio: Node.McRadio, onDone: () -> Unit) {
     var size by remember { mutableStateOf(radio.hashSize) }
@@ -322,7 +322,10 @@ fun NewMeshCoreChat(onDone: (opened: Boolean) -> Unit) {
 
 // ------------------------------------------------------------------ Conversation
 
-/** The time, and for my own messages how far the message got (the words under the bubble). */
+/**
+ * How far my own message got: "Delivered" or "Sent" in a direct chat, else how many repeaters heard it. Empty for
+ * others' messages.
+ */
 private fun deliveryState(c: Node.McConversation, m: Node.McMessage): String {
     if (!m.mine) return ""
     return when {
@@ -334,7 +337,7 @@ private fun deliveryState(c: Node.McConversation, m: Node.McMessage): String {
     }
 }
 
-/** A MeshCore conversation as a full screen without the tab bar. Same bubbles as a Må:rse chat. */
+/** A MeshCore conversation: top bar, messages and composer. Same bubbles as a Må:rse chat. */
 @Composable
 fun McChatScreen(c: Node.McConversation, onBack: () -> Unit) {
     val mc by Node.meshcoreAccess.collectAsState()
@@ -511,7 +514,7 @@ private fun McBubble(c: Node.McConversation, m: Node.McMessage, open: Boolean, l
 
 // ------------------------------------------------------------------ Nodes tab
 
-/** The Må:rse | MeshCore switch on the Nodes tab. */
+/** The Må:rse | MeshCore switch of the node list; a choice sets [McNav.nodeMode]. */
 @Composable
 fun McNodeChips() {
     val link by Node.mcLink.collectAsState()

@@ -511,7 +511,7 @@ private fun AddDeviceGuide(onClose: () -> Unit) {
 
 /**
  * Phones and computers that follow this host (clients.rs on the host). Each has its own key, so removing one shuts
- * out only that one. Same section and words as the PC web client's Account and devices.
+ * out only that one.
  */
 @Composable
 fun FollowersSection() {
@@ -890,7 +890,7 @@ internal fun FullGuide(content: @Composable () -> Unit) {
     AppWindow({}, androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false), fullScreen = true) { content() }
 }
 
-/** Words of a code or a recovery phrase as numbered chips, three to a row. */
+/** Words of a code or a recovery phrase as chips, three to a row, with numbers when [numbered]. */
 @Composable
 internal fun WordChips(words: List<String>, numbered: Boolean = false) {
     val p = Palette.c

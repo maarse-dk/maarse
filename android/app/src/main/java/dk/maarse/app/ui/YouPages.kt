@@ -109,7 +109,10 @@ import dk.maarse.app.tr
 
 // ---------- shared pieces of the You pages ----------
 
-/** A row of a You page: a neutral tile, a title, an optional subtitle and value, and a chevron. */
+/**
+ * A list row that opens something: an optional icon tile, a title and optional subtitle, dot, tag and value, ending
+ * in a chevron or, with [shortcut], a shortcut mark.
+ */
 @Composable
 internal fun NavRow(
     title: String, icon: ImageVector? = null, sub: String? = null, value: String? = null, dot: Dot? = null,
@@ -165,7 +168,7 @@ internal fun ChoiceList(options: List<Pair<String, String>>, chosen: String, raw
     }
 }
 
-/** The pages opened last from You, as shortcuts on its front page. */
+/** The pages opened last, by name. */
 object RecentPages {
     /** The names of the recently opened pages, stored in preferences. */
     val list = mutableStateListOf<String>().apply { addAll(runCatching { Node.prefs.recentPages }.getOrDefault(emptyList())) }
@@ -203,7 +206,7 @@ fun MePage.icon(): ImageVector = when (this.category()) {
     else -> Icons.Outlined.Tune
 }
 
-/** One line about the radio for the You front page and the Radio page. */
+/** One line about the radio and its status dot, by connection mode. */
 @Composable
 internal fun radioLine(): Pair<String, Dot?> {
     val conn by Node.conn.collectAsState()
@@ -218,7 +221,7 @@ internal fun radioLine(): Pair<String, Dot?> {
     }
 }
 
-/** The theme's name in the Appearance row and picker. */
+/** The name of a theme setting. */
 private fun themeName(v: String) = when (v) { "dark" -> "Dark theme"; "light" -> "Light theme"; else -> "Follow the phone" }
 
 // ---------- You: the front page ----------
@@ -233,8 +236,8 @@ private class YouEntry(
 internal val youScroll = androidx.compose.foundation.ScrollState(0)
 
 /**
- * The You place: the search, me, then my equipment, the network, the account and the app, sharing and help, and the
- * Advanced view switch. Every row says how it is right now.
+ * The You place: a search, the profile card, my equipment, the network, recent pages, account and app, share and
+ * help, and the Advanced view switch.
  */
 @Composable
 fun YouScreen(nav: Nav) {
@@ -445,9 +448,9 @@ internal fun soundLine(): String {
 // ---------- Profile and account ----------
 
 /**
- * Profile and account (mockup v8.3): the top shows you, this phone and your other devices with the backup state as a
- * pill, then "What is my address?", You (name, address, contact card), Position and, with an account, Devices, Security
- * and the rest. The address I give out is the account's when there is one, otherwise this phone's.
+ * Profile and account: a picture of you and your devices with a state pill at the top, then "What is my address?",
+ * the You group (name, address, contact card), Position and the account section. In the Advanced view without an
+ * account it also offers "Announce now".
  */
 @Composable
 internal fun ProfilePage(go: (MePage) -> Unit) {
@@ -527,8 +530,8 @@ internal fun ProfilePage(go: (MePage) -> Unit) {
 }
 
 /**
- * The top of Profile and account, built like the Radio page's: you, this phone and the other devices (or this phone and
- * "Create account") as a picture, a state pill (a tap starts the backup, or the account guide) and the address.
+ * The top of Profile and account: you, this phone and the other devices (or this phone and "Create account") as a
+ * picture, a state pill (a tap calls [onTap]) and the number of devices or "Only this phone".
  */
 @Composable
 private fun ProfileHero(member: Boolean, backedUp: Boolean, onTap: () -> Unit) {

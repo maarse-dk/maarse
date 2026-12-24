@@ -62,7 +62,10 @@ class CarGlide {
         )
     }
 
-    /** Is there anything left to animate? Not when standing still or when no position has come for a while. */
+    /**
+     * Is there anything left to animate? Yes, after a position, while an offset is still being eased out (for
+     * [EASE_MS]) or while the speed is not zero and less than [horizon] has passed.
+     */
     fun moving(now: Long): Boolean = at != null && (now - since < EASE_MS && (offLat != 0.0 || offLon != 0.0) || (north != 0.0 || east != 0.0) && now - since < horizon)
 
     /** Metres per degree of longitude at latitude [lat]. */
