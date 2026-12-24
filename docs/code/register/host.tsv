@@ -554,7 +554,7 @@ maarse-host/src/app.rs	CLI	1	const	861097298051	3af8ac988555	checked	reader-host
 maarse-host/src/app.rs	ClientId	1	type	25fc8093cbe7	26fb51da7a5c	checked	reader-hostA	checker-hostE	not needed
 maarse-host/src/app.rs	Config	1	type	904ec6d7a99b	2df91ff41ed8	checked	reader-hostA	checker-hostE	not needed
 maarse-host/src/app.rs	Config::host_role	1	function	ef889dcc356f	7085c40106ca	checked	reader-hostA	checker-hostE	comment
-maarse-host/src/app.rs	HELP	1	const	e771794d47dc	8060667d1fe3	checked	reader-hostA	checker-hostE	not needed
+maarse-host/src/app.rs	HELP	1	const	1b44b943cf0e	576c34bf1298	read	reader-fix1		comment
 maarse-host/src/app.rs	HostRole	1	type	0574a7742f71	0adac0eb72bc	checked	reader-hostA	checker-hostE	comment
 maarse-host/src/app.rs	HostRole::parse	1	function	659d64c87830	d12fb7d1e3d2	checked	reader-hostA	checker-hostE	not needed
 maarse-host/src/app.rs	HostRole::router_role	1	function	cabaf3557a95	6fc66d2029c4	checked	reader-hostA	checker-hostE	comment
@@ -2377,8 +2377,8 @@ maarse-host/src/lan_announce.rs	start	1	function	d215c9cdf7b3	85857e59eb11	check
 maarse-host/src/lan_announce.rs	tests	1	module	366de4e1b9a5	a7bbff76e319	read	hostD		not needed	Tests of the announcement.
 maarse-host/src/lan_announce.rs	tests::the_announcement_can_be_found_again	1	function	103c6d5e584e	35df2c39e0c5	checked	hostD	checker-hostO	not needed
 maarse-host/src/lib.rs	<top>	1	top	4de3bd0e142f	cb1501c2df51	checked	hostD	checker-hostO	not needed
-maarse-host/src/links.rs	<top>	1	top	eba2133ce9ea	2047b5afc3d5	checked	hostD	checker-hostO	not needed
-maarse-host/src/links.rs	<top>	2	top	50f2ca53f184	e3b0c44298fc	checked	reader-hostfix	checker-hostT	unknown
+maarse-host/src/links.rs	<top>	1	top	82639befff45	2047b5afc3d5	read	reader-fix1		comment
+maarse-host/src/links.rs	<top>	2	top	db59b344dca1	e3b0c44298fc	read	reader-fix1		not needed
 maarse-host/src/links.rs	HOST_ADDR	1	const	146443e1e057	75c411eb5502	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	KEEPALIVE_EVERY	1	const	7a4f9cf0d3dd	442576dcbd57	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	KEEPALIVE_IDLE	1	const	2310da4d29e5	3bdef79fb2bd	checked	hostD	checker-hostO	comment
@@ -2401,13 +2401,13 @@ maarse-host/src/links.rs	SerialPortIo::read	1	function	b78715d447e8	c4980be25db8
 maarse-host/src/links.rs	SerialPortIo::write	1	function	b9bb1084623e	6cdca1743aa6	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	TCP_SNR	1	const	92b598896093	e0bf283905f6	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	devices_json	1	function	f2c19337ef3e	4013ba56ac44	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	dialed_modem_greeting	1	function	1c17e69e6dd7	b2e2515cb415	listed
+maarse-host/src/links.rs	dialed_modem_greeting	1	function	1c17e69e6dd7	b2e2515cb415	read	reader-fix1		comment
 maarse-host/src/links.rs	disconnect	1	function	9c244b1f765f	d8907ec6f651	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	from_network	1	function	d59b4bb5e4f9	2654382ec14c	listed
+maarse-host/src/links.rs	from_network	1	function	d59b4bb5e4f9	2654382ec14c	read	reader-fix1		comment
 maarse-host/src/links.rs	impl Read for SerialPortIo	1	type	62d063ac7618	e6b1272db031	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	impl Write for SerialPortIo	1	type	16e6ddd46237	5e9e305dac03	checked	hostD	checker-hostO	not needed
 maarse-host/src/links.rs	is_modem_frame_kind	1	function	cc3143cfa789	66e49e679c32	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	modem_challenge	1	function	6757ba2bac3e	e69e351ce30a	checked	reader-hostfix	checker-hostT	comment
+maarse-host/src/links.rs	modem_challenge	1	function	f96a72694e71	d2795f3f1fbf	read	reader-fix1		comment
 maarse-host/src/links.rs	modem_command	1	function	e784d606111e	80586ba2ef6e	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	modem_frame_kind_tests	1	module	afd3ed741a5d	fa49227c1baa	read	hostD		not needed	Tests of the modem frame kinds.
 maarse-host/src/links.rs	modem_frame_kind_tests::the_spectrum_limits_reach_the_clients	1	function	d8c20d2eadbc	84c0db9ec728	checked	hostD	checker-hostO	not needed
@@ -2429,24 +2429,24 @@ maarse-host/src/links.rs	resolve_seeds	1	function	f0ad3c544b2c	b3c067e31804	chec
 maarse-host/src/links.rs	run_modem	1	function	fc7e7cc67299	464c627d09a4	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	run_serial	1	function	8a7bb9bbac44	509248cf39aa	checked	reader-hostfix	checker-hostT	comment
 maarse-host/src/links.rs	run_tcp	1	function	c7d06b51eb7a	2ce68176ceb8	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	run_tcp_modem	1	function	429363a78950	9b096a79cc57	checked	reader-hostfix	checker-hostT	unknown
+maarse-host/src/links.rs	run_tcp_modem	1	function	a5f4370f4438	f463fe134541	read	reader-fix1		unknown
 maarse-host/src/links.rs	serve_dht	1	function	fa7b42f41e02	24b650ec1560	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	set_modem_auth	1	function	12159a2ef5c1	eab1e3ed0259	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	spawn_discovered_tcp_peer	1	function	0e2d893b98c7	a3fcf208de77	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	spawn_modem_dial	1	function	400aaffc5d63	9ba55a2a256c	checked	hostD	checker-hostO	comment
+maarse-host/src/links.rs	spawn_modem_dial	1	function	2037022ee5e0	8cb19a69ab6a	read	reader-fix1		comment
 maarse-host/src/links.rs	spawn_modem_tcp	1	function	71da2b95dcdb	35021c4f646c	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	spawn_serial	1	function	1f51b7b5d90e	08bf3c323fa8	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	spawn_serial_named	1	function	6ae465c4afad	e4d4f45c3b88	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	spawn_tcp_listener	1	function	03a21ac37c7b	16791e40cced	checked	hostD	checker-hostO	comment
+maarse-host/src/links.rs	spawn_tcp_listener	1	function	25641b6ebf01	3c47985b5667	read	reader-fix1		comment
 maarse-host/src/links.rs	spawn_tcp_peer	1	function	42e288630cae	a246e19a855c	checked	hostD	checker-hostO	comment
-maarse-host/src/links.rs	tests	1	module	6ad339efc6a8	8cc56f39fcda	read	hostD		not needed	Tests of the TCP and modem links.
+maarse-host/src/links.rs	tests	1	module	ce32e0092604	8cc56f39fcda	read	reader-fix1		not needed	Tests of the links: module frame between the functions.
 maarse-host/src/links.rs	tests::a_bluetooth_modem_link_is_up_only_once_the_radio_answers	1	function	82a697d57fe9	dec00ba6c9ff	read	hostD		not needed	Test: a Bluetooth modem link is up only once the radio answers.
-maarse-host/src/links.rs	tests::a_listening_modem_gets_the_hosts_proof	1	function	f15bb78c10c9	5572cc0cb51b	listed
-maarse-host/src/links.rs	tests::a_modem_from_the_network_needs_a_key	1	function	79676c2bdb73	fc46ba642497	listed
-maarse-host/src/links.rs	tests::a_wifi_modem_is_updated_over_its_link	1	function	94f98786eb3e	41c9a1326999	read	hostD		not needed	Test: a Wi-Fi modem is updated over its link.
-maarse-host/src/links.rs	tests::a_wifi_modem_link_survives_a_full_size_counters_frame	1	function	c961e8aec59e	9682f34c3a54	read	hostD		not needed	Test: a Wi-Fi modem link survives a full-size counters frame.
+maarse-host/src/links.rs	tests::a_listening_modem_gets_the_hosts_proof	1	function	f15bb78c10c9	5572cc0cb51b	read	reader-fix1		comment	Test: a listening modem's challenge is answered with the key, and without a key the connection is given up.
+maarse-host/src/links.rs	tests::a_modem_from_the_network_needs_a_key	1	function	79676c2bdb73	fc46ba642497	read	reader-fix1		comment	Test: without a key only a modem on this machine is taken.
+maarse-host/src/links.rs	tests::a_wifi_modem_is_updated_over_its_link	1	function	8c2b958d7fe5	8c56bf81e1ee	read	reader-fix1		not needed	Test: a Wi-Fi modem is updated over its link.
+maarse-host/src/links.rs	tests::a_wifi_modem_link_survives_a_full_size_counters_frame	1	function	4d35ccd0d444	e5e05f2ddf31	read	reader-fix1		not needed	Test: a Wi-Fi modem link survives a full-size counters frame.
 maarse-host/src/links.rs	tests::hello_carries_caps_and_old_parsers_still_read_it	1	function	94cb7f75b4ff	59bd28ebca3b	read	hostD		not needed	Test: the hello carries capabilities.
-maarse-host/src/links.rs	tests::pair	1	function	8048df893ec3	f650df570973	listed
+maarse-host/src/links.rs	tests::pair	1	function	8048df893ec3	f650df570973	read	reader-fix1		comment	Test helper: a connected pair of sockets on this machine.
 maarse-host/src/links.rs	tests::region_hello_roundtrip	1	function	a7018bf66f6f	ba66859c23ef	read	hostD		not needed	Test: a region hello round trips.
 maarse-host/src/links.rs	unix_now	1	function	4e1a71b20020	c8f30f6d7bab	checked	hostD	checker-hostO	comment
 maarse-host/src/links.rs	unregister	1	function	e25ff096b33d	69335232bdc4	checked	hostD	checker-hostO	comment
@@ -3312,26 +3312,26 @@ maarse-host/src/node/ext.rs	<top>	1	top	2bf8dd9fc87a	4e2cca65ecf1	checked	hostD	
 maarse-host/src/node/ext.rs	Ext	1	type	d815156ac954	abf5f37257dd	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/ext.rs	Ext::load	1	function	a04e1a8548ba	a52034beb814	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Kind	1	type	dda223c6be64	8ef6c838092f	checked	hostD	checker-hostP	comment
-maarse-host/src/node/ext.rs	Node::announce_person	1	function	333d6c1f471b	e246be2226eb	listed
+maarse-host/src/node/ext.rs	Node::announce_person	1	function	333d6c1f471b	e246be2226eb	read	reader-fix1		comment
 maarse-host/src/node/ext.rs	Node::app_data	1	function	01b5fa08cd88	fbf6afd35676	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::aprs_outbound	1	function	b9fa58ed8f6a	1a2409fbfa16	checked	hostD	checker-hostP	comment
-maarse-host/src/node/ext.rs	Node::checked_person	1	function	376d70582144	e2f54ba346d6	listed
+maarse-host/src/node/ext.rs	Node::checked_person	1	function	376d70582144	e2f54ba346d6	read	reader-fix1		comment
 maarse-host/src/node/ext.rs	Node::dht_check	1	function	522bd7be0ec6	2ba7bd488ec1	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::ext_command	1	function	57b77893a4b4	e203021afc4f	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::ext_stats	1	function	445427bccbfc	2ade7e16f5f9	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::is_aprs_channel	1	function	05aa7ed99824	2a094e735042	checked	hostD	checker-hostP	comment
-maarse-host/src/node/ext.rs	Node::known_node_event	1	function	7be995f1d4be	9bcd6cd2913f	listed
+maarse-host/src/node/ext.rs	Node::known_node_event	1	function	7be995f1d4be	9bcd6cd2913f	read	reader-fix1		comment
 maarse-host/src/node/ext.rs	Node::leave_power_to_radio	1	function	1209d04fc2bf	6b617c11e8df	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::mqtt_channel	1	function	28f67a7db16a	7cf66d0f6062	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::mqtt_sensor	1	function	d6eac56b8e0d	f3424e2400a5	checked	hostD	checker-hostP	comment
-maarse-host/src/node/ext.rs	Node::on_app_data	1	function	da0c6916f725	90b77afb8720	checked	hostD	checker-hostP	comment
+maarse-host/src/node/ext.rs	Node::on_app_data	1	function	2506f93bfdee	a10c0aa259f4	read	reader-fix1		comment
 maarse-host/src/node/ext.rs	Node::on_aprs	1	function	35a58171e84f	3b17f7ab470a	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::on_trace	1	function	7ee81c85a37f	095d39142548	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::probe_direct	1	function	6164dd899945	feeae3573204	checked	hostD	checker-hostP	comment
 maarse-host/src/node/ext.rs	Node::radio_neighbors	1	function	dff97c023021	8661b6039cd1	checked	hostD	checker-hostP	comment
-maarse-host/src/node/ext.rs	Node::send_known_nodes	1	function	f5322e34a96a	59d3d3a8a495	checked	hostD	checker-hostP	comment
+maarse-host/src/node/ext.rs	Node::send_known_nodes	1	function	9420e6ae5abb	23dd28e08ac4	read	reader-fix1		comment
 maarse-host/src/node/ext.rs	impl Ext	1	type	0c1f77feee80	d32449676cd4	checked	hostD	checker-hostP	not needed
-maarse-host/src/node/ext.rs	impl Node	1	type	5593ddc6850a	a0b945f845d1	checked	hostD	checker-hostP	not needed
+maarse-host/src/node/ext.rs	impl Node	1	type	35ed83728a55	a0b945f845d1	read	reader-fix1		not needed
 maarse-host/src/node/ext.rs	load_site	1	function	b84513d21c76	005dab457ce4	checked	hostD	checker-hostP	comment
 maarse-host/src/node/groups.rs	<top>	1	top	6238de0c8e0d	6902c0d4a022	checked	hostD	checker-hostP	not needed
 maarse-host/src/node/groups.rs	CLOCK_SLACK_MS	1	const	56ea8eefc490	85c0c8278708	checked	hostD	checker-hostP	comment
@@ -3633,7 +3633,7 @@ maarse-host/src/node/pages.rs	tests::picture_steps_for_lora	1	function	b884b3083
 maarse-host/src/node/pages.rs	webp	1	function	21daecdde33e	ca167f9a1c56	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/pages.rs	webp_fit	1	function	7e28c8ce5c28	a18209e8f71c	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	<top>	1	top	1fe8cff831ef	9e9413575457	checked	hostD	checker-hostQ	not needed
-maarse-host/src/node/person.rs	<top>	2	top	e9473188f2a2	eb882b67f1ec	checked	hostD	checker-hostQ	not needed
+maarse-host/src/node/person.rs	<top>	2	top	516b7f60c49a	eb882b67f1ec	read	reader-fix1		not needed
 maarse-host/src/node/person.rs	AWAIT_FOR	1	const	46e9b5e52571	5a7edbe78929	checked	hostD	checker-hostQ	not needed
 maarse-host/src/node/person.rs	BACKUP_FILE	1	const	e10d5aabd67b	8df7bf30ee3f	checked	hostD	checker-hostQ	not needed
 maarse-host/src/node/person.rs	CERTS_FILE	1	const	c99ee572d84e	a87195a940de	checked	hostD	checker-hostQ	not needed
@@ -3655,14 +3655,14 @@ maarse-host/src/node/person.rs	Node::introduce	1	function	62d70d98716d	1740e4cc9
 maarse-host/src/node/person.rs	Node::is_linked_device	1	function	f1e982936c06	391736c9339c	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::is_own_person	1	function	59f91f3bd7c2	262d7c0ee42d	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::is_sibling	1	function	d00cf743a79f	0b2264e7082c	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::link_device	1	function	8f77150141b7	8157ab6ef4db	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Node::link_device	1	function	6a0b76225833	7b9aa6fe574e	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Node::link_for_test	1	function	e00d288a9aad	3e1a2a6d5368	read	hostC		not needed	Makes the node linked with an inbox key
 maarse-host/src/node/person.rs	Node::link_with_sibling_for_test	1	function	4ba9334bcda8	d82d3f9919d9	read	hostC		not needed	Makes the node linked to a sibling device
 maarse-host/src/node/person.rs	Node::note_inbox	1	function	c2f74a7b1247	bc381bcc2276	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::on_inbox_state	1	function	502c54331fb0	49aef3259b3f	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::on_list	1	function	8656d839a412	d770197a104f	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::on_old_relink	1	function	911d72469edd	a6a9393cf1ce	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::on_person	1	function	7bacd9473147	ddec97f1a714	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Node::on_list	1	function	69ea16c60f55	e886e2aa2487	read	reader-fix1		comment
+maarse-host/src/node/person.rs	Node::on_old_relink	1	function	237e23a40293	a05934463c71	read	reader-fix1		comment
+maarse-host/src/node/person.rs	Node::on_person	1	function	6175234c2f9e	15c14f306087	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Node::on_relink	1	function	c534cbc65e4e	bdad5bf11728	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::on_sibling	1	function	ec982868d00d	ca4a4a0e887a	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::on_sync_request	1	function	d8bb5eafff59	95cef7f98136	checked	hostD	checker-hostQ	comment
@@ -3670,28 +3670,28 @@ maarse-host/src/node/person.rs	Node::own_devices	1	function	e99c433cdf37	f04c72f
 maarse-host/src/node/person.rs	Node::person_app_data	1	function	e028b9b2f5cc	365f4aafa638	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_backup	1	function	2b7e97ed5e86	a89f2bc7a137	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_changed	1	function	003b33a2ff25	c0b827341737	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::person_command	1	function	75538b878e2d	d1fe982c6cfb	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Node::person_command	1	function	4363efd52493	ac3a41e009c7	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Node::person_deliver	1	function	bcf71de5fe42	4f50a1b72dcc	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_file_copy	1	function	8be3aeb74311	764377bb76f3	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_flush	1	function	38b3c99ee158	b0f6ebcf424e	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::person_info	1	function	f20f4d743a0b	87903652490d	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Node::person_info	1	function	c36717aeab84	a024e742c0d0	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Node::person_mail_fetched	1	function	06d6e1046e6f	5b86dbf33232	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_mail_sync	1	function	017fcc544afc	db460a786c65	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_mail_turned_up	1	function	7822cb952bb7	70a64d8866a3	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_maintain	1	function	96997e307a6f	91302425a630	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::person_on_announce	1	function	c2256d13161c	9fcafabf3226	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Node::person_on_announce	1	function	609e0a6d3c4d	51ddbb44cfa3	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Node::person_peer	1	function	bd74dc26ae4c	1a18072b282c	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_proofs	1	function	e174dda3ace5	75bc6b3c716d	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_received	1	function	22cc5b58329f	630722df2bf6	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_restore_backup	1	function	8a56ecf88ebd	996ef025a207	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::person_sent	1	function	6b08f9ea2319	0e6b1fa98ff8	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::person_setup	1	function	ac7671efbcd3	2647052d48ef	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Node::person_setup	1	function	aa3c34ea2455	440aab49638d	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Node::person_sync	1	function	ab9ec08894f9	b83575a5a257	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::redirect_hint	1	function	d6807a114dc5	dc0233a45c01	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::relink_event	1	function	396dbb123d46	10edbb3fa6b9	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::remove_device	1	function	8a5475b3dd0b	8231fc64cc14	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::send_inbox_state	1	function	ca0bfc9be534	c34030d2e941	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::send_link	1	function	5b549254af9c	9e1c67751af8	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Node::send_link	1	function	3313bd0f8eb1	93f265b42ddf	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Node::send_list_to_all	1	function	5b76f8ae6265	8362abeb57e6	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::send_relink	1	function	b9ab466f49ab	6a8861fde13b	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::send_to_person	1	function	08bfef8bf432	ecea7d2dea9d	checked	hostD	checker-hostQ	comment
@@ -3702,14 +3702,14 @@ maarse-host/src/node/person.rs	Node::sibling_done	1	function	8486c80307cb	ce6eb5
 maarse-host/src/node/person.rs	Node::sibling_file_peer	1	function	bde079552224	702b21281cee	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::sibling_seen	1	function	26f37e1fb35e	a3af1414edd8	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::tell_if_removed	1	function	3b4b331edd84	91747e02269d	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Node::to_person	1	function	3072074aaa24	18d9d1d7f83d	listed
+maarse-host/src/node/person.rs	Node::to_person	1	function	3072074aaa24	18d9d1d7f83d	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Node::try_open_inbox	1	function	55d06aebd337	31111680934e	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	OpenedInbox	1	type	a956970d00a1	752f16dd01d3	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	PIECE	1	const	493b191d403b	62d54d59ab00	checked	hostD	checker-hostQ	not needed
-maarse-host/src/node/person.rs	Persons	1	type	480dcdccfde7	e145d03059bf	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Persons	1	type	a45ca8637196	4fe6e0fc7e46	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Persons::forget_relink	1	function	1a2b76e73974	8508893207ce	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Persons::is_person	1	function	8c42f909b3a0	bfa7837de7fc	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	Persons::load	1	function	7058267f6da7	36c497fe9db5	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Persons::is_person	1	function	8b33cb1bfd20	e47470c43a67	read	reader-fix1		comment
+maarse-host/src/node/person.rs	Persons::load	1	function	74393ef45920	4d3354643333	read	reader-fix1		comment
 maarse-host/src/node/person.rs	Persons::person_of	1	function	f864e1fbf1aa	399c415eef43	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Persons::remember_cert	1	function	06c0bedb464b	da80d4d4cc7f	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Persons::save_member	1	function	20d036408254	e650127c951a	checked	hostD	checker-hostQ	comment
@@ -3720,21 +3720,21 @@ maarse-host/src/node/person.rs	RELINK_FOR	1	const	438c6c30321b	02798e7f7fa8	chec
 maarse-host/src/node/person.rs	RESTORE_FILE	1	const	642b12195ca4	a2e77830b79a	checked	hostD	checker-hostQ	not needed
 maarse-host/src/node/person.rs	Relink	1	type	1332915581ee	ad2333ca70dc	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Waiting	1	type	f27b371cb64b	1cc5cb989d1d	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	claim_tests	1	module	18c27eb2b407	8cc56f39fcda	listed
-maarse-host/src/node/person.rs	claim_tests::a_claim_does_not_turn_a_node_into_a_person	1	function	4f86d8130f68	e09eb7153fc3	listed
-maarse-host/src/node/person.rs	claim_tests::clients_hear_a_claim_only_when_it_is_checked	1	function	83fb621c283a	2ee863a07c03	listed
-maarse-host/src/node/person.rs	claim_tests::clients_hear_a_claim_only_when_it_is_checked::persons	1	function	2d312ec9a869	75032baf8ef2	listed
+maarse-host/src/node/person.rs	claim_tests	1	module	18c27eb2b407	8cc56f39fcda	read	reader-fix1		not needed	Tests of person claims: module frame between the functions.
+maarse-host/src/node/person.rs	claim_tests::a_claim_does_not_turn_a_node_into_a_person	1	function	4f86d8130f68	e09eb7153fc3	read	reader-fix1		comment	Test: a claim naming a node's address does not turn that node into a person.
+maarse-host/src/node/person.rs	claim_tests::clients_hear_a_claim_only_when_it_is_checked	1	function	83fb621c283a	2ee863a07c03	read	reader-fix1		comment	Test: a claim reaches the clients only after the certificate has been checked.
+maarse-host/src/node/person.rs	claim_tests::clients_hear_a_claim_only_when_it_is_checked::persons	1	function	2d312ec9a869	75032baf8ef2	read	reader-fix1		comment	Test helper: the person in each node info event received so far.
 maarse-host/src/node/person.rs	history_key_of	1	function	ae783e667228	d7e9262732c7	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	impl Member	1	type	7b5633e5b0ca	bb2e4695e618	checked	hostD	checker-hostQ	not needed
-maarse-host/src/node/person.rs	impl Node	1	type	46ac6e894b33	a0b945f845d1	checked	hostD	checker-hostQ	not needed
+maarse-host/src/node/person.rs	impl Node	1	type	b2c9e3c98e21	a0b945f845d1	read	reader-fix1		not needed
 maarse-host/src/node/person.rs	impl Node	2	type	134a9522ee34	3c269c2ae914	read	hostC		not needed	Test helpers for linked devices
 maarse-host/src/node/person.rs	impl Persons	1	type	169905e079c9	2954646f5355	checked	hostD	checker-hostQ	not needed
 maarse-host/src/node/person.rs	next_version	1	function	7d1aa750f1d0	bfb8aa72b27e	checked	hostD	checker-hostQ	comment
-maarse-host/src/node/person.rs	order_tests	1	module	9570c91b669e	8cc56f39fcda	read	hostC		not needed	Tests of the order of linking messages
-maarse-host/src/node/person.rs	order_tests::a_late_removal_list_does_not_use_up_a_new_grant	1	function	4e862a4b55b0	9e01b8963d8a	checked	hostC	checker-hostQ	not needed
-maarse-host/src/node/person.rs	order_tests::a_link_whose_messages_overtake_one_another_still_links	1	function	d93665fc6511	7ee36d07f5d5	read	hostC		not needed	Overtaking linking messages still link
-maarse-host/src/node/person.rs	order_tests::a_strangers_link_or_list_is_not_taken	1	function	716daea082d6	38ad613804ce	listed
-maarse-host/src/node/person.rs	order_tests::grant	1	function	74b167ec43ac	c4fa3d689740	listed
+maarse-host/src/node/person.rs	order_tests	1	module	523c928916e8	8cc56f39fcda	read	reader-fix1		not needed	Tests of the order of link messages: module frame between the functions.
+maarse-host/src/node/person.rs	order_tests::a_late_removal_list_does_not_use_up_a_new_grant	1	function	f00769dcfaed	f3d28bc9e981	read	reader-fix1		comment	Test: a late removal list does not use up a new grant.
+maarse-host/src/node/person.rs	order_tests::a_link_whose_messages_overtake_one_another_still_links	1	function	5c0994f61e01	accd6b1f2c56	read	reader-fix1		comment	Test: the link works when its messages arrive out of order.
+maarse-host/src/node/person.rs	order_tests::a_strangers_link_or_list_is_not_taken	1	function	716daea082d6	38ad613804ce	read	reader-fix1		comment	Test: a waiting node takes no link without its code and no other account's device list.
+maarse-host/src/node/person.rs	order_tests::grant	1	function	74b167ec43ac	c4fa3d689740	read	reader-fix1		comment	Test helper: the body of a link grant, certificate and link code.
 maarse-host/src/node/person.rs	parse_hex_addr	1	function	63cd84050182	87947bf77e7e	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	person_of_tests	1	module	50069eaf74c8	8cc56f39fcda	checked	hostC	checker-hostQ	not needed
 maarse-host/src/node/person.rs	person_of_tests::identity	1	function	15ff0029b28c	bf7e34658c5c	checked	reader-hostfix	checker-hostT	unknown

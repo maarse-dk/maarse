@@ -2,7 +2,7 @@ path	qualname	ordinal	kind	hash	code_hash	status	reader	checker	why_source	note
 android/.gitignore	<file>	1	file	363b360fc506	363b360fc506	checked	reader-andA	checker-andA	not needed
 android/app/build.gradle.kts	<top>	1	top	2e7169b973f5	a3c2247ca73c	checked	reader-andA	checker-andA	not needed
 android/app/proguard-rules.pro	<file>	1	file	38c5ff71eeb6	38c5ff71eeb6	checked	reader-andA	checker-andA	not needed
-android/app/src/main/AndroidManifest.xml	<file>	1	file	affe781eeda7	affe781eeda7	checked	reader-andA	checker-andA	not needed
+android/app/src/main/AndroidManifest.xml	<file>	1	file	731e5b896ff8	731e5b896ff8	read	reader-fix1		comment
 android/app/src/main/java/dk/maarse/app/AccountName.kt	<top>	1	top	405ea899afbb	97ccc1d389c5	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/AccountName.kt	AccountName	1	type	d861c4c947f8	9af874923177	checked	reader-andI	checker-andJ	comment
 android/app/src/main/java/dk/maarse/app/AccountName.kt	AccountName::MAX	1	const	aa4bf3359a18	b188246b8b00	checked	reader-andA	checker-andA	comment
@@ -110,7 +110,7 @@ android/app/src/main/java/dk/maarse/app/CallService.kt	CallService	1	type	628b17
 android/app/src/main/java/dk/maarse/app/CallService.kt	CallService::Companion	1	type	f4d6478e57c5	0ecc3dacec34	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/CallService.kt	CallService::HANG_UP	1	const	0e59502ca8d4	f0f3cfcbd0d7	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/CallService.kt	CallService::ID	1	const	7a6d3cd1d5cd	61dd18a3f4df	checked	reader-andA	checker-andA	not needed
-android/app/src/main/java/dk/maarse/app/CallService.kt	CallService::activity	1	function	ce23e7d85d92	6269bb73ccc7	checked	reader-andA	checker-andA	not needed
+android/app/src/main/java/dk/maarse/app/CallService.kt	CallService::activity	1	function	70524c099a0f	420a7bf9499b	read	reader-fix1		comment
 android/app/src/main/java/dk/maarse/app/CallService.kt	CallService::onBind	1	function	6e1f414e4b24	5ddd747c05d7	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/CallService.kt	CallService::onDestroy	1	function	870a31e6c4d0	8e66d88b2645	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/CallService.kt	CallService::onStartCommand	1	function	039e53011cf5	08dcefd3e18a	checked	reader-andA	checker-andA	not needed
@@ -1092,11 +1092,11 @@ android/app/src/main/java/dk/maarse/app/Links.kt	bleLostText	1	function	d90a5d6d
 android/app/src/main/java/dk/maarse/app/Links.kt	isRandomStatic	1	function	fbd1154d9b5b	85b5c6c504f2	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Links.kt	pairingBroke	1	function	5cfd43089b7f	d0ea28e0a158	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	<top>	1	top	6700cb57a163	030c6bdc633e	checked	reader-andA	checker-andC	not needed
-android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity	1	type	d75ddec8e704	917ea905af7d	checked	reader-andI	checker-andJ	unknown
-android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::ANSWER_ACTIVITY	1	const	4d0a4a64187e	4aae7c33e587	listed
-android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::Companion	1	type	6c1bff21c9b9	0ecc3dacec34	listed
-android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::answersCall	1	function	3049520ae476	7a8d5b9521e1	listed
-android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::handle	1	function	c737f0c175e1	711374b88cd9	checked	reader-andI	checker-andJ	unknown
+android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity	1	type	eea02ce306c7	917ea905af7d	read	reader-fix1		comment
+android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::ANSWER_ACTIVITY	1	const	4d0a4a64187e	4aae7c33e587	read	reader-fix1		comment
+android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::Companion	1	type	6c1bff21c9b9	0ecc3dacec34	read	reader-fix1		comment
+android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::answersCall	1	function	3049520ae476	7a8d5b9521e1	read	reader-fix1		comment
+android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::handle	1	function	b4bde6247a7a	659d3f881756	read	reader-fix1		unknown
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::onCreate	1	function	c3ff1082498f	fc12e05550f9	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::onNewIntent	1	function	5bbeca319ac8	596e2fc3b237	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::onSaveInstanceState	1	function	e857ba0145bd	6861ad4e77fb	checked	reader-andA	checker-andC	not needed
@@ -1342,7 +1342,7 @@ android/app/src/main/java/dk/maarse/app/Node.kt	Node::label	1	function	5fc19f1d6
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::lastError	1	const	2003902e621e	85dcfeb7f992	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::lastPosition	1	const	0bd179a7759d	5168026fac54	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::link	1	const	0fdce51e2033	d0d245e350e2	checked	reader-andA	checker-andC	not needed
-android/app/src/main/java/dk/maarse/app/Node.kt	Node::linkDevice	1	function	249f0299bf2e	ebcf3c6b297a	checked	reader-andA	checker-andC	not needed
+android/app/src/main/java/dk/maarse/app/Node.kt	Node::linkDevice	1	function	462d9a05671e	3e1c68affe70	read	reader-fix1		comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::linked	1	const	99a36b83263a	775c84ffaca9	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::log	1	const	6168994b4ded	e569cdbce3aa	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::madeGroup	1	const	a1ec3df9fac4	85dcfeb7f992	checked	reader-andA	checker-andC	comment
@@ -1373,7 +1373,7 @@ android/app/src/main/java/dk/maarse/app/Node.kt	Node::meshcoreSocket	1	const	f34
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::msgVersion	1	const	b0468d381db0	29c7bf6f71c0	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::myKey	1	const	62fd6da39f65	85dcfeb7f992	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::nameLater	1	const	cfed91d8d741	e735a9db5f1b	checked	reader-andA	checker-andC	comment
-android/app/src/main/java/dk/maarse/app/Node.kt	Node::nameViaDevice	1	function	9d14bd49638e	313eaf91a1db	checked	reader-andA	checker-andC	comment
+android/app/src/main/java/dk/maarse/app/Node.kt	Node::nameViaDevice	1	function	bbec9340d7c6	313eaf91a1db	read	reader-fix1		comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::neighbors	1	const	dbfc022c219e	b13d057198fc	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::nextInfo	1	const	140fb06bf430	574713c20278	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::nextReq	1	const	cb8c98f2fb16	3eed60731439	checked	reader-andA	checker-andC	not needed
@@ -1396,11 +1396,11 @@ android/app/src/main/java/dk/maarse/app/Node.kt	Node::originOf	1	function	cacb80
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::ownDeviceName	1	function	9744db64852b	f7494a512d3e	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::pairAgain	1	function	fa4a062ccdd3	06a26449fb73	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::pairingFailed	1	function	99fe1269634f	fc1cd4d1efbc	checked	reader-andA	checker-andC	not needed
-android/app/src/main/java/dk/maarse/app/Node.kt	Node::peerAddr	1	function	6aafb700cefb	8628023920e0	checked	reader-andA	checker-andC	not needed
+android/app/src/main/java/dk/maarse/app/Node.kt	Node::peerAddr	1	function	39b6e0db7f53	8628023920e0	read	reader-fix1		not needed
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::pending	1	const	965dbf6a9d03	fde36148fada	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::pendingFiles	1	const	bfe2fd0bf06f	fde36148fada	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::person	1	const	b2836e2cd841	4cb8685b1eba	checked	reader-andA	checker-andC	comment
-android/app/src/main/java/dk/maarse/app/Node.kt	Node::personOfDevice	1	const	810af241ddbd	0ebab0d3dad8	checked	reader-andA	checker-andC	comment
+android/app/src/main/java/dk/maarse/app/Node.kt	Node::personOfDevice	1	const	c8a8d8d11601	0ebab0d3dad8	read	reader-fix1		comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::personSetup	1	function	2b7e2c275a2b	c5dda99c1c18	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::phrase	1	const	43ec2e1fd5bb	85dcfeb7f992	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Node.kt	Node::poll	1	const	3c4833a5d6b3	7f2cbad6f605	checked	reader-andA	checker-andC	not needed
@@ -1770,7 +1770,7 @@ android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::histGet	1	function	8b54610
 android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::histMarkRead	1	function	e58dca4cdbee	d640feb68e4c	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::join	1	function	8ff9bb105ae0	db4dcd4ac6c8	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::joinPrivate	1	function	4c9bf5b54e02	e12be2686908	checked	reader-andA	checker-andC	not needed
-android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::linkDevice	1	function	11fa2878d3ef	e65812ce8c2d	checked	reader-andA	checker-andC	comment
+android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::linkDevice	1	function	82e54b84f714	a4ffc0d5d952	read	reader-fix1		comment
 android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::meshcoreProof	1	function	2a1d6ad330b3	6475abc38003	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::otaStatus	1	function	5752db246044	063253de8812	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/Proto.kt	Cmd::personSetup	1	function	cf27ac56ce83	7785a324ecf4	checked	reader-andA	checker-andC	not needed
@@ -2856,9 +2856,9 @@ android/app/src/main/java/dk/maarse/app/WarUpload.kt	WarUpload::rename	1	functio
 android/app/src/main/java/dk/maarse/app/WarUpload.kt	WarUpload::send	1	function	7ea2caf83ba4	64029f19bfea	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/WarUpload.kt	WarUpload::send::done	1	function	a4ac0ce0930b	c883876ba88f	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	<top>	1	top	8289266b8be2	999980e29930	checked	andB	checker-andD	not needed
-android/app/src/main/java/dk/maarse/app/ui/Account.kt	AccountSection	1	function	4fccd6f51808	85b43a389ef5	checked	andB	checker-andD	comment
-android/app/src/main/java/dk/maarse/app/ui/Account.kt	AddDeviceGuide	1	function	8cbea6fbed39	d9f0bf8c916b	checked	reader-andI	checker-andJ	comment
-android/app/src/main/java/dk/maarse/app/ui/Account.kt	AddDeviceGuide::link	1	function	f7caf6c252b7	b07b05d79ebc	checked	andB	checker-andD	not needed
+android/app/src/main/java/dk/maarse/app/ui/Account.kt	AccountSection	1	function	e2d388fb21cb	c5c5e80c146f	read	reader-fix1		comment
+android/app/src/main/java/dk/maarse/app/ui/Account.kt	AddDeviceGuide	1	function	c2e1fc2d969b	cb5e0c8143cc	read	reader-fix1		comment
+android/app/src/main/java/dk/maarse/app/ui/Account.kt	AddDeviceGuide::link	1	function	fc2c54c74e21	ae85d869d84b	read	reader-fix1		not needed
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	BackupHubPage	1	function	58fbe05d5c89	ee97d47fc6b5	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	ContactCardDialog	1	function	ad17266f29e3	6f0f07af47f0	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	DeviceNameSheet	1	function	b5d2876951a6	a6f4f5be1cdf	checked	andB	checker-andD	comment
@@ -2877,7 +2877,7 @@ android/app/src/main/java/dk/maarse/app/ui/Account.kt	ProfileSlots	1	type	8a572b
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	WordChips	1	function	adf3258786c4	68bd6f7e3362	checked	reader-andI	checker-andJ	comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	contactCard	1	function	30ab63efb165	7460cdec6c63	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	copy	1	function	9c65126045c6	76c6d6a325c5	checked	andB	checker-andD	not needed
-android/app/src/main/java/dk/maarse/app/ui/Account.kt	linkCode	1	function	ff96a273e9bb	41f4dd30da59	listed
+android/app/src/main/java/dk/maarse/app/ui/Account.kt	linkCode	1	function	ff96a273e9bb	41f4dd30da59	read	reader-fix1		comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	qrBitmap	1	function	749c9ffff84b	fe4db902adcf	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	shownAddress	1	function	0a0b2c05abe2	7298165a73c1	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/AnnouncesScreen.kt	<top>	1	top	b2b5b4a36ed0	27f3132adab5	checked	andB	checker-andD	not needed
@@ -3903,7 +3903,7 @@ android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeFields	1	function	3c9
 android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeInput	1	type	8e7827f37237	29d61a348fcc	checked	reader-andI	checker-andJ	comment
 android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeInput::value	1	function	57836da1b1cb	3018b563410d	checked	andC	checker-andG	comment
 android/app/src/main/java/dk/maarse/app/ui/Settings.kt	Field	1	type	2f8a36ffeca2	d1a771fcc87e	checked	andC	checker-andG	not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HOST_FIELDS	1	const	2594aba130ca	cedf96f80efb	checked	reader-andI	checker-andJ	unknown
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HOST_FIELDS	1	const	111122d5b0ff	b15054cd1b7e	read	reader-fix1		comment
 android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HOST_ROLES	1	const	479818d1b59a	122ff442904d	checked	andC	checker-andG	comment
 android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection	1	function	0b2689a16a87	633634367c97	checked	reader-andD	checker-andG	not needed
 android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::arranged	1	function	33df8ea66f24	d0cb84f9fa1c	checked	reader-andD	checker-andG	comment
@@ -4401,11 +4401,11 @@ android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::framesMa
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::readsOneAddressPerLine	1	function	43d9d2f4b255	37113d8290fe	read	reader-andD		not needed	Test: reads one address per line.
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::refusesALineThatIsNotAnAddress	1	function	71483175b638	d30b23636340	read	reader-andD		not needed	Test: refuses aline that is not an address.
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::refusesMoreThanFour	1	function	e5efb2cc9a65	59e5b7e85106	read	reader-andD		not needed	Test: refuses more than four.
-android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	<top>	1	top	0ea66fc7a005	9e2fee0ab0cd	listed
-android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest	1	type	f28419934c2c	f13fcad866ce	listed
-android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::answer	1	function	be3a826ee9ea	6d98f8fb4b46	listed
-android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::onlyTheAliasAnswers	1	function	5203c2e7669a	7919a06e0b90	listed
-android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::theAliasIsNotExported	1	function	37fd0df996bf	964d5464ff5e	listed
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	<top>	1	top	0ea66fc7a005	9e2fee0ab0cd	read	reader-fix1		not needed	Imports of the test of call answering.
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest	1	type	f28419934c2c	f13fcad866ce	read	reader-fix1		comment	Test class: only our own call notification can answer a ringing call.
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::answer	1	function	be3a826ee9ea	6d98f8fb4b46	read	reader-fix1		comment	Test helper: an intent to the named class with the call extra set to answer.
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::onlyTheAliasAnswers	1	function	5203c2e7669a	7919a06e0b90	read	reader-fix1		comment	Test: only the alias answers a call.
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::theAliasIsNotExported	1	function	37fd0df996bf	964d5464ff5e	read	reader-fix1		comment	Test: the alias is not exported and targets the main activity.
 android/app/src/test/java/dk/maarse/app/AreasTest.kt	<top>	1	top	5200de7167bd	99c739aeedd5	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/AreasTest.kt	AreasTest	1	type	9d990cb45957	709bb284c0b2	read	reader-andD		not needed	Tests of areas.
 android/app/src/test/java/dk/maarse/app/AreasTest.kt	AreasTest::filterOptions	1	function	dcb0d2f34859	3d578fdf9cd2	read	reader-andD		not needed	Test: filter options.

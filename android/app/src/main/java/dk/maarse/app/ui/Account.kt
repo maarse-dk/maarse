@@ -476,7 +476,7 @@ internal fun BackupHubPage() {
     }
 }
 
-/** The guide "Add a device" (mockup): scan the new device's code or type its address, link, and the check words. */
+/** The guide "Add a device" (mockup): scan the new device's code or type its link code, link, and the check words. */
 @Composable
 private fun AddDeviceGuide(onClose: () -> Unit) {
     var step by remember { mutableStateOf(0) }

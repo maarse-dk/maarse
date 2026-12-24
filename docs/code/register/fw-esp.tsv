@@ -157,18 +157,18 @@ firmware/esp/src/usb.rs	<top>	1	top	b961445098be	d507059ca312	checked	reader-fwb
 firmware/esp/src/usb.rs	pump	1	function	4e8485319abd	601cb872a558	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/usb.rs	usb_task	1	function	fc770e6223ec	ab6e65c1d404	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/usb.rs	usb_task	2	function	61dba985ee77	bc04f563266f	checked	reader-fwb-B	checker-fwR	comment
-firmware/esp/src/wifi.rs	<top>	1	top	1d0f457b8a36	ed760201982c	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	<top>	1	top	9d2eb9f69dff	4e581f5215f3	read	reader-fix1		comment
 firmware/esp/src/wifi.rs	ANSWER	1	const	420df80b1770	78675042f171	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	DEFAULT_PORT	1	const	b115dc2b6d4c	d36e78e40dc9	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	EVT_MARK	1	const	f943d7890231	4f515e9652b2	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	MODEM_HELLO	1	const	8dd8c4354df0	471b06d8a265	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	NET_RESOURCES	1	const	c128da8c5419	9e5ede45f047	checked	reader-fwb-B	checker-fwR	not needed
-firmware/esp/src/wifi.rs	OTA_MARK	1	const	f67726b5bbce	f3208722a1aa	checked	reader-fix-fw-nrfesp	checker-fwW	comment
+firmware/esp/src/wifi.rs	OTA_MARK	1	const	763e06247919	f3208722a1aa	read	reader-fix1		comment
 firmware/esp/src/wifi.rs	REGION_HELLO	1	const	d564d3b7e977	552254491a45	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	RETRY	1	const	522275ac363c	6bd4b7f9fa9c	checked	reader-fwb-B	checker-fwR	comment
-firmware/esp/src/wifi.rs	host_proves_key	1	function	f207c07a9d09	ff22363b0378	listed
+firmware/esp/src/wifi.rs	host_proves_key	1	function	f207c07a9d09	ff22363b0378	read	reader-fix1		comment
 firmware/esp/src/wifi.rs	join_task	1	function	a76cc898268e	743e5140efcb	checked	reader-fwb-B	checker-fwR	comment
-firmware/esp/src/wifi.rs	link_task	1	function	1c026f2ea240	4d3260b65424	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	link_task	1	function	90eeec8188e3	b9a09a362e74	read	reader-fix1		comment
 firmware/esp/src/wifi.rs	net_task	1	function	e5c4d7690d66	0cff920abe6a	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	ota_from_host	1	function	6bcf554e5ec9	63d0f99e8796	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	read_exact	1	function	885e650486b1	02469d304342	checked	reader-fwb-B	checker-fwR	comment
@@ -176,7 +176,7 @@ firmware/esp/src/wifi.rs	resolve	1	function	d0df8b7e452a	dae58149c79c	checked	re
 firmware/esp/src/wifi.rs	run_link	1	function	54c8f59c1653	6e53b91c1706	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	set_state	1	function	c6c3dfd8cca0	e6223ce02ab9	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	split_peer	1	function	dea33caa2221	884a0ca46458	checked	reader-fwb-B	checker-fwR	comment
-firmware/esp/src/wifi.rs	start	1	function	3beba4ffda2f	f39d5b033e54	checked	reader-fwb-B	checker-fwR	comment
+firmware/esp/src/wifi.rs	start	1	function	c5aed53c6a00	eb332da04fad	read	reader-fix1		comment
 firmware/esp/src/wifi.rs	station_config	1	function	e1ea849613ee	ade81a119b4a	checked	reader-fwb-B	checker-fwR	comment
 firmware/esp/src/wifi.rs	tests	1	module	dc8faaa083e3	eed5a4c95a96	read	reader-fwb-B		not needed	Tests of the Wi-Fi helpers.
 firmware/esp/src/wifi.rs	tests::peers	1	function	bbdbf5ac00eb	de7fb78f459b	read	reader-fwb-B		not needed	split_peer gives host and port, with 4242 when none is given.

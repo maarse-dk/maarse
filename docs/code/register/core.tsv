@@ -242,10 +242,10 @@ maarse-core/src/companion.rs	<top>	1	top	b4c86bec5e67	bb48e8c2ab8b	checked	reade
 maarse-core/src/companion.rs	AlertMeta	1	type	9e0df72d7ec1	32798ab55946	checked	reader-core-A	checker-M	comment
 maarse-core/src/companion.rs	AlertMeta::put	1	function	3bc72a3b5762	209c24cb8130	checked	reader-core-A	checker-M	comment
 maarse-core/src/companion.rs	AlertMeta::take	1	function	03613cf56a60	288b8e5b4ec3	checked	reader-core-A	checker-M	comment
-maarse-core/src/companion.rs	Command	1	type	fa023c508de7	22a81eb3223f	checked	reader-webI	checker-webJ	comment
-maarse-core/src/companion.rs	Command::decode	1	function	96289f911418	2dd50dbd808e	checked	reader-core-D	checker-M	comment
+maarse-core/src/companion.rs	Command	1	type	f7e4a411c551	6c076ab293e3	read	reader-fix1		comment
+maarse-core/src/companion.rs	Command::decode	1	function	68a1f22becef	6de9ff6e692b	read	reader-fix1		comment
 maarse-core/src/companion.rs	Command::encode	1	function	6f92fe83c628	3ef2b292bab4	checked	reader-core-D	checker-M	comment
-maarse-core/src/companion.rs	Command::write	1	function	38a9826cf31d	d74a6bc96853	checked	reader-core-D	checker-M	comment
+maarse-core/src/companion.rs	Command::write	1	function	548b2300ff7b	efbb4b07d530	read	reader-fix1		comment
 maarse-core/src/companion.rs	Event	1	type	d6e6ddb67a83	f7a103ad2e2f	checked	reader-core-D	checker-M	comment
 maarse-core/src/companion.rs	Event::decode	1	function	e762b5d06c20	14f5caaf2fbd	checked	reader-core-D	checker-M	comment
 maarse-core/src/companion.rs	Event::encode	1	function	c5b954883c4e	3ef2b292bab4	checked	reader-core-D	checker-M	comment
@@ -268,7 +268,7 @@ maarse-core/src/companion.rs	NeighborInfo::from_neighbor	1	function	898b0aab8c29
 maarse-core/src/companion.rs	OTA_ALLOW_DOWNGRADE	1	const	0ae04ae05d5a	53ecdce4432c	checked	reader-core-A	checker-M	comment
 maarse-core/src/companion.rs	OTA_APPLY	1	const	0c115a41db4e	2630f9ef7fd9	checked	reader-core-A	checker-M	comment
 maarse-core/src/companion.rs	PROTOCOL_VERSION	1	const	44592c7d0279	2630f9ef7fd9	checked	reader-core-A	checker-L	not needed
-maarse-core/src/companion.rs	PersonInfo	1	type	539982f2f394	7da84e9a8e60	checked	reader-core-A	checker-M	comment
+maarse-core/src/companion.rs	PersonInfo	1	type	cf915a3be00f	7da84e9a8e60	read	reader-fix1		comment
 maarse-core/src/companion.rs	PowerReport	1	type	9cd2fe4ade0a	06dee65f1d55	checked	reader-core-D	checker-M	comment
 maarse-core/src/companion.rs	R	1	type	79c037d3419c	d2c4f9300cfc	checked	reader-core-D	checker-M	comment
 maarse-core/src/companion.rs	R::addr	1	function	1dcf6fb2da9b	4e558dcf8aef	checked	reader-core-D	checker-M	comment
@@ -487,7 +487,7 @@ maarse-core/src/companion.rs	sweep_rec_state::RECORDING	1	const	373aba868662	53e
 maarse-core/src/companion.rs	sweep_rec_state::SENDING	1	const	54595ac4ad99	6470db2ac7ef	checked	reader-core-D	checker-M	comment
 maarse-core/src/companion.rs	tests	1	module	ce32e0092604	8cc56f39fcda	read	reader-core-D		not needed	Tests of the companion wire format and the frame decoder.
 maarse-core/src/companion.rs	tests::alert_and_power_roundtrip	1	function	8b282b5e2019	50765fe8cc45	read	reader-core-D		not needed	Round trips of the power and alert frames and their byte lengths.
-maarse-core/src/companion.rs	tests::commands_roundtrip	1	function	7ef5e8c21c0d	2d6ceab37610	read	reader-core-D		not needed	Round trips of commands and some events, frame bytes and radio settings checks.
+maarse-core/src/companion.rs	tests::commands_roundtrip	1	function	2ffe41b3aef1	c531ae02f58e	read	reader-fix1		not needed	Round trips of commands and some events, frame bytes and radio settings checks.
 maarse-core/src/companion.rs	tests::decoder_handles_split_and_joined_frames	1	function	8e41e789fe62	6d78c4cf8bfe	read	reader-core-D		not needed	The decoder puts frames back together from pieces of 3 bytes.
 maarse-core/src/companion.rs	tests::decoder_resyncs_after_garbage	1	function	0da41c44c838	02d08425cebc	read	reader-core-E		not needed	The decoder finds an event frame after leading garbage.
 maarse-core/src/companion.rs	tests::diagnostics_roundtrip	1	function	187c626c465f	c44a88f676e9	read	reader-core-D		not needed	Round trips of trace, spectrum, GPS, sharing, site, neighbours, node info, tone, page, Wi-Fi and call frames.
@@ -785,21 +785,21 @@ maarse-core/src/mail.rs	tests::deposit_roundtrip_and_ids	1	function	427a6edf0830
 maarse-core/src/mail.rs	tests::receipt_roundtrip	1	function	11c26ddfeeb4	e468f9517da1	read	reader-core-E		not needed	A receipt names the packet ID and only a RECEIPT lists IDs.
 maarse-core/src/mail.rs	tests::replicas_are_stable_and_move_little	1	function	098bb01db2b2	3fcf01cb69f5	read	reader-core-E		not needed	Replica choice does not depend on order and moves little.
 maarse-core/src/mail.rs	tests::size_limits_match_the_packets	1	function	318948461474	8781904693d9	read	reader-core-E		not needed	The limits match what a packet holds.
-maarse-core/src/modemauth.rs	<top>	1	top	6f8a17371aa6	a239ed260f82	checked	reader-core-E	checker-L	not needed
+maarse-core/src/modemauth.rs	<top>	1	top	0a8fadbb2aba	a239ed260f82	read	reader-fix1		comment
 maarse-core/src/modemauth.rs	CHALLENGE	1	const	6e00d8fc3141	9324ced5f484	checked	reader-core-E	checker-L	comment
-maarse-core/src/modemauth.rs	HOST_CHALLENGE	1	const	d594111f50c4	b24b47d95ea1	listed
+maarse-core/src/modemauth.rs	HOST_CHALLENGE	1	const	d594111f50c4	b24b47d95ea1	read	reader-fix1		comment
 maarse-core/src/modemauth.rs	NONCE_LEN	1	const	f1d7ca009dcc	74dc2a8d81f1	checked	reader-core-E	checker-L	not needed
 maarse-core/src/modemauth.rs	RESPONSE	1	const	1d95360dd943	ea57bdd69585	checked	reader-core-E	checker-L	comment
 maarse-core/src/modemauth.rs	RESPONSE_MARK	1	const	97f3ba539ac1	c90a0cbc37fb	checked	reader-core-E	checker-L	comment
 maarse-core/src/modemauth.rs	TAG_LEN	1	const	7ed66244b530	74dc2a8d81f1	checked	reader-core-E	checker-L	not needed
-maarse-core/src/modemauth.rs	check	1	function	3a16e66bd0e3	b48d6ee93466	checked	reader-core-E	checker-L	comment
-maarse-core/src/modemauth.rs	check_host	1	function	0e81fd13df80	798fe91afd96	listed
-maarse-core/src/modemauth.rs	host_tag	1	function	334c3d447839	65a82febd25a	listed
+maarse-core/src/modemauth.rs	check	1	function	36ee753f4724	0f3db63279be	read	reader-fix1		comment
+maarse-core/src/modemauth.rs	check_host	1	function	0e81fd13df80	798fe91afd96	read	reader-fix1		comment
+maarse-core/src/modemauth.rs	host_tag	1	function	334c3d447839	65a82febd25a	read	reader-fix1		comment
 maarse-core/src/modemauth.rs	key	1	function	4b16fafccc50	07f3e2180a46	checked	reader-core-E	checker-L	comment
-maarse-core/src/modemauth.rs	same	1	function	c3826303bec7	64072eaa8f61	listed
+maarse-core/src/modemauth.rs	same	1	function	c3826303bec7	64072eaa8f61	read	reader-fix1		comment
 maarse-core/src/modemauth.rs	tag	1	function	3fe2bef30c73	a2c80b6bbdaf	checked	reader-core-E	checker-L	comment
 maarse-core/src/modemauth.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-core-E		not needed	Test of the answer check.
-maarse-core/src/modemauth.rs	tests::answer_matches_only_the_right_key_and_nonce	1	function	f7c107e442a9	72fbc37fe847	read	reader-core-E		not needed	Only the right key and nonce are accepted.
+maarse-core/src/modemauth.rs	tests::answer_matches_only_the_right_key_and_nonce	1	function	729786b9702a	7c6b7c275285	read	reader-fix1		not needed	Only the right key and nonce pass; the host and modem tags do not pass for each other.
 maarse-core/src/nmea.rs	<top>	1	top	a2a1f22d31cb	59e84588bcb3	checked	reader-core-E	checker-L	not needed
 maarse-core/src/nmea.rs	Parser	1	type	d164f19028be	ec76ad88bec5	checked	reader-core-E	checker-L	comment
 maarse-core/src/nmea.rs	Parser::default	1	function	7845d7a27d74	aefc30da52c9	checked	reader-core-E	checker-L	comment
@@ -1569,8 +1569,8 @@ maarse-core/src/sensor.rs	kind::name	1	function	0c01501d3d58	53aad4975ba1	checke
 maarse-core/src/sensor.rs	kind::scale	1	function	95b5634377ad	ff3a4eedb42d	checked	reader-core-I	checker-M	comment
 maarse-core/src/sensor.rs	kind::unit	1	function	92c738c65613	594431f4c4df	checked	reader-core-I	checker-M	comment
 maarse-core/src/sensor.rs	op	1	module	74335dbcb8af	4a55b8ef4409	checked	reader-core-I	checker-N	comment
-maarse-core/src/sensor.rs	op::ADD_OWNER	1	const	a2b51a2e343c	07359e3abf39	checked	reader-fix-core	checker-P	comment
-maarse-core/src/sensor.rs	op::ADD_OWNER_PIECE	1	const	28b2e3864a01	c01c42af684b	checked	reader-fix-core	checker-P	comment
+maarse-core/src/sensor.rs	op::ADD_OWNER	1	const	e98e2d68e464	07359e3abf39	read	reader-fix1		comment
+maarse-core/src/sensor.rs	op::ADD_OWNER_PIECE	1	const	8a12b4fd2d42	c01c42af684b	read	reader-fix1		comment
 maarse-core/src/sensor.rs	op::EV_LIST	1	const	35dfe5f32b81	9a0a57cf0364	checked	reader-core-I	checker-N	not needed
 maarse-core/src/sensor.rs	op::EV_MESSAGE	1	const	11a36b5da0e2	6470db2ac7ef	checked	reader-core-I	checker-N	comment
 maarse-core/src/sensor.rs	op::EV_OWNERS	1	const	103771aaa008	f16f4e919580	checked	reader-core-I	checker-N	comment
@@ -1587,11 +1587,11 @@ maarse-core/src/sensor.rs	op::GET_STATUS	1	const	d7cfcd51c7e6	f16f4e919580	check
 maarse-core/src/sensor.rs	op::LIST	1	const	5ac071bff7dc	9a0a57cf0364	checked	reader-core-I	checker-N	comment
 maarse-core/src/sensor.rs	op::OWNER_INFO	1	const	31718504ab2b	1092f21c3403	checked	reader-core-I	checker-N	comment
 maarse-core/src/sensor.rs	op::READ_NOW	1	const	b6399cf35420	6470db2ac7ef	checked	reader-core-I	checker-N	not needed
-maarse-core/src/sensor.rs	op::REMOVE_OWNER	1	const	c3a6ae7c1787	5519ea2cefde	checked	reader-core-I	checker-N	comment
+maarse-core/src/sensor.rs	op::REMOVE_OWNER	1	const	7f2d62f36eba	5519ea2cefde	read	reader-fix1		comment
 maarse-core/src/sensor.rs	op::RENAME	1	const	1f4c269c22a0	96d0c008f8bf	checked	reader-fix-core	checker-P	comment
 maarse-core/src/sensor.rs	op::SERIES	1	const	09afc0d21c55	26569658ecaf	checked	reader-fix-core	checker-P	comment
 maarse-core/src/sensor.rs	op::SERVER	1	const	0e13b46cd1d9	d3fac544d081	checked	reader-core-I	checker-N	comment
-maarse-core/src/sensor.rs	op::SET_OUTPUT	1	const	f48578a0bc36	94d022f3bcd7	checked	reader-fix-core	checker-P	comment
+maarse-core/src/sensor.rs	op::SET_OUTPUT	1	const	0e319fdff894	94d022f3bcd7	read	reader-fix1		comment
 maarse-core/src/sensor.rs	op::SIMULATE	1	const	19a69ac75b81	67f270eacdf6	checked	reader-fix-core	checker-P	comment
 maarse-core/src/sensor.rs	op::WRITE_RECIPE	1	const	40f967feeb2f	2630f9ef7fd9	checked	reader-core-I	checker-N	comment
 maarse-core/src/sensor.rs	parse_set_output	1	function	105f67db1d0f	1dfd63aba695	checked	reader-core-I	checker-N	comment
