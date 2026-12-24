@@ -286,18 +286,22 @@ def _statements(index, batch, pieces):
     sources = [(i, t) for i, claims in enumerate(per_piece) for t in claims]
     rng.shuffle(sources)
     planted = 0
-    for i, text in sources:
-        if planted >= want:
-            break
-        moved = [t for j, t in sources if j != i and not t.startswith(("Lines ", "It is a plain"))
-                 and _short(pieces[j]) != _short(pieces[i]) and not _says_the_same(t, per_piece[i])]
-        # Mostly small changes; a statement moved from elsewhere is the easy kind.
-        false = _mutate(text, rng) if planted % 4 != 3 else None
-        false = false or _similar(text, moved)
-        if not false:
-            continue
-        items[i].insert(rng.randrange(len(items[i]) + 1), (false, True))
-        planted += 1
+    # Small changes first. A statement moved from another piece is the last resort:
+    # it is often true of this piece too, and then nobody can "find" it.
+    for move in (False, True):
+        for i, text in sources:
+            if planted >= want:
+                break
+            if not move:
+                false = _mutate(text, rng)
+            else:
+                moved = [t for j, t in sources if j != i and not t.startswith(("Lines ", "It is a plain"))
+                         and _short(pieces[j]) != _short(pieces[i]) and not _says_the_same(t, per_piece[i])]
+                false = _similar(text, moved)
+            if not false or any(false == t for t, _ in items[i]):
+                continue
+            items[i].insert(rng.randrange(len(items[i]) + 1), (false, True))
+            planted += 1
     out = []
     for i, claims in enumerate(items):
         for text, false in claims:
