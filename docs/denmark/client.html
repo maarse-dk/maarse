@@ -2556,7 +2556,7 @@ const Cmd = {
   // Sets the key of the Wi-Fi modem from a passphrase.
   setModemKey: (passphrase) => frame(0x2d, enc.encode(passphrase)),
   // Linked devices (maarse-host): see maarse-core/src/companion.rs.
-  linkDevice: (req, devHex) => frame(0x35, u16(req), unhex(devHex)),
+  linkDevice: (req, devHex, code = 0) => frame(0x35, u16(req), unhex(devHex), u16(code & 0xffff), u16(code >>> 16)),
   // Asks for the account (person) state.
   getPerson: () => frame(0x36),
   // Sensors (0x39): dest "0"*32 = the connected node / the host itself; see maarse-core/src/sensor.rs.
@@ -2703,7 +2703,7 @@ function decodeEvent(f) {
     case 0xb6: {
       const n = f[24], devices = [];
       for (let i = 0; i < n; i++) devices.push({ addr: a(25 + 17 * i), revoked: !!f[41 + 17 * i] });
-      return { type: "person", state: f[1], master: !!(f[2] & 1), person: a(3), index: f[19], devices, words: txt(25 + 17 * n) };
+      return { type: "person", state: f[1], master: !!(f[2] & 1), person: a(3), index: f[19], version: new DataView(f.buffer, f.byteOffset + 20, 4).getUint32(0, true), devices, words: txt(25 + 17 * n) };
     }
     case 0xb7: return { type: "personPhrase", phrase: txt(1) };
     case 0xc8: {
@@ -8411,11 +8411,13 @@ function profileAccountGroup(w, p, send, r) {
   const cancel = el("button", { textContent: "Cancel" });
   // Gives up linking this device.
   cancel.onclick = () => send(Cmd.personSetup(r(), 5));
-  w.append(el("p", { textContent: p.state === 3 ? "This device is no longer in the account. It has asked your main device to link it again. If you removed it on purpose, press Cancel." : "This device is waiting to be linked (10 minutes). On your master device, open Profile and account → Link a device, and enter this address or scan the code:" }),
-    el("p", { className: "me", textContent: state.me || "", translate: false }),
-    el("div", { className: "row" }, copyButton("Copy address", state.me || ""), copyButton("Copy link", `maarse:link?addr=${state.me}`)),
+  // The code the main device must send back (0 while asking to be linked again).
+  const code = (p.version >>> 0).toString(16).padStart(8, "0"), link = `maarse:link?addr=${state.me}&code=${code}`;
+  w.append(el("p", { textContent: p.state === 3 ? "This device is no longer in the account. It has asked your main device to link it again. If you removed it on purpose, press Cancel." : "This device is waiting to be linked (10 minutes). On your master device, open Profile and account → Link a device, and enter this link code or scan the QR code:" }),
+    el("p", { className: "me", textContent: (state.me || "") + code, translate: false }),
+    el("div", { className: "row" }, copyButton("Copy link code", (state.me || "") + code), copyButton("Copy link", link)),
     el("p", { className: "hint", textContent: "Or scan this code with the app on the master device:" }),
-    qrBox(`maarse:link?addr=${state.me}`),
+    qrBox(link),
     el("p", { textContent: "Check words: " + p.words }), cancel);
 }
 
@@ -8458,16 +8460,16 @@ function profileDevices(p, devs, adv, send, r) {
   const dRows = [...devRows];
   // The Add a device row, on the main device only.
   if (p.master) dRows.push(hubRow("plus", "Add a device", "Link a new phone or computer", () => {
-    const inp = el("input", { placeholder: "The new device's address" });
+    const inp = el("input", { placeholder: "The new device's link code" });
     inp.style.width = "100%";
     const add = el("button", { className: "primary", textContent: "Link device" });
     // Placeholder until the dialog gives its close function.
     let close = () => {};
-    // Links the device with the pasted address or link.
-    add.onclick = () => { const v = linkAddr(inp.value); if (/^[0-9a-f]{32}$/.test(v)) { acct.err = ""; send(Cmd.linkDevice(r(), v)); close(); } else { acct.err = "Enter 32 hex characters"; close(); renderChat(); } };
+    // Links the device with the pasted link code or link.
+    add.onclick = () => { const v = linkCode(inp.value); if (/^[0-9a-f]{40}$/.test(v)) { acct.err = ""; send(Cmd.linkDevice(r(), v.slice(0, 32), parseInt(v.slice(32), 16))); close(); } else { acct.err = "Enter the whole link code (40 hex characters)"; close(); renderChat(); } };
     // Enter links.
     inp.onkeydown = e => { if (e.key === "Enter") add.click(); };
-    close = editDialog("Link a device", el("p", { className: "hint", textContent: "On the new device: Profile and account → \"Link this device to my account\". Paste the address it shows (or its link), then select Link device:" }), inp, el("div", { className: "row", style: "margin-top:8px" }, add));
+    close = editDialog("Link a device", el("p", { className: "hint", textContent: "On the new device: Profile and account → \"Link this device to my account\". Paste the link code it shows (or its link), then select Link device:" }), inp, el("div", { className: "row", style: "margin-top:8px" }, add));
     inp.focus();
   }));
   dRows.push(hubRow("net", "Sync now", "Fetches the account's mail and copies of what the other devices have. Also done by itself at start-up.", () => send(Cmd.personSetup(r(), 9))));
@@ -16305,9 +16307,10 @@ function hsAfterRestart() {
 // ---------- account (linked devices) ----------
 const acct = { p: null, phrase: null, linked: null, backup: null, err: "", req: 0x6800, requests: new Map() };
 
-// A device address typed, pasted or from a scanned "maarse:link?addr=…".
-function linkAddr(s) {
-  const m = s.trim().toLowerCase().match(/[0-9a-f]{32}/);
+// A link code typed, pasted or from a scanned "maarse:link?addr=…&code=…": the new device's address (32 hex
+// characters) followed by its code (8). Anything else comes back as it is, so it does not pass as a code.
+function linkCode(s) {
+  const m = s.toLowerCase().replace(/&code=|\s/g, "").match(/[0-9a-f]{40}/);
   return m ? m[0] : s.trim().toLowerCase();
 }
 

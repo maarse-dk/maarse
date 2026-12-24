@@ -91,7 +91,7 @@ def person(f):
     # 0xb6: state | flags | person (16) | index | version (4) | count | [dev (16) | revoked]... | words
     n = f[24]
     devs = [f[25 + 17 * i:41 + 17 * i] for i in range(n)]
-    return {"state": f[1], "master": bool(f[2] & 1), "person": f[3:19], "index": f[19], "devices": devs, "words": f[25 + 17 * n:].decode()}
+    return {"state": f[1], "master": bool(f[2] & 1), "person": f[3:19], "index": f[19], "code": f[20:24], "devices": devs, "words": f[25 + 17 * n:].decode()}
 
 
 ACCOUNT = "M\u00e5arse Turtle"
@@ -160,7 +160,12 @@ try:
     pb = person(b.wait(lambda f: f[0] == 0xb6 and f[1] == 1, what="B awaiting"))
     print("   B waits, words:", pb["words"])
     a.pump(2)
-    a.send(frame(0x35, struct.pack("<H", 3), B))
+    # A link without the code B shows is not taken.
+    a.send(frame(0x35, struct.pack("<H", 2), B, b"\0\0\0\0"))
+    b.pump(3)
+    assert not any(f[0] == 0xb6 and f[1] == 2 for f in b.events), "B took a link without its code"
+    a.events.clear()
+    a.send(frame(0x35, struct.pack("<H", 3), B, pb["code"]))
     la = a.wait(lambda f: f[0] == 0xb5, what="A DeviceLinked")
     lb = b.wait(lambda f: f[0] == 0xb5, what="B DeviceLinked")
     assert la[18:].decode() == lb[18:].decode() == pb["words"], (la[18:], lb[18:])
@@ -267,9 +272,9 @@ try:
     e = Client(8195)
     E = e.addr()
     e.send(frame(0x37, struct.pack("<H", 20), bytes([3])))
-    e.wait(lambda f: f[0] == 0xb6 and f[1] == 1, what="E awaiting")
+    pe = person(e.wait(lambda f: f[0] == 0xb6 and f[1] == 1, what="E awaiting"))
     a.pump(2)
-    a.send(frame(0x35, struct.pack("<H", 21), E))
+    a.send(frame(0x35, struct.pack("<H", 21), E, pe["code"]))
     e.wait(lambda f: f[0] == 0xb6 and f[1] == 2, what="E member")
     e.send(frame(0x37, struct.pack("<H", 22), bytes([9])))
     hist = lambda f, t: f[0] == 0xb0 and f[59:].decode(errors="replace") == t
@@ -360,7 +365,7 @@ try:
     print("6. backup made on A; code has 6 words; file over HTTP:", len(blob), "bytes")
     # 6a. B is linked again after the backup was made.
     b.pump(1); b.events.clear()
-    a.send(frame(0x35, struct.pack("<H", 26), B))
+    a.send(frame(0x35, struct.pack("<H", 26), B, bytes(4)))
     pb = person(b.wait(lambda f: f[0] == 0xb6 and f[1] == 2, secs=30, what="B member again"))
     assert pb["person"] == M and B in pb["devices"]
     print("6a. B linked again, after the backup")
@@ -388,7 +393,7 @@ try:
     pb = person(b.wait(lambda f: f[0] == 0xb6 and f[1] == 3, secs=60, what="B learns it is not in the restored account"))
     ask = d.wait(lambda f: f[0] == 0xba and f[1:17] == B, secs=60, what="D asked about B")
     assert ask[17:].decode() == pb["words"], (ask[17:], pb["words"])
-    d.send(frame(0x35, struct.pack("<H", 27), B))
+    d.send(frame(0x35, struct.pack("<H", 27), B, bytes(4)))
     pb = person(b.wait(lambda f: f[0] == 0xb6 and f[1] == 2, secs=60, what="B member of the restored account"))
     assert pb["person"] == M and B in pb["devices"] and D in pb["devices"] and A not in pb["devices"], pb
     print("7. B, linked after the backup, asked and was linked again")

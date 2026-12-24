@@ -788,7 +788,7 @@ impl Engine {
                 self.phone_emit(node, &Event::Person(info));
             }
             Command::PersonSetup { req, op, text: t } => self.person_setup(node, req, op, &t),
-            Command::LinkDevice { req, device } => self.link_device(node, req, device),
+            Command::LinkDevice { req, device, .. } => self.link_device(node, req, device),
             Command::JoinPrivateChannel { key, name } => {
                 let ch = maarse_crypto::channel_address(&key);
                 let label = String::from_utf8_lossy(&name).into_owned();
@@ -1438,7 +1438,7 @@ mod tests {
         assert!(b.iter().any(|ev| matches!(ev, Event::Person(p) if p.state == person_state::AWAITING_LINK && !p.words.is_empty())), "{b:?}");
         e.run_until(60_000, usize::MAX);
         let b_addr = e.nodes[2].router.addr;
-        e.phone_cmd(0, &Command::LinkDevice { req: 3, device: b_addr }.encode());
+        e.phone_cmd(0, &Command::LinkDevice { req: 3, device: b_addr, code: 0 }.encode());
         e.run_until(150_000, usize::MAX);
         let b = frames(&e.phone_events(2));
         assert!(b.iter().any(|ev| matches!(ev, Event::Person(p) if p.state == person_state::MEMBER && p.person == person && p.devices.len() == 2)), "{b:?}");

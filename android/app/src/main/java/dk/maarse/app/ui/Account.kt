@@ -132,9 +132,12 @@ internal fun qrBitmap(text: String, size: Int = 512): android.graphics.Bitmap {
     return bmp
 }
 
-/** The address in a scanned "maarse:link?addr=…", or a typed one. */
-private fun linkAddr(s: String): String =
-    Regex("[0-9a-f]{32}").find(s.lowercase())?.value ?: s.trim().lowercase()
+/**
+ * The link code in a scanned "maarse:link?addr=…&code=…" or a typed one: the new device's address (32 hex characters)
+ * followed by its code (8). Anything else comes back as it is, so it does not pass as a code.
+ */
+private fun linkCode(s: String): String =
+    Regex("[0-9a-f]{40}").find(s.lowercase().replace(Regex("&code=|\\s"), ""))?.value ?: s.trim().lowercase()
 
 /** Puts a text on the clipboard under a label. */
 internal fun copy(ctx: Context, label: String, text: String) {
@@ -165,15 +168,17 @@ internal fun AccountSection(titled: Boolean = true, profile: ProfileSlots? = nul
                     primary = null, onPrimary = {}, onSkip = { Node.personSetup(PersonOp.CANCEL) }) {
                     GuideQuestion(null, if (state == PersonState.RELINK) "Link this device again" else "Link this device to your account",
                         tr(if (state == PersonState.RELINK) "It has asked your main device to link it again. If you removed it on purpose, press Skip." else "On your main device: You › Profile and account › Add a device. Scan this code."))
+                    // The code the main device must send back (0 while asking to be linked again).
+                    val code = "%08x".format(p?.version ?: 0L)
                     me?.addr?.let { a ->
-                        val bmp = remember(a) { qrBitmap("maarse:link?addr=$a") }
+                        val bmp = remember(a, code) { qrBitmap("maarse:link?addr=$a&code=$code") }
                         androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             androidx.compose.foundation.Image(bmp.asImageBitmap(), tr("QR code to scan on the main device"), Modifier.size(220.dp).clip(Radius.card).background(androidx.compose.ui.graphics.Color.White).padding(8.dp))
                         }
                     }
                     Group {
                         ListRow("Check words", trailing = Trailing.Value(p?.words ?: "")); RowDivider()
-                        ListRow("Copy the device address", trailing = Trailing.Value(shortAddr(me?.addr ?: "") + "…"), onClick = { copy(ctx, "Device address", me?.addr ?: "") })
+                        ListRow("Copy the link code", trailing = Trailing.Value(shortAddr(me?.addr ?: "") + "…"), onClick = { copy(ctx, "Link code", (me?.addr ?: "") + code) })
                     }
                     GuideLive("", tr("Waiting for the main device …"))
                     GuideNote("The code is valid for 10 minutes. The main device shows the same check words when it has linked this device.")
@@ -481,11 +486,11 @@ private fun AddDeviceGuide(onClose: () -> Unit) {
     // and closing that dialog cannot turn a successful link into the failure text.
     var linked by remember { mutableStateOf(Node.linked.value) }
     val err by Node.lastError.collectAsState()
-    val ok = addr.length == 32 && addr.all { it in "0123456789abcdef" }
-    /** Sends the link request for the address and shows the waiting step. */
-    fun link(a: String) { Node.lastError.value = null; Node.linkDevice(a); step = 1 }
+    val ok = addr.length == 40 && addr.all { it in "0123456789abcdef" }
+    /** Sends the link request for the link code (address and code) and shows the waiting step. */
+    fun link(a: String) { Node.lastError.value = null; Node.linkDevice(a.take(32), a.drop(32).toLong(16)); step = 1 }
     val scan = rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { r ->
-        r.contents?.let { val s = linkAddr(it); addr = s; if (s.length == 32 && s.all { c -> c in "0123456789abcdef" }) link(s) }
+        r.contents?.let { val s = linkCode(it); addr = s; if (s.length == 40 && s.all { c -> c in "0123456789abcdef" }) link(s) }
     }
     LaunchedEffect(news, err) {
         news?.let { linked = it; Node.linked.value = null }
@@ -500,7 +505,7 @@ private fun AddDeviceGuide(onClose: () -> Unit) {
                 androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp)) {
                     PrimaryButton("Scan the code", { scan.launch(com.journeyapps.barcodescanner.ScanOptions().setPrompt(tr("Scan the new device's QR code")).setBeepEnabled(false).setOrientationLocked(false)) })
                 }
-                GuideField(addr, { addr = linkAddr(it) }, tr("Or type the new device's address"))
+                GuideField(addr, { addr = linkCode(it) }, tr("Or type the new device's link code"))
             }
             1 -> { GuideQuestion(null, "Linking"); GuideChecks(listOf(Triple(tr("Linking the device"), "run", ""))) }
             else -> linked?.let { l -> GuideResult(true, tr("Device {0} belongs to the account now", l.index), tr("Check words: {0}. The new device shows the same words.", l.words)) }

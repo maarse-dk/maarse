@@ -1068,7 +1068,7 @@ object Node : LinkListener {
     /** Sends a command about the account to the host. */
     fun personSetup(op: Int, text: String = "") { lastError.value = null; send(Cmd.personSetup(req(), op, text)) }
     /** Links another device to the account. */
-    fun linkDevice(device: String) { lastError.value = null; send(Cmd.linkDevice(req(), device)) }
+    fun linkDevice(device: String, code: Long = 0) { lastError.value = null; send(Cmd.linkDevice(req(), device, code)) }
 
     // ---------- the account backup file on the host ----------
 

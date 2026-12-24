@@ -229,7 +229,7 @@ object Cmd {
     /** Call signalling and audio (0x27): content belongs to the clients, see Calls.kt. */
     fun sendCall(dest: String, data: ByteArray) = frame(0x27) { addr(dest); bytes(data) }
     // Linked devices (maarse-host only).
-    fun linkDevice(req: Int, device: String) = frame(0x35) { u16(req); addr(device) }
+    fun linkDevice(req: Int, device: String, code: Long = 0) = frame(0x35) { u16(req); addr(device); u32(code) }
     /** Asks for the account state (0x36). */
     fun getPerson() = frame(0x36)
     /** Sensors (0x39): dest all zeros = the connected node or the host itself. */

@@ -289,8 +289,10 @@ pub enum Command {
     /// 0x35: on the master device, link `device` (which must be waiting, see
     /// [`person_op::AWAIT_LINK`]): sign its certificate, add it to the device
     /// list and send both to it. Local only. Replies: `Person`, and
-    /// `DeviceLinked` on every device of the person.
-    LinkDevice { req: u16, device: Address },
+    /// `DeviceLinked` on every device of the person. `code` is the link code
+    /// the waiting device shows ([`PersonInfo::version`]); 0 answers a
+    /// `RelinkRequest`.
+    LinkDevice { req: u16, device: Address, code: u32 },
     /// 0x36: the person this device belongs to. The reply is `Person`.
     GetPerson,
     /// 0x37: set up linked devices on this device, see [`person_op`]. Local
@@ -392,6 +394,9 @@ pub struct PersonInfo {
     pub person: Address,
     /// This device's number.
     pub index: u8,
+    /// The device list version. While `AWAITING_LINK` it is the link code
+    /// instead: a random number this device shows, which the master device
+    /// must send back with its link, so that no other node can link us.
     pub version: u32,
     /// (device, revoked).
     pub devices: heapless::Vec<(Address, bool), 4>,
@@ -1526,7 +1531,7 @@ impl Command {
             }
             Command::GetPower => w.start(0x2b),
             Command::SendAlert { req, meta, text } => meta.put(w.start(0x2c).b(&req.to_le_bytes())).b(text),
-            Command::LinkDevice { req, device } => w.start(0x35).b(&req.to_le_bytes()).b(&device.0),
+            Command::LinkDevice { req, device, code } => w.start(0x35).b(&req.to_le_bytes()).b(&device.0).b(&code.to_le_bytes()),
             Command::GetPerson => w.start(0x36),
             Command::PersonSetup { req, op, text } => w.start(0x37).b(&req.to_le_bytes()).b(&[*op]).b(text),
             Command::CancelFile { file_id } => w.start(0x38).b(&file_id.to_le_bytes()),
@@ -1655,7 +1660,7 @@ impl Command {
             }
             0x2b => Command::GetPower,
             0x2c => Command::SendAlert { req: r.u16()?, meta: AlertMeta::take(&mut r)?, text: r.text()? },
-            0x35 => Command::LinkDevice { req: r.u16()?, device: r.addr()? },
+            0x35 => Command::LinkDevice { req: r.u16()?, device: r.addr()?, code: r.u32()? },
             0x36 => Command::GetPerson,
             0x37 => Command::PersonSetup { req: r.u16()?, op: r.u8()?, text: r.text()? },
             0x38 => Command::CancelFile { file_id: r.u64()? },
@@ -2390,7 +2395,7 @@ mod tests {
         roundtrip_cmd(Command::FastOtaSend { req: 8, session: 9, profile: 0, dbm: 10, blocks: 163, wire_bytes: 900_000 });
         roundtrip_cmd(Command::FastOtaBlock { session: 9, block: 2, offset: 232, len: 4096, data: text(&[1; 232]) });
         roundtrip_cmd(Command::SetIdentity { confirm: true, secret: [7; 64] });
-        roundtrip_cmd(Command::LinkDevice { req: 4, device: Address([3; 16]) });
+        roundtrip_cmd(Command::LinkDevice { req: 4, device: Address([3; 16]), code: 0x1234_abcd });
         roundtrip_cmd(Command::GetPerson);
         roundtrip_cmd(Command::CancelFile { file_id: 0x1122334455667788 });
         roundtrip_cmd(Command::AcceptFile { file_id: 7 });

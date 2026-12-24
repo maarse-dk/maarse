@@ -134,9 +134,10 @@ try:
     pc.send(frame(0x37, struct.pack("<H", 1), bytes([1])))
     pc.wait(lambda f: f[0] == 0xb6 and f[1] == 2, "the account")
     phone.send(frame(0x37, struct.pack("<H", 2), bytes([3])))
-    phone.wait(lambda f: f[0] == 0xb6 and f[1] == 1, "the phone waiting")
+    # The link code is in the version field while the phone waits (bytes 20 to 23).
+    code = phone.wait(lambda f: f[0] == 0xb6 and f[1] == 1, "the phone waiting")[20:24]
     pc.pump(3)
-    pc.send(frame(0x35, struct.pack("<H", 3), address))
+    pc.send(frame(0x35, struct.pack("<H", 3), address, code))
     phone.wait(lambda f: f[0] == 0xb6 and f[1] == 2, "the phone joining")
     print("  OK  two devices on one test account")
     time.sleep(3)

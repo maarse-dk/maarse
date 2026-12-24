@@ -116,6 +116,8 @@ pub(super) struct Persons {
     pub(super) me: Option<Member>,
     /// Waiting to be linked until then.
     awaiting: Option<Instant>,
+    /// The link code shown while waiting; a `LINK_GRANT` must carry it (0 = none).
+    link_code: u32,
     /// A certificate from a master device, waiting for the device list.
     granted: Option<DeviceCert>,
     /// An inbox chain that came before the device list (while linking).
@@ -268,6 +270,7 @@ impl Persons {
             names: super::names::AccountNames::load(dir),
             me: None,
             awaiting: None,
+            link_code: 0,
             granted: None,
             granted_inbox: None,
             granted_key: None,
@@ -446,8 +449,10 @@ impl Node {
             }
         } else if p.awaiting.is_some_and(|t| Instant::now() < t) {
             i.state = if p.relink.is_some() { person_state::RELINK } else { person_state::AWAITING_LINK };
-            if let Some(r) = &p.relink {
-                i.person = r.person;
+            match &p.relink {
+                Some(r) => i.person = r.person,
+                // The clients show it with our address; the master device sends it back.
+                None => i.version = p.link_code,
             }
             i.words = heapless::Vec::from_slice(link_words(&self.identity.public()).join(" ").as_bytes()).unwrap_or_default();
         }
@@ -531,7 +536,7 @@ impl Node {
                 }
             }
             Command::PersonSetup { req, op, text: t } => self.person_setup(id, req, op, &t),
-            Command::LinkDevice { req, device } => self.link_device(id, req, device),
+            Command::LinkDevice { req, device, code } => self.link_device(id, req, device, code),
             Command::SendDirect { req, dest, text: msg } if self.persons.is_person(&dest) && !self.is_own_person(&dest) => {
                 self.send_to_person(id, req, dest, msg.to_vec());
             }
@@ -640,6 +645,7 @@ impl Node {
                 }
                 self.persons.forget_relink();
                 self.persons.awaiting = Some(Instant::now() + AWAIT_FOR);
+                self.persons.link_code = OsRng.next_u32().max(1);
                 self.persons.granted = None;
                 self.persons.granted_inbox = None;
                 self.persons.early_list = None;
@@ -725,8 +731,9 @@ impl Node {
         }
     }
 
-    /// Signs a certificate and a new device list for `device`; only on the master device.
-    fn link_device(&mut self, id: ClientId, req: u16, device: Address) {
+    /// Signs a certificate and a new device list for `device`; only on the master device. `code` is the
+    /// link code the device shows, sent along so that it knows the link is the one it asked for.
+    fn link_device(&mut self, id: ClientId, req: u16, device: Address, code: u32) {
         let fail = |s: &mut Self, e: &str| s.send_client(id, &err_ev(req, error_code::UNKNOWN_DEST, e));
         let Some(m) = self.persons.me.as_ref() else { return fail(self, "This device does not belong to a person") };
         let Some(master) = m.master.as_ref() else {
@@ -752,7 +759,7 @@ impl Node {
         if self.persons.refused.remove(&device) {
             self.persons.save_refused();
         }
-        self.send_link(cert, list);
+        self.send_link(cert, list, code);
         let words = link_words(&pubkey).join(" ");
         self.log(format!("linked {} as device {index} ({words})", short(&device)));
         self.broadcast(&Event::DeviceLinked { device, index, words: heapless::Vec::from_slice(words.as_bytes()).unwrap_or_default() });
@@ -1446,9 +1453,16 @@ impl Node {
                 if !self.persons.awaiting.is_some_and(|t| Instant::now() < t) {
                     return self.log(format!("link from {} ignored: this device is not waiting to be linked", short(&from)));
                 }
+                // Any node can make an account and sign a certificate for us. So a link is taken only
+                // from our own old account (asking to be linked again), or with the code this
+                // device shows: whoever has it has seen our screen.
+                let code = data.get(CERT_LEN..CERT_LEN + 4).and_then(|c| c.try_into().ok()).map(u32::from_le_bytes);
                 match DeviceCert::verify(&self.addr, data) {
                     Ok(c) if self.persons.relink.as_ref().is_some_and(|r| r.person != c.person()) => {
                         self.log(format!("link from {} refused: we asked our own account, not this one", short(&from)));
+                    }
+                    Ok(_) if self.persons.relink.is_none() && (self.persons.link_code == 0 || code != Some(self.persons.link_code)) => {
+                        self.log(format!("link from {} refused: it does not carry our link code", short(&from)));
                     }
                     Ok(c) => {
                         self.log(format!("{} offers to link us to {}", short(&from), short(&c.person())));
@@ -1573,6 +1587,11 @@ impl Node {
         };
         let person = master.address();
         if self.persons.me.is_none() && let Some(g) = self.persons.granted {
+            // Only the list of the account that linked us: a list another node signed with its
+            // own key must not become ours, even if it names this device.
+            if master != g.master {
+                return self.log(format!("device list from {} ignored: not from the account that linked us", short(&from)));
+            }
             // An older list (the one that removed us, sent again over radio) can arrive after the
             // new grant: the grant is kept for the list that holds this device.
             if !list.contains(&self.addr) {
@@ -1693,12 +1712,13 @@ impl Node {
         let issued = unix_now().max(m.list.issued_until + 1);
         let cert = DeviceCert::issue(master, &from, index, issued);
         let Ok(list) = DeviceList::issue(master, next_version(m.list.version), issued, m.list.removals, &devices) else { return };
-        self.send_link(cert, list);
+        // No link code: a removed device takes a link of its own account only.
+        self.send_link(cert, list, 0);
         self.log(format!("linked {} again: its account was in the old format", short(&from)));
     }
 
-    /// Takes a new certificate and list into use and sends them to the device.
-    fn send_link(&mut self, cert: DeviceCert, list: DeviceList) {
+    /// Takes a new certificate and list into use and sends them to the device, with its link code.
+    fn send_link(&mut self, cert: DeviceCert, list: DeviceList, code: u32) {
         let Some(m) = self.persons.me.as_mut() else { return };
         let person = m.person();
         let inbox = m.inbox.clone();
@@ -1709,6 +1729,7 @@ impl Node {
         // To the new device: the grant, the inbox chain, then the list (to every device).
         let mut g = vec![content::PERSON, op::LINK_GRANT];
         g.extend_from_slice(&cert.to_bytes());
+        g.extend_from_slice(&code.to_le_bytes());
         // The certificate and the lists go as messages, like the inbox chain: one lost packet on the air
         // must not leave a device half linked, or not knowing that it was removed.
         let _ = self.send_sealed(cert.device, &g, Pending::Message);
@@ -1883,6 +1904,42 @@ mod person_of_tests {
 mod order_tests {
     use super::*;
 
+    /// A `LINK_GRANT` body: the certificate and the link code.
+    fn grant(cert: &DeviceCert, code: u32) -> Vec<u8> {
+        [&cert.to_bytes()[..], &code.to_le_bytes()].concat()
+    }
+
+    /// A node waiting to be linked takes no link without its code, and no other account's device list.
+    #[test]
+    fn a_strangers_link_or_list_is_not_taken() {
+        let dir = std::env::temp_dir().join(format!("maarse-link-stranger-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let mut node = Node::new(&super::super::file_interop_tests::cfg(dir.clone())).unwrap();
+        let (master, stranger) = (Identity::generate(&mut rand_core::OsRng), Identity::generate(&mut rand_core::OsRng));
+        let (pc, sx) = (master.address(), stranger.address());
+        node.persons.awaiting = Some(Instant::now() + AWAIT_FOR);
+        node.persons.link_code = 7;
+
+        // A stranger's own account, with a wrong code or none.
+        let theirs = DeviceCert::issue(&stranger, &node.addr, 1, 1000);
+        node.on_person(sx, op::LINK_GRANT, &theirs.to_bytes());
+        node.on_person(sx, op::LINK_GRANT, &grant(&theirs, 8));
+        assert!(node.persons.granted.is_none());
+
+        // The real link arrives; the stranger's list, signed by its own master, is not taken for it.
+        node.on_person(sx, op::CERT, &DeviceCert::issue(&stranger, &sx, 0, 1000).to_bytes());
+        node.on_person(pc, op::LINK_GRANT, &grant(&DeviceCert::issue(&master, &node.addr, 1, 1000), 7));
+        let bad = DeviceList::issue(&stranger, 9, 1000, false, &[sx, node.addr]).unwrap();
+        node.on_person(sx, op::LIST, &bad.to_bytes());
+        assert!(node.persons.me.is_none(), "a stranger's list was taken");
+
+        let list = DeviceList::issue(&master, 1, 1000, false, &[pc, node.addr]).unwrap();
+        node.on_person(pc, op::LIST, &list.to_bytes());
+        assert_eq!(node.persons.me.as_ref().map(|m| m.person()), Some(master.address()));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
     /// Over radio the list and the inbox key can arrive before the certificate they belong to.
     #[test]
     fn a_link_whose_messages_overtake_one_another_still_links() {
@@ -1896,10 +1953,11 @@ mod order_tests {
         let list = DeviceList::issue(&master, 1, 1000, false, &devices).unwrap();
         let cert = DeviceCert::issue(&master, &node.addr, 1, 1000);
         node.persons.awaiting = Some(Instant::now() + AWAIT_FOR);
+        node.persons.link_code = 7;
 
         node.on_person(pc, op::LIST, &list.to_bytes());
         assert!(node.persons.me.is_none(), "nothing to check the list against yet");
-        node.on_person(pc, op::LINK_GRANT, &cert.to_bytes());
+        node.on_person(pc, op::LINK_GRANT, &grant(&cert, 7));
 
         let m = node.persons.me.as_ref().expect("linked");
         assert_eq!(m.person(), master.address());
@@ -1920,8 +1978,9 @@ mod order_tests {
         let list = DeviceList::issue(&master, 3, 1001, true, &[pc, node.addr]).unwrap();
         let cert = DeviceCert::issue(&master, &node.addr, 1, 1001);
         node.persons.awaiting = Some(Instant::now() + AWAIT_FOR);
+        node.persons.link_code = 7;
 
-        node.on_person(pc, op::LINK_GRANT, &cert.to_bytes());
+        node.on_person(pc, op::LINK_GRANT, &grant(&cert, 7));
         node.on_person(pc, op::LIST, &removal.to_bytes());
         node.on_person(pc, op::LIST, &list.to_bytes());
 

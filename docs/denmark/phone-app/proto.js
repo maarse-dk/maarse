@@ -77,7 +77,7 @@ const Cmd = {
   /** Call signalling and audio (0x27): content belongs to the clients, see Calls.kt. */
   sendCall: (dest, data) => frame(0x27, (w) => w.addr(dest).bytes(data)),
   // Linked devices (maarse-host only).
-  linkDevice: (req, device) => frame(0x35, (w) => w.u16(req).addr(device)),
+  linkDevice: (req, device) => frame(0x35, (w) => w.u16(req).addr(device).u32(0)),
   getPerson: () => frame(0x36),
   personSetup: (req, op, text = "") => frame(0x37, (w) => w.u16(req).u8(op).text(text)),
 };

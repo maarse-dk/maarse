@@ -1985,7 +1985,7 @@ client) have type >= 0x80. `req` is a client-chosen u16 echoed in replies.
 | 0x32 | GetReadState | – | host only; one `ReadMark` per conversation |
 | 0x33 | Delete | conv (16) \| flags (1: bit 0 outgoing, bit 1 the whole conversation) \| unix (u32 LE) \| content (the rest) | host only: deletes the message with that text and direction within two minutes of that time, or the whole conversation; forwarded to all screens as `Deleted` (0xad) |
 | 0x34 | SetIdentity | flags (1: bit 0 confirm) \| secret (64) | local only; reply `IdentityChanged` |
-| 0x35 | LinkDevice | req (2) \| device (16) | on the master device: link `device` (which must be waiting): sign its certificate, add it to the device list and send both to it. Local only. Replies `Person`, and `DeviceLinked` on every device of the person |
+| 0x35 | LinkDevice | req (2) \| device (16) \| code (u32) | on the master device: link `device` (which must be waiting): sign its certificate, add it to the device list and send both to it. `code` is the link code the device shows; 0 answers a `RelinkRequest`. Local only. Replies `Person`, and `DeviceLinked` on every device of the person |
 | 0x36 | GetPerson | – | the person this device belongs to; reply `Person` |
 | 0x37 | PersonSetup | req (2) \| op (1) \| text | set up linked devices on this device (`person_op`; 12 `DEVICE_NAME`: the name of this device, empty for the system's; refused in an account that has no name yet). Local only. Replies `Person` (and `PersonPhrase` after `CREATE`) |
 | 0x38 | CancelFile | file_id (u64) | stop sending a file, or decline one offered by `FileAsk`; the reply is `FileDone` with ok = 0 |
@@ -2076,7 +2076,7 @@ client queue is full, as before.
 | 0xb4 | IdentityChanged | addr (16) \| public identity (64) |
 | 0xad | Deleted | host only, see `history.rs`: conv (16) \| flags (1) \| unix (u32 LE) \| content; a message or a conversation was deleted (answer to 0x33, sent to every screen). Not 0xb9: that is `SweepRecState` |
 | 0xb5 | DeviceLinked | device (16) \| index (1) \| words (the new device's link words, which the user checks) | a device was linked to our person, shown on every device |
-| 0xb6 | Person | state (1) \| flags (1, bit 0 master) \| person (16) \| index (1) \| version (u32) \| count (1) \| count × (device (16) \| revoked (1)) \| words | the person this device belongs to; reply to `GetPerson` and sent on every change |
+| 0xb6 | Person | state (1) \| flags (1, bit 0 master) \| person (16) \| index (1) \| version (u32) \| count (1) \| count × (device (16) \| revoked (1)) \| words | the person this device belongs to; reply to `GetPerson` and sent on every change. While waiting to be linked (state 1), `version` holds the link code |
 | 0xb7 | PersonPhrase | the 24 words of a new person, sent once after `PersonSetup` CREATE; the node does not keep them |
 | 0xb8 | PersonBackup | the 6-word code of a backup written (`account-backup.maarse`), sent once; the node does not keep it |
 | 0xa8 | SpectrumInfo | lowest, highest, design band low, design band high (each kHz, u32; experimental, below) |
@@ -2530,6 +2530,16 @@ index | issued`. A **device list** is `version (u32) | issued_until (u32) |
 count (1) | address (16)… | signature (64)`, signed over `maarse/devlist/v2 |
 master address |` the bytes before the signature; bit 7 of `count` says that a
 device has been removed at some time (contacts are then sent the list).
+
+**Linking.** A device that waits to be linked (10 minutes) makes a random
+32-bit link code and shows it with its address: as 40 hex characters, or in
+`maarse:link?addr=<32 hex>&code=<8 hex>`. The master sends `LINK_GRANT` (person
+content 4: certificate (133) | link code (u32 LE)), the inbox chain and the
+list. Any node can make an account and sign a certificate, so the waiting device
+takes a grant only if it carries its code, which proves that the sender's user
+has seen it; a device asking to be linked again takes a grant only from its own
+account (below). The device list is taken only if the granting master signed it.
+The code is not a secret after the link and is used once.
 
 A certificate holds if its device is listed, or if `issued` is later than
 `issued_until` (linked after the list was made). Otherwise the device is

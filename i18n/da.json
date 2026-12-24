@@ -9973,6 +9973,14 @@
     "noise {0} dBm": "støj {0} dBm",
     "strongest {0} MHz": "stærkest {0} MHz",
     "This node has no radio to trace over": "Denne enhed har ingen radio at spore over",
-    "This node has no internet link to trace over": "Denne enhed har ingen internetforbindelse at spore over"
+    "This node has no internet link to trace over": "Denne enhed har ingen internetforbindelse at spore over",
+    "The new device's link code": "Den nye enheds forbindelseskode",
+    "Copy link code": "Kopiér forbindelseskoden",
+    "Copy the link code": "Kopiér forbindelseskoden",
+    "Link code": "Forbindelseskode",
+    "Or type the new device's link code": "Eller skriv den nye enheds forbindelseskode",
+    "Enter the whole link code (40 hex characters)": "Indtast hele forbindelseskoden (40 hex-tegn)",
+    "This device is waiting to be linked (10 minutes). On your master device, open Profile and account → Link a device, and enter this link code or scan the QR code:": "Denne enhed venter på at blive forbundet (10 minutter). Åbn Profil og konto → Forbind en enhed på din hovedenhed, og indtast denne forbindelseskode eller scan QR-koden:",
+    "On the new device: Profile and account → \"Link this device to my account\". Paste the link code it shows (or its link), then select Link device:": "På den nye enhed: Profil og konto → \"Forbind denne enhed med min konto\". Indsæt forbindelseskoden, den viser (eller dens link), og vælg derefter Forbind enheden:"
   }
 }
