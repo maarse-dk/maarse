@@ -7249,7 +7249,7 @@ function renderWifi(box) {
   const mkey = row("Modem key", document.createElement("input")); mkey.type = "password"; mkey.maxLength = 64;
   mkey.placeholder = "modem mode: the host's modem key (empty = unchanged)";
   const make = document.createElement("button"); make.type = "button"; make.textContent = "Make a random key";
-  const made = el("p", { className: "hint", hidden: true, textContent: "Copy this key to the host's settings (--modem-key) before you save." });
+  const made = el("p", { className: "hint", hidden: true, textContent: "Copy this key to the host's settings (Wi-Fi modem key) before you save." });
   // A passphrase someone made up can be guessed from a recording; 20 random characters cannot.
 
   // Makes a random 20-character modem key, puts it in the key field as plain text and shows the hint to copy it.
@@ -16161,6 +16161,7 @@ const HS_FIELDS = [
     ["--no-observe", "boolinv", "Share anonymous numbers", "What a radio on this computer hears (which messages arrive and how strongly), never message text, contacts or your position."],
     ["--public-addr", "text", "My public address", "host:port — makes the host a DHT node."],
     ["--dht", "list", "DHT seeds", "host:port, one per line."],
+    ["--modem-key", "password", "Wi-Fi modem key", "At least 12 characters, the same as in the radio. A radio that connects over the network as this computer's modem is refused without it."],
   ]],
   ["LoRa radio (serial)", [
     ["--serial", "port", "Port", "Node with modem firmware."],

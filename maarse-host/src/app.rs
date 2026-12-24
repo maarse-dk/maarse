@@ -573,8 +573,9 @@ Usage: maarse-host [options]
                         so no one picks this host as a replica)
   --modem-key <passphrase>
                         Wi-Fi LoRa modems must prove this key (set the same
-                        passphrase in the modem); maarse-server accepts no
-                        Wi-Fi modem without it (at least 12 characters)
+                        passphrase in the modem); no modem that connects from
+                        another machine is accepted without it (at least 12
+                        characters)
   --modem-tcp <host:port> a LoRa modem as a plain byte stream over TCP (the
                         serial modem protocol; the Android app bridges it to
                         a radio over Bluetooth). Key in modem-tcp-key.txt.

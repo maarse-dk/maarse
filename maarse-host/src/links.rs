@@ -19,7 +19,8 @@
 //! * node -> host: `length (u16 LE) | snr (i8) | packet` (heard over LoRa)
 //! * host -> node: `length (u16 LE) | packet`           (to send over LoRa)
 //! The link is named `wifi-modem <address>` and, like a serial modem, counts
-//! as LoRa (not `tcp …`).
+//! as LoRa (not `tcp …`). A modem that connects from another machine must
+//! prove the modem key (see `maarse_core::modemauth`).
 //!
 //! Every link is also kept in a small registry for the device list in the
 //! web client (`/api/devices`, see [`devices_json`]).
@@ -298,7 +299,8 @@ pub fn spawn_tcp_listener(addr: SocketAddr, tx: Sender<In>) -> std::io::Result<(
                     serve_dht(s, &tx, deadline, first);
                 } else if first == MODEM_HELLO {
                     let name = name.replace("tcp in", "wifi-modem");
-                    run_tcp_modem(s, name, tx);
+                    let from_network = from_network(ip);
+                    run_tcp_modem(s, name, tx, from_network);
                 } else if s.set_read_timeout(None).is_ok() {
                     run_tcp(s, name, tx, Some(u16::from_le_bytes(first)), ip);
                 }
@@ -320,7 +322,8 @@ pub fn spawn_modem_dial(addr: String, tx: Sender<In>) {
                     let _ = s.set_read_timeout(Some(Duration::from_secs(10)));
                     if s.read_exact(&mut first).is_ok() && first == MODEM_HELLO {
                         let _ = s.set_read_timeout(None);
-                        run_tcp_modem(s, format!("wifi-modem {addr}"), tx.clone());
+                        // We chose the address: a modem there proves the key when we have one.
+                        run_tcp_modem(s, format!("wifi-modem {addr}"), tx.clone(), false);
                     } else {
                         println!("[tcp] {addr} is not a Wi-Fi modem (no MM greeting)");
                     }
@@ -563,15 +566,21 @@ pub fn set_modem_auth(required: bool, key: Option<[u8; 32]>) {
     let _ = MODEM_AUTH.set((required || key.is_some(), key));
 }
 
-/// Asks a new Wi-Fi modem to prove the key; `Err` says why it is refused.
-fn modem_challenge(s: &mut TcpStream) -> Result<(), &'static str> {
+/// Whether a connection comes from another machine (an unknown address counts as one).
+fn from_network(ip: Option<std::net::IpAddr>) -> bool {
+    !ip.is_some_and(|ip| ip.to_canonical().is_loopback())
+}
+
+/// Asks a new Wi-Fi modem to prove the key; `Err` says why it is refused. A modem that connected to us from
+/// another machine (`from_network`) is refused without a key: anyone who reaches the port can say `MM`.
+fn modem_challenge(s: &mut TcpStream, from_network: bool) -> Result<(), &'static str> {
     use maarse_core::modemauth::{CHALLENGE, NONCE_LEN, RESPONSE, RESPONSE_MARK, check};
     let (required, key) = MODEM_AUTH.get().copied().unwrap_or((false, None));
-    if !required {
+    if !required && !from_network {
         return Ok(());
     }
     let Some(key) = key else {
-        return Err("no modem key is set on this host (--modem-key)");
+        return Err("no modem key is set on this host: set the Wi-Fi modem key in the settings (--modem-key)");
     };
     let mut nonce = [0u8; NONCE_LEN];
     rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, &mut nonce);
@@ -602,8 +611,8 @@ fn modem_challenge(s: &mut TcpStream) -> Result<(), &'static str> {
 
 /// Runs an ESP32 node that is our LoRa modem over Wi-Fi (see the module docs), after `modem_challenge` has accepted
 /// it.
-fn run_tcp_modem(mut stream: TcpStream, name: String, tx: Sender<In>) {
-    if let Err(why) = modem_challenge(&mut stream) {
+fn run_tcp_modem(mut stream: TcpStream, name: String, tx: Sender<In>, from_network: bool) {
+    if let Err(why) = modem_challenge(&mut stream, from_network) {
         println!("[tcp] refused a Wi-Fi modem from {}: {why}", name.trim_start_matches("wifi-modem "));
         let _ = stream.shutdown(std::net::Shutdown::Both);
         return;
@@ -694,6 +703,24 @@ fn run_tcp_modem(mut stream: TcpStream, name: String, tx: Sender<In>) {
 mod tests {
     use super::*;
 
+    /// A connected pair of sockets on this machine.
+    fn pair() -> (TcpStream, TcpStream) {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let a = TcpStream::connect(l.local_addr().unwrap()).unwrap();
+        (a, l.accept().unwrap().0)
+    }
+
+    /// Without a key on the host, only a modem on this machine is taken.
+    #[test]
+    fn a_modem_from_the_network_needs_a_key() {
+        let ip = |s: &str| Some(s.parse::<std::net::IpAddr>().unwrap());
+        assert!(!from_network(ip("127.0.0.1")) && !from_network(ip("::1")) && !from_network(ip("::ffff:127.0.0.1")));
+        assert!(from_network(ip("192.168.1.50")) && from_network(ip("::ffff:10.0.0.2")) && from_network(None));
+        let (mut host, _modem) = pair();
+        assert!(modem_challenge(&mut host, true).is_err());
+        assert!(modem_challenge(&mut host, false).is_ok());
+    }
+
     /// The modem's own counters (marker 0x7E) are companion frames of up to 300 bytes, longer than a
     /// LoRa packet. The link must stay up for them (it was closed at the first one, every ~30 s).
     #[test]
@@ -721,7 +748,7 @@ mod tests {
         let (tx, _rx) = channel::<In>();
         let host = thread::spawn(move || {
             let (s, _) = listener.accept().unwrap();
-            run_tcp_modem(s, "wifi-modem 127.0.0.1".into(), tx);
+            run_tcp_modem(s, "wifi-modem 127.0.0.1".into(), tx, false);
         });
         let mut node = TcpStream::connect(addr).unwrap();
         for size in [maarse_core::companion::MAX_FRAME, 40] {
@@ -761,7 +788,7 @@ mod tests {
         let (tx, _rx) = channel::<In>();
         let host = thread::spawn(move || {
             let (s, _) = listener.accept().unwrap();
-            run_tcp_modem(s, "wifi-modem 127.0.0.1".into(), tx);
+            run_tcp_modem(s, "wifi-modem 127.0.0.1".into(), tx, false);
         });
         // The node: reads `length | packet`, answers firmware commands like the firmware does.
         let mut node = TcpStream::connect(addr).unwrap();

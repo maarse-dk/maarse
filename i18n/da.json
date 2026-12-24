@@ -9981,6 +9981,9 @@
     "Or type the new device's link code": "Eller skriv den nye enheds forbindelseskode",
     "Enter the whole link code (40 hex characters)": "Indtast hele forbindelseskoden (40 hex-tegn)",
     "This device is waiting to be linked (10 minutes). On your master device, open Profile and account → Link a device, and enter this link code or scan the QR code:": "Denne enhed venter på at blive forbundet (10 minutter). Åbn Profil og konto → Forbind en enhed på din hovedenhed, og indtast denne forbindelseskode eller scan QR-koden:",
-    "On the new device: Profile and account → \"Link this device to my account\". Paste the link code it shows (or its link), then select Link device:": "På den nye enhed: Profil og konto → \"Forbind denne enhed med min konto\". Indsæt forbindelseskoden, den viser (eller dens link), og vælg derefter Forbind enheden:"
+    "On the new device: Profile and account → \"Link this device to my account\". Paste the link code it shows (or its link), then select Link device:": "På den nye enhed: Profil og konto → \"Forbind denne enhed med min konto\". Indsæt forbindelseskoden, den viser (eller dens link), og vælg derefter Forbind enheden:",
+    "At least 12 characters, the same as in the radio. A radio that connects over the network as this computer's modem is refused without it.": "Mindst 12 tegn, det samme som i radioen. En radio, der forbinder over netværket som denne computers modem, afvises uden den.",
+    "At least 12 characters, the same as in the radio. A radio that connects over the network as this phone's modem is refused without it.": "Mindst 12 tegn, det samme som i radioen. En radio, der forbinder over netværket som denne telefons modem, afvises uden den.",
+    "Copy this key to the host's settings (Wi-Fi modem key) before you save.": "Kopiér denne nøgle til værtens indstillinger (Nøgle til Wi-Fi-modem), før du gemmer."
   }
 }

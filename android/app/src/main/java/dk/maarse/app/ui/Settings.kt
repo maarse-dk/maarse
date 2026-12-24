@@ -480,6 +480,7 @@ private val HOST_FIELDS = listOf(
     Field("--peer", Kind.LIST, "Also connect to", "host:port, one per line, e.g. a friend's host or your home PC."),
     Field("--dht", Kind.LIST, "DHT seeds", "host:port, one per line."),
     Field("--listen", Kind.TEXT, "Accept connections on", "off, or e.g. 0.0.0.0:4242 (only useful on Wi-Fi; mobile networks cannot be reached)."),
+    Field("--modem-key", Kind.SECRET, "Wi-Fi modem key", "At least 12 characters, the same as in the radio. A radio that connects over the network as this phone's modem is refused without it."),
     Field("--no-relay", Kind.BOOL_OFF, "Relay for hosts behind NAT"),
     Field("--no-bordercast", Kind.BOOL_OFF, "Bordercast", "Only put path requests from the backbone on the radio when needed."),
     Field("post", Kind.HEADING, "Post office"),

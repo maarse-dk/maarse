@@ -1746,7 +1746,8 @@ with a key sends `length | 0xFF 'M' 'K' | nonce (16)`; the modem answers
 `length | 0x7F | 0xFF 'M' 'R' | tag (16)` with tag = the first 16 bytes of
 SHA-256("maarse/modem-auth" | key | nonce) and key = SHA-256("maarse/modem-key"
 | passphrase). No valid answer within 10 s (16 frames) closes the link.
-maarse-server requires a key; maarse-host only when `--modem-key` is set.
+maarse-server requires a key; maarse-host requires it when `--modem-key` is set and, always, of a modem
+that connects from another machine (not loopback).
 
 A Wi-Fi modem also sends its status to the host every 30 s: `length | 0x7E |
 event frame without length` (`Stats` twice, then `Radio`). With its host set to
