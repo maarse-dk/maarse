@@ -1524,10 +1524,18 @@ A host that hears from a replica without having a copy of its own stops sending
 directly and reports `Deposited`. A radio
 node keeps the message in its outbox and goes on sending it directly until its
 post office acknowledges the `STORE`; only then does it stop and report
-`Deposited`. An unacknowledged `STORE` is sent again after 180 s, until the
+`Deposited`. An unacknowledged `STORE` is sent again after 180 s (since 0.9.54 the wait
+doubles for every unanswered offer, up to 1 h, and a route straight to a post
+office still heard is kept: a full box answers nothing), until the
 message is given up after 10 minutes (from 0.9.23: after the 4 h of
 5.10; a radio whose message no post office has confirmed reports `Held` once, after
 the resends). (Since 0.9.15; radios up to 0.9.14 hand over without waiting and never report `Deposited`.)
+
+A sensor node's report (since 0.9.54) is not sent as a new message while the
+radio still tries the earlier copy, counts as handed over once a post office
+holds it, and no further plain report goes to an owner who has 4 unanswered;
+alarms always go out. Before, every cycle made new copies of the same reports,
+and together they could use the whole duty cycle.
 
 From 0.9.23: a `STORE` unanswered for 60 s makes the radio move to another
 post office, if it hears one, and offer the message there; the silent one counts

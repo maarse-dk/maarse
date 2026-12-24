@@ -1896,6 +1896,16 @@ impl<const R: usize, const D: usize> Router<R, D> {
             .map(|n| (n.id, n.addr, n.mail_class))
     }
 
+    /// Is `dest` a neighbour we still hear, with a route straight to it? An
+    /// unanswered offer to such a post office says nothing about the way there
+    /// (a full box answers nothing), so no new search is worth its airtime.
+    fn beside_us(&self, dest: &Address, now_ms: u64) -> bool {
+        self.routes.get(dest).is_some_and(|r| r.path.is_empty())
+            && self.neighbors.iter().any(|n| {
+                n.addr == Some(*dest) && now_ms.saturating_sub(n.last_ms) < self.window(n.mobile, n.role, INFO_WINDOW_MS)
+            })
+    }
+
     /// Our post office `id` did not answer an offer. If another one is heard, that one counts from now and `id`
     /// only again from its next hello; returns false (nothing changed) when there is no other.
     pub fn post_office_silent(&mut self, id: PathId, now_ms: u64) -> bool {
@@ -2184,7 +2194,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
             a.sent_ms = now_ms;
             let (ptype, dest, payload, msg_id, tries) =
                 (a.ptype, a.dest, a.payload.clone(), a.msg_id, a.tries);
-            self.routes.remove(&dest);
+            if !(ptype == PacketType::Deposit && self.beside_us(&dest, now_ms)) {
+                self.routes.remove(&dest);
+            }
             // A new search, unless the queue has no room for the message: then
             // the messages already queued keep the one they have.
             if !self.queue.is_full() || self.queue.iter().any(|q| q.dest == dest && q.ptype == ptype && q.payload == payload) {
@@ -5632,6 +5644,18 @@ mod tests {
         assert!(a.is_queued(id));
         a.give_up(id);
         assert!(!a.is_queued(id) && !a.is_sending(id));
+    }
+
+    #[test]
+    fn an_unanswered_offer_keeps_the_route_to_a_post_office_we_hear() {
+        let office = node(9, Role::Repeater).addr;
+        let mut a = node(1, Role::Client);
+        a.neighbors.heard(office.path_id(), Some(office), 5, -80, 0);
+        a.learn_route(office, Path::new(), 0, &mut Actions::new());
+        a.send_typed(PacketType::Deposit, office, &[7; 40], [1; 16], 0).unwrap();
+        let again = transmits(&a.tick(u64::from(a.ack_timeout_ms) + 1));
+        assert!(again.iter().all(|b| Packet::decode(b).unwrap().header.ptype == PacketType::Deposit), "no new search");
+        assert!(a.routes.get(&office).is_some());
     }
 
     #[test]

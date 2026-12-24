@@ -166,7 +166,7 @@ pub(super) struct Sensor {
     cal_to: u8,
     /// The calibration has been handed out since the program arrived.
     cal_done: bool,
-    pending: Vec<Pending, 12>,
+    pending: Vec<Pending, 24>,
     force: bool,
     last_mail: Option<Instant>,
     /// The radio and most timers are off until `next_cycle`.
@@ -977,16 +977,25 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         best
     }
 
-    /// Is message `uid` already on its way to recipient slot `owner`?
+    /// Is message `uid` already on its way to recipient slot `owner`? Also one
+    /// from an earlier cycle, while the radio still tries to deliver it: sending
+    /// it again would make a second copy of the same report.
     fn sensor_in_flight(&self, owner: usize, uid: u8) -> bool {
-        self.sensor.pending.iter().any(|p| !p.late && p.owner as usize == owner && p.uid == uid)
+        self.sensor.pending.iter().any(|p| p.owner as usize == owner && p.uid == uid && (!p.late || self.still_tried(p.id)))
+    }
+
+    /// Are so many messages to `owner` still unanswered that another plain
+    /// report would only pile up behind them?
+    fn sensor_backed_up(&self, owner: usize) -> bool {
+        self.sensor.pending.iter().filter(|p| p.owner as usize == owner && self.still_tried(p.id)).count() >= QUEUE
     }
 
     /// Remembers a message that waits for its acknowledgement. When there is no
     /// room, the oldest one of an earlier cycle is forgotten.
     fn sensor_track(&mut self, id: u64, slot: usize, uid: u8) {
         if self.sensor.pending.is_full()
-            && let Some(i) = self.sensor.pending.iter().position(|p| p.late)
+            && let Some(i) = (self.sensor.pending.iter().position(|p| p.late && !self.still_tried(p.id)))
+                .or_else(|| self.sensor.pending.iter().position(|p| p.late))
         {
             self.sensor.pending.remove(i);
         }
@@ -1022,7 +1031,11 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             }
             for i in 0..self.sensor.queue.len() {
                 let uid = self.sensor.queue[i].uid;
-                if self.sensor.queue[i].to >> slot & 1 == 0 || self.sensor_in_flight(slot, uid) {
+                // Alarms always go out.
+                if self.sensor.queue[i].to >> slot & 1 == 0
+                    || self.sensor_in_flight(slot, uid)
+                    || (self.sensor.queue[i].changed == 0 && self.sensor_backed_up(slot))
+                {
                     continue;
                 }
                 let Some(dest) = self.sensor_owner_device(slot) else { break };
@@ -1160,6 +1173,21 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.sensor_on_ack(7);
         assert!(self.sensor.pending.is_empty());
         (waiting, self.sensor.queue.len())
+    }
+
+    /// Reports still on their way when a cycle ends: may report 1 be sent
+    /// again, and may another plain report go to the same owner?
+    pub(super) fn test_still_tried(&mut self) -> (bool, bool) {
+        self.sensor.pending.clear();
+        for n in 0..QUEUE as u64 {
+            let _ = self.outbox.push((100 + n, Address([9; 16]), Vec::new(), Instant::now()));
+            self.sensor_track(100 + n, 0, 1 + n as u8);
+        }
+        self.sensor_finish();
+        let answer = (!self.sensor_in_flight(0, 1), !self.sensor_backed_up(0));
+        self.outbox.clear();
+        assert!(!self.sensor_in_flight(0, 1), "given up: it may be sent again");
+        answer
     }
 
     /// Does the node hold a sensor setup?

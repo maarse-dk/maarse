@@ -1253,7 +1253,21 @@ fn a_sensor_reports_to_its_server_and_to_its_owner_when_that_is_silent() {
 #[cfg(feature = "sensor")]
 #[test]
 fn a_late_acknowledgement_still_counts_for_a_sensor_report() {
+    let _alone = alone();
     assert_eq!(node().test_late_ack(), (1, 0));
+}
+
+#[cfg(feature = "sensor")]
+#[test]
+fn a_report_that_is_still_tried_is_not_sent_again_as_a_new_message() {
+    let _alone = alone();
+    assert_eq!(node().test_still_tried(), (false, false));
+}
+
+#[test]
+fn the_wait_between_offers_to_a_post_office_doubles_up_to_an_hour() {
+    let minutes: Vec<u64> = (0..7).map(|n| deposit_wait(n).as_secs() / 60).collect();
+    assert_eq!(minutes, [3, 6, 12, 24, 48, 60, 60]);
 }
 
 fn events_out() -> Vec<Event> {

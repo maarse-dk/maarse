@@ -75,8 +75,19 @@ const PINNED_MAX: usize = 32;
 /// 8, else 4.
 const OUTBOX: usize = if maarse_core::router::CARRY_MAX > 8 { maarse_core::router::CARRY_MAX } else { 4 };
 const OUTBOX_GIVE_UP: Duration = Duration::from_secs(600);
-/// A message the post office has not acknowledged is offered to it again.
+/// A message the post office has not acknowledged is offered to it again, after
+/// a wait that doubles for every offer without an answer: a full box answers
+/// nothing, and asking again every few minutes filled the channel.
 const DEPOSIT_AGAIN: Duration = Duration::from_secs(180);
+/// The longest wait between two offers of one message.
+const DEPOSIT_AGAIN_MAX: Duration = Duration::from_secs(60 * 60);
+
+/// How long to wait before offering a message again, after `unanswered` offers
+/// before this one got no answer.
+fn deposit_wait(unanswered: u8) -> Duration {
+    let secs = DEPOSIT_AGAIN.as_secs() << unanswered.min(5);
+    Duration::from_secs(secs.min(DEPOSIT_AGAIN_MAX.as_secs()))
+}
 /// An offer nobody answered for this long: another post office is tried.
 const DEPOSIT_SILENT: Duration = Duration::from_secs(60);
 /// Messages left at a post office whose receipt we still know how to check
@@ -311,7 +322,7 @@ pub struct FwNode<R: RngCore + CryptoRng, S: Settings> {
     posted: heapless::Vec<Posted, POSTED>,
     /// Messages of `outbox` offered to a post office and not yet acknowledged
     /// by it: the offer's packet ID, the message ID and when it was sent.
-    offered: heapless::Vec<(u64, u64, Instant), OUTBOX>,
+    offered: heapless::Vec<(u64, u64, Instant, u8), OUTBOX>,
     /// Messages of `outbox` the app has been told are not delivered yet.
     waiting_told: heapless::Vec<u64, OUTBOX>,
     /// Messages pushed out of `outbox` while still being sent: (ID, sent at).
@@ -2812,6 +2823,12 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
+    /// Is message `msg_id` still on its way: waiting here for its answer, or
+    /// carried by the router to be tried again?
+    pub(super) fn still_tried(&self, msg_id: u64) -> bool {
+        self.outbox.iter().any(|e| e.0 == msg_id) || self.router.is_carrying(msg_id)
+    }
+
     /// Gives up a message that is no longer sent and has no copy elsewhere, and tells the client.
     fn give_up_uncopied(&mut self, msg_id: u64) {
         self.router.give_up(msg_id);
@@ -2878,7 +2895,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             && self.offered.iter().any(|o| o.2.elapsed() >= DEPOSIT_SILENT)
             && self.router.post_office_silent(po, now)
         {
-            while let Some(&(_, msg_id, _)) = self.offered.first() {
+            while let Some(&(_, msg_id, _, _)) = self.offered.first() {
                 self.cancel_offers(msg_id);
             }
             log("Post office not answering: trying another one");
@@ -2916,7 +2933,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                 && age >= Duration::from_millis(maarse_core::mail::DEPOSIT_AFTER_MS)
                 && let Some(po) = home
                 && po != *dest
-                && !self.offered.iter().any(|o| o.1 == msg_id && o.2.elapsed() < DEPOSIT_AGAIN)
+                && !self.offered.iter().any(|o| o.1 == msg_id && o.2.elapsed() < deposit_wait(o.3))
             {
                 self.offer_deposit(po, i);
             }
@@ -2930,7 +2947,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     /// recipient would get it a second time.
     fn cancel_offers(&mut self, msg_id: u64) {
         while let Some(i) = self.offered.iter().position(|o| o.1 == msg_id) {
-            let (offer, _, _) = self.offered.remove(i);
+            let (offer, _, _, _) = self.offered.remove(i);
             self.router.give_up(offer);
         }
     }
@@ -2943,9 +2960,11 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         // Offers of messages pushed out of the outbox make room.
         let outbox = &self.outbox;
         self.offered.retain(|o| outbox.iter().any(|e| e.0 == o.1));
+        // How many offers of this message have gone unanswered.
+        let unanswered = self.offered.iter().find(|o| o.1 == msg_id).map_or(0, |o| o.3.saturating_add(1));
         self.cancel_offers(msg_id);
         if let Some(offer) = self.send_deposit(po, dest, maarse_core::mail::OP_STORE, &sealed) {
-            let _ = self.offered.push((offer, msg_id, Instant::now()));
+            let _ = self.offered.push((offer, msg_id, Instant::now(), unanswered));
             log("Recipient not answering: message offered to our post office");
         }
     }
@@ -2954,10 +2973,12 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     /// it? Then the post office delivers the message from now on.
     #[inline(never)]
     fn post_office_has(&mut self, offer: u64) -> bool {
-        let Some(&(_, msg_id, _)) = self.offered.iter().find(|o| o.0 == offer) else {
+        let Some(&(_, msg_id, _, _)) = self.offered.iter().find(|o| o.0 == offer) else {
             return false;
         };
         self.offered.retain(|o| o.1 != msg_id);
+        // A sensor report that a post office holds is handed over: not sent again.
+        self.sensor_on_ack(msg_id);
         let Some(i) = self.outbox.iter().position(|e| e.0 == msg_id) else {
             return true;
         };
