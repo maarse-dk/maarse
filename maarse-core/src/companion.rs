@@ -162,7 +162,7 @@ pub enum Command {
     /// (0 = stop), one `Sweep` event per sweep. While it sweeps, the radio cannot receive messages.
     Sweep { start_khz: u32, step_khz: u16, count: u8, sweeps: u8 },
     /// 0x3e: record the spectrum on the radio itself (64 steps of `step_khz` from `start_khz`, one sweep
-    /// every `interval_ds` tenths of a second, 0 = 2 s) for `duration_s` seconds, and make the file
+    /// every `interval_ds` tenths of a second, 0 = 0.1 s) for `duration_s` seconds, and make the file
     /// described in [`crate::sweeprec`]. The radio hears no messages while a sweep runs (about 100 ms
     /// each). When it is done the radio sends the file to whoever asked (over the air through `Remote`,
     /// or as an incoming file to the client on USB or Bluetooth). Answered with `SweepRecState`.

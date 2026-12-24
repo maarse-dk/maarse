@@ -2483,7 +2483,7 @@ const Cmd = {
   setRadioTrial: (c, minutes) => frame(0x0a, u32(c.freq), u32(c.bw), [c.sf, c.cr, c.power & 0xff], u16(c.duty), u16(c.preamble), [c.announce & 0xff, minutes]),
   // A spectrum sweep: `count` steps of `stepKhz` from `startKhz`, `sweeps` times (255 = until stopped or 2 minutes, 0 = stop).
   sweep: (startKhz, stepKhz, count, sweeps) => frame(0x3d, u32(startKhz), u16(stepKhz), [count, sweeps]),
-  // Record the spectrum on the radio itself: 64 steps, one sweep every `intervalDs` tenths of a second (0 = 2 s), for
+  // Record the spectrum on the radio itself: 64 steps, one sweep every `intervalDs` tenths of a second (0 = 0.1 s), for
   // `durationS` seconds. The radio makes the file and sends it back: over the air when asked through `remote`, else as an
   // incoming file. The radio hears no messages while a sweep runs.
   sweepRecStart: (startKhz, stepKhz, durationS, intervalDs, thrDb) => frame(0x3e, u32(startKhz), u16(stepKhz), u16(durationS), [intervalDs, thrDb]),
@@ -2838,7 +2838,7 @@ class SerialTransport {
   }
 }
 
-// True when the page has the window.MaarseAndroid bridge object, which the Android app provides.
+// True when the page has a window.MaarseAndroid bridge object.
 const IN_APP = typeof window.MaarseAndroid === "object";
 class AndroidBleTransport {
   // Installs the bridge callbacks and asks the app to connect.
@@ -3030,8 +3030,7 @@ function log(s) {
 
 // The name the node announces itself, or null: it is self-chosen and not proven,
 // so it is shown with "~" in front.
-// A person's own address has no announce: the name comes from a device that claims to belong to that person
-// (the phone calls itself "hjujuu" under its device address, but its chats and games come from the account address).
+// Without a name of its own, a person's address takes the name of a device that belongs to that person.
 function announcedName(addr) {
   let n = state.nodeInfo.get(addr)?.name;
   if (!n) for (const v of state.nodeInfo.values()) if (v.personAddr === addr && v.name) { n = v.name; break; }
@@ -7967,7 +7966,7 @@ function pingPanel(w, table) {
   const track = pingTrack(run); if (track) w.append(track);
 }
 
-// The shared look of the diagnostics and the profile page: a titled box with a help line.
+// A box of the Diagnostics page: a titled card, with a help line when one is given, added to `box`.
 function diagSec(box, title, help) {
   const w = el("div", { className: "card" });
   w.append(el("h4", { textContent: title })); if (help) w.append(el("p", { className: "cardnote", textContent: help }));
