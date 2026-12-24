@@ -2531,6 +2531,11 @@ count (1) | address (16)… | signature (64)`, signed over `maarse/devlist/v2 |
 master address |` the bytes before the signature; bit 7 of `count` says that a
 device has been removed at some time (contacts are then sent the list).
 
+**Claims.** The person claim of an announce (`0x08`) is not proven. It tells a
+host which device to ask for a certificate, nothing more: it does not change how
+a node's own address is reached, and only a claim whose certificate has been
+checked makes a device count as that person.
+
 **Linking.** A device that waits to be linked (10 minutes) makes a random
 32-bit link code and shows it with its address: as 40 hex characters, or in
 `maarse:link?addr=<32 hex>&code=<8 hex>`. The master sends `LINK_GRANT` (person

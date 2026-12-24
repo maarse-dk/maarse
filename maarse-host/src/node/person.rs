@@ -403,9 +403,11 @@ impl Persons {
         Some(p)
     }
 
-    /// Is `a` a person we know devices of?
-    fn is_person(&self, a: &Address) -> bool {
-        self.claims.values().any(|(p, _)| p == a) || self.certs.values().any(|c| c.person() == *a)
+    /// Is `a` a person we know devices of? A checked certificate says so. A claim in an announce counts
+    /// only for an address that is no node of its own (`node` false): anyone can claim anything, and a
+    /// claim must not change how we reach a node.
+    fn is_person(&self, a: &Address, node: bool) -> bool {
+        self.certs.values().any(|c| c.person() == *a) || (!node && self.claims.values().any(|(p, _)| p == a))
     }
 }
 
@@ -521,6 +523,11 @@ impl Node {
 
     // ---------- commands ----------
 
+    /// Is `a` to be reached as a person (through one of its devices) rather than as a node?
+    fn to_person(&self, a: &Address) -> bool {
+        self.persons.is_person(a, self.known.contains_key(a))
+    }
+
     /// Commands for linked devices, and sending to a person. Returns the
     /// command if it does not belong here.
     pub(super) fn person_command(&mut self, id: ClientId, cmd: Command) -> Option<Command> {
@@ -537,18 +544,18 @@ impl Node {
             }
             Command::PersonSetup { req, op, text: t } => self.person_setup(id, req, op, &t),
             Command::LinkDevice { req, device, code } => self.link_device(id, req, device, code),
-            Command::SendDirect { req, dest, text: msg } if self.persons.is_person(&dest) && !self.is_own_person(&dest) => {
+            Command::SendDirect { req, dest, text: msg } if self.to_person(&dest) && !self.is_own_person(&dest) => {
                 self.send_to_person(id, req, dest, msg.to_vec());
             }
             // Files, file limits and calls to a person go to its active device.
-            Command::FileBegin { req, dest, size, mime, name } if self.persons.is_person(&dest) && !self.is_own_person(&dest) => match self.device_for(&dest) {
+            Command::FileBegin { req, dest, size, mime, name } if self.to_person(&dest) && !self.is_own_person(&dest) => match self.device_for(&dest) {
                 Some(d) => { self.introduce(d); return Some(Command::FileBegin { req, dest: d, size, mime, name }) }
                 None => self.send_client(id, &err_ev(req, error_code::UNKNOWN_DEST, "No device of this person has been checked yet; send a message first")),
             },
-            Command::GetFileLimit { dest } if self.persons.is_person(&dest) => {
+            Command::GetFileLimit { dest } if self.to_person(&dest) => {
                 return Some(Command::GetFileLimit { dest: self.device_for(&dest).unwrap_or(dest) });
             }
-            Command::SendCall { dest, data } if self.persons.is_person(&dest) && !self.is_own_person(&dest) => {
+            Command::SendCall { dest, data } if self.to_person(&dest) && !self.is_own_person(&dest) => {
                 return Some(Command::SendCall { dest: self.device_for(&dest).unwrap_or(dest), data });
             }
             Command::SendDirect { req, dest, text: msg } => {
@@ -1897,6 +1904,34 @@ mod person_of_tests {
         p.certs.insert(stranger, c);
         assert_eq!(p.person_of(&stranger), Some(other.public().address()));
         assert_ne!(p.person_of(&stranger), Some(person));
+    }
+}
+
+#[cfg(test)]
+mod claim_tests {
+    use super::*;
+
+    /// An announce that claims to be a device of a node's address does not turn that node into a person.
+    #[test]
+    fn a_claim_does_not_turn_a_node_into_a_person() {
+        let dir = std::env::temp_dir().join(format!("maarse-claim-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let mut node = Node::new(&super::super::file_interop_tests::cfg(dir.clone())).unwrap();
+        let friend = Identity::generate(&mut rand_core::OsRng);
+        let (ordinary, stranger) = (friend.address(), Address([9; 16]));
+        node.known.insert(ordinary, friend.public());
+        node.persons.claims.insert(stranger, (ordinary, Instant::now()));
+        assert!(!node.to_person(&ordinary));
+        // The command stays an ordinary one: it goes on to the node itself.
+        let cmd = Command::SendDirect { req: 1, dest: ordinary, text: text(b"hi") };
+        assert!(node.person_command(0, cmd).is_some());
+
+        // A person's address is no node: there the claim says where to ask for a certificate.
+        let person = Address([8; 16]);
+        node.persons.claims.insert(stranger, (person, Instant::now()));
+        assert!(node.to_person(&person));
+        let _ = fs::remove_dir_all(&dir);
     }
 }
 
