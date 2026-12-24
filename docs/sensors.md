@@ -147,7 +147,8 @@ work at once, untick **Sleep between** (the sensor then needs power).
 **Who may switch.** Over the radio or the internet, only a device of an owner
 may switch an output, write a new setup, add an owner, remove one or set the
 history server; an administrator of the node who is not an owner is refused
-(working copy, not in released firmware and not tried on a radio). So a sensor
+(since 0.9.53; not tried on a
+radio). So a sensor
 without owners cannot be set up from far away. At the node itself (USB or
 Bluetooth) no owner is needed. Other commands, such as "read now", are accepted
 from an owner or an administrator. A new setup switches every output off before

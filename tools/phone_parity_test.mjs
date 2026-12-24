@@ -108,7 +108,7 @@ const jsTabs = [...(jsSrc.match(/const TABS = (\[\[.*?\]\]);/s)?.[1] || "").matc
 check(tabs.length === 4 && tabs.join() === jsTabs.join(), `bottom bar: Android [${tabs}] = phone copy [${jsTabs}]`);
 const WORDS = [
   "Connected, nobody in reach yet", "Announce now", "Airtime, last hour", "Neighbours and routes", "All numbers",
-  "Account and devices", "Appearance and language",
+  "Appearance and language",
   "Internet and sharing", "APRS (amateur radio)", "Satellite link", "Traffic and debugging",
   "No device shares a position yet", "Tap a point to see who it is and how well you hear it.",
   "No conversations yet", "Came directly", "Role and regions",
@@ -116,6 +116,8 @@ const WORDS = [
 // "Nodes and repeaters announcing themselves, live" and "Heard recently" were dropped on 2026-12-21: on Android they were
 // only in the unused people branch of the old list in Nodes.kt, removed with the repeater redesign
 // (docs/design/repeater-admin.md). Nearby is the Announces page on Android.
+// "Account and devices" was dropped: the Android app never showed it (it shows the groups "Account" and "Devices"),
+// the check only found the words in a code comment.
 for (const w of WORDS) {
   check(ktUi.includes(w), `Android has "${w}"`);
   check(jsSrc.includes(w), `phone copy has "${w}"`);

@@ -1,7 +1,7 @@
 # Home Assistant add-on: the Må:rse host (the same program as on a PC) with its web client,
 # sensors published to Home Assistant over MQTT. Guide: docs/guides/home-assistant.md
 name: "Må:rse"
-version: "0.9.52"
+version: "0.9.53"
 slug: maarse
 description: "Må:rse mesh node: LoRa radio or internet in, your sensors and alarms out to Home Assistant."
 url: "https://github.com/maarse-dk/maarse"
