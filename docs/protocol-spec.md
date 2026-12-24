@@ -490,8 +490,10 @@ announce, probe, key request, mail sync) are not forwarded; at `Critical` nothin
    (record route), increments `hops`, and re-floods after the flood delay
    (5.3). A non-anchor whose path is already 12 long drops the request.
 3. The target delivers any included message at once, then waits
-   `RESPONSE_WAIT_SLOTS × slot_ms` (10 slots) to collect more copies and picks
-   the best trail (5.3.3).
+   `RESPONSE_WAIT_SLOTS × slot_ms` (3 slots; 10 up to 0.9.53) to collect more
+   copies and picks the best trail (5.3.3). A request that came straight from
+   the sender (no hops, signal not weak) is answered after
+   `CLEAR_REPLY_SLOTS` = 1 slot.
 4. The target sends a `PathResponse` to the reply token, header path =
    reverse of the chosen trail, payload `count (1) | trail (count × u16 BE)`
    (the forward path).
@@ -513,9 +515,26 @@ oldest was dropped and its queued message stayed in the queue unsent). An
 acknowledgement that arrives while a resend of the same message still waits for
 a route removes that copy, and the search if nothing else waits for it.
 
+**Narrow first search** (maarse-host and radios: `ring` = 4). When the target
+was heard fewer than `ring` hops away, the first request carries in its reply
+token the byte 12 = `min(heard + 2, ring)` and bytes 13-14 = `RG`. It goes at
+most that far, and (since 0.9.54) a node forwards it only if it heard the
+target itself and lies on the way:
+`hops travelled + 1 + its distance to the target < byte 12`. If nothing answers
+in `RING_RETRY_MS` = 10 s, the full search follows. "Heard" comes from
+announces and hellos and counts for `HEARD_WINDOW_MS` = 13 h, or 10 minutes for
+a node that said it moves; 64 entries, the farthest dropped first.
+
 ### 5.3 Floods
 
-A forwarder with at least `REQUEST_FWD_MIN_NEIGHBORS` = 3 neighbours passes on
+A forwarder that hears the target itself passes a path request on after a
+random part of one slot and never leaves it out (since 0.9.54). A node that
+hears a `PathResponse` cancels its waiting copy of the request with that reply
+token and does not forward later ones (`MAX_ANSWERED` = 16 tokens remembered).
+The last attempt carries `NQ` in bytes 13-14 of its token and is not stopped
+this way, so a forged reply cannot block every attempt.
+
+Of the other requests, a forwarder with at least `REQUEST_FWD_MIN_NEIGHBORS` = 3 neighbours passes on
 only `REQUEST_FWD_PERMILLE` = 800 of 1000 path requests (chosen from the packet
 ID and its own ID, so the same node always makes the same choice for the same
 request; `Router::request_fwd_permille`, 0 or 1000 = all). A node with fewer

@@ -129,9 +129,13 @@ pub const DEFAULT_RELAY_HOPS: u8 = 4;
 pub const MAX_RELAY_HOPS: u8 = 12;
 
 const MAX_PENDING: usize = 8;
-/// The destination waits this many time slots before it answers a
-/// path request (the flood must have time to die out around it).
-pub const RESPONSE_WAIT_SLOTS: u32 = 10;
+/// The destination waits this many time slots before it answers a path request,
+/// so that a better trail can still arrive. The reply itself stops what is left
+/// of the flood (see `Router::stop_flood`), so the wait is short.
+pub const RESPONSE_WAIT_SLOTS: u32 = 3;
+/// The wait when the request came straight from the sender with a good signal:
+/// no other trail can be better, one slot lets the sender turn to receive.
+pub const CLEAR_REPLY_SLOTS: u32 = 1;
 /// Without an acknowledgement within this time the route is assumed broken: it
 /// is forgotten, and the message is sent again with a new path request (ms).
 pub const DEFAULT_ACK_TIMEOUT_MS: u32 = 20_000;
@@ -323,6 +327,16 @@ pub const ANNOUNCE_SCOPE: u8 = 3;
 /// nodes ignore it) and is repeated without a limit after this long.
 pub const RING_RETRY_MS: u64 = 10_000;
 const RING_MARK: [u8; 2] = *b"RG";
+/// Reply token bytes 13-14 of the last attempt: its reply does not stop the
+/// flood, so that a forged reply cannot keep every attempt from getting through.
+const NO_STOP_MARK: [u8; 2] = *b"NQ";
+/// How long "heard n hops away" counts for a node that stands still. Nodes
+/// announce every 6-12 hours, so a shorter time forgets them between announces.
+pub const HEARD_WINDOW_MS: u64 = 13 * 60 * 60 * 1000;
+/// The same for a node that said it moves.
+pub const HEARD_MOBILE_MS: u64 = 10 * 60 * 1000;
+/// Reply tokens remembered as answered.
+const MAX_ANSWERED: usize = 16;
 /// Next hops we remember as dead (see "Local repair").
 const MAX_DEAD_HOPS: usize = 8;
 /// How long a next hop counts as dead, unless we hear it again.
@@ -772,7 +786,10 @@ pub struct Router<const R: usize, const D: usize> {
     forwards: heapless::Vec<Forward, MAX_FORWARDS>,
     replies: heapless::Vec<PendingReply, 4>,
     /// Floods we have planned to forward, and how many copies we have heard.
-    flood_pending: heapless::Vec<(u64, u8), MAX_FLOOD_PENDING>,
+    flood_pending: heapless::Vec<(u64, u8, Option<Address>), MAX_FLOOD_PENDING>,
+    /// Reply tokens of path requests we have heard answered: copies of those
+    /// requests are no longer forwarded.
+    answered: heapless::Vec<Address, MAX_ANSWERED>,
     /// Tidsslot for flood-ventetid (ms).
     pub slot_ms: u32,
     /// Wait for the implicit per-hop acknowledgement (ms).
@@ -960,6 +977,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.forwards.clear();
         self.replies.clear();
         self.flood_pending.clear();
+        self.answered.clear();
         self.traces.clear();
     }
 
@@ -990,6 +1008,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
             forwards: heapless::Vec::new(),
             replies: heapless::Vec::new(),
             flood_pending: heapless::Vec::new(),
+            answered: heapless::Vec::new(),
             slot_ms: DEFAULT_SLOT_MS,
             hop_timeout_ms: DEFAULT_HOP_TIMEOUT_MS,
             suppress_after: 1,
@@ -1319,7 +1338,25 @@ impl<const R: usize, const D: usize> Router<R, D> {
         if self.flood_pending.is_full() {
             self.flood_pending.remove(0);
         }
-        let _ = self.flood_pending.push((id, 0));
+        let _ = self.flood_pending.push((id, 0, None));
+    }
+
+    /// A path reply for `token` was heard: the search is over, so our waiting
+    /// copy of the request is cancelled and later copies are not forwarded.
+    fn stop_flood(&mut self, token: Address, out: &mut Actions) {
+        if token.0[13..15] == NO_STOP_MARK {
+            return;
+        }
+        if !self.answered.contains(&token) {
+            if self.answered.is_full() {
+                self.answered.remove(0);
+            }
+            let _ = self.answered.push(token);
+        }
+        while let Some(i) = self.flood_pending.iter().position(|f| f.2 == Some(token)) {
+            let id = self.flood_pending.remove(i).0;
+            let _ = out.push(Action::Cancel { id });
+        }
     }
 
     /// A copy of a flood we have already seen. If we planned to
@@ -1340,7 +1377,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         if self.is_edge_bridge(now_ms) && !prev.is_some_and(|p| self.is_repeater_neighbor(p, now_ms)) {
             return;
         }
-        if let Some(i) = self.flood_pending.iter().position(|(x, _)| *x == id) {
+        if let Some(i) = self.flood_pending.iter().position(|f| f.0 == id) {
             self.flood_pending[i].1 += 1;
             if self.flood_pending[i].1 >= self.suppress_after {
                 self.flood_pending.remove(i);
@@ -1900,7 +1937,14 @@ impl<const R: usize, const D: usize> Router<R, D> {
         out
     }
 
-    /// `addr` was heard `hops` away (announce or hello).
+    /// How many hops away `addr` was heard, if that still counts.
+    fn heard_hops_to(&self, addr: &Address, now_ms: u64) -> Option<u8> {
+        let window = if self.mobile_dests.iter().any(|(a, _)| a == addr) { HEARD_MOBILE_MS } else { HEARD_WINDOW_MS };
+        self.heard_hops.iter().find(|(a, _, t)| a == addr && now_ms.saturating_sub(*t) < window).map(|(_, h, _)| *h)
+    }
+
+    /// `addr` was heard `hops` away (announce or hello). A full list keeps the
+    /// nodes nearby: only they are ever searched for with a narrow search.
     fn note_heard_hops(&mut self, addr: Address, hops: u8, now_ms: u64) {
         if let Some(e) = self.heard_hops.iter_mut().find(|e| e.0 == addr) {
             e.1 = hops;
@@ -1908,8 +1952,12 @@ impl<const R: usize, const D: usize> Router<R, D> {
             return;
         }
         if self.heard_hops.is_full() {
-            let oldest = (0..self.heard_hops.len()).min_by_key(|&i| self.heard_hops[i].2).unwrap_or(0);
-            self.heard_hops.remove(oldest);
+            // The farthest goes first, of those the one heard longest ago.
+            let drop = (0..self.heard_hops.len()).min_by_key(|&i| (u8::MAX - self.heard_hops[i].1, self.heard_hops[i].2)).unwrap_or(0);
+            if self.heard_hops[drop].1 < hops {
+                return;
+            }
+            self.heard_hops.remove(drop);
         }
         let _ = self.heard_hops.push((addr, hops, now_ms));
     }
@@ -3393,18 +3441,18 @@ impl<const R: usize, const D: usize> Router<R, D> {
         // the target was heard within the ring lately (else everywhere).
         let mut token = token;
         let near = self
-            .heard_hops
-            .iter()
-            .find(|(a, _, t)| *a == dest && now_ms.saturating_sub(*t) < 600_000)
-            .map(|(_, h, _)| *h)
+            .heard_hops_to(&dest, now_ms)
             .filter(|&h| h < self.ring && !self.mobile && !self.is_mobile_dest(&dest, now_ms));
         let ringed = tries == 0 && self.ring > 0 && old_tokens.is_empty() && near.is_some();
         if ringed {
             // One hop of margin beyond where it was heard.
             token.0[12] = (near.unwrap_or(0) + 2).min(self.ring);
             token.0[13..15].copy_from_slice(&RING_MARK);
-        } else if token.0[13..15] == RING_MARK {
+        } else if token.0[13..15] == RING_MARK || token.0[13..15] == NO_STOP_MARK {
             token.0[13] = 0;
+        }
+        if !ringed && tries >= PATH_RETRIES {
+            token.0[13..15].copy_from_slice(&NO_STOP_MARK);
         }
         self.stats.path_requests += 1;
         self.stats.originated += 1;
@@ -3555,6 +3603,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
             return out;
         }
         let id = packet_id(pkt.header.ptype, &pkt.header.dest, pkt.payload);
+        if pkt.header.ptype == PacketType::PathResponse {
+            self.stop_flood(pkt.header.dest, &mut out);
+        }
         match (&pkt.header.ptype, &pkt.header.path) {
             (PacketType::PathRequest, _) => {
                 if self.dedup.insert(id) {
@@ -3667,12 +3718,14 @@ impl<const R: usize, const D: usize> Router<R, D> {
             if self.replies.is_full() {
                 self.replies.remove(0);
             }
+            let clear = h.hops == 0 && record.is_empty() && snr_db >= self.weak_snr_db;
+            let slots = if clear { CLEAR_REPLY_SLOTS } else { RESPONSE_WAIT_SLOTS };
             let _ = self.replies.push(PendingReply {
                 token,
                 best: record,
                 best_snr: snr_db,
                 best_hops: h.hops,
-                reply_at_ms: now_ms + (RESPONSE_WAIT_SLOTS * self.slot_ms) as u64,
+                reply_at_ms: now_ms + (slots * self.slot_ms) as u64,
                 message,
             });
             return;
@@ -3686,6 +3739,21 @@ impl<const R: usize, const D: usize> Router<R, D> {
             && h.hops + 1 >= t[12]
         {
             // Ring search: nodes `ring` hops away hear it; it goes no further.
+            return;
+        }
+        let heard = self.heard_hops_to(&h.dest, now_ms);
+        // The narrow first search only goes on where it leads towards the target:
+        // one hop of margin is in the ring. If it finds nothing, the next attempt
+        // goes everywhere.
+        if let Some(t) = pkt.payload.get(..16)
+            && t[13..15] == RING_MARK
+            && t[12] > 0
+            && heard.is_none_or(|d| h.hops.saturating_add(1).saturating_add(d) >= t[12])
+        {
+            return;
+        }
+        let token = Address::from_slice(pkt.payload);
+        if token.is_some_and(|t| self.answered.contains(&t)) {
             return;
         }
         if self.proxy_reply
@@ -3751,19 +3819,29 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
         let mut header = Header::new(PacketType::PathRequest, h.dest).with_path(record);
         header.hops = h.hops + 1 + (self.weak_hop_penalty && snr_db < self.weak_snr_db) as u8;
-        let delay = self.flood_delay_ms(snr_db);
+        // A node that hears the target itself goes first and never leaves the
+        // request out; the small wait keeps two such nodes from talking at once.
+        let beside = heard == Some(0);
+        let mix = packet_id(h.ptype, &h.dest, pkt.payload) ^ (self.id as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let mix = mix ^ (mix >> 29);
+        let delay = if beside { (mix % u64::from(self.slot_ms.max(1))) as u32 } else { self.flood_delay_ms(snr_db) };
         // Only where others can pass the request on: a node with few neighbours may be the one
         // way through (a chain, a host between two networks), and then a dropped request costs
         // a whole retry for nothing.
-        if self.request_fwd_permille > 0 && self.request_fwd_permille < 1000 && self.neighbors.len() >= REQUEST_FWD_MIN_NEIGHBORS {
-            let mix = packet_id(h.ptype, &h.dest, pkt.payload) ^ (self.id as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
-            let mix = mix ^ (mix >> 29);
-            if (mix % 1000) as u16 >= self.request_fwd_permille {
-                return;
-            }
+        if !beside
+            && self.request_fwd_permille > 0
+            && self.request_fwd_permille < 1000
+            && self.neighbors.len() >= REQUEST_FWD_MIN_NEIGHBORS
+            && (mix % 1000) as u16 >= self.request_fwd_permille
+        {
+            return;
         }
         self.stats.forwarded += 1;
         self.emit_flood(&header, pkt.payload, delay, out);
+        // So that the reply, if we hear it, can cancel our copy.
+        if let Some(f) = self.flood_pending.last_mut() {
+            f.2 = token;
+        }
     }
 
     /// A packet with a source path: forwards it if we are the next hop; at the end of the path handles route
@@ -5254,33 +5332,99 @@ mod tests {
     }
 
     #[test]
-    fn ring_search_stops_at_the_ring_and_the_retry_goes_everywhere() {
+    fn ring_search_follows_the_way_to_the_target_and_the_retry_goes_everywhere() {
+        let target = Address([0x66; 16]);
         let mut a = node(2, Role::Client);
-        a.ring = 3;
-        // Heard right next to us: ring = 0 + 2 hops of margin = 2.
-        a.note_heard_hops(Address([0x66; 16]), 0, 0);
-        let out = a.send_direct(Address([0x66; 16]), b"hi", [5; 16], 0).unwrap().1;
-        let first = transmits(&out);
+        a.ring = 4;
+        // Heard one hop away: ring = 1 + 2 = 3.
+        a.note_heard_hops(target, 1, 0);
+        let first = transmits(&a.send_direct(target, b"hi", [5; 16], 0).unwrap().1);
         assert_eq!(first.len(), 1);
-        // Hop 1 forwards (hops 0 -> 1), hop 2 must not.
-        let mut r1 = node(3, Role::Repeater);
+        // A repeater that never heard the target is not on the way.
+        let mut off = node(3, Role::Repeater);
+        assert!(transmits(&off.on_receive(&first[0], 5, 10)).is_empty(), "off the way");
+        // One that heard it one hop away is.
+        let mut r1 = node(5, Role::Repeater);
+        r1.note_heard_hops(target, 1, 0);
         let f1 = transmits(&r1.on_receive(&first[0], 5, 10));
-        assert_eq!(f1.len(), 1, "hop 1 forwards");
-        let mut r1b = node(7, Role::Repeater);
-        assert!(transmits(&r1b.on_receive(&f1[0], 5, 20)).is_empty(), "ring 2: hop 2 is the edge");
+        assert_eq!(f1.len(), 1, "on the way");
+        // The next one is beside the target.
+        let mut r2 = node(6, Role::Repeater);
+        r2.note_heard_hops(target, 0, 0);
+        assert_eq!(transmits(&r2.on_receive(&f1[0], 5, 20)).len(), 1, "beside the target");
+        // One that is as far from the target as the sender is leads nowhere.
+        let mut back = node(7, Role::Repeater);
+        back.note_heard_hops(target, 2, 0);
+        assert!(transmits(&back.on_receive(&f1[0], 5, 20)).is_empty(), "leads away");
         // A target never heard: no ring at all.
         let mut c = node(8, Role::Client);
-        c.ring = 3;
+        c.ring = 4;
         let far = transmits(&c.send_direct(Address([0x67; 16]), b"x", [6; 16], 0).unwrap().1);
         let mut q = node(9, Role::Repeater);
         let q1 = transmits(&q.on_receive(&far[0], 5, 10));
         let mut q2 = node(10, Role::Repeater);
         assert_eq!(transmits(&q2.on_receive(&q1[0], 5, 20)).len(), 1, "unknown target: no ring");
-        // After RING_RETRY_MS the request is repeated without a limit.
+        // After RING_RETRY_MS the request is repeated for everyone.
         let retry = transmits(&a.tick(RING_RETRY_MS + 1));
         assert_eq!(retry.len(), 1);
+        let mut r3 = node(4, Role::Repeater);
+        assert_eq!(transmits(&r3.on_receive(&retry[0], 5, RING_RETRY_MS + 10)).len(), 1, "the retry is not limited");
+    }
+
+    #[test]
+    fn a_heard_reply_cancels_the_waiting_request_and_later_copies() {
+        let dest = Address([0x66; 16]);
+        let mut a = node(2, Role::Client);
+        let first = transmits(&a.send_direct(dest, b"hi", [5; 16], 0).unwrap().1);
+        let mut r1 = node(3, Role::Repeater);
+        let out = r1.on_receive(&first[0], 5, 10);
+        assert_eq!(transmits(&out).len(), 1);
+        let reply = encode(&Header::new(PacketType::PathResponse, Address([5; 16])).with_path(Path::new()), &[0]).unwrap();
+        let out = r1.on_receive(&reply, 5, 20);
+        assert!(out.iter().any(|x| matches!(x, Action::Cancel { .. })), "our copy is cancelled");
+        // A repeater that hears the reply before the request leaves the request alone.
         let mut r2 = node(4, Role::Repeater);
-        assert_eq!(transmits(&r2.on_receive(&retry[0], 5, RING_RETRY_MS + 10)).len(), 1, "the retry is not ring-limited");
+        r2.on_receive(&reply, 5, 0);
+        assert!(transmits(&r2.on_receive(&first[0], 5, 30)).is_empty());
+    }
+
+    #[test]
+    fn the_last_attempt_is_not_stopped_by_a_reply() {
+        let mut a = node(2, Role::Client);
+        a.send_direct(Address([0x66; 16]), b"hi", [5; 16], 0).unwrap();
+        a.tick(u64::from(PATH_RETRY_MS) + 1);
+        let last = transmits(&a.tick(2 * (u64::from(PATH_RETRY_MS) + 1)));
+        assert_eq!(last.len(), 1, "the third attempt");
+        let request = Packet::decode(&last[0]).unwrap();
+        let token = Address::from_slice(request.payload).unwrap();
+        assert_eq!(token.0[13..15], NO_STOP_MARK);
+        let reply = encode(&Header::new(PacketType::PathResponse, token).with_path(Path::new()), &[0]).unwrap();
+        let mut r = node(3, Role::Repeater);
+        r.on_receive(&reply, 5, 0);
+        assert_eq!(transmits(&r.on_receive(&last[0], 5, 10)).len(), 1);
+    }
+
+    #[test]
+    fn heard_distance_lasts_until_the_next_announce_and_nearby_nodes_are_kept() {
+        let mut r = node(3, Role::Repeater);
+        let still = Address([0x11; 16]);
+        r.note_heard_hops(still, 1, 0);
+        assert_eq!(r.heard_hops_to(&still, HEARD_WINDOW_MS - 1), Some(1));
+        assert_eq!(r.heard_hops_to(&still, HEARD_WINDOW_MS), None);
+        let moving = Address([0x12; 16]);
+        r.note_heard_hops(moving, 1, 0);
+        r.note_mobile(moving, true, 0);
+        assert_eq!(r.heard_hops_to(&moving, HEARD_MOBILE_MS), None);
+        // Fill the list with far nodes: a near one gets in, a farther one does not.
+        let mut full = node(4, Role::Repeater);
+        for n in 0..64u8 {
+            full.note_heard_hops(Address([n; 16]), 3, u64::from(n));
+        }
+        full.note_heard_hops(Address([200; 16]), 1, 100);
+        assert_eq!(full.heard_hops_to(&Address([200; 16]), 100), Some(1));
+        assert_eq!(full.heard_hops_to(&Address([0; 16]), 100), None, "the oldest of the farthest went");
+        full.note_heard_hops(Address([201; 16]), 5, 101);
+        assert_eq!(full.heard_hops_to(&Address([201; 16]), 101), None);
     }
 
     #[test]
