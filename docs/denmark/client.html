@@ -2466,7 +2466,7 @@ const Cmd = {
   setFriends: (first, addrs) => frame(0x4f, [first ? 1 : 0, ...addrs.flatMap(a => a.match(/../g).map(h => parseInt(h, 16)))]),
   // Asks for all statistics.
   getStats: () => frame(0x09),
-  // Only the stat keys asked for (at most 24, one reply). An old node ignores the list and sends everything.
+  // Asks only for the given stat keys; at most the first 24 are sent.
   getStatsKeys: keys => frame(0x09, keys.slice(0, 24)),
   // Keep the radio settings a remote administrator tried (see setRadioTrial).
   confirmRadio: () => frame(0x44),
@@ -2479,7 +2479,7 @@ const Cmd = {
   // Asks for the Bluetooth name.
   getBleName: () => frame(0x4a),
   // As setRadio, and through `remote` the change is only a trial for `minutes`: the node saves it when confirmRadio
-  // arrives, else it goes back to what it had. (An old node saves at once.)
+  // arrives, else it goes back to what it had.
   setRadioTrial: (c, minutes) => frame(0x0a, u32(c.freq), u32(c.bw), [c.sf, c.cr, c.power & 0xff], u16(c.duty), u16(c.preamble), [c.announce & 0xff, minutes]),
   // A spectrum sweep: `count` steps of `stepKhz` from `startKhz`, `sweeps` times (255 = until stopped or 2 minutes, 0 = stop).
   sweep: (startKhz, stepKhz, count, sweeps) => frame(0x3d, u32(startKhz), u16(stepKhz), [count, sweeps]),
@@ -2582,7 +2582,7 @@ const Cmd = {
   // 0x34: local only; flag 1 = the user has confirmed (see renderBackup).
   setIdentity: secret => frame(0x34, [1], secret),
 };
-// Signed and unsigned readers: 8-bit, 16-bit and 32-bit values from node frames.
+// Signed readers: s8 turns a byte into a signed number; s16 and i32 read a signed little-endian 16-bit and 32-bit number at offset o.
 const s8 = x => x << 24 >> 24, s16 = (b, o) => (b[o] | b[o + 1] << 8) << 16 >> 16, i32 = (b, o) => rd32(b, o) | 0;
 // App data fields (0x03 position, 0x04 telemetry) as in maarse-core::appdata.
 function parseAppData(b) {
@@ -2610,7 +2610,7 @@ function readU64(b, o) {
 
 // Turns one frame from the node into an event object; unknown kinds go to histDecode.
 function decodeEvent(f) {
-  // Hex of the 16-byte address at offset o.
+  // t is the frame type; a(o) is the 16-byte address at offset o as hex; txt(o) is the frame from offset o on, decoded as text.
   const t = f[0], a = (o) => hex(f.slice(o, o + 16)), txt = (o) => dec.decode(f.slice(o));
   switch (t) {
     case 0x81: return { type: "info", addr: a(1), repeater: !!f[17], version: f[18], maxText: f[19], maxFile: f.length >= 24 ? rd32(f, 20) : 0,
@@ -2762,7 +2762,8 @@ const remoteHost = {
   if (m) save("hostToken", m[1]);
   if (m || location.hash) history.replaceState(null, "", location.pathname);
 }
-// The origin of a typed host address (http:// when no scheme is given); throws on anything but a plain http or https origin.
+// The origin of a typed host address (http:// when no scheme is given); throws when the scheme is not http or https,
+// there is no host name, or the address has a user, password, path or query.
 function remoteOrigin(address) {
   const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(address) ? address : "http://" + address;
   const url = new URL(candidate);
@@ -2791,7 +2792,7 @@ class WsTransport {
     const token = hostToken();
     this.ws = token ? new WebSocket(wsUrl(), ["maarse", "maarse-key." + token]) : new WebSocket(wsUrl());
     this.ws.binaryType = "arraybuffer";
-    // Marks the socket as up.
+    // `ready` resolves when the socket opens, which also marks it as up, and rejects on a socket error.
     this.ready = new Promise((ok, fail) => { this.ws.onopen = () => { this.up = true; ok(); }; this.ws.onerror = () => fail(new Error("WebSocket failed")); });
     // Passes received bytes on.
     this.ws.onmessage = e => onBytes(new Uint8Array(e.data));
@@ -2837,8 +2838,7 @@ class SerialTransport {
   }
 }
 
-// The Android app has no Web Bluetooth; it provides a bridge (MaarseAndroid) to
-// Nordic UART in Java, which answers via window.__maarseBle.
+// True when the page has the window.MaarseAndroid bridge object, which the Android app provides.
 const IN_APP = typeof window.MaarseAndroid === "object";
 class AndroidBleTransport {
   // Installs the bridge callbacks and asks the app to connect.
@@ -3028,8 +3028,8 @@ function log(s) {
   el.scrollTop = el.scrollHeight;
 }
 
-// Our own nickname wins. Otherwise the name the node announces itself: it is
-// self-chosen and not proven, so it is shown with "~" in front.
+// The name the node announces itself, or null: it is self-chosen and not proven,
+// so it is shown with "~" in front.
 // A person's own address has no announce: the name comes from a device that claims to belong to that person
 // (the phone calls itself "hjujuu" under its device address, but its chats and games come from the account address).
 function announcedName(addr) {
@@ -3065,8 +3065,8 @@ function listName(name) {
   const i = name.lastIndexOf(" · ");
   return { title: name.slice(0, i), code: name.slice(i + 3).split(" ")[0] };
 }
-// In the simple view a long list keeps the named ones (at least six rows) and folds the rest behind "Show all N".
-// `items` arrive named first.
+// In the simple view a list longer than SIMPLE_ROW_CAP shows only its first rows, as many as `keep` matches and
+// at least SIMPLE_ROW_CAP, unless `open`; `capped` says that there are rows to fold.
 function foldUnnamed(items, keep, open) {
   if (advancedView() || items.length <= SIMPLE_ROW_CAP) return { shown: items, capped: false };
   const n = Math.max(SIMPLE_ROW_CAP, items.filter(keep).length);
@@ -3081,7 +3081,8 @@ const namedFirst = (a, b) => isUnnamedName(a) - isUnnamedName(b) || a.localeComp
 // "not an administrator" answer says which address it did not know: this device's.
 // Nothing is asked of a remote node by itself (every byte costs airtime): the person presses a button. `what` is
 // "status", "radio" or "neighbors"; `state.remoteAsked[what]` is when we asked, until the node answers.
-// When we asked the node for `what`, or 0 if we have not or gave up waiting (three minutes: a node out of reach never answers).
+
+// When we asked the node for `what` (from state.remoteAsked), or 0 when that is not set or is three minutes old or more.
 const askedAt = what => { const t = state.remoteAsked[what]; return t && Date.now() - t < 180000 ? t : 0; };
 // Asks the remote node for status, radio settings, settings or neighbours, and redraws.
 function remoteAsk(what) {
@@ -3117,14 +3118,12 @@ function remoteWaiting(box, what) {
 }
 // A count with its noun.
 const plural = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);
-// A message from another device of the same account arrives from the account address, which no node answers to.
-// One address per person: a node that announced "I belong to person X" is written to, played with and shown as X.
-// The host already shows incoming mail from a device as its person; this does the same for what we open or send.
+// One address per person: the address of the person the node at `a` announced it belongs to, else `a` itself.
 const peerAddr = a => state.nodeInfo.get(a)?.personAddr || a;
 // True when the address is this account's own.
 const ownAccount = a => { try { return !!a && acct.p?.person === a; } catch { return false; } };
 const OWN_ACCOUNT_NOTE = "This is your own account: it shows messages written on your other devices. To answer, use the device you want to write on.";
-// Radio tools (spectrum, crawl) need a radio: a node that reports no radio frequency has none connected.
+// True when there is a connection to a node and its statistic 46 has no value.
 function radioMissing() { return !!transport && statVal(46) == null; }
 // The account's one name and the names of its devices (event 0xc8). Only a host in an account has them: a radio
 // that is the node keeps its own name.
@@ -3257,9 +3256,7 @@ function toggleChatMute(k) {
   store.set("mutedChats", chatMarks.muted); renderSide();
   log(was ? "Sound is back on" : "Muted for 8 hours");
 }
-// Who says the sound: this computer, the radio's own beeper, or both. One choice for all, and each kind can have its own
-// ("own choice"). Alarms always sound on the computer too.
-// Where sounds play: this computer, the radio or both.
+// The common choice of where sounds play, "both" when none is stored.
 const soundWho = () => store.get("soundWho", "both");
 // A kind's own choice of where it sounds, or empty.
 const soundWhoOwn = kind => store.get("soundWho-" + kind, "");
@@ -3725,7 +3722,8 @@ function pickSoundFile(kind, page) {
   inp.click();
 }
 
-// Being mentioned always shows a notification (when the browser allows it), also with notifications otherwise off.
+// Marks, sounds, logs and notifies a mention, unless the chat is muted or on screen. The notification needs the
+// browser's permission.
 function notifyMention(key, title, text) {
   if (chatMuted(key)) return;
   if (state.active === key && !document.hidden && state.view === "chat") return;
@@ -3865,7 +3863,7 @@ function areaSheet(mcMode, current, pick) {
   sc.onclick = e => { if (e.target === sc) close(); };
   // Closes and reports a changed area.
   const choose = area => { close(); if (area !== current) pick(area); };
-  // One choice button.
+  // Makes one choice button; a click chooses its area.
   const opt = (name, area) => { const b = el("button", { type: "button", className: "areaopt ghost" + (area === current ? " on" : "") }, el("span", { textContent: name, translate: false }), el("span", { textContent: area === current ? "✓" : "" })); b.onclick = () => choose(area); return b; };
   const pos = wdHere(), mine = pos ? regionOfPlace(pos.lat, pos.lon) : null;
   // Adds a note line under a choice.
@@ -4294,9 +4292,8 @@ function renderChatInner() {
     }
     const meta = document.createElement("div"); meta.className = "meta";
     meta.textContent = m.ts ? mcClock(m.ts) : m.time;
-    // Hop and area chips are shown under the message details, not on the bubble.
-    // Traffic shown (Settings > Traffic and debugging): your own messages get a Route button that opens their journey.
-    // Shows how the message travelled.
+    // With traffic shown, your own messages that have an id or a request number get a Route button; a click opens
+    // the message's journey.
     if (trShown() && m.mine && (m.msgId || m.req !== undefined)) meta.append(el("button", { className: "sm tr-route", textContent: "Route", title: "Show how this message travelled", onclick: ev => { ev.stopPropagation(); trOpenMessage(m); } }));
     if (m.unproven) meta.append(el("span", { className: "area", textContent: " · " + t("not confirmed"), title: t("The sender's signature has not arrived yet: another member could have written this in their name.") }));
     // A route chip under messages from others: how far they came.
@@ -4937,9 +4934,9 @@ function scanCard(withButton = true) {
   card.append(el("h4", {}, "Find radios and names"), el("p", { className: "cardnote", textContent: "Asks the repeaters and anchors in direct radio range to answer, and asks those without a name for it. Radios with older firmware do not answer." }));
   if (withButton) card.append(scanButton());
   if (scanNearby.note) card.append(el("p", { className: "cardnote", textContent: scanNearby.note }));
-  // Unnamed ones last.
   // The name of an answering node.
   const hitName = h => state.nodeInfo.has(h.addr) || state.contacts.has(h.addr) ? label(h.addr) : unnamedName(h.addr);
+  // Unnamed ones last.
   for (const hit of [...scanNearby.hits].sort((p, q) => isUnnamedName(hitName(p)) - isUnnamedName(hitName(q)))) {
     const known = state.nodeInfo.has(hit.addr) || state.contacts.has(hit.addr);
     const words = [t(scanRole(hit.role)), ...(hit.moving ? [t("moving")] : []), advancedView() ? t("We hear it {0} dB").replace("{0}", hit.snr) : t("We hear it: {0}", t(snrWord(hit.snr))),
@@ -4999,8 +4996,8 @@ function wdCell(lat, lon, radius) {
   return { band, q: rq + 0, r: rr + 0 };
 }
 
-// Thinning. [fields] holds what a trip has kept so far. True, and remembered, when a point here is to be kept: fewer
-// than 10 in the same 1 km field, and at least 100 m from each of them. The first measurements stay, not the best.
+// Thinning. [fields] holds what a trip has kept so far. True, and remembered, when a point here is to be kept: its
+// field (WD.FIELD_M) holds fewer than WD.FIELD_POINTS points and none closer than WD.APART_M. Kept points are never replaced.
 function wdKeep(fields, lat, lon) {
   const c = wdCell(lat, lon, WD.FIELD_M), key = c.band + ":" + c.q + ":" + c.r, kept = fields.get(key) || [];
   if (kept.length >= WD.FIELD_POINTS || kept.some(p => wdMetres(p, { lat, lon }) < WD.APART_M)) return false;
@@ -5069,7 +5066,7 @@ function wdTrack(at) {
   if (last && step < 15) return;
   wd.trail.push([at.lon, at.lat]); wd.dist += step;
 }
-// Direction of travel in degrees from north, from the last stretch of the route; null when standing still.
+// Direction of travel in degrees from north, from the last two points of the route; null with fewer than two points.
 function wdBearing() {
   const n = wd.trail.length; if (n < 2) return null;
   const [lo1, la1] = wd.trail[n - 2], [lo2, la2] = wd.trail[n - 1], r = Math.PI / 180;
@@ -5143,7 +5140,7 @@ function covFeatures(meas, layer, radius) {
 const covSharedRadius = own => own <= 800 ? 250 : 5000;
 // The view widened to whole steps, so a small move asks for nothing new: "west,south,east,north".
 function covSharedArea(b, radius) {
-  // Rounds down to a whole step.
+  // The step in degrees; lo rounds a value down to a whole step and hi rounds it up.
   const step = radius === 250 ? .1 : 1, lo = v => +(Math.floor(v / step) * step).toFixed(2), hi = v => +(Math.ceil(v / step) * step).toFixed(2);
   return [lo(b.west), lo(b.south), hi(b.east), hi(b.north)].join(",");
 }
@@ -5207,7 +5204,7 @@ function covAddLayers(map, id, before) {
   map.addLayer({ id: id + "-fill", type: "fill", source: id, paint: { "fill-color": ["get", "color"], "fill-opacity": ["get", "fill"] } }, before);
   map.addLayer({ id: id + "-edge", type: "line", source: id, paint: { "line-color": ["get", "color"], "line-width": 1, "line-opacity": ["get", "edge"] } }, before);
 }
-// The menu of layers; [off] adds "No coverage layer" as the first choice.
+// The menu of layers; [off] adds "Coverage: off" as the first choice.
 function covSelect(value, off, onchange) {
   // Passes the chosen layer on.
   const sel = el("select", { className: "covsel", "aria-label": "Map layer", onchange: e => onchange(e.target.value) });
@@ -5806,8 +5803,7 @@ async function wdShowTop() {
 setTimeout(() => { wdCount(); wdUpload(); wdUploadEveryMinute(); }, 3000);
 
 // ---------- the Wardriving page ----------
-// Built once per visit and then only refreshed, so that a field being typed in stays as it is.
-// Builds the Wardriving page with its trip, settings, sharing and map parts, or only refreshes it.
+// Builds the Wardriving page (trip, settings, sharing and map parts) into `box` and fills it for the first time.
 function renderWarDriving(box) {
   // A note line with an ID.
   const note = (id, cls = "cardnote") => el("p", { id, className: cls, style: "margin:0" });
@@ -6011,7 +6007,7 @@ function wdMapUpdate() {
   const line = wdTripLine(), none = !wd.startedAt;
   $("wd-none").style.display = none ? "" : "none";
   const pk = WD_MAP.picked, QN = { strong: "Strong", medium: "Medium", weak: "Weak", none: "No coverage", node: "Which repeater", today: "Today", week: "This week", month: "This month", old: "Older" };
-  // A tick box that shows or hides a layer.
+  // A tick box for a map layer, on unless "0" is stored; a change stores the choice and shows or hides the layers.
   const sw = (key, label) => el("label", { className: "wdsw" }, Object.assign(el("input", { type: "checkbox" }), { checked: localStorage[key] !== "0", onchange: e => { localStorage[key] = e.target.checked ? "1" : "0"; wdMapLayerShow(); } }), label);
   const picked = !pk ? [] : [el("b", {}, el("span", { textContent: pk.node ? wdFoundName(pk.node) : QN[pk.q], translate: !pk.node }), pk.snr == null ? "" : " · " + (pk.snr > 0 ? "+" : "") + pk.snr + " dB")];
   bar.replaceChildren(...(none ? [] : [el("b", { textContent: line })]), ...picked, sw("wdCells", "Cells"), sw("wdRoute", "Route"), covSharedBox(wdMapUpdate), ...covKeyItems(wdLayer()));
@@ -6200,7 +6196,7 @@ async function connect(kind, quiet = false, port = null) {
   }
 }
 
-// The computer and the radio did not pair: a wrong code, a code typed too late or a dismissed window.
+// Shows the dialog that says the radio did not pair, with "Not now" and "Try again".
 function openPairingFailed() {
   document.getElementById("pair-failed")?.remove();
   const sc = el("div", { className: "scrim", id: "pair-failed", style: "z-index:94", role: "presentation" }), d = el("div", { className: "dlg", role: "dialog", "aria-modal": "true" });
@@ -6270,6 +6266,8 @@ async function shrinkImage(file, limit) {
 // Measured on a phone photo at 144×256: grey WebP at low quality ~1.3 KB
 // (text still readable), 1-bit ordered dots ~2 KB, colour at the 8 KB limit
 // 7.5 KB. Over LoRa a chunk carries about 183 bytes and takes about 1.6 s.
+
+// The bytes one LoRa chunk is counted as, and the seconds one chunk is counted as, when airtime is estimated.
 const LORA_CHUNK = 183, LORA_CHUNK_S = 1.6;
 // Estimated seconds on air for this many bytes.
 const loraSecs = bytes => Math.ceil(bytes / LORA_CHUNK) * LORA_CHUNK_S + 4;
@@ -6496,6 +6494,8 @@ Compress the picture to 8 KB and send it over LoRa now?`)) {
 // A picture from a camera usually carries EXIF with the place it was taken and the phone model. Every picture is
 // cleaned before it is sent (same rules as the Android app, ImageMeta.kt): JPEG, PNG, WebP and GIF are cleaned without
 // touching the pixels; a photo that is only upright through its orientation tag, and other formats, are redrawn as JPEG.
+
+// "jpeg", "png", "webp" or "gif" from the first bytes of `d`, else null.
 function pictureKind(d) {
   // Reads n bytes at a as text.
   const s = (a, n) => String.fromCharCode(...d.subarray(a, a + n));
@@ -7023,6 +7023,8 @@ const BWS = [7800, 10400, 15600, 20800, 31250, 41700, 62500, 125000, 250000, 500
 // ---- A remote radio change is a trial: the node uses the new settings but saves them only when we confirm ----
 // If the confirmation does not reach it in time, it goes back to what it had. Our own radio must be able to hear it on
 // the new settings (change ours too, or reach it over the internet) for the confirmation to arrive.
+
+// How many minutes a remote radio change stays on trial.
 const RT_MINUTES = 5;
 const rtl = { t: null };
 // True when two radio settings are equal.
@@ -7247,7 +7249,8 @@ function renderWifi(box) {
   const make = document.createElement("button"); make.type = "button"; make.textContent = "Make a random key";
   const made = el("p", { className: "hint", hidden: true, textContent: "Copy this key to the host's settings (--modem-key) before you save." });
   // A passphrase someone made up can be guessed from a recording; 20 random characters cannot.
-  // Makes a random 20-character modem key.
+
+  // Makes a random 20-character modem key, puts it in the key field as plain text and shows the hint to copy it.
   make.onclick = () => {
     const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
     const limit = 256 - (256 % alphabet.length);
@@ -7288,7 +7291,7 @@ function bleCodeFields() {
     refused.textContent = bad; refused.hidden = !bad;
     return bad ? null : Number(one.value);
   };
-  // Returns the two fields with their helpers.
+  // The fields and their helpers; `clear` empties both inputs.
   return { f, refused, value, first: one, clear: () => { one.value = two.value = ""; } };
 }
 
@@ -7478,7 +7481,7 @@ function idName(id) {
 const snrWord = v => v >= 4 ? "Good" : v > -8 ? "Fair" : "Weak";
 // An SNR as text: dB in the Advanced view, else a word.
 function snrText(v) { return v === undefined ? "–" : advancedView() ? (v > 0 ? "+" : "") + v + " dB" : t(snrWord(v)); }
-// Stops in plain words: "direct", "via 1 other", "via 3 others"; the Advanced view keeps "3 hops".
+// A hop count in words: "direct" for 0, else "via 1 other" or "via N others"; the Advanced view counts hops instead.
 const hopPlain = n => advancedView() ? (n === 0 ? t("direct") : t(plural(n, "hop"))) : n === 0 ? t("direct") : n === 1 ? t("via 1 other") : t("via {0} others", n);
 // The neighbour table: no RSSI column in the Simple view.
 // Column names of the neighbour table.
@@ -8052,6 +8055,8 @@ function renderDiag(box) {
   if (!state.neighbors.length) nw.append(el("p", { className: "cardnote", textContent: "None heard yet." }));
   else {
     // Simple view: at most 6 rows, named first, then the best signal and the newest; the rest behind "Show all N".
+
+    // nbName is a neighbour's name (by its address prefix, else by its path ID); nbNamed tells whether that is a real name.
     const nbName = n => nodeName(n.prefix) || idName(n.id), nbNamed = n => !isUnnamedName(nbName(n));
     let list = [...state.neighbors].sort((x, y) => (nbNamed(y) - nbNamed(x)) || ((y.snr ?? -99) - (x.snr ?? -99)) || (x.age - y.age));
     const cap = !advancedView() && list.length > Math.max(SIMPLE_ROW_CAP, list.filter(nbNamed).length), all = list.length;
@@ -8143,7 +8148,7 @@ function renderProfile(box) {
   box.querySelectorAll(".hub-grp").forEach(g => g.classList.add("pf-grp"));
 }
 
-// "9b2e1a…41": the start and the end of an address, enough to recognise it.
+// "9b2e…41": the first 4 and the last 2 characters of an address, or "–" without one.
 const pfShort = a => a ? a.slice(0, 4) + "…" + a.slice(-2) : "–";
 // A long address in a panel: the start and the end; the copy button gives the whole.
 const shortAddr = a => a && a.length > 16 ? a.slice(0, 8) + "…" + a.slice(-6) : (a || "–");
@@ -8158,7 +8163,8 @@ function pfSwitch(icon, title, sub, on, fn) {
   b.onclick = () => fn(!on);
   return b;
 }
-// The open overview at the top: who you are, this device and the others, whether the account is backed up, and the address.
+// The open overview at the top: pictures of you and your devices (or of creating an account), a pill for the backup
+// or account state, and the number of devices.
 function profileHero(p, member, host, adr, devs, send, r) {
   const due = backupDue();
   // One device picture with its name.
@@ -8284,9 +8290,8 @@ function profileSiteDialog(sh, lat, lon) {
   close = editDialog("Site of a fixed radio", ...kids);
 }
 
-// The address that is given to other people (copy, contact card, QR, sharing): the account's address, the same on all
-// your devices, once there is an account; before that this device's own. A device's own address is only for technical
-// use: linking devices, a node's administrators, and Pages this device serves.
+// The address to give to other people: the account's address once there is an account (state 2), else this
+// device's own address, or empty text.
 function giveAddr() { const p = accountNow(); return p?.state === 2 && p.person ? p.person : state.me || ""; }
 
 // The 24 words and the finished backup take over the page until they are saved.
@@ -8720,6 +8725,9 @@ function fwAskRepeater(node) {
     a.timer = setTimeout(() => a.done(a.current !== undefined ? "board" : "no_answer"), 90000);
     // Asked again until both replies are here: a repeater that has restarted needs two questions
     // to set up encryption again before it can answer, and a packet may be lost.
+
+    // Asks the repeater for its update status while the current or the board is still unknown; stops the repeat timer
+    // once this question is no longer the current one.
     const ask = () => {
       if (ff.ask !== a) clearInterval(a.again);
       else if (a.current === undefined || a.board === undefined) transport.send(Cmd.remote(state.nextReq++ & 0xffff, node, Cmd.otaStatus()));
@@ -8922,6 +8930,7 @@ function fwFlowBuild(w, d) {
     box.append(bar, el("p", { className: "wz-sub", textContent: fwTimeLeft(f, j) }),
       el("p", { className: "wz-sub", textContent: rep ? "Keep Må:rse open and do not move your radio." : "Keep Må:rse open and do not unplug your radio." }));
     // Once everything is sent, stopping would only make the radio go back.
+
     // Asks the host to stop the update.
     if (j && (!j.total || j.sent < j.total)) box.append(el("button", { className: "wz-link", textContent: "Stop", onclick: () => fwLoad("/api/firmware/stop", "POST", {}) }));
   } else if (f.step === "result") {
@@ -9129,6 +9138,8 @@ function regionOfPlace(lat, lon, data = REGIONS_DK) {
 // technical options stay in Radios, role and regions ("Advanced"). Ten steps in five phases, then the run with
 // read-back checks. Everything goes through the commands setRole, setName, setSharing, setSite, setRegions, setAdmins,
 // setBlePin and setWifi; nothing is stored anywhere else.
+
+// The five phases of the setup guide, each with the names of its steps.
 const WZ_PHASES = [["Purpose", ["role"]], ["Who it is", ["name", "owner"]], ["Where it stands", ["place", "mast", "region"]], ["Connection", ["link", "wifi"]], ["Protect and finish", ["secure", "review"]]];
 const WZ_SKIPPABLE = ["mast", "region"];
 const WZ_REGIONS = ["dk", "nordjylland", "midtjylland", "syddanmark", "sjaelland", "hovedstaden"];
@@ -9871,6 +9882,8 @@ function wzCheck(P, t0, wifi, off) {
 // <first-start>
 // The first start of a new person: welcome and language, name, how Må:rse will be used, account, and whether there is a
 // radio (which leads into the guide above). Shown once; the same steps and words as in the Android app.
+
+// The state of the first-start guide: whether it is open, its step and the answers so far.
 const FS = { open: false, step: "welcome", name: "", use: "phone", acct: "create", radio: "yes", msg: "", share: true };
 // The first-start steps in order for this connection and radio.
 function fsOrder() {
@@ -10210,7 +10223,8 @@ function okGuide() {
           if (g.err) h.note(g.err, true);
         } },
       { // Ready
-        // Closes without starting the trip.
+        // The main button "Start now" is allowed with a connection, an own address and no running trip; skipping closes
+        // the guide.
         primary: "Start now", skip: true, skipRun: () => gdClose(), ok: () => !!transport && !!state.me && !ciTrip(),
         // Starts the trip and closes.
         run: () => { ciStartTrip(); return "close"; },
@@ -10323,6 +10337,10 @@ function setView(v) {
     if (v === "profile") { acct.err = ""; transport.send(Cmd.getSharing()); transport.send(Cmd.getName()); transport.send(Cmd.getSite()); if (transport instanceof WsTransport) transport.send(Cmd.getPerson()); }
     if (v === "experimental") {
       // Only the battery tab needs the status; asking costs nothing on air.
+
+      // Asks for the battery status while the battery tab is open.
+
+      // Asks for the battery status while the battery tab is open.
       const poll = () => { if (xp.tab === "battery") askBattery(); };
       poll(); state.statsTimer = setInterval(poll, 10000);
     }
@@ -10701,6 +10719,8 @@ const SR = (() => {
 // it, nobody passes it on, and no route is searched for).
 // A scan goes out about every 10 s (the node refuses more), on a walk at most every 15 s and only after moving, so
 // that a repeater's budget of answers (30 saved up, one more every 15 s) is not used up. docs/user/signal-tools.md.
+
+// The timing, distance and radio numbers of the signal tools (_MS in milliseconds, _M in metres).
 const SIG = { EVERY_MS: 10500, WAIT_MS: 9000, RETRY_MS: 5000, LIMIT_MS: 600000, DIRECT: 3,
               WALK_EVERY_MS: 15000, WALK_MOVE_M: 30, WALK_LIMIT_MS: 7200000, SF: 9 };
 // Clamps to 0..1.
@@ -10991,6 +11011,8 @@ function sigOnError(ev) {
 }
 
 // ----- the pages -----
+
+// A radio's name in bold, not translated.
 const sigName = a => el("b", { textContent: label(a), translate: false });
 // A paragraph; "muted" gives the card note style.
 const sigText = (text, cls = "") => el("p", { className: cls === "muted" ? "cardnote" : cls, textContent: text });
@@ -11383,6 +11405,10 @@ function ciAlarmText(t, now, tx) {
 }
 
 // A message's journey. INTERNET_SNR: the fixed signal value a host records for what comes over the internet.
+
+// The numbers of a message's journey: the SNR value that stands for the internet, and two times in milliseconds.
+
+// The numbers of a message's journey: the SNR value that stands for the internet, and two times in milliseconds.
 const JN = { INTERNET_SNR: 10, TIMEOUT_MS: 45000, AGAIN_MS: 10000 };
 // A node on the way, from its short number: named only when it fits exactly one node we know.
 function jnStop(id, nodes) {
@@ -11522,7 +11548,8 @@ async function ciEnd() {
   ci.msgs = []; ci.contact = ""; ci.raised = ""; ciUnfollow();
   ciPaint();
 }
-// Looks at the clock; runs every second while a trip is on.
+// Advances the check-in trip: position, take-back or alarm message, warnings on a new phase and repaint; with no trip
+// it stops following the position.
 function ciRun() {
   let trip = ciTrip();
   if (!trip) { if (ci.watch !== null) ciUnfollow(); ciPaint(); return; }
@@ -11605,7 +11632,7 @@ function ciPage() {
     if (!transport) parts.push(sigText("Connect to your radio first.", "warn"));
     if (!ci.contact) parts.push(el("h3", { className: "grp", textContent: "Who should get the alarm?" }), tripPicker(ci, a => { ci.contact = a; ciPaint(); }));
     else {
-      // The row of interval buttons.
+      // The row of interval buttons, one for each of CI.CHOICES.
       const every = el("div", { className: "xp-tabs" }, ...CI.CHOICES.map(m =>
         // One button per choice; a click takes it.
         el("button", { type: "button", className: ci.every === m ? "on" : "", textContent: ciEvery(m), onclick: () => { ci.every = m; ciPaint(); } })));
@@ -12192,6 +12219,8 @@ function sightRender(wrap) {
 // <xprange>
 // The range of a spectrum scan. The radio says what it can tune to (`spectrumInfo`); a sweep is always 64 steps.
 // Port of maarse-core/src/spectrum.rs (sweep times) and of the same rules in SpectrumRange.kt.
+
+// The limits, band and sweep time of a spectrum scan; a sweep is always 64 steps (BINS).
 const XR = (() => {
   const BINS = 64, MIN_SPAN = 1000;  // kHz
   const DEFAULT = { startKhz: 863000, stepKhz: 110, count: BINS };
@@ -12243,7 +12272,8 @@ const XR = (() => {
   return { BINS, MIN_SPAN, DEFAULT, clamp, band, endKhz, outside, estimateMs };
 })();
 // </xprange>
-// XP_MARSE_KHZ: 869525 kHz, the Må:rse frequency marked in the tools.
+
+// The Må:rse frequency in kHz (869525).
 const XP_MARSE_KHZ = 869525;
 // The spectrum and recording tools' state.
 const xp = { tab: "aim", rows: [], live: false, rec: null, recs: store.get("xpRecs", []), openId: null, dom: {}, msg: "",
@@ -12568,7 +12598,7 @@ function xpDrawLive() {
   // Spectrum line: the latest sweep smoothed over three, with the highest value of the last 60 as a dashed line.
   const lc = d.line, lx = lc.getContext("2d"), LW = lc.width, LH = lc.height;
   lx.fillStyle = "#0a1220"; lx.fillRect(0, 0, LW, LH);
-  // Level to y position.
+  // y is the y position of a level (limited to -120 to -60), x the x position of step i.
   const y = v => LH - ((Math.min(-60, Math.max(-120, v)) + 120) / 60) * LH, x = i => i / (n - 1) * LW;
   lx.strokeStyle = "rgba(255,255,255,.12)"; lx.lineWidth = 1;
   for (const g of [-60, -80, -100, -120]) { lx.beginPath(); lx.moveTo(0, y(g)); lx.lineTo(LW, y(g)); lx.stroke(); }
@@ -12590,6 +12620,8 @@ function xpDrawLive() {
 // ---------- history of the radio: battery, temperature and the signal per neighbour ----------
 // One value a minute while the page is open and a radio answers; kept for 7 days in this browser. The phone app does the
 // same (History.kt) and has the same pages. "Keep history" turns it off and deletes it.
+
+// The history of the radio's power and link values kept in this browser for 7 days, with saving.
 const HX = (() => {
   const KEEP_S = 7 * 86400, EVERY_S = 60, MAX_LINKS = 20000;
   const saved = store.get("history", {});
@@ -12631,7 +12663,7 @@ const HX_COLOURS = ["#5CC0A0", "#E8A23B", "#5B9BE8", "#D86F9A", "#A98BE8"];
 // A line chart over time. series: [{ colour, points: [[t, v]] }]; shade: [[t0, t1]] spans; low: a limit line.
 function hxChart(series, o) {
   const W = 320, H = o.h || 140, pl = 30, pr = 6, pt = 8, pb = 16;
-  // Time to x position.
+  // x is the x position of a time, y the y position of a value.
   const y0 = o.yMin, y1 = o.yMax, x = t => pl + (t - o.from) / Math.max(1, o.to - o.from) * (W - pl - pr), y = v => pt + (1 - (v - y0) / (y1 - y0)) * (H - pt - pb);
   let g = "";
   for (const v of o.ticks) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="currentColor" opacity=".15"/><text x="${pl - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="currentColor" opacity=".7">${Math.round(v)}</text>`;
@@ -12716,6 +12748,8 @@ function hxNeighboursTab(wrap) {
 // ----- the page -----
 // The page carries the name of the tool that was opened (the same name as the row in Tools); the row of tool switches is
 // only a shortcut for the Advanced view.
+
+// The tool pages by key: title, subtitle and a 0 or 1.
 const XP_PAGES = {
   ok: ["Are you OK?", "A contact gets the alarm if you do not check in", 0],
   journey: ["A message's journey", "See the way to someone", 0],
@@ -12729,7 +12763,7 @@ const XP_PAGES = {
   battery: ["Battery and temperature", "What the radio says about its power", 1],
   neighbours: ["Signal per neighbour", "How well each neighbour is heard over time", 1],
 };
-// Two tool names are jargon: the simple view says what they do, Advanced keeps the names.
+// Outside the Advanced view "Sight" is shown as "Which way is it?"; other names are unchanged.
 function plainToolName(name) { return advancedView() ? name : ({ "Sight": "Which way is it?", "Wardriving": "Wardriving" }[name] || name); }
 // Draws the open tool: title, the tool switches in the Advanced view and its body.
 function renderExperimental(box) {
@@ -12755,6 +12789,8 @@ function renderExperimental(box) {
 }
 // Battery of the radio: what the radio itself says (the WisMesh Tag gives the time left and what draws current,
 // see maarse-core/src/battery.rs). The Android app shows the same.
+
+// Draws the battery tab: level, voltage, time left, what uses power, the power report and the history charts.
 function xpBatteryTab(wrap) {
   // Minutes of battery left in words.
   const v = statValue, hours = m => { const h = Math.floor(m / 60); return h >= 48 ? `about ${Math.floor(h / 24)} d ${h % 24} h` : h >= 1 ? `about ${h} h` : "under an hour"; };
@@ -12858,6 +12894,8 @@ function xpRecordingsTab(wrap) {
 }
 
 // ----- the player: reads only the file -----
+
+// The frequency of step g0, or the band from step g0 to the start of the step after g1, as text in MHz.
 function xpFreq(r, g0, g1) { return g0 === g1 ? xpMhz(r.khz(g0)) + " MHz" : xpMhz(r.khz(g0)) + "–" + xpMhz(r.khz(g1 + 1)) + " MHz"; }
 const XP_LABEL = { Constant: "Constant carrier", Rising: "Noise that rises", Long: "Long event", Pulses: "Repeated short pulses", Single: "Single pulse" };
 // The name of a signal group.
@@ -13086,6 +13124,8 @@ function xpPowerReport(wrap) {
 // ---------- safety numbers (same computation as maarse-crypto::safety_number) ----------
 // <safety-number>
 // Small SHA-256 in plain JavaScript, so it also works without crypto.subtle (e.g. file://).
+
+// A SHA-256 written in JavaScript; its constants come from the square and cube roots of primes.
 const sha256 = (() => {
   const K = [], H0 = [];
   // Whether a number is prime.
@@ -13205,8 +13245,7 @@ async function masterSecret(seed) {
   return new Uint8Array(await subtle().deriveBits({ name: "HKDF", hash: "SHA-256", salt: enc.encode(MASTER_SALT), info: new Uint8Array() }, key, 512));
 }
 
-// Public identity (Ed25519 | X25519, 64 bytes) for a secret, if
-// the browser supports Ed25519/X25519 in WebCrypto; otherwise null (the node answers anyway).
+// The 64-byte public identity (Ed25519, then X25519) for a secret, or null when WebCrypto cannot do it.
 async function publicOfSecret(secret) {
   // Decodes URL-safe base64.
   const b64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
@@ -13634,7 +13673,8 @@ const QRS = (() => {
       const ms = t / 7, tol = ms * 0.7;
       return Math.abs(runs[0] - ms) < tol && Math.abs(runs[1] - ms) < tol && Math.abs(runs[2] - 3 * ms) < 3 * tol && Math.abs(runs[3] - ms) < tol && Math.abs(runs[4] - ms) < tol ? ms : 0;
     };
-    // Runs through (x, y) along a direction: [dark, light, centre dark, light, dark], and where the centre run starts.
+    // The run lengths [dark, light, centre dark, light, dark] through (x, y) along a direction, and the offset of the
+    // middle of the centre run; null when (x, y) is not dark.
     const line = (x, y, dx, dy) => {
       // The pixel at a step along the direction.
       const at = i => { const px = x + dx * i, py = y + dy * i; return px < 0 || py < 0 || px >= w || py >= h ? -1 : bin[py * w + px]; };
@@ -13756,6 +13796,8 @@ const QRS = (() => {
 
 // Keys we have seen for each contact (first time = "pinned"), and which
 // keys the user has confirmed by comparing the safety number.
+
+// The stored public keys by address, each the hex of 64 bytes.
 let contactKeys = store.get("keys", {});       // address -> hex(64 bytes)
 let verified = store.get("verified", {});      // address -> hex(64 bytes) that was confirmed
 let privateChannels = store.get("private", {}); // channel address -> { name, key: hex(32) }
@@ -13862,6 +13904,8 @@ const invited = new Set(); // invitations sent from this page: group + person
 // state.groups: id -> { state: 0 waiting | 1 in | 2 out, role: 0 member | 1 administrator
 // | 2 owner, by, name, members: address -> role (3 = asks to join) }. The group is also
 // in state.channels under its id, so its messages are an ordinary channel chat.
+
+// ----- availability -----
 // Whether groups with members work: only through maarse-host.
 const hasGroups = () => !!transport && transport instanceof WsTransport;
 let wantGroup = false, groupReq = 0x6000, channelGuideHook = null;
@@ -14028,6 +14072,8 @@ function leavePrivateMemory(ch) {
 // file with PAGE_MIME (raw deflate). Only files we asked for ourselves are shown as
 // pages; everything else is ordinary files. Markup is only shown as text,
 // headings, lists and links: never as HTML.
+
+// The MIME type of a Page file (raw deflate).
 const PAGE_MIME = "text/x-maarse-page;deflate";
 const pages = { url: "", status: "", waits: new Map(), cache: new Map(Object.entries(store.get("pageCache", {}))), history: [], reqs: new Set(),
   // Pictures on pages: key (addr/_style/file) -> { url } | { error }; routes: addr -> true when over LoRa.
@@ -14060,9 +14106,8 @@ function savePageCache() {
   store.set("pageCache", Object.fromEntries(items.filter(([, v]) => !/^@lockinfo\s/m.test(v.markup))));
 }
 
-// Over LoRa pictures wait for a tap; over the internet they load at once.
-// A route not known yet (the host answers "mailbox") counts as LoRa until the
-// page has come, then it is asked again.
+// Asks the host how `addr` is reached, notes it as LoRa when there is no answer, a mailbox or a LoRa leg, and redraws
+// the Pages view.
 function pageRoute(addr) {
   queryFileLimit(addr).then(l => { pages.lora.set(addr, !l || l.mailbox || l.viaLora); if (state.view === "pages") renderChat(); });
 }
@@ -14124,10 +14169,10 @@ function pageIncoming(ev) {
   return true;
 }
 
-// The part of a page that has come so far (pieces in order from the start),
-// unpacked as far as it goes and cut at the last whole line.
+// True while pagePartial is at work.
 let pagePartialBusy = false;
-// Shows the part of the open page that has arrived so far.
+// Shows the part of the open page that has come so far (pieces in order from the start), unpacked as far as it goes
+// and cut at the last whole line.
 async function pagePartial(m) {
   const cur = parsePageUrl(pages.url);
   if (!cur || pageKey(cur.addr, cur.path) !== m.key || pagePartialBusy) return;
@@ -14252,6 +14297,8 @@ function picProgress(f, what) {
 // Colour 8 KB. Over LoRa the first waits for a tap; over the internet it loads
 // at once. Tapping the picture offers the next steps. `forced` ("dots!" on the page):
 // that copy on every route, no steps.
+
+// The larger picture copies offered as steps: id, name and rough time; `net` marks the one for the internet only.
 const PIC_STEPS = [
   { id: "_c4", name: "Colour 4 KB", time: "about 35 sec." },
   { id: "_c8", name: "Colour 8 KB", time: "about 1 min." },
@@ -14263,6 +14310,8 @@ const PIC_STEPS = [
 // copy that has come is drawn over it, and while another copy comes a
 // progress bar lies on top. A tap opens a menu: which copy to fetch, or full
 // screen. Nothing is fetched until the reader taps and picks a copy. The layout never changes, so nothing on the page moves.
+
+// The picture copies to choose from: id, name, note and rough time; `net` marks the one for the internet only.
 const PIC_CHOICES = [
   { id: "_fdots", name: "Dots", note: "1–3 KB, sharp for drawings", time: "about 15 s" },
   { id: "_fgrey", name: "Greyscale", note: "about 1.3 KB", time: "about 12 s" },
@@ -14366,6 +14415,8 @@ function pagePicture(caption, src, style, base, forced = false, words = {}) {
 // {glow #hex:…} {gradient #a #b:…} {outline:…} {tilt -3:…} {marker #hex:…}
 // {hand #hex:…} {stamp red 14:…} {flash:…}; widgets {spark #hex:1 2 3}
 // {ring #hex:80} {compass:290} {signal:3}; and {clock} {live}.
+
+// The colour names that page markup may use.
 const PAGE_COLOURS = ["red", "orange", "yellow", "green", "blue", "purple", "grey", "cyan", "magenta", "white", "black"];
 // The named colour, with gray as grey.
 function pageColour(name) { return name === "gray" ? "grey" : PAGE_COLOURS.includes(name) ? name : null; }
@@ -14506,6 +14557,8 @@ function muBrace(body, base, inner) {
 }
 
 // Widgets drawn as small inline SVG (built with DOM calls, never from text).
+
+// The XML namespace of SVG elements.
 const SVG = "http://www.w3.org/2000/svg";
 // Makes an SVG element with attributes.
 const svgEl = (tag, attrs) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
@@ -14884,6 +14937,7 @@ const muMe = () => typeof state.me === "string" ? state.me : (state.me?.addr || 
 // Pages look like a small web browser: a toolbar (back, forward, reload or
 // stop, an address pill with the page's title and route, bookmark, home), a
 // loading bar, the page, and a status bar. No page open: the start page.
+
 // Goes back in the page history, or to the start page.
 function pageBack() {
   const u = pages.history.pop();
@@ -14940,11 +14994,11 @@ function renderPages(box) {
     e.stopPropagation();
     const r = more.getBoundingClientRect(), key = cur ? pageKey(cur.addr, cur.path) : "", link = cur ? pageUrl(cur) : "", ttl = title || (cur ? (cur.path === "index" ? label(cur.addr) : cur.path) : "");
     const items = [];
-    // Copies the page link.
+    // Menu entries for the open page: copy its link, show its QR code, send it in a chat.
     if (cur) items.push({ text: "Copy link", fn: () => copyText(link) }, { text: "Show QR code", fn: () => pageQrDialog(ttl, link) }, { text: "Send in a chat", fn: () => pageSendDialog(ttl, link) },
       // The next entry of the page menu.
       { text: isPageOffline(key) ? "Remove the offline copy" : "Save offline", fn: () => { setPageOffline(key, !isPageOffline(key)); renderChat(); } },
-      // Fetches the open page again.
+      // Menu entries: fetch the open page again, and full screen.
       { text: "Fetch again", fn: () => openPage(pages.url, false) }, { text: "Full screen", fn: () => shell.requestFullscreen?.() });
     // Shows the address field and puts the cursor in it.
     items.push({ text: "Open an address", fn: () => { if (!input.isConnected) { shown?.remove(); pill.append(input); } input.focus(); input.select(); } }, { text: "Start page", fn: pageHome });
@@ -14994,7 +15048,7 @@ function pagesBarScroll(box) {
   box.querySelector(".browser")?.classList.toggle("away", pagesBar.away);
 }
 
-// The browser's start page: bookmarks as tiles, nodes sharing pages, recent.
+// The browser's start page: a search field and, under it, the list that is filled for what is typed.
 function startPage() {
   const w = el("div", { className: "bstart" });
   const q = el("input", { placeholder: "Search pages and page servers", value: pages.startQ || "", style: "width:100%;margin-bottom:6px" });
@@ -15031,6 +15085,8 @@ function startPage() {
 // ---------- Explore: the Pages home (the phone's Explore tab) ----------
 // One page: a search field, a banner (at most one), Favourites as cards and "Announced now" as a list.
 // A right-click (or the "..." button) on a Page opens its actions. Dine Pages and the settings are buttons in the head.
+
+// The keys under which Explore's choices are stored: feed, hidden Pages, offline copies and seen Pages.
 const PAGES_FEED_KEY = "pagesFeed", PAGES_HIDDEN_KEY = "pageHidden", PAGES_OFFLINE_KEY = "pageOffline", PAGES_SEEN_KEY = "pageSeen";
 pages.offline = new Set(store.get(PAGES_OFFLINE_KEY, []));
 pages.hidden = new Set(store.get(PAGES_HIDDEN_KEY, []));
@@ -15079,7 +15135,7 @@ function toast(text, undo) {
 const plainSiteText = s => advancedView() ? s : /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s) ? t("Må:rse server") : s.replace(/\bbackbone\b/gi, t("server"));
 // The name shown for a node's page.
 const pageName = a => plainSiteText(siteTitle(a) || (isUnnamedName(siteName(a)) ? t("Unnamed") : siteName(a)));
-// An unnamed host is "Server 4391": the Page has its own title, so it must not read as a second thing.
+// The name of the node behind a Page; an unnamed one is "Server" and its code.
 const pageHostName = a => { const l = label(a); return isUnnamedName(l) ? t("Server {0}", listName(l).code) : plainSiteText(l); };
 // How far away a node is, in words.
 const hopText = a => { const h = state.nodeInfo.get(a)?.hops; return h == null ? "" : hopPlain(Math.max(0, h)); };
@@ -15115,7 +15171,7 @@ function pageActionItems(a, title) {
   ];
   // Moves it first among favourites and says so.
   if (isFav("p", a)) items.push({ text: "Move first among favourites", fn: () => { moveFavFirst(a); toast(t("Moved first")); renderChat(); } });
-  // Copies the link.
+  // Menu entries: copy the link, show its QR code, send it in a chat.
   items.push({ text: "Copy link", fn: () => copyText(link) }, { text: "Show QR code", fn: () => pageQrDialog(title, link) }, { text: "Send in a chat", fn: () => pageSendDialog(title, link) });
   // Hides it from Announced now, with undo.
   if (pages.sharing.has(a)) items.push("-", { text: "Not interested", danger: true, fn: () => { hidePage(a); toast(t("Hidden from Announced now"), () => { pages.hidden.delete(a); store.set(PAGES_HIDDEN_KEY, [...pages.hidden]); renderChat(); }); renderChat(); } });
@@ -15302,7 +15358,7 @@ function drawSearch(body, text) {
   group("Announced", r.ann.map(a => pageRow(a)));
   group("Saved", r.saved.map(s => { const row = pageRow(s.a, { sub: "…" + s.excerpt + "…" }); return row; }));
 }
-// The first-time card "What are Pages?".
+// The card "Get started with Pages".
 function pagesGuide() {
   const sc = el("div", { className: "scrim", style: "z-index:85" }), d = el("div", { className: "dlg", role: "dialog", ariaLabel: "Get started with Pages" });
   // Closes the card.
@@ -15474,6 +15530,8 @@ async function voiceReceived(m) {
 // 16 kbit/s in 20 ms frames; three frames per message (about 16 messages/s).
 // Content (0x27 SendCall / 0xa5 Call): type (u8) | call ID (u32) | data
 //   1 = call, 2 = answer, 3 = hang up / reject, 4 = audio: seq. no. (u16) | (length (u8) | Opus frame)…
+
+// The message types of a call: ring, answer, end and audio.
 const CALL = { RING: 1, ANSWER: 2, END: 3, AUDIO: 4 };
 const call = { state: "idle", peer: null, id: 0, seq: 0, ctx: null, stream: null, node: null, enc: null, dec: null,
                pending: [], playAt: 0, rx: 0, tx: 0, started: 0, timer: null, ringTimer: null };
@@ -15491,6 +15549,8 @@ function callSend(kind, extra) {
 }
 
 // Backbone speed test: the backbone sends full call packets for 5 s.
+
+// The state of the backbone speed test.
 const speed = { id: 0, peer: null, running: false, t0: 0, bytes: 0, got: 0, lost: 0, last: undefined, ms: 0, note: "" };
 // Starts a speed test to a backbone.
 function speedTest(peer) {
@@ -15739,7 +15799,7 @@ function qrBox(text) {
   try { w.innerHTML = QR.svg(text); } catch (e) { w.textContent = "(The QR code could not be made: " + e.message + ")"; }
   return w;
 }
-// The 24 words of a new account: all on screen at once (three columns of eight), as a QR code, or saved as a file.
+// The words of a new account as a numbered list, with buttons to show them as a QR code or save them as a file.
 function wordsPanel(phrase) {
   const wrap = el("div", { className: "wordspanel" });
   const grid = el("ol", { className: "words3" }, ...phrase.split(" ").map(x => el("li", { textContent: x })));
@@ -15769,7 +15829,8 @@ function copyRow(text) {
   return el("div", {}, t, el("div", { className: "row" }, b));
 }
 
-// Buttons in the conversation header (verify key / share invitation).
+// Fills the conversation header: Call and the menu for a person, Members for a group, Invite for a private channel,
+// and the area chip for a channel.
 function renderChatTools() {
   const box = $("chat-tools"); box.replaceChildren();
   if (state.view !== "chat" || !state.active) return;
@@ -16076,6 +16137,8 @@ function renderBackup(box) {
 // ---------- host settings (maarse-host over WebSocket only) ----------
 // Stored as command-line options in <data>/settings.txt; the host restarts
 // itself when they are saved.
+
+// The state of the host settings page: the data, an error and a message.
 const hs = { data: null, err: "", msg: "" };
 const HS_FIELDS = [
   ["Routing role", [
@@ -16264,6 +16327,8 @@ function receiveMeshcoreProof(event) {
 }
 
 // ---- MeshCore as chats and nodes: the same overview as Må:rse, in amber (the design mockups).
+
+// The state of the MeshCore views.
 const mc = { open: null, node: null, filter: "all", queue: [], done: null, sig: "", timer: null, loggedIn: null, loggedAt: "",
   log: [], lastStatus: "", scanAskedAt: 0, next: 0, sentName: "", last: 0, link: { state: 0, note: "" } };
 const MC_TYPES = ["Node", "Chat", "Repeater", "Room", "Sensor"];
@@ -16271,6 +16336,8 @@ const MC_CLASS = ["chat", "chat", "repeater", "room", "sensor"];
 
 // The open backbone every client joins by default. A linked PC then finds the account's MeshCore without
 // typing the address again; a different backbone can still be set under MeshCore setup.
+
+// The address used for MeshCore when the browser has none stored.
 const MC_DEFAULT_BACKBONE = "https://nj01.dk.eu.maarse.dk";
 // A scan finds nodes before they advertise their name: give them the name seen for the same key before
 // (an advert, an earlier scan or a chat title), and remember the names that arrive.
@@ -16340,6 +16407,8 @@ function mcLinkFrom(data) {
 
 // A new unread MeshCore message that mentions us gives a notification (the Må:rse name is also the MeshCore name).
 // The list has the latest message of each chat.
+
+// The mentions already seen, so that each notifies once.
 const mcMentionSeen = new Set();
 const mcRung = new Map();   // chat -> time of the newest message seen
 let mcRungReady = false;
@@ -16419,7 +16488,6 @@ const mcSnr = n => "SNR " + (n.snr > 0 ? "+" : "") + Math.round(n.snr);
 // A hop count in words.
 const mcHops = h => plural(h, "hop");
 
-// Called by setView: start and stop the refreshing, show the lists.
 // Whether a view needs the MeshCore data refreshed.
 const mcWatching = view => ["meshcore", "mcnodes", "chat", "node"].includes(view);
 // Starts or stops the MeshCore refresh timer for the view.
@@ -16886,6 +16954,8 @@ function mcLoginSheet(n, name) {
 }
 
 // ---- Admin of a logged-in repeater, room or sensor: Status, Command Line and Settings (as in the MeshCore app).
+
+// The state of the repeater admin view.
 const rep = { key: null, node: null, name: "", tab: 0, tool: null, loginKind: 0, loginNote: "", status: {}, statusNote: "", clock: "",
   telemetry: [], telemetryNote: "", acl: [], busy: 0, lock: Promise.resolve(), root: null, body: null, bar: null, polling: false };
 // Waits.
@@ -17029,7 +17099,7 @@ const REP_TOOLS = [
     // The command that sets the flood advert interval.
     { label: "Flood advert interval (hours, 0 = off)", get: "get flood.advert.interval", set: v => "set flood.advert.interval " + v }] },
   { id: "position", title: "Position", sub: "Set repeater position on the map.", fields: [
-    // The command that sets the latitude.
+    // The commands that set the latitude and the longitude.
     { label: "Latitude", get: "get lat", set: v => "set lat " + v }, { label: "Longitude", get: "get lon", set: v => "set lon " + v }] },
   { id: "clock", title: "Sync Clock", sub: "Updates the repeater clock.", actions: [["Sync clock to now", "clock sync"], ["Show repeater clock", "clock"]] },
   { id: "access", title: "Access Control", sub: "Add or remove users." },
@@ -17163,6 +17233,8 @@ function repRadioCard(key) {
 
 // The segments of a logged-in MeshCore repeater: the same words and order as a Må:rse repeater and the Android app.
 // Which segment each tool lives in (docs/design/repeater-admin.md); Restart and Log out are red buttons, not rows.
+
+// The names of the segments of a logged-in MeshCore repeater, in order.
 const REP_SEGMENTS = ["Overview", "Radio", "Neighbours", "Advanced"];
 const REP_TOOL_SEG = { owner: 0, advert: 0, position: 0, clock: 0, telemetry: 0, version: 0, repeat: 1, network: 1, intervals: 1, regions: 1, access: 3, adminpw: 3, guestpw: 3, identity: 3 };
 // The tool rows of one part; guests get only telemetry.
@@ -17787,6 +17859,8 @@ function copyButton(label, text) {
 // ---------- Phones and computers that follow this computer (clients.rs on the host) ----------
 // Each one has its own key, so one can be removed without touching the others. Pairing: a six-digit code, valid
 // for two minutes and one use, shown here and typed (or scanned as a QR code) on the new device.
+
+// The state of the card of devices that follow this computer: list, error, pairing, timer and loading.
 const ad = { list: null, err: "", pair: null, timer: 0, loading: false };
 // Calls the host's device API; throws its error text.
 async function adCall(method, path) {
@@ -17867,9 +17941,11 @@ function renderApprovedDevices(host) {
 // Which part of the settings each section of settings.txt belongs to. Every
 // setting has one home: Regions are set on the Radio page (SetRegions) and are
 // not shown here; the serial port of the LoRa radio sits with the radios.
+
+// For each section heading of the host settings, the part of the settings page it belongs to.
 const HS_PART = { "Routing role": "connections", "Internet backbone": "connections",
   "MQTT / Home Assistant": "connections", "APRS (amateur radio)": "connections", "Satellite link": "connections", "LoRa radio (serial)": "radio", "Storage and mailbox": "computer", "Web client": "computer" };
-// Settings that sit behind "More" (technical), and the technical text of a group.
+// The options that sit behind "More" unless the advanced view is on.
 const HS_EXPERT = new Set(["--baud", "--send-every", "--listen", "--peer", "--public-addr", "--dht"]);   // behind "More" unless the advanced view is on
 const HS_MORE = new Set(["--aprs-passcode", "--aprs-finest", "--aprs-filter", "--aprs-kiss"]);
 const HS_DETAILS = {
@@ -18011,8 +18087,7 @@ function renderSettings(box, part = "connections") {
   else { wrap.append(el("div", { className: "card" }, el("div", { className: "btnrow" }, save, restart), out)); if (cliCard) wrap.append(cliCard); }
 }
 $("btn-meshcore").onclick = () => setView("meshcore-setup");
-// Chats tab switch: conversations, or MeshCore messages and channels (usage, not setup).
-// Settings view: Simple (a few things, guided) or Advanced (everything). Kept in this browser.
+// The views that the Simple settings view shows.
 const SIMPLE_VIEWS = new Set(["radiohome", "bluetooth", "soundkind", "toolshome", "emergency", "help", "sensors", "firmware", "node", "tones", "network", "alerts", "shareapp", "myqr", "overview", "profile", "connect", "notifs", "appearance", "setup", "meshcore-setup"]);
 // Applies the Simple or Advanced settings view; optionally leaves a page the simple view does not show.
 function applySettingsView(leave) {
@@ -18028,7 +18103,7 @@ $("btn-sview").onclick = e => {
   const old = document.querySelector(".sview-menu");
   if (old) { old.remove(); $("btn-sview").setAttribute("aria-expanded", "false"); return; }
   const adv = !!store.get("settingsAdvanced", false);
-  // One choice of the menu.
+  // Makes one menu choice; a click stores the view, applies it and closes the menu.
   const item = (v, t, sub) => { const b = el("button", { role: "menuitemradio", "aria-checked": String(v === adv) }, el("span", { className: "ck", textContent: v === adv ? "✓" : "" }), el("span", {}, el("b", { textContent: t }), el("small", { textContent: sub }))); b.onclick = () => { store.set("settingsAdvanced", v); applySettingsView(true); menu.remove(); $("btn-sview").setAttribute("aria-expanded", "false"); }; return b; };
   const menu = el("div", { className: "sview-menu", role: "menu" }, el("div", { className: "mh", textContent: "Settings view" }), item(false, "Simple", "A few settings, guided"), item(true, "Advanced", "Every setting"));
   const r = $("btn-sview").getBoundingClientRect();
@@ -18044,6 +18119,8 @@ $("btn-computer").onclick = () => setView("computer");
 
 // ---------- Update of the PC app: notice, changes (release notes on GitHub) and the update button ----------
 // Only when this host runs under the Windows desktop app (maarse.exe), which can replace itself.
+
+// The GitHub API address of the latest release.
 const HOST_RELEASES = "https://api.github.com/repos/maarse-dk/maarse/releases/latest";
 const hostUpdate = { release: null };
 // Whether the second version is newer, by the first three numbers.
@@ -18280,6 +18357,8 @@ $("btn-service").onclick = () => setView("service");
 // (maarse-host/src/debug.rs and node/traffic.rs). The host always records;
 // "Show traffic" only decides whether it is shown (here, and as a Route button
 // on your own messages). The Android app has the same page (ui/Traffic.kt).
+
+// The state of the traffic view; `on` is the stored "Show traffic" choice.
 const TR = { on: !!store.get("showTraffic", false), tab: "live", events: [], since: 0, lastSeq: 0, busy: false, snap: null, timer: 0, err: "", paused: false,
   filter: "all", text: "", open: null, journey: null, contacts: "" };
 const TR_MAX = 3000;
@@ -18372,7 +18451,7 @@ function trMatches(e) {
 // The main line of an event, in parts: [text, translate?]. Names, links, packet types and IDs are never
 // translated; the host's own phrases are (each on its own, so a translation never cuts across a name).
 function trParts(e) {
-  // A part that is not translated.
+  // R makes a part that is not translated, T a translated part; S is the dot separator.
   const R = x => [String(x ?? ""), false], T = x => [String(x ?? ""), true], S = [" · ", false];
   // The duration part, when there is one.
   const after = ms => ms != null ? [S, R(trMs(ms))] : [];
@@ -18515,7 +18594,7 @@ function trWaiting(wrap) {
   if (!w) { wrap.append(el("p", { className: "hint", textContent: "Fetching …" })); return; }
   // A table from headings and rows.
   const table = (head, rows) => { const t = el("table", { className: "stats" }); t.append(el("tr", {}, ...head.map(h => el("th", { textContent: h })))); for (const r of rows) t.append(el("tr", {}, ...r.map(c => c instanceof HTMLElement ? el("td", {}, c) : el("td", { textContent: c ?? "" })))); return t; };
-  // A button to a message's journey, or nothing.
+  // A button that opens a message's journey on the live tab, or "" without an id.
   const journeyBtn = id => id ? el("button", { className: "sm", textContent: "Journey", onclick: () => { TR.journey = id; TR.tab = "live"; renderChat(); } }) : "";
   wrap.append(el("h4", { textContent: "Messages and route searches" }));
   if (!w.router.length) wrap.append(el("p", { className: "hint", textContent: "Nothing is waiting: every message has been acknowledged or given up." }));
@@ -18618,6 +18697,8 @@ function renderMcGateway(box) {
 }
 
 // ---- Share pages: the page files of this host. Only a repeater, relay or anchor shares them; a client does not. ----
+
+// The state of the Your pages view: sharing status, page files, error and loading.
 const SP = { status: null, files: null, err: "", loading: false };
 // Calls the host's pages API; throws its error text.
 async function spCall(method, path, body) {
@@ -18677,6 +18758,8 @@ function spEdit(path) {
   save.onclick = async () => { try { await spCall("PUT", "/api/pages/file?path=" + encodeURIComponent(path), ta.value); close(); spLoad(); } catch (e) { msg.textContent = "Not saved: " + e.message; } };
 }
 // ---- Share Må:rse with a phone: the host serves the Android app to phones nearby, only while this page has sharing on. ----
+
+// The state of the page that shares the app: status, error, busy, timer and first.
 const SA = { status: null, err: "", busy: false, timer: null, first: true };
 // Calls the host's app sharing API; throws its error text.
 async function saCall(method, body) {
@@ -18769,7 +18852,9 @@ function renderSharePages(box) {
         el("p", { className: "cardnote", textContent: "Others can open your Pages from the Explore tab. Only a repeater or anchor shares them. A phone that comes and goes does not." })));
   } else if (!SP.err) wrap.append(el("div", { className: "card" }, el("p", { className: "cardnote", textContent: "Fetching …" })));
   // Files and whole folders from this computer. Same rules as the host: letters, digits, - _ . in names, page files and pictures, at most 2 MB.
-  // Whether a file name and type are allowed.
+
+  // Whether every part of the path starts with a letter, digit, _ or - and has only those and dots, and the name ends
+  // in .mu, .png, .jpg, .jpeg, .webp, .gif or .txt.
   const spOk = rel => rel.split("/").every(s => /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(s)) && /\.(mu|png|jpe?g|webp|gif|txt)$/i.test(rel);
   // Uploads the allowed files and reports the rest.
   const spImport = async (list, folder) => {
@@ -18792,8 +18877,7 @@ function renderSharePages(box) {
     const b = dbtn(label, () => inp.click()); 
     return el("span", {}, inp, b);
   };
-  // The guide (3 steps) uses the same pickers and the new-page box of this page.
-  // Opens the file or folder picker for the guide.
+  // Opens the file or folder picker for the guide and uploads what is picked.
   SP.pickFiles = folder => { const i = el("input", { type: "file", multiple: true, style: "display:none" }); if (folder) i.setAttribute("webkitdirectory", ""); i.onchange = () => { if (i.files.length) spImport([...i.files], folder); }; i.click(); };
   // Puts the cursor in the new page box.
   SP.newPage = () => { wrap.querySelector('input[aria-label="New page"]')?.focus(); };
@@ -18902,6 +18986,8 @@ function renderBatch(box) {
 // orders from the devices on its administrator list (up to four) and answers others "not an administrator". A MeshCore
 // repeater uses passwords: an administrator login gives control, a guest login only shows its status. Remembered in this
 // browser only. The same rules and words as the Android app (RepeaterAccess.kt, RepeatersUi.kt).
+
+// The state of the repeaters page: search text, show all, and segment.
 const RP = { query: "", all: false, seg: 0 };
 // The remembered access of all repeaters.
 const repAccessAll = () => store.get("repeater-access", {});
@@ -18926,6 +19012,9 @@ function repAccessMark(k, what) {
 }
 // Signal values a repeater reported (Må:rse stats 80, 34, 35; MeshCore noise_floor, last_rssi, last_snr), kept with their time
 // so the page shows the last known values and their age. Nothing is fetched by itself: each fetch costs airtime.
+
+// Stores the given signal values of the repeater `k` with the time, keeping the other values; does nothing when all
+// three are missing.
 function repSignalMark(k, noise, rssi, snr) {
   if (noise == null && rssi == null && snr == null) return;
   const all = repAccessAll(), r = all[k] || { ok: 0, no: 0, guest: 0 };
@@ -19285,6 +19374,8 @@ renderSide();
 // ---------- <history> shared inbox on maarse-host: several screens, history and unread sync ----------
 // maarse-host stores messages (see maarse-host/src/history.rs) and sends HistoryInfo (0xB3) on
 // connect. Only then is the history used; firmware nodes never send it, and then everything works as before.
+
+// The state of the shared inbox: on, loading, request number, items and paging.
 const hist = { on: false, loading: false, req: 0x7000, items: [], more: new Map(), busy: false, keep: null };
 // A number as 8 bytes, least significant first.
 const u64 = s => { let v = BigInt(s || 0); const o = []; for (let i = 0; i < 8; i++) { o.push(Number(v & 0xffn)); v >>= 8n; } return o; };
@@ -19620,7 +19711,7 @@ function gmStrip() {
   row.append(chev.firstChild);
   box.append(row);
 }
-// The list of games with a contact, in a dialog (the phone app shows a sheet).
+// Shows the list of games with a contact in a dialog.
 function gmList(peer) {
   const box = el("div", { className: "gm-pick" });
   let close;
@@ -19647,7 +19738,7 @@ function gmList(peer) {
 }
 // A right-pointing arrow icon.
 function gmChev() { const s = el("span", { style: "display:inline-flex" }); s.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'; return s.firstChild; }
-// A game move in the chat: one small centred line instead of a bubble.
+// The words for a game line of a chat or the chat list (who did what in which game); other text is returned as shown.
 function gmEventText(m, peer) {
   const mt = gmShown(m.text);
   const who = peer && label(peer);
@@ -19690,6 +19781,8 @@ function gmRedraw(changed) {
 // the finger lets go, a double tap or double click toggles between fit and zoomed in, and a tap on a square that is too small
 // to hit zooms in to it first. Clicks inside still land where the finger is, also when zoomed. The same rules are unit tested
 // in the Android app (BoardZoom.kt); gm.zoom keeps the view while the board is redrawn.
+
+// The numbers of the zoomable board: the largest zoom, and two sizes in pixels (comfort and start).
 const GZ = { max: 3, comfort: 28, startPx: 34 };
 // Keeps one axis of a zoomed board in view: centred when it fits, else no gap at the edges.
 const gzAxis = (p, view, content) => content <= view ? (view - content) / 2 : Math.min(0, Math.max(view - content, p));
@@ -19768,6 +19861,8 @@ function gmZoomable(inner, n, opts = {}) {
   wrap.addEventListener("pointerdown", e => { stop(); ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false; lastDist = 0; samples = []; });
   // The board owns its gestures: no page or dialog scrolling, no browser pinch-zoom, no pull-to-refresh while fingers are on it (touch-action: none says so
   // in CSS; these are the belt and braces for browsers that start a scroll anyway). Taps are not touched: only moves are cancelled.
+
+  // Cancels the browser's default action for an event, when it can be cancelled.
   const hold = e => { if (e.cancelable) e.preventDefault(); };
   wrap.addEventListener("touchmove", hold, { passive: false });
   wrap.addEventListener("gesturestart", hold, { passive: false });
@@ -19954,6 +20049,8 @@ function gmLastTurn(g, last) {
 }
 
 // ---- shared look: icons, avatars, the pieces of the full-screen shell ----
+
+// The icon of each game as two lists of SVG path data.
 const GM_ICON_LN = {
   chess: [["M12 4a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6z", "M9.5 11.5h5", "M10.5 11.5c0 3-1.6 4-2.5 7.5h8c-.9-3.5-2.5-4.5-2.5-7.5", "M6.5 20h11"], []],
   four: [["M3.8 7a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0", "M13.8 7a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0", "M3.8 17a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0", "M13.8 17a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0"], ["M7 5.6a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8z", "M17 15.6a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8z"]],
@@ -19972,7 +20069,7 @@ const GM_RPS_SVG = {
 };
 // The icon of a rock, paper, scissors choice.
 function gmRpsIcon(c) { const s = el("span", { style: "display:inline-flex" }); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${GM_RPS_SVG[c] || ""}</svg>`; return s.firstChild; }
-// The same colours as the Android avatars, picked from the address.
+// The avatar colours.
 const GM_AV = ["#3b6ea8", "#4a6b8a", "#b5651d", "#2e7d8c", "#556b2f", "#9c4a6e", "#2f7d5b", "#7a5c2e"];
 // Singular or plural wording by count (the texts are translated as whole sentences).
 function gmPl(n, one, many, ...a) { return t(n === 1 ? one : many, ...a); }
@@ -20142,9 +20239,9 @@ const GM_BOARDS = {
       if (i >= 56) sq.dataset.f = "abcdefgh"[file];
       if (i % 8 === 0) sq.dataset.r = String(rank);
       if (c !== ".") sq.append(gmPiece(c));
-      // Starts dragging a piece that may move.
+      // A piece that may move starts a drag on pointer down; ghost draws the lifted copy of the piece.
       if (from) sq.addEventListener("pointerdown", e => gmDragTile(e, { el: sq, grid, n: 8, ghost: () => gmPiece(c), ghostClass: "pcg", ghostSize: sq.getBoundingClientRect(), targets,
-        // A piece may be dropped on its target squares.
+        // canDrop allows the piece's target squares; onBoard selects the piece and takes the square; onRack does nothing.
         canDrop: p => targets.includes(p), onBoard: p => { ui.sel = i; choose(p); }, onRack: () => {} }));
       grid.append(sq);
     }
@@ -20200,7 +20297,7 @@ const GM_BOARDS = {
       });
       if (from) {
         const targets = steps.filter(s => s[0] === point).map(s => s[2]);
-        // The picture of the dragged checker.
+        // Starts a drag of the checker on pointer down; ghost draws the lifted checker.
         btn.addEventListener("pointerdown", e => gmDragTile(e, { el: btn, ghost: () => el("span", { className: "gm-man m" }), ghostClass: "pcg", ghostSize: btn.querySelector(".gm-man.top")?.getBoundingClientRect() || { width: 30, height: 30 }, snap: false, targets,
           // The element of a drop point, the taken-off area for point 0.
           cells: p => p === 0 ? document.querySelector(".gm-off") : document.querySelector(`.gm-bg [data-point="${p}"]`),
@@ -20210,7 +20307,7 @@ const GM_BOARDS = {
             if (pt) { const p = +pt.dataset.point; return p > 0 && p < 25 && targets.includes(p) ? { pos: p } : null; }
             return at?.closest(".gm-off") && targets.includes(0) ? { pos: 0 } : null;
           },
-          // Makes the dragged step.
+          // A drop on the board selects the point and takes the target; a drop on the rack does nothing.
           onBoard: p => { ui.sel = point; choose(p); }, onRack: () => {} }));
       }
       for (const [n, cls] of [[mine, "m"], [theirs, "t"]]) {
@@ -20326,7 +20423,7 @@ const GM_BOARDS = {
       if (mine && placed.has(pos)) btn.addEventListener("pointerdown", e => {
         e.stopPropagation();
         gmDragTile(e, { el: btn, tile: v.toUpperCase(), value: blank ? "" : String(board.values[v.toUpperCase()] ?? ""), grid, n: sz, rack,
-          // The tile may go back to its own square or an empty one.
+          // canDrop allows its own or an empty square; onBoard moves the tile there; onRack takes it off the board.
           canDrop: p => p === pos || !b.cells[p], onBoard: p => moveTile(pos, p), onRack: () => gmPreview(g, without(pos)),
           // A tile dragged off the board goes back to the rack.
           view: zwrap, panBy: zwrap.gmZoom.panBy, onOut: () => gmPreview(g, without(pos)) });
@@ -20373,7 +20470,7 @@ const GM_BOARDS = {
         // Starts dragging a rack tile.
         if (!swapping) btn.addEventListener("pointerdown", e => gmDragTile(e, { el: btn, tile, value: val, grid, n: sz, rack,
           view: zwrap, panBy: zwrap.gmZoom.panBy,
-          // A rack tile may go on an empty square.
+          // canDrop allows empty squares; onBoard places the rack tile there.
           canDrop: p => !b.cells[p], onBoard: p => place(p, i),
           // Moves the tile to another place in the rack.
           onRack: s => { gm.orders[ok] = gmReorder(shown, i, Math.min(s, shown.length - 1)); ui.sel = null; gmDraw(); } }));
@@ -20405,7 +20502,8 @@ const GM_BOARDS = {
         onclick: () => move("swap:" + ui.swap.map(i => shown[i]).join("")) }));
     } else if (ui.parts.length) {
       // Tiles placed: Undo and Clear, and the one primary button.
-      // Takes back the last placed tile.
+
+      // The Undo button takes back the last placed tile.
       row.append(el("button", { type: "button", textContent: "Undo", onclick: () => gmPreview(g, ui.parts.slice(0, -1)) }),
         // Takes back all placed tiles.
         el("button", { type: "button", textContent: "Clear", onclick: () => gmPreview(g, []) }),
@@ -20413,7 +20511,8 @@ const GM_BOARDS = {
         el("button", { type: "button", className: "primary", textContent: "Send move", disabled: !b.valid, onclick: () => move(ui.parts.join(",")) }));
     } else {
       // Nothing placed: Swap, Pass and Shuffle.
-      // Starts choosing tiles to swap.
+
+      // The Swap button starts choosing tiles to swap; it is off when swapping is not allowed.
       row.append(el("button", { type: "button", textContent: "Swap", disabled: !board.can_swap, title: board.can_swap ? "" : "Too few tiles are left in your bag to swap", onclick: () => { ui.swapping = true; ui.sel = null; gmDraw(); } }),
         // Passes the turn after a confirmation.
         el("button", { type: "button", textContent: "Pass", onclick: async () => { if (await askConfirm("Pass this turn?", "Pass", false)) move("pass"); } }),
@@ -20493,7 +20592,7 @@ function gmDraw() {
     // Opens or closes the menu.
     el("button", { type: "button", ariaLabel: "More", title: "More", "aria-expanded": String(!!gm.menu), onclick: () => { gm.menu = !gm.menu; gmDraw(); }, innerHTML: `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>` }));
   const items = [];
-  // Adds an entry to the game menu that closes the menu and acts.
+  // A game menu entry: its click closes the menu and runs `fn`.
   const item = (text, fn, cls) => items.push(el("button", { type: "button", role: "menuitem", className: cls || "", textContent: text, onclick: () => { gm.menu = false; fn(); } }));
   if (g.status === "offered") item("Take it back", () => act("resign"));
   if (g.send_again && g.status !== "elsewhere") item("Send again", () => act("again"));
@@ -20584,6 +20683,8 @@ async function gmPick(peer, only) {
 // ---------- <pwa> installable app, offline cache, notifications and unread counter ----------
 // Everything here is progressive: opened as a file (file://) no service worker is used, and
 // notifications require the user to turn them on.
+
+// How many messages came in the active conversation while the page was hidden.
 var pwaHiddenUnread = 0; // messages in the active conversation while the page is hidden
 
 // Puts the unread count in the window title.
@@ -20609,7 +20710,7 @@ var VIEW_TAB = { chat: "chats", meshcore: "chats", verify: "chats", invite: "cha
   notifs: "settings", appearance: "settings", shortcuts: "settings", wardriving: "settings", profile: "settings",
   radiohome: "settings", bluetooth: "settings", toolshome: "settings", emergency: "settings", help: "settings", pagesettings: "explore", soundkind: "settings" };
 const PLACES = [["chats", "Chats", "Ctrl 1"], ["map", "Map", "Ctrl 2"], ["explore", "Explore", "Ctrl 3"], ["settings", "You", "Ctrl 4"]];
-// The same limit as the phone rules in the style sheet.
+// The media query for a window of phone width.
 const PHONE = "(max-width: 599.98px)";
 // Whether the screen is phone width.
 const narrowScreen = () => window.matchMedia(PHONE).matches;
@@ -20629,7 +20730,7 @@ document.querySelectorAll("#rail button[data-tab], #tabs button[data-tab]").forE
 // A narrow window shows one pane at a time, and the details pane only when asked for.
 if (window.matchMedia("(max-width: 1100px)").matches) state.detail = false;
 if (narrowScreen()) mobileSide(true);
-// The window changed size across a limit: keep what is open. Nothing is drawn anew but the details pane.
+// When the window becomes phone width, shows the open conversation or page, else the list.
 window.matchMedia(PHONE).addEventListener("change", e => {
   if (!e.matches) return;
   // Two panes become one: show the open conversation or page, else the list.
@@ -20673,7 +20774,7 @@ function markTab(t) {
   $("btn-avatar").classList.toggle("on", t === "settings");
   state.seg = state.view === "sensors" ? "sensors" : state.view === "pages" ? "pages" : state.seg;
 }
-// Which place a view belongs to. Managing another node (state.target) belongs to Nodes.
+// Which place a view belongs to; the status, radio and firmware views of a managed node belong to "settings".
 function tabOfView(v) {
   if (state.target && ["status", "radio", "firmware"].includes(v)) return "settings";
   return VIEW_TAB[v] || state.tab;
@@ -20693,6 +20794,8 @@ function setTab(t) {
 function openSettings(view) { markTab("settings"); setView(view || "overview"); if (!view) mobileSide(true); }
 
 // ---------- top bar: connection, notifications, avatar ----------
+
+// The ids of the top bar pop-ups.
 const POPS = ["pop-conn", "pop-bell"];
 // Closes the top bar pop-ups.
 function closePops() { for (const p of POPS) $(p).hidden = true; $("btn-conn").setAttribute("aria-expanded", "false"); $("btn-bell").setAttribute("aria-expanded", "false"); }
@@ -20750,8 +20853,7 @@ $("btn-back-view").onclick = () => { const b = state.backTo; if (b) { state.back
 }
 // Connects with the kind the button names.
 for (const b of document.querySelectorAll("#messages [data-conn]")) b.onclick = () => $("btn-" + b.dataset.conn).click();
-// The settings menu: an entry with no click handler of its own just opens its page. Overview, Profile and account,
-// How this computer connects, Notifications, Appearance and Shortcuts had none and did nothing when clicked.
+// Gives every settings menu entry without its own click handler one that opens its view.
 for (const b of document.querySelectorAll("#pane-settings button[data-view]")) if (!b.onclick) b.onclick = () => setView(b.dataset.view);
 $("btn-new").onclick = () => openNewChat();
 $("btn-new-close").onclick = () => $("dlg-new").hidden = true;
@@ -20783,7 +20885,8 @@ function startStripPoll(on) {
   clearInterval(state.stripTimer);
   if (!on) return;
   let n = 0;
-  // Asks for statistics, and neighbours every third time, unless a remote node is managed.
+  // Asks for statistics, and for neighbours every third time when history is kept, unless a remote node is managed or
+  // another statistics timer runs.
   const poll = () => { if (transport && !state.target && !state.statsTimer) { transport.send(Cmd.getStats()); if (HX.keep && n++ % 3 === 0) transport.send(Cmd.getNeighbors()); } };
   setTimeout(poll, 800);
   state.stripTimer = setInterval(poll, 20000);
@@ -20970,8 +21073,7 @@ function favButton(kind, a) {
   b.onclick = e => { e.stopPropagation(); toggleFav(kind, a); };
   return b;
 }
-// The title of a node's front page, if we have it.
-// A page node's title and name are kept for this browser: announces can be many hours apart.
+// The title and name of a node's Page, from the cached copy and announces, else as saved; changes are saved.
 function siteSaved(a) {
   const all = store.get("pageNames", {}), old = all[a] || {};
   const c = pages.cache.get(pageKey(a, "index")), title = (c && pageTitle(c.markup)) || old.title || "";
@@ -21030,6 +21132,7 @@ function renderAnnounces(box) {
     const live = state.announces.filter(r => match(r.addr) && !seenAddr.has(r.addr) && seenAddr.add(r.addr)).slice(0, 100);
     if (!live.length) { list.append(el("p", { className: "muted", textContent: q ? "Nobody matches." : "No announces yet. They come in while you are connected." })); return; }
     // Simple view: at most 6 rows (named first, then the best signal, then the newest); the rest behind "Show all N".
+
     // Whether a row has a nickname, a name of its own or a favourite mark.
     const annNamed = r => !isUnnamedName(label(r.addr)) || !!nicknames[r.addr] || isFav("u", r.addr);
     // The SNR of the neighbour with this address, -99 when not a neighbour.
@@ -21143,6 +21246,8 @@ function backboneCard() {
 }
 
 // ---------- activity ----------
+
+// The kinds of activity lines, each with the words that give a line that kind.
 var ACT_KINDS = [
   ["bad", /error|fail|could not|not delivered|denied|timeout|lost|invalid|refused|no answer|not acknowledged/i],
   ["ok", /deliver|acknowledg|✓|received|joined|connected to|installed/i],
@@ -21194,6 +21299,7 @@ function renderActivity(box) {
   const ICON = { ok: "i-send", bad: "i-x", sig: "i-box", acc: "i-wave", "": "i-status" };
   // Identical lines are shown once with a count (problems anywhere in the list, other lines when they follow each other);
   // runs of "Heard: name" lines become one expandable row.
+
   // One row of the activity feed with its icon, count and time.
   const evRow = (x, n) => {
     const r = el("div", { className: "ev" + (x.kind === "bad" ? " problem" : "") });
@@ -21250,6 +21356,8 @@ function sigBars(snr) {
 const heardAt = (at) => at ? ago(new Date(at)) : "not heard yet";
 
 // ---------- Nodes: a sortable table, with a details pane ----------
+
+// The kind shown for an address: "Backbone", "Sensor", "Person", "Repeater" or "Node".
 function nodeKindOf(a) {
   if ((state.backbones || []).some(b => b.addr === a)) return "Backbone";
   if (SN.list?.some(n => n.node === a)) return "Sensor";
@@ -21371,6 +21479,7 @@ function renderNodesTable() {
     return;
   }
   // The simple view shows at most 6 rows: named ones, then the best signal and the newest; the rest is behind "Show all N".
+
   // Whether a row is kept when the list is capped: named, saved or favourite.
   const total = rows.length, capKeep = r => !isUnnamedName(r.name) || r.contact || r.fav;
   const capped = !advancedView() && total > Math.max(SIMPLE_ROW_CAP, rows.filter(capKeep).length);
@@ -21626,8 +21735,7 @@ function renderDetail() {
   $("btn-detail").classList.toggle("on", show);
 }
 
-// What the Back button in the content header does, for views that open from another view.
-// The menu row a sub-page belongs to (it is highlighted), and where its Back button leads.
+// For each sub-page, its parent view.
 var PARENT_VIEW = { radio: "radiohome", bluetooth: "radiohome", tones: "radiohome", firmware: "radiohome", mcgateway: "radiohome",
   experimental: "toolshome", diag: "toolshome", traffic: "toolshome", emergency: "toolshome", wardriving: "toolshome", batch: "repeaters", repeaters: "network", repeater: "repeaters",
   soundkind: "notifs", backup: "profile", myqr: "profile", "meshcore-setup": "profile", alerts: "network", activity: "network", status: "network" };
@@ -21697,6 +21805,8 @@ function devGpsShare() {
 // ---------- map: an offline grid, no tiles and no internet ----------
 // Devices that share a position in their announce are drawn: dot = person, rounded square = repeater or backbone, grey dot = unknown kind, teal square = sensor
 // (red ring = alarm, amber = quiet). Positions are rounded by their owners (10 km or 1 km), shown as a faint circle.
+
+// The view of the offline map: centre, scale and whether it has been fitted.
 const MAPV = { cx: 0, cy: 0, s: 3, fitted: false };
 // Latitude and longitude as flat kilometre coordinates at a reference latitude.
 const kmOf = (lat, lon, lat0) => ({ x: (lon) * 111.32 * Math.cos(lat0 * Math.PI / 180), y: -lat * 110.57 });
@@ -21863,7 +21973,7 @@ function paintMap() {
   const c = $("mapc"); if (!c) return;
   if (!MAPV.fitted) mapFit($("mapwrap"));
   const W = c.clientWidth || 800, H = c.clientHeight || 500, S = MAPV.s;
-  // World x coordinate of a screen x.
+  // wx gives the world x coordinate of a screen x, wy the world y coordinate of a screen y.
   const wx = px => (px - W / 2) / S + MAPV.cx, wy = py => (py - H / 2) / S + MAPV.cy;
   const steps = [.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000];
   const step = steps.find(v => v * S >= 70) || 2000;
@@ -21994,6 +22104,8 @@ function paintMapCard() {
 // ---------- map: the real map of Denmark, drawn from the host's map file (docs/map.md) ----------
 // MapLibre GL and the PMTiles reader are loaded from the host (/map/) the first time the Map tab opens. Without an installed
 // map file, or when the libraries cannot load, the offline grid above stays in use and a card offers the download.
+
+// The state of the real map: its element and libraries, the map file's status, messages and drawing flags.
 var MAPG = { wrap: null, map: null, gl: false, libs: "idle", libP: null, proto: null, status: null, statusErr: "", panel: false, poll: null,
   busy: "", msg: "", err: "", theme: null, starting: false, fitDone: false, key: "", sig: "", checked: false };
 const MAP_DK = [[7.9, 54.5], [15.3, 57.8]];
@@ -22020,7 +22132,7 @@ function mapPlainError(e) {
 // The kind of a map point for filters and colours.
 const mapCat = p => p.kind === "Me" ? "me" : p.kind === "Sensor" ? "sensor" : p.kind === "Backbone" || p.kind === "Repeater" ? "repeater" : p.kind === "Node" ? "unknown" : p.mc ? "mc" : "person";
 const MAP_CHIPS = [["all", "All"], ["person", "People"], ["repeater", "Repeaters"], ["sensor", "Sensors"]];
-// Whether a point passes the search and the kind filter; this device always does.
+// Whether a point passes the search text and the kind filter; this device passes every kind filter.
 function mapShown(p) {
   const q = state.mapQuery.trim().toLowerCase();
   if (q && !p.name.toLowerCase().includes(q)) return false;
@@ -22030,6 +22142,8 @@ function mapShown(p) {
 // <map-cluster>
 // Pins that would cover each other become one marker with a count, at the real centre of its members. No pin is ever
 // moved aside. The same rules as MapCluster.kt in the Android app.
+
+// The reach of a pin and the largest ring size used when pins are gathered into clusters.
 const MCL_REACH = 1.5, MCL_RING_MAX = 8;
 // pins: [{id, x, y}] in screen pixels; gap: the width of a pin. Returns [{x, y, ids}].
 // Groups pins that would cover each other into bubbles at their members' middle.
@@ -22089,6 +22203,8 @@ function mclLayout(pts, scr, gap, selected, ring) {
   return { bubbles, spots, mid, cl: new Set(bubbles.flatMap(b => b.ids)) };
 }
 // </map-cluster>
+
+// The gap in pixels given to the cluster layout.
 const MAP_GAP = 24;
 const MCL_COLOURS = { person: "#db2777", repeater: "var(--accent)", sensor: "#17a2a2", unknown: "var(--muted)", mc: "var(--mc)" };
 // What a bubble holds: the share of each kind, and whether a sensor inside has an alarm or is quiet.
@@ -22138,7 +22254,7 @@ function mapFocus(p) {
   MAPV.cx = p.x; MAPV.cy = p.y;
   if (MAPG.gl && MAPG.map) MAPG.map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(MAPG.map.getZoom(), 9), duration: 600, padding: { ...mapPad(), top: 0, right: 0, bottom: 0 } });
 }
-// Fits the map to all shown points, or Denmark when there are none.
+// Fits the map to the shown points; the real map shows Denmark when there are none.
 function mapShowAll(instant) {
   if (!(MAPG.gl && MAPG.map)) { MAPV.fitted = false; const w = $("mapwrap"); if (w) { mapFit(w); paintMap(); } return; }
   const pts = mapPoints().filter(mapShown), map = MAPG.map, d = instant ? 0 : 600;
@@ -22151,7 +22267,7 @@ function mapShowAll(instant) {
 // Loads the map libraries from the host once.
 function mapLoadLibs() {
   if (MAPG.libP) return MAPG.libP;
-  // Adds one link or script element and waits for it to load.
+  // The promise for one added link or script element: loading resolves it, a failure rejects it.
   const add = (tag, attrs) => new Promise((ok, no) => { const n = document.createElement(tag); Object.assign(n, attrs); n.onload = ok; n.onerror = () => no(new Error("could not load " + (attrs.src || attrs.href))); document.head.append(n); });
   MAPG.libs = "loading";
   MAPG.libP = Promise.all([add("link", { rel: "stylesheet", href: (window.INGRESS || "") + "/map/maplibre-gl.css" }), add("script", { src: (window.INGRESS || "") + "/map/maplibre-gl.js" }).then(() => add("script", { src: (window.INGRESS || "") + "/map/pmtiles.js" }))])
@@ -22710,7 +22826,7 @@ function renderNetwork(box) {
   inner.append(det);
   pad.append(fold);
 }
-// The activity log also refreshes the dashboard (not more than once a second).
+// The activity logging function as it was, for the wrapper below to call.
 const _pushActivity = pushActivity;
 // Logs activity and redraws the Network page at most once a second.
 pushActivity = function (s) {
@@ -22924,6 +23040,8 @@ function renderShellView(box) {
 // The same order as the phone: Your equipment (Radio, Sensors), The network (Network, Tools), Account and app,
 // Share and help, View. Older entries (Connection, Firmware, Wardriving ...) stay in #snav-more: they are found by the
 // search and reached from the pages below, and their code is unchanged.
+
+// ----- the view -----
 // Whether the Advanced view is chosen.
 const advancedView = () => !!store.get("settingsAdvanced", false);
 // An icon element from the sprite.
@@ -22999,7 +23117,7 @@ function renderRadioHome(box) {
   setPage(box, "Radio", "Connection, battery and set-up", ...kids);
 }
 
-// The tools of the phone's Tools page, in its groups. Each opens the page that already has the tool.
+// A click handler that opens the experimental tool `tab`, with earlier messages and the signal tool cleared.
 function toolGo(tab) { return () => { state.target = null; xp.tab = tab; xp.msg = ""; sigReset(); if (tab === "battery") askBattery(); setView("experimental"); }; }
 // Draws the Tools page in the phone's groups.
 function renderToolsHome(box) {
@@ -23038,7 +23156,7 @@ function renderToolsHome(box) {
   setPage(box, "Tools", "Safety, troubleshooting, finding radios, coverage", ...kids);
 }
 
-// Emergency message (the phone's "Emergency message"): your position to #nød and to your favourites, in one press.
+// Where an emergency message goes: the channel #nød and the favourites that are valid addresses.
 function emergencyTargets() {
   const favs = (state.favs.u || []).filter(a => /^[0-9a-f]{32}$/.test(a));
   return { channel: "#nød", favs };
@@ -23234,7 +23352,7 @@ function openChannelGuide() {
     if (g.kind === "channel") { transport?.send(Cmd.join(g.name.trim().replace(/^#/, ""))); g.step = 2; }
     else if (g.kind === "group") {
       const nm = g.name.trim() || "group";
-      // Opens the group once the node has made it.
+      // With groups on the host: asks for the group, and the hook redraws the guide with it once it exists.
       if (hasGroups()) { g.waiting = true; wantGroup = true; channelGuideHook = id => { g.waiting = false; g.opened = "ch:" + id; g.view = "group"; channelGuideHook = null; draw(); }; groupCmd(1, null, null, nm); }
       else { const ch = joinPrivate(nm, crypto.getRandomValues(new Uint8Array(32))); g.opened = "ch:" + ch; g.view = "invite"; }
       g.step = 2;
@@ -23315,7 +23433,7 @@ function openChannelGuide() {
   draw(); sc.append(d); document.body.append(sc);
 }
 
-// Reads an invitation from a QR code: with the camera (live) or from a picture file. Calls done(text) with what was read.
+// Looks for a QR code in a picture or video frame, scaled to at most 1000 pixels, and returns what the decoder gives.
 function qrFromImage(img) {
   const k = Math.min(1, 1000 / Math.max(img.width || img.videoWidth, img.height || img.videoHeight)), w = Math.round((img.width || img.videoWidth) * k), h = Math.round((img.height || img.videoHeight) * k);
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -23523,6 +23641,8 @@ $("btn-side").onclick = () => mobileSide(document.body.classList.contains("side-
 // Alerts are verified by maarse-host (signature, trust, replay) and arrive as
 // their own event; the badge and banner are drawn here only, so no chat
 // message can look like an alert.
+
+// The names of the alert events, in the order of their numbers.
 const ALERT_EVENTS = ["Information", "Evacuate", "Take shelter", "Fire", "Flood", "Drinking water", "Chemical release", "Power outage", "Severe weather", "Missing person"];
 const ALERT_SEVERITY = ["Minor", "Moderate", "Severe", "Extreme"];
 const ALERT_STATUS = ["", "Exercise", "Test", "System"];
@@ -23733,7 +23853,7 @@ function pwaShow(key, title, text) {
   // Installed on Android, notifications require a service worker; otherwise a plain Notification.
   const viaSw = navigator.serviceWorker?.controller
     ? navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)) : Promise.reject();
-  // Shows a plain notification when the service worker cannot.
+  // Shows a plain notification when the service worker cannot; a click on it focuses the window and closes it.
   viaSw.catch(() => { try { const n = new Notification(title, opts); n.onclick = () => { window.focus(); n.close(); }; } catch {} });
 }
 
@@ -23769,7 +23889,7 @@ $("btn-notify").onclick = async () => {
 pwaNotifyButton();
 renderSoundSettings();
 
-// "Install app" (Chrome/Edge give us the prompt if the page can be installed).
+// The browser's install prompt for "Install app", or null.
 let pwaInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pwaInstallPrompt = e; $("btn-install").hidden = false; });
 window.addEventListener("appinstalled", () => { pwaInstallPrompt = null; $("btn-install").hidden = true; log("Må:rse has been installed as an app"); });
@@ -23818,8 +23938,12 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !IN_
 // engine the sensors run), tested on a simulated day, then sent to the node by
 // USB (first time: the node takes you as its owner) or over the radio.
 // The host does the work (HTTP /api/sensors...), see maarse-host/src/sensors.rs.
+
+// The state of the sensor pages.
 const SN = { sub: null, acked: null, open: new Set(), list: null, sel: null, filter: "all", range: 86400, series: {}, err: "", timer: null, design: null,
   status: new Map(), owners: new Map(), ownerInfo: null, recipe: new Map(), waiters: [], dialog: null, refresh: 0, mains: null, powerDone: false };
+
+// An address of 32 zeros, used as the empty node address.
 const SN_ZERO = "0".repeat(32);
 const SN_KINDS = { temperature: ["Temperature", "°C"], humidity: ["Humidity", "%"], pressure: ["Pressure", "hPa"], voltage: ["Voltage", "V"],
   digital: ["Pin", ""], counter: ["Counter", ""], percent: ["Level", "%"], distance: ["Distance", "mm"],
@@ -23830,8 +23954,7 @@ const SN_BOARDS = {
   heltec_v4: { name: "Heltec WiFi LoRa 32 V4", pins: [3, 4, 6, 38, 39, 40, 41].map(p => [p, "GPIO" + p]), i2c: [47, 48], i2cText: "GPIO47 = SDA, GPIO48 = SCL",
     adc: [4, "GPIO4"], note: "Power a sensor from Ve (off while asleep) or 3V3.", holds: false, available: true },
 };
-// The boards and sensors come from the host (GET /api/sensors/catalog), so the Android app and this client always offer the same.
-// The boards the sensor pages offer, from the host's catalog when loaded.
+// The boards the sensor pages offer: those of the host's catalog when loaded, else the built-in list.
 function snBoards() {
   if (!SN.catalog) return SN_BOARDS;
   const o = {};
@@ -23851,7 +23974,7 @@ async function snLoadCatalog() {
 }
 // Seconds as whole minutes.
 const snMin = s => Math.round(s / 60);
-// Numbers and dates on the sensor pages follow the language of the app (decimal comma in Danish).
+// The locale for numbers and dates on the sensor pages: the app's language, or the browser's default for English.
 const snLoc = () => { const c = window.I18N?.current?.() || "en"; return c === "en" ? [] : c; };
 // A number in the page's language.
 const snFmt = (v, d = 1) => v == null ? "–" : (Math.abs(v) >= 1000 ? Math.round(v) : Number(v.toFixed(d))).toLocaleString(snLoc(), { maximumFractionDigits: 20, useGrouping: false });
@@ -23958,8 +24081,8 @@ function snTicks(lo, hi, want) {
   for (let v = Math.ceil(lo / step) * step; v <= hi + step / 1e6; v += step) out.push(+v.toFixed(6));
   return out;
 }
-// Whole hours or days in local time.
-// Hour or day ticks between two times with their labels.
+// Time ticks between t0 and t1 (in seconds), at most about `want` steps apart on round local times, each with a date
+// or a clock label.
 function snTimeTicks(t0, t1, want) {
   const steps = [300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400, 172800, 432000, 604800];
   const step = steps.find(x => (t1 - t0) / x <= want) || 1209600, off = new Date(t1 * 1000).getTimezoneOffset() * 60;
@@ -24266,6 +24389,7 @@ function snDetail(wrap, n) {
   wrap.append(el("h3", { className: "sn-grp", textContent: "Period" }), chips);
 
   // Group "The sensor".
+
   // A row button of the sensor panel.
   const row = (title, sub, fn, danger) => {
     const b = el("button", { className: "sn-rb" + (danger ? " bad" : ""), type: "button" }, el("span", { className: "sn-rb-t" }, el("b", { textContent: title }), sub ? el("small", { textContent: sub }) : ""), el("span", { className: "sn-rb-c", textContent: "›", "aria-hidden": "true" }));
@@ -24354,7 +24478,8 @@ async function snCopyOwnerCode() {
   try { const code = await snOwnerCode(); await navigator.clipboard.writeText(code); log("Copied your owner code. Send it to the person who owns the sensor."); }
   catch (e) { tell(e.message || "Could not make the owner code"); }
 }
-// A radio packet is too small for a whole owner (identity and device list): it goes in two pieces (ADD_OWNER_PIECE).
+// Sends the slot number and the owner's info to the sensor in pieces of at most 96 bytes, each with its number and
+// the count.
 function snSendOwner(node, slot, info) {
   const whole = new Uint8Array([slot, ...info]), size = 96, count = Math.ceil(whole.length / size);
   for (let i = 0; i < count; i++) transport.send(Cmd.sensor(state.nextReq++ & 0xffff, node, 10, new Uint8Array([i, count, ...whole.slice(i * size, (i + 1) * size)])));
@@ -24617,7 +24742,8 @@ function snCopyDialog() {
 // ----- templates -----
 // A source of a sensor setup.
 const snSrc = (chan, kind, input, name) => ({ chan, kind, name: name || SN_KINDS[kind]?.[0] || "Value", input });
-// A new setup from a starting point, with the board found over USB.
+// A new setup from the starting point `tpl` ("blank" when not given), with the board set from wd.board when it is one
+// of the two known numbers and not marked unavailable.
 function snNewSetup(tpl) {
   const s = JSON.parse(JSON.stringify(SN.catalog?.templates?.find(x => x.id === (tpl || "blank"))?.setup || { name: "", sources: [{ chan: 1, kind: "voltage", name: "Battery", input: { type: "battery" } }], rules: [] }));
   snTranslateTemplate(s);
@@ -24655,7 +24781,7 @@ async function snOpenDesigner(node, tpl) {
   renderChat(); snRecompile();
 }
 let snTimer = null;
-// Undo (Ctrl+Z): every change of the setup goes through snRecompile, which keeps a snapshot.
+// Keeps a snapshot of the setup for undo when it differs from the last one; at most 80 are kept.
 function snSnap(d) {
   if (!d.setup) return;
   const j = JSON.stringify(d.setup); d.hist ||= [];
@@ -24951,7 +25077,7 @@ function snSensorLabel(sx) {
   const same = (SN.catalog?.sensors || []).filter(x => x.bus === "i2c" && (x.title || x.name) === t).length > 1;
   return same && sx.bus === "i2c" ? window.t(t) + " (" + sx.name + ")" : window.t(t);
 }
-// Which sensor list is in use, and a way to fetch a newer one (the host checks GitHub about once a day by itself).
+// The line that says which sensor list is in use, with controls to check for a newer one when the program can.
 function snCatalogLine(redraw) {
   const box = el("div", { className: "sn-line", style: "border-top:1px solid var(--line);padding-top:8px" });
   const info = el("small", { className: "hint", style: "flex:1 1 220px" });
@@ -25351,7 +25477,7 @@ const snWait = (match, ms = 8000) => new Promise((ok, fail) => { const w = { mat
 const snMidName = s => s.length > 1 && s[1] !== s[1].toUpperCase() ? s[0].toLowerCase() + s.slice(1) : s;
 // A rule as one sentence.
 function snRuleText(setup, r) {
-  // The name of a channel.
+  // nm gives the name of a channel, u its unit.
   const w = r.when, nm = c => t(setup.sources.find(s => s.chan === c)?.name || "value"), u = c => snUnit(setup, c);
   const head = w.type === "every" ? t("Every {0} minutes", snMin(w.secs))
     : w.type === "compare" ? `${nm(w.chan)} ${t(SN_OPS.find(o => o[0] === w.op)?.[1] || w.op)} ${snFmt(w.value)} ${u(w.chan)}`
