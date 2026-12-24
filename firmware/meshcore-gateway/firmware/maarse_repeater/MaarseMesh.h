@@ -11,7 +11,7 @@ class MaarseMesh : public MyMesh {
   maarse::RxTapRing _rx_tap;
   maarse::TxTapRing _tx_tap;
   maarse::InjectRing _inject;
-  maarse::EchoHashRing _echo;
+  maarse::InjectReportRing _reports;
   uint32_t _inject_sent = 0;
   uint32_t _inject_bad = 0;
   uint32_t _inject_pool_wait = 0;
@@ -27,8 +27,6 @@ class MaarseMesh : public MyMesh {
   uint32_t _busy_poll = 0;
   uint32_t _deny_since = 0;  // 0 = injects are admitted; else when admission was first refused
   uint32_t _inject_expired = 0;
-  uint32_t _echo_suppressed = 0;
-  static const uint32_t kEchoTtlMs = 30000;       // a relayed copy of our own inject is not sent to the server again
   static const uint32_t kTxReportDeadlineMs = 15000;  // no TX report by then: the packet was dropped before TX
   static const uint32_t kInjectWaitMs = 5000;     // admission refused this long: drop the oldest inject with a failure
 
@@ -81,7 +79,6 @@ public:
   uint32_t injectDropped() const { return _inject.dropped(); }
   uint32_t injectPoolWait() const { return _inject_pool_wait; }
   uint32_t injectExpired() const { return _inject_expired; }
-  uint32_t echoSuppressed() const { return _echo_suppressed; }
   uint32_t txSeen() const { return _tx_seen; }
   uint32_t txFailed() const { return _tx_fail; }
 };

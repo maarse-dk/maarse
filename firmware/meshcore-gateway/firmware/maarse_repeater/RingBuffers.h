@@ -1,5 +1,5 @@
 #pragma once
-// Fixed-size drop-oldest ring buffers and the echo-suppression hash ring used by the
+// Fixed-size drop-oldest ring buffers and the inject report ring used by the
 // Må:rse repeater overlay. Header-only and free of Arduino/MeshCore dependencies so the
 // same code is unit-tested on the host (test/test_rings.cpp).
 //
@@ -86,14 +86,11 @@ typedef DropOldestRing<InjectEntry, 8> InjectRing;
 // E1: frames that went on air (observer "tx" packets); snr/rssi are unused (0).
 typedef DropOldestRing<RxTapEntry, 8> TxTapRing;
 
-// Remembers packets that were injected from the network. Two jobs, both in the mesh loop thread:
-//  1. TX_DONE accounting: an entry is Pending from inject until the dispatcher reports the transmit
-//     (sent() / failed()). A Pending entry that never gets a report (the dispatcher dropped the packet
-//     before TX) is expired by expirePending() so the server receives a failure instead of waiting.
-//  2. Echo suppression: for `ttl` after the inject (Pending or Sent) a frame heard back with the same
-//     hash (another repeater relayed it) is not forwarded to the server again (seenRecently()).
-// Entries expire by age: an old entry never suppresses anything.
-class EchoHashRing {
+// Remembers packets that were injected from the network, for TX_DONE accounting in the mesh loop
+// thread: an entry is Pending from inject until the dispatcher reports the transmit (sent() /
+// failed()). A Pending entry that never gets a report (the dispatcher dropped the packet before TX)
+// is expired by expirePending() so the server receives a failure instead of waiting.
+class InjectReportRing {
   static const int N = 16;
   enum : uint8_t { Free = 0, Pending = 1, Sent = 2 };
   struct E { uint64_t h; uint32_t t; uint8_t st; };
@@ -101,7 +98,7 @@ class EchoHashRing {
   uint8_t _next = 0;
 
 public:
-  EchoHashRing() { for (int i = 0; i < N; i++) _e[i] = E{0, 0, Free}; }
+  InjectReportRing() { for (int i = 0; i < N; i++) _e[i] = E{0, 0, Free}; }
   static uint64_t fold(const uint8_t* hash8) {
     uint64_t v;
     memcpy(&v, hash8, 8);
@@ -111,7 +108,7 @@ public:
     _e[_next] = E{h, nowMs, Pending};
     _next = (_next + 1) % N;
   }
-  // The dispatcher transmitted the packet: Pending -> Sent (kept for suppression). True if it was pending.
+  // The dispatcher transmitted the packet: Pending -> Sent . True if it was pending.
   bool sent(uint64_t h, uint32_t nowMs = 0) {
     for (int i = 0; i < N; i++) {
       if (_e[i].st == Pending && _e[i].h == h) { _e[i].st = Sent; _e[i].t = nowMs; return true; }
@@ -122,12 +119,6 @@ public:
   bool failed(uint64_t h) {
     for (int i = 0; i < N; i++) {
       if (_e[i].st == Pending && _e[i].h == h) { _e[i].st = Free; return true; }
-    }
-    return false;
-  }
-  bool seenRecently(uint64_t h, uint32_t nowMs, uint32_t ttlMs) const {
-    for (int i = 0; i < N; i++) {
-      if (_e[i].st != Free && _e[i].h == h && (uint32_t)(nowMs - _e[i].t) < ttlMs) return true;
     }
     return false;
   }
@@ -143,10 +134,6 @@ public:
     int n = 0;
     for (int i = 0; i < N; i++) if (_e[i].st == Pending) n++;
     return n;
-  }
-  bool empty() const {
-    for (int i = 0; i < N; i++) if (_e[i].st != Free) return false;
-    return true;
   }
 };
 

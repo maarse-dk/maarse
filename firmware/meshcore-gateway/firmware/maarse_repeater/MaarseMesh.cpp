@@ -1,17 +1,12 @@
 #include "MaarseMesh.h"
 
+// Every frame the radio hears goes into the tap that feeds the server and the observer.
 void MaarseMesh::logRxRaw(float snr, float rssi, const uint8_t raw[], int len) {
   MyMesh::logRxRaw(snr, rssi, raw, len);
   _busy.sample(true, millis());
   if (len <= 0 || len > maarse::RING_MAX_FRAME) return;
-  if (!_echo.empty()) {  // echo suppression: a copy of something the server injected, relayed back by a neighbour
-    mesh::Packet tmp;
-    if (tmp.readFrom(raw, (uint8_t)len)) {
-      uint8_t h[MAX_HASH_SIZE];
-      tmp.calculatePacketHash(h);
-      if (_echo.seenRecently(maarse::EchoHashRing::fold(h), millis(), kEchoTtlMs)) { _echo_suppressed++; return; }
-    }
-  }
+  // Copies of injected packets that a neighbour relays are passed on too: the server counts them to
+  // show which repeaters passed its own message on.
   maarse::RxTapEntry e;
   e.snr = snr;
   e.rssi = rssi;
@@ -40,7 +35,7 @@ void MaarseMesh::logTx(mesh::Packet* pkt, int len) {
   // Packets injected from the network are recognised by hash; NetTask reports TX_DONE for them.
   uint8_t h[MAX_HASH_SIZE];
   pkt->calculatePacketHash(h);
-  if (_echo.sent(maarse::EchoHashRing::fold(h), millis())) _txdone_ok++;
+  if (_reports.sent(maarse::InjectReportRing::fold(h), millis())) _txdone_ok++;
 }
 
 void MaarseMesh::logTxFail(mesh::Packet* pkt, int len) {
@@ -48,7 +43,7 @@ void MaarseMesh::logTxFail(mesh::Packet* pkt, int len) {
   _tx_fail++;
   uint8_t h[MAX_HASH_SIZE];
   pkt->calculatePacketHash(h);
-  if (_echo.failed(maarse::EchoHashRing::fold(h))) _txdone_fail++;
+  if (_reports.failed(maarse::InjectReportRing::fold(h))) _txdone_fail++;
 }
 
 bool MaarseMesh::injectRaw(const uint8_t* raw, int len) {
@@ -79,7 +74,7 @@ void MaarseMesh::drainInject() {
   const uint32_t now = millis();
   // Injected packets the dispatcher dropped before TX never produce logTx/logTxFail: expire them and
   // tell the server (TX_DONE failure) instead of leaving it waiting.
-  const int expired = _echo.expirePending(now, kTxReportDeadlineMs);
+  const int expired = _reports.expirePending(now, kTxReportDeadlineMs);
   if (expired > 0) { _txdone_fail += expired; _inject_expired += expired; }
 
   // At most a few packets per loop pass so the radio loop stays responsive. Injects only take pool
@@ -105,7 +100,7 @@ void MaarseMesh::drainInject() {
 
     uint8_t h[MAX_HASH_SIZE];
     pkt->calculatePacketHash(h);
-    _echo.add(maarse::EchoHashRing::fold(h), now);
+    _reports.add(maarse::InjectReportRing::fold(h), now);
     getTables()->markSeen(pkt);  // do not relay our own packet if it is heard back
 
     // Same priorities Mesh::sendFlood / sendDirect use for a node's own traffic:

@@ -34,25 +34,20 @@ int main() {
     CHECK(r.pop(o)); CHECK(o.raw[0] == 24); CHECK(o.snr == 24.0f);
     CHECK(r.popped() == 1);
   }
-  { // echo ring: pending -> sent, suppression window, expiry
-    maarse::EchoHashRing h;
+  { // inject report ring: pending -> sent, failure, expiry, wrap
+    maarse::InjectReportRing h;
     uint8_t a[8] = {1,2,3,4,5,6,7,8};
-    uint64_t k = maarse::EchoHashRing::fold(a);
-    CHECK(h.empty());
-    CHECK(!h.seenRecently(k, 0, 1000));
+    uint64_t k = maarse::InjectReportRing::fold(a);
     h.add(k, 100);
     CHECK(h.pending() == 1);
-    CHECK(h.seenRecently(k, 500, 10000));      // heard back while pending: suppressed
-    CHECK(h.sent(k, 600));                       // TX done: TX_DONE(ok) is due, entry stays for suppression
+    CHECK(h.sent(k, 600));                       // TX done: TX_DONE(ok) is due
     CHECK(!h.sent(k, 601));                      // only once
     CHECK(h.pending() == 0);
-    CHECK(h.seenRecently(k, 5000, 10000));      // relayed copy 4 s later: still suppressed
-    CHECK(!h.seenRecently(k, 20000, 10000));    // stale hash expires by age
     // two injects with the same hash give two TX_DONE, not one TX_DONE and a stale entry
     h.add(k, 1000); h.add(k, 1001);
     CHECK(h.sent(k, 1100)); CHECK(h.sent(k, 1101)); CHECK(!h.sent(k, 1102));
     // dropped before TX: never reported, so it expires and yields a failure count
-    maarse::EchoHashRing d;
+    maarse::InjectReportRing d;
     d.add(11, 0); d.add(12, 3000);
     CHECK(d.expirePending(4000, 5000) == 0);
     CHECK(d.expirePending(5500, 5000) == 1);     // only the first is past the deadline
@@ -63,9 +58,9 @@ int main() {
     d.add(13, 0);
     CHECK(d.failed(13)); CHECK(!d.failed(13));
     // the ring wraps: the oldest entries are overwritten
-    maarse::EchoHashRing w;
+    maarse::InjectReportRing w;
     for (uint64_t i = 1; i <= 40; i++) w.add(i, 0);
-    CHECK(!w.seenRecently(1, 1, 1000)); CHECK(w.seenRecently(40, 1, 1000));
+    CHECK(!w.failed(1)); CHECK(w.failed(40));
   }
   { // producer faster than consumer: entries stay intact and in order
     maarse::InjectRing r;
