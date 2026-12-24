@@ -149,7 +149,7 @@ fun RadioRecordCard() {
     if (picking) NodePickerSheet(target, { picking = false }, repeatersOnly = true) { if (it != target) { RadioRec.state.value = null; RadioRec.message.value = "" }; RadioRec.target.value = it; picking = false }
 }
 
-/** Experimental > Recordings: recording on a radio, the list of saved scans, opening a file, and the chosen scan. */
+/** Tools > Recordings: recording on a radio, the list of saved scans, opening a file, and the chosen scan. */
 @Composable
 fun RecordingsPage() {
     val items by SweepStore.items.collectAsState()

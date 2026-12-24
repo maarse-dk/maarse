@@ -351,8 +351,10 @@ private fun summaryText(s: SignalRules.Summary): String {
 }
 
 /**
- * The range walk tool: walks or drives away from a repeater, marks on a map where it was reached, and saves or
- * exports the walk.
+ * Tools > Range walk: while the person walks or drives, marks on a map whether the chosen repeater was reached at
+ * each place; a stopped walk can be saved or exported. Leaving the page stops the walk. Start asks for the location
+ * permission if the phone's GPS is to be used and is not allowed yet; the walk starts whether or not it is granted,
+ * since a radio with GPS needs none.
  */
 @Composable
 fun RangeWalkPage() {

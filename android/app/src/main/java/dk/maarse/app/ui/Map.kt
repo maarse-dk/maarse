@@ -193,7 +193,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
     // Above the map: what is drawn. Below it: the card or hint, the legend and the one note.
     // The layers: what more is drawn, beyond the filter.
     val layerChips: @Composable () -> Unit = {
-        // The coverage layer is a choice (Experimental): where the radio heard others, from the places you have been.
+        // The coverage layer is a choice (Wardriving): where the radio heard others, from the places you have been.
         // Not offered in the Simple view; once switched on it can always be switched off.
         if (SettingsView.advanced || coverageOn) androidx.compose.material3.FilterChip(coverageOn, { History.showCoverage = !coverageOn }, { Text("Wardriving") })
         // Amateur radio stations the APRS gateway has heard. Only shown here; nothing is sent because of it.
@@ -603,8 +603,9 @@ private fun Density.layout(all: List<MapPoint>, shown: List<MapPoint>, selected:
 private class Hit(val id: String? = null, val bubble: List<String>? = null)
 
 /**
- * What a tap hits: a bubble, within 28 dp of where it is drawn, or else the nearest pin outside bubbles within
- * [reach] (measured at the pin's head, above its place; for "me" at the place).
+ * What a tap hits: the nearest pin outside bubbles within [reach] (measured at the pin's head, above its place; for
+ * "me" at the place) or the nearest bubble within 28 dp of where it is drawn, whichever is closer; the bubble wins a
+ * tie. With neither, a [Hit] with nothing in it.
  */
 private fun Density.markerAt(all: List<MapPoint>, shown: List<MapPoint>, selected: String?, ring: List<String>, place: Placement, tap: Offset, reach: Float): Hit {
     val l = layout(all, shown, selected, ring, place)

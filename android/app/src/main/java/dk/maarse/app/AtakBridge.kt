@@ -19,8 +19,9 @@ import java.util.concurrent.TimeUnit
  *
  *  - Må:rse to ATAK: contacts (with a position, favourites and nicknamed) appear on ATAK's map and in its contact
  *    list; a direct message that arrives shows up in ATAK as a chat message from that contact.
- *  - ATAK to Må:rse: ATAK's own position becomes the shared position (when sharing is on), and a direct chat
- *    message to one of those contacts is sent as a normal Må:rse direct message.
+ *  - ATAK to Må:rse: a direct chat message to one of those contacts is sent as a normal Må:rse direct message. ATAK's
+ *    own position, while it is at most 2 minutes old, is taken as the shared position at a position update when
+ *    sharing is on, the node has no site height and the radio has no GPS fix of its own (see [Node.updatePosition]).
  *
  * ATAK is set up once with an input (UDP, port [Prefs.atakInPort], default 4242, which ATAK already has) and an
  * output (TCP to 127.0.0.1:[Prefs.atakListenPort]). Messaging in Må:rse is unchanged; this only adds a second way in

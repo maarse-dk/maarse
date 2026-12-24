@@ -58,8 +58,8 @@ private fun snr(v: Int?) = if (v == null) "–" else if (SettingsView.advanced) 
 private fun viaName(i: Int) = if (SettingsView.advanced) PingTest.VIA_NAMES[i] else listOf("Automatic", "Radio only", "Internet only", "Radio and internet in turn")[i]
 
 /**
- * Experimental > Ping test: the form, Start, and the results of repeated trace routes, optionally saving the phone's
- * position.
+ * Tools > Connection test: the form, Start, and the results of repeated trace routes, optionally saving a position
+ * with each ping (the radio's GPS fix, else the phone's).
  */
 @Composable
 fun PingPage() {

@@ -62,7 +62,7 @@ object SweepStore {
 }
 
 /**
- * A recording being made from the live sweeps (Experimental > Spectrum > Record). The radio ends a run of sweeps after
+ * A recording being made from the live sweeps (Tools > Spectrum > Record). The radio ends a run of sweeps after
  * 2 minutes by itself, so this stops and starts it again every 105 s; the gap is a fraction of a second.
  * Leaving the Spectrum page cancels it. The radio hears no messages while it sweeps.
  */
@@ -144,9 +144,9 @@ object SweepRecording {
 
 /**
  * A spectrum recording made by a radio itself: the radio connected to this phone, or a repeater reached over LoRa
- * (Experimental > Recordings > Record on a radio). The radio records on its own, then sends the finished file back
- * (about 1 KB); it arrives as an incoming file with [MIME] and is saved in [SweepStore]. The radio sweeps back to
- * back and hears no messages meanwhile.
+ * (Tools > Recordings > Record on a radio). The radio records on its own, then sends the finished file back; it
+ * arrives as an incoming file with [MIME] and is saved in [SweepStore]. The radio sweeps back to back and hears no
+ * messages meanwhile.
  */
 object RadioRec {
     const val MIME = "application/x-maarse-msr"

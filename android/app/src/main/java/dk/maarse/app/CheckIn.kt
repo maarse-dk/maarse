@@ -83,7 +83,11 @@ object CheckIn {
     fun exactAllowed(context: Context): Boolean =
         Build.VERSION.SDK_INT < 31 || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
-    /** Starts a trip with [contact]: tells the contact, follows the position and sets the alarm clock. */
+    /**
+     * Starts a trip with [contact]: tells the contact, follows the position and sets the alarm clock. Does nothing
+     * while a trip runs or when [blocked] gives a reason. The node service is started again so that it may follow the
+     * position while another app is on the screen.
+     */
     fun start(context: Context, contact: String, everyMin: Int) {
         load(context)
         if (blocked().isNotEmpty() || active) return

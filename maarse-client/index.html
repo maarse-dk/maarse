@@ -7873,7 +7873,10 @@ function pingCsv() {
       r.lat ?? "", r.lon ?? "", r.acc ?? "", r.path ?? ""])) };
 }
 
-/** A small plot of where the pings went out (green) and where they were lost (red). */
+/**
+ * A small plot of the pings that have a position and are no longer waiting: answered ones green, lost or failed ones
+ * red, joined by a faint line. Returns null with fewer than 2 such pings.
+ */
 function pingTrack(run) {
   const pts = run.results.filter(r => r.lat !== undefined && r.state !== "waiting");
   if (pts.length < 2) return null;

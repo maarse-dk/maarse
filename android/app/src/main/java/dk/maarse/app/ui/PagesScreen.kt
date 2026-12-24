@@ -959,8 +959,9 @@ private fun preview(hint: String): Preview? {
 }
 
 /**
- * A picture on a page. The frame takes its shape from the preview hint in [words] (else 3:2) and shows the blurred
- * preview at once; the best copy that has come is drawn over it, and while another comes a progress bar lies on top.
+ * A picture on a page. The frame takes its shape from the preview hint in [words], limited to between 1:3 and 3:1
+ * (3:2 without a hint), and shows the blurred preview at once when there is one. Of the copies that have come, the
+ * one that arrived last is drawn over it; while another comes, a progress bar lies along the bottom edge.
  * A tap opens a menu: which copy to fetch, or full screen. With [forced] there is no choice: a tap fetches the
  * picture, or shows it full screen once it has come.
  */

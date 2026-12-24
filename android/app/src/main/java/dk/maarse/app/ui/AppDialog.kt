@@ -101,11 +101,12 @@ internal fun AppDialogCard(
 
 
 /**
- * The app's wrapper round the platform [Dialog] (ReachabilityRulesTest fails on a raw Dialog anywhere else).
+ * The app's wrapper round the platform [Dialog] (ReachabilityRulesTest fails on a raw Dialog outside this file and
+ * Design.kt).
  * [fullScreen] gives an edge-to-edge window on the app background:
  *  1. the window is told to draw edge to edge (`decorFitsSystemWindows = false`), and
  *  2. [WindowOverlap] measures the window once it is positioned, and the result is handed to the content.
- * Content of a full-screen window must be built on [ReachScaffold], [GameScaffold] or [GuideScaffold].
+ * The window does not pad full-screen content: the content keeps its own controls clear of the system bars.
  * A card dialog needs nothing: the platform keeps it inside the window and [AppDialogCard] scrolls its text.
  */
 @Composable
