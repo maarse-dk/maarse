@@ -71,7 +71,8 @@ static uint64_t monoMs() {
 // extra time added on top of LoRa airtime to cover USB/WiFi latency + modem CSMA
 static const uint32_t TX_OVERHEAD_MS = 600;
 
-// Opens a serial port at 115200 baud and sends the radio settings; Windows only, false on failure.
+// Opens the path .\<port> as a serial port at 115200 baud and sends the radio settings; false when the open fails
+// (the later setup calls are not checked) and always outside Windows.
 bool KissHub::open(const std::string& port, const LoRaParams& p) {
   _p = p;
 #ifdef _WIN32
@@ -345,7 +346,8 @@ void KissHub::onFrame(const uint8_t* f, size_t len) {
   }
 }
 
-// One turn of the link: reconnect, read and unframe (600 bytes per frame at most, more is dropped), poll the modem, time out a transmit.
+// One turn of the link: reconnect, read and unframe, poll the modem, time out a transmit. Unescaped bytes past 600 in a
+// frame are dropped; escaped bytes are not limited.
 void KissHub::loop() {
   if (_is_tcp && !_sock) {
     if ((long)(millis() - _next_reconnect) > 0) {

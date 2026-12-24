@@ -209,7 +209,7 @@ public:
     if (_dirty) write(unixNow);
   }
 
-  // Test window: keep the new firmware / go back to the old one.
+  // Sends KEEP so the radio keeps the new firmware; false when the link is down. The job state is not checked.
   bool keep(uint64_t now) {
     if (!_link) return false;
     _statusAt = 0;
@@ -357,8 +357,6 @@ private:
   uint64_t _offerAt = 0, _lastProgress = 0, _stateAt = 0, _rateAt = 0, _statusAt = 0, _startedAt = 0, _testStart = 0;
 };
 
-// The request files of the server (ConfigRpc.h: ops "ota-start", "ota-keep", "ota-revert", "ota-stop") as calls on a Sender.
-// Returns the complete reply JSON. "ota-start" data: job id, manifest path, image path, new version, old version (one per line).
 // Makes a text safe inside a JSON string (quotes and backslashes escaped, control characters become spaces).
 inline std::string jsonText(const std::string& s) {
   std::string out;
@@ -370,7 +368,9 @@ inline std::string rpcReply(bool ok, const std::string& reason, const std::strin
   if (ok) return "{\"ok\":true}";
   return "{\"ok\":false,\"reason\":\"" + reason + "\",\"error\":\"" + jsonText(text) + "\"}";
 }
-// Runs one "ota-" request from the server on the sender and returns the reply JSON.
+// Runs one request of the server (ConfigRpc.h: ops "ota-start", "ota-keep", "ota-revert", "ota-stop") on the sender and
+// returns the complete reply JSON. "ota-start" data, one per line: job id, manifest path, image path, new version and,
+// optionally, old version.
 inline std::string handleRpc(Sender& sender, const std::string& op, const std::string& data, bool link, uint64_t now, uint64_t unixNow) {
   if (op == "ota-start") {
     std::vector<std::string> lines; size_t at = 0;

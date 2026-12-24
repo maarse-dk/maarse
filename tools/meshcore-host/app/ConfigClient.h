@@ -23,7 +23,7 @@ enum Sub : uint8_t { SCHEMA = 0x20, GET = 0x21, SET = 0x22, STATUS = 0x23, CLI =
 static const uint8_t kErrorMarker = 0xFF;
 static const uint8_t kErrUnsupported = 0x05;  // the firmware does not know the subtype
 static const uint8_t kErrDenied = 0x06;       // policy or deny list
-static const uint8_t kErrBusy = 0x07;         // the radio main loop was busy: ask again
+static const uint8_t kErrBusy = 0x07;         // the radio main loop was busy: sent again while attempts remain
 static const size_t kMaxReply = 64 * 1024;
 
 // Outcome of one request: the reply body, or why it failed (error code, no answer, link lost, unsupported).

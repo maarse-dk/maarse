@@ -15,7 +15,8 @@ use maarse_service::update::{self, Release};
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const DETACHED_PROCESS: u32 = 0x0000_0008;
 const VERSION: &str = env!("MAARSE_RELEASE_VERSION");
-/// Only release builds (built with `MAARSE_VERSION`) look for updates; a development build would always find one.
+/// Only release builds (built with `MAARSE_VERSION` set) look for updates; a development build, which takes its
+/// number from version.txt, does not.
 const UPDATES_ENABLED: bool = option_env!("MAARSE_VERSION").is_some();
 const CHECK_EVERY: Duration = Duration::from_secs(6 * 3600);
 
@@ -93,10 +94,11 @@ fn icacls(path: &Path, args: &[&str]) {
     let _ = Command::new("icacls.exe").arg(path).args(args).creation_flags(CREATE_NO_WINDOW).output();
 }
 
-/// Creates the folders. The data folder (identity, messages, access key) is only for SYSTEM and
-/// administrators; the log folder can also be read by users, for "Open log folder" in the tray app.
-/// On the first start the host becomes a client: it forwards nothing for others until the user
-/// chooses another role under Settings. The marker keeps a later choice from being overwritten.
+/// Creates the folders. When the Maarse folder is new (and not in console mode) it is restricted to SYSTEM and
+/// administrators, which covers the data folder (identity, messages, access key); users may also read the log
+/// folder, for "Open log folder" in the tray app. On the first start the host becomes a client: it forwards nothing
+/// for others until the user chooses another role under Settings. The marker keeps a later choice from being
+/// overwritten. It then picks the web port and, once, adds `--public` unless a `--public` or `--peer` line exists.
 fn init_first_run() -> Result<(), String> {
     let first = !root_dir().exists();
     for d in [data_dir(), log_dir()] {
@@ -359,7 +361,8 @@ fn check_for_update() {
     }
 }
 
-/// Downloads the package, checks the signature, replaces the program files and starts the service again.
+/// Downloads the package, checks the signature, unpacks it, stops the host and replaces the program files; starting
+/// again is left to the caller.
 /// Files in use are renamed to `.old` first (Windows allows that for a running program).
 fn apply_update(release: &Release) -> Result<(), String> {
     let key = update::release_key().ok_or("This build has no release key, so it cannot install updates.")?;
@@ -433,7 +436,8 @@ fn swap_files(staging: &Path, dir: &Path) -> Result<(), String> {
 }
 
 /// Starts the update on a background thread. When it has worked, the service starts itself again from the
-/// new files: a detached helper waits a few seconds and runs `sc start`, then this service stops.
+/// new files: a detached helper waits a few seconds and runs `sc start`, then this service stops. Without a release
+/// it records an error, calls start_supervisor unless stopping, and returns false.
 fn begin_update() -> bool {
     if STATE.load(Ordering::SeqCst) == State::Updating as u8 {
         return true;

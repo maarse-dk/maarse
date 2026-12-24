@@ -29,6 +29,8 @@
 #include "VirtualNode.h"
 
 // ---- Arduino shim implementations
+
+// Steady clock reading taken when the program starts; millis() counts from it.
 static const auto t0 = std::chrono::steady_clock::now();
 // Milliseconds since the program started (Arduino shim).
 unsigned long millis() {
@@ -46,6 +48,8 @@ void randomSeed(unsigned long seed) { g_rng.seed(seed); }
 ConsoleSerial Serial;
 
 // ---- console input on a background thread
+
+// Guards g_lines, which the console input thread fills and the main loop empties.
 static std::mutex g_mx;
 static std::queue<std::string> g_lines;
 
@@ -135,9 +139,7 @@ static void writeRadioStats(const std::filesystem::path& folder, KissHub& hub) {
   if (!output || error) std::filesystem::remove(temporary, error);
 }
 
-// Settings and commands the backbone's dashboard leaves in the data folder:
-//   gateway-<id>-radio.txt    radio settings, see RadioSettings.h; applied when it changes
-//   gateway-<id>-command.txt  "reboot" restarts the radio modem once; the file is removed
+// Reads a whole file as bytes; an empty text when it cannot be opened.
 static std::string readWhole(const std::filesystem::path& path) {
   std::ifstream input(path, std::ios::binary);
   return std::string((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
@@ -151,7 +153,9 @@ static bool loadRadioFile(const std::filesystem::path& folder, LoRaParams& param
   return radiosettings::parse(readWhole(file), params);
 }
 
-// Applies changed radio settings and runs and removes a waiting gateway command.
+// Settings and commands the backbone's dashboard leaves in the data folder:
+//   gateway-<id>-radio.txt    radio settings, see RadioSettings.h; applied when the file changes them
+//   gateway-<id>-command.txt  "reboot" restarts the radio modem; the file is removed whatever it says
 static void checkGatewayFiles(const std::filesystem::path& folder, KissHub& hub, std::string& lastRadioFile) {
   std::error_code error;
   const auto radio = folder / radioFileName();
@@ -183,7 +187,7 @@ static void checkGatewayFiles(const std::filesystem::path& folder, KissHub& hub,
   }
 }
 
-// Prints a person's new public key.
+// Answers an "ensure" command with "Provisioned <person> <public key in hex>", for a new and for an existing node.
 static void printProvisioned(const std::string& person, const VirtualNode& node) {
   printf("Provisioned %s ", person.c_str());
   for (size_t index = 0; index < PUB_KEY_SIZE; ++index) printf("%02x", node.publicKey()[index]);

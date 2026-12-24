@@ -18,10 +18,10 @@ maarse-service/src/core.rs	STOPPING	1	const	b58182e3cf29	f75dd0df63cd	checked	re
 maarse-service/src/core.rs	SUPERVISOR_ACTIVE	1	const	eeda2d80fc44	f75dd0df63cd	checked	reader-service	checker-service	not needed
 maarse-service/src/core.rs	State	1	type	7d69363ffe98	d9a54e99b5a6	checked	reader-service	checker-service	comment
 maarse-service/src/core.rs	State::name	1	function	1c90afbcae76	b58d28da5f13	checked	reader-service	checker-service	comment
-maarse-service/src/core.rs	UPDATES_ENABLED	1	const	1aa7a04537e7	f16e21cd7078	listed	reader-service	checker-service	comment	not shown: Only release builds (built with `MAARSE_VERSION`) look for updates; a developmen (line 194)
+maarse-service/src/core.rs	UPDATES_ENABLED	1	const	c83605d93248	f16e21cd7078	read	first-reader-mh2		comment
 maarse-service/src/core.rs	VERSION	1	const	3552abb8fe6e	acc56339c436	checked	reader-service	checker-service	not needed
-maarse-service/src/core.rs	apply_update	1	function	e54dda2daa8b	83db639d06e6	listed	reader-service	checker-service	comment	false: Downloads the package, checks the signature, replaces the program files and star (line 394)
-maarse-service/src/core.rs	begin_update	1	function	6b4d471663d0	451fd31c3903	listed	reader-service	checker-service	comment	false: Lines 435-453: Finds the release or restarts the host (line 450)
+maarse-service/src/core.rs	apply_update	1	function	3c5af0998943	83db639d06e6	read	first-reader-mh2		comment
+maarse-service/src/core.rs	begin_update	1	function	c5853d99ef21	451fd31c3903	read	first-reader-mh2		comment
 maarse-service/src/core.rs	check_for_update	1	function	eddd170c0bbb	a88999288db9	checked	reader-service	checker-service	comment
 maarse-service/src/core.rs	choose_web_port	1	function	56a3b8086186	1e1338066f1e	checked	reader-service	checker-service	comment
 maarse-service/src/core.rs	clean_old_files	1	function	1f3d9c9c2cbc	1f0069aea77f	checked	reader-service	checker-service	comment
@@ -32,7 +32,7 @@ maarse-service/src/core.rs	handle	1	function	9f6348bddc9b	0e72acf46b12	checked	r
 maarse-service/src/core.rs	http_addr	1	function	1af6ae2250b9	cd742daa6c60	checked	reader-service	checker-service	comment
 maarse-service/src/core.rs	icacls	1	function	3fe4937adfa3	ba8181afe40c	checked	reader-service	checker-service	comment
 maarse-service/src/core.rs	impl State	1	type	af486990ee24	cce37b11e127	checked	reader-service	checker-service	not needed
-maarse-service/src/core.rs	init_first_run	1	function	efc8f1b65e29	f6d1aaef1bdb	listed	reader-service	checker-service	comment	false: Lines 124-144: Picks a web port and joins the open backbone once (line 123)
+maarse-service/src/core.rs	init_first_run	1	function	26fad9ed3a39	f6d1aaef1bdb	read	first-reader-mh2		comment
 maarse-service/src/core.rs	install_dir	1	function	3a6d19af9cd7	995835f57a88	checked	reader-service	checker-service	comment
 maarse-service/src/core.rs	log_dir	1	function	780a70a867c0	b5f71a4ea361	checked	reader-service	checker-service	comment
 maarse-service/src/core.rs	log_line	1	function	286918f89b4c	ee35ac1ee5d5	checked	reader-service	checker-service	comment

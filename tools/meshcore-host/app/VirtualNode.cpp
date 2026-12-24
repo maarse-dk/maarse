@@ -1085,7 +1085,8 @@ static void hexOf(char* out, const char* text) {
 // Publishes the nodes this node has heard and the names it knows, for the backbone server:
 //   heard.txt: <pubkey hex> <type> <hops> <snr> <rssi> <last seen unix time> <times heard> <name hex>
 //   names.txt: <pubkey hex> <name hex>      (heard nodes and contacts)
-// The names are hex so that any character is safe. Written at most every 10 seconds, only after a change.
+// The names are hex so that any character is safe. In service mode loop() writes them after the heard list changed, at
+// most every 10 seconds (every second during a scan); an identity import and the end of a service scan write them too.
 void VirtualNode::publishNodes() {
   const auto write = [&](const char* name, const std::string& body) {
     const std::string target = path(name), temporary = target + ".new";

@@ -18,13 +18,13 @@ tools/meshcore-host/app/ConfigClient.h	cfg::Client::start	1	function	d1fd9f269a7
 tools/meshcore-host/app/ConfigClient.h	cfg::Client::tick	1	function	8e10f71a4b20	ade381ec190f	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/ConfigClient.h	cfg::Result	1	type	88090171c65f	fc4421e8b087	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/ConfigClient.h	cfg::Sub	1	type	b550e5cea53a	6c74a8223b03	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/ConfigClient.h	cfg::kErrBusy	1	const	f266ec9ec14c	8e41cdb4ba86	listed	reader-meshcore-host	checker-meshcore-host	comment	false: Error code: the radio main loop was busy; the request is sent again. (line 68)
+tools/meshcore-host/app/ConfigClient.h	cfg::kErrBusy	1	const	35efbaad52a2	8e41cdb4ba86	read	first-reader-mh2		unknown
 tools/meshcore-host/app/ConfigClient.h	cfg::kErrDenied	1	const	09f4d93458bd	f5964e9fd5e6	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/ConfigClient.h	cfg::kErrUnsupported	1	const	9175877738b4	6dde169642ee	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/ConfigClient.h	cfg::kErrorMarker	1	const	452cf93ae56b	f7a7987d2ccc	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/ConfigClient.h	cfg::kMaxReply	1	const	a6a00aee1fe7	809a935dd3d6	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/ConfigRpc.h	<top>	1	top	0c8f10507fc0	3450f2b507e3	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/ConfigRpc.h	cfg::Manager	1	type	ba03c9945c63	09b78266e58b	listed	reader-meshcore-host	checker-meshcore-host	not needed	false: It is a plain helper, so no reason needs to be recorded for it. (line 77)
+tools/meshcore-host/app/ConfigRpc.h	cfg::Manager	1	type	ba03c9945c63	09b78266e58b	read	first-reader-mh2		unknown
 tools/meshcore-host/app/ConfigRpc.h	cfg::Manager::Hybrid	1	type	075eb5240c11	f0afd8fc3b11	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/ConfigRpc.h	cfg::Manager::Manager	1	function	b11d52663b1c	fa33f3258e3f	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/ConfigRpc.h	cfg::Manager::OtaHandler	1	type	31c40d996b48	ba169e1b482b	checked	reader-meshcore-host	checker-meshcore-host	comment
@@ -53,7 +53,7 @@ tools/meshcore-host/app/ConfigRpc.h	cfg::Manager::writeStatus	1	function	40ed6e2
 tools/meshcore-host/app/ConfigRpc.h	cfg::jsonEscape	1	function	5169a65da82c	37759b3a7c18	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/ConfigRpc.h	cfg::looksLikeJson	1	function	b315ff601fa1	dad831f6d0e0	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/ConfigRpc.h	cfg::trimJson	1	function	1b459cc303cf	f3f65f48f2ed	checked	reader-meshcore-host	checker-meshcore-host	not needed
-tools/meshcore-host/app/KissHub.cpp	<top>	1	top	000beb515576	676975af3784	listed	reader-meshcore-host	checker-meshcore-host	comment	false: TCP KISS hub: one radio modem shared by virtual radios; framing, transmit queue  (line 79)
+tools/meshcore-host/app/KissHub.cpp	<top>	1	top	000beb515576	676975af3784	read	first-reader-mh2		unknown
 tools/meshcore-host/app/KissHub.cpp	CMD_DATA	1	const	25fb2a384dbc	bff576cd2b7f	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/KissHub.cpp	FEND	1	const	fbe6a73b9909	828825403734	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/KissHub.cpp	HW_ERR_TX_BUSY	1	const	ae3c2c8bf2a5	8e41cdb4ba86	checked	reader-meshcore-host	checker-meshcore-host	not needed
@@ -67,10 +67,10 @@ tools/meshcore-host/app/KissHub.cpp	KissHub::close	1	function	be72ce657aa4	96c7f
 tools/meshcore-host/app/KissHub.cpp	KissHub::configureModem	1	function	fb4d2c508247	7070daf5c81b	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/KissHub.cpp	KissHub::finishTx	1	function	8ec4248b3eaa	4a687e23f8bd	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/KissHub.cpp	KissHub::isOpen	1	function	db15214199ae	104d86b19852	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/KissHub.cpp	KissHub::loop	1	function	5c7e7d64c078	d68b283fd23f	listed	reader-meshcore-host	checker-meshcore-host	comment	false: One turn of the link: reconnect, read and unframe (600 bytes per frame at most,  (line 366)
+tools/meshcore-host/app/KissHub.cpp	KissHub::loop	1	function	eb92f4dab50f	d68b283fd23f	read	first-reader-mh2		unknown
 tools/meshcore-host/app/KissHub.cpp	KissHub::modemJson	1	function	d10b29edad59	021b2ef3297c	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/KissHub.cpp	KissHub::onFrame	1	function	cdf5e5d2701b	4ead3ff0c0ac	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/KissHub.cpp	KissHub::open	1	function	0da1bb8ada28	24942d721237	listed	reader-meshcore-host	checker-meshcore-host	comment	not shown: Opens a serial port at 115200 baud and sends the radio settings; Windows only, f (line 78)
+tools/meshcore-host/app/KissHub.cpp	KissHub::open	1	function	6feebc412f26	24942d721237	read	first-reader-mh2		unknown
 tools/meshcore-host/app/KissHub.cpp	KissHub::openTcp	1	function	edfcf74f3d1f	e03de16a10b5	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/KissHub.cpp	KissHub::pollModem	1	function	5cdd77170062	6b6117de4261	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/KissHub.cpp	KissHub::queueTx	1	function	b949d1565355	dba71c166e26	checked	reader-meshcore-host	checker-meshcore-host	comment
@@ -133,7 +133,7 @@ tools/meshcore-host/app/OtaSender.h	otax::Sender::code	1	function	a4d559803c4d	c
 tools/meshcore-host/app/OtaSender.h	otax::Sender::fail	1	function	fbb41a1fb3cb	f2ce345712c3	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/OtaSender.h	otax::Sender::feed	1	function	c03d23c5d540	98e58da9266e	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/OtaSender.h	otax::Sender::json	1	function	ec9fe23e7181	03a3cc5f32cc	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/OtaSender.h	otax::Sender::keep	1	function	3b13b4280dff	41245c383165	listed	reader-meshcore-host	checker-meshcore-host	comment	false: Test window: keep the new firmware / go back to the old one. (line 216)
+tools/meshcore-host/app/OtaSender.h	otax::Sender::keep	1	function	ab55a050e877	41245c383165	read	first-reader-mh2		unknown
 tools/meshcore-host/app/OtaSender.h	otax::Sender::onError	1	function	8c8452a29d8e	075d728f7e8b	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/OtaSender.h	otax::Sender::onGet	1	function	c303e1645369	958fd2ef7c15	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/OtaSender.h	otax::Sender::onLink	1	function	b17f35549a28	ecf8ca904144	checked	reader-meshcore-host	checker-meshcore-host	comment
@@ -156,8 +156,8 @@ tools/meshcore-host/app/OtaSender.h	otax::Sub	1	type	91d5b2c51e5c	34e2f810369e	c
 tools/meshcore-host/app/OtaSender.h	otax::codeFor	1	function	794e0603d2fd	080a70c70254	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/OtaSender.h	otax::decodeStatus	1	function	2645bbbdc946	7183f7c8c7ab	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/OtaSender.h	otax::get32	1	function	bb64add27fc8	abc013141715	checked	reader-meshcore-host	checker-meshcore-host	not needed
-tools/meshcore-host/app/OtaSender.h	otax::handleRpc	1	function	6561922f4042	743a4fd42a92	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/OtaSender.h	otax::jsonText	1	function	613fdab3f2ee	df8e1897ab4a	listed	reader-meshcore-host	checker-meshcore-host	comment	false: The request files of the server (ConfigRpc.h: ops "ota-start", "ota-keep", "ota- (line 365); false: Returns the complete reply JSON. (line 365); false: "ota-start" data: job id, manifest path, image path, new version, old version (o (line 365)
+tools/meshcore-host/app/OtaSender.h	otax::handleRpc	1	function	41985ce9073f	743a4fd42a92	read	first-reader-mh2		unknown
+tools/meshcore-host/app/OtaSender.h	otax::jsonText	1	function	216cfb8d456c	df8e1897ab4a	read	first-reader-mh2		not needed
 tools/meshcore-host/app/OtaSender.h	otax::kChunksPerTick	1	const	5918ea96c122	4896186663ca	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/OtaSender.h	otax::kManifestLen	1	const	50c5a909ae67	c2ce7714651f	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/OtaSender.h	otax::kMaxChunk	1	const	bc0d3b53f9b5	71af4ea656ec	checked	reader-meshcore-host	checker-meshcore-host	not needed
@@ -220,7 +220,7 @@ tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::onSendTimeout	1	function	9a
 tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::printHeard	1	function	acbdeb03261e	86fedf0de354	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::printScan	1	function	c61153746190	b4b49fe9a076	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::processAck	1	function	b6846177be72	e184b089c401	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::publishNodes	1	function	897a085941ee	082e8ce9e539	listed	reader-meshcore-host	checker-meshcore-host	comment	false: Written at most every 10 seconds, only after a change. (line 1123)
+tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::publishNodes	1	function	9fc583be1b1a	082e8ce9e539	read	first-reader-mh2		comment
 tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::publishRepeater	1	function	7c41139fb472	6b16cd9724d5	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::publishRequestResult	1	function	33b3dcc4a72d	1b0630b1b1c4	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/VirtualNode.cpp	VirtualNode::publishScan	1	function	97d06a68980e	91ff643f8387	checked	reader-meshcore-host	checker-meshcore-host	comment
@@ -294,14 +294,14 @@ tools/meshcore-host/app/crypto_rng_stub.cpp	RNG	1	const	26d362f7b139	1c7a083b56a
 tools/meshcore-host/app/crypto_rng_stub.cpp	RNGClass::RNGClass	1	function	d3ad16826251	a9e09f291750	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/crypto_rng_stub.cpp	RNGClass::rand	1	function	9e9c103e2532	85419b7fca63	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/crypto_rng_stub.cpp	RNGClass::~RNGClass	1	function	aa4cbcb9ef7a	aec99b9adb5e	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/main.cpp	<top>	1	top	f7d455762baa	565ae6e3a9f5	checked	reader-meshcore-host	checker-meshcore-host	comment
+tools/meshcore-host/app/main.cpp	<top>	1	top	bae38c1ba63e	565ae6e3a9f5	read	first-reader-mh2		comment
 tools/meshcore-host/app/main.cpp	Serial	1	const	6a77d36795c0	fa934ec7aec4	checked	reader-meshcore-host	checker-meshcore-host	not needed
-tools/meshcore-host/app/main.cpp	checkGatewayFiles	1	function	49441076276f	7d13621d5244	checked	reader-meshcore-host	checker-meshcore-host	comment
+tools/meshcore-host/app/main.cpp	checkGatewayFiles	1	function	282fa73190bb	7d13621d5244	read	first-reader-mh2		comment
 tools/meshcore-host/app/main.cpp	commandFileName	1	function	5d16fd2da1de	c21b6e0e75db	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	delay	1	function	cbc3615db78f	35efedfdca3f	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	g_gateway	1	const	7137d1cbafc3	04bc7f7a2260	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	g_lines	1	const	44bfe70f98a0	c79f507a92a4	checked	reader-meshcore-host	checker-meshcore-host	not needed
-tools/meshcore-host/app/main.cpp	g_mx	1	const	1affd7209c3e	34a9b7a9e4f0	listed	reader-meshcore-host	checker-meshcore-host	comment	false: ---- console input on a background thread (line 49)
+tools/meshcore-host/app/main.cpp	g_mx	1	const	5637fff0e1db	34a9b7a9e4f0	read	first-reader-mh2		unknown
 tools/meshcore-host/app/main.cpp	g_rng	1	const	b6d89c92532d	4d3933d23393	checked	reader-meshcore-host	checker-meshcore-host	not needed
 tools/meshcore-host/app/main.cpp	help	1	function	6fb21b521ccd	94a8e0484c15	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	loadRadioFile	1	function	0c18d3198c3e	2972117bf5c9	checked	reader-meshcore-host	checker-meshcore-host	comment
@@ -309,16 +309,16 @@ tools/meshcore-host/app/main.cpp	main	1	function	b2db59d9bfdc	9edc64a86b20	check
 tools/meshcore-host/app/main.cpp	millis	1	function	7829485500c3	0a38eebf84f9	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	onThisGateway	1	function	7dc0240f764d	5439df7c5d51	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	personAddress	1	function	23b6ad151a7e	366013a2ea76	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/main.cpp	printProvisioned	1	function	2bd863c23302	22193a943063	listed	reader-meshcore-host	checker-meshcore-host	comment	false: Prints a person's new public key. (line 480)
+tools/meshcore-host/app/main.cpp	printProvisioned	1	function	aaea9e6dafda	22193a943063	read	first-reader-mh2		unknown
 tools/meshcore-host/app/main.cpp	publishPublicKey	1	function	58cd5fa34dc2	3bfd5fa16360	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	radioFileName	1	function	09444800d725	23de2beb79ff	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	random	1	function	9ddb3a3dd0c7	cbfc3acc5b9d	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	random	2	function	f4393eb9fa43	3eab237b7175	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	randomSeed	1	function	74c0185f61a1	f7814725804d	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/main.cpp	readWhole	1	function	d458e7c7951b	a54f6c57de5e	listed	reader-meshcore-host	checker-meshcore-host	comment	false: Settings and commands the backbone's dashboard leaves in the data folder: gatewa (line 141)
+tools/meshcore-host/app/main.cpp	readWhole	1	function	c07def7a8aa4	a54f6c57de5e	read	first-reader-mh2		not needed
 tools/meshcore-host/app/main.cpp	selfTest	1	function	4291789b7a32	c018870091cf	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/main.cpp	statsFileName	1	function	ca4e33ddcfd0	d923f4d1f9a2	checked	reader-meshcore-host	checker-meshcore-host	comment
-tools/meshcore-host/app/main.cpp	t0	1	const	deca4c706662	669d97ae6006	listed	reader-meshcore-host	checker-meshcore-host	not needed	false: ---- Arduino shim implementations (line 32)
+tools/meshcore-host/app/main.cpp	t0	1	const	d3756e2dde4e	669d97ae6006	read	first-reader-mh2		unknown
 tools/meshcore-host/app/main.cpp	writeRadioStats	1	function	7ae5879c5296	dcf00b73e017	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/portable.h	<top>	1	top	5130332699a8	b343f5226762	checked	reader-meshcore-host	checker-meshcore-host	comment
 tools/meshcore-host/app/portable.h	portable::makeDirectory	1	function	d3ba741f7167	64222c6802ab	checked	reader-meshcore-host	checker-meshcore-host	comment
