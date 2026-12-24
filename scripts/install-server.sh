@@ -294,7 +294,8 @@ else
 fi
 
 # ---------------------------------------------------------------- admin password
-if [ ! -f "$DATA/admin.hash" ] || { [ "$UPDATE" = 0 ] && [ "$CHANGE" = y ] && ask_yn "Set a new admin password for the dashboard?" n; }; then
+# Only a server without a login gets one: admin.hash is moved into accounts.json at the first start.
+if { [ ! -f "$DATA/admin.hash" ] && [ ! -f "$DATA/accounts.json" ]; } || { [ "$UPDATE" = 0 ] && [ "$CHANGE" = y ] && ask_yn "Set a new admin password for the dashboard?" n; }; then
   if ask_yn "Choose the admin password yourself (no = make a random one)?" n; then
     while true; do
       ask_secret "Admin password (at least 10 characters)"; PW1="$REPLY"
