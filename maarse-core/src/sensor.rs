@@ -1215,7 +1215,7 @@ pub mod op {
     pub const READ_NOW: u8 = 3;
     pub const GET_STATUS: u8 = 4;
     /// A [`super::server::Link`]: the node sends its reports to a server.
-    /// No bytes: it sends to its owners again.
+    /// No bytes: it sends to its owners again. From far away owners only.
     pub const SERVER: u8 = 5;
     /// `slot (1) | master public identity (64) | device list (optional, the
     /// signed list of `maarse_crypto::person`)`: makes a person an owner of the

@@ -59,12 +59,12 @@ const SERVER_BIT: u8 = 1 << SERVER;
 /// Without an acknowledgement from the server this long, the owners get it.
 const SERVER_WAIT: Duration = Duration::from_secs(20);
 
-/// The commands that from far away only an owner may give: who owns the node and
-/// what its outputs (relays) do. An administrator who is not an owner could
-/// otherwise make themselves one and receive the readings. At the node itself
+/// The commands that from far away only an owner may give: who owns the node,
+/// what its outputs (relays) do and which server gets the reports. An
+/// administrator who is not an owner could otherwise receive the readings. At the node itself
 /// (USB, Bluetooth) they are always allowed.
 pub(super) fn owner_only(op: u8) -> bool {
-    matches!(op, op::ADD_OWNER | op::ADD_OWNER_PIECE | op::REMOVE_OWNER | op::SET_OUTPUT)
+    matches!(op, op::ADD_OWNER | op::ADD_OWNER_PIECE | op::REMOVE_OWNER | op::SET_OUTPUT | op::SERVER)
 }
 
 /// An owner of the node: the person's master identity and their newest device list, if one has arrived.
@@ -1156,6 +1156,11 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.sensor_on_ack(7);
         assert!(self.sensor.pending.is_empty());
         (waiting, self.sensor.queue.len())
+    }
+
+    /// Has the node been told to report to a server?
+    pub(super) fn test_has_server(&self) -> bool {
+        self.sensor.server.is_some()
     }
 
     pub(super) fn test_admin(&mut self, who: Address) {

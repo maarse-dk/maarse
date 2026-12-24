@@ -1580,7 +1580,14 @@ mod relay {
         assert!(!n.test_out_on(), "a repeat does not move the longest time");
     }
 
-    /// An administrator who is not an owner can neither become one, remove one nor switch a relay.
+    /// The data of a `SERVER` command: a link to some server.
+    fn server_data() -> heapless::Vec<u8, 96> {
+        use maarse_core::sensor::server::Link;
+        let link = Link { server: [9; 16], key: maarse_crypto::sealed_box::public_key(&[5; 32]), fields: Default::default() };
+        heapless::Vec::from_slice(&link.to_bytes()).unwrap()
+    }
+
+    /// An administrator who is not an owner can neither become one, remove one, switch a relay nor set the server.
     #[test]
     fn an_administrator_who_is_not_an_owner_is_refused() {
         let _alone = alone();
@@ -1597,10 +1604,14 @@ mod relay {
         n.test_remote(admin, 3, op::ADD_OWNER_PIECE, &[[0, 1].as_slice(), &add, &[0]].concat());
         n.test_remote(admin, 4, op::REMOVE_OWNER, &[0]);
         assert_eq!(n.test_owners(), 1, "owners changed by a non-owner");
+        n.test_remote(admin, 5, op::SERVER, &server_data());
+        assert!(!n.test_has_server(), "server set by a non-owner");
+        n.test_remote(owner, 5, op::SERVER, &server_data());
+        assert!(n.test_has_server(), "server refused from the owner");
         // The owner may do all of it.
-        n.test_remote(owner, 1, op::ADD_OWNER, &add);
+        n.test_remote(owner, 6, op::ADD_OWNER, &add);
         assert_eq!(n.test_owners(), 2);
-        n.test_remote(owner, 2, op::REMOVE_OWNER, &[1]);
+        n.test_remote(owner, 7, op::REMOVE_OWNER, &[1]);
         assert_eq!(n.test_owners(), 1);
     }
 
