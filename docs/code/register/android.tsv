@@ -3706,30 +3706,30 @@ android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	mhz	1	function	c57791a8
 android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	size	1	function	7185117d3e95	5d342a434447	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	<top>	1	top	e5bea251e161	b914bffa9439	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	<top>	2	top	72745179bb35	e3b0c44298fc	checked	andC	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	AccessPanel	1	function	29c1244f7406	d2ef853503da	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	AccessPanel::load	1	function	ba20aff63ccd	7a2cf74fd787	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	AdvancedTab	1	function	68bdb8e43a71	9741f80acb70	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Card	1	function	e7a34f3c33d5	c73e25c20766	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	FieldRow	1	function	dc5aa537e9c8	7c6dae87c030	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	FieldRow::apply	1	function	2f297606176c	c79a28fb792a	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	FieldRow::load	1	function	4e105f60136f	77c3235f44ad	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Item	1	function	ca2fc651571e	46bbe37da710	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	NeighboursPanel	1	function	8faab36e7e61	0b1d85f3c177	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	NeighboursPanel::load	1	function	2f91f94c3fbd	f41c24c5880c	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RAction	1	type	8122852c2329	05b3f807aa2b	read	andC		not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	AccessPanel	1	function	29c1244f7406	d2ef853503da	listed	andC	checker-andF	not needed	false: The repeater's access list with a Remove button per user, and a form to add one  (line 639)
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	AccessPanel::load	1	function	ba20aff63ccd	7a2cf74fd787	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	AdvancedTab	1	function	68bdb8e43a71	9741f80acb70	checked	andC	checker-andF	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Card	1	function	e7a34f3c33d5	c73e25c20766	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	FieldRow	1	function	dc5aa537e9c8	7c6dae87c030	checked	andC	checker-andF	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	FieldRow::apply	1	function	2f297606176c	c79a28fb792a	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	FieldRow::load	1	function	4e105f60136f	77c3235f44ad	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Item	1	function	ca2fc651571e	46bbe37da710	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	NeighboursPanel	1	function	8faab36e7e61	0b1d85f3c177	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	NeighboursPanel::load	1	function	2f91f94c3fbd	f41c24c5880c	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RAction	1	type	8122852c2329	05b3f807aa2b	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RAmber	1	const	70c1fb9da1f5	eb78860e912c	listed	andC	checker-andE	comment	not shown: The look of the main app: the green accent for actions, red for errors. (line 97); not shown: MeshCore is only marked with its small violet tag. (line 97)
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RAmberDark	1	const	7ba684b34877	3b9cf04f4b7a	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RAmberText	1	const	e5c71c8d9359	9bcfdc7ad021	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RDanger	1	const	5ab4ee4130d2	dfb71d1062cb	checked	andC	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RField	1	type	245262afa25e	34b89b4382cf	read	andC		not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RField	1	type	245262afa25e	34b89b4382cf	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RGreen	1	const	9f9f8cad9895	eb78860e912c	checked	andC	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RKind	1	type	70e93fcdf6c5	637b6152a885	read	andC		not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RKind	1	type	70e93fcdf6c5	637b6152a885	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RLight	1	const	69074ff7a5be	8ac27b4b4efe	checked	andC	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RToolDef	1	type	3adcd0c4be15	c6ff061a7f57	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RadioCard	1	function	586a20c64397	382b1747bcaa	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RadioCard::load	1	function	b5e0edd28173	c2650c23f828	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RegionsPanel	1	function	8fb4056fd7b3	44932308ff8d	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RegionsPanel::run	1	function	822880f9bdd0	90b428107090	read	andC		not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RToolDef	1	type	3adcd0c4be15	c6ff061a7f57	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RadioCard	1	function	586a20c64397	382b1747bcaa	checked	andC	checker-andF	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RadioCard::load	1	function	b5e0edd28173	c2650c23f828	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RegionsPanel	1	function	8fb4056fd7b3	44932308ff8d	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RegionsPanel::run	1	function	822880f9bdd0	90b428107090	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Rep	1	type	3814ad0d7531	9af874923177	checked	andC	checker-andE	comment
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Rep::acl	1	const	b1a743177167	aed56253fc07	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Rep::busy	1	const	fa5a34603ded	55ff06ec1947	checked	andC	checker-andE	not needed
@@ -3745,27 +3745,27 @@ android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Rep::tab	1	const	46d
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Rep::telemetry	1	const	67e9c8dd84ca	aed56253fc07	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Rep::telemetryNote	1	const	dde95f24cce4	145cc9fcf6ab	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Rep::tool	1	const	be419e77ea71	d2cef7e436c9	checked	andC	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RepeaterAdminScreen	1	function	d18a91181e0a	6071f7bdec2e	read	andC		not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	RepeaterAdminScreen	1	function	d18a91181e0a	6071f7bdec2e	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	SEGMENTS	1	const	a05a5f056a8c	35e84ea517e6	listed	andC	checker-andE	comment	not shown: The segments of a logged-in MeshCore repeater, the same words and order as a Må: (line 184)
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Section	1	function	43ab4dc1dee5	8ee9aa280274	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	StatTile	1	function	023acd619a8f	bebbbd7ff6e6	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	StatusTab	1	function	f9920c513a2f	b6ad3f290623	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	StatusTab::refresh	1	function	9a28bcb8e3bd	31365f75b114	read	andC		not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	Section	1	function	43ab4dc1dee5	8ee9aa280274	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	StatTile	1	function	023acd619a8f	bebbbd7ff6e6	checked	andC	checker-andF	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	StatusTab	1	function	f9920c513a2f	b6ad3f290623	listed	andC	checker-andF	not needed	false: Lines 286-288: refresh (line 288); false: Lines 300-306: error text and tiles (line 307)
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	StatusTab::refresh	1	function	9a28bcb8e3bd	31365f75b114	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TOOL_SEGMENT	1	const	85fee4c55a7f	630de0e4e78a	listed	andC	checker-andE	comment	not shown: Reboot and Log out are red buttons, not rows. (line 187)
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TelemetryPanel	1	function	d4cf97392e36	bcdde087c702	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TelemetryPanel::load	1	function	821331b20dfa	d9aed6b6347b	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TerminalTab	1	function	b0eca9f65e01	65aa9cbf436f	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TerminalTab::run	1	function	18fa6f7d10de	8c1ee1f4b677	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	ToolRows	1	function	26d6538ae842	11babfbc4a56	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	ToolScreen	1	function	e74c6221f1c4	a45039ac4f36	read	andC		not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TelemetryPanel	1	function	d4cf97392e36	bcdde087c702	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TelemetryPanel::load	1	function	821331b20dfa	d9aed6b6347b	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TerminalTab	1	function	b0eca9f65e01	65aa9cbf436f	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	TerminalTab::run	1	function	18fa6f7d10de	8c1ee1f4b677	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	ToolRows	1	function	26d6538ae842	11babfbc4a56	checked	andC	checker-andF	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	ToolScreen	1	function	e74c6221f1c4	a45039ac4f36	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	ago	1	function	0fed8384864a	20d2422f658d	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	duration	1	function	0c0fbecb08a6	201437e6bb8c	listed	andC	checker-andE	not needed	false: It can fail with: the text (line 178)
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	failed	1	function	8da5215d7924	1ab8fe37affd	checked	andC	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	nameOf	1	function	c328cb78349c	f23336713d1c	read	andC		not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	nameOf	1	function	c328cb78349c	f23336713d1c	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	reply	1	function	427a445e60b1	76483bd480f1	checked	andC	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	tools	1	const	f6e0dd5c6f2b	8883c9c71f8b	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterBatch.kt	<top>	1	top	54098d03e278	c6e94770ab59	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeaterBatch.kt	RepeaterBatchPage	1	function	b3bd2b2c7f60	0bafffc30e8b	read	andC		comment
+android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	tools	1	const	f6e0dd5c6f2b	8883c9c71f8b	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterBatch.kt	<top>	1	top	54098d03e278	c6e94770ab59	checked	andC	checker-andF	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeaterBatch.kt	RepeaterBatchPage	1	function	b3bd2b2c7f60	0bafffc30e8b	checked	andC	checker-andF	comment
 android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	<top>	1	top	e527a478899b	7445c6c6a3d4	read	andC		not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	RepeaterItem	1	type	a9d88f0d52fa	7e198a8ba4ab	read	andC		comment
 android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	RepeaterRow	1	function	834051c8cca6	f693962f800a	read	andC		not needed
