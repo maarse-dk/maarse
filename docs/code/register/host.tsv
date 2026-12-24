@@ -5073,21 +5073,21 @@ maarse-host/src/wardriving/store.rs	tests::the_top_list_has_at_most_100_names_mo
 maarse-host/src/wardriving/store.rs	tests::there_is_no_daily_limit	1	function	cba0eb16c539	24a5a963758d	read	hostF		not needed	Test: there is no daily limit
 maarse-host/src/wardriving/store.rs	too_fast	1	function	07b95d0606ae	6396a8fec727	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	<top>	1	top	e629f7e94ea6	3df8487a6487	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	ALLOW_LEGACY_WEB_TOKEN	1	const	e25b47e4c8c6	8f0cbd59ab03	read	hostF		comment
-maarse-host/src/web.rs	BODY_TOO_LARGE	1	const	669e6409ef06	0f11361812a2	read	hostF		not needed
+maarse-host/src/web.rs	ALLOW_LEGACY_WEB_TOKEN	1	const	e25b47e4c8c6	8f0cbd59ab03	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	BODY_TOO_LARGE	1	const	669e6409ef06	0f11361812a2	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	ConnectionSlot	1	type	d65c2f2f134b	d7ca39b89de1	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	ConnectionSlot::drop	1	function	7ea080619537	0f1010374398	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	DASHBOARD_CSP	1	const	f5e2bcf01410	246267cfab8f	read	hostF		comment
+maarse-host/src/web.rs	DASHBOARD_CSP	1	const	f5e2bcf01410	246267cfab8f	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	FLASH_HTML	1	const	3f9c901d195b	3f632404e5c4	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	HEAD_TIMEOUT	1	const	bd5094ad3ab7	22da1106ec6f	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	HTTP_TIMEOUT	1	const	986c3f415c20	6bd4b7f9fa9c	checked	hostF	checker-hostS	not needed
-maarse-host/src/web.rs	ICON_192	1	const	150663b5fb81	ee5ef6c85959	read	hostF		not needed
-maarse-host/src/web.rs	ICON_512	1	const	73651f5c8b04	fcf6a488659c	read	hostF		not needed
-maarse-host/src/web.rs	ICON_SVG	1	const	0eb337a9c774	e3da970fafad	read	hostF		not needed
+maarse-host/src/web.rs	ICON_192	1	const	150663b5fb81	ee5ef6c85959	checked	hostF	checker-hostS	not needed
+maarse-host/src/web.rs	ICON_512	1	const	73651f5c8b04	fcf6a488659c	checked	hostF	checker-hostS	not needed
+maarse-host/src/web.rs	ICON_SVG	1	const	0eb337a9c774	e3da970fafad	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	INDEX_HTML	1	const	7ad0dd5af174	f5f50846313a	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	INGRESS_PEER	1	const	00757c001c55	69c86746f3d6	read	hostF		not needed
+maarse-host/src/web.rs	INGRESS_PEER	1	const	00757c001c55	69c86746f3d6	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	LOOPBACK_RESERVE	1	const	f3c33a35789e	3dc939f32006	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	MANIFEST	1	const	3cb97b75342a	62cb61d3d8f3	read	hostF		not needed
+maarse-host/src/web.rs	MANIFEST	1	const	3cb97b75342a	62cb61d3d8f3	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	MAX_HTTP_HEAD	1	const	41894d3865cf	29a53fe21be6	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	MAX_MESH_SESSIONS	1	const	543f9443220b	d7386ca24afa	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	MAX_PER_ADDRESS	1	const	4d161db6c4c8	d7386ca24afa	checked	hostF	checker-hostS	comment
@@ -5097,18 +5097,18 @@ maarse-host/src/web.rs	MESH_PER_ADDRESS	1	const	5d3a61ab0a10	97cca2a5125c	checke
 maarse-host/src/web.rs	MeshSlot	1	type	6b619842d9ef	ab70f3eeeac3	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	MeshSlot::drop	1	function	b8a717e0b9b2	2cdc71276bfb	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	PUBLIC_CORS	1	const	6c1d52d8c81e	b9e1a4572352	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	PUBLIC_MAP	1	const	9f1006dc4fea	8f0cbd59ab03	read	hostF		comment
-maarse-host/src/web.rs	PUBLIC_TRAFFIC	1	const	f5716073f50a	8f0cbd59ab03	read	hostF		comment
-maarse-host/src/web.rs	REQUIRE_KEY	1	const	15c70e093cd8	8f0cbd59ab03	read	hostF		comment
+maarse-host/src/web.rs	PUBLIC_MAP	1	const	9f1006dc4fea	8f0cbd59ab03	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	PUBLIC_TRAFFIC	1	const	f5716073f50a	8f0cbd59ab03	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	REQUIRE_KEY	1	const	15c70e093cd8	8f0cbd59ab03	listed	hostF	checker-hostS	comment	false: * Remote clients must supply the access key. (line 1552)
 maarse-host/src/web.rs	SERVER_HTML	1	const	5db577f247e1	ab15b6d1538c	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	SW_JS	1	const	270fcd5e7407	ad1df5e032af	read	hostF		not needed
+maarse-host/src/web.rs	SW_JS	1	const	270fcd5e7407	ad1df5e032af	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	Slots	1	type	b4e1e7b125de	fc8a6c2cac18	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	Slots::take	1	function	da0cc78fe332	8d7fc4fb06b4	read	hostF		not needed	Test: take
 maarse-host/src/web.rs	Slots::take_from	1	function	0bcb9e26b337	c6850f34786a	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	Slots::take_limited	1	function	8f87d28a0504	f319a74836f8	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	Slots::take_mesh	1	function	6a73a488e218	70a7c3b92a23	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	Slots::take_visitor	1	function	3b095ec056ff	00469a25d4c5	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	TRUST_INGRESS	1	const	7a257f8e3765	8f0cbd59ab03	read	hostF		comment
+maarse-host/src/web.rs	TRUST_INGRESS	1	const	7a257f8e3765	8f0cbd59ab03	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	Until	1	type	54e58ffa974d	a21be96fb125	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	Until::flush	1	function	33aca84f45b9	45dc14b4685e	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	Until::read	1	function	d58411b5a159	aa984dc31400	checked	hostF	checker-hostS	comment
@@ -5119,21 +5119,21 @@ maarse-host/src/web.rs	UpgradeStream::read	1	function	af33cd987320	2ed406af415a	
 maarse-host/src/web.rs	UpgradeStream::write	1	function	ae9016bfd9db	76040366c84d	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	VisitorSlot	1	type	f064ae252d04	d7ca39b89de1	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	VisitorSlot::drop	1	function	257145c79eba	1630ef1a5b20	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	WARDRIVING_BODY_TIMEOUT	1	const	1d22a837a5a0	3bdef79fb2bd	read	hostF		comment
-maarse-host/src/web.rs	WARDRIVING_CORS	1	const	15e63d4c1ea7	319f96750997	read	hostF		not needed
-maarse-host/src/web.rs	WARDRIVING_JS	1	const	2802dbf3c292	266fe52a8d5b	read	hostF		comment
-maarse-host/src/web.rs	Ws	1	type	db13b9883df3	bde8dcd2e16a	read	hostF		not needed
-maarse-host/src/web.rs	accept	1	function	57f9197be47b	680d0874fa64	read	hostF		comment
+maarse-host/src/web.rs	WARDRIVING_BODY_TIMEOUT	1	const	1d22a837a5a0	3bdef79fb2bd	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	WARDRIVING_CORS	1	const	15e63d4c1ea7	319f96750997	checked	hostF	checker-hostS	not needed
+maarse-host/src/web.rs	WARDRIVING_JS	1	const	2802dbf3c292	266fe52a8d5b	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	Ws	1	type	db13b9883df3	bde8dcd2e16a	checked	hostF	checker-hostS	not needed
+maarse-host/src/web.rs	accept	1	function	57f9197be47b	680d0874fa64	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	access_token	1	function	75ba4022cc70	453896356de6	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	allowed	1	function	e42db99089c8	5792366a97b3	read	hostF		comment
-maarse-host/src/web.rs	api	1	function	5dde159cfa75	4dd50588e67d	read	hostF		comment
-maarse-host/src/web.rs	bearer	1	function	b5c2482087ce	9940bef8d426	read	hostF		comment
-maarse-host/src/web.rs	ct_eq	1	function	eef835d72f5e	554f32803598	read	hostF		comment
-maarse-host/src/web.rs	discard_rest	1	function	b9858d3866f3	cfcc20fb7afd	read	hostF		comment
+maarse-host/src/web.rs	allowed	1	function	e42db99089c8	5792366a97b3	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	api	1	function	5dde159cfa75	4dd50588e67d	listed	hostF	checker-hostS	comment	false: The client web server's `/api/` routes; all but the preflight and pairing enrolm (line 1195)
+maarse-host/src/web.rs	bearer	1	function	b5c2482087ce	9940bef8d426	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	ct_eq	1	function	eef835d72f5e	554f32803598	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	discard_rest	1	function	b9858d3866f3	cfcc20fb7afd	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	give_back	1	function	1cccd3298d02	4b8ddbf29ca1	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	handle	1	function	5a22a17f9fb0	f30598494f36	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	header	1	function	c111dabe05c4	94d443e650d4	read	hostF		comment
-maarse-host/src/web.rs	header_list	1	function	ed1bbb42be7c	06749cdf1ddc	read	hostF		comment
+maarse-host/src/web.rs	header	1	function	c111dabe05c4	94d443e650d4	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	header_list	1	function	ed1bbb42be7c	06749cdf1ddc	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	http	1	function	cd925d8d8522	5e0535dae975	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	impl Drop for ConnectionSlot	1	type	ad17b0b65f19	c352faad74ee	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	impl Drop for MeshSlot	1	type	f46692ea1ab3	9556f8d5a37d	checked	hostF	checker-hostS	not needed
@@ -5143,16 +5143,16 @@ maarse-host/src/web.rs	impl Read for UpgradeStream	1	type	1e55a1e71a35	a8062d76f
 maarse-host/src/web.rs	impl Slots	1	type	c29525228cb5	bd0f2b580a9f	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	impl Write for Until	1	type	24c85375c016	e0eb8265d657	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	impl Write for UpgradeStream	1	type	487e51c5891a	17a1194f6c70	checked	hostF	checker-hostS	not needed
-maarse-host/src/web.rs	legacy_token	1	function	6a54b24c96e0	998718fe0c35	read	hostF		comment
-maarse-host/src/web.rs	local_authority	1	function	7bf18262a9d1	63e215b754cf	read	hostF		comment
+maarse-host/src/web.rs	legacy_token	1	function	6a54b24c96e0	998718fe0c35	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	local_authority	1	function	7bf18262a9d1	63e215b754cf	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	local_ip	1	function	5d23d5793e1b	75f425aaff7f	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	mesh_session	1	function	556617f5c3a1	2734582fcb54	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	optional_gateway_id	1	function	be1443ed70b0	3b34b0780c1d	read	hostF		comment
+maarse-host/src/web.rs	optional_gateway_id	1	function	be1443ed70b0	3b34b0780c1d	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	read_head	1	function	a867eea93d27	5de5ab9a4921	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	readonly_note	1	function	10a98faa5c6d	a1e4d5736b11	read	hostF		comment
-maarse-host/src/web.rs	refuse_large_body	1	function	780d0de08ad0	fadb360b37d8	read	hostF		comment
-maarse-host/src/web.rs	reply	1	function	5fd6a432d761	5a4eef936845	read	hostF		comment
-maarse-host/src/web.rs	request_body	1	function	cab475333a34	46b4ea0d5368	read	hostF		comment
+maarse-host/src/web.rs	readonly_note	1	function	10a98faa5c6d	a1e4d5736b11	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	refuse_large_body	1	function	780d0de08ad0	fadb360b37d8	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	reply	1	function	5fd6a432d761	5a4eef936845	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	request_body	1	function	cab475333a34	46b4ea0d5368	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	security_tests	1	module	8b8f5aa67e9f	972376fa67a3	read	hostF		not needed	Test helpers and cases
 maarse-host/src/web.rs	security_tests::PW	1	const	0920460dfe79	93e05079b8c8	read	hostF		not needed	Test: PW
 maarse-host/src/web.rs	security_tests::f2_a_trickling_meshcore_session_ends_at_its_deadline	1	function	a0a90380bfec	2b59a4ff3420	read	hostF		not needed	Test: fN a trickling meshcore session ends at its deadline
@@ -5162,20 +5162,20 @@ maarse-host/src/web.rs	security_tests::f5_the_plain_origin_changes_nothing_behin
 maarse-host/src/web.rs	security_tests::f7a_the_trail_needs_the_same_connection_as_a_password_and_searches_take_turns	1	function	5fbedae398fb	d359b12b738a	read	hostF		not needed	Test: fNa the trail needs the same connection as a password and searches take turns
 maarse-host/src/web.rs	security_tests::get	1	function	8b6b40736ed9	8571c1e17650	read	hostF		not needed	Test: get
 maarse-host/src/web.rs	security_tests::h1_a_viewer_cannot_read_a_gateway_token	1	function	6f720a1ea363	65ab8241a2fd	read	hostF		not needed	Test: hN a viewer cannot read a gateway token
-maarse-host/src/web.rs	security_tests::l9_the_dashboard_page_has_a_content_security_policy	1	function	6dda34d47a02	b182632ccdf0	read	hostF		not needed	Test: lN the dashboard page has a content security policy
+maarse-host/src/web.rs	security_tests::l9_the_dashboard_page_has_a_content_security_policy	1	function	6dda34d47a02	b182632ccdf0	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	security_tests::m6_changes_are_logged_with_the_client_address	1	function	0f8ba44d6f3a	0d762500d06e	read	hostF		not needed	Test: mN changes are logged with the client address
 maarse-host/src/web.rs	security_tests::m8_view_rights_show_shortened_addresses_and_no_admin_events	1	function	4188954366da	b775f8dc2da2	read	hostF		not needed	Test: mN view rights show shortened addresses and no admin events
 maarse-host/src/web.rs	security_tests::m9_one_address_cannot_fill_the_server	1	function	f828a0b13897	e6406b582c83	read	hostF		not needed	Test: mN one address cannot fill the server
 maarse-host/src/web.rs	security_tests::request	1	function	e925c535ae7a	67cf08ab6e96	read	hostF		not needed	Test: request
 maarse-host/src/web.rs	security_tests::session	1	function	2a0fa4f75da5	acc489960097	read	hostF		not needed	Test: session
 maarse-host/src/web.rs	security_tests::setup	1	function	c08415c9c9a2	5a2b067819dc	read	hostF		not needed	Test: setup
-maarse-host/src/web.rs	send	1	function	26e4d84244ee	bf3a0a8b784c	read	hostF		comment
+maarse-host/src/web.rs	send	1	function	26e4d84244ee	bf3a0a8b784c	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	serve_one_for_test	1	function	4f510af85a12	47720ca1cb62	read	hostF		not needed	Test: serve one for test
-maarse-host/src/web.rs	server_http	1	function	a2c91bab8c4c	6e1c1fee64c9	read	hostF		comment
-maarse-host/src/web.rs	server_page	1	function	d0578d80f456	157f13e63f18	read	hostF		comment
-maarse-host/src/web.rs	service_worker	1	function	394e5169b3cc	efe32ada01c0	read	hostF		comment
+maarse-host/src/web.rs	server_http	1	function	a2c91bab8c4c	6e1c1fee64c9	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	server_page	1	function	d0578d80f456	157f13e63f18	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	service_worker	1	function	394e5169b3cc	efe32ada01c0	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	spawn	1	function	bb9e86f3229c	4568a88b3fb9	checked	hostF	checker-hostS	comment
-maarse-host/src/web.rs	status_line	1	function	29a9ccd1f38a	09d60c6465f4	read	hostF		comment
+maarse-host/src/web.rs	status_line	1	function	29a9ccd1f38a	09d60c6465f4	checked	hostF	checker-hostS	comment
 maarse-host/src/web.rs	tests	1	module	626d9545b7a4	972376fa67a3	read	hostF		not needed	Test helpers and cases
 maarse-host/src/web.rs	tests::a_damaged_access_key_is_replaced	1	function	efa0a4c9db86	d7d2babc4c04	read	hostF		not needed	Test: a damaged access key is replaced
 maarse-host/src/web.rs	tests::a_too_large_upload_gets_413_after_the_body_is_read	1	function	cfed7c914496	951079a1dd74	read	hostF		not needed	Test: a too large upload gets N after the body is read
@@ -5183,7 +5183,7 @@ maarse-host/src/web.rs	tests::admin_actions_need_a_login	1	function	87fe4c38e2b7
 maarse-host/src/web.rs	tests::dashboard_request	1	function	0b0e56956665	f3ac75edd037	read	hostF		not needed	Test: dashboard request
 maarse-host/src/web.rs	tests::forwarded_headers_are_read_together_so_the_proxys_own_comes_last	1	function	56674fdc1aab	9d8e420f9ed7	read	hostF		not needed	Test: forwarded headers are read together so the proxys own comes last
 maarse-host/src/web.rs	tests::gateway_firmware_routes_need_the_admin_login_and_the_same_origin	1	function	f935e2a8f267	b8389403e39d	read	hostF		not needed	Test: gateway firmware routes need the admin login and the same origin
-maarse-host/src/web.rs	tests::gateway_management_routes_need_the_admin_login	1	function	d9239a828588	3b92d6ceddff	read	hostF		not needed	Test: gateway management routes need the admin login
+maarse-host/src/web.rs	tests::gateway_management_routes_need_the_admin_login	1	function	d9239a828588	3b92d6ceddff	checked	hostF	checker-hostS	not needed
 maarse-host/src/web.rs	tests::request_parsing_preserves_body_and_handles_incomplete_uploads	1	function	2287f022efff	3da3e9179a63	read	hostF		not needed	Test: request parsing preserves body and handles incomplete uploads
 maarse-host/src/web.rs	tests::server_dashboard_serves_gateway_routes	1	function	672f5232680d	be933eeaf9f8	read	hostF		not needed	Test: server dashboard serves gateway routes
 maarse-host/src/web.rs	tests::the_dashboard_has_the_war_driving_page	1	function	1ef21eabc800	e2aff48d0cbd	read	hostF		not needed	Test: the dashboard has the war driving page
@@ -5192,6 +5192,6 @@ maarse-host/src/web.rs	tests::the_token_trail_routes_give_no_whole_address	1	fun
 maarse-host/src/web.rs	tests::the_trail_search_route_needs_the_admin_login	1	function	7bb7ac08d152	2efd7e033c90	read	hostF		not needed	Test: the trail search route needs the admin login
 maarse-host/src/web.rs	tests::tokenless_authorities_identify_the_local_listener	1	function	425ef2fd01cb	a1879ae57cfe	read	hostF		not needed	Test: tokenless authorities identify the local listener
 maarse-host/src/web.rs	tests::war_driving_requests_have_their_own_cors_and_body_limit	1	function	2a4e78067eb5	ed1ca19692d4	read	hostF		not needed	Test: war driving requests have their own cors and body limit
-maarse-host/src/web.rs	url_decode	1	function	dc4de27b94ca	40eac1a493cf	read	hostF		comment
-maarse-host/src/web.rs	wardriving_http	1	function	7225880fa221	74b72fb08b6c	read	hostF		comment
-maarse-host/src/web.rs	websocket	1	function	815ec12bc979	b47eb7ca5fb2	read	hostF		comment
+maarse-host/src/web.rs	url_decode	1	function	dc4de27b94ca	40eac1a493cf	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	wardriving_http	1	function	7225880fa221	74b72fb08b6c	checked	hostF	checker-hostS	comment
+maarse-host/src/web.rs	websocket	1	function	815ec12bc979	b47eb7ca5fb2	checked	hostF	checker-hostS	comment
