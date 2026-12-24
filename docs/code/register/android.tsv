@@ -3766,304 +3766,304 @@ android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	reply	1	function	427
 android/app/src/main/java/dk/maarse/app/ui/RepeaterAdmin.kt	tools	1	const	f6e0dd5c6f2b	8883c9c71f8b	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterBatch.kt	<top>	1	top	54098d03e278	c6e94770ab59	checked	andC	checker-andF	not needed
 android/app/src/main/java/dk/maarse/app/ui/RepeaterBatch.kt	RepeaterBatchPage	1	function	b3bd2b2c7f60	0bafffc30e8b	checked	andC	checker-andF	comment
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	<top>	1	top	e527a478899b	7445c6c6a3d4	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	RepeaterItem	1	type	a9d88f0d52fa	7e198a8ba4ab	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	RepeaterRow	1	function	834051c8cca6	f693962f800a	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	RepeatersPage	1	function	b8e284a76802	ba953a992223	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	accessWords	1	function	d9dd34273fa5	5390e95d3f64	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	heardAgo	1	function	e6298df8d124	ac032cad6d29	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	recentNoise	1	function	c6fe33c065e2	d7c81aa45ced	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	repeaterItems	1	function	681bce4c5da8	8c505c25bbc0	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	repeaterOrder	1	const	6dab7f2b326e	7e74cb0d0039	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	repeaterSub	1	function	468360ce32d0	d3fd5ea6a72e	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	<top>	1	top	9e7ab179ba2e	d3f3d6853095	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	EmptyScene	1	function	b730ca98831b	6b454254ef49	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	Scene	1	type	fcce632ef1b4	efb067fd3b7b	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	SceneArt	1	function	602a9dddcfcf	2ea2765e650e	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	SceneArt::bar	1	function	aa9b3232bb52	45e955477c67	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	SceneArt::bubble	1	function	f46cad1c5d35	ac760ecd7e2c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	arc	1	function	899edeee6555	12f387f2ec24	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	<top>	1	top	7c249819b82e	36f5fbe09664	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	STEPS	1	const	6fecd9e24da0	d58c493a02c8	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart	1	function	a1819096054a	5064123e8ffe	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart::nearest	1	function	34d1f9dd6092	7a568a249e70	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart::timeAt	1	function	425b39a986a8	92b758e14aba	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart::x	1	function	730b6ee98fbb	bfc111e7d0c1	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart::y	1	function	98c9c2fad4e4	c51e5c2a89a4	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	tickText	1	function	29f617901334	902cd9680836	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	timeTicks	1	function	2d645612db8f	409f7821b604	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	valueTicks	1	function	d8f3f61ed14d	bfcbf1361645	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	whenText	1	function	5c4d1680b953	fa36b164a5ce	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	<top>	1	top	503abd10698e	8a392c20e7be	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	<top>	2	top	b868fa6a3f7f	e3b0c44298fc	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage	1	function	c39ade0f5c61	8de4b2b9c914	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::Items	1	function	06c952c2eba7	559a62f4f4fc	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::grp	1	function	2a6e5e758850	80bc6755bd5f	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::matches	1	function	b012c35d68a9	6a11f7e3ea40	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::sub	1	function	cbbb42a7f326	74ec97e9f738	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::tag	1	function	2513d4c94a47	8af44c49f0f3	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::usable	1	function	21bfb12ed44c	79dc4b0b3a5d	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::why	1	function	65791c0eb3f1	bfcc52485a43	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AreaChartCard	1	function	5806cbf41015	5b09eb201beb	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AreaChartCard::stat	1	function	0cdff6f44e4c	ee4485a3f118	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	CalibrateDialog	1	function	2f9d7f670bde	ccf20c51816d	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ChannelCard	1	function	74e3d5e8dd13	230000bb490f	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Chip	1	function	fb8c04434fee	638a25b728fd	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	CustomSensorDialog	1	function	1b4ee49ea81b	c30eec9e164a	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	CustomSensorDialog::field	1	function	d172b7e26f18	77fecca29af9	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	FitBar	1	function	afd88ed22b45	d7a57b5750fe	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	FullPage	1	function	70184acc8bd9	78a5f6cf115d	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	I2C_TYPES	1	const	b3958f6ac2ef	c5d102ab107d	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Kw	1	function	8b6e85bf6726	531a8c09fa19	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	LineChart	1	function	e6402eac1db4	0b63596838ad	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	LineChart::x	1	function	b5ad44bf4b12	0f29dfc2e0f2	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	LineChart::y	1	function	c16c363b575f	e3a76a27077e	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Meter	1	function	7eeec5e8d43c	2d96dfe865cb	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	NumberDialog	1	function	f8fa4b75731a	1f95b7ffed96	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	OPS	1	const	70643f42beab	77c0155182fa	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	OutputsPage	1	function	5da6e1d1208f	4449ad9b30bb	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	OwnersPage	1	function	181ffaa74a1f	1345b0e27098	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	PickDialog	1	function	07af06283817	a682068337fd	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	QuietDialog	1	function	0044dedcb984	016e257d70b3	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	RulesStep	1	function	b7143f0b287f	e79b4a177406	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SCard	1	function	97f92d6e2fce	a04a03230dd8	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SGroup	1	function	84bf60890c4f	3df53f56b3db	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	STitle	1	function	80722d33045e	194868060069	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SendStatusLine	1	function	2dca3da78aef	b678e07b18d5	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorAlarmsScreen	1	function	7f2ce650d520	73becc184eb8	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorCard	1	function	8d46613dd0f9	f05b6871073a	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorDesignScreen	1	function	5f44a565d6b1	10c32706f33f	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorDetailScreen	1	function	f9beb5044ac7	903259840d21	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorOutputsScreen	1	function	04adbd7340b0	7b27f118308e	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorOwnersScreen	1	function	ef89a85c6382	edf56c42b616	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorPowerStep	1	function	a95c894ff880	4ccfc879e462	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorRuleScreen	1	function	a3a86aacddee	e0f2c7aed052	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorRuleScreen::set	1	function	c3208c37fba4	c8c8ef4c0bd0	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorSendScreen	1	function	8c33a8a0b22c	0b7d59118b79	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorStartScreen	1	function	c07c14423ad4	d1ad6bb0c247	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorSummary	1	function	a4368dbc9146	ed7a2bf68167	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorUsbScreen	1	function	94a8266a4668	aff612c19b9b	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsEmpty	1	function	58ec2fc743b1	ad6d411639ec	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav	1	type	b7163062361d	9af874923177	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::filter	1	const	2051010434f4	b4ed66c85f83	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::mains	1	const	d34fc08ad4c7	077da77e44f4	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::powerDone	1	const	f6454c49f832	339feee81365	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::step	1	const	1a9596c5fae7	4326f8b9322d	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::stepFor	1	const	5e6f648d56c9	2626806250e9	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::usb	1	const	a91c6cc5d251	339feee81365	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsPanel	1	function	549939ccd24f	3ffefbe805fc	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SetupStep	1	function	08529280c32e	72b8ad82a5ae	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SourceExtras	1	function	7eb1cec3b238	028d28950a61	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Spark	1	function	03528750bca2	4c154113608b	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	StatePill	1	function	960040c4f60d	74742cd38d42	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Stepper	1	function	38f639a71840	94b383bd2529	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	TestAndSendBody	1	function	555b7816ce48	a2bc2d87bcc8	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	TextDialog	1	function	ce25bfb63639	c7e128bb8b00	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ThresholdSheet	1	function	c51faf6f602b	1e881372f297	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ThresholdSheet::snap	1	function	7ddd58900252	d1c0dccc975b	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	addSensor	1	function	a6e3aa794c6c	4847ef913bc8	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	addSensor::add	1	function	ef8a662434f2	ad3441a88a59	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ago	1	function	408b6ae6e060	038dad27ebd4	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	fmt	1	function	9b25890bd1c0	3d768fa43bfa	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	fmtU	1	function	e8495a27ada0	4d514d9edc44	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	freeAnalog	1	function	626128f27777	52bc1be50357	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	freePins	1	function	46ed07343149	da61d0333376	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	hex	1	function	b2ecab7422b7	0a7e129348db	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	inputText	1	function	fb8e41134cc7	dda384b5fe96	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	midName	1	function	6039997a2733	631814cb16f7	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	nextChan	1	function	8f43da936a11	5d885a46f5e5	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	objs	1	function	9aa105ba4e15	a49ba86492e0	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	onTimes	1	function	0846510eedbc	ae2d143f6adf	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	onTimes::label	1	function	f54e1db89d39	6ffb0131563a	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	outputs	1	function	7310954942c6	01ee4d35a1a8	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	outputsSummary	1	function	d0451671d2f6	75e1cfcb1774	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	readable	1	function	351fae81fd56	585449ffee5b	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ruleSummary	1	function	591eacaf6f77	93709b0d68b1	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	sendNow	1	function	cbb634615f6c	8bc085ad18e4	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	sensorLabel	1	function	43a5bdf02459	e0f84e778b94	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	srcName	1	function	0468588a5e63	d5ad903e9bb7	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	templateIcon	1	function	577e41168afb	1b57024098f6	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	unitOf	1	function	983f0efa0df9	999c09c7ccbd	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	wantsUsb	1	function	1a9c6fa141ea	8748b81e7a05	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	<top>	1	top	568728c4cfa9	e7b4da8a4e48	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	<top>	2	top	05de3ec7f208	e3b0c44298fc	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	APRS_DETAILS	1	const	8159a5c9cc6b	17f6bf482d0f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	AdminSection	1	function	6333df45d5da	9983e89c3d09	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	AppSection	1	function	7c45b0265b3b	10a209693ff2	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	AtakSection	1	function	f5e7fea99e29	71426583bc34	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BackgroundRow	1	function	0f732e8d8e63	777049c10a9f	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BleCodeCard	1	function	b0fbf6d83566	d2f369f0e258	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BlePicker	1	function	425ce61572db	8f2fd5703d21	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BlePicker::onScanResult	1	function	e55d180b17bb	ce09ec7a02dd	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BleSection	1	function	aea0eb399f18	be047f28f140	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeFields	1	function	3c964dbcbddd	d54f0ed4caad	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeInput	1	type	d90c54011a7e	29d61a348fcc	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeInput::value	1	function	57836da1b1cb	3018b563410d	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	Field	1	type	2f8a36ffeca2	d1a771fcc87e	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HOST_FIELDS	1	const	815902ce13e5	cedf96f80efb	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HOST_ROLES	1	const	479818d1b59a	122ff442904d	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection	1	function	0b2689a16a87	633634367c97	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::arranged	1	function	33df8ea66f24	d0cb84f9fa1c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::arranged::field	1	function	c72abf7a7105	963b3f553d03	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::keep	1	function	bd0708f99d35	26e16032195c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::set	1	function	8dfdada08bec	1adcea08a69e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	Kind	1	type	8afb87bc77e5	48cd1f5253cc	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	LanguageRow	1	function	8599caa6c5a9	d3358a94bf96	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	NodeSection	1	function	840b96689b88	13d86e58ece0	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	NodeSection::save	1	function	91444cefc233	6dd5f4451702	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	OwnCodeDialog	1	function	f1b3e8fdcbaa	b8bff617e09b	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	PairingFailedDialog	1	function	1fa52ab59dd8	54b79ebfa522	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	SATELLITE_DETAILS	1	const	3bf07f7af7e6	6146b4034aaf	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	SERVER_FIELDS	1	const	185eb78906bf	d4d48bac6a71	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	ServerPanel	1	function	6b7def16874d	6d60b8f8b858	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	SiteCard	1	function	23ca2d1ebf86	bd430d408b8f	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	autoNow	1	function	c649b26c4af0	1347f423e051	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	blePerms	1	function	84bb60d37e6f	8e68fe086da9	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	gatewayConnected	1	function	a721bc75a21c	f9ee14f885d8	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	gatewayFields	1	function	1c3dd7446c7d	c8e59ce7d8f0	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	gatewayOn	1	function	431a20082a09	b8e721112e3b	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	gatewayStatus	1	function	2d68373db757	8939aaad7d63	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	hasPerms	1	function	b42750aa8c22	dc9763d94c7c	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	hostFlag	1	function	5231c8cea795	8e6444caa3ee	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	hostRole	1	function	bb586d735989	c3ca9116dfb4	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	languageOptions	1	function	9977b70bad34	c62c7d82b808	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	parseSettings	1	function	6d0df940cd85	91e4efd51597	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	roleSummary	1	function	c9d88935e36b	99fd399ee182	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	setHostFlags	1	function	60bd25edd4e8	117b178025a9	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Settings.kt	setHostRole	1	function	6dcf345f463e	67586ba52270	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	<top>	1	top	3bb5de948a00	3658512687a9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	AdminRow	1	type	9144964feb59	60e85f5ece3c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	DenmarkMap	1	function	78892a1fe6aa	4bc34920312f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide	1	type	d2f8dff30c0a	4b71decf7cf0	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::codeState	1	function	aa04b6dfc801	fcd1b8f3fdeb	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::gainV	1	function	85524911c320	81f96138920a	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::has	1	function	469fb83277d5	d0ae07ea20e3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::htV	1	function	eb5c030609b2	617d2ec60160	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::latV	1	function	16a399314672	0a4efe980578	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::linkOffer	1	function	ec7367dc0002	244123eb986a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::lonV	1	function	4bdea084279b	a9f659e010d9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::mastOk	1	function	180597e0a967	39fcd9edc7e5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::need	1	function	95a18e369e8f	877802e261e5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::ownerText	1	function	6e94d62a9617	8acd195b8f06	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::placeOk	1	function	58b800873676	8e23f1f11525	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::placeSet	1	function	5f443a30cc71	87cc53d32e8e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	GuideRequest	1	type	bad81db1bbb8	e3b0c44298fc	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	GuideRequest::pending	1	const	57203c13970f	d8cdef56f7b2	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Item	1	type	6b16ce0c2c7b	c78ce1e3ba19	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MAP_LAT0	1	const	3e4839a64414	f7b0e63a8d8f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MAP_LAT1	1	const	7bd2c8292ef0	297407e0e627	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MAP_LON0	1	const	1db501cb355b	94c2073b861c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MAP_LON1	1	const	6668ab513d8d	9661841f232e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MapFit	1	type	cfd2106404b5	90a9f92f1dc4	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MapFit::latLon	1	function	16fdcea580b8	35267e63bf26	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MapFit::xy	1	function	d6e2f8ee5e5c	6dd94ea8a526	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	OwnerStep	1	function	8c4aef5a3dbd	24286c434da6	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	PHASES	1	const	de99280fac93	9c7921e7e223	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	PlaceMap	1	function	956a74250886	de3e5cfe660d	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	PlaceMap::fmt	1	function	5f5cdbd2fdcc	2ac1ab29ac18	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	PlaceStep	1	function	c698d79293c3	436efcb0b43e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Plan	1	type	3b828ac3ecd0	ccc2c50b29d2	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	REGION_NAMES	1	const	6b65f7b5e98c	fb96561c074e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	RegionStep	1	function	d7b2d508c1bf	5e42c2ad243c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SetupGuide	1	function	cac823a5c2cd	9ebafb68d260	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SetupGuide::nextStep	1	function	0fea6b3ee50c	fe83812f4eb3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SetupGuideDialog	1	function	3faf7c545772	b6c0b72579df	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgBig	1	function	b66f74bb29b7	d2ef17f6fa40	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgChecks	1	function	4660e270711f	6653ce7fd266	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgChips	1	function	158ccf95b5ba	01bd94032542	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgHeading	1	function	635222cab1e5	f08ee17889cb	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgHint	1	function	5836e2db0be1	3c391013df69	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgLive	1	function	5327d3beed3c	eee413ec9145	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgNote	1	function	22da1163bdbd	8cb9595b60c3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgOption	1	function	7404ce4d68a9	85281347107a	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgSummary	1	function	0717cfe4e229	48abc0117205	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Step	1	type	d55c8ebd4e88	2c2886a23597	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	WifiStep	1	function	330bd9c1fd54	a4f7bede3d29	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	WifiStep::scan	1	function	ad2160da87e5	9450ab425403	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	adminRows	1	function	5753e21020e2	8a7e89a88bf9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	adminText	1	function	b8682f763d9b	05ab3bb32921	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	check	1	function	db012ea3caa0	6da08f679638	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	guideLinkOffers	1	function	debf632ea0c9	59d8821b3f3a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	placeText	1	function	683850642968	8ab24cd962c9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	planOf	1	function	a9560ce07e2a	db863ef5586f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	regionTitle	1	function	856f7ecc0d05	62678da1862c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	runSetup	1	function	2cbaaf5e318f	e67ba9f69bf2	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	runSetup::fail	1	function	9fc61bb9ac9e	31aa03f7578b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	runSetup::run	1	function	8cd8373fefca	665d18e44c8e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	runSetup::send	1	function	fcbea2de0037	8b832f7fcbf2	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	seenSince	1	function	9b0442783a47	a85857e30cab	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/ShareAppPage.kt	<top>	1	top	6224da5e3ca9	bdb799f4de10	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/ShareAppPage.kt	ShareAppPage	1	function	41a2c6961a75	dab2e6f5c67a	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	<top>	1	top	791d0d279259	43d38ecace9a	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesNav	1	type	938b1f1fa98f	9af874923177	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesNav::empty	1	const	937db88774c0	339feee81365	read	andC		comment
-android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesNav::newPage	1	const	e3cfa5158169	339feee81365	read	andC		not needed
-android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesPage	1	function	ca11532d4ef0	a63033bdbb10	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesPage::report	1	function	cabf7c1c84d4	8defa7516dc7	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	<top>	1	top	439eb4d45950	a1dfee70baad	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	<top>	2	top	5761588faaec	e3b0c44298fc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	AppShell	1	function	79a93f030f92	caba9f5e93c5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	AppShell::answer	1	function	b0911a650b25	0835b3c98279	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	BottomBar	1	function	c7aafc41f637	fd511f4a996e	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	ConnectNav	1	type	cb92084314b1	e3b0c44298fc	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	ConnectNav::open	1	const	3a5fb97f716d	8c2b9ec0076e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	FlowContent	1	function	f9251817c54f	dca93640fa7c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	FullPage	1	function	d70666c683fc	56e9eb064e54	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	GuideId	1	type	1905ff3f4881	91f2e7ce58cd	read	reader-andD		comment
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	<top>	1	top	e527a478899b	7445c6c6a3d4	listed	andC	checker-andG	not needed	not shown: Package, imports and the note on where the Repeaters page sits. (line 1)
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	RepeaterItem	1	type	a9d88f0d52fa	7e198a8ba4ab	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	RepeaterRow	1	function	834051c8cca6	f693962f800a	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	RepeatersPage	1	function	b8e284a76802	ba953a992223	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	accessWords	1	function	d9dd34273fa5	5390e95d3f64	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	heardAgo	1	function	e6298df8d124	ac032cad6d29	listed	andC	checker-andG	comment	not shown: "5 min ago" in the person's language (agoText gives English for logs). (line 193)
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	recentNoise	1	function	c6fe33c065e2	d7c81aa45ced	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	repeaterItems	1	function	681bce4c5da8	8c505c25bbc0	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	repeaterOrder	1	const	6dab7f2b326e	7e74cb0d0039	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/RepeatersUi.kt	repeaterSub	1	function	468360ce32d0	d3fd5ea6a72e	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	<top>	1	top	9e7ab179ba2e	d3f3d6853095	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	EmptyScene	1	function	b730ca98831b	6b454254ef49	listed	reader-andD	checker-andG	comment	false: The first-time empty state of something that has to be set up uses the button "S (line 200)
+android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	Scene	1	type	fcce632ef1b4	efb067fd3b7b	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	SceneArt	1	function	602a9dddcfcf	2ea2765e650e	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	SceneArt::bar	1	function	aa9b3232bb52	45e955477c67	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	SceneArt::bubble	1	function	f46cad1c5d35	ac760ecd7e2c	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Scenes.kt	arc	1	function	899edeee6555	12f387f2ec24	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	<top>	1	top	7c249819b82e	36f5fbe09664	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	STEPS	1	const	6fecd9e24da0	d58c493a02c8	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart	1	function	a1819096054a	5064123e8ffe	listed	reader-andD	checker-andG	comment	false: `points` are (seconds since 1970, value); `from`/`to` are the whole period; `fmt (line 72); false: It returns: return@Canvas when there are no readings (line 124)
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart::nearest	1	function	34d1f9dd6092	7a568a249e70	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart::timeAt	1	function	425b39a986a8	92b758e14aba	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart::x	1	function	730b6ee98fbb	bfc111e7d0c1	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	SensorHistoryChart::y	1	function	98c9c2fad4e4	c51e5c2a89a4	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	tickText	1	function	29f617901334	902cd9680836	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	timeTicks	1	function	2d645612db8f	409f7821b604	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	valueTicks	1	function	d8f3f61ed14d	bfcbf1361645	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorChart.kt	whenText	1	function	5c4d1680b953	fa36b164a5ce	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	<top>	1	top	503abd10698e	8a392c20e7be	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	<top>	2	top	b868fa6a3f7f	e3b0c44298fc	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage	1	function	c39ade0f5c61	8de4b2b9c914	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::Items	1	function	06c952c2eba7	559a62f4f4fc	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::grp	1	function	2a6e5e758850	80bc6755bd5f	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::matches	1	function	b012c35d68a9	6a11f7e3ea40	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::sub	1	function	cbbb42a7f326	74ec97e9f738	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::tag	1	function	2513d4c94a47	8af44c49f0f3	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::usable	1	function	21bfb12ed44c	79dc4b0b3a5d	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AddSensorPage::why	1	function	65791c0eb3f1	bfcc52485a43	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AreaChartCard	1	function	5806cbf41015	5b09eb201beb	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	AreaChartCard::stat	1	function	0cdff6f44e4c	ee4485a3f118	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	CalibrateDialog	1	function	2f9d7f670bde	ccf20c51816d	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ChannelCard	1	function	74e3d5e8dd13	230000bb490f	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Chip	1	function	fb8c04434fee	638a25b728fd	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	CustomSensorDialog	1	function	1b4ee49ea81b	c30eec9e164a	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	CustomSensorDialog::field	1	function	d172b7e26f18	77fecca29af9	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	FitBar	1	function	afd88ed22b45	d7a57b5750fe	listed	andC	checker-andG	comment	false: "✓ Fits on the sensor" with the numbers; always visible at the bottom of the des (line 964)
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	FullPage	1	function	70184acc8bd9	78a5f6cf115d	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	I2C_TYPES	1	const	b3958f6ac2ef	c5d102ab107d	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Kw	1	function	8b6e85bf6726	531a8c09fa19	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	LineChart	1	function	e6402eac1db4	0b63596838ad	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	LineChart::x	1	function	b5ad44bf4b12	0f29dfc2e0f2	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	LineChart::y	1	function	c16c363b575f	e3a76a27077e	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Meter	1	function	7eeec5e8d43c	2d96dfe865cb	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	NumberDialog	1	function	f8fa4b75731a	1f95b7ffed96	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	OPS	1	const	70643f42beab	77c0155182fa	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	OutputsPage	1	function	5da6e1d1208f	4449ad9b30bb	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	OwnersPage	1	function	181ffaa74a1f	1345b0e27098	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	PickDialog	1	function	07af06283817	a682068337fd	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	QuietDialog	1	function	0044dedcb984	016e257d70b3	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	RulesStep	1	function	b7143f0b287f	e79b4a177406	listed	andC	checker-andG	comment	false: Step 2: the rules as sentences, the host's "went quiet" rule, templates and the  (line 1154)
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SCard	1	function	97f92d6e2fce	a04a03230dd8	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SGroup	1	function	84bf60890c4f	3df53f56b3db	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	STitle	1	function	80722d33045e	194868060069	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SendStatusLine	1	function	2dca3da78aef	b678e07b18d5	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorAlarmsScreen	1	function	7f2ce650d520	73becc184eb8	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorCard	1	function	8d46613dd0f9	f05b6871073a	listed	andC	checker-andG	not needed	false: One sensor as a card: name, state and age, the leading value, the alarm or quiet (line 376)
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorDesignScreen	1	function	5f44a565d6b1	10c32706f33f	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorDetailScreen	1	function	f9beb5044ac7	903259840d21	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorOutputsScreen	1	function	04adbd7340b0	7b27f118308e	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorOwnersScreen	1	function	ef89a85c6382	edf56c42b616	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorPowerStep	1	function	a95c894ff880	4ccfc879e462	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorRuleScreen	1	function	a3a86aacddee	e0f2c7aed052	listed	andC	checker-andG	not needed	false: The page of one rule: its trigger, what it compares and what it then does, each  (line 1632)
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorRuleScreen::set	1	function	c3208c37fba4	c8c8ef4c0bd0	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorSendScreen	1	function	8c33a8a0b22c	0b7d59118b79	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorStartScreen	1	function	c07c14423ad4	d1ad6bb0c247	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorSummary	1	function	a4368dbc9146	ed7a2bf68167	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorUsbScreen	1	function	94a8266a4668	aff612c19b9b	listed	andC	checker-andG	comment	not shown: The claim is the same as the computer does (see [SensorUsbClaim]); the radio the (line 874)
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsEmpty	1	function	58ec2fc743b1	ad6d411639ec	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav	1	type	b7163062361d	9af874923177	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::filter	1	const	2051010434f4	b4ed66c85f83	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::mains	1	const	d34fc08ad4c7	077da77e44f4	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::powerDone	1	const	f6454c49f832	339feee81365	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::step	1	const	1a9596c5fae7	4326f8b9322d	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::stepFor	1	const	5e6f648d56c9	2626806250e9	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsNav::usb	1	const	a91c6cc5d251	339feee81365	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SensorsPanel	1	function	549939ccd24f	3ffefbe805fc	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SetupStep	1	function	08529280c32e	72b8ad82a5ae	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	SourceExtras	1	function	7eb1cec3b238	028d28950a61	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Spark	1	function	03528750bca2	4c154113608b	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	StatePill	1	function	960040c4f60d	74742cd38d42	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	Stepper	1	function	38f639a71840	94b383bd2529	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	TestAndSendBody	1	function	555b7816ce48	a2bc2d87bcc8	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	TextDialog	1	function	ce25bfb63639	c7e128bb8b00	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ThresholdSheet	1	function	c51faf6f602b	1e881372f297	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ThresholdSheet::snap	1	function	7ddd58900252	d1c0dccc975b	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	addSensor	1	function	a6e3aa794c6c	4847ef913bc8	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	addSensor::add	1	function	ef8a662434f2	ad3441a88a59	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ago	1	function	408b6ae6e060	038dad27ebd4	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	fmt	1	function	9b25890bd1c0	3d768fa43bfa	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	fmtU	1	function	e8495a27ada0	4d514d9edc44	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	freeAnalog	1	function	626128f27777	52bc1be50357	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	freePins	1	function	46ed07343149	da61d0333376	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	hex	1	function	b2ecab7422b7	0a7e129348db	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	inputText	1	function	fb8e41134cc7	dda384b5fe96	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	midName	1	function	6039997a2733	631814cb16f7	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	nextChan	1	function	8f43da936a11	5d885a46f5e5	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	objs	1	function	9aa105ba4e15	a49ba86492e0	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	onTimes	1	function	0846510eedbc	ae2d143f6adf	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	onTimes::label	1	function	f54e1db89d39	6ffb0131563a	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	outputs	1	function	7310954942c6	01ee4d35a1a8	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	outputsSummary	1	function	d0451671d2f6	75e1cfcb1774	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	readable	1	function	351fae81fd56	585449ffee5b	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	ruleSummary	1	function	591eacaf6f77	93709b0d68b1	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	sendNow	1	function	cbb634615f6c	8bc085ad18e4	listed	andC	checker-andG	comment	false: It can fail with: sends over radio or USB (line 942); false: It can fail with: sets the send status (line 945)
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	sensorLabel	1	function	43a5bdf02459	e0f84e778b94	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	srcName	1	function	0468588a5e63	d5ad903e9bb7	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	templateIcon	1	function	577e41168afb	1b57024098f6	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	unitOf	1	function	983f0efa0df9	999c09c7ccbd	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SensorsUi.kt	wantsUsb	1	function	1a9c6fa141ea	8748b81e7a05	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	<top>	1	top	568728c4cfa9	e7b4da8a4e48	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	<top>	2	top	05de3ec7f208	e3b0c44298fc	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	APRS_DETAILS	1	const	8159a5c9cc6b	17f6bf482d0f	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	AdminSection	1	function	6333df45d5da	9983e89c3d09	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	AppSection	1	function	7c45b0265b3b	10a209693ff2	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	AtakSection	1	function	f5e7fea99e29	71426583bc34	listed	reader-andD	checker-andG	comment	not shown: It lives in the app's own settings because it needs no radio connection. (line 755)
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BackgroundRow	1	function	0f732e8d8e63	777049c10a9f	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BleCodeCard	1	function	b0fbf6d83566	d2f369f0e258	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BlePicker	1	function	425ce61572db	8f2fd5703d21	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BlePicker::onScanResult	1	function	e55d180b17bb	ce09ec7a02dd	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	BleSection	1	function	aea0eb399f18	be047f28f140	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeFields	1	function	3c964dbcbddd	d54f0ed4caad	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeInput	1	type	d90c54011a7e	29d61a348fcc	listed	andC	checker-andG	comment	false: Two fields for a new Bluetooth code; `save` is called when both hold the same ac (line 304)
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	CodeInput::value	1	function	57836da1b1cb	3018b563410d	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	Field	1	type	2f8a36ffeca2	d1a771fcc87e	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HOST_FIELDS	1	const	815902ce13e5	cedf96f80efb	listed	reader-andD	checker-andG	not needed	false: The fields of the Internet and sharing settings page, in the order shown. (line 494)
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HOST_ROLES	1	const	479818d1b59a	122ff442904d	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection	1	function	0b2689a16a87	633634367c97	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::arranged	1	function	33df8ea66f24	d0cb84f9fa1c	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::arranged::field	1	function	c72abf7a7105	963b3f553d03	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::keep	1	function	bd0708f99d35	26e16032195c	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	HostSection::set	1	function	8dfdada08bec	1adcea08a69e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	Kind	1	type	8afb87bc77e5	48cd1f5253cc	listed	andC	checker-andG	comment	false: HEADING starts a group (label = title; flag is "" or the status key), MORE hides (line 470)
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	LanguageRow	1	function	8599caa6c5a9	d3358a94bf96	listed	reader-andD	checker-andG	comment	not shown: Language as a row of the Me screen: the current choice on the right, a menu to c (line 817)
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	NodeSection	1	function	840b96689b88	13d86e58ece0	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	NodeSection::save	1	function	91444cefc233	6dd5f4451702	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	OwnCodeDialog	1	function	f1b3e8fdcbaa	b8bff617e09b	listed	andC	checker-andG	comment	not shown: The radio does nothing else until then. (line 367)
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	PairingFailedDialog	1	function	1fa52ab59dd8	54b79ebfa522	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	SATELLITE_DETAILS	1	const	3bf07f7af7e6	6146b4034aaf	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	SERVER_FIELDS	1	const	185eb78906bf	d4d48bac6a71	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	ServerPanel	1	function	6b7def16874d	6d60b8f8b858	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	SiteCard	1	function	23ca2d1ebf86	bd430d408b8f	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	autoNow	1	function	c649b26c4af0	1347f423e051	listed	andC	checker-andG	comment	not shown: [now] is stat 8, sent only in role Auto. (line 434)
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	blePerms	1	function	84bb60d37e6f	8e68fe086da9	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	gatewayConnected	1	function	a721bc75a21c	f9ee14f885d8	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	gatewayFields	1	function	1c3dd7446c7d	c8e59ce7d8f0	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	gatewayOn	1	function	431a20082a09	b8e721112e3b	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	gatewayStatus	1	function	2d68373db757	8939aaad7d63	listed	reader-andD	checker-andG	comment	false: One plain sentence about a gateway, from the host's status (null = nothing to sa (line 714)
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	hasPerms	1	function	b42750aa8c22	dc9763d94c7c	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	hostFlag	1	function	5231c8cea795	8e6444caa3ee	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	hostRole	1	function	bb586d735989	c3ca9116dfb4	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	languageOptions	1	function	9977b70bad34	c62c7d82b808	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	parseSettings	1	function	6d0df940cd85	91e4efd51597	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	roleSummary	1	function	c9d88935e36b	99fd399ee182	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	setHostFlags	1	function	60bd25edd4e8	117b178025a9	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Settings.kt	setHostRole	1	function	6dcf345f463e	67586ba52270	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	<top>	1	top	3bb5de948a00	3658512687a9	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	AdminRow	1	type	9144964feb59	60e85f5ece3c	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	DenmarkMap	1	function	78892a1fe6aa	4bc34920312f	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide	1	type	d2f8dff30c0a	4b71decf7cf0	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::codeState	1	function	aa04b6dfc801	fcd1b8f3fdeb	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::gainV	1	function	85524911c320	81f96138920a	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::has	1	function	469fb83277d5	d0ae07ea20e3	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::htV	1	function	eb5c030609b2	617d2ec60160	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::latV	1	function	16a399314672	0a4efe980578	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::linkOffer	1	function	ec7367dc0002	244123eb986a	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::lonV	1	function	4bdea084279b	a9f659e010d9	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::mastOk	1	function	180597e0a967	39fcd9edc7e5	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::need	1	function	95a18e369e8f	877802e261e5	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::ownerText	1	function	6e94d62a9617	8acd195b8f06	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::placeOk	1	function	58b800873676	8e23f1f11525	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Guide::placeSet	1	function	5f443a30cc71	87cc53d32e8e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	GuideRequest	1	type	bad81db1bbb8	e3b0c44298fc	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	GuideRequest::pending	1	const	57203c13970f	d8cdef56f7b2	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Item	1	type	6b16ce0c2c7b	c78ce1e3ba19	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MAP_LAT0	1	const	3e4839a64414	f7b0e63a8d8f	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MAP_LAT1	1	const	7bd2c8292ef0	297407e0e627	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MAP_LON0	1	const	1db501cb355b	94c2073b861c	listed	reader-andD	checker-andG	comment	false: ---- the small map of Denmark: the region borders as an outline, a tap puts the  (line 625)
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MAP_LON1	1	const	6668ab513d8d	9661841f232e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MapFit	1	type	cfd2106404b5	90a9f92f1dc4	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MapFit::latLon	1	function	16fdcea580b8	35267e63bf26	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	MapFit::xy	1	function	d6e2f8ee5e5c	6dd94ea8a526	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	OwnerStep	1	function	8c4aef5a3dbd	24286c434da6	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	PHASES	1	const	de99280fac93	9c7921e7e223	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	PlaceMap	1	function	956a74250886	de3e5cfe660d	listed	reader-andD	checker-andG	comment	not shown: Pinch and double-tap zoom come with the map view; + and - buttons are added. (line 752)
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	PlaceMap::fmt	1	function	5f5cdbd2fdcc	2ac1ab29ac18	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	PlaceStep	1	function	c698d79293c3	436efcb0b43e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Plan	1	type	3b828ac3ecd0	ccc2c50b29d2	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	REGION_NAMES	1	const	6b65f7b5e98c	fb96561c074e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	RegionStep	1	function	d7b2d508c1bf	5e42c2ad243c	listed	reader-andD	checker-andG	not needed	false: The regions step: preselects the region of the chosen place until the person tou (line 509)
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SetupGuide	1	function	cac823a5c2cd	9ebafb68d260	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SetupGuide::nextStep	1	function	0fea6b3ee50c	fe83812f4eb3	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SetupGuideDialog	1	function	3faf7c545772	b6c0b72579df	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgBig	1	function	b66f74bb29b7	d2ef17f6fa40	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgChecks	1	function	4660e270711f	6653ce7fd266	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgChips	1	function	158ccf95b5ba	01bd94032542	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgHeading	1	function	635222cab1e5	f08ee17889cb	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgHint	1	function	5836e2db0be1	3c391013df69	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgLive	1	function	5327d3beed3c	eee413ec9145	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgNote	1	function	22da1163bdbd	8cb9595b60c3	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgOption	1	function	7404ce4d68a9	85281347107a	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	SgSummary	1	function	0717cfe4e229	48abc0117205	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	Step	1	type	d55c8ebd4e88	2c2886a23597	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	WifiStep	1	function	330bd9c1fd54	a4f7bede3d29	listed	reader-andD	checker-andG	comment	false: Wi-Fi networks this phone sees (2.4 GHz first); empty without the location permi (line 589)
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	WifiStep::scan	1	function	ad2160da87e5	9450ab425403	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	adminRows	1	function	5753e21020e2	8a7e89a88bf9	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	adminText	1	function	b8682f763d9b	05ab3bb32921	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	check	1	function	db012ea3caa0	6da08f679638	listed	reader-andD	checker-andG	comment	false: Only answers that came after [t0] count. (line 827)
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	guideLinkOffers	1	function	debf632ea0c9	59d8821b3f3a	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	placeText	1	function	683850642968	8ab24cd962c9	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	planOf	1	function	a9560ce07e2a	db863ef5586f	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	regionTitle	1	function	856f7ecc0d05	62678da1862c	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	runSetup	1	function	2cbaaf5e318f	e67ba9f69bf2	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	runSetup::fail	1	function	9fc61bb9ac9e	31aa03f7578b	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	runSetup::run	1	function	8cd8373fefca	665d18e44c8e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	runSetup::send	1	function	fcbea2de0037	8b832f7fcbf2	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SetupGuide.kt	seenSince	1	function	9b0442783a47	a85857e30cab	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/ShareAppPage.kt	<top>	1	top	6224da5e3ca9	bdb799f4de10	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/ShareAppPage.kt	ShareAppPage	1	function	41a2c6961a75	dab2e6f5c67a	listed	andC	checker-andG	comment	false: Settings > This phone > Share Må:rse with another phone. (line 83)
+android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	<top>	1	top	791d0d279259	43d38ecace9a	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesNav	1	type	938b1f1fa98f	9af874923177	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesNav::empty	1	const	937db88774c0	339feee81365	checked	andC	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesNav::newPage	1	const	e3cfa5158169	339feee81365	checked	andC	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesPage	1	function	ca11532d4ef0	a63033bdbb10	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/SharePages.kt	SharePagesPage::report	1	function	cabf7c1c84d4	8defa7516dc7	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	<top>	1	top	439eb4d45950	a1dfee70baad	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	<top>	2	top	5761588faaec	e3b0c44298fc	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	AppShell	1	function	79a93f030f92	caba9f5e93c5	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	AppShell::answer	1	function	b0911a650b25	0835b3c98279	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	BottomBar	1	function	c7aafc41f637	fd511f4a996e	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	ConnectNav	1	type	cb92084314b1	e3b0c44298fc	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	ConnectNav::open	1	const	3a5fb97f716d	8c2b9ec0076e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	FlowContent	1	function	f9251817c54f	dca93640fa7c	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	FullPage	1	function	d70666c683fc	56e9eb064e54	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	GuideId	1	type	1905ff3f4881	91f2e7ce58cd	listed	reader-andD	checker-andG	comment	not shown: More move here with stage 4 of the migration plan. (line 103)
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Home	1	function	7f803e46bb8f	5a033da276c1	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	LIST_WIDTH	1	const	1a418095cc6d	d8280e299a13	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	McNodesContent	1	function	8585c5e249be	e0e840094f31	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	MeAvatar	1	function	09b5fcc0c5e9	8af6638b01d9	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	MePage	1	type	c0ec2a8f30f8	bdf97e8f839c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav	1	type	f8a73b91f372	808692798e09	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::back	1	function	73e7956610ad	2abd57244e42	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::clearChats	1	function	7b40631ad06c	e30ed8dffead	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::go	1	function	b1bb0f8d3649	dbefaf58af6c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::home	1	function	2149c2f43cc4	7ba0634503ce	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::restore	1	function	9792613df14d	2576d401de05	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::save	1	function	a4d9ab2169b0	63796d7f5490	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::select	1	function	b493c8382696	23fef9d0c4eb	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	PageNav	1	type	a75595d48a3b	e3b0c44298fc	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	PageNav::open	1	const	a9281096a852	5c9e5110bf8e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	PaneHint	1	function	9224e94b81e3	8b03925cda27	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Rail	1	function	63cc05c71212	b7c706d09b56	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen	1	type	8a52c2e0413a	80b4a2800990	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Chat	1	type	4ab749e1dcf7	61ebd7129b86	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::ChatSearch	1	type	8651fb046a8a	b560ef6b4496	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Contact	1	type	0eac3ad5ab2e	f3802b320f17	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Flow	1	type	deefe6303fdd	2a690d744671	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Home	1	type	d6b1847e0b1b	b560ef6b4496	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Manage	1	type	a2a8e103e3b4	f3802b320f17	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::McNodes	1	type	e72c69d8c093	06ec3f90e9e1	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Me	1	type	c873814af28f	b560ef6b4496	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Net	1	type	fa77156568a3	0eea8f627340	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Page	1	type	5daf81933360	5f47905b390b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Sensor	1	type	73e08f63d678	834661212279	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorAlarms	1	type	a36e583e6295	834661212279	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorDesign	1	type	32fe9e6d76ca	b560ef6b4496	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorOutputs	1	type	901f19b10e95	834661212279	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorOwners	1	type	4ff8cbdefa90	834661212279	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorRule	1	type	904b18a4a311	6ba931f0fd74	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorSend	1	type	83c880d69c56	b560ef6b4496	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorStart	1	type	9bd3f76b8624	b560ef6b4496	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Welcome	1	type	58be0be72052	b560ef6b4496	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::WelcomeAccount	1	type	b3b2457ce335	b560ef6b4496	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::WelcomeRadio	1	type	4c51daf56048	b560ef6b4496	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::WelcomeShare	1	type	2cd869158a49	b560ef6b4496	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	ScreenContent	1	function	3c9425824f66	74530b9ce4d8	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	SensorNav	1	type	228a1c944fac	e3b0c44298fc	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	SensorNav::open	1	const	8e66f99ccbf8	cebd75b2027d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	SubPage	1	function	fb581359b970	c74262352e8d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Tab	1	type	37b20f4c6c3b	7f8220cad119	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	TabIcon	1	function	2477c31ed693	9c83db020efc	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	WideLayout	1	function	a868755c3071	45425701da6a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	decodeScreen	1	function	fcd82d84d498	3889f867a95e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	decodeScreen::d	1	function	ce075ce54ba7	83248700b412	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	encodeScreen	1	function	ed1706cd9299	9baa45357b7c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	encodeScreen::e	1	function	7af80fe006f3	611fd90f7cbc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	isShort	1	function	81692b9c2f0e	5f2a82be7014	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	isWide	1	function	4ad565f9d114	6c62911986d9	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	paneTouched	1	function	e7e461c0b403	8cae8cbf8ed8	read	reader-andD		comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	LIST_WIDTH	1	const	1a418095cc6d	d8280e299a13	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	McNodesContent	1	function	8585c5e249be	e0e840094f31	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	MeAvatar	1	function	09b5fcc0c5e9	8af6638b01d9	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	MePage	1	type	c0ec2a8f30f8	bdf97e8f839c	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav	1	type	f8a73b91f372	808692798e09	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::back	1	function	73e7956610ad	2abd57244e42	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::clearChats	1	function	7b40631ad06c	e30ed8dffead	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::go	1	function	b1bb0f8d3649	dbefaf58af6c	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::home	1	function	2149c2f43cc4	7ba0634503ce	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::restore	1	function	9792613df14d	2576d401de05	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::save	1	function	a4d9ab2169b0	63796d7f5490	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Nav::select	1	function	b493c8382696	23fef9d0c4eb	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	PageNav	1	type	a75595d48a3b	e3b0c44298fc	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	PageNav::open	1	const	a9281096a852	5c9e5110bf8e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	PaneHint	1	function	9224e94b81e3	8b03925cda27	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Rail	1	function	63cc05c71212	b7c706d09b56	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen	1	type	8a52c2e0413a	80b4a2800990	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Chat	1	type	4ab749e1dcf7	61ebd7129b86	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::ChatSearch	1	type	8651fb046a8a	b560ef6b4496	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Contact	1	type	0eac3ad5ab2e	f3802b320f17	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Flow	1	type	deefe6303fdd	2a690d744671	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Home	1	type	d6b1847e0b1b	b560ef6b4496	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Manage	1	type	a2a8e103e3b4	f3802b320f17	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::McNodes	1	type	e72c69d8c093	06ec3f90e9e1	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Me	1	type	c873814af28f	b560ef6b4496	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Net	1	type	fa77156568a3	0eea8f627340	listed	reader-andD	checker-andG	not needed	not shown: A page of the Mesh place. (line 120)
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Page	1	type	5daf81933360	5f47905b390b	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Sensor	1	type	73e08f63d678	834661212279	listed	reader-andD	checker-andG	comment	not shown: Sensors (Nodes > Sensors): one sensor, the start page, the designer, a rule and  (line 126)
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorAlarms	1	type	a36e583e6295	834661212279	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorDesign	1	type	32fe9e6d76ca	b560ef6b4496	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorOutputs	1	type	901f19b10e95	834661212279	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorOwners	1	type	4ff8cbdefa90	834661212279	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorRule	1	type	904b18a4a311	6ba931f0fd74	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorSend	1	type	83c880d69c56	b560ef6b4496	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::SensorStart	1	type	9bd3f76b8624	b560ef6b4496	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::Welcome	1	type	58be0be72052	b560ef6b4496	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::WelcomeAccount	1	type	b3b2457ce335	b560ef6b4496	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::WelcomeRadio	1	type	4c51daf56048	b560ef6b4496	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Screen::WelcomeShare	1	type	2cd869158a49	b560ef6b4496	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	ScreenContent	1	function	3c9425824f66	74530b9ce4d8	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	SensorNav	1	type	228a1c944fac	e3b0c44298fc	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	SensorNav::open	1	const	8e66f99ccbf8	cebd75b2027d	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	SubPage	1	function	fb581359b970	c74262352e8d	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Tab	1	type	37b20f4c6c3b	7f8220cad119	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	TabIcon	1	function	2477c31ed693	9c83db020efc	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	WideLayout	1	function	a868755c3071	45425701da6a	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	decodeScreen	1	function	fcd82d84d498	3889f867a95e	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	decodeScreen::d	1	function	ce075ce54ba7	83248700b412	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	encodeScreen	1	function	ed1706cd9299	9baa45357b7c	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	encodeScreen::e	1	function	7af80fe006f3	611fd90f7cbc	checked	reader-andD	checker-andG	not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	isShort	1	function	81692b9c2f0e	5f2a82be7014	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	isWide	1	function	4ad565f9d114	6c62911986d9	checked	reader-andD	checker-andG	comment
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	paneTouched	1	function	e7e461c0b403	8cae8cbf8ed8	checked	reader-andD	checker-andG	comment
 android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	<top>	1	top	8af34c390a4b	781d03eacd3b	read	reader-andD		not needed
 android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	ACCENT	1	const	65ee745e7ba1	f1c437a5ab89	read	reader-andD		not needed
 android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Big	1	function	767689e83e23	758f95a3949f	read	reader-andD		not needed
