@@ -1755,7 +1755,7 @@ maarse-client/index.html	pingStop	1	function	c770ffe00608	a8a4e3549e0a	checked	r
 maarse-client/index.html	pingSummary	1	function	e83a9c3df0a0	ddc59f842e43	checked	reader-webA	checker-webB	not needed
 maarse-client/index.html	pingTick	1	function	d17d7be6f0ab	33d4d966da48	checked	reader-webB	checker-webB	comment
 maarse-client/index.html	pingTick::<anon setTimeout>	1	anon	60ca5f4a1205	621c459b7a58	checked	reader-webB	checker-webB	not needed
-maarse-client/index.html	pingTrack	1	function	4e52160e58ec	f3edafcba7ed	read	reader-andK		comment
+maarse-client/index.html	pingTrack	1	function	4e52160e58ec	f3edafcba7ed	checked	reader-andK	checker-andK	comment
 maarse-client/index.html	pingTrack::<anon forEach>	1	anon	97bfebbab457	617a0d302077	checked	reader-webB	checker-webB	not needed
 maarse-client/index.html	pingTrack::sx	1	function	47c1b87ce7ca	637bae5b6b71	checked	reader-webB	checker-webB	not needed
 maarse-client/index.html	pingTrack::sy	1	function	e3b0c44298fc	e3b0c44298fc	checked	reader-webH	checker-webI	not needed

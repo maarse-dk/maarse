@@ -41,7 +41,7 @@ android/app/src/main/java/dk/maarse/app/Areas.kt	Areas::scopeOf	1	function	869ce
 android/app/src/main/java/dk/maarse/app/Areas.kt	Areas::titleKey	1	function	19e0d95cfb0f	87cbb572748e	checked	reader-andA	checker-andA	comment
 android/app/src/main/java/dk/maarse/app/Areas.kt	Areas::valid	1	function	ba1c8b3d6369	ef141815c0d8	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/AtakBridge.kt	<top>	1	top	dc55669281dd	405a5019e7e3	checked	reader-andA	checker-andA	not needed
-android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge	1	type	ba5796102a2a	9af874923177	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge	1	type	ba5796102a2a	9af874923177	listed	reader-andK	checker-andK	comment	not shown: The link between Må:rse and ATAK on the same phone: UDP to ATAK's input on 127.0 (line 90)
 android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge::BROADCAST_TO	1	const	a0e38743ee1c	be585e20d49d	checked	reader-andA	checker-andA	comment
 android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge::CHATS_PER_MINUTE	1	const	33a5cfbe0261	294af02899b0	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/AtakBridge.kt	AtakBridge::FIX_MS	1	const	52eb2503d8e6	9461228ff708	checked	reader-andA	checker-andA	comment
@@ -532,7 +532,7 @@ android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::save	1	function	a6a9
 android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::schedule	1	function	056c1fad03d0	fc7f2b5395f3	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::show	1	function	0aebe1bc3556	b8c5711843f8	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::soon	1	const	90009930a897	f4a513f497a7	checked	reader-andA	checker-andA	comment
-android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::start	1	function	98f9c5a061cc	fa23763ccba6	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::start	1	function	98f9c5a061cc	fa23763ccba6	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::store	1	function	a0c09b98c914	7fb13380cc8f	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::trip	1	const	45c054e06984	7cafb24536c5	checked	reader-andA	checker-andA	not needed
 android/app/src/main/java/dk/maarse/app/CheckIn.kt	CheckIn::wake	1	function	afd41b4d2306	a32171522548	checked	reader-andA	checker-andA	comment
@@ -2596,7 +2596,7 @@ android/app/src/main/java/dk/maarse/app/SweepResume.kt	SweepResume	1	type	08bccd
 android/app/src/main/java/dk/maarse/app/SweepResume.kt	SweepResume::Step	1	type	182e8106540f	92390aa4c492	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/SweepResume.kt	SweepResume::step	1	function	d7de4b38eb44	eb6d4a3a5ad9	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	<top>	1	top	d18c8b41fa83	29a40886756d	checked	andB	checker-andD	not needed
-android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec	1	type	f2815a437c5f	9af874923177	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec	1	type	f2815a437c5f	9af874923177	listed	reader-andK	checker-andK	comment	not shown: The radio sweeps back to back and hears no messages meanwhile. (line 125)
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::MIME	1	const	a62722e18c3d	2462f708f00c	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::expecting	1	function	1a18420c5885	fdebd4496350	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::failed	1	function	dce7d757d6cf	1e3ab072184b	checked	andB	checker-andD	not needed
@@ -2614,7 +2614,7 @@ android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::target	1	const	4
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::view	1	function	e02b7b530878	a259827046a3	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::waiting	1	const	9308a04f5af7	ce0920c869ef	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	RadioRec::watch	1	function	1fc9222f4df5	ca28f759d2f2	checked	andB	checker-andD	comment
-android/app/src/main/java/dk/maarse/app/SweepStore.kt	SweepRecording	1	type	5819c09ba16c	9af874923177	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/SweepStore.kt	SweepRecording	1	type	5819c09ba16c	9af874923177	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	SweepRecording::Active	1	type	317d9b3b81aa	e9da27c90a5e	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	SweepRecording::RESTART_MS	1	const	08e95bfa92de	4941a19f6288	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/SweepStore.kt	SweepRecording::active	1	const	02bab4349f0f	b90ca9af036e	checked	andB	checker-andD	not needed
@@ -2892,7 +2892,7 @@ android/app/src/main/java/dk/maarse/app/ui/AppButtons.kt	OutlinedButton	1	functi
 android/app/src/main/java/dk/maarse/app/ui/AppDialog.kt	<top>	1	top	4a7096b443fd	9bafe22e5cac	checked	andB	checker-andD	not needed
 android/app/src/main/java/dk/maarse/app/ui/AppDialog.kt	AlertDialog	1	function	a69d10d9c81c	15a3bbea179e	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/AppDialog.kt	AppDialogCard	1	function	0c8ab76ccae1	0b546554ef82	checked	andB	checker-andD	comment
-android/app/src/main/java/dk/maarse/app/ui/AppDialog.kt	AppWindow	1	function	0fdab570b05e	93e5989c98ea	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/ui/AppDialog.kt	AppWindow	1	function	0fdab570b05e	93e5989c98ea	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/ui/AppDialog.kt	LocalWindowOverlap	1	const	a19d3248c80c	11006a3b7954	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/AppDialog.kt	WindowOverlap	1	type	b086e7254cc1	281d6ba58165	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/AppDialog.kt	WindowOverlap::Companion	1	type	688803387a4e	0ecc3dacec34	checked	andB	checker-andD	not needed
@@ -3356,7 +3356,7 @@ android/app/src/main/java/dk/maarse/app/ui/Map.kt	MapControl	1	type	144fafc9d8f2
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	MapPoint	1	type	a8245fd3076a	7400cfd66c6f	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	MapRecord	1	function	8709df9e9925	c71fb242a820	checked	reader-andD	checker-andE	comment
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	MapRound	1	function	b41617f8a708	1a0c51138b27	checked	reader-andD	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/Map.kt	MapScreen	1	function	18348eedba19	4304c0ce8f0e	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/ui/Map.kt	MapScreen	1	function	18348eedba19	4304c0ce8f0e	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	NICE_KM	1	const	356137160a55	e76c43da0512	checked	reader-andI	checker-andJ	unknown
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	PIN_GAP	1	const	635ffb0b1f81	169243a9bb9d	checked	reader-andD	checker-andE	comment
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	PKind	1	type	a528d080f2cf	383ddad8d0db	checked	reader-andD	checker-andE	comment
@@ -3377,7 +3377,7 @@ android/app/src/main/java/dk/maarse/app/ui/Map.kt	keepGesturesFromScrollingParen
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	kmText	1	function	9f3611e95045	0b12dc37962d	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	layout	1	function	44f58e488b5f	dc291f8e61c7	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	makeView	1	function	ae6f850ac090	344dda3a4486	checked	reader-andD	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/Map.kt	markerAt	1	function	ec4f4a816cdc	a16f974f1f35	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/ui/Map.kt	markerAt	1	function	ec4f4a816cdc	a16f974f1f35	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	markerAt::dist	1	function	4f253559c63a	954fd17fd354	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	markerAt::dist	2	function	479aea53f6dd	2d5460f68920	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/Map.kt	pinColor	1	function	5cb66d7bf499	d2ebd2f63561	checked	reader-andD	checker-andE	comment
@@ -3640,7 +3640,7 @@ android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	PagesSearchState	1	typ
 android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	PagesSearchState::on	1	const	9455403a54c0	8a43c47df601	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	PagesSettingsPage	1	function	dbf936de4517	dd1907a3b0c3	checked	andC	checker-andE	comment
 android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	PicChoice	1	type	1deac980d57e	955578d33f61	checked	reader-andI	checker-andJ	comment
-android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	Picture	1	function	ecb7d24eb4c8	3a4c16ca3253	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	Picture	1	function	ecb7d24eb4c8	3a4c16ca3253	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	Picture::pic	1	function	fc6cb9b03d82	bd6655d1ba51	checked	andC	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	Preview	1	type	6cca74917196	a61b42185827	checked	andC	checker-andE	comment
 android/app/src/main/java/dk/maarse/app/ui/PagesScreen.kt	QUOTE	1	const	0f9c424b3250	feadea21d541	checked	andC	checker-andE	comment
@@ -3667,7 +3667,7 @@ android/app/src/main/java/dk/maarse/app/ui/PhonePosition.kt	<top>	1	top	6a6af8b5
 android/app/src/main/java/dk/maarse/app/ui/PhonePosition.kt	rememberPhonePosition	1	function	80f08f58857c	6ecd5e444517	checked	reader-andD	checker-andE	comment
 android/app/src/main/java/dk/maarse/app/ui/PingScreen.kt	<top>	1	top	0e727d55686b	f0cf58a9596f	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/PingScreen.kt	LossRing	1	function	1456763f6d79	f91c10175692	checked	reader-andD	checker-andE	comment
-android/app/src/main/java/dk/maarse/app/ui/PingScreen.kt	PingPage	1	function	1f8004641815	2dc567fd2537	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/ui/PingScreen.kt	PingPage	1	function	1f8004641815	2dc567fd2537	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/ui/PingScreen.kt	PingPage::export	1	function	98b05704cda1	8a6002f54f33	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/PingScreen.kt	RoundTrips	1	function	ffb14a397f32	535fab89ff94	checked	reader-andD	checker-andE	comment
 android/app/src/main/java/dk/maarse/app/ui/PingScreen.kt	Track	1	function	68568e3d9553	4cd824d42a8b	checked	reader-andD	checker-andE	comment
@@ -3695,7 +3695,7 @@ android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	RadioRecordCard	1	funct
 android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	RecordBar	1	function	5eac377d8c9a	53d038af2b00	checked	reader-andD	checker-andE	comment
 android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	RecordingPlayer	1	function	6fdccf5be5ab	9bb70f0feeb1	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	RecordingPlayer::y	1	function	3042eced4412	70f66a6f2699	checked	reader-andD	checker-andE	not needed
-android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	RecordingsPage	1	function	5b404a183edc	604193d15b5d	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	RecordingsPage	1	function	5b404a183edc	604193d15b5d	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	SPEEDS	1	const	12e8b794bd90	92aac3c5645a	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	STOPS	1	const	1fff39cac5fd	21a5af694e0f	checked	reader-andD	checker-andE	not needed
 android/app/src/main/java/dk/maarse/app/ui/Recordings.kt	clock	1	function	b3ac4f7b5963	ce69f48b4ead	checked	reader-andD	checker-andE	not needed
@@ -4116,7 +4116,7 @@ android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Muted	1	functio
 android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	NameRow	1	function	660d7a532a31	21b0d2ac3c90	checked	reader-andD	checker-andH	not needed
 android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RED	1	const	cda74fc3eed0	cf1e4920cc16	checked	reader-andD	checker-andH	not needed
 android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RadioList	1	function	00ee153b19b8	ed42071c47d1	checked	reader-andD	checker-andH	comment
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RangeWalkPage	1	function	fc37f1b88179	93fd27a0380b	read	reader-andK		comment
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RangeWalkPage	1	function	fc37f1b88179	93fd27a0380b	checked	reader-andK	checker-andK	comment
 android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Screen	1	function	f9db5f93558d	ec0e4ad033d8	checked	reader-andD	checker-andH	not needed
 android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	SecondButton	1	function	8a26bc4e9924	24a1f8c14059	checked	reader-andD	checker-andH	not needed
 android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	SoundSwitch	1	function	764a3ac2af6d	fc0c52699e63	checked	reader-andD	checker-andH	not needed
