@@ -73,6 +73,12 @@
             </intent-filter>
             <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/usb_radios" />
         </activity>
+        <!-- "Answer" on the call notification. Not exported: MainActivity answers a ringing call only for an intent
+             sent to this name, so another app cannot open the microphone. -->
+        <activity-alias
+            android:name=".AnswerCall"
+            android:targetActivity=".MainActivity"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

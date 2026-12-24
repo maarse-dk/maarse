@@ -63,11 +63,11 @@ class MainActivity : ComponentActivity() {
 
     /**
      * A tap on a notification: open that conversation, or the alerts, or answer a call. The activity is exported, so
-     * these extras can also come from another app.
+     * these extras can also come from another app; answering therefore needs [answersCall].
      */
     private fun handle(i: Intent?) {
         // "Answer" on the call notification. Without the microphone the call screen asks for it.
-        if (i?.getStringExtra("call") == "answer" && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) Calls.answer()
+        if (answersCall(i) && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) Calls.answer()
         // The "Are you OK?" warning was tapped.
         if (i?.getStringExtra("open") == "checkin") {
             nav.home(Tab.CHATS)
@@ -90,5 +90,17 @@ class MainActivity : ComponentActivity() {
                 Notify.cancel(this, c)
             } else { nav.home(Tab.CHATS); nav.go(Screen.Chat(c)) }
         }
+    }
+
+    /** Who may answer a call through this activity. */
+    companion object {
+        /** The alias of this activity that only this app can start (not exported, see the manifest). */
+        const val ANSWER_ACTIVITY = "dk.maarse.app.AnswerCall"
+
+        /**
+         * Is [i] "Answer" from our own call notification? Only an intent sent to [ANSWER_ACTIVITY] counts, because
+         * another app may start the exported activity with any extra and so open the microphone.
+         */
+        fun answersCall(i: Intent?): Boolean = i?.component?.className == ANSWER_ACTIVITY && i.getStringExtra("call") == "answer"
     }
 }

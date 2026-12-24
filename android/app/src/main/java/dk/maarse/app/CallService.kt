@@ -65,9 +65,9 @@ class CallService : Service() {
         for (type in types) if (runCatching { ServiceCompat.startForeground(this, ID, built, type) }.isSuccess) return
     }
 
-    /** The intent that opens the app, with [action] as the "call" extra. */
+    /** The intent that opens the app, with [action] as the "call" extra; "answer" goes to the activity's private alias. */
     private fun activity(code: Int, action: String?) = PendingIntent.getActivity(this, 700 + code,
-        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("call", action),
+        Intent().setClassName(this, if (action == "answer") MainActivity.ANSWER_ACTIVITY else MainActivity::class.java.name).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("call", action),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     /** Constants of the service. */
