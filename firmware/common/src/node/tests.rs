@@ -1469,20 +1469,21 @@ mod relay {
         MockDriver::get().advance(Duration::from_secs(n));
     }
 
+    /// A node with one relay, and the address of the only device of its owner.
     fn relay_node(default_s: u16, max_s: u16, sleeps: bool) -> (&'static mut Radio, Address) {
         let n = node();
-        let admin = Address([7; 16]);
+        let owner = Address([7; 16]);
         n.test_relay_program(default_s, max_s, sleeps);
-        n.test_admin(admin);
+        n.test_owner_device(owner);
         crate::bus::OUT_DRIVE.reset();
-        (n, admin)
+        (n, owner)
     }
 
     #[test]
     fn an_owner_comes_in_two_pieces_and_a_known_person_keeps_their_slot() {
         use maarse_core::sensor::OWNER_PIECE;
         let _alone = alone();
-        let (n, admin) = relay_node(60, 0, false);
+        let (n, owner) = relay_node(60, 0, false);
         let master = Identity::generate(&mut OsRng);
         let list = maarse_crypto::person::DeviceList::issue(&master, 1, 0, false, &[Address([9; 16])]).unwrap();
         let mut whole: heapless::Vec<u8, 250> = heapless::Vec::new();
@@ -1493,24 +1494,24 @@ mod relay {
         let (a, b) = whole.split_at(OWNER_PIECE);
         let piece = |i: u8, bytes: &[u8]| { let mut d: heapless::Vec<u8, 250> = heapless::Vec::new(); let _ = d.extend_from_slice(&[i, 2]); let _ = d.extend_from_slice(bytes); d };
         // Out of order, and one piece alone does nothing.
-        n.test_remote(admin, 1, op::ADD_OWNER_PIECE, &piece(1, b));
-        assert_eq!(n.test_owners(), 0);
-        n.test_remote(admin, 2, op::ADD_OWNER_PIECE, &piece(0, a));
+        n.test_remote(owner, 1, op::ADD_OWNER_PIECE, &piece(1, b));
         assert_eq!(n.test_owners(), 1);
+        n.test_remote(owner, 2, op::ADD_OWNER_PIECE, &piece(0, a));
+        assert_eq!(n.test_owners(), 2);
         // The same person again, in another slot number: the slot is kept, nobody is added.
         let mut again = whole.clone();
         again[0] = 3;
         let (a, b) = again.split_at(OWNER_PIECE);
-        n.test_remote(admin, 3, op::ADD_OWNER_PIECE, &piece(0, a));
-        n.test_remote(admin, 4, op::ADD_OWNER_PIECE, &piece(1, b));
-        assert_eq!(n.test_owners(), 1);
+        n.test_remote(owner, 3, op::ADD_OWNER_PIECE, &piece(0, a));
+        n.test_remote(owner, 4, op::ADD_OWNER_PIECE, &piece(1, b));
+        assert_eq!(n.test_owners(), 2);
     }
 
     #[test]
-    fn an_administrator_switches_the_relay_on_for_its_default_time() {
+    fn an_owner_switches_the_relay_on_for_its_default_time() {
         let _alone = alone();
-        let (n, admin) = relay_node(60, 0, false);
-        n.test_remote(admin, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
+        let (n, owner) = relay_node(60, 0, false);
+        n.test_remote(owner, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
         assert!(n.test_out_on());
         assert_eq!(crate::bus::OUT_DRIVE.try_take().unwrap().as_slice(), &[(0, false, true)], "the board is told to drive the pin");
         secs(59);
@@ -1525,8 +1526,8 @@ mod relay {
     #[test]
     fn seconds_in_the_command_override_the_default() {
         let _alone = alone();
-        let (n, admin) = relay_node(60, 0, false);
-        n.test_remote(admin, 1, op::SET_OUTPUT, &set_output_data(0, true, Some(5)));
+        let (n, owner) = relay_node(60, 0, false);
+        n.test_remote(owner, 1, op::SET_OUTPUT, &set_output_data(0, true, Some(5)));
         secs(4);
         n.test_out_tick();
         assert!(n.test_out_on());
@@ -1534,21 +1535,21 @@ mod relay {
         n.test_out_tick();
         assert!(!n.test_out_on());
         // Off by hand, before the time is up.
-        n.test_remote(admin, 2, op::SET_OUTPUT, &set_output_data(0, true, Some(500)));
-        n.test_remote(admin, 3, op::SET_OUTPUT, &set_output_data(0, false, None));
+        n.test_remote(owner, 2, op::SET_OUTPUT, &set_output_data(0, true, Some(500)));
+        n.test_remote(owner, 3, op::SET_OUTPUT, &set_output_data(0, false, None));
         assert!(!n.test_out_on());
     }
 
     #[test]
     fn zero_seconds_means_constant_unless_a_longest_time_is_set() {
         let _alone = alone();
-        let (n, admin) = relay_node(60, 0, false);
-        n.test_remote(admin, 1, op::SET_OUTPUT, &set_output_data(0, true, Some(0)));
+        let (n, owner) = relay_node(60, 0, false);
+        n.test_remote(owner, 1, op::SET_OUTPUT, &set_output_data(0, true, Some(0)));
         secs(7200);
         n.test_out_tick();
         assert!(n.test_out_on(), "constant: still on after two hours");
-        let (n, admin) = relay_node(0, 600, false);
-        n.test_remote(admin, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
+        let (n, owner) = relay_node(0, 600, false);
+        n.test_remote(owner, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
         secs(599);
         n.test_out_tick();
         assert!(n.test_out_on());
@@ -1560,15 +1561,15 @@ mod relay {
     #[test]
     fn the_longest_time_clamps_every_request_and_a_repeat_cannot_stretch_it() {
         let _alone = alone();
-        let (n, admin) = relay_node(60, 600, false);
-        n.test_remote(admin, 1, op::SET_OUTPUT, &set_output_data(0, true, Some(3600)));
+        let (n, owner) = relay_node(60, 600, false);
+        n.test_remote(owner, 1, op::SET_OUTPUT, &set_output_data(0, true, Some(3600)));
         secs(601);
         n.test_out_tick();
         assert!(!n.test_out_on(), "3600 s asked, 600 s allowed");
         // On for 300 s, and the same command again after 500 s (its answer was lost).
-        n.test_remote(admin, 2, op::SET_OUTPUT, &set_output_data(0, true, Some(300)));
+        n.test_remote(owner, 2, op::SET_OUTPUT, &set_output_data(0, true, Some(300)));
         secs(500);
-        n.test_remote(admin, 3, op::SET_OUTPUT, &set_output_data(0, true, Some(300)));
+        n.test_remote(owner, 3, op::SET_OUTPUT, &set_output_data(0, true, Some(300)));
         n.test_out_tick();
         assert!(n.test_out_on());
         secs(99);
@@ -1579,35 +1580,59 @@ mod relay {
         assert!(!n.test_out_on(), "a repeat does not move the longest time");
     }
 
+    /// An administrator who is not an owner can neither become one, remove one nor switch a relay.
+    #[test]
+    fn an_administrator_who_is_not_an_owner_is_refused() {
+        let _alone = alone();
+        let (n, owner) = relay_node(60, 0, false);
+        let admin = Address([8; 16]);
+        n.test_admin(admin);
+        let master = Identity::generate(&mut OsRng);
+        let mut add: heapless::Vec<u8, 250> = heapless::Vec::new();
+        let _ = add.push(1u8);
+        let _ = add.extend_from_slice(&master.public().to_bytes());
+        n.test_remote(admin, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
+        assert!(!n.test_out_on(), "switched by a non-owner");
+        n.test_remote(admin, 2, op::ADD_OWNER, &add);
+        n.test_remote(admin, 3, op::ADD_OWNER_PIECE, &[[0, 1].as_slice(), &add, &[0]].concat());
+        n.test_remote(admin, 4, op::REMOVE_OWNER, &[0]);
+        assert_eq!(n.test_owners(), 1, "owners changed by a non-owner");
+        // The owner may do all of it.
+        n.test_remote(owner, 1, op::ADD_OWNER, &add);
+        assert_eq!(n.test_owners(), 2);
+        n.test_remote(owner, 2, op::REMOVE_OWNER, &[1]);
+        assert_eq!(n.test_owners(), 1);
+    }
+
     #[test]
     fn a_stranger_and_a_replayed_command_change_nothing() {
         let _alone = alone();
-        let (n, admin) = relay_node(60, 0, false);
+        let (n, owner) = relay_node(60, 0, false);
         n.test_remote(Address([9; 16]), 1, op::SET_OUTPUT, &set_output_data(0, true, None));
         assert!(!n.test_out_on(), "not an administrator or an owner");
-        n.test_remote(admin, 5, op::SET_OUTPUT, &set_output_data(0, true, None));
-        n.test_remote(admin, 6, op::SET_OUTPUT, &set_output_data(0, false, None));
+        n.test_remote(owner, 5, op::SET_OUTPUT, &set_output_data(0, true, None));
+        n.test_remote(owner, 6, op::SET_OUTPUT, &set_output_data(0, false, None));
         assert!(!n.test_out_on());
-        n.test_remote(admin, 6, op::SET_OUTPUT, &set_output_data(0, true, None));
+        n.test_remote(owner, 6, op::SET_OUTPUT, &set_output_data(0, true, None));
         assert!(!n.test_out_on(), "the same counter again is dropped");
-        n.test_remote(admin, 7, op::SET_OUTPUT, &set_output_data(3, true, None));
+        n.test_remote(owner, 7, op::SET_OUTPUT, &set_output_data(3, true, None));
         assert!(!n.test_out_on(), "no output 3");
-        n.test_remote(admin, 8, op::SET_OUTPUT, &[0, 7]);
+        n.test_remote(owner, 8, op::SET_OUTPUT, &[0, 7]);
         assert!(!n.test_out_on(), "a state that is neither 0 nor 1");
     }
 
     #[test]
     fn no_deep_sleep_while_an_output_is_on_and_the_state_is_reported() {
         let _alone = alone();
-        let (n, admin) = relay_node(60, 0, true);
+        let (n, owner) = relay_node(60, 0, true);
         assert!(n.test_finish_sleeps(), "an idle battery node sleeps: this is the control for the next lines");
-        let (n, admin2) = relay_node(60, 0, true);
-        let _ = admin;
-        n.test_remote(admin2, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
+        let (n, owner2) = relay_node(60, 0, true);
+        let _ = owner;
+        n.test_remote(owner2, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
         assert!(!n.test_finish_sleeps(), "a relay that is on keeps the node awake");
         // A report goes out for the change although no report is due, and it holds the state.
-        let (n, admin3) = relay_node(60, 0, true);
-        n.test_remote(admin3, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
+        let (n, owner3) = relay_node(60, 0, true);
+        n.test_remote(owner3, 1, op::SET_OUTPUT, &set_output_data(0, true, None));
         assert_eq!(n.test_relay_report(), (1, Some(1)));
     }
 }

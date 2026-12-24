@@ -1220,20 +1220,20 @@ pub mod op {
     /// `slot (1) | master public identity (64) | device list (optional, the
     /// signed list of `maarse_crypto::person`)`: makes a person an owner of the
     /// node. A person who already owns the node keeps their slot. From far away the sender must be a device of
-    /// an owner or an administrator of the node.
+    /// an owner; an administrator of the node who is not an owner is refused.
     pub const ADD_OWNER: u8 = 6;
-    /// `slot (1)`.
+    /// `slot (1)`. From far away owners only.
     pub const REMOVE_OWNER: u8 = 7;
     pub const GET_OWNERS: u8 = 8;
     /// `output (1) | state (1: on, 0: off) | seconds (u16 little endian, optional)`: switches output `output`. Without
     /// seconds it stays on for the output's default time; 0 seconds means until switched off. The output's longest
-    /// time, if set, always limits it. From far away the sender must be a device of an owner or an administrator.
+    /// time, if set, always limits it. From far away the sender must be a device of an owner.
     pub const SET_OUTPUT: u8 = 9;
     /// `index (1) | count (1) | bytes`: `ADD_OWNER`'s data in pieces of at most [`super::OWNER_PIECE`] bytes, because
     /// a radio packet is too small for the whole of it (a master identity and a device list). The node adds the
     /// owner when every piece has come, in any order. A person who already owns the node keeps their slot
     /// (that is how a newer device list is sent), otherwise the slot named in the data is used, replacing whoever
-    /// held it.
+    /// held it. From far away owners only.
     pub const ADD_OWNER_PIECE: u8 = 10;
     /// Host: the sensors it knows (`EV_LIST`).
     pub const LIST: u8 = 0x81;

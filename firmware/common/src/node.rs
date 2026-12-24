@@ -2447,8 +2447,11 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                 reply(self, ev);
             }
             Ok(Command::Sensor { .. }) if !SENSOR => reply(self, deny(sensor::NO_SENSORS)),
+            Ok(Command::Sensor { op, .. }) if owner.is_none() && sensor::owner_only(op) => {
+                reply(self, deny("Only an owner of the sensor may change its owners or switch its outputs"));
+            }
             Ok(Command::Sensor { op, data, .. }) => {
-                for (ev, d) in self.sensor_exec(false, op, &data) {
+                for (ev, d) in self.sensor_exec(op, &data) {
                     reply(self, Event::Sensor { node: Address([0; 16]), op: ev, data: d });
                 }
             }

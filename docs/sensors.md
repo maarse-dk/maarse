@@ -144,9 +144,12 @@ switch a pump on late. A switch-**off** never expires. A sensor with an output
 that is **on** does not go to sleep until it is off again. If the switch must
 work at once, untick **Sleep between** (the sensor then needs power).
 
-**Who may switch.** A command is checked like every other command to a sensor:
-it must come from an owner of the sensor or an administrator of the node, with
-a counter that has not been used. Note that the counter is kept in memory for
+**Who may switch.** Over the radio or the internet, only a device of an owner
+may switch an output, add an owner or remove one; an administrator of the node
+who is not an owner is refused (working copy, not in released firmware and not
+tried on a radio). At the node itself (USB or Bluetooth) no owner is needed.
+Other commands, such as a new setup, are accepted from an owner or an
+administrator. Every command needs a counter that has not been used. Note that the counter is kept in memory for
 this command (as for "read now"): after a restart of the node an old command
 inside the 10-minute clock window could be repeated.
 

@@ -59,6 +59,14 @@ const SERVER_BIT: u8 = 1 << SERVER;
 /// Without an acknowledgement from the server this long, the owners get it.
 const SERVER_WAIT: Duration = Duration::from_secs(20);
 
+/// The commands that from far away only an owner may give: who owns the node and
+/// what its outputs (relays) do. An administrator who is not an owner could
+/// otherwise make themselves one and receive the readings. At the node itself
+/// (USB, Bluetooth) they are always allowed.
+pub(super) fn owner_only(op: u8) -> bool {
+    matches!(op, op::ADD_OWNER | op::ADD_OWNER_PIECE | op::REMOVE_OWNER | op::SET_OUTPUT)
+}
+
 /// An owner of the node: the person's master identity and their newest device list, if one has arrived.
 #[derive(Clone)]
 pub(super) struct Owner {
@@ -465,10 +473,11 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// A sensor command from the connected client (`local`) or, far away, from
-    /// an owner or another administrator of the node. `local` changes nothing.
+    /// A sensor command from the connected client or, far away, from an owner or
+    /// another administrator of the node. It checks no rights: `on_control` keeps
+    /// what only owners may do ([`owner_only`]) from the others.
     /// Returns the answers as (`op::EV_*`, data).
-    pub(super) fn sensor_exec(&mut self, local: bool, op: u8, data: &[u8]) -> Vec<(u8, Text), 6> {
+    pub(super) fn sensor_exec(&mut self, op: u8, data: &[u8]) -> Vec<(u8, Text), 6> {
         if !SENSOR {
             return Default::default();
         }
@@ -613,7 +622,6 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                 let _ = out.push(status(self));
             }
         }
-        let _ = local;
         out
     }
 
@@ -717,7 +725,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                 None
             }
             Command::Sensor { dest, op, data, .. } if dest.0 == [0u8; 16] || dest == self.addr => {
-                for (ev, d) in self.sensor_exec(true, op, &data) {
+                for (ev, d) in self.sensor_exec(op, &data) {
                     emit(&Event::Sensor { node: Address([0; 16]), op: ev, data: d });
                 }
                 None
@@ -1107,7 +1115,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.sensor.program = Vec::from_slice(&encode(&head, &[(Step::ChipTemp, false)], &[], &[]).unwrap()).unwrap();
         self.sensor.owners[0] = Some(Owner { master, list: None });
         let link = Link { server: [9; 16], key: sealed_box::public_key(&[5; 32]), fields: Default::default() };
-        let out = self.sensor_exec(true, op::SERVER, &link.to_bytes());
+        let out = self.sensor_exec(op::SERVER, &link.to_bytes());
         assert_eq!((out.len(), self.sensor.last_error), (1, sensor::error::NONE));
         self.sensor.phase = Phase::Sampling(Instant::now());
         self.sensor_samples(Vec::from_slice(&[215, 0]).unwrap(), Vec::new(), 0);
@@ -1154,6 +1162,13 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         let _ = self.admins.push(who);
     }
 
+    /// Makes a new person, whose only device is `device`, the owner in slot 0.
+    pub(super) fn test_owner_device(&mut self, device: Address) {
+        let master = maarse_crypto::Identity::generate(&mut rand_core::OsRng);
+        let list = DeviceList::issue(&master, 1, 0, false, &[device]).unwrap();
+        self.sensor.owners[0] = Some(Owner { master: master.public(), list: Some(list) });
+    }
+
     pub(super) fn test_owners(&self) -> usize {
         self.sensor.owner_count() as usize
     }
@@ -1179,7 +1194,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     /// One cycle's report, to a server: how many reports wait, and with which byte.
     pub(super) fn test_relay_report(&mut self) -> (usize, Option<u8>) {
         let link = Link { server: [9; 16], key: sealed_box::public_key(&[5; 32]), fields: Default::default() };
-        let _ = self.sensor_exec(true, op::SERVER, &link.to_bytes());
+        let _ = self.sensor_exec(op::SERVER, &link.to_bytes());
         self.sensor.queue.clear();
         self.sensor.phase = Phase::Sampling(Instant::now());
         let state = self.sensor.outs[0].on as u8;
