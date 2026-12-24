@@ -60,11 +60,12 @@ const SERVER_BIT: u8 = 1 << SERVER;
 const SERVER_WAIT: Duration = Duration::from_secs(20);
 
 /// The commands that from far away only an owner may give: who owns the node,
-/// what its outputs (relays) do and which server gets the reports. An
-/// administrator who is not an owner could otherwise receive the readings. At the node itself
-/// (USB, Bluetooth) they are always allowed.
+/// which setup it runs, what its outputs (relays) do and which server gets the
+/// reports. An administrator who is not an owner could otherwise receive the
+/// readings or rewire the outputs. At the node itself (USB, Bluetooth) they are
+/// always allowed.
 pub(super) fn owner_only(op: u8) -> bool {
-    matches!(op, op::ADD_OWNER | op::ADD_OWNER_PIECE | op::REMOVE_OWNER | op::SET_OUTPUT | op::SERVER)
+    matches!(op, op::WRITE_RECIPE | op::ADD_OWNER | op::ADD_OWNER_PIECE | op::REMOVE_OWNER | op::SET_OUTPUT | op::SERVER)
 }
 
 /// An owner of the node: the person's master identity and their newest device list, if one has arrived.
@@ -509,8 +510,11 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                             if sensor::recipe_pin_plan(&self.sensor.program) != sensor::recipe_pin_plan(&bytes) || sensor::recipe_outputs(&self.sensor.program) != sensor::recipe_outputs(&bytes) {
                                 bus::RESTART.signal(());
                             }
-                            self.sensor.program = bytes;
+                            // The old program's pins are driven off before it is forgotten: the new one
+                            // starts with every output off and must not leave a relay physically on.
                             self.sensor.outs = Default::default();
+                            self.sensor_drive_outputs();
+                            self.sensor.program = bytes;
                             self.sensor.watch = Watch::default();
                             self.sensor.day = Day::default();
                             self.sensor.day_msg.clear();
@@ -1156,6 +1160,11 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.sensor_on_ack(7);
         assert!(self.sensor.pending.is_empty());
         (waiting, self.sensor.queue.len())
+    }
+
+    /// Does the node hold a sensor setup?
+    pub(super) fn test_has_setup(&self) -> bool {
+        !self.sensor.program.is_empty()
     }
 
     /// Has the node been told to report to a server?

@@ -145,12 +145,13 @@ that is **on** does not go to sleep until it is off again. If the switch must
 work at once, untick **Sleep between** (the sensor then needs power).
 
 **Who may switch.** Over the radio or the internet, only a device of an owner
-may switch an output, add an owner, remove one or set the history server; an
-administrator of the node
-who is not an owner is refused (working copy, not in released firmware and not
-tried on a radio). At the node itself (USB or Bluetooth) no owner is needed.
-Other commands, such as a new setup, are accepted from an owner or an
-administrator. Every command needs a counter that has not been used. Note that the counter is kept in memory for
+may switch an output, write a new setup, add an owner, remove one or set the
+history server; an administrator of the node who is not an owner is refused
+(working copy, not in released firmware and not tried on a radio). So a sensor
+without owners cannot be set up from far away. At the node itself (USB or
+Bluetooth) no owner is needed. Other commands, such as "read now", are accepted
+from an owner or an administrator. A new setup switches every output off before
+it takes over. Every command needs a counter that has not been used. Note that the counter is kept in memory for
 this command (as for "read now"): after a restart of the node an old command
 inside the 10-minute clock window could be repeated.
 

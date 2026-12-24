@@ -109,6 +109,9 @@ impl Settings for Store {
         Some(self.mailbox.len() as u32)
     }
     fn save_radio(&mut self, _cfg: &RadioConfig) {}
+    fn save_sensor_recipe(&mut self, _recipe: &[u8]) -> bool {
+        true
+    }
     fn save_sensor_server(&mut self, _link: &[u8]) -> bool {
         true
     }
@@ -1587,7 +1590,21 @@ mod relay {
         heapless::Vec::from_slice(&link.to_bytes()).unwrap()
     }
 
-    /// An administrator who is not an owner can neither become one, remove one, switch a relay nor set the server.
+    /// The data of a `WRITE_RECIPE` command that removes the setup.
+    const NO_RECIPE: [u8; 4] = [0, 0, 0, 0];
+
+    #[test]
+    fn a_new_setup_switches_off_a_relay_that_is_on() {
+        let _alone = alone();
+        let (n, owner) = relay_node(60, 0, false);
+        n.test_remote(owner, 1, op::SET_OUTPUT, &set_output_data(0, true, Some(0)));
+        assert!(n.test_out_on());
+        crate::bus::OUT_DRIVE.reset();
+        n.test_remote(owner, 2, op::WRITE_RECIPE, &NO_RECIPE);
+        assert_eq!(crate::bus::OUT_DRIVE.try_take().unwrap().as_slice(), &[(0, false, false)], "the pin is driven off");
+    }
+
+    /// An administrator who is not an owner can neither become one, remove one, switch a relay, change the setup nor set the server.
     #[test]
     fn an_administrator_who_is_not_an_owner_is_refused() {
         let _alone = alone();
@@ -1606,6 +1623,8 @@ mod relay {
         assert_eq!(n.test_owners(), 1, "owners changed by a non-owner");
         n.test_remote(admin, 5, op::SERVER, &server_data());
         assert!(!n.test_has_server(), "server set by a non-owner");
+        n.test_remote(admin, 6, op::WRITE_RECIPE, &NO_RECIPE);
+        assert!(n.test_has_setup(), "setup changed by a non-owner");
         n.test_remote(owner, 5, op::SERVER, &server_data());
         assert!(n.test_has_server(), "server refused from the owner");
         // The owner may do all of it.

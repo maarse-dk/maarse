@@ -1210,7 +1210,7 @@ pub const OWNER_PIECE: usize = 96;
 pub mod op {
     pub const GET_RECIPE: u8 = 1;
     /// `offset (u16) | total (u16) | bytes`: the recipe in pieces, in order.
-    /// A total of 0 (at offset 0) removes the recipe; the owners stay.
+    /// A total of 0 (at offset 0) removes the recipe; the owners stay. From far away owners only.
     pub const WRITE_RECIPE: u8 = 2;
     pub const READ_NOW: u8 = 3;
     pub const GET_STATUS: u8 = 4;
