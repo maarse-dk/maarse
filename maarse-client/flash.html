@@ -234,6 +234,8 @@ const rd32 = (u, o) => (u[o] | u[o + 1] << 8 | u[o + 2] << 16 | u[o + 3] << 24) 
 // state page, and the boot guard in the same file does the erasing at the next
 // start. The numbers are those of maarse_nrfboot::map (maarse-nrfboot/src/lib.rs).
 // BEGIN-WIPE (checked by tools/flash_wipe_test.mjs)
+
+// The address of the "Erase everything" request mark on the nRF52840 and the text of the mark, which uf2Wipe writes into a copy of the UF2 file.
 const NRF_WIPE_MARK = 0x2FF0, NRF_WIPE_MAGIC = "MaarseWipeAll-01";
 // A copy of the UF2 file with the request in it, or null when its boot guard
 // cannot carry it out (an older firmware file).
@@ -344,7 +346,7 @@ function setBusy(b) { busy = b; refresh(); }
 // Erasing is off again after it has been done once, so that the next radio is not erased by mistake.
 function erased() { $("erase").checked = false; }
 $("erase").onchange = refresh;
-// Runs a flash action; when it erases, only after a second, separate yes.
+// The flash action that waits for the yes of the erase dialog.
 let confirmed = null;
 // Runs action(erase) when a firmware file is loaded; with the erase box ticked, only after the erase dialog has been answered with yes.
 function guarded(action) {
@@ -404,8 +406,7 @@ function trimmed(u) {
   return u.subarray(0, end);
 }
 
-// The partition table sits at 0x8000: 32-byte entries starting with 0xAA 0x50.
-// Returns the NVS partition (type data, subtype nvs) of an image, or null.
+// Where the partition table starts, in an image and in flash, and how many bytes of it are read.
 const PARTITION_TABLE = 0x8000, PARTITION_TABLE_LEN = 0xC00;
 // Start and end of the NVS partition in a merged image, read from its partition table; null when there is none or it does not end inside the file.
 function nvsArea(u) {
@@ -419,9 +420,8 @@ function nvsArea(u) {
   return null;
 }
 
-// True when the board's partition table equals the image's. Then the
-// settings in NVS belong to the same firmware and can be kept. If the table
-// cannot be read, everything is written, which is always safe.
+// True when the board's partition table equals the image's; false when it
+// differs, or when it cannot be read from the board (which is logged).
 async function samePartitions(loader, u) {
   try {
     const onBoard = await loader.readFlash(PARTITION_TABLE, PARTITION_TABLE_LEN);
@@ -538,6 +538,8 @@ $("nrf-boot").onclick = async () => {
 // nrfutil-web (BSD-3-Clause, github.com/takkaO/nrfutil-web) speaks the
 // bootloader's serial DFU. It wants the ZIP that "adafruit-nrfutil dfu genpkg"
 // makes; we build the same ZIP here from the UF2, so one file serves both ways.
+
+// Where the nrfutil-web module, version 1.0.0, is loaded from (jsDelivr).
 const NRFUTIL_WEB = "https://cdn.jsdelivr.net/npm/nrfutil-web@1.0.0/+esm";
 const JSZIP = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm";
 
@@ -566,10 +568,9 @@ function crc16(data) {
   return crc & 0xFFFF;
 }
 
-// Init packet for DFU version 0.5, packed like adafruit-nrfutil:
-// device type, device revision, app version, softdevice list (count + IDs),
-// firmware CRC16; all little endian. 0x0052 is the device type the Adafruit
-// and Seeed nRF52 cores use; 0xFFFE = any softdevice.
+// The 14-byte init packet for DFU version 0.5, packed like adafruit-nrfutil, all
+// little endian: device type 0x0052, device revision 0xFFFF, app version
+// 0xFFFFFFFF, a softdevice list of one (0xFFFE), then the firmware's CRC16.
 function initPacket(bin) {
   const p = new DataView(new ArrayBuffer(14));
   p.setUint16(0, 0x0052, true);

@@ -1424,6 +1424,8 @@ let NAMES = new Map();
 // ---------- navigation ----------
 // Every page key the dashboard can show. The menu (the shell script below) groups them under nine entries; the page
 // bodies are the `.page` blocks in <main>. Other scripts add pages here (wardriving, People and access) and call shellRefresh().
+
+// The segment chosen on each page (page key to segment), shared with DS.tabs.
 const DS_SEL = {};   // the segment chosen on each page (key -> segment), shared with DS.tabs
 const PAGES = { overview: "Overview", live: "Live traffic", nodes: "Nodes & map", dests: "Destinations", routes: "Routes & repeaters", delivery: "Delivery & latency", journeys: "Journeys & carry", radio: "Radio & modem", links: "Links", backbone: "Backbone (DHT)", post: "Post office", pages: "Pages", counters: "Counters", meshcore: "MeshCore gateways", conns: "Links and connections", firmware: "Firmware", settings: "Settings", log: "Log", backbones: "Backbones", people: "People", access: "Groups and access", tokens: "API tokens", audit: "Audit log", account: "My account", trail: "Trail" };
 // Opens a page of the dashboard (an unknown key gives Overview), loads what that page needs and draws it.
@@ -1439,6 +1441,7 @@ function show(p) {
 }
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (PAGES[h] && h !== page) show(h); });
 // The time range buttons live in the top bar and are built by the shell script (it sets `range` and calls render()).
+
 // Shows in the top bar whether the server answers, when that changes.
 function setConn(ok) { if (ok === connected) return; connected = ok; $("dot").classList.toggle("on", ok); $("conn").textContent = ok ? "live" : "no answer"; if (window.shellConn) shellConn(ok); }
 
@@ -1714,6 +1717,8 @@ function meaningOnly(e) {
 // Plain words first: a status hero with the signal of the radio, then segments Map and Every node heard. The
 // technical columns of the old table (address, first heard, announces, battery, uptime ...) moved into the node's own
 // panel, the ones that are only for experts under Advanced (class ds-adv-only).
+
+// The node map and its markers (null until they are made), and how many nodes the list shows at most.
 let map = null, markers = null, nodeLimit = 120;
 const picked = new Set();
 let shown = [];
@@ -2223,7 +2228,8 @@ function pickGateway(id) {
 }
 $("mc-gw-list").addEventListener("click", e => { const b = e.target.closest("[data-gw]"); if (b) pickGateway(b.dataset.gw); });
 
-// Segments: Overview · Radio · Firmware (hybrid only) · Advanced. Arrow keys move between them.
+// Shows the gateway segment `t` (Overview, Radio, Firmware or Advanced), or the first one when no visible tab is `t`.
+// The Firmware tab shows the update panel for a hybrid gateway, else an explanation.
 function mcShowTab(t, focus) {
   const tabs = [...document.querySelectorAll("#mc-tabs [role=tab]")];
   const b = tabs.find(x => x.dataset.tab === t && !x.hidden) || tabs[0];
@@ -2276,6 +2282,8 @@ function renderFwPlain() {
 }
 
 // Radio time of the gateway radio: the worker's numbers for the last hour, as a share of the 10 % limit.
+
+// What the gateway radio last reported about itself, or null.
 let lastModem = null;
 // Lists what the gateway radio reports about itself.
 function renderModem(m) {
@@ -3004,7 +3012,7 @@ $("settings-save").onclick = async () => {
     if (!q("hy-status-details").open && !S.statusEverOpen) return;
     const groups = groupsOf(r.status);
     if (!groups.length) { q("hy-status").innerHTML = '<div class="empty">No status yet.</div>'; return; }
-    // One block per status group.
+    // One block per status group; each row has a light, its name, its value and its raw key.
     q("hy-status").innerHTML = groups.map(g => `<div class="hy-group"><h4>${html(g.title)}</h4><div class="hy-grid">` + g.rows.map(([k, v]) => {
       const lt = light(k, v);
       return `<div class="hy-row"><i class="dot ${lt}" aria-hidden="true"></i><span class="hy-l">${html(FRIENDLY[k] || humanize(k))}</span><b class="hy-v${r.fresh ? "" : " stale"}" translate="no">${html(format(k, v))}</b><small class="mono">${html(k)}</small></div>`;
@@ -3289,7 +3297,7 @@ $("settings-save").onclick = async () => {
     const run = d.running;
     q("hy-fw-running").textContent = run.version ? tr("Running now: {0} ({1})", run.version, run.board || "?") : tr("The gateway has not said which firmware it runs.");
     const busy = !!d.job || d.busyElsewhere || run.pending;
-    // One row per signed release that could be installed.
+    // One row per available release with its source, version, board, verdict and an Install button, or a note that there is none.
     q("hy-fw-available").innerHTML = d.available.length ? d.available.map(a => {
       const can = !busy && run.linkUp && a.verdict === "newer" && a.haveImage;
       return `<div class="hy-fw-row"><span><b>${html(FW_SOURCE[a.source])}</b> <span translate="no">${html(a.version)} · ${html(a.board)}</span><small class="hy-note">${html(FW_VERDICT[a.verdict])}</small>${a.haveImage ? "" : `<small class="hy-note">${html("The firmware image file is missing")}</small>`}</span><button class="b on" data-install="${html(a.source)}"${can ? "" : " disabled"}>Install</button></div>`;
@@ -3462,7 +3470,7 @@ const DS = (() => {
       // Closes the dialog and gives the answer, once.
       const end = v => { if (done) return; done = true; if (d.open) d.close(); res(v); };
       const no = d.querySelector("#ds-confirm-no");
-      // Cancel answers null.
+      // Cancel answers false.
       if (no) no.onclick = () => end(false);
       // The confirm button: all required fields must be filled in.
       d.querySelector("#ds-confirm-yes").onclick = () => {
@@ -3523,7 +3531,8 @@ const DS = (() => {
 })();
 
 
-// ---------- the small api module: every call to the login and account routes goes through here ----------
+// ---------- the small api module for the login routes and some account routes ----------
+// (Password, sessions and turning two-step login off are called through other helpers.)
 // The routes of package 1A (maarse-host/src/accounts_http.rs). All JSON; the session is the maarse_session cookie.
 //   GET  /api/auth/state                {logged_in, setup_only, login, password_login_allowed}
 //   POST /api/auth/login   {login, password}        {step: "code", ticket} | {step: "setup"} | {step: "done"}   401 {error} 429 {error, retry_after} 403 {code: "https_required"}
@@ -4239,7 +4248,7 @@ shellSync();
    bars, scatter, table). The functions renderLive, journeys, delivery, dests and counters are called by render().
    Notes and the old-to-new table: docs/maybe/dashboard-2b-notes.md. */
 const TR = (() => {
-  // Whether the advanced view is on.
+  // tx translates, adv tells whether the advanced view is on, t0 is the start of the shown time range in seconds.
   const tx = DS.tx, adv = () => DS_ADV(), t0 = () => Date.now() / 1000 - range * 60;
   // A number in the local format, a dash when missing.
   const num = v => v == null ? "–" : Number(v).toLocaleString();
@@ -4258,7 +4267,7 @@ const TR = (() => {
     const { g, w, h, L, R, T: top, B } = c, e1 = Math.floor(Date.now() / 60000) * 60, e0 = e1 - range * 60, pts = mins.filter(m => m.t >= e0);
     let max = 1; for (const s of series) for (const m of pts) max = Math.max(max, s.f(m) ?? 0);
     max *= 1.1; yaxis(c, 0, max); timeAxis(c, e0, e1);
-    // The x position of a time.
+    // X gives the x position of a time, Y the y position of a value.
     const X = t => L + (w - L - R) * (t - e0) / (e1 - e0), Y = v => top + (h - top - B) * (1 - v / max);
     for (const s of series) {
       g.strokeStyle = g.fillStyle = s.color; g.lineWidth = 2; g.beginPath(); let first = true, last = null;
@@ -4412,7 +4421,7 @@ const TR = (() => {
     let max = max0 || 1; for (const s of series) for (const p of s.pts) max = Math.max(max, p[1]);
     if (!max0) max *= 1.1;
     yaxis(c, 0, max, unit); timeAxis(c, from, to);
-    // The x position of a time.
+    // X gives the x position of a time, Y the y position of a value.
     const X = t => L + (w - L - R) * (t - from) / Math.max(1, to - from), Y = v => top + (h - top - B) * (1 - v / max);
     for (const s of series) {
       g.strokeStyle = g.fillStyle = s.color; g.lineWidth = 2; g.setLineDash(s.dashed ? [6, 4] : []); g.beginPath();
@@ -4514,7 +4523,7 @@ const TR = (() => {
     const st = !connected ? ["Not answering", "bad"] : per > 0 ? ["Traffic flowing", "ok"] : ["Quiet: nothing in the last 5 minutes", ""];
     $("live-hero").innerHTML = DS.hero({ title: tx("Traffic on this server"), state: tx(st[0]), stateKind: st[1], big: Math.round(per), bigLabel: tx("packets per minute, last 5 minutes"),
       facts: [[Math.round(rx), tx("received per minute")], [Math.round(txp), tx("sent per minute")], [snr == null ? "–" : (snr > 0 ? "+" : "") + snr.toFixed(0) + " dB", tx("radio signal, average")]] });
-    // The received packets of a minute.
+    // Plots the received (rx) and the sent (tx) packets of each minute.
     trLines("c-live", m, [{ f: x => x.rx, color: css("--rx") }, { f: x => x.tx, color: css("--tx") }]);
   }
   // ---------- Live of one other backbone, or of all ----------
@@ -5274,7 +5283,7 @@ const RD = (() => {
     if (!pts.length) return;
     const lo = Math.floor(Math.min(...pts.map(val)) - 2), hi = Math.ceil(Math.max(...pts.map(val)) + 2);
     yaxis(c, lo, hi, ""); timeAxis(c, e0, e1);
-    // The x position of a time.
+    // X gives the x position of a time, Y the y position of a value.
     const X = t => L + (w - L - R) * (t - e0) / (e1 - e0), Y = v => top + (h - top - B) * (1 - (v - lo) / (hi - lo));
     g.strokeStyle = g.fillStyle = css("--modem"); g.lineWidth = 2; g.beginPath(); let last = null;
     for (const p of pts) { if (last === null || p.t - last > 120) g.moveTo(X(p.t), Y(val(p))); else g.lineTo(X(p.t), Y(val(p))); last = p.t; }
@@ -5340,7 +5349,8 @@ const RD = (() => {
   function drawNeighbours() {
     const el = $("nb-table");
     if (!S) { DS.put(el, waiting()); return; }
-    // Sorts the neighbours by when they were heard.
+    // The neighbours in the chosen order, at most 300; the sort keys are heard (-heard_s), name (nbName), snr, count and
+    // role (empty when missing).
     const ns = sortBy(S.neighbors, "nb-sort", { heard: x => -x.heard_s, name: nbName, snr: x => x.snr, count: x => x.count, role: x => x.role || "" }).slice(0, 300);
     $("nb-sort").closest(".ds-tr-tools").hidden = ns.length < 2;
     // One row per neighbour.
@@ -5434,7 +5444,8 @@ const RD = (() => {
     if (sel === "wait") {
       // The last stored event for a recipient.
       const lastFor = r => { for (let i = stored.length - 1; i >= 0; i--) if (stored[i].recipient === r) return stored[i]; return null; };
-      // Sorts by the oldest letter.
+      // The mailbox entries in the chosen order; the sort keys are oldest (oldest_s), name (the known name, else the
+      // entry's name, else the short address), count and bytes.
       const list = sortBy(box, "mail-sort", { oldest: m => m.oldest_s, name: m => NAMES.get(m.recipient) || m.name || short(m.recipient), count: m => m.count, bytes: m => m.bytes });
       $("mail-sort").closest(".ds-tr-tools").hidden = list.length < 2;
       // One row per person with waiting mail.
@@ -5488,7 +5499,8 @@ const RD = (() => {
     }
     $("pg-hours-e").innerHTML = hours.length ? "" : DS.empty({ icon: "history", title: tx("No page loads yet"), text: tx("Loads per hour appear when someone reads a page.") });
     box.style.display = hours.length ? "" : "none";
-    // Sorts by times served.
+    // The pages in the chosen order, starting from newest load first; the sort keys are served, last (0 when missing),
+    // name (the path), lora, net, readers, pictures, notes and refused.
     const list = sortBy([...P].sort((a, b) => (b.last || 0) - (a.last || 0)), "pg-sort", { served: p => p.served, last: p => p.last || 0, name: p => p.path, lora: p => p.lora, net: p => p.net, readers: p => p.readers, pictures: p => p.pictures, notes: p => p.notes, refused: p => p.refused });
     $("pg-sort").closest(".ds-tr-tools").hidden = list.length < 2;
     // One row per page.
@@ -6124,7 +6136,7 @@ const PX = (() => {
   }
   // Sentences saying what a set of levels allows.
   function describeLevels(lv) {
-    // Whether the levels reach a level on a row.
+    // r is the rows; can tells whether a row's level reaches l; list joins words with commas and a last "and".
     const r = M.rows, can = (row, l) => LV[lv[row] || "none"] >= LV[l], list = a => a.length > 1 ? a.slice(0, -1).join(", ") + " " + tx("and") + " " + a[a.length - 1] : a[0] || "";
     const see = r.filter(x => can(x.id, "view") && x.hasView && x.viewText).map(x => x.viewText), change = r.filter(x => lv[x.id] === "change" && x.hasChange && x.changeText).map(x => x.changeText);
     const out = [];
@@ -6470,7 +6482,7 @@ const BBX = (() => {
   const chipOf = b => DS.chip(esc(stateWord(b)), KIND[b.state] || "warn");
   // The words for a remote control ceiling.
   const ceilingWord = l => ({ none: tx("No reading"), read: tx("Read only"), settings: tx("Harmless settings"), restart_firmware: tx("Harmless settings, restart and firmware"), everything: tx("Everything, also the terminal") }[l] || l || "");
-  /** One calm sentence for what the card shows. Last values stay, never zeros. */
+  /** One calm sentence for what the card shows, by the backbone's state; empty for a state it has no words for. */
   function sentence(b) {
     const p = b.problem;
     switch (b.state) {
@@ -7134,7 +7146,7 @@ const OVS = (() => {
     const { g, w, h, L, R, T: top, B } = c, e1 = Math.floor(Date.now() / 60000) * 60, e0 = e1 - range * 60, pts = mins.filter(m => m.t >= e0);
     let max = 1; for (const s of series) for (const m of pts) max = Math.max(max, s.f(m) ?? 0);
     max *= 1.1; yaxis(c, 0, max); timeAxis(c, e0, e1);
-    // Time to x position.
+    // X gives the x position of a time, Y the y position of a value.
     const X = t => L + (w - L - R) * (t - e0) / (e1 - e0), Y = v => top + (h - top - B) * (1 - v / max);
     for (const s of series) {
       g.strokeStyle = g.fillStyle = s.color; g.lineWidth = s.width || 2; g.beginPath(); let first = true, last = null;
@@ -7145,22 +7157,22 @@ const OVS = (() => {
   }
   const GRAPHS = [
     { id: "traffic", canvas: "c-traffic", title: "Traffic per minute", sub: "Packets received (in) and sent (out) on all links.", legend: [["--rx", "in"], ["--tx", "out"], ["--router", "unique packets"]],
-      // Draws the traffic graph.
+      // Draws the traffic graph; its three lines take rx, tx and unique from each minute.
       draw: m => ovLines("c-traffic", m, [{ f: x => x.rx, color: css("--rx") }, { f: x => x.tx, color: css("--tx") }, { f: x => x.unique, color: css("--router"), width: 1.5 }]) },
     { id: "types", canvas: "c-types", legendId: "l-types", title: "Packet types", sub: "What passes, per 10 minutes. Hover a name for its meaning.",
       // Draws the packet types graph.
       draw: m => stackedTime("c-types", "l-types", m, m.types || T.types, (x, i) => x.by_type?.[i] || 0, range > 360 ? 30 : range > 60 ? 10 : 2) },
     { id: "nodes", canvas: "c-nodes", title: "Nodes heard", sub: "Different nodes announcing themselves per minute, and announces in all.", legend: [["--dht", "nodes"], ["--tx", "announces"]],
-      // Draws the nodes graph.
+      // Draws the nodes graph; its two lines take nodes and announces from each minute.
       draw: m => ovLines("c-nodes", m, [{ f: x => x.nodes, color: css("--dht") }, { f: x => x.announces, color: css("--tx"), width: 1.5 }]) },
     { id: "delivery", canvas: "c-delivery", title: "Delivery", sub: "Direct messages seen passing here, how many got their receipt back past this host, and routes found.", legend: [["--rx", "messages seen"], ["--ok", "receipts"], ["--router", "routes found"]],
-      // Draws the delivery graph.
+      // Draws the delivery graph; its lines take data_seen, acks_matched and routes_found from each minute.
       draw: m => ovLines("c-delivery", m, [{ f: x => x.data_seen, color: css("--rx") }, { f: x => x.acks_matched, color: css("--ok") }, { f: x => x.routes_found, color: css("--router") }]) },
     { id: "source", canvas: "c-source", title: "Radio and backbone", sub: "Received packets per minute by where they came from. The radio signal (SNR) has its own graph under Radios.", legend: [["--modem", "radio"], ["--dht", "backbone"]],
-      // Draws the radio and backbone graph.
+      // Draws the radio and backbone graph; its two lines take radio_rx and backbone_rx from each minute.
       draw: m => ovLines("c-source", m, [{ f: x => x.radio_rx, color: css("--modem") }, { f: x => x.backbone_rx, color: css("--dht") }]) },
     { id: "work", canvas: "c-work", title: "Work done", sub: "Per minute: forwarded for others, delivered here, backbone directory (DHT) operations and post office operations.", legend: [["--tx", "forwarded"], ["--ok", "delivered"], ["--dht", "DHT"], ["--mail", "mail"]],
-      // Draws the work graph.
+      // Draws the work graph; its lines take forwarded, delivered, dht and mail from each minute.
       draw: m => ovLines("c-work", m, [{ f: x => x.forwarded, color: css("--tx") }, { f: x => x.delivered, color: css("--ok") }, { f: x => x.dht, color: css("--dht") }, { f: x => x.mail, color: css("--mail") }]) },
   ];
   let builtKey = "";
@@ -7396,7 +7408,7 @@ const OVS = (() => {
   // The packets of the chosen range as one small line; a hole in the history is a hole in the line.
   function spark(id, ov) {
     const b = ov?.backbones.find(x => x.id === id); if (!b?.points.length) return "";
-    // Time to x position.
+    // max is the largest point value, at least 1; X gives the x position of a time and Y the y position of a value, as text.
     const max = Math.max(1, ...b.points.map(p => p[1])), X = t => (200 * (t - ov.from) / Math.max(1, ov.to - ov.from)).toFixed(1), Y = v => (33 - 30 * v / max).toFixed(1);
     let d = "", last = null;
     for (const p of b.points) { d += `${last === null || p[0] - last > 1.5 * ov.step ? "M" : "L"}${X(p[0])} ${Y(p[1])}${last === null || p[0] - last > 1.5 * ov.step ? "h.1" : ""}`; last = p[0]; }
@@ -7427,7 +7439,7 @@ const OVS = (() => {
     let max = opt.max || 1; for (const s of series) for (const p of s.pts) max = Math.max(max, p[1]);
     if (!opt.max) max *= 1.1;
     yaxis(c, 0, max, opt.unit || ""); timeAxis(c, from, to);
-    // Time to x position.
+    // X gives the x position of a time, Y the y position of a value.
     const X = t => L + (w - L - R) * (t - from) / Math.max(1, to - from), Y = v => top + (h - top - B) * (1 - v / max);
     for (const s of series) {
       g.strokeStyle = g.fillStyle = s.color; g.lineWidth = 2; g.setLineDash(s.dashed ? [6, 4] : []); g.beginPath();
@@ -7752,7 +7764,7 @@ const NB = (() => {
 
   /** A received node in one shape; every field is checked, nothing is taken as it is. */
   function item(x) {
-    // A value if it is a string, else empty.
+    // s is the value if it is a string, else empty; f is the value if it is a finite number, else null.
     const s = v => typeof v === "string" ? v : "", f = v => Number.isFinite(v) ? v : null;
     return { id: id8(s(x?.id)), name: s(x?.name), role: s(x?.role), lastSeen: f(x?.lastSeen) || 0, lastHops: f(x?.lastHops), via: s(x?.via), snr: f(x?.snr), batteryMv: f(x?.batteryMv) };
   }
@@ -7778,7 +7790,8 @@ const NB = (() => {
     }
     return map;
   }
-  // Sorts by last heard, newest first.
+  // The sort orders of the node rows: last by lastSeen, newest first; name by lower-case name, unnamed last; role by role
+  // text ("~" when empty); km nearest first and hops fewest first, missing ones last.
   const SORT = { last: (a, b) => b.lastSeen - a.lastSeen, name: (a, b) => (a.name || "\uffff").toLowerCase().localeCompare((b.name || "\uffff").toLowerCase()), role: (a, b) => (a.role || "~").localeCompare(b.role || "~"), km: (a, b) => (a.km ?? 1e9) - (b.km ?? 1e9), hops: (a, b) => (a.lastHops ?? 999) - (b.lastHops ?? 999) };
   // One node row, with a tick box and who heard it when all backbones are shown.
   function rowHtml(m, all) {
