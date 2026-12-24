@@ -15,11 +15,13 @@ object MapTiles {
     /** The same default as the web client and the host: the project's own release. */
     const val MANIFEST_URL = "https://github.com/maarse-dk/maarse/releases/download/map-dk/map-manifest.json"
 
+    /** The address of the online map style. */
     fun onlineStyle(dark: Boolean) = "https://tiles.openfreemap.org/styles/" + if (dark) "dark" else "positron"
 
     const val ONLINE_CREDIT = "OpenFreeMap © OpenMapTiles Data from OpenStreetMap"
     const val FILE_CREDIT = "© OpenStreetMap contributors · Protomaps"
 
+    /** Which map to show: the downloaded file, else online when allowed and reachable, else the grid. */
     fun source(installed: Boolean, onlineOn: Boolean, internet: Boolean) =
         if (installed) Source.FILE else if (onlineOn && internet) Source.ONLINE else Source.GRID
 
@@ -37,8 +39,10 @@ object MapTiles {
     /** The last zoom level of a downloaded level, for a file noted without it. */
     fun maxZoomOf(level: String) = if (level == "detailed") 13 else 10
 
+    /** One downloadable map file. */
     data class MapFile(val level: String, val name: String, val bytes: Long, val sha256: String, val maxZoom: Int)
 
+    /** The list of downloadable map files. */
     data class Manifest(val build: String, val files: List<MapFile>)
 
     /** The list of map files that can be downloaded; null if it is not such a list. Bad entries are left out. */
@@ -54,8 +58,10 @@ object MapTiles {
         })
     }.getOrNull()
 
+    /** A file's address beside the manifest. */
     fun fileUrl(manifestUrl: String, name: String) = manifestUrl.substringBeforeLast('/') + "/" + name
 
+    /** How putting a downloaded map in place went. */
     enum class Install { DONE, INCOMPLETE, WRONG }
 
     /**

@@ -18,6 +18,7 @@ class FlashBoard(
 ) {
     val file = "maarse-$id." + if (esp) "bin" else "uf2"
 
+    /** The boards there are files for. */
     companion object {
         val ALL = listOf(
             FlashBoard("heltec-v4", "Heltec WiFi LoRa 32 V4", true),
@@ -37,22 +38,30 @@ class FlashBoard(
 /** A problem the person can be told about, in English (translated where it is shown). */
 class FlashError(message: String) : Exception(message)
 
+/** The values as 32-bit little-endian words. */
 private fun le32(vararg v: Long): ByteArray = ByteArray(v.size * 4) { i -> (v[i / 4] shr (8 * (i % 4))).toByte() }
+/** The unsigned byte at [o]. */
 private fun ByteArray.u8(o: Int) = this[o].toInt() and 0xff
+/** The unsigned 16-bit little-endian value at [o]. */
 private fun ByteArray.u16(o: Int) = u8(o) or (u8(o + 1) shl 8)
+/** The unsigned 32-bit little-endian value at [o]. */
 private fun ByteArray.u32(o: Int): Long = u16(o).toLong() or (u16(o + 2).toLong() shl 16)
 
+/** The MD5 of [b] in hex. */
 fun md5Hex(b: ByteArray): String = MessageDigest.getInstance("MD5").digest(b).joinToString("") { "%02x".format(it) }
 
 // ---------- ESP32-S3 ----------
 
 /** The serial port as the ROM loader needs it. */
 interface SerialIo {
+    /** Sends bytes to the port. */
     fun write(data: ByteArray)
 
     /** Whatever has arrived, waiting at most [timeoutMs]; empty when nothing did. */
     fun read(timeoutMs: Int): ByteArray
+    /** Sets the DTR and RTS control lines. */
     fun lines(dtr: Boolean, rts: Boolean)
+    /** Waits [ms] milliseconds. */
     fun pause(ms: Long) = Thread.sleep(ms)
 }
 
@@ -88,6 +97,7 @@ fun nvsArea(image: ByteArray): IntRange? {
     return null
 }
 
+/** Frames a packet for the loader (SLIP). */
 fun slip(p: ByteArray): ByteArray {
     val o = ByteArrayOutputStream(p.size + 16)
     o.write(0xC0)
@@ -106,6 +116,7 @@ class EspRom(private val io: SerialIo) {
     private var attached = false
 
     /** Restart the chip into its loader over the native USB port's control lines. */
+    /** Restart the chip into its loader over the native USB port's control lines. */
     fun enterLoader() {
         for ((dtr, rts, wait) in listOf(
             Triple(false, false, 100L), Triple(true, false, 100L), Triple(true, true, 0L),
@@ -113,10 +124,12 @@ class EspRom(private val io: SerialIo) {
         )) { io.lines(dtr, rts); io.pause(wait) }
     }
 
+    /** Restarts the chip into its program. */
     fun restart() {
         io.lines(false, true); io.pause(100); io.lines(false, false)
     }
 
+    /** The next whole frame from the port, or null at the deadline. */
     private fun frame(deadline: Long): ByteArray? {
         while (true) {
             val a = pending.indexOf(0xC0.toByte())
@@ -137,6 +150,7 @@ class EspRom(private val io: SerialIo) {
         }
     }
 
+    /** Undoes the SLIP escapes of a frame. */
     private fun unslip(b: ByteArray): ByteArray {
         val o = ByteArrayOutputStream(b.size)
         var i = 0
@@ -163,6 +177,7 @@ class EspRom(private val io: SerialIo) {
         }
     }
 
+    /** Gets the loader's attention: up to ten sync packets until one is answered. */
     fun sync() {
         val hello = byteArrayOf(0x07, 0x07, 0x12, 0x20) + ByteArray(32) { 0x55 }
         repeat(10) {
@@ -179,6 +194,7 @@ class EspRom(private val io: SerialIo) {
         throw FlashError("The board does not answer. Hold BOOT, press RST once, let go of BOOT and try again.")
     }
 
+    /** The MD5 of a range of the flash, worked out by the chip. */
     private fun sumOnBoard(offset: Int, size: Int) =
         String(command(0x13, le32(offset.toLong(), size.toLong(), 0, 0), timeoutMs = 60_000), Charsets.US_ASCII).lowercase()
 
@@ -224,6 +240,7 @@ class EspRom(private val io: SerialIo) {
         return keep != null
     }
 
+    /** Writes [data] at [offset] compressed, in blocks, and compares the chip's MD5 afterwards. */
     private fun writePart(offset: Int, data: ByteArray, progress: (Float) -> Unit) {
         val block = 0x400
         val zipped = deflate(data)
@@ -240,6 +257,7 @@ class EspRom(private val io: SerialIo) {
         if (sumOnBoard(offset, data.size) != md5Hex(data)) throw FlashError("The check after writing failed. Try again.")
     }
 
+    /** [data] compressed with zlib at the highest level. */
     private fun deflate(data: ByteArray): ByteArray {
         val d = Deflater(9)
         d.setInput(data)
@@ -256,7 +274,9 @@ class EspRom(private val io: SerialIo) {
 
 /** A drive read and written in sectors of 512 bytes. */
 interface Sectors {
+    /** The 512 bytes of one sector. */
     fun read(sector: Long): ByteArray
+    /** Writes whole sectors from [sector] on. */
     fun write(sector: Long, data: ByteArray)
 }
 
@@ -281,6 +301,7 @@ fun uf2Wipe(file: ByteArray): ByteArray? {
     return out
 }
 
+/** Why [file] is not a complete UF2 file for the nRF52840, or null. */
 fun uf2Problem(file: ByteArray): String? {
     if (file.isEmpty() || file.size % 512 != 0) return "This is not a complete firmware file for this board."
     for (o in file.indices step 512) {
@@ -290,11 +311,13 @@ fun uf2Problem(file: ByteArray): String? {
     return null
 }
 
+/** The lowest flash address the UF2 file writes to. */
 fun uf2Start(file: ByteArray): Long = (file.indices step 512).minOf { file.u32(it + 12) }
 
 /** Where things are on the bootloader's small FAT drive. */
 private class Layout(val rootStart: Long, val rootSectors: Int, val dataStart: Long, val perCluster: Int)
 
+/** Reads where the root folder and the data area are from the drive's boot sector. */
 private fun layout(drive: Sectors): Layout {
     val b = drive.read(0)
     if (b.u8(510) != 0x55 || b.u8(511) != 0xAA || b.u16(11) != 512) throw FlashError("This is not the bootloader drive of an nRF52840 board.")

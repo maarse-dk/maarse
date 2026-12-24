@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
  * is, and the person's dragging and zooming. Lives as long as the car session.
  */
 class CarMapController(private val carContext: CarContext, private val owner: LifecycleOwner) : SurfaceCallback {
+    /** Sizes of the controller. */
     private companion object {
         /** The height the car's one-line panel takes at the top, in density-independent pixels. */
         const val PANEL_DP = 112f
@@ -62,8 +63,10 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
 
     init {
         owner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            /** Asks the car for its surface when the session is created. */
             override fun onCreate(owner: LifecycleOwner) = askForSurface()
 
+            /** Starts the location, the questions to the node and the redrawing while a car screen is shown. */
             override fun onStart(owner: LifecycleOwner) {
                 // Again at every start, also when we think we have a surface: after an app restart during a connection
                 // the car can lose the first request, or take the surface down without saying so, and the map would
@@ -95,6 +98,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
                 }
             }
 
+            /** Stops the redrawing, gliding and location updates. */
             override fun onStop(owner: LifecycleOwner) {
                 shown = false
                 job?.cancel()
@@ -103,15 +107,18 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
                 locations = null
             }
 
+            /** Takes down the virtual display with the session. */
             override fun onDestroy(owner: LifecycleOwner) = closeDisplay()
         })
     }
 
+    /** Asks the car to hand its surface to this controller; a refusal is noted. */
     private fun askForSurface() {
         runCatching { carContext.getCarService(AppManager::class.java).setSurfaceCallback(this) }
             .onFailure { Node.note("Car map surface: ${it.message}") }
     }
 
+    /** Takes or drops the phone's location updates, as the "use the phone's GPS" setting and the permission allow. */
     @SuppressLint("MissingPermission")
     fun startLocation() {
         if (!Node.prefs.usePhoneGps) {
@@ -130,8 +137,10 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         wanted.forEach { runCatching { manager.requestLocationUpdates(it, 1000L, 0f, listener, Looper.getMainLooper()) } }
     }
 
+    /** Milliseconds since boot, the clock of the glide. */
     private fun now() = SystemClock.elapsedRealtime()
 
+    /** Gives the car's newest position to the glide. */
     private fun feed() {
         val here = car() ?: return
         val fix = location?.takeIf { it.latitude == here.lat && it.longitude == here.lon }
@@ -153,6 +162,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
 
     // ---------- what is on the map ----------
 
+    /** Where the car is: the radio's GPS or the phone's, as [PositionSource.choose] decides. */
     fun car() = PositionSource.choose(
         PositionSource.radio(Node.stats.value), location?.let { CarMap.Geo(it.latitude, it.longitude) }, Node.prefs.usePhoneGps,
     )?.at
@@ -160,6 +170,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
     /** Direction of travel, when the car moves fast enough for it to mean something. */
     fun heading() = location?.takeIf { it.hasBearing() && it.speed > 3f }?.bearing
 
+    /** Repeaters with a position, ours and those the shared server knows, marked when heard over the radio now. */
     fun repeaters(): List<CarMapRenderer.Repeater> {
         val heard = Node.neighbors.value.filter { CarMap.strongest(listOf(it)) != null }.map { it.prefix }
         val own = Node.nodes.value.values.mapNotNull { n ->
@@ -178,11 +189,13 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         return own + shared
     }
 
+    /** True when wardriving works in this mode. */
     private fun canDrive() = CarMap.warDriving(Node.prefs.mode, ModemBridge.enabled(carContext))
 
     /** Which overlays can be switched in this mode: see [CarMap.overlays]. */
     fun overlays() = CarMap.overlays(canDrive(), History.showCoverage)
 
+    /** The coverage spots, none when wardriving does not work in this mode. */
     fun spots() = if (canDrive()) History.spots.value else emptyList()
 
     /** The coverage cells of the map: what has been heard, and the places of this trip where nothing answered. */
@@ -190,6 +203,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
 
     // ---------- drawing ----------
 
+    /** Pixels per density-independent pixel of the car's surface. */
     private fun density() = (surface?.dpi ?: 160) / 160f
 
     /**
@@ -204,6 +218,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         return RectF(0f, 0f, seen?.right?.toFloat() ?: width, seen?.bottom?.toFloat() ?: height)
     }
 
+    /** The map view: the dragged place, else the car, a repeater or a spot, else the whole of Denmark. */
     private fun view(): CarMap.View {
         val fixed = car() ?: repeaters().firstOrNull()?.point?.at ?: spots().lastOrNull()?.let { CarMap.Geo(it.latE6 / 1e6, it.lonE6 / 1e6) }
         val area = area()
@@ -243,6 +258,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         return lines
     }
 
+    /** What the map draws apart from the drawing itself: repeaters, coverage, car, notes and trail. */
     private fun scene(credit: String): CarMapRenderer.Scene {
         val spots = spots()
         val note = if (!canDrive()) tr("Wardriving needs radio")
@@ -267,6 +283,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         return SharedMap.answer.value
     }
 
+    /** Draws the map layer, or a tool's page in the part the car leaves free. */
     private fun paint(canvas: Canvas, credit: String) {
         val page = board
         if (page == null) CarMapRenderer.draw(canvas, view(), (scene?.takeIf { it.credit == credit } ?: scene(credit).also { scene = it })
@@ -286,6 +303,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         paintNow()
     }
 
+    /** Draws one frame: through the virtual display, or straight on the surface when there is none. */
     private fun paintNow() {
         val s = surface ?: return
         val shown = display
@@ -307,6 +325,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         }
     }
 
+    /** Closes the virtual display, if there is one. */
     private fun closeDisplay() {
         display?.close()
         display = null
@@ -314,6 +333,7 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
 
     // ---------- the car's surface ----------
 
+    /** Builds the virtual display on the new surface and draws. */
     override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
         closeDisplay()
         surface = surfaceContainer
@@ -321,20 +341,28 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         draw()
     }
 
+    /** Keeps the car's free area and redraws. */
     override fun onVisibleAreaChanged(visibleArea: Rect) { free = Rect(visibleArea); draw() }
+    /** Keeps the car's stable area and redraws. */
     override fun onStableAreaChanged(stableArea: Rect) { stable = Rect(stableArea); draw() }
+    /** Drops the display and the surface. */
     override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) { closeDisplay(); surface = null }
+    /** Moves the map with a drag; it then stops following the car. */
     override fun onScroll(distanceX: Float, distanceY: Float) { dragged = view().panned(distanceX, distanceY).center; draw() }
+    /** Zooms with a pinch. */
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) { zoomBy(scaleFactor) }
+    /** Selects the repeater under a tap, or none. */
     override fun onClick(x: Float, y: Float) {
         selected = CarMap.hit(repeaters().map { it.point }, view(), x, y, 44 * density())?.id
         draw()
     }
 
+    /** Zooms the view by [factor] and redraws. */
     private fun zoomBy(factor: Float) { zoom = view().zoomed(factor).metresPerPixel; draw() }
 
     // ---------- the map's buttons ----------
 
+    /** A map button with an icon; kept on screen in the navigation build. */
     private fun button(id: Int, onClick: () -> Unit) = Action.Builder()
         .setIcon(carIcon(carContext, id))
         .setOnClickListener { onClick() }
@@ -349,5 +377,6 @@ class CarMapController(private val carContext: CarContext, private val owner: Li
         .addAction(button(R.drawable.ic_recenter) { dragged = null; selected = null; draw() })
         .build()
 
+    /** The map controller of a navigation template. */
     fun buttons(): MapController = MapController.Builder().setMapActionStrip(mapButtons()).build()
 }

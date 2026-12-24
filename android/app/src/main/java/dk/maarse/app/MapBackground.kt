@@ -64,6 +64,7 @@ class MapBackground(context: Context, private val density: Float, private val on
         apply()
     }
 
+    /** Puts the wanted style on the map, once both are there. */
     private fun apply() {
         val (source, dark, _) = wanted ?: return
         view.visibility = if (source == MapTiles.Source.GRID) android.view.View.INVISIBLE else android.view.View.VISIBLE
@@ -91,7 +92,10 @@ class MapBackground(context: Context, private val density: Float, private val on
         map?.cameraPosition = next
     }
 
+    /** Starts and resumes the map view. */
     fun start() { view.onStart(); view.onResume() }
+    /** Pauses and stops the map view. */
     fun stop() { view.onPause(); view.onStop() }
+    /** Releases the map view. */
     fun destroy() { map = null; view.onDestroy() }
 }

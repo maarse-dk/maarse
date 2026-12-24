@@ -17,7 +17,10 @@ class CarGlide {
     private var offLat = 0.0
     private var offLon = 0.0
 
-    /** A new position. Speed (m/s) and bearing are null when the source gives none: they are then worked out. */
+    /**
+     * A new position. Speed (m/s) and bearing are used when both are given; without a speed they are worked out from
+     * the previous position, and with a speed but no bearing the car is taken to stand still.
+     */
     fun fix(here: CarMap.Geo, speed: Float?, bearing: Float?, now: Long) {
         val last = at
         // The same position again is no news, except that the car has stopped.
@@ -62,8 +65,10 @@ class CarGlide {
     /** Is there anything left to animate? Not when standing still or when no position has come for a while. */
     fun moving(now: Long): Boolean = at != null && (now - since < EASE_MS && (offLat != 0.0 || offLon != 0.0) || (north != 0.0 || east != 0.0) && now - since < horizon)
 
+    /** Metres per degree of longitude at latitude [lat]. */
     private fun metresPerLon(lat: Double) = 111_320.0 * cos(Math.toRadians(lat))
 
+    /** Limits of the glide. */
     private companion object {
         const val MOVING = 1.0
         const val EASE_MS = 1000L

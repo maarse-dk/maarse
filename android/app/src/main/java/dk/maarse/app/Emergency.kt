@@ -14,6 +14,7 @@ object Emergency {
     /** Who a message would go to, for the question before it is sent. */
     fun favourites(): List<String> = Node.prefs.favUsers
 
+    /** The joined channel address of the emergency channel, or null. */
     private fun channel(channels: Map<String, String>) = channels.entries.firstOrNull { it.value.removePrefix("#") == CHANNEL }?.key
 
     /** [note] is the person's own optional words, sent after the standard text. */

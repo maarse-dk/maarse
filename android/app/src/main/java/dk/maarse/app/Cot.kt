@@ -25,6 +25,7 @@ object Cot {
         data class Chat(val eventUid: String, val atakUid: String, val atakCallsign: String, val toAddr: String, val text: String) : In()
     }
 
+    /** The ATAK uid of a Må:rse address. */
     fun uidFor(addr: String) = UID_PREFIX + addr.lowercase()
 
     /** The Må:rse address behind a uid made by [uidFor]; null for any other uid. */
@@ -34,8 +35,10 @@ object Cot {
         return if (a.length == 32 && a.all { it in '0'..'9' || it in 'a'..'f' }) a else null
     }
 
+    /** A time in the form CoT uses, UTC. */
     fun time(ms: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))
 
+    /** Escapes text for XML and drops control characters XML cannot carry. */
     fun esc(s: String): String = buildString {
         for (c in s) when (c) {
             '&' -> append("&amp;"); '<' -> append("&lt;"); '>' -> append("&gt;")
@@ -83,9 +86,11 @@ object Cot {
     private val CONTACT = Regex("<contact\\b$BODY>")
     private val REMARKS = Regex("<remarks\\b$BODY>(.*?)</remarks>", RegexOption.DOT_MATCHES_ALL)
 
+    /** The attributes of one tag, unescaped. */
     private fun attrs(s: String): Map<String, String> =
         ATTR.findAll(s).associate { it.groupValues[1] to unesc(it.groupValues[2].ifEmpty { it.groupValues[3] }) }
 
+    /** Replaces XML's named and numbered references; a number that is no character gives nothing. */
     fun unesc(s: String): String {
         if ('&' !in s) return s
         return Regex("&(#x[0-9a-fA-F]+|#[0-9]+|lt|gt|amp|quot|apos);").replace(s) { m ->
@@ -204,8 +209,8 @@ object Cot {
 
     /**
      * Makes a received object safe to hand to ATAK: it must still be an object (not a chat, not a position of ours),
-     * must not replace ATAK's own uid, and loses the detail elements that make ATAK fetch or send things by itself.
-     * Returns null when it should be dropped.
+     * must not replace ATAK's own uid, and the elements [DANGEROUS_DETAIL] matches are cut out. It does not match an
+     * element with a '>' inside an attribute value. Returns null when it should be dropped.
      */
     fun sanitizeObject(xml: String, ownUid: String?): String? {
         objectOf(xml, ownUid) ?: return null

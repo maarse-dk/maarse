@@ -50,8 +50,10 @@ object History {
 
     val coverageOn = MutableStateFlow(false)
 
+    /** A history file in the app's folder. */
     private fun file(name: String) = File(app.filesDir, name)
 
+    /** Reads the kept history, drops what is older than [KEEP_MS] and writes it back. */
     fun init(ctx: Context) {
         app = ctx.applicationContext
         prefs = app.getSharedPreferences("experimental", Context.MODE_PRIVATE)
@@ -65,9 +67,11 @@ object History {
         rewrite()
     }
 
+    /** The rows of a history file; lines that do not parse are skipped. */
     private fun <T> read(name: String, parse: (List<String>) -> T?): List<T> =
         runCatching { file(name).readLines().mapNotNull { l -> runCatching { parse(l.split(',')) }.getOrNull() } }.getOrDefault(emptyList())
 
+    /** Writes the three history files anew from what is in memory. */
     private fun rewrite() {
         runCatching {
             file("history-power.txt").writeText(power.value.joinToString("") { "${it.t},${it.pct ?: ""},${it.mv ?: ""},${it.tempDc ?: ""},${it.noise ?: ""},${if (it.ext) 1 else 0}\n" })
@@ -76,6 +80,7 @@ object History {
         }
     }
 
+    /** Drops samples older than [KEEP_MS], at most once an hour. */
     private fun trimIfDue(now: Long) {
         if (now - lastTrim < 3600_000) return
         lastTrim = now
@@ -152,6 +157,7 @@ object History {
         return l.latitude to l.longitude
     }
 
+    /** The distance in metres between two places. */
     fun distanceM(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
         val r = FloatArray(1)
         android.location.Location.distanceBetween(lat1, lon1, lat2, lon2, r)

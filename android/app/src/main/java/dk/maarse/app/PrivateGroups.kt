@@ -8,6 +8,7 @@ import java.security.MessageDigest
  * web client makes (maarse-client inviteLink, groupLink, channelAddrOf).
  */
 object PrivateGroups {
+    /** An invitation to a simple private group. */
     class Invite(val name: String, val key: ByteArray)
 
     /** An invitation to a group with members: ask `by` to be let into the group `id`. */
@@ -19,9 +20,11 @@ object PrivateGroups {
     private val ASK_LINK = Regex("maarse:group\\?\\S+", RegexOption.IGNORE_CASE)
     private val HEX32 = Regex("[0-9a-f]{32}")
 
+    /** The channel address of a key: the first 16 bytes of its SHA-256, in hex. */
     fun address(key: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(key).take(16).joinToString("") { "%02x".format(it) }
 
+    /** The invitation link of a simple group. */
     fun link(name: String, key: ByteArray): String = "maarse:channel?name=${encode(name)}&key=${base32(key)}"
 
     /** The first invitation in [text], or null. */
@@ -39,14 +42,17 @@ object PrivateGroups {
         return Ask(id, by, name(values, "group") ?: return null)
     }
 
+    /** The link asking to join a group with members. */
     fun askLink(id: String, by: String, name: String): String = "maarse:group?id=$id&by=$by&name=${encode(name)}"
 
+    /** The fields of the first matching link in a text. */
     private fun query(link: Regex, text: String): Map<String, String>? =
         link.find(text)?.value?.substringAfter('?')?.split('&')?.mapNotNull { part ->
             val i = part.indexOf('=')
             if (i < 0) null else part.substring(0, i).lowercase() to part.substring(i + 1)
         }?.toMap()
 
+    /** The group name from a link's fields, cleaned and cut. */
     private fun name(values: Map<String, String>, otherwise: String): String? {
         val name = runCatching { java.net.URLDecoder.decode((values["name"] ?: "").replace("+", "%2B"), "UTF-8") }.getOrNull() ?: return null
         return name.filter { !it.isISOControl() }.trim().take(NAME_MAX).ifEmpty { otherwise }
@@ -61,6 +67,7 @@ object PrivateGroups {
     // As encodeURIComponent: a space is %20, not +.
     private fun encode(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
+    /** Base32 without padding, for channel keys in links. */
     private fun base32(bytes: ByteArray): String {
         val s = StringBuilder()
         var acc = 0
@@ -75,6 +82,7 @@ object PrivateGroups {
         return s.toString()
     }
 
+    /** Reads Base32 back; padding is skipped. */
     private fun unbase32(s: String): ByteArray? {
         val out = java.io.ByteArrayOutputStream()
         var acc = 0

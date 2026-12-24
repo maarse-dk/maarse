@@ -14,8 +14,11 @@ import java.io.FileOutputStream
  * same checks as on the host (docs/map.md).
  */
 object OfflineMap {
+    /** The map file on this phone. */
     data class Installed(val level: String, val bytes: Long, val build: String, val maxZoom: Int)
+    /** A download that is running. */
     data class Download(val level: String, val received: Long, val total: Long, val verifying: Boolean = false, val waitingWifi: Boolean = false)
+    /** What the map screen shows. */
     data class State(
         val installed: Installed? = null,
         val files: List<MapTiles.MapFile> = emptyList(),
@@ -32,11 +35,16 @@ object OfflineMap {
     @Volatile private var cancelled = false
     private var build = ""
 
+    /** The folder of the map files. */
     private fun dir() = File(app.filesDir, "map").apply { mkdirs() }
+    /** The downloaded map file. */
     fun file() = File(dir(), "denmark.pmtiles")
+    /** The note of which level is installed. */
     private fun note() = File(dir(), "installed.json")
+    /** The map's settings. */
     private fun prefs() = app.getSharedPreferences("map", Context.MODE_PRIVATE)
 
+    /** Reads which map is installed, once. */
     fun init(context: Context) {
         if (::app.isInitialized) return
         app = context.applicationContext
@@ -48,6 +56,7 @@ object OfflineMap {
         state.value = State(installed = installed, onlineOn = prefs().getBoolean("online", true))
     }
 
+    /** Saves whether the online map may be used. */
     fun setOnline(on: Boolean) {
         prefs().edit().putBoolean("online", on).apply()
         state.update { it.copy(onlineOn = on) }
@@ -70,7 +79,9 @@ object OfflineMap {
         val m = app.getSystemService(ConnectivityManager::class.java)
         val latch = java.util.concurrent.CountDownLatch(1)
         val callback = object : ConnectivityManager.NetworkCallback() {
+            /** A network without a data limit is there. */
             override fun onAvailable(network: android.net.Network) { latch.countDown() }
+            /** The network has become unmetered. */
             override fun onCapabilitiesChanged(network: android.net.Network, c: NetworkCapabilities) {
                 if (c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) latch.countDown()
             }
@@ -87,6 +98,7 @@ object OfflineMap {
         }
     }
 
+    /** Whether the phone has internet; true when that cannot be asked. */
     private fun internet(): Boolean = runCatching {
         val m = app.getSystemService(ConnectivityManager::class.java)
         m.getNetworkCapabilities(m.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
@@ -95,9 +107,11 @@ object OfflineMap {
     /** Where the map comes from now. */
     fun source() = MapTiles.source(state.value.installed != null, state.value.onlineOn, internet())
 
+    /** A request for [url], from byte [from] on. */
     private fun get(url: String, from: Long = 0) = okhttp3.Request.Builder().url(url)
         .apply { if (from > 0) header("Range", "bytes=$from-") }.build()
 
+    /** Fetches the list of map files. */
     private fun fetchManifest(): MapTiles.Manifest {
         http.newCall(get(MapTiles.MANIFEST_URL)).execute().use { r ->
             if (!r.isSuccessful) error("HTTP ${r.code}")
@@ -180,8 +194,10 @@ object OfflineMap {
         }.start()
     }
 
+    /** Stops the running download. */
     fun cancel() { cancelled = true }
 
+    /** Deletes the downloaded map. */
     fun delete() {
         if (state.value.download != null) return
         dir().listFiles()?.forEach { it.delete() }

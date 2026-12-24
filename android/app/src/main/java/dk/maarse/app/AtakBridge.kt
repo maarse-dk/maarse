@@ -26,6 +26,7 @@ import java.util.concurrent.TimeUnit
  * Group channels are not bridged. See docs/guides/atak.md.
  */
 object AtakBridge {
+    /** What the settings screen shows about the bridge: whether it runs, a note, ATAK's uid and the counters. */
     data class State(val running: Boolean = false, val note: String = "", val atakUid: String? = null, val lastFromAtak: Long = 0, val sent: Int = 0, val received: Int = 0, val objectsOut: Int = 0, val objectsIn: Int = 0)
 
     val state = MutableStateFlow(State())
@@ -63,8 +64,10 @@ object AtakBridge {
     @Synchronized fun fix(): CarMap.Geo? =
         ownFix?.takeIf { System.currentTimeMillis() - ownFixAt <= FIX_MS }?.let { CarMap.Geo(it.lat, it.lon) }
 
+    /** Starts the bridge at app start when the setting is on. */
     fun init() { if (Node.prefs.atak) start() }
 
+    /** Stores the setting and starts or stops the bridge. */
     fun setEnabled(on: Boolean) {
         Node.prefs.atak = on
         stop()
@@ -74,6 +77,10 @@ object AtakBridge {
     /** Applies new ports: the listener has to be rebound. */
     fun restart() { stop(); if (Node.prefs.atak) start() }
 
+    /**
+     * Opens the TCP listener on the listen port and the UDP sender, and starts the accept thread and the contact timer.
+     * Does nothing when already running; a port that cannot be bound is told in the state.
+     */
     @Synchronized private fun start() {
         if (executor != null) return
         val listen = Node.prefs.atakListenPort
@@ -92,6 +99,7 @@ object AtakBridge {
         ex.scheduleWithFixedDelay({ runCatching { pushContacts() } }, 2, TICK_S, TimeUnit.SECONDS)
     }
 
+    /** Stops the threads, closes every socket and forgets ATAK's position and the waiting messages. */
     @Synchronized private fun stop() {
         executor?.shutdownNow(); executor = null
         runCatching { server?.close() }; server = null
@@ -102,6 +110,7 @@ object AtakBridge {
         state.value = State(false, "Off")
     }
 
+    /** Takes connections until the listener closes: only from this phone, and at most [MAX_CLIENTS] at once. */
     private fun acceptLoop(srv: ServerSocket) {
         while (!srv.isClosed) {
             try {
@@ -173,6 +182,7 @@ object AtakBridge {
         return true
     }
 
+    /** Keeps ATAK's uid and, when it is new, sends the messages that waited for it. */
     private fun learn(uid: String) {
         val first = state.value.atakUid != uid
         state.value = state.value.copy(atakUid = uid, lastFromAtak = System.currentTimeMillis())
@@ -203,12 +213,14 @@ object AtakBridge {
     /** True if the bridge takes this incoming file (a CoT object) instead of the chat. */
     fun expecting(mime: String) = mime == Cot.OBJECT_MIME && state.value.running
 
+    /** Takes an announced file that is a CoT object; a buffer is kept only for sizes up to [Cot.MAX_OBJECT]. */
     fun onIncoming(ev: Ev.FileIncoming): Boolean {
         if (!expecting(ev.mime)) return false
         if (ev.size in 1..Cot.MAX_OBJECT) synchronized(incoming) { incoming[ev.fileId] = In(ev.from, ByteArray(ev.size)) }
         return true
     }
 
+    /** Puts a part of an object into its buffer; parts outside the buffer are cut off. */
     fun onChunk(ev: Ev.FileChunk): Boolean = synchronized(incoming) {
         val f = incoming[ev.fileId] ?: return false
         val n = minOf(ev.data.size, f.buf.size - ev.offset)
@@ -238,6 +250,7 @@ object AtakBridge {
         send(Cot.chatToAtak(from, Node.label(from), uid, text, UUID.randomUUID().toString(), System.currentTimeMillis()))
     }
 
+    /** Sends the messages that waited for ATAK's uid. */
     private fun flushWaiting(uid: String) {
         val list = synchronized(this) { waiting.toList().also { waiting.clear() } }
         list.forEach { (from, text, id) -> send(Cot.chatToAtak(from, Node.label(from), uid, text, id, System.currentTimeMillis())) }
@@ -253,6 +266,7 @@ object AtakBridge {
         for (n in show) send(Cot.position(n.addr, Node.label(n.addr), n.lat, n.lon, n.role, "${map[n.addr]}:${Node.prefs.atakListenPort}:tcp", now))
     }
 
+    /** Sends one CoT event as UDP to ATAK's input port; failures are ignored. */
     private fun send(xml: String) {
         val s = sender ?: return
         val data = xml.toByteArray(Charsets.UTF_8)

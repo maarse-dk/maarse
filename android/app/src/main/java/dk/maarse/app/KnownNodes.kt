@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit
  * the map shows them also when no radio is connected. They are kept on the phone and refreshed now and then.
  */
 object KnownNodes {
+    /** A fixed node of the shared map. */
     data class Known(val addr: String, val name: String, val lat: Double, val lon: Double, val lastSeenMs: Long)
 
     val list = MutableStateFlow<List<Known>>(emptyList())

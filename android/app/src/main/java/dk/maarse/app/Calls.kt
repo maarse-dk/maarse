@@ -27,9 +27,9 @@ import java.util.concurrent.TimeUnit
  * refuses with NOT_OVER_TCP otherwise). The same content as the web client:
  *
  * ```text
- * type (u8) | call ID (u32 LE) | data
+ * type (u8) | call ID (u32, little-endian) | data
  *   1 = ring, 2 = answer, 3 = hang up / reject / busy,
- *   4 = audio: seq (u16 LE) | (length (u8) | Opus frame) ×3   (20 ms frames, 16 kbit/s, 48 kHz mono)
+ *   4 = audio: seq (u16, little-endian) | (length (u8) | Opus frame) ×3   (20 ms frames, 16 kbit/s, 48 kHz mono)
  * ```
  */
 object Calls {
@@ -39,7 +39,9 @@ object Calls {
     /** Bytes of (length | frame) that fit one call packet after sealing (see maarse-host calltest.rs). */
     private const val AUDIO_BUDGET = 119
 
+    /** Where a call stands. */
     enum class Phase { IDLE, CALLING, RINGING, ACTIVE }
+    /** The call as the call screen shows it; [note] says why the last call ended. */
     data class State(val phase: Phase = Phase.IDLE, val peer: String = "", val started: Long = 0, val muted: Boolean = false, val speaker: Boolean = false, val note: String = "", val id: Int = 0)
 
     val state = MutableStateFlow(State())
@@ -53,6 +55,7 @@ object Calls {
     private var media: Media? = null
     private lateinit var app: Context
 
+    /** Creates the call notification channel and registers with Android telecom. */
     fun init(ctx: Context) {
         app = ctx.applicationContext
         app.getSystemService(NotificationManager::class.java).createNotificationChannel(
@@ -63,9 +66,11 @@ object Calls {
     /** Calls need a host (the phone node or a host elsewhere), not a radio alone. */
     fun possible() = Node.prefs.mode == Mode.PHONE || Node.prefs.mode == Mode.REMOTE
 
+    /** A call packet: type, call ID (u32 LE), then [extra]. */
     private fun frame(kind: Int, extra: ByteArray = ByteArray(0)): ByteArray =
         ByteBuffer.allocate(5 + extra.size).order(ByteOrder.LITTLE_ENDIAN).put(kind.toByte()).putInt(id).put(extra).array()
 
+    /** Sends a call packet to the peer of the current call. */
     private fun send(kind: Int, extra: ByteArray = ByteArray(0)) {
         val peer = state.value.peer
         Node.post { Node.send(Cmd.sendCall(peer, frame(kind, extra))) }
@@ -82,6 +87,7 @@ object Calls {
     val speed = MutableStateFlow(Speed())
     private var speedId = 0; private var speedPeer = ""; private var speedT0 = 0L; private var speedSeq = -1
 
+    /** Rings a backbone for the speed test and gives it 20 seconds to answer and finish. */
     private fun speedTest(peer: String) {
         if (speed.value.running) return
         speedId = SecureRandom().nextInt(); speedPeer = peer; speedT0 = 0; speedSeq = -1
@@ -93,6 +99,7 @@ object Calls {
         }, 20_000)
     }
 
+    /** Counts the backbone's answer, audio packets and hang-up into the speed test result. */
     private fun onSpeed(kind: Int, d: ByteArray) {
         val now = System.currentTimeMillis()
         when (kind) {
@@ -107,6 +114,10 @@ object Calls {
         }
     }
 
+    /**
+     * Rings [peer] unless a call is on; after 45_000 ms without an answer the call is ended.
+     * A test [mode] above 0 is sent with the ring.
+     */
     fun start(peer: String, mode: Int = 0) {
         if (state.value.phase != Phase.IDLE) return
         id = SecureRandom().nextInt(); seq = 0
@@ -119,20 +130,24 @@ object Calls {
         }, 45_000)
     }
 
+    /** Answers a ringing call and starts the audio. */
     fun answer() {
         if (state.value.phase != Phase.RINGING) return
         send(ANSWER)
         begin()
     }
 
+    /** Ends, rejects or cancels the current call and tells the peer. */
     fun hangup() {
         if (state.value.phase == Phase.IDLE) return
         send(END)
         stop("")
     }
 
+    /** Switches the microphone off or on. */
     fun toggleMute() { state.value = state.value.copy(muted = !state.value.muted); media?.muted = state.value.muted }
 
+    /** Switches the loudspeaker: through Android telecom when it has the call, else on the audio manager. */
     fun toggleSpeaker() {
         val on = !state.value.speaker
         state.value = state.value.copy(speaker = on)
@@ -153,6 +168,7 @@ object Calls {
     /** The host refused (not reachable over the internet all the way). */
     fun failed(why: String) { if (state.value.phase != Phase.IDLE) stop(why) }
 
+    /** Closes the audio, takes the call notification away and goes back to idle with [why] as the note. */
     private fun stop(why: String) {
         media?.close(); media = null
         app.getSystemService(NotificationManager::class.java).cancel("call", 0)
@@ -162,6 +178,7 @@ object Calls {
         if (why.isNotEmpty()) Node.note("Call: $why")
     }
 
+    /** Starts the audio of an answered call; if it cannot be set up, the call is ended with the reason. */
     private fun begin() {
         quality.value = Quality(); lastSeq = -1
         app.getSystemService(NotificationManager::class.java).cancel("call", 0)
@@ -213,6 +230,7 @@ object Calls {
         }
     }
 
+    /** The ringing notification used when Android telecom is not available. */
     private fun ringNotification(from: String) {
         val open = PendingIntent.getActivity(app, 7, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(app, "calls").setSmallIcon(R.drawable.ic_stat)
@@ -262,8 +280,10 @@ object Calls {
         /** A codec error ends the loop, never the app. */
         private fun guard(loop: () -> Unit) { runCatching(loop) }
 
+        /** Queues one received Opus frame; dropped when the queue is full. */
         fun play(opus: ByteArray) { inQ.offer(opus) }
 
+        /** Records and encodes the microphone and sends the frames until the audio is closed. */
         private fun sendLoop() {
             val pcm = ByteArray(FRAME * 2)
             val info = MediaCodec.BufferInfo()
@@ -294,6 +314,7 @@ object Calls {
             }
         }
 
+        /** Sends the waiting frames as one audio packet and counts the sequence number up. */
         private fun flush(pending: ArrayList<ByteArray>) {
             val body = java.io.ByteArrayOutputStream()
             body.write(seq and 0xff); body.write((seq shr 8) and 0xff)
@@ -302,6 +323,7 @@ object Calls {
             send(AUDIO, body.toByteArray())
         }
 
+        /** Decodes and plays the queued frames until the audio is closed. */
         private fun playLoop() {
             val info = MediaCodec.BufferInfo()
             var pts = 0L
@@ -335,6 +357,7 @@ object Calls {
             }
         }
 
+        /** Stops the two threads and releases the recorder, codecs and player. */
         fun close() {
             on = false
             // Let both loops finish before the codecs go away.

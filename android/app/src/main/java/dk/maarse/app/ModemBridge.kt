@@ -51,8 +51,10 @@ object ModemBridge {
         }
     }
 
+    /** Whether the bridge is set up. */
     fun enabled(ctx: Context) = File(HostFiles.dataDir(ctx, false), "modem-bridge.txt").exists()
 
+    /** Starts the thread that the host connects to; [radio] is the radio's Bluetooth address. */
     fun start(ctx: Context, radio: String) {
         if (running) return
         val key = File(HostFiles.dataDir(ctx, false), "modem-tcp-key.txt").readTextOrNull()?.trim()
@@ -106,10 +108,12 @@ object ModemBridge {
         host = null
     }
 
+    /** Whether Android has paired with the radio; false when that cannot be asked. */
     private fun isPaired(ctx: Context, radio: String) = runCatching {
         ctx.getSystemService(BluetoothManager::class.java).adapter.getRemoteDevice(radio).bondState == BluetoothDevice.BOND_BONDED
     }.getOrDefault(false)
 
+    /** One line from the host, at most 100 characters. */
     private fun readLine(i: InputStream): String {
         val b = StringBuilder()
         while (b.length < 100) {
@@ -142,6 +146,7 @@ object ModemBridge {
             var answered = false
             var ask: Runnable? = null
             val listener = object : LinkListener {
+                /** The radio link is up. */
                 override fun onOpen(link: Link) {
                     connected = true
                     modemLink = link
@@ -150,6 +155,7 @@ object ModemBridge {
                     ask = object : Runnable {
                         var left = 20
                         var paired = 0
+                        /** Asks for the radio's Bluetooth code again; after a few silent rounds with a paired radio the link is made once more. */
                         override fun run() {
                             if (answered || done.count == 0L || left-- == 0) return
                             if (isPaired(ctx, radio) && ++paired > 3 && !madeAgain) {
@@ -162,6 +168,7 @@ object ModemBridge {
                         }
                     }.also { it.run() }
                 }
+                /** Bytes from the radio: watched for a few answers and passed to the host. */
                 override fun onFrame(link: Link, frame: ByteArray) {
                     for (ev in frames.push(frame).map(::decodeEvent)) {
                         if (ev is Ev.BleName) Node.bleName.value = ev.name
@@ -185,6 +192,7 @@ object ModemBridge {
                     // The connection may have ended just now (above, or by stop()); the writer then takes no more.
                     runCatching { writer.execute { runCatching { out.write(frame); out.flush() }.onFailure { done.countDown() } } }
                 }
+                /** The radio link ended. */
                 override fun onClosed(link: Link, why: String) {
                     // An older link that closes late must not end the state of a newer one.
                     if (modemLink === link) { modemLink = null; connected = false }
@@ -218,4 +226,5 @@ object ModemBridge {
     }
 }
 
+/** The file's text, or null when it cannot be read. */
 private fun File.readTextOrNull() = runCatching { readText() }.getOrNull()

@@ -13,16 +13,21 @@ import kotlinx.coroutines.flow.MutableStateFlow
 object Pages {
     const val PAGE_MIME = "text/x-maarse-page;deflate"
 
-    /** A page, or a picture on a page (`_style/file`): Pages only, never a chat. */
+    /** A page, or a picture on a page (its path starts with an underscore): Pages only, never a chat. */
     fun isPageFile(mime: String, name: String) = mime == PAGE_MIME || (name.startsWith("_") && '/' in name)
 
+    /** The address of a page: node and path. */
     data class Url(val addr: String, val path: String) {
+        /** The address as a maarse:// link. */
         override fun toString() = "maarse://$addr/" + if (path == "index") "" else path
         val key get() = "$addr/$path"
     }
 
+    /** A picture on a page, in its stages. */
     sealed class Pic {
+        /** The picture has come. */
         data class Got(val data: ByteArray, val mime: String, val at: Long = System.currentTimeMillis()) : Pic()
+        /** The picture could not be had. */
         data class Failed(val why: String) : Pic()
         /** Asked for; nothing has come yet. */
         data object Asking : Pic()
@@ -30,13 +35,16 @@ object Pages {
         data class Busy(val percent: Int, val total: Int) : Pic()
     }
 
+    /** A page or picture still arriving. */
     private class InFile(val key: String, val pic: Boolean, val mime: String, val buf: ByteArray) {
         /** Byte ranges that have come (offset to end), to draw a page while it comes. */
         val got = java.util.TreeMap<Int, Int>()
+        /** How many bytes from the start have come without a gap. */
         fun prefix(): Int { var n = 0; for ((o, e) in got) { if (o > n) break; if (e > n) n = e }; return n }
     }
     /** A page still coming: what has come so far, by key. */
     private val partials = HashMap<String, String>()
+    /** What has come so far of a page. */
     fun partial(u: Url): String? = partials[u.key]
 
     /** Bumped on every change, so the screen redraws. */
@@ -60,8 +68,10 @@ object Pages {
     /** Nodes reached over LoRa (pictures then wait for a tap). */
     private val lora = HashMap<String, Boolean>()
 
+    /** Tells the screen to redraw. */
     private fun bump() { version.value++ }
 
+    /** Reads a page address: a maarse:// link, a node address with a path, or a path beside [base]. */
     fun parse(s: String, base: Url? = null): Url? {
         val t = s.trim()
         if (t.startsWith("/") && base != null) return Url(base.addr, t.trim('/').ifEmpty { "index" })
@@ -73,7 +83,9 @@ object Pages {
 
     /** Nodes whose announces say they share pages (CAP_PAGES 0x20). */
     val sharing: LinkedHashSet<String> by lazy { LinkedHashSet(runCatching { Node.prefs.pageNodes }.getOrDefault(emptyList())) }
+    /** Notes from a node's capabilities that it shares pages. */
     fun noteCaps(addr: String, caps: Int) { if (caps and 0x20 != 0) noteSharing(addr) }
+    /** Remembers a node that shares pages and tells the person when it is a favourite or a contact. */
     private fun noteSharing(addr: String) {
         if (sharing.add(addr)) {
             runCatching { Node.prefs.pageNodes = sharing.toList() }
@@ -90,6 +102,7 @@ object Pages {
      *  until the page has come; then it is asked again. */
     private fun askRoute(addr: String) = Node.queryFileLimit(addr) { l -> lora[addr] = (l == null && Node.hasRadio()) || l?.viaLora == true || l?.mailbox == true; bump() }
 
+    /** The text of a page already fetched. */
     fun markup(u: Url): String? = cache[u.key]
 
     /** A page's title, like <title> on a web page: a line "@title …" (not
@@ -104,13 +117,17 @@ object Pages {
     fun siteTitle(addr: String): String = cache["$addr/index"]?.let { title(it) }?.also { if (it.isNotEmpty()) keep("title", addr, it) }?.ifEmpty { null } ?: kept("title", addr)
     /** A page node's announced name; announces can be many hours apart, so it is kept too. */
     fun siteName(addr: String): String = Node.nodes.value[addr]?.name?.also { keep("name", addr, it) } ?: kept("name", addr)
+    /** The kept title or name of a page node, "" without one. */
     private fun kept(what: String, addr: String) = runCatching { Node.prefs.pageSite(what, addr) }.getOrDefault("")
+    /** Keeps a title or name when it has changed. */
     private fun keep(what: String, addr: String, v: String) { if (kept(what, addr) != v) runCatching { Node.prefs.setPageSite(what, addr, v) } }
 
     /** Favourite users ("u") and pages ("p"), kept in the app's settings. */
     val favUsers: MutableList<String> by lazy { runCatching { Node.prefs.favUsers.toMutableList() }.getOrDefault(mutableListOf()) }
     val favPages: MutableList<String> by lazy { runCatching { Node.prefs.favPages.toMutableList() }.getOrDefault(mutableListOf()) }
+    /** Whether a user ('u') or a page is a favourite. */
     fun isFav(kind: Char, addr: String) = (if (kind == 'u') favUsers else favPages).contains(addr)
+    /** Adds or removes a favourite. */
     fun toggleFav(kind: Char, addr: String) {
         val l = if (kind == 'u') favUsers else favPages
         if (!l.remove(addr)) l.add(addr)
@@ -124,8 +141,11 @@ object Pages {
 
     // ---- Hidden: "Not interested" takes a node out of Announced now ----
     fun isHidden(addr: String) = addr in Node.prefs.hiddenPages
+    /** Takes a node out of the list of those announcing pages. */
     fun hide(addr: String) { Node.prefs.hiddenPages = Node.prefs.hiddenPages + addr; bump() }
+    /** How many nodes are hidden. */
     fun hiddenCount() = Node.prefs.hiddenPages.size
+    /** Shows all hidden nodes again. */
     fun showHidden() { Node.prefs.hiddenPages = emptySet(); bump() }
 
     // ---- Offline: Pages kept on the phone, opened with no connection ----
@@ -163,9 +183,12 @@ object Pages {
         if (key in Node.prefs.offlinePages || keepAsFavourite) runCatching { Node.db.offlineSave(key, markup) }
     }
 
+    /** The picture asked for under [key], in whatever stage it is. */
     fun picture(key: String): Pic? = pics[key]
+    /** Whether pages from this node come over LoRa; while that is not known, whether a radio is in use. */
     fun overLora(addr: String) = lora[addr] ?: Node.hasRadio()
 
+    /** Opens a page by its address; [push] remembers the page left for going back. */
     fun open(input: String, push: Boolean = true) {
         val u = parse(input, url) ?: run { status = "Invalid address. Write maarse://<32 hex characters>/path"; bump(); return }
         url?.let { if (push && it != u) { history.addLast(it); forwardStack.clear() } }
@@ -188,13 +211,16 @@ object Pages {
         bump()
     }
 
+    /** Goes back one page; from the first page to the start page. */
     fun back() {
         val u = history.removeLastOrNull()
         if (u != null) { url?.let { forwardStack.addLast(it) }; open(u.toString(), push = false) }
         // From the first page back leads to the start page.
         else url?.let { forwardStack.addLast(it); url = null; loading = false; status = ""; bump() }
     }
+    /** Goes forward again after going back. */
     fun forward() { forwardStack.removeLastOrNull()?.let { u -> url?.let { history.addLast(it) }; open(u.toString(), push = false) } }
+    /** Asks for the page shown once more. */
     fun reload() { url?.let { open(it.toString(), push = false) } }
     /** The browser's start page (bookmarks, nodes sharing pages, recent). */
     fun home() { url?.let { history.addLast(it); forwardStack.clear() }; url = null; loading = false; status = ""; bump() }
@@ -202,17 +228,20 @@ object Pages {
     /** Pictures waiting for the one before them (one at a time per node). */
     private val queue = ArrayDeque<Pair<String, String>>()
 
+    /** Whether a picture from this node is asked for or arriving. */
     private fun busy(addr: String) = waits.any { it.startsWith("$addr/_") } || files.values.any { it.pic && it.key.startsWith("$addr/") }
 
+    /** Whether a picture waits for its turn. */
     fun queued(addr: String, path: String) = queue.contains(addr to path)
 
+    /** Asks for the first waiting picture of a node that is free. */
     private fun next() {
         val q = queue.firstOrNull { !busy(it.first) } ?: return
         queue.remove(q)
         requestPicture(q.first, q.second)
     }
 
-    /** Asks for a picture; `path` is `_style/file`. One at a time per node:
+    /** Asks for a picture; `path` starts with an underscore (a style file). One at a time per node:
      *  several big files to one recipient at once overfill the host's send
      *  queue, and over LoRa they would only share the air. */
     fun requestPicture(addr: String, path: String) {
@@ -244,6 +273,7 @@ object Pages {
         return true
     }
 
+    /** Takes a piece of a page or picture that is arriving, and shows the part of a page that has come. */
     fun onChunk(ev: Ev.FileChunk): Boolean {
         val f = files[ev.fileId] ?: return false
         val n = minOf(ev.data.size, f.buf.size - ev.offset)
@@ -259,6 +289,7 @@ object Pages {
         return true
     }
 
+    /** Shows how far a page or picture has come. */
     fun onProgress(ev: Ev.FileProgress): Boolean {
         val f = files[ev.fileId] ?: return false
         val pct = 100 * ev.done / maxOf(1, ev.total)
@@ -267,6 +298,7 @@ object Pages {
         return true
     }
 
+    /** Finishes a page or picture: stores it, shows it and starts what waits behind it. */
     fun onDone(ev: Ev.FileDone): Boolean {
         val f = files.remove(ev.fileId) ?: return false
         when {
@@ -325,6 +357,7 @@ object Pages {
         return out.toString(Charsets.UTF_8.name())
     }
 
+    /** Unpacks a whole page, at most 200000 bytes. */
     private fun inflate(b: ByteArray): String {
         val inf = java.util.zip.Inflater(true)
         inf.setInput(b)

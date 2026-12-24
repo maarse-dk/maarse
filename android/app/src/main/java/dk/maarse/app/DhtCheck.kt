@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
  * client's DHT check. Costs a few internet requests and no radio airtime.
  */
 object DhtCheck {
+    /** One finding of the report and its level. */
     data class Line(val level: Int, val text: String)
+    /** One check: its request number and the findings so far. */
     data class Run(val req: Int, val lines: List<Line> = emptyList(), val done: Boolean = false)
 
     val LEVELS = listOf("Info", "OK", "Check", "Problem")
@@ -26,6 +28,7 @@ object DhtCheck {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var timer: Job? = null
 
+    /** Starts a check, and ends it with a "no answer" line after [TIMEOUT_MS]. */
     fun start() {
         timer?.cancel()
         val req = Node.req()
@@ -54,5 +57,6 @@ object DhtCheck {
         return mine
     }
 
+    /** The highest level among the findings. */
     fun worst(r: Run) = r.lines.maxOfOrNull { it.level } ?: 0
 }

@@ -8,8 +8,10 @@ import java.io.ByteArrayOutputStream
  * Pictures from a camera nearly always carry the place where they were taken: nothing leaves the phone with it.
  */
 object ImageMeta {
+    /** The picture formats told apart. */
     enum class Kind { JPEG, PNG, WEBP, GIF, OTHER }
 
+    /** The format of a picture, from its first bytes. */
     fun kind(d: ByteArray): Kind = when {
         d.size >= 3 && d[0] == 0xFF.toByte() && d[1] == 0xD8.toByte() && d[2] == 0xFF.toByte() -> Kind.JPEG
         d.size >= 8 && d[0] == 0x89.toByte() && d[1] == 'P'.code.toByte() && d[2] == 'N'.code.toByte() && d[3] == 'G'.code.toByte() -> Kind.PNG
@@ -27,8 +29,10 @@ object ImageMeta {
         Kind.OTHER -> null
     }
 
+    /** The big-endian 16-bit value at [p]. */
     private fun u16(d: ByteArray, p: Int) = ((d[p].toInt() and 0xff) shl 8) or (d[p + 1].toInt() and 0xff)
 
+    /** A JPEG without EXIF, XMP, IPTC, comments and whatever follows its end. */
     private fun stripJpeg(d: ByteArray): ByteArray? {
         val out = ByteArrayOutputStream(d.size)
         out.write(0xFF); out.write(0xD8)
@@ -71,9 +75,11 @@ object ImageMeta {
         return null
     }
 
+    /** True when the segment holds a colour profile. */
     private fun isIcc(d: ByteArray, from: Int, end: Int): Boolean =
         end - from >= 11 && String(d, from, 11, Charsets.ISO_8859_1) == "ICC_PROFILE"
 
+    /** A PNG without its EXIF, text and time chunks. */
     private fun stripPng(d: ByteArray): ByteArray? {
         val out = ByteArrayOutputStream(d.size)
         out.write(d, 0, 8)
@@ -90,6 +96,7 @@ object ImageMeta {
         return null
     }
 
+    /** A WebP without its EXIF and XMP chunks, with the flags cleared and the size corrected. */
     private fun stripWebp(d: ByteArray): ByteArray? {
         val body = ByteArrayOutputStream(d.size)
         var p = 12
@@ -130,10 +137,13 @@ object ImageMeta {
         return 1
     }
 
+    /** The orientation entry of the TIFF block inside EXIF, 1 when there is none. */
     private fun tiffOrientation(d: ByteArray, t: Int, end: Int): Int {
         if (t + 8 > end) return 1
         val le = d[t] == 'I'.code.toByte()
+        /** A 16-bit value in the block's byte order. */
         fun r16(p: Int) = if (le) (d[p].toInt() and 0xff) or ((d[p + 1].toInt() and 0xff) shl 8) else u16(d, p)
+        /** A 32-bit value in the block's byte order. */
         fun r32(p: Int) = if (le) r16(p) or (r16(p + 2) shl 16) else (r16(p) shl 16) or r16(p + 2)
         val ifd = t + r32(t + 4)
         if (ifd < t || ifd + 2 > end) return 1

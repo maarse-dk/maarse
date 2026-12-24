@@ -24,10 +24,12 @@ object MapCluster {
     /** [gap] is the width of a pin: two pins closer than that, both ways, would cover each other. */
     fun cluster(pins: List<Pin>, gap: Float): List<Marker> {
         val near = gap * 0.95f
+        /** Whether two pins would cover each other. */
         fun covers(a: Pin, b: Pin) = abs(a.x - b.x) < near && abs(a.y - b.y) < near
         // The most crowded places are gathered first; the order only depends on the pins' places among each other.
         val crowd = pins.associate { p -> p.id to pins.count { covers(p, it) } }
         val left = pins.sortedWith(compareByDescending<Pin> { crowd.getValue(it.id) }.thenBy { it.id }).toMutableList()
+        /** The marker for a group of pins, at their average place. */
         fun middle(m: List<Pin>) = Marker(m.map { it.x }.average().toFloat(), m.map { it.y }.average().toFloat(), m.map { it.id })
         val groups = mutableListOf<List<Pin>>()
         while (left.isNotEmpty()) {

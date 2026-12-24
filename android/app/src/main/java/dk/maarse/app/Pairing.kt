@@ -24,10 +24,15 @@ object Pairing {
         val address get() = "$host:$port"
     }
 
+    /** How an enrolment ended. */
     sealed interface Result {
+        /** The computer gave a key. */
         data object Ok : Result
+        /** The code was wrong. */
         data object BadCode : Result
+        /** The computer takes no more devices. */
         data object Full : Result
+        /** It failed, with the reason. */
         data class Failed(val reason: String) : Result
     }
 
@@ -44,6 +49,7 @@ object Pairing {
     private val queue = ArrayDeque<NsdServiceInfo>()
     private var resolving = false
 
+    /** Starts looking for computers on the local network. */
     fun start(ctx: Context) {
         if (listener != null) return
         val nsd = ctx.applicationContext.getSystemService(Context.NSD_SERVICE) as? NsdManager ?: return
@@ -51,11 +57,17 @@ object Pairing {
         found.value = emptyList()
         searching.value = true
         val l = object : NsdManager.DiscoveryListener {
+            /** Nothing to do when the search starts. */
             override fun onDiscoveryStarted(serviceType: String) {}
+            /** The search could not start. */
             override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) { searching.value = false; listener = null }
+            /** Nothing to do when stopping fails. */
             override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
+            /** The search has stopped. */
             override fun onDiscoveryStopped(serviceType: String) { searching.value = false }
+            /** A computer announced itself; queue it to be resolved. */
             override fun onServiceFound(info: NsdServiceInfo) { synchronized(queue) { queue.addLast(info) }; next() }
+            /** A computer left the network; take it off the list. */
             override fun onServiceLost(info: NsdServiceInfo) {
                 found.value = found.value.filterNot { it.name == info.serviceName }
             }
@@ -64,6 +76,7 @@ object Pairing {
         runCatching { nsd.discoverServices(SERVICE, NsdManager.PROTOCOL_DNS_SD, l) }.onFailure { listener = null; searching.value = false }
     }
 
+    /** Stops looking. */
     fun stop() {
         val l = listener ?: return
         listener = null
@@ -71,6 +84,7 @@ object Pairing {
         searching.value = false
     }
 
+    /** Resolves the queued services one at a time. */
     @Suppress("DEPRECATION")
     private fun next() {
         val info: NsdServiceInfo
@@ -82,7 +96,9 @@ object Pairing {
         val done = { synchronized(queue) { resolving = false }; next() }
         runCatching {
             manager?.resolveService(info, object : NsdManager.ResolveListener {
+                /** Resolving failed; go on to the next. */
                 override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) { done() }
+                /** Resolving worked; add the computer to the list. */
                 override fun onServiceResolved(serviceInfo: NsdServiceInfo) {
                     val host = serviceInfo.host?.hostAddress
                     if (host != null) {

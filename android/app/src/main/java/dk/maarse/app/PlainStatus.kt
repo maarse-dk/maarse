@@ -5,7 +5,9 @@ package dk.maarse.app
 /** Where a status comes from: it decides what a missing battery means. HOST: a phone or computer with a radio. */
 enum class StatusSource { HOST, RADIO, REMOTE }
 
+/** What is known about a node's battery. */
 sealed class Battery {
+    /** A voltage was measured. */
     data class Read(val percent: Int?, val mv: Int, val external: Boolean) : Battery()
     /** The node reports its power source but no voltage: it measures nothing. */
     object NoReading : Battery()
@@ -29,6 +31,7 @@ private val ROLE_PLAIN = listOf(
     "Anchor: repeater that also splits long routes", "Auto: relay when no repeater is near",
 )
 
+/** A word for how good a signal is. */
 private fun signalWord(snr: Int) = if (snr >= 0) "Good" else if (snr >= -7) "Fair" else "Weak"
 
 /** Label and value of every fact the status holds. `airtime` false where the screen shows airtime already. */

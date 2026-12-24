@@ -20,8 +20,10 @@ class CarDisplay private constructor(
     val map: MapBackground,
     private val overlay: View,
 ) {
+    /** Draws the top layer again. */
     fun redraw() = overlay.invalidate()
 
+    /** Takes the map and the virtual display down; each step may fail on its own. */
     fun close() {
         runCatching { map.stop() }
         runCatching { presentation.dismiss() }
@@ -29,6 +31,7 @@ class CarDisplay private constructor(
         runCatching { virtual.release() }
     }
 
+    /** Opens a [CarDisplay]. */
     companion object {
         /** Null if the car's surface cannot be used this way; the screen then draws only the plain grid. */
         fun open(context: CarContext, surface: SurfaceContainer, onChanged: () -> Unit, paint: (Canvas) -> Unit): CarDisplay? = runCatching {
@@ -38,6 +41,7 @@ class CarDisplay private constructor(
             val presentation = Presentation(context, virtual.display)
             val map = MapBackground(presentation.context, surface.dpi / 160f, onChanged)
             val overlay = object : View(presentation.context) {
+                /** Draws the app's own layer with [paint]. */
                 override fun onDraw(canvas: Canvas) = paint(canvas)
             }
             val frame = FrameLayout(presentation.context)

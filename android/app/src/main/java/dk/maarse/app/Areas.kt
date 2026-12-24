@@ -18,6 +18,7 @@ object Areas {
     fun titleKey(name: String): String = TITLES[name.trim().lowercase()] ?: name
 
     private val VALID = Regex("[a-z0-9-]{1,24}")
+    /** True when [name] is 1 to 24 characters of a-z, 0-9 and '-'. */
     fun valid(name: String) = VALID.matches(name)
 
     /**

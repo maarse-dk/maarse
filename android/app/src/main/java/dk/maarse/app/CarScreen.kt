@@ -29,29 +29,37 @@ import kotlinx.coroutines.launch
 
 /** Må:rse on the car screen (Android Auto): a map of the mesh, messages and wardriving. */
 class MaarseCarService : CarAppService() {
+    /** Allows only the car hosts of the library's allow list. */
     // Only Google's own car hosts (Android Auto, also with the Desktop Head Unit) may connect.
     override fun createHostValidator(): HostValidator =
         HostValidator.Builder(applicationContext).addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample).build()
 
+    /** Makes the session of one car connection. */
     override fun onCreateSession(): Session = object : Session() {
         private var map: CarMapController? = null
+        /** Creates the map controller and the first screen. */
         override fun onCreateScreen(intent: Intent): Screen {
             val controller = CarMapController(carContext, this).also { map = it }
             CarSettings.forgetAutoStart(carContext)
             return CarHomeScreen(carContext, controller)
         }
 
+        /** Redraws when the car changes between light and dark. */
         override fun onCarConfigurationChanged(newConfiguration: Configuration) { map?.draw() }
     }
 }
 
 /** The car's own choices (the menu on the car screen). */
 object CarSettings {
+    /** The preferences file of the car's choices. */
     private fun prefs(context: Context) = context.getSharedPreferences("car", Context.MODE_PRIVATE)
+    /** Whether the next repeater ahead is shown; on by default. */
     fun nextRepeater(context: Context) = prefs(context).getBoolean("next", true)
+    /** Stores whether the next repeater is shown. */
     fun setNextRepeater(context: Context, on: Boolean) = prefs(context).edit().putBoolean("next", on).apply()
     /** The route driven this trip, on the car map (the phone's own switch lives only on its map screen). On by default. */
     fun showRoute(context: Context) = prefs(context).getBoolean("route", true)
+    /** Stores whether the route is shown. */
     fun setShowRoute(context: Context, on: Boolean) = prefs(context).edit().putBoolean("route", on).apply()
     /** Wardriving used to be able to start by itself; the stored choice is removed. */
     fun forgetAutoStart(context: Context) = prefs(context).edit().remove("auto").apply()
@@ -70,6 +78,7 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
+            /** Watches what the panel says and announces new repeaters while the screen is shown. */
             override fun onStart(owner: LifecycleOwner) {
                 job = lifecycleScope.launch {
                     combine(listOf(Node.nodes, Node.unread, History.spots, Mapping.state, Sensors.list)) { it.toList() }
@@ -81,10 +90,12 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
                 }
             }
 
+            /** Stops watching. */
             override fun onStop(owner: LifecycleOwner) { job?.cancel() }
         })
     }
 
+    /** Says once when wardriving has heard a new repeater. */
     private fun announceNewRepeater() {
         val newest = Mapping.state.value.newest
         if (newest != null && newest != announced) {
@@ -93,10 +104,13 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
         }
     }
 
+    /** Shows a long toast. */
     private fun toast(text: String) = CarToast.makeText(carContext, text, CarToast.LENGTH_LONG).show()
 
+    /** Unread messages over all chats. */
     private fun unread() = Node.unread.value.values.sum()
 
+    /** The text of the sensors button: how many have an alarm. */
     private fun sensorLabel(): String? {
         val sensors = Sensors.list.value.orEmpty()
         if (sensors.isEmpty()) return null
@@ -104,6 +118,7 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
         return if (alarms > 0) tr("Sensors: {0} with an alarm", alarms) else tr("Sensors")
     }
 
+    /** Stops wardriving, or starts it: a warning screen first, or a request for what is missing. */
     private fun startOrStop() {
         if (Mapping.state.value.active) {
             Mapping.stop()
@@ -118,12 +133,14 @@ private class CarHomeScreen(carContext: CarContext, private val map: CarMapContr
         invalidate()
     }
 
+    /** Asks for location permission on the phone, then starts the location and redraws. */
     private fun askForLocation() {
         carContext.requestPermissions(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) { _, _ ->
             map.startLocation(); map.draw(); invalidate()
         }
     }
 
+    /** The first car screen: the map with a one-line panel, or the bare map in the navigation build. */
     override fun onGetTemplate(): Template {
         shown = map.summary()
         shownUnread = unread()

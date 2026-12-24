@@ -60,6 +60,7 @@ object Firmware {
     /** Is there a host to ask? A radio alone over Bluetooth has none. */
     fun available() = Node.hostBase() != null
 
+    /** Calls the host's API on a new thread and gives the answer to [done] on the main thread. */
     private fun call(method: String, path: String, body: ByteArray? = null, type: okhttp3.MediaType = json, done: (Result<JSONObject>) -> Unit) {
         val base = Node.hostBase()
         if (base == null) {
@@ -81,6 +82,7 @@ object Firmware {
         }.start()
     }
 
+    /** Keeps the host's firmware state and shows its message or the error. */
     private fun take(r: Result<JSONObject>) {
         r.onSuccess { j ->
             if (j.has("devices")) data.value = j
@@ -89,8 +91,10 @@ object Firmware {
         r.onFailure { message.value = it.message ?: "No answer from the host." }
     }
 
+    /** Asks the host for the firmware state. */
     fun refresh() = call("GET", "/api/firmware") { take(it) }
 
+    /** True while this phone's radio is expected but has not answered the host. */
     fun connecting(d: JSONObject?) = radioConnecting(d, (Node.prefs.mode == Mode.PHONE || Node.prefs.mode == Mode.SERVER) && Node.prefs.bleAddress != null && Node.hasRadio())
 
     /** A check begun while the radio is still connecting gives it a little while before saying anything about it. */
@@ -99,6 +103,7 @@ object Firmware {
         while (connecting(data.value) && left-- > 0) { delay(2_000); api("GET", "/api/firmware") }
     }
 
+    /** One file of the latest release. */
     private fun download(name: String): ByteArray =
         http.newCall(Request.Builder().url(LATEST + name).header("User-Agent", "maarse-app").build()).execute().use { r ->
             if (!r.isSuccessful) throw Exception("$name: HTTP ${r.code}")
@@ -109,6 +114,7 @@ object Firmware {
 
     private var kept: File? = null
 
+    /** At start: keeps the newest release on the phone, looked for once a day, so that a radio can be updated without internet. */
     /** At start: keeps the newest release on the phone, so that a radio can be updated without internet. */
     fun keepCopy(ctx: Context) {
         val dir = File(ctx.filesDir, "firmware").apply { mkdirs() }
@@ -149,6 +155,7 @@ object Firmware {
     /** The boards whose newest firmware is on this phone, by product name. */
     fun keptNames(): String = BOARDS.filter { saved(it) != null }.joinToString(", ") { PRODUCTS[it] ?: it }
 
+    /** Gives the person's own `.manifest` or `.bin` file to the host. */
     /** The person's own build: a `.manifest` or a `.bin` file picked on the phone. */
     fun uploadOwn(ctx: Context, uri: Uri, name: String) {
         Thread {
@@ -163,8 +170,10 @@ object Firmware {
     // ---------- the guided update: my radio, or a repeater near me ----------
     // Same steps as the web client (`fwCheck`, `fwStart`, `fwFollow` in index.html).
 
+    /** The steps of the guided update. */
     enum class Step { WHICH, CHECK, CHECKED, READY, PROGRESS, RESULT, TRIAL }
 
+    /** The state of the guided update. */
     data class Flow(
         val repeater: Boolean,
         val step: Step = Step.WHICH,
@@ -213,6 +222,7 @@ object Firmware {
     /** Repeaters in radio reach that answered the scan (address -> how well we heard it). */
     val hits = MutableStateFlow<Map<String, Int>>(emptyMap())
 
+    /** Notes a repeater that answered the scan while a repeater is being chosen. */
     // A repeater that has not announced itself since the program started is found by asking who is in radio reach.
     fun onScan(e: Ev.ScanAnswer) {
         if (flow.value?.repeater == true && e.role in 1..3) hits.value = hits.value + (e.addr to e.snr)
@@ -220,6 +230,7 @@ object Firmware {
     val PRODUCTS = mapOf("heltec-v4" to "Heltec V4", "xiao-nrf52840" to "XIAO nRF52840", "xiao-esp32s3" to "XIAO ESP32-S3", "wismesh-tag" to "WisMesh Tag", "heltec-v3" to "Heltec V3", "heltec-t114" to "Heltec T114")
     private val BOARD_NAMES = mapOf(1 to "xiao-nrf52840", 2 to "wismesh-tag", 3 to "heltec-v4", 4 to "xiao-esp32s3", 7 to "heltec-v3", 8 to "heltec-t114")
 
+    /** Takes a repeater's reply to the version question. */
     fun onReply(from: String, inner: Ev?): Boolean {
         val q = question ?: return false
         if (q.node != from) return false
@@ -233,15 +244,21 @@ object Firmware {
         return true
     }
 
+    /** [call] as a suspending function; the answer is also kept. */
     private suspend fun api(method: String, path: String, body: ByteArray? = null, type: okhttp3.MediaType = json): JSONObject? {
         val got = CompletableDeferred<JSONObject?>()
         call(method, path, body, type) { r -> take(r); got.complete(r.getOrNull()) }
         return got.await()
     }
 
+    /** Gives the host one downloaded file. */
     private suspend fun give(name: String, bytes: ByteArray) =
         api("POST", "/api/firmware/upload?source=github&name=" + Uri.encode(name), bytes, octet)
 
+    /**
+     * Looks for the newest release and gives it to the host, which checks the signatures. Without internet the
+     * copy kept on the phone is given.
+     */
     /**
      * Looks for the newest release and gives it to the host, which checks the signatures. Without internet the
      * copy kept on the phone is given.
@@ -262,29 +279,36 @@ object Firmware {
         if (!online) message.value = if (have == 0) "Could not reach GitHub." else "Could not reach GitHub. The firmware saved on this phone is used."
     }
 
+    /** The "check for new firmware" button: fetches the release and refreshes. */
     fun check() {
         busy.value = true
         scope.launch { fetchRelease(); api("GET", "/api/firmware"); busy.value = false }
     }
 
+    /** Leaves the guided update. */
     fun home() {
         work?.cancel()
         question = null
         flow.value = null
     }
 
+    /** Goes to a step of the guided update. */
     fun go(step: Step) { flow.value = flow.value?.copy(step = step) }
+    /** Chooses the fast or slow speed over the air. */
     fun speed(slow: Boolean) { flow.value = flow.value?.copy(slow = slow) }
 
+    /** Chooses the radio or the repeater; values not given stay. */
     fun choose(id: Int = -1, node: String = "") {
         flow.value = flow.value?.let { it.copy(id = if (id >= 0) id else it.id, node = node.ifEmpty { it.node }) }
     }
 
+    /** The radios in the host's firmware state. */
     private fun devices(d: JSONObject?): List<JSONObject> = d?.optJSONArray("devices").let { a -> (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) } }
 
     /** The radios that can send a repeater its new firmware. */
     fun senders(d: JSONObject?) = devices(d).filter { it.optString("kind") != "wifi-modem" && it.optInt("board") != 0 }
 
+    /** Opens the guided update for the own radio or a repeater; a single own radio is checked at once. */
     fun begin(repeater: Boolean) {
         val list = devices(data.value)
         val trial = list.firstOrNull { it.optBoolean("trial") }
@@ -302,23 +326,29 @@ object Firmware {
             .firstOrNull { it.optString("name") == board && (!own.value || it.optBoolean("image")) }
     }
 
+    /** A packed version number as "a.b.c". */
     private fun ver(v: Long) = "${v shr 16}.${(v shr 8) and 255}.${v and 255}"
 
+    /** Changes the flow, if there is one. */
     private fun set(f: (Flow) -> Flow) { flow.value = flow.value?.let(f) }
 
+    /** Fetches the release when the host's last look is more than 600 seconds old or empty. */
     private suspend fun fetchNew() {
         val gh = data.value?.optJSONObject("github")
         val stale = System.currentTimeMillis() / 1000 - (gh?.optLong("checked_at") ?: 0) > 600 || (gh?.optJSONArray("boards")?.length() ?: 0) == 0
         if (!own.value && stale) { fetchRelease(); api("GET", "/api/firmware") }
     }
 
+    /** Runs the check of the chosen radio or repeater. */
     fun runCheck() {
         work?.cancel()
         flow.value = flow.value?.copy(step = Step.CHECK, at = 0) ?: return
         work = scope.launch { checkSteps() }
     }
 
+    /** Finds the board and version of the chosen radio or repeater and whether newer firmware is there. */
     private suspend fun checkSteps() {
+        /** Ends the check with a problem code. */
         fun problem(p: String) = set { it.copy(step = Step.CHECKED, outcome = p) }
         api("GET", "/api/firmware")
         waitForRadio()
@@ -368,12 +398,14 @@ object Firmware {
         }
     }
 
+    /** Starts the update that was checked. */
     fun start() {
         val f = flow.value ?: return
         flow.value = f.copy(step = Step.PROGRESS, job = 0, p0At = 0)
         work = scope.launch { startSteps(f) }
     }
 
+    /** Shows a failed result with its reason. */
     private fun fail(reason: String) = set { it.copy(step = Step.RESULT, ok = false, reason = reason, unsure = false) }
 
     /** Starts the update. From GitHub the app fetches the image first: the phone's host has no `curl`. */
@@ -419,6 +451,7 @@ object Firmware {
         }
     }
 
+    /** Stops the running update. */
     fun stop() = call("POST", "/api/firmware/stop", "{}".toByteArray()) { take(it) }
 
     /** "Keep this version" (true) or "Go back" (false) for a radio that is testing new firmware. */

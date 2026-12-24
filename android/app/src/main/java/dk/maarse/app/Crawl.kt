@@ -15,10 +15,14 @@ import kotlinx.coroutines.launch
  * pause between them, so the crawl costs little airtime. Same behaviour as the web client's Network crawl.
  */
 object Crawl {
+    /** How the question to one node stands. */
     enum class State { WAITING, OK, SILENT, REFUSED, STOPPED }
 
+    /** A node that has been asked, at how many hops, and what it answered. */
     data class Asked(val addr: String, val depth: Int, val state: State = State.WAITING, val items: List<Neighbor> = emptyList(), val text: String = "")
+    /** One neighbour entry; [to] is null for a neighbour not known here. */
     data class Edge(val from: String, val to: String?, val prefix: String, val snr: Int)
+    /** A crawl: its limits, the nodes asked and the links found. */
     data class Run(
         val start: String, val max: Int, val depth: Int, val intervalS: Int,
         val nodes: List<Asked> = emptyList(), val edges: List<Edge> = emptyList(), val unknown: Set<String> = emptySet(), val finished: Boolean = false,
@@ -26,6 +30,7 @@ object Crawl {
 
     /** One pair of nodes. [ab]: how well a hears b; [ba]: how well b hears a (null if b was not asked or does not list a). */
     data class Link(val a: String, val b: String, val bName: String, val ab: Int, val ba: Int?, val note: String)
+    /** The crawl in numbers. */
     data class Summary(val asked: Int, val answered: Int, val silent: Int, val links: Int, val odd: Int, val unknown: Int)
 
     const val TIMEOUT_MS = 40_000L
@@ -39,8 +44,10 @@ object Crawl {
     @Volatile private var waitingFor: String? = null
     private var partial = emptyList<Neighbor>()
 
+    /** The first known address that starts with [prefix]. */
     private fun resolve(prefix: String): String? = Node.nodes.value.keys.firstOrNull { it.startsWith(prefix) }
 
+    /** Starts a crawl from [start]: at most [max] nodes, [depth] hops and one question every [intervalS] seconds. */
     fun start(start: String, max: Int, depth: Int, intervalS: Int) {
         stop()
         val r = Run(start, max.coerceIn(1, 40), depth.coerceIn(1, 8), intervalS.coerceIn(5, 300))
@@ -71,6 +78,7 @@ object Crawl {
         }
     }
 
+    /** Stops the crawl and marks the awaited node as stopped. */
     fun stop() {
         job?.cancel()
         synchronized(lock) {
@@ -80,8 +88,10 @@ object Crawl {
         finish()
     }
 
+    /** Marks the crawl as finished. */
     private fun finish() { run.update { it?.copy(finished = true) } }
 
+    /** Sets the state of a node that is still waiting. */
     private fun setState(addr: String, st: State, text: String = "") {
         run.update { r -> r?.copy(nodes = r.nodes.map { if (it.addr == addr && it.state == State.WAITING) it.copy(state = st, text = text) else it }) }
     }
@@ -113,6 +123,7 @@ object Crawl {
         true
     }
 
+    /** The pairs of nodes of a crawl with both signals and a note, those with a note first. */
     fun links(r: Run): List<Link> {
         val asked = r.nodes.filter { it.state == State.OK }.map { it.addr }.toSet()
         val heard = r.edges.filter { it.to != null }.associateBy { it.from + ">" + it.to }
@@ -133,6 +144,7 @@ object Crawl {
         return rows.sortedWith(compareBy({ it.note.isEmpty() }, { Node.label(it.a).lowercase() }))
     }
 
+    /** The counts of a crawl. */
     fun summary(r: Run): Summary {
         val l = links(r)
         return Summary(
@@ -141,6 +153,7 @@ object Crawl {
         )
     }
 
+    /** The links of a crawl as a CSV table. */
     fun csv(r: Run): String =
         (listOf("node_a,node_b,a_hears_b_snr_db,b_hears_a_snr_db,note") + links(r).map { "${it.a},${it.b},${it.ab},${it.ba ?: ""},${it.note}" })
             .joinToString("\n") + "\n"

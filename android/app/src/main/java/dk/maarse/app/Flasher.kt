@@ -39,10 +39,12 @@ object Flasher {
     val state = _state.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Forgets the last result, unless an install is running. */
     fun reset() {
         if (!_state.value.busy) _state.value = State()
     }
 
+    /** Shows the step being done and how far it is. */
     private fun step(text: String, progress: Float = -1f) = _state.update { it.copy(step = text, progress = progress) }
 
     /**
@@ -98,11 +100,14 @@ object Flasher {
 
     // ---------- finding the board ----------
 
+    /** Android's USB service. */
     private fun manager(ctx: Context) = ctx.getSystemService(Context.USB_SERVICE) as UsbManager
 
+    /** The mass storage interface of a device, or null. */
     private fun drive(d: UsbDevice): UsbInterface? = (0 until d.interfaceCount).map { d.getInterface(it) }
         .firstOrNull { it.interfaceClass == UsbConstants.USB_CLASS_MASS_STORAGE && it.interfaceProtocol == 0x50 }
 
+    /** The first USB device that fits, looked for during [waitMs]. */
     private suspend fun find(ctx: Context, waitMs: Long, match: (UsbDevice) -> Boolean): UsbDevice? {
         val end = System.currentTimeMillis() + waitMs
         while (true) {
@@ -162,6 +167,7 @@ object Flasher {
             if (!c.claimInterface(itf, true)) throw FlashError("Another app is using the USB radio")
         }
 
+        /** Moves all of [data] over one endpoint. */
         private fun move(ep: UsbEndpoint, data: ByteArray) {
             var i = 0
             while (i < data.size) {
@@ -171,6 +177,7 @@ object Flasher {
             }
         }
 
+        /** One SCSI command: command wrapper, data, status. */
         private fun scsi(command: ByteArray, data: ByteArray, toBoard: Boolean) {
             val cbw = ByteArray(31)
             byteArrayOf(0x55, 0x53, 0x42, 0x43).copyInto(cbw)
@@ -186,12 +193,15 @@ object Flasher {
             if (csw[12] != 0.toByte()) throw FlashError("The board reported a write error.")
         }
 
+        /** A READ or WRITE command of ten bytes. */
         private fun rw(op: Int, sector: Long, count: Int) = byteArrayOf(
             op.toByte(), 0, (sector shr 24).toByte(), (sector shr 16).toByte(), (sector shr 8).toByte(), sector.toByte(),
             0, (count shr 8).toByte(), count.toByte(), 0,
         )
 
+        /** Reads one sector from the drive. */
         override fun read(sector: Long) = ByteArray(512).also { scsi(rw(0x28, sector, 1), it, false) }
+        /** Writes whole sectors to the drive. */
         override fun write(sector: Long, data: ByteArray) = scsi(rw(0x2A, sector, data.size / 512), data, true)
     }
 
@@ -213,6 +223,7 @@ object Flasher {
         }
     }
 
+    /** Puts a UF2 file on an nRF52840 board through its bootloader drive. */
     private suspend fun flashNrf(ctx: Context, board: FlashBoard, file: ByteArray, erase: Boolean) {
         uf2Problem(file)?.let { throw FlashError(it) }
         // Before the radio is touched: a file that cannot erase must not be installed as if it had.
@@ -260,15 +271,18 @@ internal class Cdc(val c: UsbDeviceConnection, val port: UsbRadio.Port) : Serial
         baud(115200)
     }
 
+    /** Sets the port's speed, 8 data bits, no parity, 1 stop bit. */
     fun baud(rate: Int) {
         val line = byteArrayOf(rate.toByte(), (rate shr 8).toByte(), (rate shr 16).toByte(), 0, 0, 0, 8)
         c.controlTransfer(0x21, 0x20, 0, ctl, line, 7, 500)
     }
 
+    /** Sets the DTR and RTS control lines. */
     override fun lines(dtr: Boolean, rts: Boolean) {
         c.controlTransfer(0x21, 0x22, (if (dtr) 1 else 0) or (if (rts) 2 else 0), ctl, null, 0, 500)
     }
 
+    /** Writes all bytes to the port. */
     override fun write(data: ByteArray) {
         var i = 0
         while (i < data.size) {
@@ -278,6 +292,7 @@ internal class Cdc(val c: UsbDeviceConnection, val port: UsbRadio.Port) : Serial
         }
     }
 
+    /** Reads what has arrived within [timeoutMs]. */
     override fun read(timeoutMs: Int): ByteArray {
         val n = c.bulkTransfer(port.read, buf, buf.size, maxOf(timeoutMs, 1))
         return if (n > 0) buf.copyOf(n) else ByteArray(0)

@@ -19,8 +19,10 @@ object CheckInRules {
     /** After this long with an unconfirmed alarm the phone is no longer woken for it. */
     const val GIVE_UP_MS = 24 * 3600_000L
 
+    /** A position and when it was taken. */
     data class Pos(val lat: Double, val lon: Double, val at: Long)
 
+    /** One running trip; its phase follows from which times are set. */
     data class Trip(
         val contact: String, val everyMin: Int, val startedAt: Long,
         /** The last time the person answered (or started). */
@@ -36,9 +38,12 @@ object CheckInRules {
         val phase get() = if (alarmedAt > 0) Phase.ALARM else if (warnedAt > 0) Phase.WARN else Phase.RUN
     }
 
+    /** Waiting for the next answer, warning the person, or alarm sent. */
     enum class Phase { RUN, WARN, ALARM }
+    /** What [tick] says to do now. */
     enum class Act { NONE, WARN, ALARM }
 
+    /** A new trip that is due [everyMin] minutes from [now]. */
     fun start(contact: String, everyMin: Int, now: Long, pos: Pos? = null) =
         Trip(contact, everyMin, now, now, now + everyMin * 60_000L, pos = pos)
 
@@ -84,6 +89,7 @@ object CheckInRules {
     /** A message that never left the phone. */
     fun neverLeft(status: String) = status == "queued"
 
+    /** "30 min" or "2 h". */
     fun interval(everyMin: Int) = if (everyMin < 60) tr("{0} min", everyMin) else tr("{0} h", everyMin / 60)
 
     /** "Every hour", "Every 30 min": how often, as a choice. */
@@ -93,13 +99,17 @@ object CheckInRules {
     fun clock(at: Long, now: Long): String =
         SimpleDateFormat(if (now - at < 12 * 3600_000L) "HH:mm" else "d/M HH:mm", Locale.ROOT).format(Date(at))
 
+    /** A position as "lat, lon" with five decimals. */
     fun coords(p: Pos): String = "%.5f, %.5f".format(Locale.ROOT, p.lat, p.lon)
 
+    /** The message that tells the contact a trip has begun. */
     fun startText(everyMin: Int) =
         tr("Are you OK? is on: I check in every {0}. If I miss it, you get an alarm. This is not an emergency service.", interval(everyMin))
 
+    /** The message that tells the contact a trip has ended. */
     fun endText() = tr("Are you OK? has ended. I am fine. No more check-ins.")
 
+    /** The message that takes back an alarm. */
     fun clearText() = tr("I am OK after all. Please ignore the alarm.")
 
     /** The alarm: since when there is no answer, and the last known position with its time. Short enough for one radio message. */
@@ -111,6 +121,7 @@ object CheckInRules {
 
     // ---------- kept over a restart ----------
 
+    /** The trip as JSON, to keep over a restart. */
     fun json(t: Trip): String = org.json.JSONObject().apply {
         put("contact", t.contact); put("everyMin", t.everyMin); put("startedAt", t.startedAt); put("answeredAt", t.answeredAt)
         put("due", t.due); put("warnedAt", t.warnedAt); put("alarmedAt", t.alarmedAt); put("sends", t.sends)
@@ -119,6 +130,7 @@ object CheckInRules {
         put("rows", org.json.JSONArray(t.rows))
     }.toString()
 
+    /** Reads a trip written by [json]; null when the text is not one. */
     fun parse(s: String): Trip? = runCatching {
         val j = org.json.JSONObject(s)
         val rows = j.optJSONArray("rows")

@@ -42,8 +42,11 @@ object CheckIn {
     private var manager: LocationManager? = null
     private val listener = LocationListener { note(it) }
 
+    /** The wall clock in milliseconds. */
     private fun now() = System.currentTimeMillis()
+    /** The preferences file of the trip. */
     private fun store() = app.getSharedPreferences("maarse-checkin", Context.MODE_PRIVATE)
+    /** The chat ID of the trip's contact. */
     private fun conv(t: CheckInRules.Trip) = "dm:${t.contact}"
 
     val active get() = trip.value != null
@@ -56,6 +59,7 @@ object CheckIn {
         if (trip.value != null) main.post { resume() }
     }
 
+    /** Keeps the trip, or removes it, in memory and on disk. */
     private fun save(t: CheckInRules.Trip?) {
         trip.value = t
         // Written at once: the process may be closed right after.
@@ -69,6 +73,7 @@ object CheckIn {
         else -> ""
     }
 
+    /** True when the app may post notifications and the warning channel is not switched off. */
     fun notificationsAllowed(context: Context): Boolean {
         val nm = context.getSystemService(NotificationManager::class.java)
         val granted = Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -79,6 +84,7 @@ object CheckIn {
     fun exactAllowed(context: Context): Boolean =
         Build.VERSION.SDK_INT < 31 || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
+    /** Starts a trip with [contact]: tells the contact, follows the position and sets the alarm clock. */
     fun start(context: Context, contact: String, everyMin: Int) {
         load(context)
         if (blocked().isNotEmpty() || active) return
@@ -104,6 +110,7 @@ object CheckIn {
         schedule()
     }
 
+    /** Ends the trip: withdraws a waiting alarm, tells the contact and takes down the alarm clock and notification. */
     fun end(context: Context) {
         load(context)
         val t = trip.value ?: return
@@ -114,6 +121,7 @@ object CheckIn {
         cancel()
     }
 
+    /** The chat messages that are this trip's alarm. */
     private fun alarmRows(t: CheckInRules.Trip) = if (t.rows.isEmpty()) emptyList() else Node.db.messages(conv(t), 100).filter { it.id in t.rows }
 
     /** Removes alarm messages that are still waiting on the phone; true if one may have left it. */
@@ -123,6 +131,7 @@ object CheckIn {
         return gone.isNotEmpty() || (t.sends > 0 && waiting.isEmpty())
     }
 
+    /** The radio's own position now, or null. */
     private fun radioPos(): CheckInRules.Pos? = PositionSource.radio(Node.stats.value)?.let { CheckInRules.Pos(it.lat, it.lon, now()) }
 
     /** The radio's own GPS, when it has a fix, is where we are now. */
@@ -149,6 +158,7 @@ object CheckIn {
         wanted.forEach { runCatching { lm.requestLocationUpdates(it, 120_000L, 50f, listener, Looper.getMainLooper()) } }
     }
 
+    /** Takes a kept trip up again after the process started. */
     private fun resume() {
         if (!active) return
         channels()
@@ -196,15 +206,18 @@ object CheckIn {
         }
     }
 
+    /** The intent the alarm clock sends to [CheckInReceiver]. */
     private fun wakeIntent() = PendingIntent.getBroadcast(
         app, 1, Intent(app, CheckInReceiver::class.java).setAction(ACTION_WAKE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /** The intent that opens the app on the trip. */
     private fun openIntent() = PendingIntent.getActivity(
         app, "checkin".hashCode(), Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("open", "checkin"),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /** Sets the alarm clock and the timer for the next thing to happen. */
     private fun schedule() {
         main.removeCallbacks(soon)
         val t = trip.value ?: return
@@ -220,6 +233,7 @@ object CheckIn {
         main.postDelayed(soon, if (t.phase == CheckInRules.Phase.ALARM) 10_000L else 30_000L)
     }
 
+    /** Creates the two notification channels; the warning one uses the alarm sound. */
     private fun channels() {
         val nm = app.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_ALARM, tr("Are you OK? warnings"), NotificationManager.IMPORTANCE_HIGH).apply {
@@ -233,6 +247,7 @@ object CheckIn {
         nm.createNotificationChannel(NotificationChannel(CH_STATUS, tr("Are you OK?"), NotificationManager.IMPORTANCE_LOW))
     }
 
+    /** Shows the trip's notification for its phase, with the "I am OK" button. */
     private fun show() {
         val t = trip.value ?: return
         val nm = app.getSystemService(NotificationManager::class.java)
@@ -278,6 +293,7 @@ object CheckIn {
         )
     }
 
+    /** Takes down everything of an ended trip: boot receiver, timer, alarm clock, notification and location. */
     private fun cancel() {
         afterRestart(false)
         main.removeCallbacks(soon)
@@ -290,6 +306,7 @@ object CheckIn {
 
 /** The alarm clock and the "I am OK" button of the notification. */
 class CheckInReceiver : BroadcastReceiver() {
+    /** Answers "I am OK" or looks at the clock. */
     override fun onReceive(context: Context, intent: Intent) {
         CheckIn.load(context)
         when (intent.action) {
@@ -301,6 +318,7 @@ class CheckInReceiver : BroadcastReceiver() {
 
 /** The phone or the app has started again during a trip: Android has forgotten the alarm clock, so it is set again. */
 class CheckInBootReceiver : BroadcastReceiver() {
+    /** Looks at the clock after a restart or an update of the app. */
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) CheckIn.wake(context)
     }

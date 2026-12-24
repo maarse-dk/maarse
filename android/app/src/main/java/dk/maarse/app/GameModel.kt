@@ -7,6 +7,7 @@ import org.json.JSONObject
 object GameText {
     private val BYTES = Regex(" \\[mg1:[A-Za-z0-9_-]{8,}]$")
 
+    /** True when [text] is a game message. */
     fun isGame(text: String) = BYTES.containsMatchIn(text)
 
     /** What people read (and hear in the car). */
@@ -86,8 +87,10 @@ class GameReply(
     val preview: JSONObject? = null,
 ) {
     companion object {
+        /** The objects of a JSON array; none for no array. */
         private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
 
+        /** The answer to one request from its JSON. */
         fun parse(json: String): GameReply {
             val o = JSONObject(json)
             return GameReply(
@@ -122,13 +125,16 @@ sealed interface ChessTap {
 
 /** Pure logic of the chess and backgammon screens; the wording and rules match the web client. */
 object GameBoards {
+    /** A chess move: from, to and its text. */
     class ChessMove(val from: Int, val to: Int, val text: String)
 
+    /** The moves the board state allows. */
     fun chessMoves(board: JSONObject): List<ChessMove> {
         val a = board.optJSONArray("moves") ?: return emptyList()
         return (0 until a.length()).map { a.getJSONArray(it).let { m -> ChessMove(m.getInt(0), m.getInt(1), m.getString(2)) } }
     }
 
+    /** What a tap on square [i] does, given the selected piece. */
     fun chessTap(moves: List<ChessMove>, sel: Int?, i: Int): ChessTap {
         val found = if (sel == null) emptyList() else moves.filter { it.from == sel && it.to == i }
         return when {
@@ -157,8 +163,10 @@ object GameBoards {
         "agreed" to "A draw by agreement.",
     )
 
+    /** A backgammon step: from, die and to. */
     class Step(val from: Int, val die: Int, val to: Int)
 
+    /** The steps the board state allows. */
     fun steps(board: JSONObject): List<Step> {
         val a = board.optJSONArray("steps") ?: return emptyList()
         return (0 until a.length()).map { a.getJSONArray(it).let { s -> Step(s.getInt(0), s.getInt(1), s.getInt(2)) } }
@@ -232,13 +240,10 @@ object GameBoards {
         if (blankPicked && letter == null) "Choose the letter the blank stands for, then tap a square."
         else if (!selected) "Drag a tile onto the board, or tap a tile and then a square." else "Now tap a square."
 
-    /**
-     * How far above the finger the lifted piece is drawn and tested: about one square (as drawn, zoom included), never less than
-     * [minPx] (so the finger does not hide it) and never more than [maxPx]. The web client uses the same rule (gmLift).
-     */
     /** Where the finger is along one axis, given the centre of the square on screen, the finger inside the square (unzoomed) and the square's unzoomed size. */
     fun fingerAxis(centre: Float, local: Float, size: Float, zoom: Float) = centre + (local - size / 2f) * zoom
 
+    /** [cellPx] held within [minPx] and [maxPx]: how far the lifted piece is drawn above the finger. */
     fun lift(cellPx: Float, minPx: Float, maxPx: Float) = cellPx.coerceIn(minPx, maxPx)
 
     // ---- Tilewords drag and drop: pure helpers (the web client has the same in gmCellAt, gmSlotAt, gmArrange, gmReorder) ----

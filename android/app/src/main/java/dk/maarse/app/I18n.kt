@@ -23,6 +23,7 @@ import java.util.Locale
 object I18n {
     const val AUTO = "auto"
 
+    /** A language that can be chosen. */
     class Lang(val code: String, val name: String)
 
     private var app: Context? = null
@@ -42,6 +43,7 @@ object I18n {
     var active by mutableStateOf("en")
         private set
 
+    /** Finds the languages, reads the choice and applies it. */
     fun init(context: Context) {
         app = context.applicationContext
         languages = scan(context)
@@ -49,22 +51,27 @@ object I18n {
         apply(context)
     }
 
+    /** Saves the person's choice of language and applies it. */
     fun setChoice(context: Context, code: String) {
         prefs(context).edit().putString("lang", code).apply()
         choice = code
         apply(context)
     }
 
+    /** The settings that hold the language choice. */
     private fun prefs(context: Context) = context.getSharedPreferences("maarse-ui", Context.MODE_PRIVATE)
 
+    /** A language file the person added. */
     private fun userFile(context: Context, code: String) = File(File(context.filesDir, "i18n"), "$code.json")
 
+    /** The text of a language file: the person's own when it is valid JSON, else the one in the app. */
     private fun readFile(context: Context, code: String): String? {
         val user = userFile(context, code)
         if (user.isFile) runCatching { return user.readText().also { JSONObject(it) } }
         return runCatching { context.assets.open("i18n/$code.json").bufferedReader().use { it.readText() } }.getOrNull()
     }
 
+    /** The languages there are files for. */
     private fun scan(context: Context): List<Lang> {
         val codes = sortedSetOf<String>()
         runCatching { context.assets.list("i18n")?.forEach { if (it.endsWith(".json")) codes += it.removeSuffix(".json") } }
@@ -93,6 +100,7 @@ object I18n {
         return "en"
     }
 
+    /** Loads the texts of the language in use. */
     private fun apply(context: Context) {
         val code = resolve()
         var texts: JSONObject? = null

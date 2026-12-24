@@ -20,8 +20,10 @@ class CallService : Service() {
     private val scope = MainScope()
     private var job: Job? = null
 
+    /** The service is not bound to. */
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** Hangs up on the notification's button, shows the call notification and follows the call until it ends. */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == HANG_UP) Calls.hangup()
         // Android wants the notification within seconds of the start, so it is put up before anything else.
@@ -37,11 +39,13 @@ class CallService : Service() {
         return START_NOT_STICKY
     }
 
+    /** Stops following the call state. */
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
     }
 
+    /** Puts up or updates the call notification as a foreground service, with the microphone type only for an active call where Android allows it. */
     private fun show() {
         val s = Calls.state.value
         val name = if (s.peer.isEmpty()) "Må:rse" else Node.label(s.peer)
@@ -61,10 +65,12 @@ class CallService : Service() {
         for (type in types) if (runCatching { ServiceCompat.startForeground(this, ID, built, type) }.isSuccess) return
     }
 
+    /** The intent that opens the app, with [action] as the "call" extra. */
     private fun activity(code: Int, action: String?) = PendingIntent.getActivity(this, 700 + code,
         Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("call", action),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
+    /** Constants of the service. */
     companion object {
         private const val ID = 7001
         private const val HANG_UP = "hangup"

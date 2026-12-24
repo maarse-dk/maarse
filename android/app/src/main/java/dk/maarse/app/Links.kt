@@ -32,12 +32,17 @@ interface Link {
     val name: String
     /** Sends one whole frame (length prefix included). */
     fun send(frame: ByteArray)
+    /** Ends the connection. */
     fun close()
 }
 
+/** What a link reports. */
 interface LinkListener {
+    /** The link is ready for frames. */
     fun onOpen(link: Link)
+    /** A frame has arrived. */
     fun onFrame(link: Link, frame: ByteArray)
+    /** The link has ended, and why. */
     fun onClosed(link: Link, why: String)
 }
 
@@ -93,6 +98,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
             adapter.getRemoteLeDevice(address, BluetoothDevice.ADDRESS_TYPE_RANDOM) else adapter.getRemoteDevice(address)
         name = "Bluetooth: " + (dev.name ?: address)
         gatt = dev.connectGatt(ctx, false, object : BluetoothGattCallback() {
+            /** Asks for a larger packet size when connected; passes the reason on when disconnected. */
             override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
                 main.removeCallbacks(noAnswer)
                 if (state == BluetoothProfile.STATE_CONNECTED) g.requestMtu(247)
@@ -105,6 +111,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
                 }
             }
 
+            /** Notes the packet size, asks for a short interval and looks for the services. */
             override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
                 if (status == BluetoothGatt.GATT_SUCCESS) chunk = maxOf(20, mtu - 3)
                 // A short connection interval: the default (~45 ms on many phones) made a firmware
@@ -113,6 +120,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
                 g.discoverServices()
             }
 
+            /** Finds the serial service and turns on its notifications. */
             override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
                 val s = g.getService(Nus.SERVICE)
                 if (s == null) { g.disconnect(); main.post { finish("The node has no Nordic UART service") }; return }
@@ -122,22 +130,26 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
                 subscribe(g, tx.getDescriptor(Nus.CCCD))
             }
 
+            /** Opens the link, or pairs first when the radio refuses. */
             override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
                 // 5, 15 and 137: the radio has a Bluetooth code and wants this phone paired first.
                 if (status != 5 && status != 15 && status != 137) main.post { open() }
                 else main.post { pairThenRetry(g, d) }
             }
 
+            /** Passes the bytes on to the main thread. */
             override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) {
                 main.post { deliver(value) }
             }
 
+            /** The same on Android 12 and older. */
             @Deprecated("Android 12 and older")
             override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
                 @Suppress("DEPRECATION") val v = c.value ?: return
                 if (Build.VERSION.SDK_INT < 33) main.post { deliver(v) }
             }
 
+            /** Sends the next chunk when one has gone. */
             override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, status: Int) {
                 main.post { writing = false; pump() }
             }
@@ -149,6 +161,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
     /** Watched from the start: Android may open its window for the code before this link hears of a refusal. */
     private fun watchBond(device: String) {
         val watch = object : BroadcastReceiver() {
+            /** Notes that pairing has begun or has failed for this radio. */
             override fun onReceive(context: Context, i: Intent) {
                 @Suppress("DEPRECATION") val d: BluetoothDevice? = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
                 if (closed || opened || d?.address != device) return
@@ -163,11 +176,13 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
         ContextCompat.registerReceiver(app, watch, IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED), ContextCompat.RECEIVER_EXPORTED)
     }
 
+    /** Turns on notifications. */
     private fun subscribe(g: BluetoothGatt, cccd: BluetoothGattDescriptor) {
         if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
         else @Suppress("DEPRECATION") run { cccd.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE; g.writeDescriptor(cccd) }
     }
 
+    /** Ends the pairing state and reports the link open, once. */
     private fun open() {
         if (closed || opened) return
         opened = true
@@ -192,6 +207,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
         if (pairStep != null) return
         val until = SystemClock.elapsedRealtime() + PAIR_WAIT_MS
         val step = object : Runnable {
+            /** Tries again every two seconds until paired, closed or out of time. */
             override fun run() {
                 if (closed || opened) return
                 if (SystemClock.elapsedRealtime() >= until) { pairingFailed(); return }
@@ -225,6 +241,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
         finish(PAIRING_FAILED)
     }
 
+    /** Stops waiting for the pairing and the bond broadcasts. */
     private fun endPairing() {
         pairStep?.let(main::removeCallbacks)
         pairStep = null
@@ -237,6 +254,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
         if (raw) l.onFrame(this, v) else for (f in decoder.push(v)) l.onFrame(this, f)
     }
 
+    /** Queues a frame in pieces that fit one Bluetooth write and sends them on the main thread. */
     override fun send(frame: ByteArray) {
         main.post {
             var i = 0
@@ -262,6 +280,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
         if (!ok) { writing = false; out.addFirst(next); main.postDelayed({ pump() }, 20) }
     }
 
+    /** Ends the link once and tells the listener why. */
     private fun finish(why: String) {
         if (closed) return
         closed = true
@@ -271,6 +290,7 @@ class BleLink(ctx: Context, private val address: String, private val l: LinkList
         l.onClosed(this, why)
     }
 
+    /** Disconnects the radio. */
     override fun close() {
         main.post {
             gatt?.let { it.disconnect(); it.close() }
@@ -287,19 +307,26 @@ class WsLink(url: String, override val name: String, private val l: LinkListener
     private val ws: WebSocket = client.newWebSocket(Request.Builder().url(url).apply {
         if (token.isNotEmpty()) header("Authorization", "Bearer $token")
     }.build(), object : WebSocketListener() {
+        /** Reports the link open on the main thread. */
         override fun onOpen(webSocket: WebSocket, response: Response) { main.post { l.onOpen(this@WsLink) } }
+        /** Passes the whole frames on to the listener. */
         override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
             val b = bytes.toByteArray()
             main.post { if (!closed) for (f in decoder.push(b)) l.onFrame(this@WsLink, f) }
         }
+        /** The host closed the connection. */
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { main.post { finish("Closed ($code)") } }
+        /** The connection failed; status 403 means a wrong access key. */
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
             main.post { finish(if (response?.code == 403) "The host refused the access key" else (t.message ?: "Connection failed")) }
         }
     })
 
+    /** Sends a frame to the host. */
     override fun send(frame: ByteArray) { ws.send(frame.toByteString()) }
+    /** Ends the link once and tells the listener why. */
     private fun finish(why: String) { if (!closed) { closed = true; l.onClosed(this, why) } }
+    /** Closes the socket. */
     override fun close() { ws.close(1000, null); main.post { finish("Disconnected") } }
 
     companion object {

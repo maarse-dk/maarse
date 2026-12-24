@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit
  * shows the same layer with the same colour (violet diamond) and wording.
  */
 object AprsStations {
+    /** An APRS station as the host listed it; [fetchedMs] is when this phone read the list. */
     data class Station(val call: String, val lat: Double, val lon: Double, val symbol: String, val comment: String, val ageS: Long, val via: String, val fetchedMs: Long) {
         /** Seconds since the station was heard, counted from now. */
         fun ageNow() = ageS + (System.currentTimeMillis() - fetchedMs) / 1000
@@ -30,13 +31,16 @@ object AprsStations {
     @Volatile private var triedAt = 0L
     private const val EVERY_MS = 30_000L
 
+    /** True when the map layer is shown: the person's choice, else whether the host's gateway is on. */
     fun on() = choice.value ?: gateway.value
 
+    /** Reads the stored choice for the layer; null when the person has not chosen. */
     fun load(context: Context) {
         val p = context.getSharedPreferences("maarse", Context.MODE_PRIVATE)
         choice.value = if (p.contains("showAprs")) p.getBoolean("showAprs", false) else null
     }
 
+    /** Stores the choice for the layer and asks the host again at once. */
     fun setShown(context: Context, on: Boolean) {
         context.getSharedPreferences("maarse", Context.MODE_PRIVATE).edit().putBoolean("showAprs", on).apply()
         choice.value = on
@@ -53,13 +57,14 @@ object AprsStations {
         }
     }
 
-    /** Asks the host at most every 30 seconds. Never blocks. Without a host (a radio alone) there is nothing to ask. */
+    /** Asks the host for the stations, at most every 30 seconds unless [force]. Never blocks. Without a host (a radio alone) there is nothing to ask. */
     fun refresh(force: Boolean = false) {
         val now = System.currentTimeMillis()
         if (!force && now - triedAt < EVERY_MS) return
         triedAt = now
         worker.execute {
             val base = Node.hostBase() ?: run { list.value = emptyList(); return@execute }
+            /** GET of [path] on the host with the access key; null on any failure. */
             fun get(path: String): String? = runCatching {
                 val rb = Request.Builder().url(base.first + path)
                 if (base.second.isNotEmpty()) rb.header("Authorization", "Bearer " + base.second)

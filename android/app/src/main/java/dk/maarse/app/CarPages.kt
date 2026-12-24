@@ -33,8 +33,10 @@ fun carIcon(context: CarContext, id: Int): CarIcon {
     return CarIcon.Builder(IconCompat.createWithBitmap(picture)).setTint(CarColor.DEFAULT).build()
 }
 
+/** A car header with a back button and [title]. */
 private fun back(title: String) = Header.Builder().setStartHeaderAction(Action.BACK).setTitle(title).build()
 
+/** How many rows the car allows in a list. */
 private fun listLimit(context: CarContext) =
     context.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
 
@@ -56,6 +58,7 @@ class CarMessagesScreen(carContext: CarContext) : Screen(carContext) {
         }
     }
 
+    /** The conversations with their newest messages, the car's read and reply callbacks and a quick-answer button. */
     override fun onGetTemplate(): Template {
         val unread = Node.unread.value
         val items = ItemList.Builder().setNoItemsMessage(tr("No messages yet"))
@@ -67,7 +70,9 @@ class CarMessagesScreen(carContext: CarContext) : Screen(carContext) {
                     .setReceivedTimeEpochMillis(line.ts).setRead(line.read).build()
             }
             val callback = object : ConversationCallback {
+                /** The car marked the chat as read. */
                 override fun onMarkAsRead() = Node.markRead(conv)
+                /** The car's voice reply is sent as a message. */
                 override fun onTextReply(replyText: String) = Node.reply(conv, replyText)
             }
             val quick = Action.Builder().setIcon(carIcon(carContext, R.drawable.ic_quick))
@@ -81,7 +86,9 @@ class CarMessagesScreen(carContext: CarContext) : Screen(carContext) {
     }
 }
 
+/** The quick answers for one chat. */
 internal class CarQuickReplyScreen(carContext: CarContext, private val conv: String, private val title: String) : Screen(carContext) {
+    /** Each quick answer sends at once and closes the page. */
     override fun onGetTemplate(): Template {
         val items = ItemList.Builder()
         quickReplies().forEach { text ->
@@ -97,6 +104,7 @@ internal class CarQuickReplyScreen(carContext: CarContext, private val conv: Str
 
 /** One question before the emergency message goes out. */
 internal class CarEmergencyScreen(carContext: CarContext, private val map: CarMapController) : Screen(carContext) {
+    /** Shows the text and who gets it, with Send and Cancel. */
     override fun onGetTemplate(): Template {
         val to = tr("To #nød and {0} favourites.", Emergency.favourites().size)
         val send = Action.Builder().setTitle(tr("Send")).setBackgroundColor(CarColor.RED).setOnClickListener {

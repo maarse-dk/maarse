@@ -6,6 +6,7 @@ package dk.maarse.app
  * "@kasper tlf" mentions Kasper, "@kasperk" does not.
  */
 object Mentions {
+    /** Whether [text] mentions [name]. */
     fun mentions(text: String, name: String?): Boolean {
         val n = name?.trim().orEmpty()
         if (n.isEmpty() || !text.contains('@')) return false

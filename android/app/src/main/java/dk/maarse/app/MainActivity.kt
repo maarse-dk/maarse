@@ -14,9 +14,11 @@ import dk.maarse.app.ui.Screen
 import dk.maarse.app.ui.MePage
 import dk.maarse.app.ui.Tab
 
+/** The app's one activity. It is exported, so other apps can start it with extras of their own. */
 class MainActivity : ComponentActivity() {
     private lateinit var nav: Nav
 
+    /** Starts the node layer and the screens, and handles the intent the app was opened with. */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Node.init(this)
@@ -33,11 +35,13 @@ class MainActivity : ComponentActivity() {
         setContent { MaarseTheme { AppShell(nav) } }
     }
 
+    /** Keeps the open screens across a restart of the activity. */
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("nav", nav.save())
     }
 
+    /** The app came to the front: resume the node connection. */
     override fun onStart() {
         super.onStart()
         Node.appVisible = true
@@ -45,17 +49,22 @@ class MainActivity : ComponentActivity() {
         Node.resume()
     }
 
+    /** The app left the screen. */
     override fun onStop() {
         Node.appVisible = false
         super.onStop()
     }
 
+    /** A new intent while the app is open. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
     }
 
-    /** A tap on a notification: open that conversation, or the alerts. */
+    /**
+     * A tap on a notification: open that conversation, or the alerts, or answer a call. The activity is exported, so
+     * these extras can also come from another app.
+     */
     private fun handle(i: Intent?) {
         // "Answer" on the call notification. Without the microphone the call screen asks for it.
         if (i?.getStringExtra("call") == "answer" && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) Calls.answer()

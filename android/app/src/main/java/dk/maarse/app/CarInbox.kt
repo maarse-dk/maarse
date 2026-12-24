@@ -10,8 +10,10 @@ object CarInbox {
     /** The key of the person using the app, as Android Auto knows them. */
     const val SELF = "self"
 
+    /** One message as the car shows and reads it. */
     data class Line(val senderKey: String, val senderName: String, val mine: Boolean, val text: String, val ts: Long, val read: Boolean)
 
+    /** One chat as the car lists it. */
     data class Conversation(val id: String, val title: String, val group: Boolean, val unread: Int, val lines: List<Line>)
 
     /** A name to read aloud: no bare address, and no "~" (it marks a name taken from an announce). */
@@ -69,5 +71,6 @@ object CarInbox {
     /** Is the person looking at this conversation? Only then does a new message need no notification. */
     fun inView(openConv: String?, conv: String, appVisible: Boolean): Boolean = appVisible && openConv == conv
 
+    /** The length of [s] in UTF-8 bytes. */
     private fun bytes(s: String) = s.toByteArray(Charsets.UTF_8).size
 }

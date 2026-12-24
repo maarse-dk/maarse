@@ -23,8 +23,10 @@ import kotlinx.coroutines.launch
  * Nothing new goes over the air. Same behaviour as the web client's Ping test (Diagnostics).
  */
 object PingTest {
+    /** How a ping stands. */
     enum class State { WAITING, OK, LOST, ERROR }
 
+    /** One ping and what came of it. */
     data class Ping(
         val seq: Int,
         val at: Long,
@@ -42,6 +44,7 @@ object PingTest {
         val text: String = "",
     )
 
+    /** A whole test run. */
     data class Run(
         val dest: String,
         val count: Int,
@@ -57,6 +60,7 @@ object PingTest {
     /** Statistics for the pings that used one kind of link. */
     data class ViaStat(val via: Int, val sent: Int, val answered: Int, val lossPct: Int, val avgMs: Long?, val avgHops: Double?)
 
+    /** The statistics of a run. */
     data class Summary(
         val sent: Int,
         val answered: Int,
@@ -87,6 +91,7 @@ object PingTest {
     private var listener: LocationListener? = null
     private var manager: LocationManager? = null
 
+    /** Starts a ping test to [dest], stopping any earlier one. */
     fun start(ctx: Context, dest: String, count: Int, intervalS: Int, withPosition: Boolean, via: Int = 0) {
         stop()
         val r = Run(dest, count.coerceIn(1, 100), intervalS.coerceIn(MIN_INTERVAL_S, 600), withPosition, via.coerceIn(0, 3), System.currentTimeMillis())
@@ -106,6 +111,7 @@ object PingTest {
         }
     }
 
+    /** Stops the test; pings without an answer count as lost. */
     fun stop() {
         job?.cancel()
         synchronized(lock) {
@@ -115,11 +121,13 @@ object PingTest {
         finish()
     }
 
+    /** Ends the run and stops following the position. */
     private fun finish() {
         stopLocation()
         run.update { it?.copy(finished = true) }
     }
 
+    /** Sends one ping as a trace route and counts it as lost if no answer comes in time. */
     private fun sendPing(r: Run, seq: Int, via: Int) {
         val req = Node.req()
         val own = position ?: lastKnown()
@@ -141,6 +149,7 @@ object PingTest {
         }
     }
 
+    /** Changes a ping that still waits for its answer. */
     private fun update(seq: Int, f: (Ping) -> Ping) {
         run.update { cur -> cur?.copy(pings = cur.pings.map { if (it.seq == seq && it.state == State.WAITING) f(it) else it }) }
     }
@@ -170,6 +179,7 @@ object PingTest {
         return true
     }
 
+    /** A repeater's name for a hop in a trace. */
     private fun idName(id: Int): String {
         val p = id.toString(16).padStart(4, '0')
         return Node.nodes.value.keys.firstOrNull { it.startsWith(p) }?.let { Node.label(it) } ?: "$p…"
@@ -177,9 +187,11 @@ object PingTest {
 
     // ---------- the phone's position ----------
 
+    /** Whether the app may read the precise position. */
     private fun hasPermission(ctx: Context) =
         ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /** Follows the phone's position during a test. */
     private fun startLocation(ctx: Context) {
         if (!hasPermission(ctx)) return
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -194,6 +206,7 @@ object PingTest {
 
     private var lastContext: Context? = null
 
+    /** The phone's last position, if at most 30 s old. */
     private fun lastKnown(): Triple<Double, Double, Int>? {
         val ctx = lastContext ?: return null
         val lm = manager ?: return null
@@ -203,6 +216,7 @@ object PingTest {
         return Triple(l.latitude, l.longitude, l.accuracy.toInt())
     }
 
+    /** Stops following the position. */
     private fun stopLocation() {
         val lm = manager
         val l = listener
@@ -214,6 +228,7 @@ object PingTest {
 
     // ---------- results ----------
 
+    /** The distance in metres between two positions on a globe. */
     fun distanceM(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
         val r = 6371000.0
         val rad = Math.PI / 180
@@ -254,6 +269,7 @@ object PingTest {
         )
     }
 
+    /** A value as a CSV field, quoted when needed. */
     private fun cell(v: Any?): String {
         val s = v?.toString() ?: ""
         return if (s.any { it == ',' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s

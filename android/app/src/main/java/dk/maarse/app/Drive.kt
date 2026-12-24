@@ -27,6 +27,7 @@ object Drive {
     /** The same for a phone position: older than this and it is not where the signal was heard. */
     const val FRESH_POSITION_S = 10L
 
+    /** The distance in kilometres between two places. */
     fun km(a: CarMap.Geo, b: CarMap.Geo): Double {
         val dLat = Math.toRadians(b.lat - a.lat)
         val dLon = Math.toRadians(b.lon - a.lon)
@@ -43,6 +44,7 @@ object Drive {
         return (degrees + 360) % 360
     }
 
+    /** A repeater ahead and how far away it is. */
     data class Ahead(val point: CarMap.Point, val km: Double)
 
     /** The nearest repeater in the direction of travel; null without a direction. */

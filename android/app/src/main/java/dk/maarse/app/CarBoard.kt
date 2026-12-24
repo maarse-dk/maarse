@@ -34,7 +34,9 @@ class CarBoard(
         val strong = if (dark) Color.rgb(79, 224, 216) else Color.rgb(0, 128, 122)
         val middle = if (dark) Color.rgb(242, 209, 107) else Color.rgb(160, 110, 0)
         val weak = if (dark) Color.rgb(255, 110, 140) else Color.rgb(180, 30, 70)
+        /** [v] density-independent pixels in pixels of the car's surface. */
         fun dp(v: Float) = v * density
+        /** The colour of a row level: 1 good, 2 middling, 3 bad, else plain. */
         fun colour(level: Int) = when (level) { 1 -> strong; 2 -> middle; 3 -> weak; else -> ink }
         /** [s] cut between words into at most [most] lines of [room] pixels in the bold type of [size]. */
         fun wrap(s: String, size: Float, room: Float, most: Int): List<String> {
@@ -51,6 +53,7 @@ class CarBoard(
             return lines.ifEmpty { listOf("") }
         }
 
+        /** Draws one line of text, cut with "…" when it is wider than [room] (0 = no limit). */
         fun text(s: String, x: Float, y: Float, size: Float, colour: Int, bold: Boolean = false, room: Float = 0f) {
             paint.style = Paint.Style.FILL; paint.color = colour; paint.textSize = dp(size)
             paint.typeface = Typeface.create("sans-serif-condensed", if (bold) Typeface.BOLD else Typeface.NORMAL)
@@ -120,6 +123,7 @@ class CarBoard(
     /** Where a row goes: its column and how far down. */
     data class Place(val column: Int, val top: Float)
 
+    /** The layout and the ready-made pictures. */
     companion object {
         /**
          * Rows of these [heights] filled into [columns] columns of height [room], top to bottom and then the next one.
@@ -153,7 +157,9 @@ class CarBoard(
             }
             val bins = reading.sweep.rssi.size
             val lineBottom = box.top + box.height() * 0.42f
+            /** Where step [i] of the sweep lies across the box. */
             fun x(i: Int) = box.left + i / (bins - 1f) * box.width()
+            /** Where a level of [d] dBm lies in the upper part, held between -120 and -60. */
             fun y(d: Float) = lineBottom - (d.coerceIn(-120f, -60f) + 120f) / 60f * (lineBottom - box.top)
             for (d in listOf(-60f, -80f, -100f, -120f)) {
                 paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(1f); paint.color = grid

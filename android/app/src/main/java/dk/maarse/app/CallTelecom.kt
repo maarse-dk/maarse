@@ -29,6 +29,7 @@ object CallTelecom {
     /** False on a phone that refuses the registration: calls then work as before, on the phone only. */
     val available get() = manager != null
 
+    /** Registers the app with Android's telecom; a refusal is only noted. */
     fun init(ctx: Context) {
         app = ctx.applicationContext
         manager = runCatching { CallsManager(app).apply { registerAppWithTelecom(CallsManager.CAPABILITY_BASELINE) } }

@@ -17,8 +17,10 @@ import kotlin.math.sin
  * a scale bar, over map tiles or, without them, over a plain grid.
  */
 object CarMapRenderer {
+    /** A repeater on the map and whether it is heard now. */
     class Repeater(val point: CarMap.Point, val heard: Boolean)
 
+    /** Everything one frame of the car map shows. */
     data class Scene(
         val repeaters: List<Repeater>,
         val spots: List<History.Spot>,
@@ -40,6 +42,7 @@ object CarMapRenderer {
         val sharedRadius: Double = 0.0,
     )
 
+    /** The colours of one theme. */
     private class Colours(
         val ground: Int, val grid: Int, val ink: Int, val muted: Int, val box: Int,
         val strong: Int, val medium: Int, val weak: Int, val silent: Int,
@@ -59,12 +62,18 @@ object CarMapRenderer {
     /** The radius of a coverage cell on screen, in density-independent pixels. */
     private const val CELL_DP = 14f
 
+    /**
+     * Draws one frame of Må:rse's layer: ground and grid without tiles, the route, shared and own coverage cells,
+     * repeaters, the car and the bar at the bottom.
+     */
     fun draw(canvas: Canvas, view: CarMap.View, scene: Scene, area: RectF, dark: Boolean, density: Float) {
         val c = if (dark) NIGHT else DAY
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val width = canvas.width.toFloat()
         val height = canvas.height.toFloat()
+        /** [v] density-independent pixels in pixels. */
         fun dp(v: Float) = v * density
+        /** Draws a text, with an outline in the ground colour when [halo] is set. */
         fun text(s: String, x: Float, y: Float, size: Float, colour: Int, bold: Boolean = false, halo: Boolean = false) {
             paint.textSize = dp(size)
             paint.typeface = if (bold) Typeface.create("sans-serif-condensed", Typeface.BOLD) else Typeface.create("sans-serif-condensed", Typeface.NORMAL)
@@ -75,6 +84,7 @@ object CarMapRenderer {
             paint.style = Paint.Style.FILL; paint.color = colour
             canvas.drawText(s, x, y, paint)
         }
+        /** Draws the rounded box behind the bottom bar. */
         fun box(l: Float, t: Float, r: Float, b: Float) {
             paint.style = Paint.Style.FILL; paint.color = c.box
             canvas.drawRoundRect(l, t, r, b, dp(12f), dp(12f), paint)
@@ -86,6 +96,7 @@ object CarMapRenderer {
             canvas.drawColor(c.ground)
             // The grid: one square is as wide as the scale bar.
             paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(1f); paint.color = c.grid
+            /** The first grid line at or before pixel 0, for a grid through [origin]. */
             fun first(origin: Float) = origin - floor(origin / stepPx) * stepPx
             var x = first(view.x(floor(view.center.lon)))
             while (x < width) { canvas.drawLine(x, 0f, x, height, paint); x += stepPx }
@@ -214,6 +225,7 @@ object CarMapRenderer {
         val base = bottom - dp(11f)
         val gap = dp(14f)
         box(left, top, right, bottom)
+        /** The width of [s] at [size] in pixels. */
         fun width(s: String, size: Float): Float { paint.textSize = dp(size); paint.typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL); return paint.measureText(s) }
 
         // The scale: a bar as long as the distance written beside it.

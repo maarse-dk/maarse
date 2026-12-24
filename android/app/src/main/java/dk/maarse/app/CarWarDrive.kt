@@ -8,10 +8,12 @@ import androidx.car.app.model.Header
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Template
 
+/** A car header with a back button and [title]. */
 private fun header(title: String) = Header.Builder().setStartHeaderAction(Action.BACK).setTitle(title).build()
 
 /** The warning before every trip: nothing is measured until Start. */
 class CarWarDriveWarningScreen(carContext: CarContext, private val map: CarMapController) : Screen(carContext) {
+    /** The warning text with Start and Cancel. */
     override fun onGetTemplate(): Template {
         val start = Action.Builder().setTitle(tr("Start")).setOnClickListener {
             val started = Mapping.start(carContext) == Mapping.Start.OK
@@ -27,4 +29,5 @@ class CarWarDriveWarningScreen(carContext: CarContext, private val map: CarMapCo
     }
 }
 
+/** Shows a long toast on the car screen. */
 private fun toast(context: CarContext, text: String) = CarToast.makeText(context, text, CarToast.LENGTH_LONG).show()

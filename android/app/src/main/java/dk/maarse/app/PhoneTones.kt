@@ -21,10 +21,12 @@ object PhoneTones {
     /** Ids of own phone tones start here, apart from the radio's tone ids. */
     const val FIRST = 1000
 
+    /** One of the phone's own tones. */
     data class Tone(val id: Int, val name: String, val notes: List<ToneRules.Note>, val spec: String)
 
     val list = MutableStateFlow<List<Tone>>(emptyList())
 
+    /** Reads the stored tones. */
     fun load() {
         list.value = runCatching {
             val a = JSONArray(Node.prefs.phoneTones)
@@ -35,6 +37,7 @@ object PhoneTones {
         }.getOrDefault(emptyList())
     }
 
+    /** Saves the tones. */
     private fun store(all: List<Tone>) {
         val a = JSONArray()
         for (t in all) a.put(JSONObject().put("id", t.id).put("name", t.name).put("notes", Base64.encodeToString(ToneRules.bytes(t.notes), Base64.NO_WRAP)).put("spec", t.spec))
@@ -74,6 +77,7 @@ object PhoneTones {
         store(list.value.filter { it.id != id })
     }
 
+    /** Removes a tone's sound file. */
     private fun remove(ctx: Context, spec: String) {
         if (!spec.startsWith("uri:")) return
         runCatching {
@@ -101,7 +105,9 @@ object PhoneTones {
             at += count
         }
         val out = ByteArrayOutputStream()
+        /** Writes four bytes, low first. */
         fun int(v: Int) { out.write(v and 255); out.write(v shr 8 and 255); out.write(v shr 16 and 255); out.write(v shr 24 and 255) }
+        /** Writes two bytes, low first. */
         fun short(v: Int) { out.write(v and 255); out.write(v shr 8 and 255) }
         out.write("RIFF".toByteArray()); int(36 + pcm.size * 2); out.write("WAVE".toByteArray())
         out.write("fmt ".toByteArray()); int(16); short(1); short(1); int(rate); int(rate * 2); short(2); short(16)

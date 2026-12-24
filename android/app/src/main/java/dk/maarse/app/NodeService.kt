@@ -8,7 +8,9 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 
+/** The application object: starts the node layer outside the host process. */
 class MaarseApp : Application() {
+    /** Sets the app up when its process starts, but not in the host process. */
     override fun onCreate() {
         super.onCreate()
         // The host process (":host") only runs maarse-host; no UI state there.
@@ -26,8 +28,10 @@ class MaarseApp : Application() {
  * alive while the screen is off, so messages and alerts still arrive.
  */
 class NodeService : Service() {
+    /** Nobody binds to this service. */
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** Puts the service in the foreground, with the position type while a trip or a check-in needs it. */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Notify.channels(this)
         val mode = Node.prefs.mode
@@ -43,9 +47,11 @@ class NodeService : Service() {
     }
 
     companion object {
+        /** Starts the service. */
         fun start(ctx: Context) {
             runCatching { ctx.startForegroundService(Intent(ctx, NodeService::class.java)) }
         }
+        /** Stops the service. */
         fun stop(ctx: Context) { ctx.stopService(Intent(ctx, NodeService::class.java)) }
     }
 }

@@ -25,8 +25,10 @@ class HostService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var server = false
 
+    /** Nobody binds to this service. */
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** Stops the host, or shows the notification and starts it; it runs once in this process. */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -69,13 +71,16 @@ class HostService : Service() {
         const val EXTRA_SERVER = "server"
         @Volatile private var started = false
 
+        /** The host itself, in Rust. Does not return. */
         @JvmStatic external fun runHost(args: Array<String>, server: Boolean)
 
+        /** Starts the host's service. */
         fun start(ctx: Context, server: Boolean) {
             val i = Intent(ctx, HostService::class.java).putExtra(EXTRA_SERVER, server)
             runCatching { ctx.startForegroundService(i) }
         }
 
+        /** Asks the host's service to end its process. */
         fun stop(ctx: Context) {
             ctx.startService(Intent(ctx, HostService::class.java).setAction(ACTION_STOP))
         }
@@ -87,19 +92,25 @@ object HostFiles {
     /** The phone host's web/WebSocket port, on 127.0.0.1 only. */
     val PORT = 47080 + dk.maarse.app.BuildConfig.PORT_OFFSET
 
+    /** The data folder of the phone node, or of the server. */
     fun dataDir(ctx: Context, server: Boolean) = File(ctx.filesDir, if (server) "maarse-server-data" else "maarse-data")
 
+    /** The phone host's access key, or null before the host has written one. */
     fun accessKey(ctx: Context): String? =
         File(dataDir(ctx, false), "access-key.txt").takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.length >= 16 }
 
+    /** The server's admin password as the host wrote it, or null. */
     fun adminPassword(ctx: Context): String? =
         File(dataDir(ctx, true), "admin-password.txt").takeIf { it.exists() }?.readText()?.trim()
 
+    /** The host's settings.txt. */
     fun settingsFile(ctx: Context, server: Boolean) = File(dataDir(ctx, server), "settings.txt")
 
+    /** The settings, or the first-start ones. */
     fun readSettings(ctx: Context, server: Boolean): String =
         settingsFile(ctx, server).takeIf { it.exists() }?.readText() ?: defaults(server)
 
+    /** Saves the settings, without blank space at line ends and at the ends. */
     fun writeSettings(ctx: Context, server: Boolean, text: String) {
         dataDir(ctx, server).mkdirs()
         settingsFile(ctx, server).writeText(text.lines().joinToString("\n") { it.trimEnd() }.trim() + "\n")
@@ -144,6 +155,7 @@ object HostFiles {
         return props.linkAddresses.map { it.address }.firstOrNull { it is java.net.Inet4Address && !it.isLoopbackAddress }?.hostAddress
     }
 
+    /** True when the phone is on Wi-Fi or a cable network and has power, as a server must be. */
     fun serverConditionsMet(ctx: Context): Boolean {
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
         val caps = cm.getNetworkCapabilities(cm.activeNetwork)
@@ -156,6 +168,7 @@ object HostFiles {
     // A file, not SharedPreferences: written by the host process, read by the app's.
     fun lastServerStop(ctx: Context, why: String) = File(ctx.filesDir, "server-stop.txt").writeText(why)
 
+    /** The reason the server stopped, once; the file is removed. */
     fun takeServerStop(ctx: Context): String? {
         val f = File(ctx.filesDir, "server-stop.txt")
         return f.takeIf { it.exists() }?.readText()?.also { f.delete() }

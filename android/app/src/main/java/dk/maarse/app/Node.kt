@@ -12,6 +12,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** Connection state shown at the top of every screen. */
 data class Conn(val mode: Mode, val state: State, val text: String) {
+    /** How far the connection has come. */
     enum class State { OFF, CONNECTING, ONLINE }
 }
 
@@ -57,6 +58,7 @@ object Node : LinkListener {
     @Volatile var sweepDropped = 0L
         private set
 
+    /** Adds a sweep, keeping the last 600. */
     private fun addSweep(ev: Ev.Sweep) {
         SweepRecording.onSweep(ev)
         synchronized(sweeps) {
@@ -65,6 +67,7 @@ object Node : LinkListener {
         }
     }
 
+    /** Empties the kept sweeps. */
     fun clearSweeps() = synchronized(sweeps) { sweepDropped = 0; sweeps.value = emptyList() }
     val radio = MutableStateFlow<RadioCfg?>(null)
     /** The attached radio's board, if it has said so. */
@@ -104,6 +107,7 @@ object Node : LinkListener {
     /** This device has left the account and has no name: "What should we call you?". */
     val askOwnName = MutableStateFlow(false)
 
+    /** The name the owner gave one of their own devices, or null. */
     fun ownDeviceName(addr: String): String? = deviceNames.value[addr]?.takeIf { it.isNotBlank() }
 
     /** Sets the name others see (the account's name with an account) and tells them. */
@@ -112,6 +116,7 @@ object Node : LinkListener {
         answeredOwnName()
     }
 
+    /** The question for this device's name has been answered. */
     fun answeredOwnName() { prefs.askName = false; askOwnName.value = false }
     /** Shown once in a dialog: the 24 words of a new person. */
     val phrase = MutableStateFlow<String?>(null)
@@ -149,11 +154,13 @@ object Node : LinkListener {
     private val _status = MutableStateFlow("")
     val status: StateFlow<String> = _status.asStateFlow()
 
+    /** Runs [r] on the main thread. */
     fun post(r: () -> Unit) { main.post(r) }
 
     /** Sensor alarms become notifications (see [SensorAlarms]). */
     fun tellAlarms(sensors: List<SensorInfo>) { if (::app.isInitialized) SensorAlarms.check(app, sensors) }
 
+    /** Sets the app's state up, once per process. */
     fun init(ctx: Context) {
         if (::app.isInitialized) return
         app = ctx.applicationContext
@@ -184,7 +191,10 @@ object Node : LinkListener {
     /** Device address to the person it claims to belong to (from announces). A person has no announce of its own. */
     private val personOfDevice = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-    /** One address per person: a device that announced whose it is, is written to, played with and shown as that person. */
+    /**
+     * One address per person: a device that announced whose it is, is written to, played with and shown as that
+     * person. The claim comes from the announce and no certificate is checked here.
+     */
     fun peerAddr(addr: String): String = personOfDevice[addr] ?: addr
 
     /** The conversation key with a device address turned into the person's address ("dm:<device>" to "dm:<person>"). */
@@ -195,6 +205,7 @@ object Node : LinkListener {
         personOfDevice.entries.firstOrNull { it.value == addr && nodes.value[it.key]?.name?.isNotEmpty() == true }?.let { nodes.value[it.key]?.name }
             ?: runCatching { app.getSharedPreferences("person-names", Context.MODE_PRIVATE).getString(addr, null) }.getOrNull()?.takeIf { it.isNotEmpty() }
 
+    /** What to call an address: this phone, my other device, the person's nickname, a name it gave, or its kind. */
     fun label(addr: String): String =
         if (prefs.mode == Mode.PHONE && addr.isNotEmpty() && addr == me.value?.addr) tr("This phone")
         else if (addr == person.value?.person) tr("My other device") else nicknames.value[addr] ?: ownDeviceName(addr) ?: (nodes.value[addr]?.name ?: nameViaDevice(addr))?.let { "~$it" } ?: dk.maarse.app.ui.unnamedName(kindOfPrefix(addr), addr.take(4))
@@ -209,6 +220,7 @@ object Node : LinkListener {
 
     init { dk.maarse.app.ui.nodeKindLookup = ::kindOfPrefix }
 
+    /** The title of a conversation. */
     fun convTitle(conv: String): String {
         val (k, a) = conv.split(":", limit = 2)
         // A chat with the phone's own node is "You (this phone)": it is the person themself, not another device.
@@ -225,6 +237,7 @@ object Node : LinkListener {
     /** Is a LoRa radio in use right now: as the node itself, or as the modem of this phone's node or server. */
     fun hasRadio(): Boolean = prefs.mode == Mode.BLE || ((prefs.mode == Mode.PHONE || prefs.mode == Mode.SERVER) && ModemBridge.enabled(app))
 
+    /** Adds a line to the app's log, keeping the last 300. */
     fun note(s: String) {
         val t = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date())
         // The same line twice in a row (the node answers twice) is kept once.
@@ -257,6 +270,7 @@ object Node : LinkListener {
         connect()
     }
 
+    /** Disconnects and stops the services; nothing reconnects until [start]. */
     fun stop() {
         prefs.running = false
         ModemBridge.stop()
@@ -281,6 +295,7 @@ object Node : LinkListener {
         main.postDelayed({ if (prefs.running) start(prefs.mode) }, 1500)
     }
 
+    /** Closes the connection and forgets what only it told. */
     private fun stopLink() {
         main.removeCallbacks(retry)
         main.removeCallbacks(poll)
@@ -297,6 +312,7 @@ object Node : LinkListener {
         if (prefs.mode == Mode.BLE) codeNeeded.value = null
     }
 
+    /** Notes a radio that did not pair, so that the person is asked. */
     fun pairingFailed(radio: String) {
         note("Bluetooth: $PAIRING_FAILED")
         unpaired.value = Unpaired(radio)
@@ -312,12 +328,14 @@ object Node : LinkListener {
         connect()
     }
 
+    /** True while the chosen radio is the one that did not pair. */
     private fun unpairedRadio() = prefs.mode == Mode.BLE && unpaired.value?.radio == prefs.bleAddress && prefs.bleAddress != null
 
     private val retry = Runnable { connect() }
 
     /** Alarms must be told also when no screen shows sensors, and one may have come while we were away. */
     private val sensorPoll = object : Runnable {
+        /** Refreshes the sensors once a minute while online with a host. */
         override fun run() {
             if (conn.value.state != Conn.State.ONLINE) return
             if (hostBase() != null) Sensors.refresh()
@@ -344,6 +362,7 @@ object Node : LinkListener {
         connect()
     }
 
+    /** Opens the link of the chosen mode. */
     private fun connect() {
         if (!prefs.running || link != null) return
         val mode = prefs.mode
@@ -380,12 +399,14 @@ object Node : LinkListener {
         }
     }
 
+    /** Tries again later, doubling the wait up to 30 s. */
     private fun scheduleRetry() {
         main.removeCallbacks(retry)
         main.postDelayed(retry, retryMs)
         retryMs = minOf(retryMs * 2, 30_000)
     }
 
+    /** Sends a frame when online. */
     fun send(frame: ByteArray): Boolean {
         val l = link ?: return false
         if (conn.value.state != Conn.State.ONLINE) return false
@@ -393,8 +414,10 @@ object Node : LinkListener {
         return true
     }
 
+    /** The next request number. */
     fun req(): Int { nextReq = (nextReq % 0x6fff) + 1; return nextReq }
 
+    /** The connection is open. */
     override fun onOpen(link: Link) {
         if (link !== this.link) return
         retryMs = 2000
@@ -428,6 +451,7 @@ object Node : LinkListener {
         main.postDelayed(poll, 15_000)
     }
 
+    /** The connection ended. */
     override fun onClosed(link: Link, why: String) {
         if (link !== this.link) return
         this.link = null
@@ -454,6 +478,7 @@ object Node : LinkListener {
     /** Status every 15 s (5 s while a status screen is open). */
     var fastPoll = false
     private val poll = object : Runnable {
+        /** One round of the regular poll. */
         override fun run() {
             send(Cmd.getStats())
             if (fastPoll || History.wantsNeighbours()) send(Cmd.getNeighbors())
@@ -466,8 +491,10 @@ object Node : LinkListener {
 
     // ---------- sending ----------
 
+    /** The longest text of one message in a conversation, in bytes. */
     fun maxText(conv: String) = if (conv.startsWith("ch:")) 190 else (me.value?.maxText ?: 148)
 
+    /** Sends a text to a conversation, or keeps it while there is no way out. */
     fun sendText(convIn: String, text: String): String? {
         val conv = canonConv(convIn)
         val t = text.trim()
@@ -486,6 +513,7 @@ object Node : LinkListener {
         return null
     }
 
+    /** Sends one stored message and notes its request. */
     private fun transmit(row: Long, conv: String, t: String) {
         val (k, a) = conv.split(":", limit = 2)
         val r = req()
@@ -516,6 +544,7 @@ object Node : LinkListener {
     val offline = MutableStateFlow(false)
     val offlineWhy = MutableStateFlow("")
 
+    /** Works out whether anyone can be reached, and sends what waited when so. */
     private fun updateOffline() {
         val mode = prefs.mode
         val s = stats.value
@@ -539,6 +568,7 @@ object Node : LinkListener {
 
     // ---------- the phone's position, for sharing ----------
 
+    /** Whether the app may read the phone's position. */
     fun hasLocation(ctx: Context) =
         ctx.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
             ctx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -546,6 +576,7 @@ object Node : LinkListener {
     private var lastPosition = 0L
     private var positionRequest = 0L
 
+    /** Changes how precisely our position is shared. */
     fun setPrecision(prec: Int) {
         positionRequest++
         val sh = sharing.value
@@ -620,6 +651,7 @@ object Node : LinkListener {
 
     // ---------- files and voice messages ----------
 
+    /** A file or recording being received. */
     private class Incoming(val row: Long, val buf: ByteArray, val mime: String, val name: String, val from: String)
     /** Spectrum recordings on their way (they go to Experimental > Recordings, not into a chat). */
     private val recIn = HashMap<Long, Incoming>()
@@ -627,8 +659,10 @@ object Node : LinkListener {
     private val fileOut = HashMap<Long, Long>()     // file ID -> row
     private val fileIn = HashMap<Long, Incoming>()
 
+    /** The folder of received and sent files. */
     private fun attachDir() = java.io.File(app.filesDir, "attachments").apply { mkdirs() }
 
+    /** The text that stands for a file in the chat. */
     fun fileLabel(mime: String, name: String, data: ByteArray?): String = when {
         mime == Voice.MIME -> "Voice message" + (data?.let { " · ${Voice.seconds(it)} s" } ?: "")
         mime.startsWith("image/") -> "Photo"
@@ -706,6 +740,7 @@ object Node : LinkListener {
         send(Cmd.fileEnd(r))
     }
 
+    /** Follows files and recordings, in and out, and keeps their chat lines. */
     private fun onFileEvent(ev: Ev) {
         when (ev) {
             is Ev.FileStarted -> pendingFiles.remove(ev.req)?.let { row -> fileOut[ev.fileId] = row; setStatus(row, "sending 0/${ev.chunks}") }
@@ -831,8 +866,10 @@ object Node : LinkListener {
         bump()
     }
 
+    /** Joins the channel with this name. */
     fun joinChannel(name: String) { send(Cmd.join(name.trim().removePrefix("#"))) }
 
+    /** Whether this is a private group known only by its key. */
     fun isPrivateGroup(addr: String): Boolean = prefs.privateGroups.containsKey(addr)
 
     /** A private group of either kind: with a member list, or with only a shared key. */
@@ -850,8 +887,10 @@ object Node : LinkListener {
     /** Groups with members need maarse-host as the node: on this phone or elsewhere. */
     fun hasMemberGroups(): Boolean = prefs.mode != Mode.BLE
 
+    /** Sends one group command to the host. */
     fun groupCommand(op: Int, id: String?, addr: String? = null, name: String = "") { send(Cmd.group(++groupReq, op, id, addr, name)) }
 
+    /** Asks the host to make a group with members. */
     fun createMemberGroup(name: String) {
         wantGroup = true
         groupCommand(GroupOp.CREATE, null, null, name)
@@ -866,11 +905,13 @@ object Node : LinkListener {
     /** The address I give out: the account's when there is one, otherwise this device's own. */
     fun shownAddress(): String? = person.value?.takeIf { it.state == PersonState.MEMBER }?.person ?: me.value?.addr
 
+    /** The link by which someone asks to join a group. */
     fun groupLink(id: String): String? {
         val g = groups.value[id] ?: return null
         return PrivateGroups.askLink(id, me.value?.addr ?: return null, g.name)
     }
 
+    /** Takes in a group's state from the node: left or removed (3), or its name and our role. */
     private fun onGroup(ev: Ev.Group) {
         if (ev.state == 3) {
             groups.update { it - ev.id }
@@ -889,6 +930,7 @@ object Node : LinkListener {
         if (made) { wantGroup = false; madeGroup.value = "ch:${ev.id}" }
     }
 
+    /** Takes in one member of a group and tells a new request to join. */
     private fun onGroupMember(ev: Ev.GroupMember) {
         val g = groups.value[ev.id] ?: return
         val asks = ev.role == 3
@@ -917,6 +959,7 @@ object Node : LinkListener {
         return addr
     }
 
+    /** Makes a private group with a new random key. */
     fun createPrivate(name: String): String = joinPrivate(name, ByteArray(32).also { java.security.SecureRandom().nextBytes(it) })
 
     /** The invitation to the private group `addr`, or null when it is not one. */
@@ -952,6 +995,7 @@ object Node : LinkListener {
     /** Verified earlier, but the contact's key has changed since. */
     fun keyChanged(addr: String): Boolean = verified.value[addr]?.let { it != keys.value[addr] } == true
 
+    /** Marks or unmarks a contact's current key as verified. */
     fun setVerified(addr: String, on: Boolean) {
         val m = verified.value.toMutableMap()
         val k = keys.value[addr]
@@ -987,6 +1031,7 @@ object Node : LinkListener {
         bump()
     }
 
+    /** Saves or removes the person's own name for a contact. */
     fun setNickname(addr: String, nick: String) {
         val m = nicknames.value.toMutableMap()
         if (nick.isBlank()) m.remove(addr) else m[addr] = nick.trim()
@@ -995,6 +1040,7 @@ object Node : LinkListener {
         sendFriends()
     }
 
+    /** Marks a conversation read here and on the host and removes its notification. */
     fun markRead(conv: String) {
         if ((unread.value[conv] ?: 0) > 0) unread.update { it - conv }
         // Always tell the host, also when nothing is unread here: messages
@@ -1005,20 +1051,25 @@ object Node : LinkListener {
         Notify.cancel(app, conv)
     }
 
+    /** Hides an alert for good. */
     fun dismissAlert(a: Ev.Alert) {
         dismissed.update { it + a.key }
         prefs.dismissedAlerts = dismissed.value
     }
 
+    /** Traces the way to a node and notes when. */
     fun trace(dest: String) { traceSent[dest] = System.currentTimeMillis(); send(Cmd.traceRoute(req(), dest)) }
 
+    /** Sends a command about the account to the host. */
     fun personSetup(op: Int, text: String = "") { lastError.value = null; send(Cmd.personSetup(req(), op, text)) }
+    /** Links another device to the account. */
     fun linkDevice(device: String) { lastError.value = null; send(Cmd.linkDevice(req(), device)) }
 
     // ---------- the account backup file on the host ----------
 
     private val http by lazy { okhttp3.OkHttpClient() }
 
+    /** What the MeshCore screens show. */
     data class MeshCoreAccess(val text: String = "", val allowed: Boolean = false, val key: String? = null,
         val busy: Boolean = false, val results: List<String> = emptyList(), val messages: List<String> = emptyList(),
         val unread: Int = 0, val lastId: Long = 0, val contacts: List<String> = emptyList(),
@@ -1074,6 +1125,7 @@ object Node : LinkListener {
         if (mcQueue.size < 20 && mcQueue.none { it.payload == payload && it.done == null }) mcQueue.addLast(McTask(payload))
         mcPump()
     }
+    /** Starts the next waiting MeshCore request when none is running. */
     private fun mcPump() {
         if (meshcoreSocket != null || mcQueue.isEmpty()) return
         val address = prefs.meshcoreBackbone
@@ -1083,6 +1135,7 @@ object Node : LinkListener {
         checkMeshcoreAccess(address, 9, task.payload, background = true)
         if (meshcoreSocket == null) { mcCurrent = null; task.done?.complete(null) }   // it could not start
     }
+    /** One MeshCore chat and its messages. */
     data class MeshCoreDirect(val contact: String, val messages: List<String>, val unread: Int = 0, val lastId: Long = 0,
                               val items: List<McMessage> = emptyList())
     /** A message in a MeshCore conversation. repeats: repeaters that passed our message on (-1: not known); delivered: acknowledged. */
@@ -1097,11 +1150,13 @@ object Node : LinkListener {
     /** Scan progress from the radio: waiting for it to start, listening now, nodes that answered so far. */
     /** Outgoing MeshCore flood settings: path hash size (1-3 bytes) and region scope ("" for none). */
     data class McRadio(val hashSize: Int = 1, val scope: String = "")
+    /** Where a scan for MeshCore nodes stands. */
     data class McScan(val waiting: Boolean = false, val active: Boolean = false, val found: Int = 0)
     /** Can MeshCore be used now? state 0 not tried, 1 connecting, 2 ready, 3 not available (note says why). */
     data class McLink(val state: Int = 0, val note: String = "")
     val mcLink = MutableStateFlow(McLink())
     val meshcoreAccess = MutableStateFlow(MeshCoreAccess())
+    /** One connection to the backbone for one request, with the node's proof as it arrives. */
     private data class MeshCoreAttempt(val request: Int, val operation: Int, val payload: String, val socket: okhttp3.WebSocket,
                                        var received: Int = 0, var proof: ByteArray? = null, val data: String = "")
     private var meshcoreSocket: okhttp3.WebSocket? = null
@@ -1120,6 +1175,7 @@ object Node : LinkListener {
         prefs.mcCache = org.json.JSONObject().put("person", who).put("key", a.key).put("total", a.totalUnread).put("rows", rows).toString()
     }
 
+    /** Shows the saved chat list of this person. */
     private fun mcCacheLoad(who: String) {
         runCatching {
             val o = org.json.JSONObject(prefs.mcCache.ifEmpty { return })
@@ -1204,6 +1260,7 @@ object Node : LinkListener {
         checkMeshcoreAccess(address, 9, "import:$digest", data = export)
     }
 
+    /** One request to the backbone over its own WebSocket, signed by the node's proof. */
     fun checkMeshcoreAccess(address: String, operation: Int, payload: String = "", background: Boolean = false, data: String = "") {
         meshcoreAccountNote()?.let { note ->
             mcLink.value = McLink(3, note)
@@ -1225,6 +1282,7 @@ object Node : LinkListener {
         }
         val url = origin.newBuilder().encodedPath("/meshcore/session").query(null).fragment(null).build()
         val listener = object : okhttp3.WebSocketListener() {
+            /** The backbone's messages: first a challenge, then the answer. */
             override fun onMessage(socket: okhttp3.WebSocket, text: String) {
                 main.post {
                     if (meshcoreSocket !== socket) return@post
@@ -1288,6 +1346,7 @@ object Node : LinkListener {
                                 (if (message.optBoolean("mine")) "You: " else "") + message.optString("text")
                             }
                         }
+                        /** The strings of a JSON array; none for no array. */
                         fun strings(a: org.json.JSONArray?) = a?.let { s -> List(s.length()) { s.optString(it) } } ?: emptyList()
                         val items = json.optJSONArray("messages")?.let { array ->
                             List(array.length()) { index ->
@@ -1357,13 +1416,16 @@ object Node : LinkListener {
                     }
                 }
             }
+            /** Logs that the backbone answered. */
             override fun onOpen(socket: okhttp3.WebSocket, response: okhttp3.Response) {
                 android.util.Log.i("MaarseMeshCore", "connected to the backbone: HTTP ${response.code}")
             }
+            /** The connection failed. */
             override fun onFailure(socket: okhttp3.WebSocket, t: Throwable, response: okhttp3.Response?) {
                 android.util.Log.w("MaarseMeshCore", "the connection failed: ${t.javaClass.simpleName}: ${t.message} (HTTP ${response?.code})")
                 main.post { finishMeshcoreAccess(socket, background) }
             }
+            /** The server closed the connection. */
             override fun onClosed(socket: okhttp3.WebSocket, code: Int, reason: String) {
                 android.util.Log.w("MaarseMeshCore", "the server closed the connection: $code $reason")
                 main.post { finishMeshcoreAccess(socket, background) }
@@ -1379,6 +1441,7 @@ object Node : LinkListener {
         }, if (data.isEmpty()) 12_000L else 30_000L)
     }
 
+    /** Gives up the current request and goes on with the next. */
     private fun finishMeshcoreAccess(socket: okhttp3.WebSocket, background: Boolean) {
         if (meshcoreSocket !== socket) return
         meshcoreSocket = null
@@ -1391,6 +1454,7 @@ object Node : LinkListener {
         main.post { mcPump() }
     }
 
+    /** Takes in a part of the node's proof and, when whole, signs the request with it. */
     private fun acceptMeshcoreProof(event: Ev.MeshCoreProof) {
         val attempt = meshcoreAttempt ?: return
         // The proof: device identity (64), device certificate (133, CERT_LEN in maarse-crypto/src/person.rs),
@@ -1412,6 +1476,7 @@ object Node : LinkListener {
             .apply { if (attempt.data.isNotEmpty()) put("data", attempt.data) }.toString())
     }
 
+    /** The origin of the remote host in the settings. */
     private fun remoteOrigin(): okhttp3.HttpUrl? = originOf(prefs.remoteAddr)
 
     /** The origin of a host address as a person typed it or Pairing found it (host:port, ws://, wss://, http://). */
@@ -1455,6 +1520,7 @@ object Node : LinkListener {
         }.start()
     }
 
+    /** A request to the remote host, with the access key. */
     private fun remoteRequest(path: String): okhttp3.Request.Builder {
         val origin = requireNotNull(remoteOrigin()) { "Invalid host address" }
         val url = requireNotNull(origin.resolve(path))
@@ -1494,13 +1560,16 @@ object Node : LinkListener {
         }.start()
     }
 
+    /** Tells the screens to reload messages. */
     private fun bump() { msgVersion.update { it + 1 } }
 
+    /** Sets a message's status and reloads. */
     private fun setStatus(row: Long, s: String, msgId: Long? = null) { db.setStatus(row, s, msgId); bump() }
 
     /** Details of the message in the next event. */
     private var nextInfo: MsgInfo? = null
 
+    /** Stores a received message and notifies unless the person is looking at it. */
     private fun incoming(conv: String, from: String, text: String, hops: Int, notifyTitle: String, region: Int = 0, info: MsgInfo? = null) {
         db.insert(Msg(0, conv, false, from, text, System.currentTimeMillis(), "", 0, hops, region = region, info = info))
         bump()
@@ -1513,6 +1582,7 @@ object Node : LinkListener {
         }
     }
 
+    /** Updates what is known about a node just heard, and saves it. */
     private fun heard(addr: String, f: (NodeEntry) -> NodeEntry) {
         if (addr == me.value?.addr) return
         val n = f(nodes.value[addr] ?: NodeEntry(addr)).copy(lastHeard = System.currentTimeMillis())
@@ -1522,6 +1592,10 @@ object Node : LinkListener {
 
     // ---------- events ----------
 
+    /**
+     * Takes in one frame from the node and updates the app's state for that event. The person claim in node info is used
+     * as it comes: no certificate is checked here.
+     */
     override fun onFrame(link: Link, frame: ByteArray) {
         if (link !== this.link) return
         val decoded = decodeEvent(frame)
@@ -1741,6 +1815,7 @@ object Node : LinkListener {
         }
     }
 
+    /** The conversation key of an address: a joined channel or a person. */
     private fun convOf(addr: String) = if (channels.value.containsKey(addr)) "ch:$addr" else "dm:$addr"
 
     private val HIST_STATUS = listOf("", "sent", "delivered", "mailbox", "carried", "held")
@@ -1796,6 +1871,7 @@ object Node : LinkListener {
         }.start()
     }
 
+    /** Keeps the last 50 alerts and notifies. */
     private fun onAlert(a: Ev.Alert) {
         alerts.update { l -> (l.filter { it.key != a.key } + a).takeLast(50) }
         val what = (Names.ALERT_STATUS.getOrElse(a.status) { "" }.let { if (it.isEmpty()) "" else "$it: " }) +
@@ -1804,6 +1880,7 @@ object Node : LinkListener {
         Notify.alert(app, a, what, alertLoud(a))
     }
 
+    /** An alert from the same issuer that cancels or updates [a], or null. */
     fun alertCancelledOrUpdated(a: Ev.Alert): Ev.Alert? =
         alerts.value.firstOrNull { it.issuer == a.issuer && it.kind != 0 && it.reference == a.serial }
 

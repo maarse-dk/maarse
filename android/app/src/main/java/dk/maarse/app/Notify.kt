@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 
+/** The app's notifications. */
 object Notify {
     const val CH_SERVICE = "service"
     const val CH_MESSAGES = "messages"
@@ -17,6 +18,7 @@ object Notify {
     const val CH_ALERTS_QUIET = "alerts-quiet"
     const val CH_PAGES = "pages-new"
 
+    /** Creates the notification channels. */
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_SERVICE, tr("Connection"), NotificationManager.IMPORTANCE_MIN).apply {
@@ -53,9 +55,11 @@ object Notify {
             .setSmallIcon(R.drawable.ic_stat).setContentIntent(open).setOngoing(true).build()
     }
 
+    /** Whether Android lets the app post notifications. */
     private fun allowed(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
         ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
+    /** What a tap on a notification opens: the app, at [conv] when given. */
     private fun open(ctx: Context, conv: String?): PendingIntent {
         val i = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (conv != null) i.putExtra("conv", conv)
@@ -96,10 +100,12 @@ object Notify {
         ctx.getSystemService(NotificationManager::class.java).notify("pages-new", name.hashCode(), n.build())
     }
 
+    /** Removes a conversation's notification. */
     fun cancel(ctx: Context, conv: String) {
         ctx.getSystemService(NotificationManager::class.java).cancel(conv, 0)
     }
 
+    /** Posts an alert, loud or quiet. */
     fun alert(ctx: Context, a: Ev.Alert, what: String, loud: Boolean) {
         if (!allowed(ctx)) return
         val from = if (a.name.isNotEmpty()) a.name else tr("trusted key") + " " + shortAddr(a.issuer)

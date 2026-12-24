@@ -29,9 +29,12 @@ object FirmwareLibrary {
     val status = _status.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** The folder of the kept files. */
     private fun dir(ctx: Context) = File(ctx.filesDir, "firmware").apply { mkdirs() }
+    /** The index of the kept files; empty when missing or broken. */
     private fun index(ctx: Context) = runCatching { JSONObject(File(dir(ctx), "index.json").readText()) }.getOrElse { JSONObject() }
 
+    /** The SHA-256 of [b] in hex. */
     private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
     /** File name to checksum, from the text of SHA256SUMS. */
@@ -41,6 +44,7 @@ object FirmwareLibrary {
     /** "…/releases/download/v0.9.24/SHA256SUMS" gives "0.9.24". */
     fun versionIn(url: String?): String = Regex("/releases/download/v?([0-9][0-9.]*)/").find(url.orEmpty())?.groupValues?.get(1).orEmpty()
 
+    /** A connection to a file of the latest release. */
     private fun open(name: String, follow: Boolean = true) = (URL(RELEASE + name).openConnection() as HttpURLConnection).apply {
         connectTimeout = 15_000
         readTimeout = 30_000
@@ -73,6 +77,7 @@ object FirmwareLibrary {
         }
     }
 
+    /** The version of the latest release, read from where the download redirects; empty when unknown. */
     private fun newestVersion(): String {
         val c = open("SHA256SUMS", follow = false)
         return try { versionIn(c.getHeaderField("Location")) } catch (e: java.io.IOException) { "" } finally { c.disconnect() }
@@ -93,6 +98,7 @@ object FirmwareLibrary {
         return data
     }
 
+    /** Writes a checked file beside the old one, renames it and notes its checksum. */
     @Synchronized private fun store(ctx: Context, name: String, data: ByteArray, sum: String) {
         val part = File(dir(ctx), "$name.part")
         part.writeBytes(data)
@@ -102,6 +108,7 @@ object FirmwareLibrary {
         File(dir(ctx), "index.json").writeText(j.toString())
     }
 
+    /** Notes when the release was looked for and its version. */
     @Synchronized private fun note(ctx: Context, version: String) {
         val j = index(ctx).put("checked", System.currentTimeMillis())
         if (version.isNotEmpty()) j.put("version", version)
@@ -149,6 +156,7 @@ object FirmwareLibrary {
         if (!metered && System.currentTimeMillis() - _status.value.checked > DAY_MS) update(ctx)
     }
 
+    /** Deletes the kept firmware folder. */
     fun remove(ctx: Context) {
         dir(ctx).deleteRecursively()
         _status.value = Status()

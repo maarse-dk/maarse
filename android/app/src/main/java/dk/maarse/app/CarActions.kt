@@ -29,8 +29,8 @@ object CarActions {
         if (line.mine) self() else Person.Builder().setName(line.senderName.ifBlank { "?" }).setKey(line.senderKey.ifBlank { conv }).build()
 
     /**
-     * Turns [n] into a conversation notification for [conv]. [title] and [text] are used only if the message
-     * is not in the database.
+     * Turns [n] into a conversation notification for [conv] with the unread messages and the two car actions.
+     * [title] and [text] are used only when the database gives no unread message.
      */
     fun apply(ctx: Context, n: NotificationCompat.Builder, conv: String, title: String, text: String, mention: Boolean) {
         val unread = maxOf(1, Node.unread.value[conv] ?: 0)
@@ -61,6 +61,7 @@ object CarActions {
         n.addInvisibleAction(reply).addInvisibleAction(read)
     }
 
+    /** The intent behind a notification action, one per conversation. */
     private fun intent(ctx: Context, action: String, conv: String, mutable: Boolean): PendingIntent {
         // The data keeps the intents of different conversations apart.
         val i = Intent(ctx, CarActionService::class.java).setAction(action)
@@ -73,8 +74,10 @@ object CarActions {
 
 /** Receives "reply" and "mark as read" from a message notification. */
 class CarActionService : Service() {
+    /** The service is not bound to. */
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** Runs a notification action: a reply or "mark as read"; for a sensor alarm, takes the notification away and marks it seen only on a reply. */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val conv = intent?.getStringExtra(CarActions.CONV)
         if (conv != null && conv.startsWith(SensorAlarms.PREFIX)) {

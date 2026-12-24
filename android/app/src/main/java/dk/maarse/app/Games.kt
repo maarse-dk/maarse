@@ -22,12 +22,16 @@ object Games {
 
     init { System.loadLibrary("maarse_android") }
 
+    /** Loads the word list of a language from text in the Rust rules. */
     @JvmStatic private external fun nativeWordList(lang: String, text: String): Int
 
+    /** Loads a gzipped word list in the Rust rules. */
     @JvmStatic private external fun nativeWordListGz(lang: String, gzip: ByteArray): Int
 
+    /** One request against the saved games in the Rust rules. */
     @JvmStatic private external fun nativeCall(store: String, request: String): String?
 
+    /** Sets the folders and assets the games use. */
     fun init(context: Context) {
         dir = File(context.filesDir, "games")
         words = File(context.filesDir, "words")

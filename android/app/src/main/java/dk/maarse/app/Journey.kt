@@ -16,6 +16,7 @@ object JourneyRules {
     /** Between two taps. */
     const val AGAIN_MS = 10_000L
 
+    /** A node whose place we may know. */
     data class Known(val addr: String, val name: String, val geo: CarMap.Geo?)
 
     /** A node on the way. [addr] is null when the radio's short number does not fit exactly one node we know. */
@@ -26,8 +27,10 @@ object JourneyRules {
         val worst: Int? get() = listOfNotNull(out, back).minOrNull()
     }
 
+    /** The stops of a way and the legs between them. */
     data class Way(val stops: List<Stop>, val legs: List<Leg>)
 
+    /** The stop for a radio's short number; named only when exactly one known node fits. */
     fun stop(id: Int, nodes: List<Known>): Stop {
         val hex = id.toString(16).padStart(4, '0')
         val match = nodes.filter { it.addr.startsWith(hex) }.distinctBy { it.addr }.singleOrNull()
@@ -53,6 +56,7 @@ object JourneyRules {
         return Way(stops, legs)
     }
 
+    /** How a line on the map is drawn. */
     enum class Line { RADIO, INTERNET, UNKNOWN_BETWEEN }
 
     /** What to draw: from each stop with a known position to the next such stop. */
@@ -64,13 +68,16 @@ object JourneyRules {
         }
     }
 
+    /** The text of the test message. */
     fun testText() = tr("Test message from Må:rse. You do not need to answer.")
 }
 
 /** Runs one look at the way: one trace route per tap. */
 object Journey {
+    /** Where the look stands. */
     enum class Phase { WAIT, DONE, NO_ANSWER, ERROR }
 
+    /** What the screen shows of one look. */
     data class View(
         val target: String, val phase: Phase, val at: Long, val way: JourneyRules.Way? = null, val error: String = "",
         /** The app's row of the test message, if one was asked for. */
@@ -91,12 +98,14 @@ object Journey {
         else -> ""
     }
 
+    /** Forgets the look and its timer. */
     fun reset() {
         main.removeCallbacks(timeout)
         view.value = null
         req = -1
     }
 
+    /** Traces the way to [target], with a test message first when asked for. */
     fun look(target: String, withTest: Boolean, phonePosition: CarMap.Geo? = null) {
         phone = phonePosition
         if (blocked().isNotEmpty() || view.value?.phase == Phase.WAIT) return
@@ -114,6 +123,7 @@ object Journey {
         main.postDelayed(timeout, JourneyRules.TIMEOUT_MS)
     }
 
+    /** The nodes we know, with places from the shared server where we have none. */
     private fun known(): List<JourneyRules.Known> {
         val mine = Node.nodes.value.values.map { n ->
             JourneyRules.Known(n.addr, Node.label(n.addr), if (n.lat != null && n.lon != null) CarMap.Geo(n.lat, n.lon) else null)
@@ -125,6 +135,7 @@ object Journey {
         return placed + shared.filter { it.addr !in have }.map { JourneyRules.Known(it.addr, it.name.ifBlank { Node.label(it.addr) }, CarMap.Geo(it.lat, it.lon)) }
     }
 
+    /** Where our own end of the way is: the radio's GPS, the shared position, else the phone's. */
     private fun ownPosition(): CarMap.Geo? = PositionSource.radio(Node.stats.value)
         ?: Node.sharing.value?.takeIf { it.prec > 0 && (it.lat != 0.0 || it.lon != 0.0) }?.let { CarMap.Geo(it.lat, it.lon) }
         ?: phone?.takeIf { Node.prefs.usePhoneGps }

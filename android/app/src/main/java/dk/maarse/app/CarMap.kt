@@ -23,6 +23,7 @@ object CarMap {
     /** A neighbour heard longer ago than this says nothing about where we are now. */
     private const val RECENT_S = 900L
 
+    /** A position in degrees. */
     data class Geo(val lat: Double, val lon: Double)
 
     /** Something on the map that can be tapped. */
@@ -31,15 +32,18 @@ object CarMap {
     /** A coverage cell (a hexagon) and the best signal heard in it. */
     data class Cell(val centre: Geo, val snr: Int)
 
+    /** The signal classes of a coverage cell. */
     enum class Quality { STRONG, MEDIUM, WEAK, SILENT }
 
     /** The signal of a place where we asked and nothing answered. */
     const val SILENT = Int.MIN_VALUE
 
+    /** Metres per degree of longitude at latitude [lat]. */
     private fun metresPerDegreeLon(lat: Double) = METRES_PER_DEGREE_LON * cos(Math.toRadians(lat))
 
     private const val EARTH_RADIUS = 6_378_137.0
 
+    /** The Web Mercator northing of latitude [lat] in metres. */
     private fun mercatorY(lat: Double) = EARTH_RADIUS * ln(tan(PI / 4 + Math.toRadians(lat) / 2))
 
     /**
@@ -50,7 +54,9 @@ object CarMap {
         /** Screen pixels per projected metre: the projection stretches the ground by 1/cos(latitude). */
         private val scale get() = cos(Math.toRadians(center.lat)) / metresPerPixel
 
+        /** The screen x of a longitude. */
         fun x(lon: Double) = (centerX + Math.toRadians(lon - center.lon) * EARTH_RADIUS * scale).toFloat()
+        /** The screen y of a latitude. */
         fun y(lat: Double) = (centerY - (mercatorY(lat) - mercatorY(center.lat)) * scale).toFloat()
 
         /** The view after a drag; the distances are previous minus current finger position, as Android gives them. */

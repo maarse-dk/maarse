@@ -22,6 +22,7 @@ import java.io.File
  * [CarMap.warDriving]). Our own repeaters and ones that move are left out. A person starts every trip.
  */
 object Mapping {
+    /** What the current or latest trip has found. */
     data class State(
         val active: Boolean = false,
         /** Places added to the map since the trip was started. */
@@ -86,16 +87,18 @@ object Mapping {
     private val moving = HashSet<String>()
     private var manager: LocationManager? = null
     private val listener = LocationListener { location = it }
+    /** The saved points of all trips. */
     private var saved: TripStore? = null
     private var waiting: TripStore? = null
 
-    /** The saved points of all trips. */
+    /** The unanswered scans, see [missed]. */
     private var unanswered: TripStore? = null
 
     /** Every unanswered scan, for our own map only: never uploaded, not in the report. */
     @Synchronized fun missed(context: Context): TripStore =
         unanswered ?: TripStore(File(context.applicationContext.filesDir, "wardriving-missed.jsonl")).also { unanswered = it }
 
+    /** The saved points of all trips. */
     @Synchronized fun store(context: Context): TripStore =
         saved ?: TripStore(File(context.applicationContext.filesDir, "wardriving-points.jsonl")).also { saved = it }
 
@@ -103,14 +106,17 @@ object Mapping {
     @Synchronized fun queue(context: Context): TripStore =
         waiting ?: TripStore(File(context.applicationContext.filesDir, "wardriving-queue.jsonl")).also { waiting = it }
 
+    /** The settings shared with the car screens. */
     private fun prefs(context: Context) = context.getSharedPreferences("car", Context.MODE_PRIVATE)
 
     /** Scan while wardriving (uses a little airtime). On unless switched off. */
     fun scanning(context: Context) = prefs(context).getBoolean("scan", true)
+    /** Switches scanning during a trip on or off. */
     fun setScanning(context: Context, on: Boolean) = prefs(context).edit().putBoolean("scan", on).apply()
 
     /** Every repeater this phone has heard on a trip, kept so that a trip can say which ones are new. */
     fun ever(context: Context): Set<String> = prefs(context).getStringSet("ever", null)?.toSet() ?: emptySet()
+    /** Notes a repeater as heard by this phone. */
     private fun remember(addr: String) {
         if (addr !in ever(app)) prefs(app).edit().putStringSet("ever", ever(app) + addr).apply()
     }
@@ -120,6 +126,7 @@ object Mapping {
         Node.nodes.value[addr]?.let { n -> if (n.lat != null && n.lon != null) CarMap.Geo(n.lat!!, n.lon!!) else null }
             ?: KnownNodes.list.value.firstOrNull { it.addr == addr }?.let { CarMap.Geo(it.lat, it.lon) }
 
+    /** The state with what was heard of one repeater added. */
     private fun found(s: State, addr: String, snr: Int?, from: CarMap.Geo, now: Long, point: Boolean): State {
         val to = repeaterAt(addr)
         remember(addr)
@@ -128,14 +135,17 @@ object Mapping {
 
     /** Our own repeaters: what they answer is not coverage. */
     fun own(context: Context): Set<String> = prefs(context).getStringSet("own", null)?.toSet() ?: emptySet()
+    /** Marks or unmarks a repeater as our own. */
     fun setOwn(context: Context, addr: String, ours: Boolean) =
         prefs(context).edit().putStringSet("own", if (ours) own(context) + addr else own(context) - addr).apply()
+    /** Forgets which repeaters are our own. */
     fun clearOwn(context: Context) = prefs(context).edit().remove("own").apply()
 
     /** Is there a radio of our own to war drive with, as the app is set up? */
     private fun hasRadio(context: Context) = CarMap.warDriving(Node.prefs.mode, ModemBridge.enabled(context))
 
     private val tick = object : Runnable {
+        /** One step of the trip, repeated while it runs. */
         override fun run() {
             if (!state.value.active) return
             // Without a radio of our own nothing can be believed: the trip ends.
@@ -171,6 +181,7 @@ object Mapping {
         PositionSource.radio(Node.stats.value), phoneFix()?.let { CarMap.Geo(it.latitude, it.longitude) }, Node.prefs.usePhoneGps,
     )
 
+    /** The accuracy in metres of a phone fix. */
     private fun accuracy(at: PositionSource.Fix): Double? =
         if (at.from == PositionSource.From.PHONE) phoneFix()?.takeIf { it.hasAccuracy() }?.accuracy?.toDouble() else null
 
@@ -285,6 +296,7 @@ object Mapping {
         return Start.OK
     }
 
+    /** Ends the trip and sends what is waiting. */
     fun stop() {
         if (!state.value.active) return
         state.update { it.copy(active = false) }

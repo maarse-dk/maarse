@@ -22,6 +22,7 @@ object PagesImport {
     private val SEGMENT = Regex("[A-Za-z0-9_-][A-Za-z0-9._-]*")
 
     data class Result(val copied: Int = 0, val skipped: List<String> = emptyList()) {
+        /** Adds two results together. */
         operator fun plus(o: Result) = Result(copied + o.copied, skipped + o.skipped)
     }
 
@@ -32,11 +33,13 @@ object PagesImport {
         return parts.last().substringAfterLast('.', "").lowercase() in EXT
     }
 
+    /** The live pages folder of this phone's node or server. */
     fun pagesDir(ctx: Context) = File(HostFiles.dataDir(ctx, Node.prefs.mode == Mode.SERVER), "pages")
 
     /** The folder a computer can fill over USB. Null if the phone has no such storage. */
     fun inbox(ctx: Context): File? = ctx.getExternalFilesDir("pages")?.also { it.mkdirs() }
 
+    /** Writes one page file into the live folder. */
     private fun put(ctx: Context, rel: String, bytes: ByteArray): String? {
         if (!valid(rel)) return "$rel: name or type not allowed"
         if (bytes.size > MAX_BYTES) return "$rel: larger than 2 MB"
@@ -73,6 +76,7 @@ object PagesImport {
     fun importTree(ctx: Context, tree: Uri): Result {
         val cr = ctx.contentResolver
         var result = Result()
+        /** Copies the files of one folder and its subfolders, at most four levels down. */
         fun walk(docId: String, prefix: String, depth: Int) {
             if (depth > 4) return
             val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId)
@@ -93,6 +97,7 @@ object PagesImport {
         return result
     }
 
+    /** The file name another app gives for [u]. */
     private fun displayName(cr: ContentResolver, u: Uri): String? =
         cr.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
 

@@ -10,6 +10,7 @@ package dk.maarse.app
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 
+/** The Nordic UART service that carries frames over Bluetooth. */
 object Nus {
     val SERVICE: UUID = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e")
     val RX: UUID = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e") // we write here
@@ -17,10 +18,14 @@ object Nus {
     val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 }
 
+/** Longest frame accepted from the byte stream. */
 const val MAX_FRAME = 300
 
+/** Bytes as lower-case hex. */
 fun ByteArray.hex(): String = joinToString("") { "%02x".format(it.toInt() and 0xff) }
+/** A hex text back to bytes. */
 fun String.unhex(): ByteArray = chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+/** The first 8 characters of an address, for short display. */
 fun shortAddr(h: String) = h.take(8)
 
 /** Administrator addresses as typed, one per line; null if a line is not an address or there are more than 4. */
@@ -29,17 +34,26 @@ fun parseAdminList(text: String): List<String>? {
     return words.takeIf { w -> w.size <= 4 && w.all { it.matches(Regex("[0-9a-f]{32}")) } }
 }
 
+/** Writes a frame body field by field, numbers low byte first. */
 private class W {
     val b = ByteArrayOutputStream()
+    /** Adds one byte. */
     fun u8(v: Int) = apply { b.write(v and 0xff) }
+    /** Adds a 16-bit number. */
     fun u16(v: Int) = apply { u8(v); u8(v shr 8) }
+    /** Adds a 32-bit number. */
     fun u32(v: Long) = apply { u16((v and 0xffff).toInt()); u16(((v shr 16) and 0xffff).toInt()) }
+    /** Adds a 64-bit number. */
     fun u64(v: Long) = apply { for (i in 0 until 8) u8((v shr (8 * i)).toInt()) }
+    /** Adds bytes as they are. */
     fun bytes(v: ByteArray) = apply { b.write(v) }
+    /** Adds a text as UTF-8. */
     fun text(s: String) = apply { b.write(s.toByteArray()) }
+    /** Adds an address given in hex. */
     fun addr(h: String) = apply { b.write(h.unhex()) }
 }
 
+/** One frame: length, type and body. */
 private fun frame(kind: Int, body: W.() -> Unit = {}): ByteArray {
     val w = W().u8(kind)
     w.body()
@@ -59,11 +73,17 @@ object GroupOp {
 
 /** Commands from the app to the node. */
 object Cmd {
+    /** Asks who the node is (0x01). */
     fun getInfo() = frame(0x01)
+    /** Sends a message to one address (0x02). */
     fun sendDirect(req: Int, dest: String, text: String) = frame(0x02) { u16(req); addr(dest); text(text) }
+    /** Sends a message to a channel (0x03). */
     fun sendChannel(req: Int, ch: String, text: String) = frame(0x03) { u16(req); addr(ch); text(text) }
+    /** Joins a public channel by name (0x04). */
     fun join(name: String) = frame(0x04) { text(name) }
+    /** Asks the node to announce itself now (0x05). */
     fun announce() = frame(0x05)
+    /** Asks for the status values (0x09). */
     fun getStats() = frame(0x09)
     /** Only these stat keys (at most 24, one reply). An old node ignores the list and sends everything. */
     fun getStatsKeys(keys: List<Int>) = frame(0x09) { bytes(ByteArray(minOf(keys.size, 24)) { keys[it].toByte() }) }
@@ -86,36 +106,50 @@ object Cmd {
      * The radio hears no messages while a sweep runs.
      */
     fun sweepRecStart(startKhz: Long, stepKhz: Int, durationS: Int, intervalDs: Int, thrDb: Int) = frame(0x3e) { u32(startKhz); u16(stepKhz); u16(durationS); u8(intervalDs); u8(thrDb) }
+    /** Stops a recording on the radio (0x3f). */
     fun sweepRecStop() = frame(0x3f) { }
+    /** Asks how a recording on the radio goes (0x43). */
     fun sweepRecStatus() = frame(0x43) { }
     /** Which frequencies the radio can scan, and the band it is made for. */
     fun spectrumInfo() = frame(0x54) { }
+    /** Saves new radio settings (0x0a). */
     fun setRadio(c: RadioCfg) = frame(0x0a) {
         u32(c.freq); u32(c.bw); u8(c.sf); u8(c.cr); u8(c.power); u16(c.duty); u16(c.preamble); u8(c.announce)
     }
+    /** Asks for the radio settings (0x0b). */
     fun getRadio() = frame(0x0b)
     /** Asks for the firmware state; a radio that can be updated also says which board it is. */
     fun otaStatus() = frame(0x1b)
+    /** Wraps a command for another node to carry out; [inner] is a whole frame, sent without its length. */
     fun remote(req: Int, dest: String, inner: ByteArray) = frame(0x0c) { u16(req); addr(dest); bytes(inner.copyOfRange(2, inner.size)) }
     /** Who may manage this node from a distance (at most 4). Only accepted over USB, Bluetooth or a client's own link. */
     fun setAdmins(list: List<String>) = frame(0x0d) { list.forEach { addr(it) } }
+    /** Asks for the administrators (0x0e). */
     fun getAdmins() = frame(0x0e)
     /** A new Bluetooth code for the node (6 digits, not the factory code 123456). The code is never sent back. */
     fun setBlePin(pin: Int) = frame(0x46) { u32(pin.toLong()) }
+    /** Asks whether the node has its own Bluetooth code (0x47). */
     fun getBlePin() = frame(0x47)
     /** The Bluetooth name phones see when they scan (printable ASCII, at most 20 characters; empty = the factory name). */
     fun setBleName(name: String) = frame(0x49) { text(name) }
+    /** Asks for the Bluetooth name (0x4a). */
     fun getBleName() = frame(0x4a)
+    /** Gives the node the time of this phone. */
     fun setTime() = frame(0x0f) { u32(System.currentTimeMillis() / 1000) }
+    /** Sets the node role (0x10). */
     fun setRole(r: Int) = frame(0x10) { u8(r) }
+    /** Sets the region names and whether only those are served (0x11). */
     fun setRegions(strict: Boolean, names: String) = frame(0x11) { u8(if (strict) 1 else 0); text(names) }
+    /** Asks for the regions (0x12). */
     fun getRegions() = frame(0x12)
+    /** Joins a channel with its own key (0x13). */
     fun joinPrivate(key: ByteArray, name: String) = frame(0x13) { bytes(key); text(name) }
     /** A private group with members (the node must be maarse-host). `op`: see [GroupOp]. */
     fun group(req: Int, op: Int, id: String?, addr: String?, name: String = "") =
         frame(0x40) { u16(req); u8(op); addr(id ?: "0".repeat(32)); addr(addr ?: "0".repeat(32)); text(name) }
     /** via: 0 the node's choice, 1 radio only, 2 internet links only (a host with both; other nodes ignore it). */
     fun traceRoute(req: Int, dest: String, via: Int = 0) = frame(0x20) { u16(req); addr(dest); if (via != 0) u8(via) }
+    /** Asks which nodes are direct neighbours (0x21). */
     fun getNeighbors() = frame(0x21)
     /**
      * Ask the nodes in direct radio reach to answer; the node replies [Ev.ScanStarted]. With [alias] (32 hex
@@ -124,26 +158,38 @@ object Cmd {
     fun scan(alias: String? = null) = frame(0x48) { if (alias != null) addr(alias) }
     /** Asks the host to check its backbone DHT; answered with [Ev.DhtLine]s (a radio node ignores it). */
     fun dhtCheck(req: Int) = frame(0x45) { u16(req) }
+    /** Sets what the node tells about itself: position, telemetry, movement, carrying (0x22). */
     fun setSharing(prec: Int, latE7: Int, lonE7: Int, tel: Boolean, moves: Boolean, carry: Boolean) = frame(0x22) {
         u8(prec); u32(latE7.toLong()); u32(lonE7.toLong()); u8((if (tel) 1 else 0) or (if (moves) 2 else 0) or (if (carry) 4 else 0))
     }
+    /** Asks for the sharing settings (0x23). */
     fun getSharing() = frame(0x23)
     /** Wi-Fi of an ESP32 radio: the radio joins [ssid] and keeps a link to the server [peer] (host:port). It restarts when saved. */
     fun setWifi(enabled: Boolean, ssid: String, password: String, peer: String, modem: Boolean = false) = frame(0x28) {
         val s = ssid.toByteArray().take(32).toByteArray(); val p = password.toByteArray().take(64).toByteArray()
         u8((if (enabled) 1 else 0) or (if (modem) 2 else 0)); u8(s.size); bytes(s); u8(p.size); bytes(p); bytes(peer.toByteArray().take(64).toByteArray())
     }
+    /** Asks for the Wi-Fi state of the radio (0x29). */
     fun getWifi() = frame(0x29)
+    /** Sets the node name (0x24). */
     fun setName(name: String) = frame(0x24) { text(name) }
+    /** Asks for the node name (0x25). */
     fun getName() = frame(0x25)
+    /** Asks for the radio tones (0x50). */
     fun getTones() = frame(0x50)
+    /** Stores one tone on the radio (0x51). */
     fun setTone(slot: Int, name: String, notes: ByteArray) = frame(0x51) { val n = name.toByteArray(); u8(slot); u8(n.size); bytes(n); bytes(notes) }
+    /** Sets which tone each kind of event plays (0x52). */
     fun setToneKinds(kinds: List<Int>) = frame(0x52) { kinds.forEach { u8(it) } }
+    /** Plays a tone on the radio (0x53). */
     fun playTone(kind: Int, notes: ByteArray) = frame(0x53) { u8(kind); bytes(notes) }
     // Site of a fixed node: antenna height (0.1 m), gain (0.5 dB), power (filled in by the node), owner.
     fun setSite(heightDm: Int, gainHdb: Int, owner: String) = frame(0x3a) { u16(heightDm); u8(gainHdb and 0xff); u8(0); bytes(owner.toByteArray()) }
+    /** Asks for the site data of a fixed node (0x3b). */
     fun getSite() = frame(0x3b)
+    /** Sets the passphrase of the radio modem (0x2d). */
     fun setModemKey(pass: String) = frame(0x2d) { text(pass) }
+    /** Sends an alert (0x2c). */
     fun sendAlert(req: Int, m: AlertForm, text: String) = frame(0x2c) {
         u16(req); u8(m.status); u8(m.kind); u8(m.event); u8(m.severity); u16(m.expires); u32(m.reference); u8(0); text(text)
     }
@@ -151,6 +197,7 @@ object Cmd {
     fun histGet(req: Int, conv: String?, before: Long, limit: Int) = frame(0x30) {
         u16(req); if (conv != null) addr(conv) else bytes(ByteArray(16)); u64(before); u8(limit)
     }
+    /** Marks a conversation read up to a row (0x31). */
     fun histMarkRead(conv: String, upTo: Long) = frame(0x31) { addr(conv); u64(upTo) }
     /** maarse-host: the backbones it is linked to (answer: Ev.Backbone per link, then link 0). */
     fun getBackbones() = frame(0x39) {}
@@ -161,13 +208,17 @@ object Cmd {
         val m = mime.toByteArray().copyOf(minOf(mime.toByteArray().size, 60))
         u16(req); addr(dest); u32(size.toLong()); u8(m.size); bytes(m); bytes(name.toByteArray().let { it.copyOf(minOf(it.size, 60)) })
     }
+    /** One piece of the file being sent (0x07). */
     fun fileData(req: Int, offset: Int, data: ByteArray) = frame(0x07) { u16(req); u32(offset.toLong()); bytes(data) }
+    /** The file is complete (0x08). */
     fun fileEnd(req: Int) = frame(0x08) { u16(req) }
+    /** Stops a file, or declines an offered one (0x38). */
     fun cancelFile(fileId: Long) = frame(0x38) { u64(fileId) }
     /** Take an offered file (see Ev.FileAsk); cancelFile declines. */
     fun acceptFile(fileId: Long) = frame(0x4e) { u64(fileId) }
     /** Contacts whose files are fetched without asking; 16 bytes each, [first] replaces the list. */
     fun setFriends(first: Boolean, addrs: List<String>) = frame(0x4f) { u8(if (first) 1 else 0); addrs.forEach { addr(it) } }
+    /** Asks how large a file may be for [dest] (0x14). */
     fun getFileLimit(dest: String) = frame(0x14) { addr(dest) }
     /** Asks a node for a maarse:// page or a picture on one (0x26). */
     fun requestPage(req: Int, dest: String, path: String) = frame(0x26) { u16(req); addr(dest); text(path) }
@@ -179,10 +230,13 @@ object Cmd {
     fun sendCall(dest: String, data: ByteArray) = frame(0x27) { addr(dest); bytes(data) }
     // Linked devices (maarse-host only).
     fun linkDevice(req: Int, device: String) = frame(0x35) { u16(req); addr(device) }
+    /** Asks for the account state (0x36). */
     fun getPerson() = frame(0x36)
     /** Sensors (0x39): dest all zeros = the connected node or the host itself. */
     fun sensor(req: Int, dest: String, op: Int, data: ByteArray = byteArrayOf()) = frame(0x39) { u16(req); addr(dest); u8(op); bytes(data) }
+    /** An account or linking operation (0x37), see [PersonOp]. */
     fun personSetup(req: Int, op: Int, text: String = "") = frame(0x37) { u16(req); u8(op); text(text) }
+    /** A MeshCore ownership proof step (operation 10 of 0x37). */
     fun meshcoreProof(req: Int, operation: Int, challenge: ByteArray, payload: String) = frame(0x37) { u16(req); u8(10); u8(operation); bytes(challenge); text(payload) }
 }
 
@@ -190,34 +244,46 @@ object Cmd {
 object PersonOp { const val REFUSE_LINK = 11; const val CREATE = 1; const val RESTORE = 2; const val AWAIT_LINK = 3; const val LEAVE = 4; const val CANCEL = 5; const val REMOVE = 6; const val BACKUP = 7; const val RESTORE_BACKUP = 8; const val SYNC = 9; const val DEVICE_NAME = 12 }
 object PersonState { const val NONE = 0; const val AWAITING = 1; const val MEMBER = 2; const val RELINK = 3 }
 
+/** The radio settings. */
 data class RadioCfg(val freq: Long, val bw: Long, val sf: Int, val cr: Int, val power: Int, val duty: Int, val preamble: Int, val announce: Int)
+/** What an alert to be sent says. */
 data class AlertForm(val status: Int, val kind: Int, val event: Int, val severity: Int, val expires: Int, val reference: Long)
+/** One direct neighbour and how it is heard. */
 data class Neighbor(val id: Int, val prefix: String, val snr: Int, val rssi: Int, val ageS: Long, val count: Int)
 
 /** Replies and events from the node. */
 sealed class Ev {
     /** `identity`: the node's public key (hex, 64 bytes), for safety numbers. */
     data class Info(val addr: String, val repeater: Boolean, val version: Int, val maxText: Int, val maxFile: Long, val identity: String? = null) : Ev()
+    /** The node took a message to send; [msgId] names it from now on. */
     data class Sent(val req: Int, val msgId: Long) : Ev()
+    /** A direct message has arrived. */
     data class Direct(val from: String, val hops: Int, val text: String) : Ev()
     /** region: area ID the message was sent to (0 = none). */
     data class Channel(val channel: String, val from: String, val hops: Int, val text: String, val region: Int = 0) : Ev()
+    /** A message was acknowledged by its recipient. */
     data class Acked(val msgId: Long) : Ev()
     /** Details of the message in the next event, see [MsgInfo]. */
     data class MessageInfo(val info: MsgInfo) : Ev()
+    /** A route to an address was found. */
     data class Route(val dest: String, val hops: Int) : Ev()
     /** `identity`: the node's public key (hex, 64 bytes), when the host sends it. */
     data class Heard(val addr: String, val hops: Int, val identity: String? = null) : Ev()
+    /** A channel was joined. */
     data class Joined(val channel: String, val name: String) : Ev()
+    /** A line for the log. */
     data class Log(val text: String) : Ev()
+    /** A command failed. */
     data class Error(val req: Int, val code: Int, val text: String) : Ev()
     /** What a node says about its firmware (reply to `otaStatus`). */
     data class OtaState(val state: Int, val current: Long, val text: String) : Ev()
+    /** A message was put in a post office. */
     data class Deposited(val msgId: Long) : Ev()
     /** Not delivered yet and in no post office: the node keeps it and goes on trying. */
     data class Held(val msgId: Long) : Ev()
     /** A radio gave up: no acknowledgement and no post office took the message. */
     data class Undelivered(val msgId: Long) : Ev()
+    /** A carried message was acknowledged. */
     data class CarryAcked(val msgId: Long) : Ev()
     /** `state`: 0 waiting to be let in, 1 in, 2 out, 3 gone. `role`: 0 member, 1 administrator, 2 owner. */
     data class Group(val id: String, val state: Int, val role: Int, val by: String, val name: String) : Ev()
@@ -225,7 +291,9 @@ sealed class Ev {
     data class GroupMember(val id: String, val addr: String, val role: Int) : Ev()
     /** `state` 0: the group message just before is not proven and has the id `msg`; 1: `msg` is proven. */
     data class GroupMark(val id: String, val msg: Long, val state: Int) : Ev()
+    /** Status values as key and value. */
     data class Stats(val items: List<Pair<Int, Int>>) : Ev()
+    /** GPS details. */
     data class Gps(val info: GpsInfo) : Ev()
     /** One line of a DHT check: level 0 info, 1 good, 2 check, 3 problem. */
     data class DhtLine(val req: Int, val level: Int, val last: Boolean, val text: String) : Ev()
@@ -235,12 +303,15 @@ sealed class Ev {
     /** What the radio can tune to and the band its matching and antenna are made for, in kHz. */
     data class SpectrumInfo(val min: Long, val max: Long, val designLo: Long, val designHi: Long) : Ev()
     data class SweepRecState(val state: Int, val elapsedS: Int, val durationS: Int, val sweeps: Int, val bytes: Int) : Ev()
+    /** The radio settings. */
     data class Radio(val cfg: RadioCfg) : Ev()
+    /** The region names and whether only those are served. */
     data class Regions(val strict: Boolean, val names: String) : Ev()
     /** The node's administrators. */
     data class Admins(val list: List<String>) : Ev()
     /** `own`: the node has its own Bluetooth code, not the factory code. */
     data class BlePin(val own: Boolean) : Ev()
+    /** The Bluetooth name of the node. */
     data class BleName(val name: String) : Ev()
     /**
      * Whether a scan went out ([sent] false: one went moments ago, or there is no radio) and, when known, the settings
@@ -249,21 +320,31 @@ sealed class Ev {
     data class ScanStarted(val sent: Boolean, val radio: RadioCfg?) : Ev()
     /** A node answered a scan; [upSnr] is how well it heard us, null if the answer was to somebody else. */
     data class ScanAnswer(val addr: String, val role: Int, val snr: Int, val rssi: Int, val upSnr: Int?, val moving: Boolean) : Ev()
+    /** The answer of a node managed from a distance. */
     data class RemoteReply(val from: String, val inner: Ev?) : Ev()
+    /** The answer to a trace route: repeaters and signal for each hop both ways. */
     data class Trace(val req: Int, val dest: String, val path: List<Int>, val out: List<Int>, val back: List<Int>) : Ev()
+    /** A part of the list of direct neighbours. */
     data class Neighbors(val part: Int, val last: Boolean, val items: List<Neighbor>) : Ev()
+    /** What the node tells about itself. */
     data class Sharing(val prec: Int, val lat: Double, val lon: Double, val telemetry: Boolean, val moves: Boolean, val carry: Boolean) : Ev()
     /** Wi-Fi of the radio. [state]: 0 off, 1 joining, 2 on the network, 3 linked to the server. */
     data class Wifi(val enabled: Boolean, val modem: Boolean, val state: Int, val ip: String, val ssid: String, val peer: String) : Ev()
+    /** The name of the node. */
     data class Name(val name: String) : Ev()
+    /** One tone stored on the radio. */
     class Tone(val id: Int, val name: String, val notes: ByteArray) : Ev()
+    /** Which tone each kind of event plays. */
     data class ToneKinds(val kinds: List<Int>) : Ev()
     /** Which board the radio is (`maarse_crypto::ota::board`). */
     data class Board(val board: Int) : Ev()
     /** Site of a fixed node; heightDm 0 = not set. */
     data class Site(val heightDm: Int, val gainHdb: Int, val txDbm: Int, val owner: String) : Ev()
+    /** What is known about a node, mostly from its announce. */
     data class NodeInfo(val addr: String, val hops: Int, val name: String?, val mv: Int?, val usb: Boolean?, val lat: Double?, val lon: Double?, val caps: Int? = null, val role: Int? = null, val person: Boolean = false, val prec: Int? = null, val personAddr: String? = null) : Ev()
+    /** A node now presents another identity key. */
     data class IdentityChanged(val addr: String) : Ev()
+    /** An alert from an issuer. */
     data class Alert(
         val issuer: String, val serial: Long, val issued: Long, val status: Int, val kind: Int, val event: Int,
         val severity: Int, val expires: Int, val reference: Long, val area: Triple<Double, Double, Double>?,
@@ -272,15 +353,20 @@ sealed class Ev {
         val key get() = "$issuer:$serial"
         val endsMs get() = (issued + maxOf(1, expires) * 60L) * 1000
     }
+    /** One message of the host history. */
     data class HistoryItem(
         val id: Long, val ts: Long, val outgoing: Boolean, val live: Boolean, val kind: Int, val st: Int,
         val hops: Int, val msgId: Long, val conv: String, val from: String, val content: ByteArray,
         /** Area ID of a channel message (0 = none). */
         val region: Int = 0,
     ) : Ev()
+    /** The end of one history request. */
     data class HistoryEnd(val req: Int, val conv: String, val count: Int, val more: Boolean, val oldest: Long) : Ev()
+    /** How far a conversation has been read. */
     data class ReadMark(val conv: String, val upTo: Long, val unread: Int) : Ev()
+    /** How much history the host keeps. */
     data class HistoryInfo(val days: Int, val count: Long) : Ev()
+    /** The account of this node and its devices. */
     data class Person(
         val state: Int, val master: Boolean, val person: String, val index: Int, val version: Long,
         val devices: List<Pair<String, Boolean>>, val words: String,
@@ -290,41 +376,65 @@ sealed class Ev {
      * included. [ask]: the person should be asked for a name.
      */
     data class Names(val version: Long, val ask: Boolean, val account: String, val devices: List<Pair<String, String>>) : Ev()
+    /** A device was linked to the account. */
     data class DeviceLinked(val device: String, val index: Int, val words: String) : Ev()
     /** On the master device: a removed device asks to be linked again. */
     data class RelinkRequest(val device: String, val words: String) : Ev()
+    /** The recovery phrase of the account. */
     data class PersonPhrase(val phrase: String) : Ev()
     /** Sensors (0xbd): an answer or a push about a sensor node, see maarse-core/src/sensor.rs. */
     class Sensor(val node: String, val op: Int, val data: ByteArray) : Ev()
+    /** A backup code of the account. */
     data class PersonBackup(val code: String) : Ev()
+    /** A piece of a MeshCore ownership proof. */
     data class MeshCoreProof(val req: Int, val offset: Int, val total: Int, val bytes: ByteArray) : Ev()
+    /** A file is on its way to us. */
     data class FileIncoming(val fileId: Long, val from: String, val size: Int, val mime: String, val name: String) : Ev()
+    /** One piece of an arriving file. */
     data class FileChunk(val fileId: Long, val offset: Int, val data: ByteArray) : Ev()
+    /** How far a file has come. */
     data class FileProgress(val fileId: Long, val done: Int, val total: Int, val outgoing: Boolean) : Ev()
+    /** A file transfer ended. */
     data class FileDone(val fileId: Long, val ok: Boolean, val outgoing: Boolean, val text: String) : Ev()
+    /** Our file was taken on for sending. */
     data class FileStarted(val req: Int, val fileId: Long, val chunks: Int) : Ev()
     /** The file just announced is from someone who is not a friend: nothing is sent until we take it. */
     data class FileAsk(val fileId: Long) : Ev()
+    /** How large a file may be for one recipient and how it travels. */
     data class FileLimit(val dest: String, val max: Long, val viaLora: Boolean, val mailbox: Boolean) : Ev()
+    /** Call signalling or audio from another node. */
     data class Call(val from: String, val data: ByteArray) : Ev()
     /** flags: 1 server, 2 radio, 4 post office, 8 relay, 16 call test. link 0 ends the list. */
     data class Backbone(val link: Int, val flags: Int, val upSecs: Long, val addr: String, val version: String, val name: String, val regions: Int) : Ev()
+    /** A message or conversation was deleted on the host. */
     data class Deleted(val conv: String, val flags: Int, val unix: Long, val content: ByteArray) : Ev()
+    /** A frame type this app does not know. */
     data class Unknown(val kind: Int) : Ev()
 }
 
+/** Reads fields of a received frame; reading past the end gives zero or an empty text. */
 private class Rd(val f: ByteArray) {
+    /** One byte, 0 past the end. */
     fun u8(o: Int) = if (o < f.size) f[o].toInt() and 0xff else 0
+    /** One signed byte, 0 past the end. */
     fun s8(o: Int) = if (o < f.size) f[o].toInt() else 0
+    /** A 16-bit number. */
     fun u16(o: Int) = u8(o) or (u8(o + 1) shl 8)
+    /** A signed 16-bit number. */
     fun s16(o: Int) = u16(o).toShort().toInt()
+    /** A 32-bit number. */
     fun u32(o: Int): Long = (u16(o).toLong() or (u16(o + 2).toLong() shl 16))
+    /** A signed 32-bit number. */
     fun i32(o: Int): Int = u32(o).toInt()
+    /** A 64-bit number. */
     fun u64(o: Int): Long { var v = 0L; for (i in 7 downTo 0) v = (v shl 8) or u8(o + i).toLong(); return v }
+    /** An address as hex, empty when cut short. */
     fun addr(o: Int) = if (o + 16 <= f.size) f.copyOfRange(o, o + 16).hex() else ""
+    /** The text from [o] to [end]. */
     fun txt(o: Int, end: Int = f.size) = if (o < end) String(f, o, end - o) else ""
 }
 
+/** Turns one received frame into an event. */
 fun decodeEvent(f: ByteArray): Ev {
     if (f.isEmpty()) return Ev.Unknown(0)
     val r = Rd(f)
@@ -421,6 +531,7 @@ private fun names(f: ByteArray): Ev.Names? {
     if (f.size < 8) return null
     val r = Rd(f)
     var o = 6
+    /** One length-prefixed text, moving past it. */
     fun text(): String? {
         if (o >= f.size) return null
         val n = r.u8(o)
@@ -458,6 +569,7 @@ private fun nodeInfo(addr: String, hops: Int, b: ByteArray): Ev.NodeInfo {
     return Ev.NodeInfo(addr, hops, name, mv, usb, lat, lon, caps, role, person, prec, personAddr)
 }
 
+/** Reads an alert frame, with or without an area. */
 private fun alert(r: Rd): Ev.Alert {
     var o = 36
     var area: Triple<Double, Double, Double>? = null
@@ -470,6 +582,7 @@ private fun alert(r: Rd): Ev.Alert {
 /** Splits a byte stream (Bluetooth) into frames. */
 class FrameDecoder {
     private var buf = ByteArray(0)
+    /** Adds received bytes and returns the frames now complete; a length that cannot be right drops one byte. */
     fun push(bytes: ByteArray): List<ByteArray> {
         buf += bytes
         val out = mutableListOf<ByteArray>()
@@ -486,6 +599,7 @@ class FrameDecoder {
 
 // ---------- names for what the node reports ----------
 
+/** Words for the numbers the node reports. */
 object Names {
     val ROLES = listOf("Client", "Repeater", "Relay", "Anchor", "Auto")
     val ROLE_HELP = listOf(
@@ -554,10 +668,12 @@ val STAT_GROUPS = listOf("General", "Radio", "GPS", "Bluetooth and USB", "Carry 
 val GPS_STATES = listOf("Off", "On, but the module sends nothing", "Searching for satellites", "Has a position")
 val BLE_STATES = listOf("Off", "Waiting for a phone", "Phone connected")
 
+/** How long ago, in seconds, minutes or hours. */
 fun formatAgo(v: Int) = if (v < 60) "$v s ago" else if (v < 3600) "${v / 60} min ago" else "${v / 3600} h ago"
 
 val PRECISION = listOf("Off", "About 10 km", "About 1 km", "Precise")
 
+/** A status value in words with its unit. */
 fun formatStat(k: Int, v: Int): String {
     val unit = STATS[k]?.unit ?: ""
     return when (unit) {
@@ -594,6 +710,7 @@ data class GpsInfo(
     val utc: Long, val latE7: Int, val lonE7: Int, val sats: List<GpsSat>,
 ) {
     companion object {
+        /** Reads the GPS details frame. */
         fun parse(b: ByteArray): GpsInfo? {
             if (b.size < 26) return null
             val r = Rd(b)

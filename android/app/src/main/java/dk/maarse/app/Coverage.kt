@@ -5,6 +5,7 @@ package dk.maarse.app
  * (covCells in maarse-client/index.html).
  */
 object Coverage {
+    /** The five layers of the coverage map. */
     enum class Layer(val label: String) {
         BEST("Best signal"), REPEATER("Which repeater"), UP("How they hear us"), DEAD("Dead zones"), AGE("Age")
     }
@@ -15,16 +16,19 @@ object Coverage {
     /** NONE is grey: asked, nothing answered. */
     enum class Fill { STRONG, MEDIUM, WEAK, NONE, NODE, TODAY, WEEK, MONTH, OLD }
 
+    /** One field of the coverage map and how it is painted; [node] for the repeater layer. */
     data class Cell(val centre: CarMap.Geo, val fill: Fill, val node: String? = null)
 
     private const val DAY_MS = 86_400_000L
 
+    /** The fill of a measured signal: strong, medium or weak. */
     internal fun signal(snr: Int) = when (CarMap.quality(snr)) {
         CarMap.Quality.STRONG -> Fill.STRONG
         CarMap.Quality.MEDIUM -> Fill.MEDIUM
         else -> Fill.WEAK
     }
 
+    /** The fields of one layer, each made from the measurements inside one hexagon. */
     fun cells(all: List<Meas>, layer: Layer, radiusM: Double, now: Long): List<Cell> =
         all.groupBy { CarMap.cellKey(it.at, radiusM) }.mapNotNull { (key, here) ->
             val at = CarMap.cellCentre(key, radiusM)

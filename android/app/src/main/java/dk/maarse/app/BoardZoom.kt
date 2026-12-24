@@ -28,6 +28,7 @@ object BoardZoom {
     fun clampAxis(pan: Float, view: Float, content: Float): Float =
         if (content <= view) (view - content) / 2f else pan.coerceIn(view - content, 0f)
 
+    /** The pan kept inside the viewport on both axes. */
     fun clampPan(pan: Pair<Float, Float>, viewW: Float, viewH: Float, side: Float, zoom: Float) =
         clampAxis(pan.first, viewW, side * zoom) to clampAxis(pan.second, viewH, side * zoom)
 
@@ -77,6 +78,7 @@ object BoardZoom {
         return x >= 0f && y >= 0f && x <= viewW && y <= viewH
     }
 
+    /** The value a fraction [t] of the way from [a] to [b]. */
     fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
 
     /** True when two zooms are the same for all practical purposes. */

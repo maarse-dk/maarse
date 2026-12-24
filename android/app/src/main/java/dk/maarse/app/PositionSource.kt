@@ -2,8 +2,10 @@ package dk.maarse.app
 
 /** Whose GPS is used: the radio's when it has a position, otherwise the phone's if the person allows it. */
 object PositionSource {
+    /** Which GPS a position came from. */
     enum class From { RADIO, PHONE }
 
+    /** A position and where it came from. */
     data class Fix(val at: CarMap.Geo, val from: From)
 
     /** The radio's own position from its status (keys 116 and 117, degrees x 10^7); null without one. */
@@ -28,6 +30,7 @@ object PositionSource {
     /** What is left when the connection to the radio ends: its position no longer counts. */
     fun forget(stats: Map<Int, Int>): Map<Int, Int> = stats - POSITION
 
+    /** The position to use: the radio's, else the phone's when allowed. */
     fun choose(radio: CarMap.Geo?, phone: CarMap.Geo?, usePhone: Boolean): Fix? = when {
         radio != null -> Fix(radio, From.RADIO)
         usePhone && phone != null -> Fix(phone, From.PHONE)

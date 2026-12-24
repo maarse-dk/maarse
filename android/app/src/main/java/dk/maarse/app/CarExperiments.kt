@@ -30,24 +30,30 @@ import kotlinx.coroutines.launch
 abstract class CarTool(val title: String, val about: String) {
     /** Is it measuring or asking now? Null for a tool that has nothing to start. */
     open fun running(): Boolean? = null
+    /** The start/stop button was pressed; nothing by default. */
     open fun startOrStop(context: CarContext) {}
     /** Called while the page is open, every [every] milliseconds. */
     open fun poll() {}
     open val every: Long = 5000
     /** Called when the page is closed. */
     open fun close() {}
+    /** The page as it is now. */
     abstract fun board(): CarBoard
 }
 
+/** Row level of a signal-to-noise ratio: good from 0 dB, middling from -10 dB, else bad. */
 private fun level(snr: Int) = if (snr >= 0) 1 else if (snr >= -10) 2 else 3
 
+/** The spoken name of the node whose address starts with [prefix]. */
 private fun name(prefix: String): String {
     val address = Node.nodes.value.keys.firstOrNull { it.startsWith(prefix) }
     return CarInbox.spokenName(address?.let { Node.label(it) } ?: prefix)
 }
 
+/** [seconds] as a short age in s, min or h. */
 private fun ago(seconds: Long) = if (seconds < 60) "$seconds s" else if (seconds < 3600) "${seconds / 60} min" else "${seconds / 3600} h"
 
+/** Note for a tool that only works with a radio. */
 private fun needsRadio() = tr("Needs a radio connected to the phone")
 
 /** Is the power source in these status values a radio's? Yes if the node is the radio, or a battery value came with it. */
@@ -56,9 +62,11 @@ fun radioReportsPower(s: Map<Int, Int>, mode: Mode) = mode == Mode.BLE || s[85] 
 internal class SpectrumTool : CarTool(tr("Spectrum scanner"), tr("Who is on the air around you")) {
     private var live = false
     private var until = 0L
+    /** True while the sweep runs. */
     override fun running() = live
     override val every = 500L
 
+    /** Starts a sweep from 863_000 kHz that is taken as over after two minutes, or stops it. */
     override fun startOrStop(context: CarContext) {
         live = !live
         if (live) {
@@ -68,10 +76,13 @@ internal class SpectrumTool : CarTool(tr("Spectrum scanner"), tr("Who is on the 
         } else Node.send(Cmd.sweep(0, 0, 0, 0))
     }
 
+    /** Marks the sweep as over after two minutes, when the radio has stopped by itself. */
     // The radio stops by itself after two minutes.
     override fun poll() { if (live && System.currentTimeMillis() > until) live = false }
+    /** Stops a running sweep when the page is closed. */
     override fun close() { if (live) Node.send(Cmd.sweep(0, 0, 0, 0)); live = false }
 
+    /** The sweep curve and waterfall with noise and strongest frequency. */
     override fun board(): CarBoard {
         val sweeps = Node.sweeps.value.filter { it.startKhz == 863_000L }
         val r = SpectrumReading.of(sweeps)
@@ -85,9 +96,12 @@ internal class SpectrumTool : CarTool(tr("Spectrum scanner"), tr("Who is on the 
     }
 }
 
+/** Each neighbour with how well it is heard. */
 internal class SignalTool : CarTool(tr("Signal per neighbour"), tr("How well each neighbour is heard")) {
+    /** Asks the node for its neighbours. */
     override fun poll() { Node.send(Cmd.getNeighbors()) }
 
+    /** One row per neighbour, the best signal first. */
     override fun board(): CarBoard {
         val rows = Node.neighbors.value.sortedByDescending { it.snr }.map { n ->
             val radio = n.rssi != 0
@@ -102,10 +116,12 @@ internal class SignalTool : CarTool(tr("Signal per neighbour"), tr("How well eac
 internal class ScanTool : CarTool(tr("Find radios and names"), tr("Who can be reached from here")) {
     private var asked = false
     override val every = 1000L
+    /** Starts one search when the page opens. */
     override fun poll() {
         if (!asked) { asked = true; ScanNearby.start() }
     }
 
+    /** Who answered the search and how well each side hears the other. */
     override fun board(): CarBoard {
         val scan = ScanNearby.state.value
         val rows = scan.hits.map { hit ->
@@ -118,8 +134,10 @@ internal class ScanTool : CarTool(tr("Find radios and names"), tr("Who can be re
     }
 }
 
+/** GPS details of the radio, or the phone's own position. */
 internal class GpsTool(private val map: CarMapController) : CarTool(tr("GPS"), tr("Satellites, height and speed")) {
     override val every = 2000L
+    /** Asks the node for GPS details and status values. */
     override fun poll() { Node.send(Cmd.getGps()); Node.send(Cmd.getStats()) }
 
     /** The phone's own position, when it stands in for the radio's. */
@@ -135,6 +153,7 @@ internal class GpsTool(private val map: CarMapController) : CarTool(tr("GPS"), t
         return CarBoard(title, rows, tr("The radio has no position of its own"))
     }
 
+    /** State, satellites, height, speed and position of the radio's GPS, else the phone's. */
     override fun board(): CarBoard {
         val g = Node.gps.value
         val state = g?.state ?: Node.stats.value[105]
@@ -153,9 +172,12 @@ internal class GpsTool(private val map: CarMapController) : CarTool(tr("GPS"), t
     }
 }
 
+/** The radio's battery, power, current and temperature. */
 internal class PowerTool : CarTool(tr("Battery and temperature"), tr("The radio's battery, use and temperature")) {
+    /** Asks the node for its status values. */
     override fun poll() { Node.send(Cmd.getStats()) }
 
+    /** Rows for the status values that are there. */
     override fun board(): CarBoard {
         val s = Node.stats.value
         val rows = mutableListOf<CarBoard.Row>()
@@ -172,11 +194,15 @@ internal class PowerTool : CarTool(tr("Battery and temperature"), tr("The radio'
     }
 }
 
+/** Loss and round trip to one node. */
 internal class PingTool(private val dest: String) : CarTool(tr("Connection test"), tr("Loss and round trip to one node")) {
+    /** True while a test runs. */
     override fun running() = PingTest.run.value?.let { !it.finished } == true
     override val every = 1000L
+    /** Starts ten pings, or stops the test. */
     override fun startOrStop(context: CarContext) { if (running()) PingTest.stop() else PingTest.start(context, dest, 10, 10, true) }
 
+    /** The test's counters and last route. */
     override fun board(): CarBoard {
         val rows = mutableListOf(CarBoard.Row(tr("To"), CarInbox.spokenName(Node.label(dest))))
         val run = PingTest.run.value?.takeIf { it.dest == dest }
@@ -193,11 +219,15 @@ internal class PingTool(private val dest: String) : CarTool(tr("Connection test"
     }
 }
 
+/** Asks the repeaters who hears whom, starting at one node. */
 internal class CrawlTool(private val start: String) : CarTool(tr("Network crawl"), tr("Who hears whom, asked of the repeaters")) {
+    /** True while the crawl runs. */
     override fun running() = Crawl.run.value?.let { !it.finished } == true
     override val every = 1000L
+    /** Starts or stops the crawl. */
     override fun startOrStop(context: CarContext) { if (running()) Crawl.stop() else Crawl.start(start, 20, 3, 15) }
 
+    /** The crawl's counters and the last three nodes asked. */
     override fun board(): CarBoard {
         val rows = mutableListOf(CarBoard.Row(tr("From"), CarInbox.spokenName(Node.label(start))))
         Crawl.run.value?.takeIf { it.start == start }?.let { run ->
@@ -214,11 +244,15 @@ internal class CrawlTool(private val start: String) : CarTool(tr("Network crawl"
     }
 }
 
+/** The check of the backbone DHT. */
 internal class DhtTool : CarTool(tr("DHT check"), tr("Does the backbone DHT work")) {
+    /** True while the check runs. */
     override fun running() = DhtCheck.run.value?.let { !it.done } == true
     override val every = 1000L
+    /** Starts the check; it cannot be stopped by hand. */
     override fun startOrStop(context: CarContext) { if (!running()) DhtCheck.start() }
 
+    /** The lines of the check. */
     override fun board(): CarBoard {
         val lines = DhtCheck.run.value?.lines.orEmpty()
         val rows = lines.map { CarBoard.Row(tr(DhtCheck.LEVELS.getOrElse(it.level) { "Info" }), it.text, when (it.level) { 1 -> 1; 2 -> 2; 3 -> 3; else -> 0 }) }
@@ -227,12 +261,14 @@ internal class DhtTool : CarTool(tr("DHT check"), tr("Does the backbone DHT work
     }
 }
 
+/** A car header with a back button and [title]. */
 private fun back(title: String) = Header.Builder().setStartHeaderAction(Action.BACK).setTitle(title).build()
 
 /** Choose the node a tool works with: repeaters first, then people. */
 internal class CarPickNodeScreen(
     carContext: CarContext, private val title: String, private val repeatersOnly: Boolean, private val next: (String) -> Screen,
 ) : Screen(carContext) {
+    /** The known nodes as a list, repeaters first, then the most recently heard; a tap opens the next screen. */
     override fun onGetTemplate(): Template {
         val limit = carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
         val items = ItemList.Builder().setNoItemsMessage(tr("No known node to choose"))
@@ -253,6 +289,7 @@ internal class CarToolScreen(carContext: CarContext, private val map: CarMapCont
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
+            /** Puts the tool's board on the map and polls and redraws while the page is shown. */
             override fun onStart(owner: LifecycleOwner) {
                 map.board = { tool.board() }
                 job = lifecycleScope.launch {
@@ -267,18 +304,22 @@ internal class CarToolScreen(carContext: CarContext, private val map: CarMapCont
                 }
             }
 
+            /** Stops the polling and gives the map back. */
             override fun onStop(owner: LifecycleOwner) {
                 job?.cancel()
                 map.board = null
                 map.draw()
             }
 
+            /** Closes the tool with the page. */
             override fun onDestroy(owner: LifecycleOwner) = tool.close()
         })
     }
 
+    /** The page's buttons (back, start or stop) with the map template this build uses. */
     override fun onGetTemplate(): Template {
         shown = tool.running()
+        /** A car button with an icon; kept on screen in the navigation build. */
         fun button(icon: Int, onClick: () -> Unit) = Action.Builder().setIcon(carIcon(carContext, icon)).setOnClickListener { onClick() }
             .apply { if (BuildConfig.CAR_NAVIGATION) setFlags(Action.FLAG_IS_PERSISTENT) }.build()
         val actions = ActionStrip.Builder().addAction(button(R.drawable.ic_back) { screenManager.pop() })
