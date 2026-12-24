@@ -147,8 +147,9 @@ def _block(index, graph, piece, role):
         name = simple_name(target)
         if how == "name" and name in NOISE:  # most often a method of the language, not ours
             continue
-        out.append("CALLS %s  %s:%d  %s" % (name, target["path"], target["sig"],
-                                            doc_comment(index, target)[:100]))
+        # A checker must not see any comment: a called piece may be judged in the same batch.
+        said = "" if role == "check" else doc_comment(index, target)[:100]
+        out.append("CALLS %s  %s:%d  %s" % (name, target["path"], target["sig"], said))
     if unsure:
         out.append("CALLS ambiguous name: " + ", ".join(unsure))
     local = sorted({name for name, _ in graph.local.get(key(piece), [])})
