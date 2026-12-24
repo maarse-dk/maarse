@@ -4010,7 +4010,7 @@ android/app/src/main/java/dk/maarse/app/ui/Shell.kt	ConnectNav::open	1	const	3a5
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	FlowContent	1	function	f9251817c54f	dca93640fa7c	checked	reader-andD	checker-andG	comment
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	FullPage	1	function	d70666c683fc	56e9eb064e54	checked	reader-andD	checker-andG	comment
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	GuideId	1	type	1905ff3f4881	91f2e7ce58cd	listed	reader-andD	checker-andG	comment	not shown: More move here with stage 4 of the migration plan. (line 103)
-android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Home	1	function	7f803e46bb8f	5a033da276c1	read	reader-andD		not needed
+android/app/src/main/java/dk/maarse/app/ui/Shell.kt	Home	1	function	7f803e46bb8f	5a033da276c1	checked	reader-andD	checker-andH	not needed
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	LIST_WIDTH	1	const	1a418095cc6d	d8280e299a13	checked	reader-andD	checker-andG	not needed
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	McNodesContent	1	function	8585c5e249be	e0e840094f31	checked	reader-andD	checker-andG	comment
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	MeAvatar	1	function	09b5fcc0c5e9	8af6638b01d9	checked	reader-andD	checker-andG	comment
@@ -4064,238 +4064,238 @@ android/app/src/main/java/dk/maarse/app/ui/Shell.kt	encodeScreen::e	1	function	7
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	isShort	1	function	81692b9c2f0e	5f2a82be7014	checked	reader-andD	checker-andG	comment
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	isWide	1	function	4ad565f9d114	6c62911986d9	checked	reader-andD	checker-andG	comment
 android/app/src/main/java/dk/maarse/app/ui/Shell.kt	paneTouched	1	function	e7e461c0b403	8cae8cbf8ed8	checked	reader-andD	checker-andG	comment
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	<top>	1	top	8af34c390a4b	781d03eacd3b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	ACCENT	1	const	65ee745e7ba1	f1c437a5ab89	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Big	1	function	767689e83e23	758f95a3949f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	CameraPreview	1	function	8fd29988635f	fb54ad116333	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	CompassStrip	1	function	65fdf2582d1e	22efff3ceb70	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Fact	1	function	1b6d914f8b77	60685fde7f6f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	FullScene	1	function	b06555830dc9	d7d1ecea3fab	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Lead	1	function	34ee37e2df59	3cfb4c999720	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Line	1	function	d3c54e85685b	4012bfa1ed3f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	MARKER_DP	1	const	6aef3abc0d39	5b9e090b3391	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	MarkerBox	1	function	8599308fb51f	be04b32a3fec	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Muted	1	function	91f87786b116	db7334f1f0cf	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Note	1	function	d003a5132d7e	faca8dfc8e48	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	PANEL	1	const	870a5a3e8665	64c21a8aad94	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	PANEL_MUTED	1	const	703345abf207	68e3f3c43a40	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	PANEL_TEXT	1	const	05a2a38b9777	1748f0119abe	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Pick	1	function	b16ac78eb7be	ff287c6124b7	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	ROUGH	1	const	2427c74bfc97	e2137d077131	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	SIDE_DP	1	const	83e8a793b106	d1e5410c242d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Second	1	function	758ec0d82962	072fe5a6837c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	SightPage	1	function	1d86e97f6f27	f11fe52f9834	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Slices	1	function	ae7bef9734b5	9e5c384aa5e6	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Small	1	function	4a0448713297	0a7a98a159dd	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	SweepStep	1	function	77a5805817e7	1212c452c3ad	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Toggle	1	function	00875c909c3d	dcf40d4d7319	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Warn	1	function	dbff886b0839	d62d4f4ada52	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	WhereStep	1	function	7afba6408cf6	a564ebc3cdff	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	activity	1	function	446ed2a3d6bb	7d7c809eace9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	distanceWords	1	function	10dbace235f9	7a837b92ed81	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	nameOf	1	function	271e1787b458	76248bb208fc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	positionWords	1	function	496bf98737c3	e7c7d56453cc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	timeWords	1	function	788c9fad1fef	5ba209c5131f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	turnWords	1	function	f79be29d5e81	79659e1ce2da	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	<top>	1	top	ce555e41aaa1	895f8b8f9556	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	AimPage	1	function	9582d39acc3e	0cc8e4300ea7	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	BLUE	1	const	0f430b0f9d4e	a59bb76b58d4	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	BigButton	1	function	2a89af35ddf3	5e39de487930	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Blocked	1	function	44a199283869	2d9becc441b2	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Fold	1	function	48154e0ab012	2abbec2c04cc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	FoundRepeaters	1	function	4213ca46dcba	3ea9bb503171	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	FoxHuntPage	1	function	9b2778235564	e138dd6d192e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	GREEN	1	const	3392b5e43527	526a83e99e6e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Lead	1	function	82c04167c7b7	3cfb4c999720	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Meter	1	function	882fbd12dbfd	4e552f8b1a67	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	MeterBody	1	function	76287b9bf788	80385c2da03d	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	MeterBody::head	1	function	15d9be21dc4f	4bd853e8dadd	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	MeterBody::way	1	function	1b21003719ec	b47d136ee8c1	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	MeterFoot	1	function	371c3809d96b	b9cdae632a77	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Muted	1	function	691431fe2e6e	2c70ff54d4fa	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	NameRow	1	function	660d7a532a31	21b0d2ac3c90	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RED	1	const	cda74fc3eed0	cf1e4920cc16	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RadioList	1	function	00ee153b19b8	ed42071c47d1	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RangeWalkPage	1	function	dda6ff47c58d	93fd27a0380b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Screen	1	function	f9db5f93558d	ec0e4ad033d8	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	SecondButton	1	function	8a26bc4e9924	24a1f8c14059	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	SoundSwitch	1	function	764a3ac2af6d	fc0c52699e63	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	TargetName	1	function	4271304c6367	35fe4a5cfacc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Warn	1	function	dbff886b0839	d62d4f4ada52	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	YELLOW	1	const	34bf82693e05	b64cc30e225b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	activity	1	function	446ed2a3d6bb	7d7c809eace9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	dotColour	1	function	494b4050167c	76a952f41d07	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	repeaterAt	1	function	4536293e1e5c	14c9bf832af4	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	soundPrefs	1	function	3712c4bcc6ac	2bed2e8c68a6	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	summaryText	1	function	f1fd1bdd2359	899493266173	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalUi.kt	<top>	1	top	7a107f374278	7728c8978610	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SignalUi.kt	NoiseSparkline	1	function	da6c44c6cf7d	c52f24e1e5b1	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SignalUi.kt	SignalCard	1	function	9b96c362c503	66f91a6a2f8e	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SignalUi.kt	noiseWord	1	function	6b5b35d2cc90	28e3ae8d9653	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	<top>	1	top	c5103a1165ff	88adf313d3fc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundDialog	1	function	02af66cbcc7a	5849f6b3c426	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundDialog::choose	1	function	353078a81a9a	be26475dcef6	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundDialog::length	1	function	1b396e9c10f0	c52e4e59fc1f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundDialog::option	1	function	3e19b48cbd1a	666633928c2a	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundPickers	1	function	9e57884f1826	3fa8bc8d64fb	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundRow	1	function	31036b47a604	cc5287b21d28	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundRows	1	type	ea68f5e6aeec	be1ffa996692	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundRows::bump	1	function	a0067cb80fe3	9c945da26316	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundRows::rev	1	const	34d6996adb05	a932272b904f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	<top>	1	top	2dc52edd8f8f	2db9737d3ab2	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	MhzField	1	function	64581b569981	daef931b90f4	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	MhzField::take	1	function	270355774eb8	737d8e02b401	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	SpectrumRangeControls	1	function	c39b6202d407	9c92bf19ef70	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	SpectrumRangeEditor	1	function	90875c48255f	8a5bd11ab898	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	<top>	1	top	6e7b0ace4696	a8fcbbdc51ce	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Category	1	type	f712cb518fe1	3081d3893bf5	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	LocalPalette	1	const	9ed0f3dad674	82958fb25e7d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	MaarseColors	1	type	7cd6064298ef	1fabbff33be3	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	MaarseTheme	1	function	c9d0c4b1b8bc	843205747e1b	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion	1	type	0f86724aeda1	9af874923177	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::Easing	1	const	e3401d12af28	ddff773eab13	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::T1	1	const	07f63540c09f	d2c37c1877f1	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::T2	1	const	dc7ad70577f0	006c1f6869e3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::T3	1	const	ea8e2a8baf80	9f7277b54eff	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::reduced	1	function	cfa91c93ae3d	b73f194210ab	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::spec	1	function	5df089416a68	e806c7433dcf	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Palette	1	type	36f1203b7994	9af874923177	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Palette::c	1	const	2ad976d4d4a2	7934d385b70b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius	1	type	ec8cf85b7277	9af874923177	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::button	1	const	765386cd6fae	86cab8e2575a	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::card	1	const	2e750386f624	4c3d9f57db07	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::dialog	1	const	bf7592e71679	737a340b1a76	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::field	1	const	0a5420ec2149	c86ba5de28a4	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::pill	1	const	8dbcb3523f42	3471bfd9747c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::segment	1	const	0535f7649fb6	d8ca1f3e3ef0	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::sheet	1	const	24161a93b645	5b01586d11a0	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::tile	1	const	c9dda595056e	13d47b425226	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	ThemeChoice	1	type	6f206d7f06c7	9af874923177	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	ThemeChoice::set	1	function	524d0f8058dd	1ea99210644d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	ThemeChoice::state	1	const	96ff2821a2fe	5dbd961637f9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	ThemeChoice::value	1	const	b3896fb08193	77a4c801473e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	TokenValues	1	type	e5c985195f36	4f0fcf5452c1	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens	1	type	b908434fde72	9af874923177	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::DARK	1	const	8bc0d0d8416e	f7342bf1bcaa	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::LIGHT	1	const	d74a513b9252	2072f6080508	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::contrast	1	function	180b1c03b2ae	6b76f6ef4cdb	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::luminance	1	function	4a99b464394e	4b51e909f0d6	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::luminance::ch	1	function	9a19048e3b3d	e766d094b1ae	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type	1	type	eee9fd6c25a5	9af874923177	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::bigValue	1	const	99c407366bcd	eab4a89258df	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::body	1	const	abf5e3d99668	73cda33f32e9	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::button	1	const	4ec0231d7b24	2a44903e22dd	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::groupTitle	1	const	8da7a3f49e95	dbcad316beda	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::largeTitle	1	const	8974e7a8a12e	2c58356a69b0	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::rowSub	1	const	3a87ec12eb8f	f276fbc94ed3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::rowTitle	1	const	9b3ef578a8d6	fc717c09c991	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::tag	1	const	045e70b881d7	1ed8ef17dae5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::topBarTitle	1	const	11328de9377f	aed50b35213d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/Theme.kt	field	1	const	ebeca4be3843	637e38103f9b	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	<top>	1	top	a53e0872b90a	bcc79f8dc827	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	BringTune	1	function	9a3a453f906c	408c5bc76c5a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	Draft	1	type	86a8e338e3d5	255453c892d5	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	Draft::notes	1	function	c1a16d4fd196	f9a41c236f52	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	PhoneTonesPage	1	function	3f899f865f3c	9a1405ce58f7	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	PlayButton	1	function	6d3b507a5096	ee50e9d03175	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	PlayOn	1	function	2a9f33623328	39131d79f02a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	Progress	1	function	f5b15e2e40f4	79815637e096	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	RowProgress	1	function	b4fb2b1a6e19	05006d994baa	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneEditor	1	function	f1b4339d4dda	aa5fa8ac4d5c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneEditor::save	1	function	43366f554e53	61e836a1db5c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneGrid	1	function	0417344d8f0e	9c9160d59dd4	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneRow	1	function	9b4036398ab5	e02a7d2c6321	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneRowBoth	1	function	82ddd144835d	306e42c2489b	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	TonesSection	1	function	3882d06e051e	febfe8fe9175	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	draft	1	function	6b9e81c19818	bf1b40026749	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	elapsed	1	function	6ecd468cd63d	6ee8243369be	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	readNBytesCompat	1	function	b6c4fb88732c	d6acbe767c3c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	secs	1	function	7d6503678d20	9fa13365edbc	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	shown	1	function	2cb12a7aae4d	f3da629ae25a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	<top>	1	top	fcb771c13dad	48aa925396f7	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	<top>	2	top	84421ca74ecd	e3b0c44298fc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	Art	1	type	0275011cd93a	51a80bde9b4a	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	EmergencyPage	1	function	f0ec8977502d	8827a98ddd0a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolArtDrawing	1	function	cfdc1af326af	5df78df462c5	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolArtDrawing::line	1	function	658398c6755d	4f7e4d935dd7	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolCard	1	type	052ff2294c59	b796b3d48d05	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolTile	1	function	5bb5e299779d	f551ce01ff85	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolsPage	1	function	136589482964	4ba986fbcb26	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	emergencyTarget	1	function	20d6c62b6fa6	aed134da6a2c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	shownTitle	1	function	b1a015900624	f0d43a4bf821	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	sosText	1	function	b8119a187522	676df7a068ac	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	<top>	1	top	ca305c8c0086	d413c97fb3a3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	EventRow	1	function	0ba384e123d5	3a65529dcecb	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	FILTERS	1	const	96514964b7c7	86e09e780427	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	Journey	1	function	b4ffdfd7dc8e	e2bb3055c918	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	KINDS	1	const	cff699ddef91	1f53c23f3d78	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	LinksAndContacts	1	function	be490e6d6999	651722d00857	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	LinksAndContacts::rank	1	function	03d78e914659	452df6f6c21e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	TrafficPage	1	function	0955552674e6	5aacc4756deb	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	Waiting	1	function	32444b9509d0	f01668b829d5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	Waiting::list	1	function	7f87a787f29b	f530244ca4f6	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	Waiting::v	1	function	94d6f36d97c4	dd88b8d93d42	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	dest	1	function	d60d6f94d42c	20e6f610cb6a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	eventLink	1	function	982704979f74	73d7112eb6fa	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	eventText	1	function	27125d152b5e	e64fc7eb30d5	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	kindColor	1	function	1b78f946b6a1	e15a3eb4d73c	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	l	1	function	4a15496f0f5a	e1180737f9b7	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	matches	1	function	6c2817989570	e7d428e83d2d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	ms	1	function	2e3fec68bd4f	8b3be6d7d320	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	s	1	function	b82c5a0c4af3	9e4098cdf1e5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	who	1	function	cdaa457b6b1c	e398358cce2f	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	<top>	1	top	71d039dc2834	e7085dd58573	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	<top>	2	top	88ba68d498ab	e3b0c44298fc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	OkGuide	1	function	c9e88a9b86ae	1ebde9021238	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	OkGuide::startTrip	1	function	5dede45cc844	fc64097b6c14	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	OkGuideRow	1	function	186ac111fecb	a906b1f7d635	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	OkStep	1	type	977faa37c9ad	9c48fc8f690e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarFirstTripGuide	1	function	d48786508197	4bdf94ff18af	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarFirstTripGuide::finish	1	function	4ad62bd8901b	6fa92b36d874	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarFirstTripGuide::saveEquipment	1	function	cf45062ebb2e	5711136c7931	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarFirstTripRow	1	function	586ee822049a	167381c6832a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarStep	1	type	b555e0c36459	f4ddae8b2c51	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	alarmContacts	1	function	379cb517e8bc	2d2268ca736c	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	resumedValue	1	function	f5c2a4dfcf09	af9454205b4e	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	<top>	1	top	5f7e6bb6bed5	ccca0505c1a2	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	<top>	2	top	31b1d4a016c1	e3b0c44298fc	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	AreYouOkPage	1	function	9fd27b0282a7	e0ddec618229	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	CheckInDialog	1	function	6e4028a6e3a0	d092b61a0e94	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	Fold2	1	function	13dba096a41f	658625d45f7d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	HonestNote	1	function	0f7208cfe8f5	e342ff05c60f	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	JourneyPage	1	function	108295bf9ac7	851be51cffe2	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	NodePickerSheet	1	function	90540a8d6f93	7721119e6768	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	People	1	function	b92f63219ae8	531bf6d354b3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	PhoneChecks	1	function	43ef0471db80	3a000daf2cd7	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TextSmall	1	function	e2662eca163f	ed044c93545b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripButton	1	function	8d1ddf5e6a91	2f975ac7f68d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripHead	1	function	e130d50fd50c	b34526848e34	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripLead	1	function	370470317534	3cfb4c999720	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripMuted	1	function	268778c3b91a	db7334f1f0cf	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripSecond	1	function	69c4b567f97a	e9393891e581	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripWarn	1	function	4ceefebb1b53	d62d4f4ada52	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	WayView	1	function	ac49bda61e37	8a4e256a0590	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	alarmState	1	function	d3809efee95d	13f13292fcc4	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	legText	1	function	5954181a4ed3	2e985654cd0d	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	mmss	1	function	8b3218adbbcf	0bb69081262e	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	resumed	1	function	d01dd3b2af7c	af9454205b4e	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	stopName	1	function	a3aaa1a63d33	102123df64ec	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	summary	1	function	387e9be34311	5a07044d36f3	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	<top>	1	top	6aae84578da5	f84e63b8ac07	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarDriveStartStop	1	function	cce218356ce0	4458b4c38895	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarDriveStartStop::press	1	function	69e6507ea2a7	fe6fe428f21b	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarDrivingPage	1	function	4a0bbe72e86a	5153f575712e	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarSharing	1	function	b256e6184f43	4b8f4b4b032f	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarSharing::delete	1	function	55823faf96bd	58fd59bc9ee5	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarSharing::done	1	function	f2cadb70fe55	17d438ecaae6	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	boardName	1	function	3e51fee1c75c	77368d1c7d89	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	copyKey	1	function	6aac1ec3f714	33ddac1c50e5	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	<top>	1	top	c7608680e092	ca6acdd23355	read	reader-andD		not needed
-android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	FoundRow	1	function	162ad7c33e5e	b1b8f17c9bb8	read	reader-andD		not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	<top>	1	top	8af34c390a4b	781d03eacd3b	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	ACCENT	1	const	65ee745e7ba1	f1c437a5ab89	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Big	1	function	767689e83e23	758f95a3949f	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	CameraPreview	1	function	8fd29988635f	fb54ad116333	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	CompassStrip	1	function	65fdf2582d1e	22efff3ceb70	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Fact	1	function	1b6d914f8b77	60685fde7f6f	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	FullScene	1	function	b06555830dc9	d7d1ecea3fab	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Lead	1	function	34ee37e2df59	3cfb4c999720	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Line	1	function	d3c54e85685b	4012bfa1ed3f	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	MARKER_DP	1	const	6aef3abc0d39	5b9e090b3391	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	MarkerBox	1	function	8599308fb51f	be04b32a3fec	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Muted	1	function	91f87786b116	db7334f1f0cf	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Note	1	function	d003a5132d7e	faca8dfc8e48	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	PANEL	1	const	870a5a3e8665	64c21a8aad94	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	PANEL_MUTED	1	const	703345abf207	68e3f3c43a40	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	PANEL_TEXT	1	const	05a2a38b9777	1748f0119abe	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Pick	1	function	b16ac78eb7be	ff287c6124b7	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	ROUGH	1	const	2427c74bfc97	e2137d077131	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	SIDE_DP	1	const	83e8a793b106	d1e5410c242d	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Second	1	function	758ec0d82962	072fe5a6837c	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	SightPage	1	function	1d86e97f6f27	f11fe52f9834	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Slices	1	function	ae7bef9734b5	9e5c384aa5e6	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Small	1	function	4a0448713297	0a7a98a159dd	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	SweepStep	1	function	77a5805817e7	1212c452c3ad	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Toggle	1	function	00875c909c3d	dcf40d4d7319	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	Warn	1	function	dbff886b0839	d62d4f4ada52	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	WhereStep	1	function	7afba6408cf6	a564ebc3cdff	listed	reader-andD	checker-andH	not needed	false: It changes: starts a new sweep (line 732)
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	activity	1	function	446ed2a3d6bb	7d7c809eace9	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	distanceWords	1	function	10dbace235f9	7a837b92ed81	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	nameOf	1	function	271e1787b458	76248bb208fc	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	positionWords	1	function	496bf98737c3	e7c7d56453cc	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	timeWords	1	function	788c9fad1fef	5ba209c5131f	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SightScreens.kt	turnWords	1	function	f79be29d5e81	79659e1ce2da	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	<top>	1	top	ce555e41aaa1	895f8b8f9556	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	AimPage	1	function	9582d39acc3e	0cc8e4300ea7	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	BLUE	1	const	0f430b0f9d4e	a59bb76b58d4	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	BigButton	1	function	2a89af35ddf3	5e39de487930	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Blocked	1	function	44a199283869	2d9becc441b2	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Fold	1	function	48154e0ab012	2abbec2c04cc	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	FoundRepeaters	1	function	4213ca46dcba	3ea9bb503171	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	FoxHuntPage	1	function	9b2778235564	e138dd6d192e	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	GREEN	1	const	3392b5e43527	526a83e99e6e	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Lead	1	function	82c04167c7b7	3cfb4c999720	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Meter	1	function	882fbd12dbfd	4e552f8b1a67	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	MeterBody	1	function	76287b9bf788	80385c2da03d	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	MeterBody::head	1	function	15d9be21dc4f	4bd853e8dadd	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	MeterBody::way	1	function	1b21003719ec	b47d136ee8c1	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	MeterFoot	1	function	371c3809d96b	b9cdae632a77	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Muted	1	function	691431fe2e6e	2c70ff54d4fa	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	NameRow	1	function	660d7a532a31	21b0d2ac3c90	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RED	1	const	cda74fc3eed0	cf1e4920cc16	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RadioList	1	function	00ee153b19b8	ed42071c47d1	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	RangeWalkPage	1	function	dda6ff47c58d	93fd27a0380b	listed	reader-andD	checker-andH	not needed	not shown: It returns: return after the location permission is asked (line 482)
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Screen	1	function	f9db5f93558d	ec0e4ad033d8	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	SecondButton	1	function	8a26bc4e9924	24a1f8c14059	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	SoundSwitch	1	function	764a3ac2af6d	fc0c52699e63	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	TargetName	1	function	4271304c6367	35fe4a5cfacc	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	Warn	1	function	dbff886b0839	d62d4f4ada52	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	YELLOW	1	const	34bf82693e05	b64cc30e225b	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	activity	1	function	446ed2a3d6bb	7d7c809eace9	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	dotColour	1	function	494b4050167c	76a952f41d07	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	repeaterAt	1	function	4536293e1e5c	14c9bf832af4	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	soundPrefs	1	function	3712c4bcc6ac	2bed2e8c68a6	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalToolsScreens.kt	summaryText	1	function	f1fd1bdd2359	899493266173	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalUi.kt	<top>	1	top	7a107f374278	7728c8978610	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SignalUi.kt	NoiseSparkline	1	function	da6c44c6cf7d	c52f24e1e5b1	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SignalUi.kt	SignalCard	1	function	9b96c362c503	66f91a6a2f8e	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SignalUi.kt	noiseWord	1	function	6b5b35d2cc90	28e3ae8d9653	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	<top>	1	top	c5103a1165ff	88adf313d3fc	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundDialog	1	function	02af66cbcc7a	5849f6b3c426	listed	reader-andD	checker-andH	comment	not shown: It returns: return nothing when the picker gives no tone (line 84)
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundDialog::choose	1	function	353078a81a9a	be26475dcef6	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundDialog::length	1	function	1b396e9c10f0	c52e4e59fc1f	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundDialog::option	1	function	3e19b48cbd1a	666633928c2a	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundPickers	1	function	9e57884f1826	3fa8bc8d64fb	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundRow	1	function	31036b47a604	cc5287b21d28	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundRows	1	type	ea68f5e6aeec	be1ffa996692	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundRows::bump	1	function	a0067cb80fe3	9c945da26316	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SoundSettings.kt	SoundRows::rev	1	const	34d6996adb05	a932272b904f	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	<top>	1	top	2dc52edd8f8f	2db9737d3ab2	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	MhzField	1	function	64581b569981	daef931b90f4	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	MhzField::take	1	function	270355774eb8	737d8e02b401	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	SpectrumRangeControls	1	function	c39b6202d407	9c92bf19ef70	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/SpectrumRangeEditor.kt	SpectrumRangeEditor	1	function	90875c48255f	8a5bd11ab898	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	<top>	1	top	6e7b0ace4696	a8fcbbdc51ce	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Category	1	type	f712cb518fe1	3081d3893bf5	listed	reader-andD	checker-andH	comment	false: The category colours, used only on the You front page and in search results (nev (line 92)
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	LocalPalette	1	const	9ed0f3dad674	82958fb25e7d	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	MaarseColors	1	type	7cd6064298ef	1fabbff33be3	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	MaarseTheme	1	function	c9d0c4b1b8bc	843205747e1b	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion	1	type	0f86724aeda1	9af874923177	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::Easing	1	const	e3401d12af28	ddff773eab13	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::T1	1	const	07f63540c09f	d2c37c1877f1	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::T2	1	const	dc7ad70577f0	006c1f6869e3	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::T3	1	const	ea8e2a8baf80	9f7277b54eff	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::reduced	1	function	cfa91c93ae3d	b73f194210ab	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Motion::spec	1	function	5df089416a68	e806c7433dcf	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Palette	1	type	36f1203b7994	9af874923177	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Palette::c	1	const	2ad976d4d4a2	7934d385b70b	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius	1	type	ec8cf85b7277	9af874923177	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::button	1	const	765386cd6fae	86cab8e2575a	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::card	1	const	2e750386f624	4c3d9f57db07	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::dialog	1	const	bf7592e71679	737a340b1a76	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::field	1	const	0a5420ec2149	c86ba5de28a4	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::pill	1	const	8dbcb3523f42	3471bfd9747c	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::segment	1	const	0535f7649fb6	d8ca1f3e3ef0	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::sheet	1	const	24161a93b645	5b01586d11a0	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Radius::tile	1	const	c9dda595056e	13d47b425226	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	ThemeChoice	1	type	6f206d7f06c7	9af874923177	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	ThemeChoice::set	1	function	524d0f8058dd	1ea99210644d	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	ThemeChoice::state	1	const	96ff2821a2fe	5dbd961637f9	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	ThemeChoice::value	1	const	b3896fb08193	77a4c801473e	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	TokenValues	1	type	e5c985195f36	4f0fcf5452c1	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens	1	type	b908434fde72	9af874923177	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::DARK	1	const	8bc0d0d8416e	f7342bf1bcaa	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::LIGHT	1	const	d74a513b9252	2072f6080508	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::contrast	1	function	180b1c03b2ae	6b76f6ef4cdb	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::luminance	1	function	4a99b464394e	4b51e909f0d6	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Tokens::luminance::ch	1	function	9a19048e3b3d	e766d094b1ae	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type	1	type	eee9fd6c25a5	9af874923177	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::bigValue	1	const	99c407366bcd	eab4a89258df	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::body	1	const	abf5e3d99668	73cda33f32e9	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::button	1	const	4ec0231d7b24	2a44903e22dd	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::groupTitle	1	const	8da7a3f49e95	dbcad316beda	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::largeTitle	1	const	8974e7a8a12e	2c58356a69b0	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::rowSub	1	const	3a87ec12eb8f	f276fbc94ed3	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::rowTitle	1	const	9b3ef578a8d6	fc717c09c991	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::tag	1	const	045e70b881d7	1ed8ef17dae5	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	Type::topBarTitle	1	const	11328de9377f	aed50b35213d	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/Theme.kt	field	1	const	ebeca4be3843	637e38103f9b	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	<top>	1	top	a53e0872b90a	bcc79f8dc827	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	BringTune	1	function	9a3a453f906c	408c5bc76c5a	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	Draft	1	type	86a8e338e3d5	255453c892d5	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	Draft::notes	1	function	c1a16d4fd196	f9a41c236f52	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	PhoneTonesPage	1	function	3f899f865f3c	9a1405ce58f7	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	PlayButton	1	function	6d3b507a5096	ee50e9d03175	listed	reader-andD	checker-andH	comment	false: The round play button of a tone: a phone with a small play mark. (line 145)
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	PlayOn	1	function	2a9f33623328	39131d79f02a	listed	reader-andD	checker-andH	comment	false: Where every play button sounds: "Play on Mobile | Radio". (line 162)
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	Progress	1	function	f5b15e2e40f4	79815637e096	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	RowProgress	1	function	b4fb2b1a6e19	05006d994baa	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneEditor	1	function	f1b4339d4dda	aa5fa8ac4d5c	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneEditor::save	1	function	43366f554e53	61e836a1db5c	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneGrid	1	function	0417344d8f0e	9c9160d59dd4	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneRow	1	function	9b4036398ab5	e02a7d2c6321	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	ToneRowBoth	1	function	82ddd144835d	306e42c2489b	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	TonesSection	1	function	3882d06e051e	febfe8fe9175	listed	reader-andD	checker-andH	comment	not shown: Settings > My radio > Radio tones: which tone plays when, and the tunes themselv (line 596)
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	draft	1	function	6b9e81c19818	bf1b40026749	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	elapsed	1	function	6ecd468cd63d	6ee8243369be	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	readNBytesCompat	1	function	b6c4fb88732c	d6acbe767c3c	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	secs	1	function	7d6503678d20	9fa13365edbc	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TonesUi.kt	shown	1	function	2cb12a7aae4d	f3da629ae25a	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	<top>	1	top	fcb771c13dad	48aa925396f7	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	<top>	2	top	84421ca74ecd	e3b0c44298fc	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	Art	1	type	0275011cd93a	51a80bde9b4a	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	EmergencyPage	1	function	f0ec8977502d	8827a98ddd0a	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolArtDrawing	1	function	cfdc1af326af	5df78df462c5	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolArtDrawing::line	1	function	658398c6755d	4f7e4d935dd7	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolCard	1	type	052ff2294c59	b796b3d48d05	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolTile	1	function	5bb5e299779d	f551ce01ff85	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	ToolsPage	1	function	136589482964	4ba986fbcb26	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	emergencyTarget	1	function	20d6c62b6fa6	aed134da6a2c	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	shownTitle	1	function	b1a015900624	f0d43a4bf821	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/ToolsPage.kt	sosText	1	function	b8119a187522	676df7a068ac	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	<top>	1	top	ca305c8c0086	d413c97fb3a3	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	EventRow	1	function	0ba384e123d5	3a65529dcecb	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	FILTERS	1	const	96514964b7c7	86e09e780427	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	Journey	1	function	b4ffdfd7dc8e	e2bb3055c918	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	KINDS	1	const	cff699ddef91	1f53c23f3d78	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	LinksAndContacts	1	function	be490e6d6999	651722d00857	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	LinksAndContacts::rank	1	function	03d78e914659	452df6f6c21e	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	TrafficPage	1	function	0955552674e6	5aacc4756deb	listed	reader-andD	checker-andH	comment	not shown: Settings > Traffic and debugging. (line 127)
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	Waiting	1	function	32444b9509d0	f01668b829d5	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	Waiting::list	1	function	7f87a787f29b	f530244ca4f6	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	Waiting::v	1	function	94d6f36d97c4	dd88b8d93d42	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	dest	1	function	d60d6f94d42c	20e6f610cb6a	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	eventLink	1	function	982704979f74	73d7112eb6fa	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	eventText	1	function	27125d152b5e	e64fc7eb30d5	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	kindColor	1	function	1b78f946b6a1	e15a3eb4d73c	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	l	1	function	4a15496f0f5a	e1180737f9b7	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	matches	1	function	6c2817989570	e7d428e83d2d	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	ms	1	function	2e3fec68bd4f	8b3be6d7d320	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	s	1	function	b82c5a0c4af3	9e4098cdf1e5	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TrafficScreen.kt	who	1	function	cdaa457b6b1c	e398358cce2f	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	<top>	1	top	71d039dc2834	e7085dd58573	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	<top>	2	top	88ba68d498ab	e3b0c44298fc	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	OkGuide	1	function	c9e88a9b86ae	1ebde9021238	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	OkGuide::startTrip	1	function	5dede45cc844	fc64097b6c14	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	OkGuideRow	1	function	186ac111fecb	a906b1f7d635	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	OkStep	1	type	977faa37c9ad	9c48fc8f690e	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarFirstTripGuide	1	function	d48786508197	4bdf94ff18af	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarFirstTripGuide::finish	1	function	4ad62bd8901b	6fa92b36d874	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarFirstTripGuide::saveEquipment	1	function	cf45062ebb2e	5711136c7931	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarFirstTripRow	1	function	586ee822049a	167381c6832a	listed	reader-andD	checker-andH	comment	false: With an equipment entered or a trip driven already, it is the row "Run the guide (line 205)
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	WarStep	1	type	b555e0c36459	f4ddae8b2c51	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	alarmContacts	1	function	379cb517e8bc	2d2268ca736c	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripGuides.kt	resumedValue	1	function	f5c2a4dfcf09	af9454205b4e	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	<top>	1	top	5f7e6bb6bed5	ccca0505c1a2	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	<top>	2	top	31b1d4a016c1	e3b0c44298fc	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	AreYouOkPage	1	function	9fd27b0282a7	e0ddec618229	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	CheckInDialog	1	function	6e4028a6e3a0	d092b61a0e94	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	Fold2	1	function	13dba096a41f	658625d45f7d	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	HonestNote	1	function	0f7208cfe8f5	e342ff05c60f	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	JourneyPage	1	function	108295bf9ac7	851be51cffe2	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	NodePickerSheet	1	function	90540a8d6f93	7721119e6768	listed	reader-andD	checker-andH	comment	not shown: The mockup's "Choose a device" sheet, one for every tool that needs a node: its  (line 123)
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	People	1	function	b92f63219ae8	531bf6d354b3	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	PhoneChecks	1	function	43ef0471db80	3a000daf2cd7	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TextSmall	1	function	e2662eca163f	ed044c93545b	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripButton	1	function	8d1ddf5e6a91	2f975ac7f68d	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripHead	1	function	e130d50fd50c	b34526848e34	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripLead	1	function	370470317534	3cfb4c999720	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripMuted	1	function	268778c3b91a	db7334f1f0cf	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripSecond	1	function	69c4b567f97a	e9393891e581	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	TripWarn	1	function	4ceefebb1b53	d62d4f4ada52	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	WayView	1	function	ac49bda61e37	8a4e256a0590	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	alarmState	1	function	d3809efee95d	13f13292fcc4	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	legText	1	function	5954181a4ed3	2e985654cd0d	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	mmss	1	function	8b3218adbbcf	0bb69081262e	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	resumed	1	function	d01dd3b2af7c	af9454205b4e	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	stopName	1	function	a3aaa1a63d33	102123df64ec	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/TripToolsScreens.kt	summary	1	function	387e9be34311	5a07044d36f3	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	<top>	1	top	6aae84578da5	f84e63b8ac07	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarDriveStartStop	1	function	cce218356ce0	4458b4c38895	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarDriveStartStop::press	1	function	69e6507ea2a7	fe6fe428f21b	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarDrivingPage	1	function	4a0bbe72e86a	5153f575712e	listed	reader-andD	checker-andH	comment	not shown: Settings > Wardriving: the equipment, what the radio reports, ping, and start an (line 156)
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarSharing	1	function	b256e6184f43	4b8f4b4b032f	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarSharing::delete	1	function	55823faf96bd	58fd59bc9ee5	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	WarSharing::done	1	function	f2cadb70fe55	17d438ecaae6	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	boardName	1	function	3e51fee1c75c	77368d1c7d89	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/WarDrivingPage.kt	copyKey	1	function	6aac1ec3f714	33ddac1c50e5	checked	reader-andD	checker-andH	comment
+android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	<top>	1	top	c7608680e092	ca6acdd23355	checked	reader-andD	checker-andH	not needed
+android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	FoundRow	1	function	162ad7c33e5e	b1b8f17c9bb8	checked	reader-andD	checker-andH	not needed
 android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	Stat	1	function	e0e715e14eda	5dc370409f0a	read	reader-andD		not needed
 android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	WarFoundCard	1	function	ced21227ce3f	2068b611930e	read	reader-andD		comment
 android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	WarFoundPage	1	function	6bc2590d7209	fe2faa1bec5a	read	reader-andD		comment
-android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	foundName	1	function	ae79ab2a85b7	8bef5c280613	read	reader-andD		comment
+android/app/src/main/java/dk/maarse/app/ui/WarFoundPage.kt	foundName	1	function	ae79ab2a85b7	8bef5c280613	checked	reader-andD	checker-andH	comment
 android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	<top>	1	top	4358d916b3cc	8d282191448b	read	reader-andD		not needed
 android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	Figure	1	function	1aca46c9ace6	0cb38f985591	read	reader-andD		not needed
 android/app/src/main/java/dk/maarse/app/ui/WarMap.kt	Figures	1	function	10988feb01fd	ddc9d2f84335	read	reader-andD		comment
