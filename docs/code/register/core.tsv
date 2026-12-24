@@ -787,12 +787,16 @@ maarse-core/src/mail.rs	tests::replicas_are_stable_and_move_little	1	function	09
 maarse-core/src/mail.rs	tests::size_limits_match_the_packets	1	function	318948461474	8781904693d9	read	reader-core-E		not needed	The limits match what a packet holds.
 maarse-core/src/modemauth.rs	<top>	1	top	6f8a17371aa6	a239ed260f82	checked	reader-core-E	checker-L	not needed
 maarse-core/src/modemauth.rs	CHALLENGE	1	const	6e00d8fc3141	9324ced5f484	checked	reader-core-E	checker-L	comment
+maarse-core/src/modemauth.rs	HOST_CHALLENGE	1	const	d594111f50c4	b24b47d95ea1	listed
 maarse-core/src/modemauth.rs	NONCE_LEN	1	const	f1d7ca009dcc	74dc2a8d81f1	checked	reader-core-E	checker-L	not needed
 maarse-core/src/modemauth.rs	RESPONSE	1	const	1d95360dd943	ea57bdd69585	checked	reader-core-E	checker-L	comment
 maarse-core/src/modemauth.rs	RESPONSE_MARK	1	const	97f3ba539ac1	c90a0cbc37fb	checked	reader-core-E	checker-L	comment
 maarse-core/src/modemauth.rs	TAG_LEN	1	const	7ed66244b530	74dc2a8d81f1	checked	reader-core-E	checker-L	not needed
 maarse-core/src/modemauth.rs	check	1	function	3a16e66bd0e3	b48d6ee93466	checked	reader-core-E	checker-L	comment
+maarse-core/src/modemauth.rs	check_host	1	function	0e81fd13df80	798fe91afd96	listed
+maarse-core/src/modemauth.rs	host_tag	1	function	334c3d447839	65a82febd25a	listed
 maarse-core/src/modemauth.rs	key	1	function	4b16fafccc50	07f3e2180a46	checked	reader-core-E	checker-L	comment
+maarse-core/src/modemauth.rs	same	1	function	c3826303bec7	64072eaa8f61	listed
 maarse-core/src/modemauth.rs	tag	1	function	3fe2bef30c73	a2c80b6bbdaf	checked	reader-core-E	checker-L	comment
 maarse-core/src/modemauth.rs	tests	1	module	ea3f9ee765ae	8cc56f39fcda	read	reader-core-E		not needed	Test of the answer check.
 maarse-core/src/modemauth.rs	tests::answer_matches_only_the_right_key_and_nonce	1	function	f7c107e442a9	72fbc37fe847	read	reader-core-E		not needed	Only the right key and nonce are accepted.
