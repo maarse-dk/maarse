@@ -21,6 +21,7 @@ if (window.INGRESS) {
     return u.startsWith("/") && !u.startsWith("//") ? pre + u : url.origin + pre + url.pathname + url.search + url.hash;
   };
   const nativeFetch = window.fetch;
+  // Puts the ingress prefix on same-origin requests made with fetch.
   window.fetch = (input, init) => {
     if (typeof input === "string") return nativeFetch.call(window, fix(input), init);
     if (input instanceof Request) {
@@ -30,6 +31,7 @@ if (window.INGRESS) {
     return nativeFetch.call(window, input, init);
   };
   const nativeOpen = XMLHttpRequest.prototype.open;
+  // The same prefix for XMLHttpRequest.
   XMLHttpRequest.prototype.open = function (method, url, ...rest) {
     if (typeof url === "string") {
       const u = new URL(url, location.href);
@@ -38,6 +40,7 @@ if (window.INGRESS) {
     return nativeOpen.call(this, method, url, ...rest);
   };
   const NativeWebSocket = window.WebSocket;
+  // The same prefix for WebSocket addresses on this host.
   window.WebSocket = function (url, protocols) {
     const u = new URL(String(url), location.href);
     if (u.host === location.host && !u.pathname.startsWith(pre + "/")) u.pathname = pre + u.pathname;
@@ -47,7 +50,9 @@ if (window.INGRESS) {
   for (const k of ["CONNECTING", "OPEN", "CLOSING", "CLOSED"]) window.WebSocket[k] = NativeWebSocket[k];
 }
 </script>
-<script>if (!window.I18N) { /* i18n.js missing (copied page): everything stays English */ window.t = x => x; window.I18N = { keep: x => x, t: x => x, ready: Promise.resolve(), setLanguage() {}, choice: () => "auto", current: () => "en", languages: () => [], onChange() {}, untranslated: () => [] }; }</script>
+<script>
+// Without i18n.js (a copied page) stand-ins for window.t and window.I18N are set: everything stays English.
+if (!window.I18N) { /* i18n.js missing (copied page): everything stays English */ window.t = x => x; window.I18N = { keep: x => x, t: x => x, ready: Promise.resolve(), setLanguage() {}, choice: () => "auto", current: () => "en", languages: () => [], onChange() {}, untranslated: () => [] }; }</script>
 <meta name="theme-color" content="#2f7d5b">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -2407,10 +2412,14 @@ const NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // we write here
 const NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"; // the node notifies from here
 const enc = new TextEncoder(), dec = new TextDecoder();
 
+// Bytes to a lower-case hex string.
 const hex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+// A hex string to bytes; an empty string throws.
 const unhex = s => new Uint8Array(s.match(/../g).map(x => parseInt(x, 16)));
+// The first 8 characters of an address, for display.
 const short = h => h.slice(0, 8);
 
+// A host protocol frame: length (2, little endian), kind, then the parts.
 function frame(kind, ...parts) {
   const body = [kind];
   for (const p of parts) body.push(...p);
@@ -2419,28 +2428,43 @@ function frame(kind, ...parts) {
   out.set(body, 2);
   return out;
 }
+// A 16-bit number as 2 little-endian bytes.
 const u16 = n => [n & 0xff, n >> 8];
+// A 32-bit number as 4 little-endian bytes.
 const u32 = n => [n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, (n >>> 24) & 0xff];
+// The 32-bit little-endian number at offset o.
 const rd32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
 
 const Cmd = {
+  // Asks for the node's info.
   getInfo: () => frame(0x01),
+  // A direct message to an address.
   sendDirect: (req, destHex, text) => frame(0x02, u16(req), unhex(destHex), enc.encode(text)),
+  // A message to a channel.
   sendChannel: (req, chHex, text) => frame(0x03, u16(req), unhex(chHex), enc.encode(text)),
+  // An alert with its class, expiry, referenced alert and optional area.
   sendAlert: (req, m, text) => frame(0x2c, u16(req), [m.status, m.kind, m.event, m.severity], u16(m.expires), u32(m.reference),
     m.area ? [1, ...u32(m.area[0]), ...u32(m.area[1]), ...u16(m.area[2])] : [0], enc.encode(text)),
+  // Joins a channel by name.
   join: name => frame(0x04, enc.encode(name)),
+  // Makes the node announce itself.
   announce: () => frame(0x05),
+  // Starts sending a file: size, type and name.
   fileBegin: (req, destHex, size, mime, name) => {
     const m = enc.encode(mime);
     return frame(0x06, u16(req), unhex(destHex), u32(size), [m.length], m, enc.encode(name));
   },
+  // One piece of an outgoing file at an offset.
   fileData: (req, offset, data) => frame(0x07, u16(req), u32(offset), data),
+  // Says the outgoing file is complete.
   fileEnd: req => frame(0x08, u16(req)),
   // Stops an outgoing file (being sent or kept in the host's file mailbox). id: decimal string.
   cancelFile: id => { let v = BigInt(id); const b = []; for (let i = 0; i < 8; i++) { b.push(Number(v & 0xffn)); v >>= 8n; } return frame(0x38, b); },
+  // Accepts an offered incoming file.
   acceptFile: id => { let v = BigInt(id); const b = []; for (let i = 0; i < 8; i++) { b.push(Number(v & 0xffn)); v >>= 8n; } return frame(0x4e, b); },
+  // The friends' addresses; first is true for the first part of the list.
   setFriends: (first, addrs) => frame(0x4f, [first ? 1 : 0, ...addrs.flatMap(a => a.match(/../g).map(h => parseInt(h, 16)))]),
+  // Asks for all statistics.
   getStats: () => frame(0x09),
   // Only the stat keys asked for (at most 24, one reply). An old node ignores the list and sends everything.
   getStatsKeys: keys => frame(0x09, keys.slice(0, 24)),
@@ -2448,9 +2472,11 @@ const Cmd = {
   confirmRadio: () => frame(0x44),
   // A new Bluetooth code for the node (6 digits, not the factory code 123456). The code is never sent back.
   setBlePin: pin => frame(0x46, u32(pin)),
+  // Asks whether a Bluetooth code of the node's own is set.
   getBlePin: () => frame(0x47),
   // The name phones see when they scan for the radio (printable ASCII, up to 20 characters; empty = the factory name).
   setBleName: name => frame(0x49, enc.encode(name)),
+  // Asks for the Bluetooth name.
   getBleName: () => frame(0x4a),
   // As setRadio, and through `remote` the change is only a trial for `minutes`: the node saves it when confirmRadio
   // arrives, else it goes back to what it had. (An old node saves at once.)
@@ -2461,66 +2487,102 @@ const Cmd = {
   // `durationS` seconds. The radio makes the file and sends it back: over the air when asked through `remote`, else as an
   // incoming file. The radio hears no messages while a sweep runs.
   sweepRecStart: (startKhz, stepKhz, durationS, intervalDs, thrDb) => frame(0x3e, u32(startKhz), u16(stepKhz), u16(durationS), [intervalDs, thrDb]),
+  // Stops a spectrum recording on the radio.
   sweepRecStop: () => frame(0x3f),
+  // Asks how a spectrum recording is going.
   sweepRecStatus: () => frame(0x43),
   // Which frequencies the radio can scan, and the band it is made for.
   getSpectrumInfo: () => frame(0x54),
   // Checks the backbone DHT from the host's point of view; answered with 0xC0 lines (hosts only)
   dhtCheck: req => frame(0x45, u16(req)),
+  // Sets the radio settings.
   setRadio: c => frame(0x0a, u32(c.freq), u32(c.bw), [c.sf, c.cr, c.power & 0xff], u16(c.duty), u16(c.preamble), [c.announce & 0xff]),
+  // Asks for the radio settings.
   getRadio: () => frame(0x0b),
+  // Sets the routing role.
   setRole: r => frame(0x10, [r]),
+  // Joins a private channel by its key.
   joinPrivate: (key, name) => frame(0x13, key, enc.encode(name)),
   // Private groups with members (see maarse-host/src/group.rs).
   group: (req, op, id, addr, name) => frame(0x40, [req & 255, req >> 8, op], unhex(id || "00".repeat(16)), unhex(addr || "00".repeat(16)), enc.encode(name || "")),
+  // Asks how large a file may be for this destination.
   getFileLimit: destHex => frame(0x14, unhex(destHex)),
+  // Wraps a command frame, without its length bytes, to be run by another node.
   remote: (req, destHex, inner) => frame(0x0c, u16(req), unhex(destHex), inner.slice(2)),
+  // Sets the administrator addresses.
   setAdmins: list => frame(0x0d, ...list.map(unhex)),
+  // Asks for the administrator addresses.
   getAdmins: () => frame(0x0e),
+  // Sets the region names and whether they are strict.
   setRegions: (strict, names) => frame(0x11, [strict ? 1 : 0], enc.encode(names)),
+  // Asks for the regions.
   getRegions: () => frame(0x12),
+  // Sets the node's clock to this computer's time.
   setTime: () => frame(0x0f, u32(Math.floor(Date.now() / 1000))),
   // via: 0 the node's choice, 1 radio only, 2 internet links only (hosts with both; others ignore it)
   traceRoute: (req, destHex, via = 0) => via ? frame(0x20, u16(req), unhex(destHex), [via]) : frame(0x20, u16(req), unhex(destHex)),
+  // Asks for the neighbour list.
   getNeighbors: () => frame(0x21),
   // Ask the nodes in direct radio reach to answer; the node replies scanStarted.
   // With alias (32 hex characters) the question goes out under that passing name.
   scan: alias => alias ? frame(0x48, unhex(alias)) : frame(0x48),
+  // Sets what the node shares: position, telemetry, moving and carrying.
   setSharing: (prec, latE7, lonE7, tel, moves, carry) => frame(0x22, [prec], u32(latE7), u32(lonE7), [(tel ? 1 : 0) | (moves ? 2 : 0) | (carry ? 4 : 0)]),
+  // Asks what the node shares.
   getSharing: () => frame(0x23),
+  // Sets the node's name.
   setName: (name) => frame(0x24, enc.encode(name)),
+  // Asks for the node's name.
   getName: () => frame(0x25),
+  // Asks for the stored tones.
   getTones: () => frame(0x50),
+  // Stores a tone in a slot.
   setTone: (slot, name, notes) => { const n = enc.encode(name); return frame(0x51, [slot, n.length], n, notes); },
+  // Sets which tone each event kind uses.
   setToneKinds: kinds => frame(0x52, kinds),
+  // Plays a tone on the radio.
   playTone: (kind, notes) => frame(0x53, [kind], notes),
   // Site of a fixed radio: antenna height (0.1 m), gain (0.5 dB), power (the node fills it in), owner.
   setSite: (heightDm, gainHdb, owner) => frame(0x3a, [heightDm & 0xff, heightDm >> 8 & 0xff, gainHdb & 0xff, 0], enc.encode(owner)),
+  // Asks for the site data.
   getSite: () => frame(0x3b),
   // Wi-Fi backbone (ESP32 nodes): enabled | ssid (len-prefixed) | password (len-prefixed) | peer
   setWifi: (enabled, ssid, password, peer, modem = false) => {
     const s = enc.encode(ssid).slice(0, 32), p = enc.encode(password).slice(0, 64);
     return frame(0x28, new Uint8Array([(enabled ? 1 : 0) | (modem ? 2 : 0), s.length]), s, new Uint8Array([p.length]), p, enc.encode(peer).slice(0, 64));
   },
+  // Asks for the Wi-Fi settings and state.
   getWifi: () => frame(0x29),
+  // Sets the key of the Wi-Fi modem from a passphrase.
   setModemKey: (passphrase) => frame(0x2d, enc.encode(passphrase)),
   // Linked devices (maarse-host): see maarse-core/src/companion.rs.
   linkDevice: (req, devHex) => frame(0x35, u16(req), unhex(devHex)),
+  // Asks for the account (person) state.
   getPerson: () => frame(0x36),
   // Sensors (0x39): dest "0"*32 = the connected node / the host itself; see maarse-core/src/sensor.rs.
   sensor: (req, destHex, op, data = new Uint8Array(0)) => frame(0x39, u16(req), unhex(destHex), [op], data),
+  // An account setup step with an optional text.
   personSetup: (req, op, text = "") => frame(0x37, u16(req), [op], enc.encode(text)),
+  // A step of the MeshCore identity proof.
   meshcoreProof: (req, operation, challenge, payload) => frame(0x37, u16(req), [10, operation], challenge, enc.encode(payload)),
+  // Asks a node for a page.
   requestPage: (req, destHex, path) => frame(0x26, u16(req), unhex(destHex), enc.encode(path)),
+  // Posts a text to a board page on a node.
   postBoard: (req, destHex, path, text) => { const p = enc.encode(path); return frame(0x2e, u16(req), unhex(destHex), [p.length], p, enc.encode(text)); },
+  // Starts a firmware update with its manifest.
   otaBegin: (req, flags, manifest) => frame(0x18, u16(req), [flags], manifest),
+  // One piece of the firmware image.
   otaChunk: (req, offset, data) => frame(0x19, u16(req), u32(offset), data),
+  // Ends the firmware transfer and optionally applies it.
   otaEnd: (req, apply) => frame(0x1a, u16(req), [apply ? 1 : 0]),
+  // Asks for the state of the firmware update.
   otaStatus: () => frame(0x1b),
+  // Keeps or rolls back the new firmware.
   otaConfirm: (req, keep) => frame(0x1c, u16(req), [keep ? 1 : 0]),
   // 0x34: local only; flag 1 = the user has confirmed (see renderBackup).
   setIdentity: secret => frame(0x34, [1], secret),
 };
+// Signed and unsigned readers: 8-bit, 16-bit and 32-bit values from node frames.
 const s8 = x => x << 24 >> 24, s16 = (b, o) => (b[o] | b[o + 1] << 8) << 16 >> 16, i32 = (b, o) => rd32(b, o) | 0;
 // App data fields (0x03 position, 0x04 telemetry) as in maarse-core::appdata.
 function parseAppData(b) {
@@ -2539,13 +2601,16 @@ function parseAppData(b) {
   return r;
 }
 
+// A 64-bit little-endian number as a decimal string.
 function readU64(b, o) {
   let v = 0n;
   for (let i = 7; i >= 0; i--) v = (v << 8n) | BigInt(b[o + i]);
   return v.toString();
 }
 
+// Turns one frame from the node into an event object; unknown kinds go to histDecode.
 function decodeEvent(f) {
+  // Hex of the 16-byte address at offset o.
   const t = f[0], a = (o) => hex(f.slice(o, o + 16)), txt = (o) => dec.decode(f.slice(o));
   switch (t) {
     case 0x81: return { type: "info", addr: a(1), repeater: !!f[17], version: f[18], maxText: f[19], maxFile: f.length >= 24 ? rd32(f, 20) : 0,
@@ -2642,6 +2707,7 @@ function decodeEvent(f) {
     }
     case 0xb7: return { type: "personPhrase", phrase: txt(1) };
     case 0xc8: {
+      // A length-prefixed string at offset at.
       const str = at => dec.decode(f.slice(at + 1, at + 1 + f[at]));
       const devices = [];
       let o = 7 + f[6];
@@ -2656,7 +2722,9 @@ function decodeEvent(f) {
 }
 
 class FrameDecoder {
+  // Starts with an empty buffer.
   constructor() { this.buf = new Uint8Array(0); }
+  // Adds bytes and returns the complete frames; a length of 0 or over 300 drops one byte to find the stream again.
   push(bytes) {
     const n = new Uint8Array(this.buf.length + bytes.length);
     n.set(this.buf); n.set(bytes, this.buf.length); this.buf = n;
@@ -2679,7 +2747,9 @@ let transport = null;
 // Remote host (e.g. over VPN): address and access key are remembered. "#token=…" in
 // the address is saved automatically (maarse-host prints it at startup).
 const remoteHost = {
+  // The stored remote host, or null.
   get: () => store.get("remoteHost", null),
+  // Stores the remote host.
   set: (v) => store.set("remoteHost", v),
 };
 {
@@ -2692,6 +2762,7 @@ const remoteHost = {
   if (m) save("hostToken", m[1]);
   if (m || location.hash) history.replaceState(null, "", location.pathname);
 }
+// The origin of a typed host address (http:// when no scheme is given); throws on anything but a plain http or https origin.
 function remoteOrigin(address) {
   const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(address) ? address : "http://" + address;
   const url = new URL(candidate);
@@ -2701,10 +2772,12 @@ function remoteOrigin(address) {
   }
   return url.origin;
 }
+// The access key for the connection: the remote host's when one is set, else the local one.
 function hostToken() {
   const remote = remoteHost.get();
   return remote?.addr ? (remote.token || "") : store.get("hostToken", "");
 }
+// The WebSocket address of the host.
 function wsUrl() {
   const remote = remoteHost.get();
   const url = new URL("/ws", remote?.addr ? remoteOrigin(remote.addr) : location.origin);
@@ -2713,25 +2786,32 @@ function wsUrl() {
 }
 
 class WsTransport {
+  // Opens the socket, passing the access key as a subprotocol.
   constructor(onBytes, onClose) {
     const token = hostToken();
     this.ws = token ? new WebSocket(wsUrl(), ["maarse", "maarse-key." + token]) : new WebSocket(wsUrl());
     this.ws.binaryType = "arraybuffer";
+    // Marks the socket as up.
     this.ready = new Promise((ok, fail) => { this.ws.onopen = () => { this.up = true; ok(); }; this.ws.onerror = () => fail(new Error("WebSocket failed")); });
+    // Passes received bytes on.
     this.ws.onmessage = e => onBytes(new Uint8Array(e.data));
     this.ws.onclose = onClose;
     this.name = remoteHost.get()?.addr ? "maarse-host " + remoteHost.get().addr : "maarse-host";
   }
+  // Sends a frame.
   async send(b) { this.ws.send(b); }
+  // Closes the socket.
   async close() { this.ws.close(); }
 }
 
 class SerialTransport {
+  // Opens the port at 115200 baud and reads it until it closes.
   async open(onBytes, onClose, port) {
     this.port = port || await navigator.serial.requestPort();
     await this.port.open({ baudRate: 115200 });
     this.writer = this.port.writable.getWriter();
     this.name = "USB";
+    // Reads bytes from the port until it closes, then reports the close.
     (async () => {
       try {
         while (this.port.readable) {
@@ -2747,7 +2827,9 @@ class SerialTransport {
       onClose();
     })();
   }
+  // Writes a frame.
   async send(b) { await this.writer.write(b); }
+  // Stops reading and closes the port.
   async close() {
     try { await this.reader?.cancel(); } catch {}
     try { this.writer.releaseLock(); } catch {}
@@ -2759,26 +2841,35 @@ class SerialTransport {
 // Nordic UART in Java, which answers via window.__maarseBle.
 const IN_APP = typeof window.MaarseAndroid === "object";
 class AndroidBleTransport {
+  // Installs the bridge callbacks and asks the app to connect.
   open(onBytes, onClose) {
+    // Sets the callbacks the Android app calls.
     return new Promise((ok, fail) => {
       let opened = false;
       window.__maarseBle = {
+        // The bridge is connected.
         onOpen: (name) => { opened = true; this.name = "Bluetooth: " + name; ok(); },
+        // Data from the radio, base64.
         onData: (b64) => onBytes(Uint8Array.from(atob(b64), c => c.charCodeAt(0))),
+        // The bridge closed a connection that was open.
         onClose: () => { if (opened) onClose(); },
+        // A bridge error: fails the connect, later only logs it.
         onError: (t) => { if (!opened) fail(new Error(t)); else log("Bluetooth: " + t); },
       };
       window.MaarseAndroid.connect();
     });
   }
+  // Sends a frame to the app as base64.
   async send(b) {
     let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
     window.MaarseAndroid.write(btoa(s));
   }
+  // Asks the app to disconnect.
   async close() { window.MaarseAndroid.disconnect(); }
 }
 
 class BleTransport {
+  // Asks for a radio, connects and starts notifications, waiting up to about a minute for pairing.
   async open(onBytes, onClose) {
     this.device = await navigator.bluetooth.requestDevice({
       filters: [{ services: [NUS_SERVICE] }], optionalServices: [NUS_SERVICE],
@@ -2807,14 +2898,17 @@ class BleTransport {
     tx.addEventListener("characteristicvaluechanged", e => onBytes(new Uint8Array(e.target.value.buffer)));
     this.name = "Bluetooth: " + (this.device.name || "unknown");
   }
+  // Queues a frame behind earlier writes.
   send(b) {
     // Small chunks, so it works with the default MTU. One frame after the other: Bluetooth takes one write at a time,
     // and the chunks of two frames must not mix.
+    // Writes one frame in 20-byte chunks.
     const next = (this.writing || Promise.resolve()).catch(() => {}).then(async () => {
       for (let i = 0; i < b.length; i += 20) await this.rx.writeValue(b.slice(i, i + 20));
     });
     return this.writing = next;
   }
+  // Disconnects.
   async close() { try { this.device.gatt.disconnect(); } catch {} }
 }
 
@@ -2842,7 +2936,9 @@ const state = {
 };
 
 const store = {
+  // Reads a stored value, or d.
   get(k, d) { try { return JSON.parse(localStorage.getItem("maarse:" + k)) ?? d; } catch { return d; } },
+  // Stores a value; failures are ignored.
   set(k, v) { try { localStorage.setItem("maarse:" + k, JSON.stringify(v)); } catch {} },
 };
 let nicknames = store.get("nicknames", {});
@@ -2852,12 +2948,14 @@ const HEARD_DAYS = 30;
 let heardStore = store.get("heard", {});
 let hiddenChats = store.get("hiddenChats", {});
 let heardSaveTimer = null;
+// Remembers a heard node with its name and role; saved two seconds later.
 function rememberHeard(addr, name) {
   const old = heardStore[addr], k = state.nodeInfo.get(addr);
   heardStore[addr] = { at: Date.now(), name: name ?? old?.name, role: k?.role ?? old?.role, person: k?.person || old?.person, pa: k?.personAddr || old?.pa };
   clearTimeout(heardSaveTimer);
   heardSaveTimer = setTimeout(() => store.set("heard", heardStore), 2000);
 }
+// Puts stored nodes of the last 30 days back into the contacts and node info, and drops older ones.
 function restoreHeard() {
   const cutoff = Date.now() - HEARD_DAYS * 86400000;
   for (const [addr, h] of Object.entries(heardStore)) {
@@ -2869,17 +2967,23 @@ function restoreHeard() {
 }
 
 var GHOST = null;
+// The element with this id, looked up in GHOST first while GHOST is set.
 const $ = id => GHOST ? (id === "messages" ? GHOST : GHOST.querySelector("#" + CSS.escape(id)) || document.getElementById(id)) : document.getElementById(id);
 // ---------- in-page dialogs (no browser dialogs) ----------
 function uiDialog({ title, text, more, safe, ok = "OK", cancel = "Cancel", input, danger, value = "" }) {
+  // Builds the dialog and resolves when it is answered.
   return new Promise(res => {
     const sc = el("div", { className: "scrim", style: "z-index:95", role: "presentation" }), d = el("div", { className: "dlg", role: "dialog", "aria-modal": "true" });
+    // Removes the dialog and resolves.
     const done = v => { sc.remove(); document.removeEventListener("keydown", key, true); res(v); };
     const inp = input ? el("input", { value, placeholder: input, ariaLabel: input }) : null;
     const okb = el("button", { className: danger ? "danger outline" : "primary", textContent: ok, type: "button" });
+    // The main button answers.
     okb.onclick = () => done(input ? inp.value : true);
     const cb = cancel ? el("button", { textContent: cancel, type: "button" }) : null;
+    // Cancel answers.
     if (cb) cb.onclick = () => done(input ? null : false);
+    // Escape cancels, Enter confirms.
     const key = e => { if (e.key === "Escape") { e.stopPropagation(); done(input ? null : false); } else if (e.key === "Enter" && e.target !== cb) { e.preventDefault(); okb.click(); } };
     document.addEventListener("keydown", key, true);
     d.append(...(title ? [el("h3", { textContent: title })] : []), el("p", { style: "margin:0;white-space:pre-line", textContent: text || "" }), ...(more ? [el("p", { style: "margin:0", textContent: more })] : []), ...(inp ? [inp] : []), el("div", { className: "foot", style: "gap:8px" }, ...(cb ? [cb] : []), okb));
@@ -2889,9 +2993,12 @@ function uiDialog({ title, text, more, safe, ok = "OK", cancel = "Cancel", input
 // The one way to change a value: a row shows the value, a tap opens this dialog, Save is inside it (the phone app shows a sheet).
 function editDialog(title, ...content) {
   const sc = el("div", { className: "scrim", style: "z-index:90", role: "presentation" }), d = el("div", { className: "dlg", role: "dialog", "aria-modal": "true", "aria-label": title });
+  // Removes the dialog and its key listener.
   const close = () => { sc.remove(); document.removeEventListener("keydown", key, true); };
+  // Escape closes the dialog unless a question is on top of it.
   const key = e => { if (e.key === "Escape" && !document.querySelector(".scrim[style*='z-index:95']")) { e.stopPropagation(); close(); } };
   document.addEventListener("keydown", key, true);
+  // A tap outside the dialog closes it.
   sc.onclick = e => { if (e.target === sc) close(); };
   const x = el("button", { textContent: "Close", type: "button" }); x.onclick = close;
   // One footer, right-aligned: Close, then the main button(s) of the dialog (taken from a closing row that holds only buttons).
@@ -2902,12 +3009,16 @@ function editDialog(title, ...content) {
   sc.append(d); document.body.append(sc);
   return close;
 }
+// Asks to confirm; resolves true or false.
 const askConfirm = (text, ok = "Continue", danger = false) => uiDialog({ text, ok, danger });
+// Asks for a text; resolves null when cancelled.
 const askText = (title, value = "") => uiDialog({ title, input: title, value, ok: "Save" });
+// Shows a message with one button.
 const tell = text => uiDialog({ text, cancel: null });
 
 const EMPTY_EL = document.getElementById("empty");
 
+// Adds a time-stamped line to the log view as plain text, and to the activity list.
 function log(s) {
   if (typeof pushActivity === "function") pushActivity(s);
   const el = $("log");
@@ -2942,9 +3053,11 @@ function unnamedKindOf(prefix) {
   if (k?.role >= 1 && k?.role <= 3) return 1;
   return person || (!k && [...state.nodeInfo.values()].some(v => v.personAddr?.startsWith(prefix))) ? 2 : 0;
 }
+// What an unnamed node is, with the first four characters of its address.
 const unnamedName = (prefix, kind = unnamedKindOf(prefix)) => t(UNNAMED[kind]) + " · " + prefix.slice(0, 4);
 // A MeshCore node's own name, or what it is (types: 1 chat, 2 repeater) and the start of its key.
 const mcLabel = n => I18N.keep(n.name) || unnamedName(n.key, n.type === 1 ? 2 : n.type === 2 ? 1 : 0);
+// True when the string is a made-up name for an unnamed node.
 const isUnnamedName = s => UNNAMED.some(w => String(s).startsWith(t(w) + " · ") || String(s).startsWith(w + " · "));
 // For a list row with a subtitle: the title, and the code for the subtitle ("" when the node has a name).
 function listName(name) {
@@ -2970,6 +3083,7 @@ const namedFirst = (a, b) => isUnnamedName(a) - isUnnamedName(b) || a.localeComp
 // "status", "radio" or "neighbors"; `state.remoteAsked[what]` is when we asked, until the node answers.
 // When we asked the node for `what`, or 0 if we have not or gave up waiting (three minutes: a node out of reach never answers).
 const askedAt = what => { const t = state.remoteAsked[what]; return t && Date.now() - t < 180000 ? t : 0; };
+// Asks the remote node for status, radio settings, settings or neighbours, and redraws.
 function remoteAsk(what) {
   if (!transport || !state.target) return;
   const req = state.nextReq++ & 0xffff;
@@ -2983,12 +3097,14 @@ function remoteAsk(what) {
   else if (what === "neighbors") { state.remoteNeighbors = null; transport.send(Cmd.remote(req, state.target, Cmd.getNeighbors())); }
   renderChat();
 }
+// Fills the box while a remote node has not answered: a button to ask, the wait, or its refusal.
 function remoteWaiting(box, what) {
   const note = state.remoteNote && state.remoteNote.from === state.target ? state.remoteNote.text : "";
   if (!note) {
     const at = askedAt(what);
     if (at) { box.append(el("div", { className: "card" }, el("p", { className: "cardnote", textContent: t("Asked at {0}. Waiting for an answer; this can take a while…", new Date(at).toLocaleTimeString()) }))); return; }
     const b = el("button", { className: "primary", textContent: what === "radio" ? "Ask for the radio settings" : "Ask for status" });
+    // Asks again when pressed.
     b.onclick = () => remoteAsk(what);
     box.append(el("div", { className: "card" }, el("p", { className: "cardnote", textContent: "Nothing asked yet. You must be an administrator of it." }), el("div", { className: "btnrow" }, b)));
     return;
@@ -2999,11 +3115,13 @@ function remoteWaiting(box, what) {
       el("p", { className: "mono", style: "user-select:all;overflow-wrap:anywhere;margin:0", textContent: state.me || "", translate: false })));
   } else box.append(el("div", { className: "card warnc" }, el("p", { className: "cardnote", textContent: note, translate: false })));
 }
+// A count with its noun.
 const plural = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);
 // A message from another device of the same account arrives from the account address, which no node answers to.
 // One address per person: a node that announced "I belong to person X" is written to, played with and shown as X.
 // The host already shows incoming mail from a device as its person; this does the same for what we open or send.
 const peerAddr = a => state.nodeInfo.get(a)?.personAddr || a;
+// True when the address is this account's own.
 const ownAccount = a => { try { return !!a && acct.p?.person === a; } catch { return false; } };
 const OWN_ACCOUNT_NOTE = "This is your own account: it shows messages written on your other devices. To answer, use the device you want to write on.";
 // Radio tools (spectrum, crawl) need a radio: a node that reports no radio frequency has none connected.
@@ -3013,6 +3131,7 @@ function radioMissing() { return !!transport && statVal(46) == null; }
 function acctNames() { try { return transport instanceof WsTransport && acct.p?.state === 2 ? state.names || null : null; } catch { return null; } }
 // Another of our own devices goes by its device name: they all announce the same account name.
 const deviceName = addr => acctNames()?.devices.find(d => d.addr === addr)?.name || "";
+// The device name of another of our own devices, else empty.
 const ownName = addr => addr !== state.me && deviceName(addr) || "";
 // The name an "@" mention of this device gets. Another of our own devices is mentioned by the account's name:
 // its device name is private, and a mention goes into the channel.
@@ -3021,16 +3140,19 @@ function mentionName(addr) {
   if (n?.devices.some(d => d.addr === addr)) return n.name || announcedName(addr) || "";
   return announcedName(addr) || label(addr);
 }
+// The name shown for an address: own device, own account, this computer, nickname, announced name or an unnamed label. Not HTML-escaped.
 function label(addr) { if (ownName(addr)) return I18N.keep(ownName(addr)); return ownAccount(addr) ? t("My other device") : (transport instanceof WsTransport && state.me && addr === state.me) ? (window.INGRESS ? "Home Assistant" : t("This computer")) : I18N.keep(nicknames[addr] || announcedName(addr)) || unnamedName(addr); }
 
 // ---------- mentions ----------
 // "@name" or "@[name]" in a message mentions that person (same rule as the Android app). Whole word, any case.
 const mentioned = new Set();   // chats where we were mentioned and have not looked yet
+// True when the text mentions the name with @name or @[name].
 function mentionsMe(text, name) {
   const n = (name || "").trim();
   if (!n || !String(text).includes("@")) return false;
   return new RegExp("(?<![\\p{L}\\p{N}_])@\\[?" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\]?(?![\\p{L}\\p{N}_])", "iu").test(text);
 }
+// The text to insert to mention a name.
 function mentionHandle(name) {
   const n = String(name).trim().replace(/^~/, "");
   return /\s/.test(n) ? "@[" + n + "] " : "@" + n + " ";
@@ -3038,6 +3160,7 @@ function mentionHandle(name) {
 // Message text with tappable links: http(s):// and www. open in a new tab, maarse:// opens the page in Pages.
 // Text is only ever added as text nodes, so nothing a sender writes can become markup.
 const MESSAGE_LINK = /\b(?:https?:\/\/|www\.|maarse:\/\/[0-9a-f]{32}(?:\/|\b))[^\s<>"]*/gi;
+// Turns message text into text nodes and links; maarse:// links open the page in the client.
 function linkify(text, into) {
   const out = into || document.createDocumentFragment();
   let at = 0;
@@ -3048,6 +3171,7 @@ function linkify(text, into) {
     out.append(text.slice(at, m.index));
     if (/^maarse:\/\//i.test(shown)) {
       const a = el("a", { href: "#", textContent: shown, title: "Open this page", className: "msg-link" });
+      // Opens the page inside the client.
       a.onclick = e => { e.preventDefault(); openPage(shown); };
       out.append(a);
     } else {
@@ -3086,7 +3210,9 @@ const TONE_NAMES = { ding: "Ding", chime: "Chime", pop: "Pop", drops: "Drops", b
 // Channels are busy: silent unless the person picks a sound.
 const SOUND_DEFAULT = { dm: "tone:ding", channel: "none", mention: "tone:chime", meshcore: "tone:pop" };
 let soundCtx = null;
+// The sound chosen for a kind.
 function soundSpec(kind) { return store.get("sound-" + kind, "") || SOUND_DEFAULT[kind]; }
+// Plays a built-in tone or a stored sound file; errors are ignored.
 function playSpec(spec) {
   if (!spec || spec === "none") return;
   try {
@@ -3113,13 +3239,17 @@ function playSpec(spec) {
 // Pinned chats stay at the top; a muted chat is silent for 8 hours (no sound, no notification). Kept in this browser.
 const chatMarks = { pinned: store.get("pinnedChats", []), muted: store.get("mutedChats", {}) };
 const CHAT_MUTE_MS = 8 * 3600 * 1000;
+// Position of a chat among the pinned, or -1.
 const chatPinIndex = k => chatMarks.pinned.indexOf(k);
+// True while the chat is muted.
 const chatMuted = k => (chatMarks.muted[k] || 0) > Date.now();
+// Pins or unpins a chat.
 function toggleChatPin(k) {
   const i = chatMarks.pinned.indexOf(k);
   if (i >= 0) chatMarks.pinned.splice(i, 1); else chatMarks.pinned.unshift(k);
   store.set("pinnedChats", chatMarks.pinned); renderSide();
 }
+// Mutes a chat for 8 hours or turns its sound back on.
 function toggleChatMute(k) {
   const was = chatMuted(k);
   for (const [c, u] of Object.entries(chatMarks.muted)) if (u <= Date.now()) delete chatMarks.muted[c];
@@ -3129,27 +3259,36 @@ function toggleChatMute(k) {
 }
 // Who says the sound: this computer, the radio's own beeper, or both. One choice for all, and each kind can have its own
 // ("own choice"). Alarms always sound on the computer too.
+// Where sounds play: this computer, the radio or both.
 const soundWho = () => store.get("soundWho", "both");
+// A kind's own choice of where it sounds, or empty.
 const soundWhoOwn = kind => store.get("soundWho-" + kind, "");
+// Where a kind sounds.
 const soundWhoFor = kind => soundWhoOwn(kind) || soundWho();
+// Sets the common choice of where sounds play.
 function setSoundWho(v) { store.set("soundWho", v); tnWhoApply(); renderChat(); }
+// Sets one kind's own choice.
 function setSoundWhoFor(kind, v) { store.set("soundWho-" + kind, v === soundWho() ? "" : v); tnWhoApply(); renderChat(); }
+// Drops every kind's own choice.
 function resetSoundWho() { for (const [k] of SOUND_KINDS) store.set("soundWho-" + k, ""); tnWhoApply(); renderChat(); }
 // The radio is silent for what the computer alone should say (its tones are kept and come back). Alarms are not touched.
 function tnWhoApply() {
   if (!TN.kinds || !transport || state.target) return;
   const real = store.get("toneKindsSaved", null) || [...TN.kinds];
+  // Where the radio tone slot i sounds.
   const who = i => { const k = Object.keys(SOUND_RADIO_KIND).find(x => SOUND_RADIO_KIND[x] === i); return k ? soundWhoFor(k) : soundWho(); };
   const want = real.map((id, i) => [4, 5, 6].includes(i) ? id : who(i) === "phone" ? 0 : id);
   store.set("toneKindsSaved", want.some((v, i) => v !== real[i]) ? real : null);
   if (JSON.stringify(want) !== JSON.stringify(TN.kinds)) { TN.kinds = want; tnSend(Cmd.setToneKinds(want)); }
 }
+// Plays the sound for an incoming message, unless the chat is muted, is on screen, or this kind sounds on the radio only.
 function playIncoming(kind, key) {
   if (chatMuted(key)) return;
   if (soundWhoFor(kind) === "radio") return;
   if (state.active === key && !document.hidden && state.view === "chat") return;
   playSpec(soundSpec(kind));
 }
+// Draws the sound choice of each kind in the settings.
 function renderSoundSettings() {
   const box = $("sound-box");
   if (!box) return;
@@ -3161,10 +3300,12 @@ function renderSoundSettings() {
     if (store.get("soundfile-" + kind, "")) opts.push(["file:" + kind, "Your file"]);
     opts.push(["__file", "Choose an audio file…"]);
     for (const [v, n] of opts) sel.append(el("option", { value: v, textContent: n, selected: v === cur }));
+    // Stores the chosen sound and plays it, or asks for a file.
     sel.onchange = () => {
       if (sel.value === "__file") { pickSoundFile(kind); return; }
       store.set("sound-" + kind, sel.value); playSpec(soundSpec(kind));
     };
+    // Plays the kind's sound.
     const test = el("button", { textContent: "▶", title: "Play", onclick: () => playSpec(soundSpec(kind)) });
     box.append(el("label", { className: "snd" }, el("span", { textContent: label }), sel, test));
   }
@@ -3178,8 +3319,11 @@ const TN_SPEEDS = [["Slow", 250], ["Normal", 160], ["Fast", 100]];
 const TN_KINDS = [["Direct message", "Someone writes to you"], ["You are mentioned", "Your name in a chat"], ["Private group", ""], ["Channel", "Public and shared channels"],
   ["Sensor alarm", "From your own sensors"], ["Official warning", "Severe alerts"], ["Are you OK?", "A check-in is waiting"], ["MeshCore message", "The other network"]];
 const TN = { tones: new Map(), next: new Map(), kinds: null, cur: null, draft: null, page: 0, importOpen: false, importText: "", clearArmed: false, saving: false, playing: null, audio: null, nodes: [], on: "here" };
+// Total length of a tune in milliseconds.
 const tnTotal = notes => notes.reduce((a, n) => a + n[1], 0);
+// A tune as wire bytes.
 const tnBytes = notes => notes.flatMap(([p, ms]) => u16((p & 127) | Math.floor(ms / 10) << 7));
+// Wire bytes back to notes.
 const tnNotes = b => { const out = []; for (let i = 0; i + 1 < b.length; i += 2) { const n = b[i] | b[i + 1] << 8; out.push([n & 127, (n >> 7) * 10]); } return out; };
 // The squares of a tune, or null if the simple grid cannot show it exactly.
 function tnToGrid(notes) {
@@ -3229,7 +3373,9 @@ function tnRtttl(text) {
 }
 // A MIDI file: the highest note sounding at each moment, the drum channel left out.
 function tnMidi(b) {
+  // The big-endian number of n bytes at offset o.
   const word = (o, n) => { let v = 0; for (let i = 0; i < n; i++) v = v * 256 + (b[o + i] || 0); return v; };
+  // The 4-character chunk tag at offset o.
   const tag = o => String.fromCharCode(...b.slice(o, o + 4));
   if (tag(0) !== "MThd") return null;
   const division = word(12, 2);
@@ -3240,6 +3386,7 @@ function tnMidi(b) {
     let o = at + 8, tick = 0, status = 0;
     at = end;
     if (!track) continue;
+    // Reads a MIDI variable-length number and advances o.
     const vlq = () => { let v = 0, c; do { c = b[o++]; v = v * 128 + (c & 127); } while (c & 128 && o < end); return v; };
     while (o < end) {
       tick += vlq();
@@ -3282,9 +3429,11 @@ function tnName(name) {
   return s;
 }
 
+// Asks the connected radio for its tones.
 function tnAsk() { if (transport && !state.target) transport.send(Cmd.getTones()); }
 // Lets the radio with the buzzer ring for something only this app knows of (the host and the node ring for the rest).
 function tnRing(kind) { if (transport && !state.target && TN.kinds) transport.send(Cmd.playTone(kind, [])); }
+// Takes tone and tone-kind events from the radio and redraws.
 function tnOnEvent(ev) {
   if (ev.type === "tone") { TN.next.set(ev.id, { id: ev.id, name: ev.name, notes: tnNotes(ev.notes) }); return; }
   const first = !TN.kinds;
@@ -3296,10 +3445,13 @@ function tnOnEvent(ev) {
   if (first) tnShowEntry();
   if (state.view === "tones" || (first && state.view === "notifs")) renderChat();
 }
+// Shows the tones button when the radio has tones.
 function tnShowEntry() { const b = $("btn-tones"); b.hidden = !TN.kinds; b.disabled = !TN.kinds; }
+// Forgets the radio's tones.
 function tnReset() { TN.tones = new Map(); TN.next = new Map(); TN.kinds = null; TN.cur = null; TN.draft = null; tnStop(); tnShowEntry(); }
 
 // ---------- listening on this computer ----------
+// Stops what this computer is playing.
 function tnStop() { for (const o of TN.nodes) { try { o.stop(); } catch {} } TN.nodes = []; TN.playing = null; }
 // quiet: only move the progress bar (the radio is the one sounding).
 function tnPlay(notes, key, quiet) {
@@ -3320,6 +3472,7 @@ function tnPlay(notes, key, quiet) {
     }
   } catch { /* no sound on this computer */ }
 }
+// Milliseconds as seconds with one decimal.
 const tnSecs = ms => (ms / 1000).toFixed(1);
 // Moves the progress bars and lights the column being played.
 function tnTick() {
@@ -3345,15 +3498,22 @@ function tnTick() {
 }
 
 // ---------- the page ----------
+// True on a narrow window, where the grid is paged.
 const tnNarrow = () => window.innerWidth < 700;
+// Opens a tune in the editor.
 function tnStart(cur, name, notes) {
   TN.cur = cur; TN.page = 0; TN.clearArmed = false;
   TN.draft = { name, grid: tnToGrid(notes), imported: notes.map(n => [...n]) };
 }
+// Opens a tone from the radio's list in the editor.
 function tnOpen(id) { const x = TN.tones.get(id); if (x) tnStart(id, x.name, x.notes); }
+// The notes of the draft: from the grid, or the imported ones.
 const tnDraftNotes = () => TN.draft.grid ? tnFromCells(TN.draft.grid.cells, TN.draft.grid.step) : TN.draft.imported;
+// Number of grid squares that fit in the longest tune.
 const tnSteps = () => Math.floor(TN_MAXMS / TN.draft.grid.step);
+// Sends a command to the node when connected.
 function tnSend(c) { transport?.send(c); }
+// Saves the draft in its own slot or a free one on the radio.
 function tnSave() {
   const notes = tnDraftNotes();
   if (!notes.length) return log("Tap at least one square first");
@@ -3365,12 +3525,14 @@ function tnSave() {
   TN.cur = id; TN.saving = true;
   tnSend(Cmd.setTone(id - TN_OWN, tnName(TN.draft.name), tnBytes(notes)));
 }
+// Deletes a tone on the radio and asks for the list again.
 function tnDelete(id) {
   if (TN.cur === id) { TN.cur = null; TN.draft = null; }
   TN.tones.delete(id);
   tnSend(Cmd.setTone(id - TN_OWN, "", []));
   setTimeout(tnAsk, 300);
 }
+// Sets the tone of one kind or a group of kinds and plays it.
 function tnChoose(kind, id) {
   const group = Array.isArray(kind) ? kind : [kind]; kind = group[0];
   const kinds = [...TN.kinds]; group.forEach(k => { kinds[k] = id; }); TN.kinds = kinds;
@@ -3379,12 +3541,15 @@ function tnChoose(kind, id) {
   if (id) tnHear(TN.tones.get(id).notes, "ev:" + kind);
   renderChat();
 }
+// Opens an imported tune in the editor and plays it.
 function tnImport(found) {
   if (!found) return log("This is not ringtone text or a MIDI file");
   tnStart(null, tnName(found.name), found.notes); TN.importOpen = false; renderChat(); tnHear(found.notes, "draft");
 }
+// Lets the person pick a ringtone or MIDI file of at most 1 MB.
 function tnPickFile() {
   const inp = el("input", { type: "file", accept: ".mid,.midi,.rtttl,.txt,audio/midi,text/plain" });
+  // Reads the file as MIDI, else as ringtone text.
   inp.onchange = async () => {
     const f = inp.files[0];
     if (!f || f.size > 1024 * 1024) return f && log("The file is too large");
@@ -3395,9 +3560,11 @@ function tnPickFile() {
   inp.click();
 }
 
+// An empty progress bar.
 const tnMeter = () => el("div", { className: "tn-meter" }, el("i"));
 // An element whose progress bar and time the tune `key` moves.
 function tnProg(e, key, idle) { e.dataset.prog = key; e.dataset.idle = idle; return e; }
+// A label for a tune's time.
 const tnTime = text => el("span", { className: "tn-time", textContent: text });
 // Every play button sounds where the "Play on" switch says: on this computer or on the radio.
 function tnHear(notes, key) {
@@ -3405,15 +3572,19 @@ function tnHear(notes, key) {
   if (radio) tnSend(Cmd.playTone(TN_NOTES, tnBytes(notes)));
   tnPlay(notes, key, radio);
 }
+// Stops the sound here and on the radio.
 function tnHush() { if (TN.on === "radio" && TN.playing) tnSend(Cmd.playTone(TN_NOTES, [])); tnStop(); }
+// The card with the choice between this computer and the radio.
 function tnWhereCard() {
   TN.on = store.get("tn-on", "here");
   const seg = el("div", { className: "seg", role: "group", "aria-label": "Play on" });
+  // Switches where tones are played.
   for (const [v, text] of [["here", "This computer"], ["radio", "The radio"]]) seg.append(el("button", { type: "button", textContent: text, "aria-pressed": String(TN.on === v), onclick: () => { tnHush(); TN.on = v; store.set("tn-on", v); renderChat(); } }));
   return el("div", { className: "card" }, el("div", { className: "snd" }, el("span", { textContent: "Play on" }), seg));
 }
 // The name as shown: built-in names and the default names are translated, the person's own are left as typed.
 const tnShown = x => x.id < TN_OWN || x.name === "My tone" || x.name === "My tune" ? t(x.name) : x.name;
+// A small play button for a tune.
 function tnPlayButton(notes, key) {
   const b = dbtn("▶", ev => { ev.stopPropagation(); tnHear(notes(), key); }, "", "Play");
   b.setAttribute("aria-label", "Play");
@@ -3421,14 +3592,17 @@ function tnPlayButton(notes, key) {
 }
 // Shows the list, or one tone or the import box in its place.
 function tnShow(change) { change(); renderChat(); $("messages").scrollTop = 0; document.querySelector("#messages .scrolly")?.scrollTo(0, 0); }
+// The card that chooses which tone each event plays.
 function tnKindsCard() {
   const card = el("div", { className: "card" }, el("h4", { textContent: "Which tone plays when" }));
   // Simple view: four groups (the first kind of a group shows its tone and a change sets all of them); Advanced: the eight kinds.
   const adv = advancedView();
   const rows = adv ? TN_KINDS.map(([label, hint], kind) => [label, hint, [kind]]) : [["People", "", [0, 1]], ["Groups", "", [2, 3]], ["Alarms", "", [4, 5, 6]], ["MeshCore", "The other network", [7]]];
+  // One row per kind or group, with its tone list and a play button.
   rows.forEach(([label, hint, group]) => {
     const kind = group[0];
     const id = TN.kinds[kind];
+    // Sets the chosen tone.
     const sel = el("select", { "aria-label": label, onchange: e => tnChoose(group, +e.target.value) });
     sel.append(el("option", { value: 0, textContent: "Silent", selected: !id }));
     for (const x of TN.tones.values()) sel.append(el("option", { value: x.id, textContent: tnShown(x), selected: x.id === id, translate: false }));
@@ -3437,10 +3611,12 @@ function tnKindsCard() {
   });
   return card;
 }
+// The card listing the built-in and own tones.
 function tnTonesCard() {
   const own = [...TN.tones.values()].filter(x => x.id >= TN_OWN).length;
   const card = el("div", { className: "card" }, el("h4", { textContent: "Tones" }));
   for (const x of TN.tones.values()) {
+    // Opens the tone in the editor.
     const len = tnSecs(tnTotal(x.notes)) + " s", open = () => tnShow(() => { tnOpen(x.id); TN.draft.name = tnShown(x); });
     card.append(tnProg(el("div", { className: "snd tn-row pick", onclick: open }, el("span", { textContent: tnShown(x), translate: false }),
       el("small", { className: "muted", textContent: x.id < TN_OWN ? "Built in" : "Own" }), tnTime(len),
@@ -3452,6 +3628,7 @@ function tnTonesCard() {
     el("p", { className: "hint", textContent: own + " of " + TN_SLOTS + " own places used. Tones are kept on the radio, so phone and computer show the same list. A double click on the radio's button mutes it; one press stops a tone." }));
   return card;
 }
+// The grid of squares for a range of columns.
 function tnGrid(from, count) {
   const c = TN.draft.grid.cells, g = el("div", { className: "tn-grid" });
   g.style.gridTemplateColumns = "repeat(" + count + ", minmax(0, 1fr))";
@@ -3459,6 +3636,7 @@ function tnGrid(from, count) {
     const on = c[i] === p;
     const b = el("button", { type: "button", disabled: i >= tnSteps(), "aria-label": "Step " + (i + 1), "aria-pressed": String(on), "data-col": i,
       className: (on ? "lit" : "") + (on && c[i - 1] === p ? " joinl" : "") + (on && c[i + 1] === p ? " joinr" : "") + (i % TN_PAGE === 0 && i ? " bar8" : "") }, el("i"));
+    // Switches a square on or off and plays the note.
     b.onclick = () => {
       // One square in each column: the radio plays one note at a time.
       while (c.length <= i) c.push(0);
@@ -3470,18 +3648,23 @@ function tnGrid(from, count) {
   }
   return g;
 }
+// The card for pasting ringtone text or opening a file.
 function tnImportCard() {
+  // Keeps the typed text.
   const area = el("textarea", { rows: 4, value: TN.importText, placeholder: "Paste ringtone text here", oninput: e => TN.importText = e.target.value });
   return el("div", { className: "card" }, el("h4", { textContent: "Bring in a tune" }), area,
     el("div", { className: "btnrow" }, dbtn("Use this text", () => tnImport(tnRtttl(TN.importText)), "primary"), dbtn("Open a file", tnPickFile)),
     el("p", { className: "hint", textContent: "Ringtone text or a MIDI file. MP3 and WAV cannot be used: the radio's beeper plays one note at a time." }));
 }
+// The tone editor card: name, speed, grid and buttons.
 function tnEditorCard() {
   const d = TN.draft, own = TN.cur >= TN_OWN;
   const card = el("div", { className: "card" }, el("h4", { textContent: own ? "Change tone" : TN.cur ? "Built in" : "New tone" }));
   if (TN.cur && !own) card.append(el("p", { className: "cardnote", textContent: "A built-in tone cannot be changed. Save makes your own copy." }));
   card.append(el("label", { className: "snd" }, el("span", { textContent: "Name" }),
+    // Takes the new name.
     el("input", { value: d.name, maxLength: 16, translate: false, onchange: e => { d.name = tnName(e.target.value); renderChat(); } })));
+  // A progress bar for the draft.
   const prog = idle => tnProg(el("div", { className: "tn-prog" }, tnMeter(), tnTime(idle)), "draft", idle);
   const quiet = el("div", { className: "tn-quiet" });
   if (!d.grid) {
@@ -3491,6 +3674,7 @@ function tnEditorCard() {
     const narrow = tnNarrow(), steps = tnSteps(), pages = Math.ceil(steps / TN_PAGE);
     TN.page = Math.min(TN.page, pages - 1);
     const speeds = el("div", { className: "seg" });
+    // Changes the grid speed, refusing a tune over 5 seconds.
     for (const [label, s] of TN_SPEEDS) speeds.append(el("button", { type: "button", textContent: label, "aria-pressed": String(d.grid.step === s), onclick: () => {
       let n = d.grid.cells.length; while (n && !d.grid.cells[n - 1]) n--;
       if (n * s > TN_MAXMS) return log("Too long for this speed: a tune can be 5 seconds");
@@ -3499,6 +3683,7 @@ function tnEditorCard() {
     const time = tnSecs(tnTotal(tnDraftNotes())) + " of 5.0 s";
     card.append(el("div", {}, speeds), el("div", { className: "tn-hl", textContent: "High" }), narrow ? tnGrid(TN.page * TN_PAGE, TN_PAGE) : tnGrid(0, steps), el("div", { className: "tn-hl", textContent: "Low" }));
     if (narrow) {
+      // A handler that turns the grid page.
       const turn = step => () => { TN.page += step; renderChat(); };
       const prev = dbtn("◀", turn(-1)), next = dbtn("▶", turn(1));
       prev.disabled = TN.page === 0; next.disabled = TN.page >= pages - 1;
@@ -3514,6 +3699,7 @@ function tnEditorCard() {
     el("p", { className: "hint", textContent: "The radio sounds thinner than this computer, and some notes are louder than others. Play it on the radio before you save." }));
   return card;
 }
+// Draws the Radio tones page.
 function renderTones(box) {
   if (!TN.kinds) { setPage(box, "Radio tones", "", el("div", { className: "card" }, el("p", { className: "cardnote", textContent: "Connect a radio with a beeper (RAK WisMesh Tag) to choose its tones." }))); return; }
   if (TN.draft || TN.importOpen) {
@@ -3523,13 +3709,16 @@ function renderTones(box) {
   tnTick();
 }
 
+// Lets the person pick a sound file of at most 400 KB for a kind.
 function pickSoundFile(kind, page) {
   const inp = el("input", { type: "file", accept: "audio/*" });
+  // Reads the chosen file.
   inp.onchange = () => {
     const f = inp.files[0];
     if (!f) return;
     if (f.size > 400 * 1024) { log("The sound file is too large (max 400 KB)"); return; }
     const r = new FileReader();
+    // Stores the file as a data URL and selects it.
     r.onload = () => { store.set("soundfile-" + kind, r.result); store.set("sound-" + kind, "file:" + kind); renderSoundSettings(); if (page) renderChat(); playSpec("file:" + kind); };
     r.readAsDataURL(f);
   };
@@ -3548,11 +3737,13 @@ function notifyMention(key, title, text) {
   pwaShow(key, title + " · mentioned you", text);
 }
 
+// The message list of a chat, created empty when missing.
 function conv(key) {
   if (!state.convs.has(key)) state.convs.set(key, []);
   return state.convs.get(key);
 }
 
+// Adds a message to a chat, counts it unread when not open and redraws.
 function addMessage(key, msg) {
   conv(key).push(msg);
   if (state.active !== key) state.unread.set(key, (state.unread.get(key) || 0) + 1);
@@ -3563,6 +3754,7 @@ function addMessage(key, msg) {
 
 // ---------- views ----------
 
+// The letter shown in a chat's round mark.
 const initialOf = name => isUnnamedName(name) ? "?" : ((String(name).replace(/^~/, "").match(/[\p{L}\p{N}]/u) || ["?"])[0]).toUpperCase();
 
 // One row of the chat list. Må:rse chats and MeshCore conversations look the same;
@@ -3594,20 +3786,24 @@ function listRow({ glyph, title, sub, time, badge, mc, tag, active, onClick, ctx
     for (const [icon, label, fn] of actions) {
       const b = el("button", { type: "button", title: label, ariaLabel: label });
       b.innerHTML = `<svg class="i s"><use href="#${icon}"/></svg>`;
+      // Runs a row's hover action without opening the row.
       b.onclick = e => { e.stopPropagation(); fn(); };
       h.append(b);
     }
     d.append(h);
   }
   d.onclick = onClick;
+  // Enter opens the row.
   d.onkeydown = e => { if (e.key === "Enter") onClick(); };
   return d;
 }
+// A section heading in the chat list.
 const sectHead = (text, cls = "", extra = "") => el("div", { className: "sect " + cls }, text, extra ? el("small", { textContent: extra }) : "");
 
 // ---------- channel areas (scopes): who gets a channel's messages, and which area a received message was sent to ----------
 // One set of names for Må:rse and MeshCore; shown translated, any other name as typed.
 const AREA_NAMES = [["dk", "Denmark"], ["nordjylland", "North Jutland"], ["midtjylland", "Central Jutland"], ["syddanmark", "Southern Denmark"], ["sjaelland", "Zealand"], ["hovedstaden", "Capital Region"]];
+// The shown name of an area.
 const areaLabel = name => { const hit = AREA_NAMES.find(a => a[0] === name); return hit ? t(hit[1]) : name; };
 // region-id:begin (tools/region_id_test.mjs runs this function against maarse-core/tests/region_vectors.json)
 function regionId(name) {
@@ -3631,10 +3827,13 @@ function knownAreas() {
   for (const n of String(state.regions?.names || "").split(",")) if (n.trim()) names.add(n.trim().toLowerCase());
   return names;
 }
+// The known area name with this region ID, or null.
 function areaOfId(id) { for (const n of knownAreas()) if (regionId(n) === id) return n; return null; }
 // An area key: "" no area, "?" an area we cannot name, else the name. Our own messages have none (null: not counted, never hidden).
 function msgAreaKey(m) { return m.mine ? null : !m.region ? "" : areaOfId(m.region) || "?"; }
+// The area of a MeshCore message; null for our own.
 function mcMsgAreaKey(m) { return m.mine ? null : m.scope || ""; }
+// The text shown for an area key.
 const areaText = key => !key ? "" : key === "?" ? t("Other area") : areaLabel(key);
 // MeshCore: the area of a conversation (public, or a joined channel), from the newest answers.
 function mcScopeOf(o) {
@@ -3650,18 +3849,26 @@ function mcScopeOf(o) {
 function areaChip(mcMode, current, pick) {
   const b = el("button", { type: "button", className: "areachip" + (mcMode ? " mc" : ""), title: t("Who gets your messages?"), ariaLabel: t("Area") + ": " + (current ? areaLabel(current) : t("Everywhere")) });
   b.append(t("Area") + ": ", el("b", { textContent: current ? areaLabel(current) : t("Everywhere"), translate: false }));
+  // Opens the area chooser.
   b.onclick = () => areaSheet(mcMode, current, pick);
   return b;
 }
+// A dialog to choose who gets the channel's messages: everywhere, an area or a typed name.
 function areaSheet(mcMode, current, pick) {
   const sc = el("div", { className: "scrim", style: "z-index:90", role: "presentation" }), d = el("div", { className: "dlg" + (mcMode ? " mc" : ""), role: "dialog", "aria-modal": "true", "aria-label": t("Who gets your messages?") });
+  // Removes the dialog.
   const close = () => { sc.remove(); document.removeEventListener("keydown", key, true); };
+  // Escape closes it.
   const key = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
   document.addEventListener("keydown", key, true);
+  // A tap outside closes it.
   sc.onclick = e => { if (e.target === sc) close(); };
+  // Closes and reports a changed area.
   const choose = area => { close(); if (area !== current) pick(area); };
+  // One choice button.
   const opt = (name, area) => { const b = el("button", { type: "button", className: "areaopt ghost" + (area === current ? " on" : "") }, el("span", { textContent: name, translate: false }), el("span", { textContent: area === current ? "✓" : "" })); b.onclick = () => choose(area); return b; };
   const pos = wdHere(), mine = pos ? regionOfPlace(pos.lat, pos.lon) : null;
+  // Adds a note line under a choice.
   const noted = (b, note) => { b.firstChild.append(el("small", { className: "muted", style: "display:block", textContent: note })); return b; };
   const list = [noted(opt(t("Everywhere"), ""), t("All repeaters pass it on"))];
   if (mine) list.push(opt(t("Your area: {0}", areaLabel(mine)), mine));
@@ -3672,12 +3879,14 @@ function areaSheet(mcMode, current, pick) {
   const typed = el("input", { placeholder: t("Other area name"), ariaLabel: t("Other area name"), maxLength: 24 });
   const err = el("p", { className: "hint", style: "margin:0;color:var(--bad, #c0392b)", textContent: "" });
   const set = el("button", { type: "button", textContent: "Save", className: "primary" });
+  // Checks the typed area name and picks it.
   const submit = () => {
     const v = typed.value.trim().toLowerCase().replace(/^#/, "");
     if (!/^[a-z0-9-]{1,24}$/.test(v)) { err.textContent = t("Use up to 24 letters, digits or -."); return; }
     choose(v);
   };
   set.onclick = submit;
+  // Enter submits the typed name.
   typed.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); submit(); } };
   const x = el("button", { textContent: "Close", type: "button" }); x.onclick = close;
   d.append(el("h3", { textContent: t("Who gets your messages?") }), ...list,
@@ -3695,22 +3904,27 @@ function areaFilterOf(chatKey, keys) {
   const present = areaFilterSet(keys);
   return present.has(pick) ? pick : "all";
 }
+// The different areas in a list of keys.
 function areaFilterSet(keys) {
   const present = new Set();
   for (const k of keys) { if (k === null || k === undefined) continue; present.add(k === "" ? "none" : k === "?" ? "other" : k); }
   return present;
 }
+// True when a message with this area key passes the filter.
 function areaMatches(pick, key) {
   if (pick === "all" || key === null || key === undefined) return true;
   return pick === "none" ? key === "" : pick === "other" ? key === "?" : key === pick;
 }
+// The filter buttons above a chat; null with fewer than two areas.
 function areaFilterBar(chatKey, keys, after) {
   const present = areaFilterSet(keys);
   if (present.size < 2) return null;
   const pick = areaFilterOf(chatKey, keys);
   const bar = el("div", { className: "areafilter" + (chatKey.startsWith("mc:") ? " mc" : ""), role: "group", ariaLabel: t("Area") });
+  // One filter button.
   const chip = (id, text) => {
     const b = el("button", { type: "button", className: "ghost" + (pick === id ? " on" : ""), textContent: text, ariaPressed: String(pick === id) });
+    // Stores the chosen filter and redraws.
     b.onclick = () => { const all = store.get("area-filter", {}); all[chatKey] = id; store.set("area-filter", all); (after || renderChat)(); };
     return b;
   };
@@ -3721,11 +3935,14 @@ function areaFilterBar(chatKey, keys, after) {
   return bar;
 }
 
+// Opens a chat (a device address becomes its person) and marks it read.
 function openChat(key) {
   if (key.startsWith("dm:")) key = "dm:" + peerAddr(key.slice(3));
   markTab("chats"); setView("chat"); state.active = key; state.unread.delete(key); mentioned.delete(key); histMarkRead(key); renderSide(); renderChat();
 }
+// Marks a chat read without opening it.
 function markChatRead(key) { state.unread.delete(key); mentioned.delete(key); histMarkRead(key); renderSide(); }
+// Asks, then deletes a chat here and from the node's history.
 async function askDeleteChat(key) {
   const addr = key.slice(3), ch = key.startsWith("ch:"), name = ch ? state.channels.get(addr) : label(addr);
   if (!await askConfirm(`Delete the chat with ${name}?
@@ -3742,6 +3959,7 @@ function chatListTime(m) {
   const ts = m.ts || (m.sentAt ? Math.floor(m.sentAt / 1000) : 0);
   return ts ? mcListTime(ts) : (m.time || "");
 }
+// The chat list row of a Må:rse conversation.
 function convRow(key, name, title, unheard) {
   const ch = key.startsWith("ch:"), u = state.unread.get(key);
   const group = ch && isGroup(key.slice(3));
@@ -3753,6 +3971,7 @@ function convRow(key, name, title, unheard) {
   const area = ch ? state.chAreas.get(key.slice(3)) : "";
   const sw = last?.mine ? statusWords(last.status, ch, last.sentAt, group) : null;
   return listRow({ lock: group, mark: sw && statusMark(sw), glyph: ch ? "#" : initialOf(name), title: name + (area ? " · " + areaLabel(area) : ""), sub: (typeof lastLine === "function" ? lastLine(key) : "") || (unheard ? t("Not heard yet") : ""), time: chatListTime(last),
+    // Opens the chat.
     badge: u ? (mentioned.has(key) ? "@ " : "") + u : "", active: state.active === key && state.view === "chat", titleAttr: title, onClick: () => openChat(key), ctx: "chat:" + key, actions,
     pinned: chatPinIndex(key) >= 0, muted: chatMuted(key) });
 }
@@ -3764,6 +3983,7 @@ function deleteMessage(key, m) {
   if (hist.on && m.ts) histDeleteMsg(key, m);
   renderSide(); renderChat();
 }
+// Removes a chat from the list and remembers when it was deleted.
 function forgetChat(key) {
   hiddenChats[key] = Math.floor(Date.now() / 1000); store.set("hiddenChats", hiddenChats);
   state.convs.delete(key); state.unread.delete(key);
@@ -3796,6 +4016,7 @@ function mergeDeviceChats() {
     if (state.active === key) state.active = to;
   }
 }
+// Rebuilds the chat list, the people search results and the unread badge.
 function renderSide() {
   mergeDeviceChats();
   const ch = $("channels"); ch.replaceChildren();
@@ -3807,6 +4028,7 @@ function renderSide() {
     ...[...state.convs.keys()].filter(k => k.startsWith("dm:") && state.convs.get(k).length).map(k => k.slice(3)),
     ...(state.active?.startsWith("dm:") ? [state.active.slice(3)] : [])]);
   for (const addr of [...all]) if (chatHidden("dm:" + addr) && state.active !== "dm:" + addr) all.delete(addr);
+  // The time of a chat's newest message.
   const when = key => { const m = (state.convs.get(key) || []).slice(-1)[0]; return m ? (m.ts ? m.ts * 1000 : m.sentAt || 0) : 0; };
   const items = [];
   for (const [addr, name] of state.channels) if (chatVisible("ch:" + addr)) items.push({ key: "ch:" + addr, name, title: addr, t: when("ch:" + addr) });
@@ -3824,6 +4046,7 @@ function renderSide() {
       .sort((a, b) => isUnnamedName(a.name) - isUnnamedName(b.name)).slice(0, 8);
     if (ppl.length) {
       ct.append(sectHead("People"));
+      // Starts a message to this person.
       for (const r of ppl) ct.appendChild(listRow({ glyph: initialOf(r.name), title: listName(r.name).title, sub: [reachText(r.id), listName(r.name).code].filter(Boolean).join(" · "), onClick: () => messageNode(r), ctx: "node:" + r.id }));
     }
   }
@@ -3832,6 +4055,7 @@ function renderSide() {
     if (none) {
       const e = el("div", { className: "chats-empty" }, el("b", { textContent: "No conversations yet" }),
         el("p", { className: "hint", textContent: transport ? "Start a chat with someone, or join #public." : "Connect to your device to start." }));
+      // Opens the new chat dialog.
       if (transport) { const b = el("button", { className: "primary", type: "button", textContent: "Start a chat" }); b.onclick = () => openNewChat(); e.append(b); }
       ct.appendChild(e);
     } else ct.appendChild(el("div", { className: "hint", textContent: "Nothing matches this filter." }));
@@ -3841,6 +4065,7 @@ function renderSide() {
   pwaTitle();
 }
 
+// Redraws the content area for the current view.
 function renderChat() {
   // The Wardriving page keeps its fields while news arrives: once built it is only refreshed.
   if (state.view === "wardriving" && $("wd-page")) return wdRefresh();
@@ -3858,8 +4083,10 @@ function renderChat() {
 // screen the old elements are put back (so nothing blinks, scrolls or loses focus); and a page whose text field is being
 // typed in is not replaced at all until the field is left.
 const GUARDED_VIEWS = new Set(["status", "network", "diag", "sharepages", "shareapp", "batch", "repeaters", "repeater", "node", "announces", "activity", "connections", "computer", "radio", "mcgateway", "profile"]);
+// True for an element the person types or chooses in.
 const guardTextField = e => !!e && (e.tagName === "TEXTAREA" || e.tagName === "SELECT" || e.isContentEditable || (e.tagName === "INPUT" && !/^(checkbox|radio|button|submit|file|range|color)$/.test(e.type)));
 var guardLast = "";
+// Starts an off-screen redraw of a guarded view; null when the page is drawn directly.
 function guardBegin() {
   const box = $("messages"), again = guardLast === state.view;
   guardLast = state.view;
@@ -3882,6 +4109,7 @@ function ghostShown(ghost) {
   }
   return c.innerHTML;
 }
+// Puts the off-screen page on screen when it differs, keeping the field being typed in; waits for the field to be left after a timed redraw.
 function guardEnd(k) {
   if (!k) return;
   GHOST = null;
@@ -3895,6 +4123,7 @@ function guardEnd(k) {
   // The field being typed in stays the same element (same text, caret and focus); the new page gets it in place of its copy.
   let sel = null;
   if (k.focus) {
+    // The form fields of a page.
     const fields = box => [...box.querySelectorAll("input,textarea,select")].filter(guardTextField);
     const i = fields(k.box).indexOf(k.focus), twin = i < 0 ? null : fields(k.ghost)[i];
     if (twin && twin.tagName === k.focus.tagName && twin.type === k.focus.type) { sel = [k.focus.selectionStart, k.focus.selectionEnd]; twin.replaceWith(k.focus); }
@@ -3903,6 +4132,7 @@ function guardEnd(k) {
   k.box.replaceChildren(...k.ghost.childNodes);
   if (sel && k.focus.isConnected) { try { k.focus.focus({ preventScroll: true }); if (sel[0] != null) k.focus.setSelectionRange(sel[0], sel[1]); } catch {} }
 }
+// Draws the content area: another view, or the open conversation with its bubbles.
 function renderChatInner() {
   draftSync();
   const key = state.active, box = $("messages");
@@ -3984,6 +4214,7 @@ function renderChatInner() {
     const invited = new Set(gm.games.filter(g => g.peer === addr && g.status === "invited").map(g => g.name));
     const keep = new Set(), runs = [];
     let run = [], runDay = "";
+    // Ends a run of game events and keeps its newest one visible.
     const flush = () => { if (run.length) { runs.push(run); keep.add(run[run.length - 1]); } run = []; };
     for (let i = msgs.length - 1; i >= 0; i--) {
       if (hiddenMoves.has(i) || !isGameText(msgs[i].text)) continue;
@@ -4006,6 +4237,7 @@ function renderChatInner() {
     const head = groupOf.get(i), foldKey = key + "#" + head, foldIsOpen = head !== undefined && gm.foldOpen.has(foldKey);
     if (head !== undefined && head !== i && !foldIsOpen) continue;
     if (m.ts) { const day = mcDayName(m.ts); if (day !== lastDay) { box.appendChild(el("div", { className: "day", textContent: day })); lastDay = day; prevRun = null; } }
+    // Folds or opens a run of game events.
     if (head === i) box.appendChild(el("button", { type: "button", className: "gm-event gm-fold", textContent: t(foldIsOpen ? "Hide {0} game events" : "{0} game events", groupSize.get(i)), translate: false, onclick: () => { if (foldIsOpen) gm.foldOpen.delete(foldKey); else gm.foldOpen.add(foldKey); renderChat(); } }));
     if (kind === "dm" && isGameText(m.text)) { box.appendChild(gmEventLine(m, addr)); continue; }
     const d = document.createElement("div");
@@ -4020,6 +4252,7 @@ function renderChatInner() {
       // Tap the name to mention them (@name); writing to them directly is under the message details.
       const who = el("a", { href: "#", textContent: label(m.from), title: "Mention " + label(m.from) });
       who.setAttribute("translate", "no");
+      // Puts a mention of the sender in the message field.
       who.onclick = (e) => { e.preventDefault(); const name = mentionName(m.from); if (name) insertMention($("text"), name); };
       if (ownAccount(m.from)) f.append(el("span", { textContent: label(m.from), translate: false })); else f.append(who);
       d.appendChild(f);
@@ -4031,12 +4264,15 @@ function renderChatInner() {
       img.style.cursor = "zoom-in"; img.title = "Show full size";
       // Small pictures (grey or dots, sent over LoRa) are shown larger, with
       // dots kept sharp instead of blurred.
+      // Shows a small picture larger.
       img.onload = () => { if (img.naturalWidth <= 256) { img.style.width = Math.min(img.naturalWidth * 2, 320) + "px"; if (m.mime === "image/png") img.style.imageRendering = "pixelated"; } };
+      // Opens the picture full size.
       img.onclick = () => showImage(m.url, m.name || "picture");
       d.appendChild(img);
     } else if (m.url) {
       if (m.mime === XP_MSR_MIME || /\.msr$/i.test(m.name || "")) {
         const v = document.createElement("button"); v.className = "sm"; v.textContent = "📈 View scan";
+        // Opens a received spectrum recording.
         v.onclick = () => xpOpenFromUrl(m.url, (m.name || "Spectrum").replace(/\.msr$/i, ""));
         d.appendChild(v);
       }
@@ -4060,6 +4296,7 @@ function renderChatInner() {
     meta.textContent = m.ts ? mcClock(m.ts) : m.time;
     // Hop and area chips are shown under the message details, not on the bubble.
     // Traffic shown (Settings > Traffic and debugging): your own messages get a Route button that opens their journey.
+    // Shows how the message travelled.
     if (trShown() && m.mine && (m.msgId || m.req !== undefined)) meta.append(el("button", { className: "sm tr-route", textContent: "Route", title: "Show how this message travelled", onclick: ev => { ev.stopPropagation(); trOpenMessage(m); } }));
     if (m.unproven) meta.append(el("span", { className: "area", textContent: " · " + t("not confirmed"), title: t("The sender's signature has not arrived yet: another member could have written this in their name.") }));
     // A route chip under messages from others: how far they came.
@@ -4078,7 +4315,9 @@ function renderChatInner() {
       ask.append(el("div", { className: "muted", textContent: "Someone you have not named wants to send you a file. Nothing is sent until you say yes." }));
       const yes = el("button", { type: "button", className: "sm primary", textContent: "Accept" });
       const no = el("button", { type: "button", className: "sm", textContent: "Decline" });
+      // Accepts the offered file.
       yes.onclick = () => { m.ask = false; m.text = `${m.name} (${Math.ceil(m.size / 1024)} KB) – receiving…`; transport.send(Cmd.acceptFile(m.fileId)); renderChat(); };
+      // Declines the offered file.
       no.onclick = () => { m.ask = false; transport.send(Cmd.cancelFile(m.fileId)); renderChat(); };
       ask.append(el("div", { className: "acts" }, yes, no));
       d.appendChild(ask);
@@ -4095,13 +4334,16 @@ function renderChatInner() {
         const yes = el("a", { href: "#", className: "del", textContent: "Yes" });
         const no = el("a", { href: "#", textContent: "No" });
         no.style.marginLeft = "8px";
+        // Stops the file transfer.
         yes.onclick = (ev) => { ev.preventDefault(); m.stopAsk = "stopping"; transport.send(Cmd.cancelFile(m.fileId)); renderChat(); };
+        // Keeps the transfer going.
         no.onclick = (ev) => { ev.preventDefault(); m.stopAsk = false; renderChat(); };
         ask.append(yes, no);
         meta.append(ask);
       } else {
         const stop = el("a", { href: "#", className: "del", textContent: what, title: what + " this file (the other side is told)" });
         stop.style.marginLeft = "8px";
+        // Asks before stopping.
         stop.onclick = (e) => { e.preventDefault(); m.stopAsk = true; renderChat(); };
         meta.append(stop);
       }
@@ -4110,14 +4352,17 @@ function renderChatInner() {
     if (words) d.appendChild(words);
     // Hover actions: copy the text, delete from this node's history.
     const mh = el("span", { className: "mh" });
+    // Copies the message text.
     if (m.text) { const cp = el("button", { type: "button", title: "Copy text" }); cp.innerHTML = '<svg class="i s"><use href="#i-copy"/></svg>'; cp.onclick = () => copyText(gmShown(m.text)); mh.append(cp); }
     if (hist.on && !m.url) {
       const del = el("button", { type: "button", className: "del", title: "Delete from your device's history (not from the other person)" }); del.innerHTML = '<svg class="i s"><use href="#i-trash"/></svg>';
+      // Deletes the message after a question.
       del.onclick = async () => { if (await askConfirm("Delete this message here and on your other screens?")) histDeleteMsg(state.active, m); };
       mh.append(del);
     }
     if (mh.children.length) d.appendChild(mh);
     // Click a message (not a button or link in it) to see how it travelled.
+    // Shows or hides the details of the clicked message.
     d.addEventListener("click", e => {
       if (e.target.closest("button, a, audio, img, input, .card") || String(getSelection())) return;
       state.detailMsg = state.detailMsg === m ? null : m; renderChat();
@@ -4147,7 +4392,9 @@ function routeRow(box, stops) {
     let open = false;
     const short = t("{0} stops", stops.length) + ": " + stops[0] + " › … › " + stops[stops.length - 1];
     const tog = el("button", { type: "button", className: "routeall", textContent: t("Show all") });
+    // Writes the short or the whole route.
     const paint = () => { val.textContent = (open ? full : short) + " "; tog.textContent = open ? t("Show less") : t("Show all"); val.append(tog); };
+    // Toggles the whole route.
     tog.onclick = e => { e.stopPropagation(); open = !open; paint(); };
     paint();
   }
@@ -4157,8 +4404,11 @@ function routeRow(box, stops) {
 // What a click on a message shows under it.
 function msgDetails(m, channel) {
   const box = el("div", { className: "msgdetails" }), i = m.info;
+  // Adds one label and value row.
   const row = (k, v) => box.append(el("div", {}, el("span", { className: "muted", textContent: k }), el("span", { textContent: v, translate: false })));
+  // Words for a hop count.
   const hopWords = n => hopPlain(n);
+  // A route as one line of names.
   const chain = (from, path, to) => [from, ...path.map(hopName), to].join(" › ");
   const at = m.ts ? mcListTime(m.ts) : m.sentAt ? mcListTime(Math.floor(m.sentAt / 1000)) : m.time || "";
   if (at) row(t(m.mine ? "Sent" : "Received"), at);
@@ -4168,6 +4418,7 @@ function msgDetails(m, channel) {
     if (m.hops !== undefined && (!i || i.via === 0)) row(t("Hops"), hopWords(m.hops));
     if (i && i.via === 0) row(t("Signal"), "SNR " + i.snr + " dB");
     if (channel) { const at = areaText(msgAreaKey(m)); if (at) row(t("Area"), at); }
+    // Opens a direct chat with the channel sender.
     if (channel && m.from && !ownAccount(m.from)) box.append(el("button", { type: "button", className: "sm", textContent: t("Write to {0} directly", label(m.from)), onclick: ev => { ev.stopPropagation(); if (!state.contacts.has(m.from)) state.contacts.set(m.from, { heard: true }); state.active = "dm:" + m.from; state.unread.delete(state.active); markTab("chats"); setView("chat"); renderSide(); renderChat(); } }));
   } else {
     const sw = statusWords(m.status, channel, m.sentAt, channel && isGroup(state.active.slice(3)));
@@ -4190,6 +4441,7 @@ function friendList() {
   if (acct.p?.person) all.add(acct.p.person);
   return [...all].filter(a => /^[0-9a-f]{32}$/.test(a) && a !== state.me).sort();
 }
+// Sends the friend list to the node when it changed, 14 addresses a frame.
 function sendFriends() {
   if (!transport || !state.me) return;
   const list = friendList(), sig = list.join();
@@ -4209,6 +4461,7 @@ function draftSync() {
   field.value = state.drafts.get(key) || "";
   field.dataset.key = key;
 }
+// Shows, enables and counts the message field and its buttons for the open chat.
 function updateComposer() {
   draftSync();
   // Own account: no composer, call, attach or voice, only the explanation (same as the Android app).
@@ -4234,6 +4487,7 @@ function shownConnName(tr) {
   if (tr instanceof WsTransport) { const a = remoteHost.get()?.addr; return a ? t("The computer at {0}", a) : window.INGRESS ? "Home Assistant" : t("This computer"); }
   return tr?.name || t("your device");
 }
+// Shows the connection state and enables the buttons that fit it.
 function setConnected(on, name) {
   $("dot").classList.toggle("on", on);
   const status = $("status");
@@ -4275,8 +4529,10 @@ function setConnected(on, name) {
 
 // ---------- events from the node ----------
 
+// The current time as hours and minutes.
 const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
+// Handles one decoded event from the node: state, chats, notifications, files and redraws.
 function onEvent(ev) {
   (state.seen ||= {})[ev.type] = Date.now();   // when each kind of answer last came (the setup guide checks the read-back against it)
   if (ev.type === "sweep") { xpOnSweep(ev); return; }
@@ -4637,6 +4893,7 @@ function onEvent(ev) {
 // ---------- scan nearby: who answers now, and how well they hear us ----------
 const scanNearby = { scanning: false, hits: [], note: "", replied: false, timers: [] };
 const SCAN_ROLES = { 1: "Repeater", 2: "Relay", 3: "Anchor" };
+// The word for a scanned node's role.
 const scanRole = r => advancedView() ? (SCAN_ROLES[r] || "Node") : ({ 1: "Repeater", 2: "Helper", 3: "Main repeater" })[r] || "Radio";
 // One line per node, those that heard us first and best, then the others by how well we hear them.
 function scanMerge(list, hit) {
@@ -4644,7 +4901,9 @@ function scanMerge(list, hit) {
   return [...list.filter(x => x.addr !== hit.addr), now]
     .sort((p, q) => (q.up != null) - (p.up != null) || (q.up ?? 0) - (p.up ?? 0) || q.snr - p.snr);
 }
+// Redraws the views that show the scan.
 function scanRepaint() { if (state.view === "network" || state.view === "diag" || state.view === "node") renderChat(); }
+// Asks the nodes in radio range to answer and arms the 3 s and 9 s timeouts.
 function scanStart() {
   scanNearby.timers.forEach(clearTimeout);
   Object.assign(scanNearby, { scanning: true, hits: [], note: "", replied: false });
@@ -4656,10 +4915,12 @@ function scanStart() {
   ];
   scanRepaint();
 }
+// The radio says whether it sent the scan.
 function scanOnStarted(sent) {
   scanNearby.replied = true;
   if (!sent) { scanNearby.note = "Not sent: the radio scanned a moment ago, or has no LoRa to ask over."; scanRepaint(); }
 }
+// Adds one answer to the list.
 function scanOnAnswer(ev) {
   scanNearby.hits = scanMerge(scanNearby.hits, { addr: ev.addr, role: ev.role, snr: ev.snr, up: ev.up, moving: ev.moving });
   scanRepaint();
@@ -4670,12 +4931,14 @@ function scanButton(cls = "primary") {
   b.disabled = scanNearby.scanning || !transport;
   return b;
 }
+// The card that lists who answered the scan, with the button to scan.
 function scanCard(withButton = true) {
   const card = el("div", { className: "card" });
   card.append(el("h4", {}, "Find radios and names"), el("p", { className: "cardnote", textContent: "Asks the repeaters and anchors in direct radio range to answer, and asks those without a name for it. Radios with older firmware do not answer." }));
   if (withButton) card.append(scanButton());
   if (scanNearby.note) card.append(el("p", { className: "cardnote", textContent: scanNearby.note }));
   // Unnamed ones last.
+  // The name of an answering node.
   const hitName = h => state.nodeInfo.has(h.addr) || state.contacts.has(h.addr) ? label(h.addr) : unnamedName(h.addr);
   for (const hit of [...scanNearby.hits].sort((p, q) => isUnnamedName(hitName(p)) - isUnnamedName(hitName(q)))) {
     const known = state.nodeInfo.has(hit.addr) || state.contacts.has(hit.addr);
@@ -4685,9 +4948,11 @@ function scanCard(withButton = true) {
     const { title, code } = listName(isUnnamedName(hitName(hit)) && hit.role >= 1 && hit.role <= 3 ? unnamedName(hit.addr, 1) : hitName(hit));
     if (code) words.push(code);
     const name = el("b", { textContent: title, translate: false, style: known ? "cursor:pointer" : "" });
+    // Opens the node's page.
     if (known) name.onclick = () => openNode(hit.addr);
     const ours = wdOwn().has(hit.addr);
     const leave = el("button", { type: "button", className: "sm", textContent: ours ? "Count in wardriving again" : "Mine: leave out of wardriving",
+      // Marks or unmarks the node as one's own for wardriving.
       onclick: () => { wdSetOwn(hit.addr, !ours); scanRepaint(); } });
     card.append(el("div", {}, name, el("div", { className: "cardnote", textContent: words.join(" · "), translate: false }), leave));
   }
@@ -4715,6 +4980,7 @@ const WD = {
 // 32 hex characters, for a point or a trip.
 const wdNewId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
 
+// Distance between two places in metres (haversine).
 function wdMetres(a, b) {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
@@ -4767,6 +5033,7 @@ function wdRecord(list, seen) {
 
 // Where we are: the radio's GPS, otherwise the device's position if it may stand in. Nothing older than 10 s.
 function wdPosition(radio, device, useDevice, now) {
+  // True when a position is at most 10 s old and not 0,0.
   const fresh = p => !!p && now - p.at <= WD.FRESH_POSITION_MS && !!(p.lat || p.lon);
   if (fresh(radio)) return { lat: radio.lat, lon: radio.lon, from: "radio", acc: null };
   if (useDevice && fresh(device)) return { lat: device.lat, lon: device.lon, from: "device", acc: Number.isFinite(device.acc) && device.acc >= 0 ? device.acc : null };
@@ -4795,6 +5062,7 @@ function wdCells(spots, radius) {
 // Strong from 0 dB up, medium down to -10 dB, then weak; silent when nothing answered.
 const wdQuality = snr => snr === null ? "silent" : snr >= 0 ? "strong" : snr >= -10 ? "medium" : "weak";
 // The route grows by one position when we have moved 15 m.
+// Adds a position to the route after a move of at least 15 m.
 function wdTrack(at) {
   if (!at) return;
   const last = wd.trail[wd.trail.length - 1], step = last ? wdMetres({ lat: last[1], lon: last[0] }, at) : 0;
@@ -4818,9 +5086,11 @@ function wdTripLine() {
 
 // ---- Coverage layers, from measurements only (the rules of Coverage.kt in the app). Grey is: asked, nothing answered.
 const COV_LAYERS = [["best", "Best signal"], ["repeater", "Which repeater"], ["up", "How they hear us"], ["dead", "Dead zones"], ["age", "Age"]];
+// The legend entries of a coverage layer.
 const covKeys = layer => layer === "age" ? [["today", "Today"], ["week", "This week"], ["month", "This month"], ["old", "Older"]]
   : layer === "best" || layer === "up" ? [["strong", advancedView() ? "Strong · 0 dB or more" : "Strong"], ["medium", advancedView() ? "Medium · 0 to -10 dB" : "Medium"], ["weak", advancedView() ? "Weak · below -10 dB" : "Weak"], ["none", "No coverage"]]
   : [["none", "No coverage"]];
+// A steady colour hue for a repeater, from its address.
 const covHue = node => { let h = 0; for (const c of node) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; };
 // [meas] holds {t, lat, lon, node, snr, snrUp}; snr null when nothing answered.
 function covCells(meas, layer, radius, now) {
@@ -4830,6 +5100,7 @@ function covCells(meas, layer, radius, now) {
     let f = fields.get(key); if (!f) fields.set(key, f = { c, all: [] });
     f.all.push(m);
   }
+  // The list item with the highest value.
   const out = [], most = (list, value) => list.reduce((a, b) => value(b) > value(a) ? b : a);
   for (const { c, all } of fields.values()) {
     const heard = all.filter(m => m.snr != null);
@@ -4852,6 +5123,7 @@ function covPaint(fill, node) {
   return { color: cssVar("--accent"), a: fill === "medium" || fill === "week" ? .5 : 1 };
 }
 // Fields are never drawn smaller than they were measured: 400 m, or larger when zoomed out.
+// The field radius in metres for a zoom level.
 const covRadius = (lat, zoom) => [WD.FIELD_M, 800, 1600, 3200, 6400].find(r => r >= 156543.03 * Math.cos(lat * Math.PI / 180) / 2 ** zoom * 14) || 6400;
 // One field as a hexagon; [fill] and [edge] say how strongly it is painted.
 function covHex(c, radius, node, fill, edge) {
@@ -4861,14 +5133,17 @@ function covHex(c, radius, node, fill, edge) {
   return { type: "Feature", geometry: { type: "Polygon", coordinates: [ring] },
     properties: { q: c.fill, node, snr: c.snr == null ? null : Math.round(c.snr), color: paint.color, fill: fill * paint.a, edge: edge * paint.a } };
 }
+// The person's own measurements as map features for one layer.
 function covFeatures(meas, layer, radius) {
   return { type: "FeatureCollection", features: covCells(meas, layer, radius, Date.now()).map(c => covHex(c, radius, c.node, .4, .85)) };
 }
 // ---- The shared map: everybody's published measurements, fetched from the wardriving server as fields. Optional,
 // drawn under one's own fields (the rules of SharedMap.kt).
+// The field size asked of the shared map.
 const covSharedRadius = own => own <= 800 ? 250 : 5000;
 // The view widened to whole steps, so a small move asks for nothing new: "west,south,east,north".
 function covSharedArea(b, radius) {
+  // Rounds down to a whole step.
   const step = radius === 250 ? .1 : 1, lo = v => +(Math.floor(v / step) * step).toFixed(2), hi = v => +(Math.ceil(v / step) * step).toFixed(2);
   return [lo(b.west), lo(b.south), hi(b.east), hi(b.north)].join(",");
 }
@@ -4890,9 +5165,11 @@ function covSharedCells(cells, layer, now) {
 }
 // What this browser has measured, kept for the maps after the trip (the newest 4000).
 const covLog = () => store.get("cov-log", []);
+// Adds one measurement to the kept log.
 function covKeep(m) { const log = covLog(); log.push(m); store.set("cov-log", log.slice(-4000)); }
 // The kept measurements and the current trip's places.
 const covData = () => covLog().concat((wd.spots || []).map(s => ({ t: Date.now(), lat: s.lat, lon: s.lon, node: null, snr: s.snr, snrUp: null })));
+// True when the shared map is switched on.
 const covSharedOn = () => localStorage.covShared === "1";
 const COV_SHARED = { key: "", radius: 0, cells: [], at: 0, busy: false };
 // Asks the server when the view or the field size changed, and again after five minutes; [after] redraws.
@@ -4910,6 +5187,7 @@ function covSharedLoad(map, radius, after) {
     // A failed request is tried again after half a minute.
     .finally(() => { COV_SHARED.busy = false; COV_SHARED.key = key; COV_SHARED.at = ok ? Date.now() : Date.now() - 270000; after(); });
 }
+// The shared measurements as map features; asks the server for them when due.
 function covSharedFeatures(map, ownRadius, layer, after) {
   if (!covSharedOn()) return { type: "FeatureCollection", features: [] };
   const radius = covSharedRadius(ownRadius);
@@ -4919,6 +5197,7 @@ function covSharedFeatures(map, ownRadius, layer, after) {
 }
 // The tick box that turns the shared map on, for both maps.
 const covSharedBox = after => el("label", { className: "wdsw", title: "Everybody's published measurements, from the wardriving server" }, Object.assign(el("input", { type: "checkbox" }), { checked: covSharedOn(), onchange: e => { localStorage.covShared = e.target.checked ? "1" : "0"; after(); } }), el("span", { textContent: "Shared map" }));
+// Adds the shared and own coverage layers to a map.
 function covAddLayers(map, id, before) {
   // The shared map lies under one's own measurements and is painted more faintly.
   map.addSource(id + "-shared", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -4930,11 +5209,13 @@ function covAddLayers(map, id, before) {
 }
 // The menu of layers; [off] adds "No coverage layer" as the first choice.
 function covSelect(value, off, onchange) {
+  // Passes the chosen layer on.
   const sel = el("select", { className: "covsel", "aria-label": "Map layer", onchange: e => onchange(e.target.value) });
   if (off) sel.append(el("option", { value: "", textContent: "Coverage: off", selected: !value }));
   for (const [v, name] of COV_LAYERS) sel.append(el("option", { value: v, textContent: name, selected: v === value }));
   return sel;
 }
+// The legend items of a layer.
 const covKeyItems = layer => covKeys(layer).map(([fill, name]) => { const i = el("i"), paint = covPaint(fill); i.style.background = paint.color; i.style.opacity = paint.a; return el("span", {}, i, name); });
 
 // A single scan without an answer may just be a lost packet. Silence is published from the second in a row, and then
@@ -4942,6 +5223,7 @@ const covKeyItems = layer => covKeys(layer).map(([fill, name]) => { const i = el
 function wdSilence() {
   let held = null, streak = 0;
   return {
+    // Returns the places to publish as silent: none for the first miss, then both.
     missed(place) {
       streak++;
       if (streak === 1) { held = place; return []; }
@@ -4949,6 +5231,7 @@ function wdSilence() {
       held = null;
       return out;
     },
+    // Resets the count of misses.
     answered() { streak = 0; held = null; },
   };
 }
@@ -4957,6 +5240,7 @@ function wdSilence() {
 const wdScanDue = (last, here, now) => !last || (now - last.at >= WD.SCAN_EVERY_MS && wdMetres(last, here) >= WD.SCAN_MOVE_M);
 
 // The thinning is kept apart for each node (and for silence): [trip] maps a node, or "" for silence, to its fields.
+// Thins points per node, and per silence, within a trip.
 function wdKeepFor(trip, node, lat, lon) {
   const key = node || "";
   if (!trip.has(key)) trip.set(key, new Map());
@@ -4965,6 +5249,7 @@ function wdKeepFor(trip, node, lat, lon) {
 
 // The equipment as entered: { equipment } or { error }.
 function wdEquipment(form) {
+  // True when the value is one of the list's keys.
   const known = (list, v) => list.some(([k]) => k === v);
   if (!known(WD.ANTENNAS, form.antenna) || !known(WD.PLACEMENTS, form.placement)) return { error: "Choose an antenna and where it sits." };
   const text = String(form.gain ?? "").trim().replace(",", "."), gain = text === "" ? null : Number(text);
@@ -4997,10 +5282,12 @@ function wdServer(text) {
   return (u.origin + u.pathname).replace(/\/+$/, "");
 }
 
+// True when a nickname is 3 to 20 allowed characters.
 const wdNickOk = s => /^[\p{L}0-9 ._-]{3,20}$/u.test(s) && s === s.trim();
 
 // The first points that fit in one request: at most 200, and a body of at most 128 KB.
 function wdBatch(points, most = WD.BATCH) {
+  // UTF-8 length in bytes.
   const size = s => new TextEncoder().encode(s).length, batch = [];
   let bytes = size('{"points":[]}');
   for (const p of points) {
@@ -5011,6 +5298,7 @@ function wdBatch(points, most = WD.BATCH) {
   return batch;
 }
 
+// One call to the wardriving API, without cookies, refusing redirects, with a 30 s limit.
 async function wdRequest(fetcher, server, method, path, key, body) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -5022,6 +5310,7 @@ async function wdRequest(fetcher, server, method, path, key, body) {
   return { status: res.status, json };
 }
 
+// Maps an HTTP status to a state name.
 const wdFailure = (status, nick) => status === 409 ? "nickTaken" : status === 400 && nick ? "nickBad" : status === 401 ? "badKey" : status === 403 ? "blocked"
   : status === 404 ? "off" : status === 429 ? "wait" : status === 507 ? "full" : "error";
 
@@ -5087,6 +5376,7 @@ async function wdDelete({ fetcher, server, queue, account, trip }) {
 
 // What a trip found, per repeater: points, best signal, farthest distance, first heard. Same rules as the Android app (WarFound.kt).
 // `point` says whether a point of the trip was saved for it just now (a repeater heard only in passing is found, with no point).
+// Updates what a trip found about one repeater.
 function wdFoundRecord(found, addr, snr, distM, now, point = true) {
   const old = found.get(addr);
   const best = [old?.best, snr].filter(v => v != null);
@@ -5095,17 +5385,22 @@ function wdFoundRecord(found, addr, snr, distM, now, point = true) {
     far: far.length ? Math.max(...far) : null, first: old?.first ?? now });
   return found;
 }
+// The found repeaters by strongest, farthest or newest.
 function wdFoundSorted(found, order) {
   const all = [...found.values()];
   if (order === "strongest") return all.sort((a, b) => (b.best ?? -1e9) - (a.best ?? -1e9) || b.points - a.points);
   if (order === "farthest") return all.sort((a, b) => (b.far ?? -1) - (a.far ?? -1) || b.points - a.points);
   return all.sort((a, b) => b.first - a.first);
 }
+// Counts and the best signal and farthest distance of what a trip found; fresh are those no earlier trip had heard.
 function wdFoundSummary(found, before) {
+  // The largest non-empty value of a field.
   const all = [...found.values()], max = key => { const v = all.map(f => f[key]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
   return { found: all.length, fresh: all.filter(f => !before.has(f.addr)).length, points: all.reduce((n, f) => n + f.points, 0), best: max("best"), far: max("far") };
 }
+// A distance as m or km text.
 const wdKm = m => m == null ? "–" : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+// An SNR as dB text.
 const wdDb = snr => snr == null ? "–" : `${snr > 0 ? "+" : ""}${snr} dB`;
 // </war-driving>
 
@@ -5114,11 +5409,15 @@ const wdDb = snr => snr == null ? "–" : `${snr > 0 ? "+" : ""}${snr} dB`;
 const wdQueue = (() => {
   const mem = new Map();
   let db = null, lost = false;
+  // Opens the database once; null when the browser has none.
   const open = () => db ||= new Promise(ok => {
+    // Falls back to memory.
     const none = () => { lost = true; ok(null); };
     try {
       const q = indexedDB.open("maarse-wardriving", 1);
+      // Creates the queue store.
       q.onupgradeneeded = () => q.result.createObjectStore("queue", { keyPath: "id" });
+      // Passes the opened database on.
       q.onsuccess = () => ok(q.result);
       q.onerror = none;
     } catch { none(); }
@@ -5126,17 +5425,25 @@ const wdQueue = (() => {
   // [work] gets the object store; the result comes once the change is on disk.
   const run = async (mode, work) => {
     const d = await open();
+    // Runs one transaction.
     return new Promise((ok, fail) => {
       const tx = d.transaction("queue", mode), out = work(tx.objectStore("queue"));
+      // Resolves once the change is on disk.
       tx.oncomplete = () => ok(out?.result);
+      // Rejects the transaction.
       tx.onerror = tx.onabort = () => fail(tx.error || new Error("the browser's database failed"));
     });
   };
   return {
+    // True when points are only held in memory.
     temporary: () => lost,
+    // Adds or replaces a point.
     async add(p) { if (await open()) await run("readwrite", s => s.put(p)); else mem.set(p.id, p); },
+    // All waiting points, oldest first.
     async all() { return ((await open()) ? await run("readonly", s => s.getAll()) : [...mem.values()]).sort((a, b) => a.t - b.t); },
+    // Number of waiting points.
     async count() { return (await open()) ? run("readonly", s => s.count()) : mem.size; },
+    // Removes points by ID.
     async remove(ids) { if (await open()) await run("readwrite", s => { for (const id of ids) s.delete(id); }); else for (const id of ids) mem.delete(id); },
   };
 })();
@@ -5150,35 +5457,45 @@ const wd = {
   trail: [], spots: [], dist: 0, startedAt: 0, heard: new Set(),
   found: new Map(), before: new Set(),   // what the trip found per repeater, and the repeaters earlier trips had heard
 };
+// True when connected straight to a radio.
 const wdRadioNode = () => !!transport && !(transport instanceof WsTransport);
 // Through the program on this computer, whose radio is where we are: only answers to scans count, as scans travel by
 // radio only, while its neighbour list mixes in what is heard over the internet.
 const wdViaHost = () => transport instanceof WsTransport && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+// True when a trip can be driven with this connection.
 const wdCanDrive = () => wdRadioNode() || wdViaHost();
 // Our own repeaters: what they answer is not coverage.
 const wdOwn = () => new Set(store.get("wd-own", []));
+// Adds or removes a repeater of one's own.
 function wdSetOwn(addr, ours) {
   const own = wdOwn();
   if (ours) own.add(addr); else own.delete(addr);
   store.set("wd-own", [...own]);
 }
+// The wardriving server in use.
 const wdServerNow = () => wdServer(store.get("wd-server", "")) || WD.SERVER;
 const wdAccounts = {};   // also in memory: a key the browser cannot keep must not make a new contributor each minute
+// The stored contributor account of a server.
 const wdAccount = server => store.get("wd-keys", {})[server] || wdAccounts[server] || null;
+// Stores or removes the account of a server.
 function wdSaveAccount(server, account) {
   const all = store.get("wd-keys", {});
   if (account) { all[server] = account; wdAccounts[server] = account; } else { delete all[server]; delete wdAccounts[server]; }
   store.set("wd-keys", all);
 }
+// The current position from the radio or this device.
 const wdHere = () => wdPosition(wd.gps, devGps.pos, devGpsOn(), Date.now());
+// fetch, so tests can replace it.
 const wdFetch = (url, options) => fetch(url, options);
 // Uploading and deleting take turns, also between two tabs: a batch on its way must not bring deleted points back.
 function wdLocked(work) {
+  // Runs the work under a browser-wide lock when there is one.
   const run = () => navigator.locks ? navigator.locks.request("maarse-wardriving", work) : work();
   const next = wd.chain.then(run);
   wd.chain = next.catch(e => log("Wardriving: " + e.message));
   return wd.chain;
 }
+// Refreshes the number of waiting points.
 async function wdCount() { try { wd.waiting = await wdQueue.count(); } catch (e) { log("Wardriving: " + e.message); } wdRefresh(); }
 
 // The texts of the Android app, where they fit.
@@ -5201,15 +5518,20 @@ const WD_REFUSED = {
   format: "{0} points refused: wrong format",
 };
 
+// Uploads the waiting points and applies the nickname.
 function wdUpload() {
+  // Runs one upload under the lock.
   return wdLocked(async () => {
     const server = wdServerNow(), account = wdAccount(server);
     if (!account && !(await wdQueue.count())) return wdCount();
     wd.busy = true; wdRefresh();
     try {
       const r = await wdSync({ fetcher: wdFetch, server, queue: wdQueue, account, nick: store.get("wd-nick", ""),
+        // Stores the new account.
         saveAccount: a => wdSaveAccount(server, a),
+        // Counts sent points.
         sent: n => wd.sent += n,
+        // Counts refused points by reason.
         refused: reasons => {
           const all = store.get("wd-refused", {});
           for (const x of reasons) { const k = Object.hasOwn(WD_REFUSED, x) ? x : "other"; all[k] = (all[k] || 0) + 1; }
@@ -5219,11 +5541,13 @@ function wdUpload() {
     } finally { wd.busy = false; await wdCount(); }
   });
 }
+// Starts the once-a-minute upload again.
 function wdUploadEveryMinute() {
   clearInterval(wd.uploader);
   wd.uploader = setInterval(wdUpload, WD.UPLOAD_EVERY_MS);
 }
 
+// Keeps the screen on while a trip runs.
 async function wdWake() {
   if (!wd.active || !navigator.wakeLock || document.visibilityState !== "visible" || (wd.wake && !wd.wake.released)) return;
   try {
@@ -5238,6 +5562,7 @@ document.addEventListener("visibilitychange", wdWake);
 const WD_BOARDS = { 1: "XIAO nRF52840", 2: "WisMesh Tag", 3: "Heltec V4", 4: "XIAO ESP32-S3", 7: "Heltec V3", 8: "Heltec T114" };
 
 // Every 5 s while a trip runs. The status comes before the neighbours, so the radio's position is new when they arrive.
+// One round of a running trip: status, neighbours, route and scan.
 async function wdTick() {
   if (!wd.active || !wdCanDrive()) return;
   try {
@@ -5263,12 +5588,14 @@ async function wdSave(at, t, node, snr, rssi, snrUp) {
   return kept;
 }
 // A repeater heard: where it stands comes from what we heard of it, or from the shared server's public map.
+// Notes a found repeater and remembers it as seen before.
 function wdFound(addr, snr, at, t, point) {
   const p = state.nodeInfo.get(addr)?.position || KNOWN.list.find(k => k.addr === addr);
   wdFoundRecord(wd.found, addr, snr, p ? wdMetres(at, p) : null, t, point);
   const ever = new Set(store.get("wd-ever", []));
   if (!ever.has(addr)) { ever.add(addr); store.set("wd-ever", [...ever]); }
 }
+// Records one measurement on the trip map and queues it as a point when the thinning keeps it. True when queued.
 async function wdSaveOne(at, t, node, snr, rssi, snrUp) {
   // Through a program, only the radio that sent the scan is known.
   if (node) wd.spots.push({ lat: at.lat, lon: at.lon, snr });
@@ -5302,12 +5629,14 @@ async function wdScan() {
   try { await transport?.send(Cmd.scan(wd.alias)); } catch (e) { log("Wardriving: " + e.message); }
 }
 // Whether the scan went out (only then can a missing answer mean anything) and with what radio.
+// Takes the radio's word on whether the scan went out.
 function wdOnScanStarted(sent, radio) {
   if (wd.asked) wd.asked.sent = sent;
   if (radio) wd.scanRadio = radio;
   wd.noRadio = !sent;
 }
 // A repeater or anchor that is not a person answered: a measurement, also of how it hears us.
+// Records a scan answer from a fixed repeater.
 async function wdOnScanAnswer(ev) {
   if (!wd.active || !wdCanDrive()) return;
   if (ev.moving) wd.moving.add(ev.addr);
@@ -5335,12 +5664,14 @@ async function wdOnNeighbours(list) {
 }
 
 // What the radio says about itself; only this connection's answers are used.
+// Takes the radio's GPS position from its status.
 function wdOnStats(items) {
   const m = new Map(items);
   if (m.has(1)) wd.gps = null;   // a new status: the position follows in a later part, only while there is a fix
   const lat = m.get(116), lon = m.get(117);
   if (lat !== undefined && lon !== undefined) wd.gps = lat || lon ? { lat: lat / 1e7, lon: lon / 1e7, at: Date.now() } : null;
 }
+// Resets the radio facts and stops a trip when the connection ends.
 function wdConnected(on) {
   wd.radio = null; wd.scanRadio = null; wd.board = null; wd.boardAsked = 0; wd.gps = null; wd.asked = null; wd.noRadio = false;
   if (wd.active && (!on || !wdCanDrive())) wdStop("The trip stopped: the connection to the radio ended.");
@@ -5349,6 +5680,7 @@ function wdConnected(on) {
   wdRefresh();
 }
 // What the page shows while no trip runs; none of this uses airtime.
+// Asks the radio for status, settings and board while no trip runs.
 async function wdAsk() {
   if (wd.active || state.view !== "wardriving" || !wdRadioNode()) return;
   try {
@@ -5365,6 +5697,7 @@ function wdNotReady() {
   if (!store.get("wd-equipment", null)) return "Fill in your equipment before the first trip.";
   return "";
 }
+// Starts a trip after the checks and the warning, or stops the running one.
 async function wdStartPressed() {
   if (wd.active) return wdStop("");
   wd.problem = wdNotReady();
@@ -5389,11 +5722,13 @@ async function wdStartPressed() {
   wdRefresh();
   wdTick();
 }
+// Stops the trip's timer and screen lock.
 function wdHalt() {
   wd.active = false;
   clearInterval(wd.timer);
   wd.wake?.release().catch(() => {}); wd.wake = null;
 }
+// Stops a running trip with a reason and uploads.
 function wdStop(why) {
   if (!wd.active) return;
   wdHalt();
@@ -5406,10 +5741,14 @@ function wdStop(why) {
 
 // Latest trip, everything, or nothing: "trip", "all" or null. Cancel has the focus.
 function wdAskDelete(hasTrip, running) {
+  // Builds the delete dialog.
   return new Promise(res => {
     const sc = el("div", { className: "scrim", style: "z-index:95", role: "presentation" }), d = el("div", { className: "dlg", role: "dialog", "aria-modal": "true" });
+    // Closes the dialog with the choice.
     const done = v => { sc.remove(); document.removeEventListener("keydown", key, true); res(v); };
+    // Escape cancels.
     const key = e => { if (e.key === "Escape") { e.stopPropagation(); done(null); } };
+    // One button of the dialog.
     const choice = (label, v, className = "") => el("button", { type: "button", textContent: label, className, onclick: () => done(v) });
     const cancel = choice("Cancel", null), latest = choice("Latest trip", "trip", "danger");
     latest.disabled = !hasTrip;
@@ -5422,6 +5761,7 @@ function wdAskDelete(hasTrip, running) {
     sc.append(d); document.body.append(sc); cancel.focus();
   });
 }
+// Asks what to delete and deletes it here and on the server.
 async function wdDeletePressed() {
   const last = store.get("wd-last-trip", ""), server = wdServerNow();
   const what = await wdAskDelete(!!last, wd.active);
@@ -5429,6 +5769,7 @@ async function wdDeletePressed() {
   const trip = what === "all" ? null : last;
   if (wd.active) wdHalt();
   wd.shareMessage = "Deleting…"; wdRefresh();
+  // Deletes under the lock and forgets the account or nickname as needed.
   await wdLocked(async () => {
     const account = wdAccount(server);
     const r = await wdDelete({ fetcher: wdFetch, server, queue: wdQueue, account, trip });
@@ -5447,6 +5788,7 @@ async function wdDeletePressed() {
   });
 }
 
+// Fetches and lists the top contributors.
 async function wdShowTop() {
   try {
     const r = await wdRequest(wdFetch, wdServerNow(), "GET", "top", null);
@@ -5465,18 +5807,28 @@ setTimeout(() => { wdCount(); wdUpload(); wdUploadEveryMinute(); }, 3000);
 
 // ---------- the Wardriving page ----------
 // Built once per visit and then only refreshed, so that a field being typed in stays as it is.
+// Builds the Wardriving page with its trip, settings, sharing and map parts, or only refreshes it.
 function renderWarDriving(box) {
+  // A note line with an ID.
   const note = (id, cls = "cardnote") => el("p", { id, className: cls, style: "margin:0" });
+  // A plain paragraph.
   const text = s => el("p", { className: "cardnote", style: "margin:0", textContent: s });
+  // A labelled field.
   const field = (label, input) => el("label", { style: "display:grid;gap:4px" }, el("span", { textContent: label }), input);
+  // A tick box with a label.
   const check = (id, label, on, change) => {
+    // Reports the new value.
     const c = el("input", { type: "checkbox", id }); c.checked = on; c.onchange = () => change(c.checked);
     return el("label", { style: "display:flex;gap:8px;align-items:center" }, c, el("span", { textContent: label }));
   };
+  // A card with a title.
   const card = (title, ...kids) => el("div", { className: "card" }, el("h4", { textContent: title }), ...kids);
+  // A row of elements.
   const row = (...kids) => el("div", { className: "row" }, ...kids);
+  // A button with an ID.
   const button = (id, label, onclick, className = "") => el("button", { id, type: "button", textContent: label, onclick, className });
 
+  // One figure with its unit.
   const figure = (id, label) => el("div", {}, el("b", { id, textContent: "–" }), el("span", { textContent: label }));
   const trip = el("div", { className: "wdtrip" }, radioMissingLine(), note("wd-away", "warn"), el("div", { id: "wd-fix" }, radioFix()),
     el("div", { className: "wdfigs" }, figure("wd-fig-km", "km"), figure("wd-fig-time", "time"), figure("wd-fig-cells", "cells"), figure("wd-fig-rep", "repeaters")),
@@ -5491,6 +5843,7 @@ function renderWarDriving(box) {
     check("wd-device", "Use this device's position when the radio has none", devGpsOn(), on => { store.set("device-gps", on); devGps.sent = 0; devGpsApply(); wdRefresh(); }));
 
   const saved = store.get("wd-equipment", null) || {};
+  // A choice list with an empty first option.
   const select = (id, list, value) => {
     const s = el("select", { id }, el("option", { value: "", textContent: "Choose…" }), ...list.map(([v, label]) => el("option", { value: v, textContent: label })));
     s.value = value || ""; return s;
@@ -5500,6 +5853,7 @@ function renderWarDriving(box) {
   const about = el("input", { id: "wd-note", maxLength: WD.NOTE_MAX, value: saved.note || "" });
   const equipment = card("Your equipment", field("Antenna", antenna), field("Where it sits", placement),
     field("Antenna gain in dBi (empty if you don't know)", gain), field("Anything else about it (published)", about),
+    // Checks and saves the equipment.
     row(button("wd-save", "Save", () => {
       const r = wdEquipment({ antenna: antenna.value, placement: placement.value, gain: gain.value, note: about.value });
       if (r.equipment) { store.set("wd-equipment", r.equipment); wd.problem = ""; }
@@ -5514,6 +5868,7 @@ function renderWarDriving(box) {
     note("wd-waiting", ""), note("wd-upload", "cardnote wd-problem"), el("div", { id: "wd-refused" }),
     row(button("wd-upload-now", "Upload now", () => { wdUpload(); })),
     field("Nickname for the top list (empty: anonymous)", nick), field("Wardriving server", server),
+    // Checks and saves the server address and nickname, then uploads.
     row(button("wd-share-save", "Save", () => {
       const url = wdServer(server.value), name = nick.value.trim();
       if (!url) wd.shareMessage = "The server address must start with https://";
@@ -5526,6 +5881,7 @@ function renderWarDriving(box) {
       }
       wdRefresh();
     })),
+    // Copies this server's contributor key to the clipboard.
     row(button("wd-copy", "Copy my wardriving key", async () => {
       const a = wdAccount(wdServerNow());
       if (!a) wd.shareMessage = "There is no key yet. It is made at the first upload.";
@@ -5545,6 +5901,7 @@ function renderWarDriving(box) {
   const tripMap = el("div", { className: "wdmap", id: "wd-map-card" }, el("div", { className: "wdm", id: "wd-mgl" }),
     el("div", { className: "wdlayer" }, covSelect(wdLayer(), false, v => { localStorage.covLayer = v; WD_MAP.picked = null; wdMapUpdate(); })), el("div", { className: "wdbar", id: "wd-bar" }));
   const chips = el("div", { className: "mchips", id: "wd-chips" });
+  // Opens or closes the settings.
   const gear = el("button", { id: "wd-gear", type: "button", className: "sm", onclick: () => wdSettingsShow(!WD_MAP.settings) });
   const side = el("div", { className: "wdside scrolly" }, gear,
     el("div", { id: "wd-main" }, trip, foundCard),
@@ -5570,16 +5927,23 @@ function wdSettingsShow(on) {
 }
 // The nodes with a position, filtered like on the Map page.
 const wdShownNodes = () => mapPoints().filter(p => p.kind !== "Me" && (WD_MAP.filter === "all" || mapCat(p) === WD_MAP.filter));
+// The shown nodes as map features.
 const wdNodeFeatures = () => ({ type: "FeatureCollection", features: wdShownNodes().map(p => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] }, properties: { id: p.id, name: p.name, repeater: mapCat(p) === "repeater" ? 1 : 0 } })) });
+// Draws the node filter chips of the trip map.
 function wdPaintChips() {
+  // Sets the filter and redraws.
   $("wd-chips")?.replaceChildren(...MAP_CHIPS.map(([k, label]) => el("button", { type: "button", textContent: label, className: WD_MAP.filter === k ? "on" : "", ariaPressed: String(WD_MAP.filter === k), onclick: () => { WD_MAP.filter = k; wdPaintChips(); wdMapUpdate(); } })));
 }
 
 // ---- The trip map: the route, the cells (hexagons) and where we are, on the same map as the Map tab.
 const WD_MAP = { map: null, marker: null, arrow: null, radius: 0, starting: false, theme: null, filter: "all", settings: false };
+// Map colours from the page theme.
 const wdColours = () => ({ strong: cssVar("--accent"), weak: "#a25cff", silent: cssVar("--muted") });
+// The chosen coverage layer, best by default.
 const wdLayer = () => COV_LAYERS.some(l => l[0] === localStorage.covLayer) ? localStorage.covLayer : "best";
+// The field radius for the map's zoom.
 function wdRadius(map) { return covRadius(map.getCenter().lat, map.getZoom()); }
+// Creates the trip map once, again after the page was rebuilt.
 async function wdMapStart() {
   const old = WD_MAP.map;
   if (old && old.getContainer().isConnected) return;
@@ -5611,6 +5975,7 @@ async function wdMapStart() {
   } catch (e) { console.warn("wardriving map:", e); WD_MAP.map = null; }
   WD_MAP.starting = false;
 }
+// Adds the coverage, route and node layers to a new style.
 function wdMapLayers(map) {
   const c = wdColours();
   covAddLayers(map, "wd-cells");
@@ -5620,6 +5985,7 @@ function wdMapLayers(map) {
   map.addSource("wd-nodes", { type: "geojson", data: wdNodeFeatures() });
   map.addLayer({ id: "wd-nodes", type: "circle", source: "wd-nodes", paint: { "circle-radius": ["case", ["==", ["get", "repeater"], 1], 6, 5], "circle-color": ["case", ["==", ["get", "repeater"], 1], c.strong, c.silent], "circle-stroke-width": 2, "circle-stroke-color": cssVar("--panel") } });
   // Tap a node to open it, a cell to read its strength.
+  // Opens a tapped node or picks a tapped cell.
   map.on("click", e => {
     const n = map.queryRenderedFeatures(e.point, { layers: ["wd-nodes"].filter(l => map.getLayer(l)) })[0];
     if (n) return openNode(n.properties.id);
@@ -5633,16 +5999,19 @@ function wdMapLayers(map) {
 // The layers over the map can be switched off one by one, so the map underneath can be read.
 function wdMapLayerShow() {
   const map = WD_MAP.map; if (!map || !map.getSource("wd-cells")) return;
+  // Shows or hides map layers.
   const set = (ids, on) => ids.forEach(l => map.getLayer(l) && map.setLayoutProperty(l, "visibility", on ? "visible" : "none"));
   set(["wd-cells-fill", "wd-cells-edge"], localStorage.wdCells !== "0");
   set(["wd-trail-bg", "wd-trail"], localStorage.wdRoute !== "0");
 }
+// Updates the map's bar, layers, car marker and view.
 function wdMapUpdate() {
   const map = WD_MAP.map, bar = $("wd-bar");
   if (!bar) return;
   const line = wdTripLine(), none = !wd.startedAt;
   $("wd-none").style.display = none ? "" : "none";
   const pk = WD_MAP.picked, QN = { strong: "Strong", medium: "Medium", weak: "Weak", none: "No coverage", node: "Which repeater", today: "Today", week: "This week", month: "This month", old: "Older" };
+  // A tick box that shows or hides a layer.
   const sw = (key, label) => el("label", { className: "wdsw" }, Object.assign(el("input", { type: "checkbox" }), { checked: localStorage[key] !== "0", onchange: e => { localStorage[key] = e.target.checked ? "1" : "0"; wdMapLayerShow(); } }), label);
   const picked = !pk ? [] : [el("b", {}, el("span", { textContent: pk.node ? wdFoundName(pk.node) : QN[pk.q], translate: !pk.node }), pk.snr == null ? "" : " · " + (pk.snr > 0 ? "+" : "") + pk.snr + " dB")];
   bar.replaceChildren(...(none ? [] : [el("b", { textContent: line })]), ...picked, sw("wdCells", "Cells"), sw("wdRoute", "Route"), covSharedBox(wdMapUpdate), ...covKeyItems(wdLayer()));
@@ -5677,16 +6046,20 @@ function wdMapUpdate() {
 
 // The list of what the trip found, with statistics: drawn again at every refresh of the page.
 let wdFoundOrder = "newest";
+// Draws the card of what the trip found: figures, sort buttons and one row per repeater.
 function wdFoundDraw() {
   const card = $("wd-found-card");
   if (!card) return;
   card.hidden = !wd.found.size;
   if (!wd.found.size) return card.replaceChildren();
   const sum = wdFoundSummary(wd.found, wd.before);
+  // One statistic box.
   const stat = (v, l) => el("div", { style: "text-align:center;background:var(--raised);border-radius:12px;padding:8px 4px" }, el("div", { style: "font-size:20px;font-weight:700;color:var(--accent)", textContent: v }), el("div", { className: "cardnote", style: "margin:0", textContent: l }));
   const chips = el("div", { className: "row" }, ...[["newest", "Newest"], ["strongest", "Strongest"], ["farthest", "Farthest"]].map(([k, label]) =>
+    // Sorts the list this way.
     el("button", { type: "button", textContent: label, className: wdFoundOrder === k ? "primary" : "", onclick: () => { wdFoundOrder = k; wdFoundDraw(); } })));
   const head = ["Name", "Points", "Best signal", "Distance", "First heard"];
+  // One table row per repeater.
   const rows = wdFoundSorted(wd.found, wdFoundOrder).map(f => el("tr", {},
     el("td", {}, el("b", { textContent: wdFoundName(f.addr) }), wd.before.has(f.addr) ? "" : el("b", { textContent: " NEW", style: "color:var(--accent);font-size:12px" })),
     el("td", { textContent: String(f.points) }), el("td", { textContent: wdDb(f.best) }), el("td", { textContent: wdKm(f.far) }),
@@ -5700,9 +6073,11 @@ function wdFoundDraw() {
       el("thead", {}, el("tr", {}, ...head.map(h => el("th", { textContent: h, style: "font-size:12px;color:var(--muted);padding:4px 6px" })))), el("tbody", {}, ...rows))),
     el("p", { className: "cardnote", style: "margin:0", textContent: "NEW means this is the first time this browser has heard it on a trip." }));
 }
+// A repeater's name: announced, public or label.
 function wdFoundName(addr) {
   return state.nodeInfo.get(addr)?.name || KNOWN.list.find(k => k.addr === addr)?.name || label(addr);
 }
+// Fills the four trip figures.
 function wdFigures() {
   const started = wd.startedAt, minutes = wd.active && started ? Math.floor((Date.now() - started) / 60000) : null;
   $("wd-fig-km").textContent = started ? (wd.dist / 1000).toFixed(1) : "0.0";
@@ -5710,11 +6085,13 @@ function wdFigures() {
   $("wd-fig-cells").textContent = String(started ? wdCells(wd.spots, WD.FIELD_M).length : 0);
   $("wd-fig-rep").textContent = String(started ? wd.heard.size : 0);
 }
+// Refreshes the status chip and the whole Wardriving page from the trip state.
 function wdRefresh() {
   chip("st-wd", wd.active ? `Wardriving · ${wd.saved} points` : null);
   if (typeof paintMapRecord === "function") paintMapRecord();
   if (!$("wd-page")) return;
   wdFigures();
+  // Sets a line's text and hides it when empty.
   const set = (id, s) => { const e = $(id); if (e.textContent !== s && I18N.t(s) !== e.textContent) e.textContent = s; e.hidden = !s; };
   const radioNode = wdRadioNode(), here = wdHere(), r = radioNode ? wd.radio : null;
   set("wd-away", wdCanDrive() ? "" : transport ? "Wardriving needs the radio where you are: connect it to this computer over USB or Bluetooth, or open the program on the computer the radio is connected to."
@@ -5757,9 +6134,11 @@ function wdRefresh() {
 // ---------- connection ----------
 
 const decoder = new FrameDecoder();
+// Decodes received bytes and handles each event.
 function onBytes(b) { for (const f of decoder.push(b)) onEvent(decodeEvent(f)); }
 // WebSocket to maarse-host: reconnect by ourselves if the host restarts.
 let wsRetry = null;
+// Handles a lost connection; a host connection is retried.
 function onClose() {
   if (state.stats) state.stats = state.stats.filter(([k]) => k !== 116 && k !== 117);
   devGps.sent = 0;
@@ -5770,8 +6149,10 @@ function onClose() {
   if (call.state !== "idle") callStop("The connection was lost");
   if (wasWs) scheduleWsRetry();
 }
+// Tries the host again in 3 seconds until it answers.
 function scheduleWsRetry() {
   clearTimeout(wsRetry);
+  // One reconnect attempt.
   wsRetry = setTimeout(async () => {
     if (transport) return;
     await connect("ws", true);
@@ -5779,6 +6160,7 @@ function scheduleWsRetry() {
   }, 3000);
 }
 
+// Connects over WebSocket, USB or Bluetooth and asks the node the first questions.
 async function connect(kind, quiet = false, port = null) {
   // A new connection: history is on only if this host says so (historyInfo).
   // (try: on the very first connect `hist` may not be declared yet; it
@@ -5823,8 +6205,10 @@ function openPairingFailed() {
   document.getElementById("pair-failed")?.remove();
   const sc = el("div", { className: "scrim", id: "pair-failed", style: "z-index:94", role: "presentation" }), d = el("div", { className: "dlg", role: "dialog", "aria-modal": "true" });
   const later = el("button", { type: "button", textContent: "Not now" });
+  // Closes the dialog.
   later.onclick = () => sc.remove();
   const again = el("button", { type: "button", className: "primary", textContent: "Try again" });
+  // Tries Bluetooth again.
   again.onclick = () => { sc.remove(); connect("ble"); };
   d.append(el("h3", { textContent: "The radio did not pair" }),
     el("p", { style: "margin:0", textContent: "The code may be wrong, or it was typed too late. A new radio has the code 123456. If you chose your own code, type that." }),
@@ -5833,6 +6217,7 @@ function openPairingFailed() {
   sc.append(d); document.body.append(sc); again.focus();
 }
 
+// Sends the typed text to the open conversation.
 async function send() {
   // The field showed another conversation than the one now open: show this one's draft, send nothing.
   if (($("text").dataset.key || "") !== (state.active || "")) return updateComposer();
@@ -5857,6 +6242,7 @@ async function sendTextTo(key, text) {
 }
 
 // Over LoRa (USB/Bluetooth to a radio node) the limit is low; over maarse-host higher.
+// The file size limit when the route is unknown: 8 KB straight to a radio, else the node's.
 function fileLimit() {
   const lora = transport && !(transport instanceof WsTransport);
   const host = state.maxFile;
@@ -5885,6 +6271,7 @@ async function shrinkImage(file, limit) {
 // (text still readable), 1-bit ordered dots ~2 KB, colour at the 8 KB limit
 // 7.5 KB. Over LoRa a chunk carries about 183 bytes and takes about 1.6 s.
 const LORA_CHUNK = 183, LORA_CHUNK_S = 1.6;
+// Estimated seconds on air for this many bytes.
 const loraSecs = bytes => Math.ceil(bytes / LORA_CHUNK) * LORA_CHUNK_S + 4;
 
 // The picture as grey values, longest side `max` pixels.
@@ -5919,6 +6306,7 @@ async function greyImage(file) {
 // Dots: 1-bit ordered (Bayer) dithering after a contrast stretch, as a
 // 1-bit PNG (a canvas PNG would be 32 bits per pixel and far bigger).
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// A 1-bit dithered PNG at most 256 pixels wide or high.
 async function dotsImage(file) {
   const { grey, w, h } = await greyPixels(file, 256);
   const hist = new Array(256).fill(0);
@@ -5940,9 +6328,12 @@ async function dotsImage(file) {
 }
 
 const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+// CRC-32 of the bytes.
 function crc32(bytes) { let c = 0xffffffff; for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+// Builds a 1-bit grey PNG from packed rows.
 async function pngGrey1(w, h, raw) {
   const zlib = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  // One PNG chunk with length, type and CRC.
   const chunk = (type, data) => {
     const out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
     dv.setUint32(0, data.length);
@@ -5969,13 +6360,16 @@ async function choosePictureForLora(file, colourLimit) {
     { blob: dots, title: "Dots", sub: "Retro look, best for drawings" },
   ].filter(o => o.blob);
   if (!opts.length) return null;
+  // Builds the choice dialog.
   return new Promise(resolve => {
     const o = el("div", { className: "scrim", role: "presentation", style: "z-index:1000;align-items:center" });
     const box = el("div", { className: "dlg", role: "dialog", "aria-modal": "true", "aria-label": "Picture over radio", style: "max-width:640px;width:100%;display:flex;flex-direction:column;gap:14px" });
     box.append(el("h3", { style: "margin:0", textContent: "This picture goes over radio" }), el("div", { className: "muted" }, "Pick how it is sent. Smaller arrives sooner and uses less air time."));
     const row = el("div", {});
     Object.assign(row.style, { display: "grid", gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))`, gap: "10px" });
+    // Closes the dialog with the choice.
     const done = v => { o.remove(); document.removeEventListener("keydown", esc); resolve(v); };
+    // Escape cancels.
     const esc = e => { if (e.key === "Escape") done(null); };
     for (const op of opts) {
       const b = el("button", {});
@@ -5983,13 +6377,16 @@ async function choosePictureForLora(file, colourLimit) {
       const img = el("img", { src: URL.createObjectURL(op.blob), alt: op.title });
       Object.assign(img.style, { width: "100%", height: "120px", objectFit: "contain", background: "#fff", borderRadius: "6px", imageRendering: op.blob.type === "image/png" ? "pixelated" : "auto" });
       b.append(img, el("div", { style: "font-weight:600" }, op.title), el("div", { className: "muted", style: "font-size:13px" }, `${(op.blob.size / 1024).toLocaleString(snLoc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KB · ${minutes(loraSecs(op.blob.size))}`), el("div", { className: "muted", style: "font-size:12px" }, op.sub));
+      // Picks this version.
       b.onclick = () => done({ blob: op.blob, ext: op.blob.type === "image/png" ? ".png" : op.blob.type === "image/webp" ? ".webp" : ".jpg" });
       row.append(b);
     }
     const cancel = el("button", { type: "button", textContent: "Close" });
+    // Cancels.
     cancel.onclick = () => done(null);
     box.append(row, el("div", { className: "foot" }, cancel));
     o.append(box);
+    // A tap outside cancels.
     o.onclick = e => { if (e.target === o) done(null); };
     document.addEventListener("keydown", esc);
     document.body.append(o);
@@ -6002,20 +6399,27 @@ async function choosePictureForLora(file, colourLimit) {
 // the file is put in the host's mailbox. Firmware nodes do not know the command;
 // then Info.max_file is used (fileLimit above).
 let limitWaiters = [];
+// Gives the file limit answer to all who wait.
 function limitAnswer(ev) {
   const w = limitWaiters; limitWaiters = [];
   for (const r of w) r(ev);
 }
+// Asks the host for the file limit to a recipient; null after 1.5 s without an answer.
 function queryFileLimit(dest) {
+  // Sends the question and waits.
   return new Promise(resolve => {
+    // Passes on an answer for this recipient.
     const done = ev => { clearTimeout(t); resolve(ev && ev.dest === dest ? ev : null); };
     const t = setTimeout(() => { limitWaiters = limitWaiters.filter(r => r !== done); resolve(null); }, 1500);
     limitWaiters.push(done);
     transport.send(Cmd.getFileLimit(dest)).catch(() => done(null));
   });
 }
+// A size as KB or MB text.
 const kb = n => n >= 1024 * 1024 ? `${Math.round(n / 1024 / 1024)} MB` : `${Math.floor(n / 1024)} KB`;
+// A duration as seconds or minutes text.
 const minutes = s => s < 90 ? t("about {0} sec.", Math.max(1, Math.round(s))) : t("about {0} min.", Math.round(s / 60));
+// What to tell the person about how a file will travel.
 function limitNotice(l, image) {
   const what = image ? "The picture" : "The file";
   if (l.mailbox) return `The recipient is not online: ${what.toLowerCase()} is put in the mailbox on the host (up to ${kb(l.max)}). Over 8 KB it is only delivered over the internet`;
@@ -6023,6 +6427,7 @@ function limitNotice(l, image) {
   return `Sent over the internet (up to ${kb(l.max)})`;
 }
 
+// Cleans and shrinks a file as its route needs and sends it in 240-byte pieces to the open direct chat.
 async function sendFile(file, voice = null) {
   if (!transport || !state.active?.startsWith("dm:")) return;
   const dest = state.active.slice(3);
@@ -6092,6 +6497,7 @@ Compress the picture to 8 KB and send it over LoRa now?`)) {
 // cleaned before it is sent (same rules as the Android app, ImageMeta.kt): JPEG, PNG, WebP and GIF are cleaned without
 // touching the pixels; a photo that is only upright through its orientation tag, and other formats, are redrawn as JPEG.
 function pictureKind(d) {
+  // Reads n bytes at a as text.
   const s = (a, n) => String.fromCharCode(...d.subarray(a, a + n));
   if (d.length >= 3 && d[0] === 0xff && d[1] === 0xd8 && d[2] === 0xff) return "jpeg";
   if (d.length >= 8 && d[0] === 0x89 && s(1, 3) === "PNG") return "png";
@@ -6101,7 +6507,9 @@ function pictureKind(d) {
 }
 // The picture without hidden data (a Uint8Array), or null when this cannot clean the format.
 function stripPictureMeta(d) {
+  // Reads n bytes at a as text.
   const kind = pictureKind(d), s = (a, n) => String.fromCharCode(...d.subarray(a, a + n));
+  // Joins byte arrays.
   const join = parts => { const o = new Uint8Array(parts.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of parts) { o.set(x, p); p += x.length; } return o; };
   if (kind === "gif") return d.slice();
   if (kind === "jpeg") {
@@ -6170,6 +6578,7 @@ function pictureOrientation(d) {
     if (m === 0xe1 && String.fromCharCode(...d.subarray(p + 4, p + 8)) === "Exif") {
       const t = p + 10, end = Math.min(d.length, p + 2 + len), le = d[t] === 0x49;
       const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+      // Reads 16 and 32 bits in the file's byte order.
       const r16 = q => dv.getUint16(q, le), r32 = q => dv.getUint32(q, le);
       if (t + 8 > end) return 1;
       const ifd = t + r32(t + 4);
@@ -6207,22 +6616,28 @@ async function cleanPicture(file) {
 function attachChoice() {
   const o = el("div", { className: "scrim", role: "presentation", style: "z-index:1000;align-items:center" });
   const box = el("div", { className: "dlg attach-dlg", role: "dialog", "aria-modal": "true", "aria-label": "Attach" });
+  // Closes the dialog and runs the chosen action.
   const done = fn => { o.remove(); document.removeEventListener("keydown", esc); if (fn) fn(); };
+  // Escape closes.
   const esc = e => { if (e.key === "Escape") done(); };
+  // One choice with icon, title and note.
   const opt = (id, icon, title, sub, fn) => {
     const b = el("button", { type: "button", id, className: "areaopt attach-opt" });
     b.innerHTML = `<svg class="i"><use href="#${icon}"/></svg>`;
     b.append(el("span", {}, el("b", { textContent: title }), el("small", { textContent: sub })));
+    // Takes this choice.
     b.onclick = () => done(fn);
     return b;
   };
   const close = el("button", { type: "button", textContent: "Close" });
+  // Closes.
   close.onclick = () => done();
   box.append(el("h3", { textContent: "Attach" }),
     opt("attach-file", "i-image", "Add a picture or file", "From this computer", () => $("file").click()),
     opt("attach-camera", "i-camera", "Take a picture", "With the camera", () => takePicture()),
     el("div", { className: "foot" }, close));
   o.append(box);
+  // A tap outside closes.
   o.onclick = e => { if (e.target === o) done(); };
   document.addEventListener("keydown", esc);
   document.body.append(o);
@@ -6231,6 +6646,7 @@ function attachChoice() {
 // The webcam in a small dialog: live preview (mirrored like a mirror), Take picture, Retake, Use this picture, Cancel.
 // Resolves to a File (the picture is not mirrored) or null. Every camera track is stopped when the dialog closes.
 function cameraDialog() {
+  // Builds the camera dialog and resolves when it closes.
   return new Promise(resolve => {
     let stream = null, closed = false, shot = null;
     const o = el("div", { className: "scrim", role: "presentation", style: "z-index:1000;align-items:center" });
@@ -6246,15 +6662,21 @@ function cameraDialog() {
     const bTry = el("button", { type: "button", id: "cam-retry", textContent: "Try again" });
     const bCancel = el("button", { type: "button", id: "cam-cancel", textContent: "Cancel" });
     const foot = el("div", { className: "foot", style: "gap:8px;flex-wrap:wrap" }, bCancel, bTry, bRetake, bShot, bUse);
+    // Stops every camera track.
     const stop = () => { stream?.getTracks().forEach(tr => tr.stop()); stream = null; video.srcObject = null; };
+    // Closes the dialog once and resolves.
     const done = v => { if (closed) return; closed = true; stop(); if (still.src) URL.revokeObjectURL(still.src); o.remove(); document.removeEventListener("keydown", esc); resolve(v); };
+    // Escape cancels.
     const esc = e => { if (e.key === "Escape") done(null); };
+    // Shows the controls of one mode: live, review or error.
     const mode = m => {   // "live" | "review" | "error"
       video.hidden = m !== "live"; still.hidden = m !== "review";
       bShot.hidden = m !== "live"; bRetake.hidden = bUse.hidden = m !== "review"; bTry.hidden = m !== "error";
       if (m !== "error") msg.textContent = m === "review" ? "Use this picture, or take it again." : "";
     };
+    // Shows why the camera cannot be used.
     const fail = text => { stop(); mode("error"); video.hidden = true; msg.textContent = text; };
+    // Asks for the camera and starts the preview.
     const start = async () => {
       mode("live"); bShot.disabled = true; msg.textContent = "Starting the camera…";
       if (!navigator.mediaDevices?.getUserMedia) return fail("This browser cannot use the camera on this page. Open Må:rse in Chrome or Edge, on this computer or over https.");
@@ -6272,6 +6694,7 @@ function cameraDialog() {
         else fail("The camera could not be started. Press Try again.");
       }
     };
+    // Takes the picture from the video, unmirrored.
     bShot.onclick = async () => {
       if (!video.videoWidth) return;
       // Drawn straight from the video: only the preview is mirrored, the picture is the way the camera saw it.
@@ -6285,18 +6708,24 @@ function cameraDialog() {
       still.src = URL.createObjectURL(blob);
       mode("review"); bUse.focus();
     };
+    // Takes a new picture.
     bRetake.onclick = () => { shot = null; start(); };
+    // Uses the picture.
     bUse.onclick = () => done(shot);
+    // Tries the camera again.
     bTry.onclick = () => start();
+    // Cancels.
     bCancel.onclick = () => done(null);
     box.append(el("h3", { textContent: "Take a picture" }), stage, msg, foot);
     o.append(box);
+    // A tap outside cancels.
     o.onclick = e => { if (e.target === o) done(null); };
     document.addEventListener("keydown", esc);
     document.body.append(o);
     start();
   });
 }
+// Takes a picture with the camera and sends it in the open chat.
 async function takePicture() {
   const f = await cameraDialog();
   if (f) await sendFile(f);
@@ -6346,6 +6775,7 @@ const BLE_STATES = ["Off", "Waiting for a phone", "Phone connected"];
 const ENERGY = ["Critical", "Low", "Ok", "Full"];
 const PRECISION = ["Off", "about 10 km", "about 1 km", "Precise"];
 
+// A status number as text for its unit.
 function fmt(v, unit) {
   if (unit === "time") { const h = Math.floor(v / 3600), m = Math.floor(v % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min ${v % 60} s`; }
   if (unit === "trial") return v ? `${Math.floor(v / 60)} min ${v % 60} s left to confirm` : "None";
@@ -6365,6 +6795,7 @@ function fmt(v, unit) {
   return v.toLocaleString("en-GB") + (unit && unit !== "SF" ? " " + unit : "");
 }
 
+// The row that chooses this radio or a remote one, with a button to ask again.
 function targetPicker(box) {
   const row = document.createElement("div"); row.className = "btnrow"; row.style.marginBottom = "12px"; row.style.alignItems = "center";
   const sel = document.createElement("select");
@@ -6373,17 +6804,20 @@ function targetPicker(box) {
   sel.append(new Option("This radio", ""));
   for (const a of state.contacts.keys()) sel.append(userOption("Remote: " + label(a), a));
   sel.value = state.target || "";
+  // Switches the shown radio.
   sel.onchange = () => { state.target = sel.value || null; setView(state.view); };
   row.appendChild(sel);
   if (state.target) {
     if (state.view === "status" || state.view === "radio") {
       const b = document.createElement("button"); b.textContent = askedAt(state.view) ? "Asked, waiting…" : "Ask again"; b.disabled = !!askedAt(state.view);
+      // Asks the remote node again.
       b.onclick = () => remoteAsk(state.view); row.appendChild(b);
     }
   }
   box.appendChild(row);
 }
 
+// Adds a card of label and value rows.
 function statusCard(box, title, rows, note) {
   const c = el("div", { className: "card" + (/NOT connected/.test(title) ? " warnc" : "") });
   c.append(el("h4", { textContent: title }));
@@ -6402,8 +6836,10 @@ const ROLE_NOW = { 0: "Client: passes nothing on (a repeater is near)", 2: "Rela
 // The five roles, in wire order (0-4), with one wording for a radio and for a host (Settings and the radio's role).
 const ROLE_CHOICES = [["client", "Client (does not forward)"], ["repeater", "Repeater"], ["relay", "Relay (forest mode)"],
   ["anchor", "Anchor (shares long paths)"], ["auto", "Auto (relays when no repeater is in range)"]];
+// A word for an SNR.
 const signalWord = snr => snr >= 0 ? "Good" : snr >= -7 ? "Fair" : "Weak";
 
+// Adds the battery card: percent or volts, or why there is no reading.
 function batteryCard(box, get, source) {
   const pct = get(85), mv = get(49), ext = get(82) === 1;
   if (!(mv > 0) && source === "host") return;   // a computer without a battery radio: nothing to say
@@ -6427,10 +6863,12 @@ function batteryCard(box, get, source) {
   box.append(c);
 }
 
+// Adds the status in everyday words, with the rest in the details box.
 function plainStatus(box, get, source, detailBox) {
   batteryCard(box, get, source);
   // The first two facts are what a person wants; the rest goes to the Details fold when there is one.
   const rows = [], more = [];
+  // Adds one fact when the node reported it.
   const add = (key, label, f, top) => { const v = get(key); if (v !== undefined) { const text = f(v); if (text !== null) (top || !detailBox ? rows : more).push([label, text]); } };
   add(7, "Works as", v => ROLE_PLAIN[v] ?? String(v));
   add(8, "Right now", v => get(7) === 4 ? ROLE_NOW[v] ?? null : null);
@@ -6447,6 +6885,7 @@ function plainStatus(box, get, source, detailBox) {
 }
 
 // Is the LoRa radio connected? Shown for this computer or a directly connected radio.
+// Adds cards that say whether the LoRa radio is connected.
 function radioCard(box, detailBox) {
   if (transport instanceof WsTransport) {
     if (!hs.data && !hs.loading) { hs.loading = true; hsLoad().finally(() => { hs.loading = false; }); }
@@ -6466,11 +6905,14 @@ function radioCard(box, detailBox) {
 }
 
 // Under Details: how much data has gone through the radio, Bluetooth and USB, and what the GPS sees.
+// Adds the traffic and GPS cards.
 function statusTraffic(box) {
   const v = statValue;
   const host = transport instanceof WsTransport;
+  // A number as a byte size.
   const bytes = x => fmt(x, "bytes");
   const rows = [];
+  // Adds an in and out row.
   const pair = (label, a, b, f) => { if (v(a) !== undefined || v(b) !== undefined) rows.push([label, `${f(v(a) ?? 0)} in · ${f(v(b) ?? 0)} out`]); };
   pair("LoRa packets", 30, 32, x => x.toLocaleString("en-GB"));
   pair("LoRa data", 42, 43, bytes);
@@ -6498,12 +6940,14 @@ function statusTraffic(box) {
       : gs === 2 ? "The module works. It needs at least 4 satellites for a position: stay in the open, a first fix can take a few minutes." : "";
     statusCard(box, "GPS", g, hint);
     if (lat !== undefined && lon !== undefined) {
+      // Shows the position on the map.
       const b = el("button", { textContent: "Show on the map", className: "primary" }); b.onclick = () => { state.mapSel = "me"; state.mapRefit = true; setTab("map"); };
       box.append(el("div", { className: "btnrow" }, b));
     }
   }
 }
 
+// Draws the Status page for this radio or a remote one.
 function renderStatus(box) {
   const page = setPage(box, "Status", state.target ? advancedView() ? "Fetched over the network when you press the button (costs airtime)" : "Fetched when you press the button" : "");
   page.classList.add("wide");
@@ -6515,6 +6959,7 @@ function renderStatus(box) {
     // everything (several replies); the neighbours list is asked for only when you press its button.
     const mode = el("div", { className: "btnrow", style: "align-items:center" });
     const seg = el("div", { className: "seg" });
+    // A button that chooses the short or full status.
     const pick = (text, m, title) => { const b = el("button", { type: "button", textContent: text, title, "aria-pressed": String((state.statusMode || "short") === m) }); b.onclick = () => { state.statusMode = m; renderChat(); }; return b; };
     const nb = dbtn("Neighbours", () => remoteAsk("neighbors"));
     nb.title = "Who it hears, with signal strength (the 8 heard most recently)";
@@ -6524,6 +6969,7 @@ function renderStatus(box) {
     box.append(mode);
   }
   if (state.target && state.remoteNeighbors) {
+    // A small table with a heading row.
     const table = (head, rows) => {
       const t = el("table", { className: "stats" });
       const h = t.insertRow(); h.className = "group"; for (const x of head) h.insertCell().textContent = x;
@@ -6537,10 +6983,12 @@ function renderStatus(box) {
       n.age < 60 ? `${n.age} s ago` : n.age < 3600 ? `${Math.floor(n.age / 60)} min ago` : `${Math.floor(n.age / 3600)} h ago`, n.count]))));
     box.append(nc);
   }
+  // The value of a status key, or undefined.
   const get = k => (items || []).find(([key]) => key === k)?.[1];
   const have = !!items?.length;
   // Everything technical is folded away; the page is redrawn often, so what the person opened is remembered.
   const more = el("details", { className: "card status-more", open: !!state.statusDetails }, el("summary", { textContent: "Details" }));
+  // Remembers whether Details is open.
   more.ontoggle = () => { state.statusDetails = more.open; };
   if (have) plainStatus(box, get, state.target ? "remote" : transport instanceof WsTransport ? "host" : "radio", more);
   if (!state.target) radioCard(box, more);
@@ -6577,28 +7025,36 @@ const BWS = [7800, 10400, 15600, 20800, 31250, 41700, 62500, 125000, 250000, 500
 // the new settings (change ours too, or reach it over the internet) for the confirmation to arrive.
 const RT_MINUTES = 5;
 const rtl = { t: null };
+// True when two radio settings are equal.
 const rtSame = (a, b) => a && b && ["freq", "bw", "sf", "cr", "power", "duty", "preamble", "announce"].every(k => a[k] === b[k]);
+// Sends new radio settings to a remote node as a trial and starts the countdown.
 function rtStart(target, cfg) {
   rtStop();
   rtl.t = { target, cfg, until: Date.now() + RT_MINUTES * 60000, phase: "applied" };
   transport?.send(Cmd.remote(state.nextReq++ & 0xffff, target, Cmd.setRadioTrial(cfg, RT_MINUTES)));
   rtl.tick = setInterval(rtTick, 1000);
 }
+// Stops the trial's timers.
 function rtStop() { clearInterval(rtl.tick); clearInterval(rtl.retry); rtl.tick = rtl.retry = null; }
+// Sends the confirmation, again every 15 s until the node answers.
 function rtConfirm() {
   const t = rtl.t; if (!t || t.phase === "saved" || t.phase === "expired") return;
   t.phase = "confirming";
+  // Sends one confirmation.
   const send = () => transport?.send(Cmd.remote(state.nextReq++ & 0xffff, t.target, Cmd.confirmRadio()));
   send(); clearInterval(rtl.retry); rtl.retry = setInterval(() => { if (rtl.t === t && t.phase === "confirming") send(); }, 15000);
   renderChat();
 }
 // A radio reply from the node: after the confirmation, settings equal to the trial's mean it saved them.
+// Marks the trial saved when the node reports the tried settings.
 function rtReply(from, cfg) {
   const t = rtl.t;
   if (!t || t.target !== from || t.phase !== "confirming" || !rtSame(cfg, t.cfg)) return;
   t.phase = "saved"; rtStop(); log(label(from) + ": the radio settings are saved.");
 }
+// Seconds left of the trial.
 function rtLeft() { return rtl.t ? Math.max(0, Math.ceil((rtl.t.until - Date.now()) / 1000)) : 0; }
+// Counts the trial down and marks it expired at zero.
 function rtTick() {
   const t = rtl.t; if (!t) return rtStop();
   if (rtLeft() === 0 && (t.phase === "applied" || t.phase === "confirming")) {
@@ -6608,6 +7064,7 @@ function rtTick() {
   }
   const e = document.getElementById("rtl-left"); if (e) e.textContent = Math.floor(rtLeft() / 60) + ":" + String(rtLeft() % 60).padStart(2, "0");
 }
+// The card that shows the trial's state with its confirm buttons.
 function rtBanner(box) {
   const t = rtl.t; if (!t || t.target !== state.target) return;
   const w = el("div", { className: "card warnc" });
@@ -6624,6 +7081,7 @@ function rtBanner(box) {
 
 // The radios page. A host (this computer is the node): its radio is only the modem, so the role card is the computer's role.
 // Directly attached radio: the radio is the node. A node you administer (state.target): its radio, role and node settings.
+// Draws the radio page: a host's radios, this radio's settings or a remote node's.
 function renderRadio(box) {
   const remote = !!state.target, host = !remote && transport instanceof WsTransport;
   const w = setPage(box, remote ? t("Manage {0}", label(state.target)) : host ? "Radios" : "Radios, role and regions",
@@ -6661,12 +7119,14 @@ function renderRadio(box) {
 }
 
 // "Connected radios" and the radio options of the host (renderSettings, part "radio"), one card for each block.
+// Moves the host's radio settings onto the radio page as cards.
 function renderHostRadios(w) {
   const tmp = el("div");
   renderSettings(tmp, "radio");
   const wrap = tmp.firstChild;
   if (!wrap) return;
   let card = null, details = null;
+  // Starts a new card with a title.
   const open = title => { card = el("div", { className: "card" }); if (title) card.append(el("h4", { textContent: title })); w.append(card); };
   for (const n of [...wrap.children]) {
     if (n.matches(".card, .hub-grp")) { w.append(n); card = null; continue; }
@@ -6685,11 +7145,15 @@ function renderHostRadios(w) {
 }
 
 // LoRa radio settings and role.
+// The cards for the LoRa settings and the role, with their save buttons.
 function renderRadioCards(w, c, remote, host) {
+  // A form with a helper to add rows.
   const form = () => {
     const f = el("div", { className: "form" });
+    // Adds one labelled input.
     return { f, row: (label, input) => { f.append(el("label", { textContent: label }), input); return input; } };
   };
+  // A number input.
   const num = (v, step) => { const i = document.createElement("input"); i.type = "number"; i.step = step || "1"; i.value = v; return i; };
   const main = form(), more = form();
   const preset = main.row("Preset", document.createElement("select"));
@@ -6709,11 +7173,13 @@ function renderRadioCards(w, c, remote, host) {
   const ann = more.row("Send by itself every (hours)", num(c.announce ? (c.announce / 4).toString() : "", "0.25"));
   ann.placeholder = "Default";
   ann.title = "Empty: 6 hours for a repeater, relay or anchor, 12 for a client. After a start the node announces every 15 minutes until it hears a repeater. It answers scans whatever this says.";
+  // Fills the form from the preset.
   preset.onchange = () => {
     const p = PRESETS[preset.value]; if (!p) return;
     freq.value = (p.freq / 1e6).toFixed(3); bw.value = p.bw; sf.value = p.sf; cr.value = p.cr;
     power.value = p.power; duty.value = (p.duty / 10).toFixed(1); pre.value = p.preamble;
   };
+  // Saves the settings, or tries them on a remote node after a question.
   const save = dbtn(remote ? "Try on the node" : "Save on the node", async () => {
     const cfg = { freq: Math.round(parseFloat(freq.value) * 1e6), bw: +bw.value, sf: +sf.value, cr: +cr.value,
                   power: +power.value, duty: Math.round(parseFloat(duty.value) * 10), preamble: +pre.value,
@@ -6735,6 +7201,7 @@ function renderRadioCards(w, c, remote, host) {
   const role = el("select", { "aria-label": "Role" });
   role.append(...ROLE_CHOICES.map(([, label], i) => new Option(label, i)));
   role.value = cur ? cur[1] : 1;
+  // Sends the chosen role.
   const saveRole = dbtn("Save role", () => {
     const r = +role.value;
     if (remote) { state.remoteStats = []; transport?.send(Cmd.remote(state.nextReq++ & 0xffff, state.target, Cmd.setRole(r))); }
@@ -6752,6 +7219,7 @@ function renderRadioCards(w, c, remote, host) {
 // hotspot) and keeps a TCP link to a maarse-host, so a LoRa group reaches
 // the rest of the network. Only shown when the node answered GetWifi.
 const WIFI_STATES = ["Off", "Joining the Wi-Fi network…", "On the network, connecting to the host…", "Connected to the host"];
+// The Wi-Fi backbone card of an ESP32 node.
 function renderWifi(box) {
   const wf = state.wifi;
   const w = el("div", { className: "card" }, el("h4", { textContent: "Wi-Fi backbone" }));
@@ -6762,6 +7230,7 @@ function renderWifi(box) {
   site.textContent = "Status: " + (WIFI_STATES[wf.state] || "?") + (wf.ip !== "0.0.0.0" ? ` (IP ${wf.ip})` : "") +
     (wf.enabled && wf.state === 0 ? " — restart the node to start Wi-Fi" : "");
   const f = document.createElement("div"); f.className = "form";
+  // Adds one labelled control.
   const row = (label, el) => { const l = document.createElement("label"); l.textContent = label; f.append(l, el); return el; };
   const on = row("Enabled", document.createElement("input")); on.type = "checkbox"; on.checked = wf.enabled;
   const mode = row("Mode", document.createElement("select"));
@@ -6778,6 +7247,7 @@ function renderWifi(box) {
   const make = document.createElement("button"); make.type = "button"; make.textContent = "Make a random key";
   const made = el("p", { className: "hint", hidden: true, textContent: "Copy this key to the host's settings (--modem-key) before you save." });
   // A passphrase someone made up can be guessed from a recording; 20 random characters cannot.
+  // Makes a random 20-character modem key.
   make.onclick = () => {
     const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
     const limit = 256 - (256 % alphabet.length);
@@ -6786,6 +7256,7 @@ function renderWifi(box) {
     mkey.type = "text"; mkey.value = key; made.hidden = false;
   };
   f.append(document.createElement("span"), make, document.createElement("span"), made);
+  // Checks and sends the modem key and Wi-Fi settings.
   const save = dbtn("Save and restart", () => {
     if (on.checked && (!ssid.value.trim() || !peer.value.trim())) { log("Wi-Fi needs a network name and a host"); return; }
     if (mkey.value && mkey.value.length < 12) { log("The modem key needs at least 12 characters"); return; }
@@ -6801,6 +7272,7 @@ function renderWifi(box) {
 // Two fields for a new Bluetooth code. `value()` gives the code, or null after showing what is wrong.
 function bleCodeFields() {
   const f = document.createElement("div"); f.className = "form";
+  // A 6-digit code field.
   const field = label => {
     const l = document.createElement("label"); l.textContent = label;
     const i = document.createElement("input"); i.type = "password"; i.inputMode = "numeric"; i.maxLength = 6; i.autocomplete = "new-password";
@@ -6808,6 +7280,7 @@ function bleCodeFields() {
   };
   const one = field("New code (6 digits)"), two = field("The same code again");
   const refused = el("p", { className: "hint", hidden: true });
+  // The typed code, or null after showing what is wrong.
   const value = () => {
     const bad = !/^[0-9]{6}$/.test(one.value) ? "The code must be 6 digits."
       : one.value === "123456" ? "Choose a code other than 123456."
@@ -6815,6 +7288,7 @@ function bleCodeFields() {
     refused.textContent = bad; refused.hidden = !bad;
     return bad ? null : Number(one.value);
   };
+  // Returns the two fields with their helpers.
   return { f, refused, value, first: one, clear: () => { one.value = two.value = ""; } };
 }
 
@@ -6826,14 +7300,17 @@ function openOwnCode() {
   const sc = el("div", { className: "scrim", id: "own-code", style: "z-index:94", role: "presentation" }), d = el("div", { className: "dlg", role: "dialog", "aria-modal": "true" });
   const c = bleCodeFields();
   const later = el("button", { type: "button", textContent: bluetooth ? "Disconnect" : "Later" });
+  // Closes, and disconnects over Bluetooth.
   later.onclick = () => { closeOwnCode(); if (bluetooth) $("btn-disconnect").click(); };
   const save = el("button", { type: "button", className: "primary", textContent: "Save code" });
+  // Sends the new code.
   save.onclick = () => { const pin = c.value(); if (pin !== null) transport?.send(Cmd.setBlePin(pin)); };
   d.append(el("h3", { textContent: "Choose your own Bluetooth code" }),
     el("p", { style: "margin:0", textContent: "This radio still has the factory code 123456, which everyone knows. Choose your own 6-digit code and write it down: the radio never shows it." }),
     c.f, c.refused, el("div", { className: "foot", style: "gap:8px" }, later, save));
   sc.append(d); document.body.append(sc); c.first.focus();
 }
+// Removes the code dialog.
 function closeOwnCode() { document.getElementById("own-code")?.remove(); }
 
 // The code a phone or computer must type to use the radio over Bluetooth. Changed while connected to the node, or from
@@ -6845,6 +7322,7 @@ function renderBleCode(box) {
     el("p", { className: "cardnote", textContent: "A phone or computer must type this code to use the radio over Bluetooth. Write it down: the radio never shows it. A forgotten code is replaced over USB, or over the network by an administrator." }));
   const status = el("p", { className: "hint", textContent: !known ? "Whether the radio has its own code is not known yet." : known.own ? "The radio has its own code." : "The radio still has the factory code 123456." });
   const c = bleCodeFields();
+  // Saves the code after a question.
   const save = dbtn("Save code", async () => {
     const pin = c.value();
     if (pin === null) return;
@@ -6882,6 +7360,7 @@ function renderBleName(box, current, save) {
   w.append(el("h4", { textContent: "Bluetooth name" }), el("p", { className: "cardnote", textContent: "The name phones and computers see when they scan for this radio, for example Demo-Tag. Letters, digits and common symbols, up to 20 characters. Leave it empty for the factory name (Maarse-xxxx)." }));
   const inp = el("input", { value: current ?? "", maxLength: 20, ariaLabel: "Bluetooth name", disabled: current == null });
   const bad = el("p", { className: "hint", hidden: true, textContent: "Letters, digits and common symbols only, up to 20 characters." });
+  // Checks and saves the name.
   const b = dbtn("Save name", () => {
     const v = inp.value.trim();
     if (!/^[\x20-\x7e]{0,20}$/.test(v)) { bad.hidden = false; return; }
@@ -6896,8 +7375,11 @@ function renderBleName(box, current, save) {
 // A node you administer: everything but its radio settings. Nothing is asked until the person presses the button.
 function renderRemoteSettings(box) {
   const info = state.remoteInfo?.from === state.target ? state.remoteInfo : null;
+  // Sends a command to the remote node.
   const send = c => transport?.send(Cmd.remote(state.nextReq++ & 0xffff, state.target, c));
+  // A card with title and hint.
   const card = (title, hint) => { const w = el("div", { className: "card" }, el("h4", { textContent: title })); if (hint) w.append(el("p", { className: "cardnote", textContent: hint })); box.append(w); return w; };
+  // Adds a save button.
   const save = (w, text, fn) => w.append(el("div", { className: "btnrow" }, dbtn(text, fn)));
   const top = card("Settings", "Name, regions, position sharing, site and Bluetooth name.");
   const asked = askedAt("settings");
@@ -6906,6 +7388,7 @@ function renderRemoteSettings(box) {
   ask.disabled = !!asked;
   top.append(el("div", { className: "btnrow" }, ask));
   if (!info) return;
+  // A labelled input added to a card.
   const field = (w, label, value, opts = {}) => { const inp = el("input", { value, ariaLabel: label, placeholder: label, ...opts }); w.append(el("label", { style: "display:grid;gap:4px;font-size:13px;color:var(--muted)" }, label, inp)); return inp; };
   if (info.name) {
     const w = card("Name", "Shown to others in the node's announces. Not proven: anyone can pick any name.");
@@ -6935,6 +7418,7 @@ function renderRemoteSettings(box) {
   if (info.bleName) renderBleName(box, info.bleName.name, v => send(Cmd.setBleName(v)));
 }
 
+// The card to edit the node's administrator list.
 function renderAdmins(box) {
   const w = el("div", {}, el("h4", { textContent: "Administrators of this node" }),
     el("p", { className: "cardnote", textContent: "At most 4. They can see status and change radio settings over the network. One address per line: the address of the device you manage this node from, not its own." }));
@@ -6942,6 +7426,7 @@ function renderAdmins(box) {
   ta.rows = 3; ta.style.width = "100%"; ta.style.fontFamily = "ui-monospace, Consolas, monospace"; ta.setAttribute("aria-label", "Administrators of this node");
   ta.value = state.admins.join("\n");
   const refused = el("p", { className: "hint", hidden: true, textContent: "Not saved: at most 4 lines, each an address of 32 characters (0-9 and a-f)." });
+  // Checks and sends the administrator list.
   const b = dbtn("Save administrators", () => {
     const list = [...new Set(ta.value.split(/\s+/).filter(Boolean).map(x => x.toLowerCase()))];
     refused.hidden = list.length <= 4 && list.every(x => /^[0-9a-f]{32}$/.test(x));
@@ -6952,6 +7437,7 @@ function renderAdmins(box) {
   box.appendChild(el("div", { className: "card" }, el("details", { open: state.admins.length > 0 }, el("summary", { textContent: "Administrators" }), w)));
 }
 
+// The card to edit the node's regions.
 function renderRegions(box) {
   const w = el("div", { className: "card" }, el("h4", { textContent: "Regions" }),
     el("p", { className: "cardnote", textContent: "At most 8, comma-separated, for example dk, nordjylland. The node only forwards channel messages with a region if the region is listed here. Empty list: everything is forwarded. Messages to yourself are never filtered." }));
@@ -6961,6 +7447,7 @@ function renderRegions(box) {
   const lbl = document.createElement("label");
   const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!state.regions?.strict;
   lbl.append(cb, " Strict: without regions only messages without a region are forwarded");
+  // Sends the first 8 regions.
   const b = dbtn("Save regions", () => {
     const names = inp.value.split(",").map(x => x.trim().toLowerCase()).filter(Boolean).slice(0, 8).join(",");
     transport?.send(Cmd.setRegions(cb.checked, names));
@@ -6973,12 +7460,15 @@ function renderRegions(box) {
 
 // ---------- diagnostics: trace route, neighbours, noise floor, sharing ----------
 
+// The value of a status number of this node, or undefined.
 function statValue(k) { return (state.stats || []).find(([key]) => key === k)?.[1]; }
+// The name of the contact whose address starts with prefix, else a placeholder.
 function nodeName(prefix) {
   for (const a of state.contacts.keys()) if (a.startsWith(prefix)) return label(a);
   if (prefix === "00000000") return "";
   return /^[0-9a-f]{8}$/.test(prefix) ? unnamedName(prefix) : prefix;
 }
+// The name for a 16-bit path ID.
 function idName(id) {
   const p = id.toString(16).padStart(4, "0");
   for (const a of [...state.contacts.keys(), state.me || ""]) if (a.startsWith(p)) return label(a);
@@ -6986,11 +7476,14 @@ function idName(id) {
 }
 // The signal as plain words (Good / Fair / Weak) in the Simple view; the dB number only in the Advanced view.
 const snrWord = v => v >= 4 ? "Good" : v > -8 ? "Fair" : "Weak";
+// An SNR as text: dB in the Advanced view, else a word.
 function snrText(v) { return v === undefined ? "–" : advancedView() ? (v > 0 ? "+" : "") + v + " dB" : t(snrWord(v)); }
 // Stops in plain words: "direct", "via 1 other", "via 3 others"; the Advanced view keeps "3 hops".
 const hopPlain = n => advancedView() ? (n === 0 ? t("direct") : t(plural(n, "hop"))) : n === 0 ? t("direct") : n === 1 ? t("via 1 other") : t("via {0} others", n);
 // The neighbour table: no RSSI column in the Simple view.
+// Column names of the neighbour table.
 const nbCols = () => advancedView() ? ["Neighbour", "SNR", "RSSI", "Last heard", "Packets"] : ["Neighbour", "Signal", "Last heard", "Packets"];
+// One neighbour row, without RSSI in the Simple view.
 const nbCells = r => advancedView() ? r : [r[0], r[1], r[3], r[4]];
 
 // ---------- DHT check: does the backbone DHT work as intended? ----------
@@ -7002,6 +7495,7 @@ const DHT_TIMEOUT_MS = 60000;
 const DHT_LEVELS = ["Info", "OK", "Check", "Problem"];
 const dhtCheck = { run: null };
 
+// Asks the host to check its DHT and arms the time-out.
 function dhtStart() {
   const old = dhtCheck.run;
   if (old) clearTimeout(old.timer);
@@ -7013,6 +7507,7 @@ function dhtStart() {
   if (state.view === "diag") renderChat();
 }
 
+// Ends a check; a time-out without lines adds an explanation.
 function dhtFinish(run, timedOut) {
   clearTimeout(run.timer);
   run.done = true;
@@ -7033,6 +7528,7 @@ function dhtOnLine(ev) {
 /** The worst level in a report (0 if empty). */
 function dhtWorst(run) { return run.lines.reduce((m, l) => Math.max(m, l.level), 0); }
 
+// The button and report of the DHT check.
 function dhtPanel(w) {
   const run = dhtCheck.run;
   const busy = !!(run && !run.done);
@@ -7060,11 +7556,13 @@ const CRAWL_TIMEOUT_MS = 40000;
 const CRAWL_ASYMMETRY_DB = 6;
 const crawl = { run: null, form: { start: "", max: 8, depth: 3, interval: 15 } };
 
+// The first known address with this prefix, or empty.
 function crawlResolve(prefix) {
   for (const a of [...state.contacts.keys(), state.me || ""]) if (a && a.startsWith(prefix)) return a;
   return "";
 }
 
+// Starts a crawl of neighbour lists from one node.
 function crawlStart(start, max, depth, interval) {
   crawlStop();
   const run = { start, max, depth, interval, nodes: new Map(), queue: [{ addr: start, depth: 0 }], seen: new Set([start]), edges: [],
@@ -7075,6 +7573,7 @@ function crawlStart(start, max, depth, interval) {
   renderChat();
 }
 
+// Stops the running crawl.
 function crawlStop() {
   const run = crawl.run;
   if (!run || run.finished) return;
@@ -7082,12 +7581,14 @@ function crawlStop() {
   crawlFinish(run);
 }
 
+// Marks the run finished and redraws.
 function crawlFinish(run) {
   clearTimeout(run.wait);
   run.finished = true; run.current = null;
   if (state.view === "diag") renderChat();
 }
 
+// Asks the next queued node for its neighbours, or finishes.
 function crawlNext(run) {
   if (crawl.run !== run || run.finished) return;
   if (!run.queue.length || run.nodes.size >= run.max) return crawlFinish(run);
@@ -7095,6 +7596,7 @@ function crawlNext(run) {
   const req = state.nextReq++ & 0xffff;
   const node = { addr, depth, state: "waiting", items: [] };
   run.nodes.set(addr, node);
+  // Marks a node silent and goes on.
   run.current = { addr, req, timer: setTimeout(() => {
     node.state = "silent";
     run.current = null;
@@ -7104,6 +7606,7 @@ function crawlNext(run) {
   if (state.view === "diag") renderChat();
 }
 
+// Schedules the next question after the chosen pause.
 function crawlSchedule(run) {
   if (state.view === "diag") renderChat();
   run.wait = setTimeout(() => crawlNext(run), run.interval * 1000);
@@ -7157,6 +7660,7 @@ function crawlLinks(run) {
   return rows.sort((x, y) => (y.note ? 1 : 0) - (x.note ? 1 : 0) || x.aName.localeCompare(y.aName));
 }
 
+// Counts of a crawl.
 function crawlSummary(run) {
   const ns = [...run.nodes.values()];
   const links = crawlLinks(run);
@@ -7164,12 +7668,14 @@ function crawlSummary(run) {
     links: links.length, odd: links.filter(l => l.note && l.note !== "node not known here").length, unknown: run.unknown.size };
 }
 
+// The crawl's links as a CSV export.
 function crawlCsv() {
   const run = crawl.run;
   return { name: "network-crawl", text: rtCsv(["node_a", "node_b", "a_hears_b_snr_db", "b_hears_a_snr_db", "note"],
     crawlLinks(run).map(l => [l.a, l.b, l.ab ?? "", l.ba ?? "", l.note])) };
 }
 
+// The crawl form, progress and result tables.
 function crawlPanel(w, table) {
   const f = crawl.form, run = crawl.run;
   const busy = !!(run && !run.finished);
@@ -7177,21 +7683,27 @@ function crawlPanel(w, table) {
   const sel = el("select"); sel.style.flex = "1";
   for (const a of [...state.contacts.keys()].sort((x, y) => namedFirst(label(x), label(y)))) sel.append(userOption(label(a), a));
   if (!f.start) f.start = sel.value || ""; else if ([...state.contacts.keys()].includes(f.start)) sel.value = f.start;
+  // Remembers the start node.
   sel.onchange = () => { f.start = sel.value; };
   const mx = el("input", { type: "number", min: 1, max: 40, value: f.max, title: "Most devices to ask" }); mx.style.width = "70px";
+  // Keeps the node limit within 1 to 40.
   mx.oninput = () => { f.max = Math.max(1, Math.min(40, +mx.value || 1)); };
   const dp = el("input", { type: "number", min: 1, max: 8, value: f.depth, title: "How many hops away from the first device to go" }); dp.style.width = "60px";
+  // Keeps the depth within 1 to 8.
   dp.oninput = () => { f.depth = Math.max(1, Math.min(8, +dp.value || 1)); };
   const iv = el("input", { type: "number", min: 5, max: 300, value: f.interval, title: "Seconds between questions" }); iv.style.width = "70px";
+  // Keeps the interval within 5 to 300 s.
   iv.oninput = () => { f.interval = Math.max(5, Math.min(300, +iv.value || 15)); };
   const go = el("button", { textContent: busy ? "Stop" : "Start", className: "primary" });
   if (!busy && radioMissing()) { go.disabled = true; w.append(el("p", { className: "cardnote", style: "color:var(--signal)", textContent: t("The radio is not connected") })); }
+  // Starts or stops the crawl.
   go.onclick = () => {
     if (busy) return crawlStop();
     if (!/^[0-9a-f]{32}$/.test(f.start || "")) return log("Choose a device to start from");
     crawlStart(f.start, f.max, f.depth, f.interval);
   };
   const exp = el("button", { textContent: "Export CSV" });
+  // Exports the CSV.
   exp.disabled = !run || !run.edges.length; exp.onclick = () => rtExport(crawlCsv());
   row.append(sel); w.append(row);
   const r2 = el("div", { className: "btnrow xp-form" });
@@ -7204,6 +7716,7 @@ function crawlPanel(w, table) {
   if (s.odd) sum.append(el("div", { className: "cardnote" }, `${s.odd} links look uneven or one-way: check the antennas or the settings at that end.`));
   if (s.unknown) sum.append(el("div", { className: "cardnote" }, `${s.unknown} neighbours are not known here (no announce heard), so they were not asked.`));
   w.append(sum);
+  // One row per asked node.
   w.append(table(["Device", "Answer", "Neighbours"], [...run.nodes.values()].map(n => [
     label(n.addr), n.state === "ok" ? "answered" : n.state === "waiting" ? "waiting…" : n.state === "refused" ? "refused: " + n.text : n.state === "stopped" ? "stopped" : "no answer",
     n.state === "ok" ? n.items.length : "–"])));
@@ -7217,10 +7730,13 @@ function crawlPanel(w, table) {
 // every hop both ways, and the time to the answer is the round trip. Nothing new goes over the air.
 const ping = { run: null, reqs: new Map(), form: { dest: "", count: 10, interval: 10, gps: false, via: 0 } };
 const PING_VIA = ["Automatic", "LoRa only", "TCP only"];
+// The shown name of a link choice.
 const pingViaName = i => advancedView() ? [...PING_VIA, "LoRa and TCP in turn"][i] : ["Automatic", "Radio only", "Internet only", "Radio and internet in turn"][i];
 const PING_TIMEOUT_MS = 30000;
+// The smallest value, or undefined.
 const pingMin = a => (a && a.length ? Math.min(...a) : undefined);
 
+// Distance between two places in metres (haversine).
 function pingDistance(a, b) { // metres between two {lat, lon}
   const R = 6371000, rad = Math.PI / 180;
   const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
@@ -7242,6 +7758,7 @@ function pingByVia(run) {
   return out;
 }
 
+// Counts, round-trip times, the farthest answered ping and the figures per link kind of a run.
 function pingSummary(run) {
   const rs = run.results, done = rs.filter(r => r.state !== "waiting");
   const ok = rs.filter(r => r.state === "ok");
@@ -7260,6 +7777,7 @@ function pingSummary(run) {
   };
 }
 
+// Ends a ping run and stops the position watch.
 function pingFinish(run) {
   if (ping.run !== run) return;
   run.finished = true;

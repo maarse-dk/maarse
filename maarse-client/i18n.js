@@ -13,6 +13,7 @@
 // such an element, or be passed to t() as an argument: what t() has filled in is not translated again.
 // English as language: nothing is done at all.
 "use strict";
+// Sets up the language support once and exposes window.t and window.I18N; also replaces alert, confirm and prompt so their message is translated.
 (function () {
   const CHOICE_KEY = "maarse:lang";          // "auto" or a language code
   const DICT_KEY = "maarse:i18n:";           // cached dictionary per language code
@@ -30,9 +31,13 @@
   const titleRec = { o: null, s: null };   // the page title: original and shown
   let observer = null, busy = false;
 
+  // Reads localStorage; null when it cannot be used.
   const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  // Writes localStorage; does nothing when it cannot be used.
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+  // Collapses white space runs to one space and trims.
   const norm = s => s.replace(/\s+/g, " ").trim();
+  // Escapes a string for use inside a regular expression.
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   // Words that show a variable part is a piece of an English sentence, not a value.
@@ -52,6 +57,7 @@
     return words.length <= 4 && !words.some(w => ENGLISH_WORDS.has(w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").toLowerCase()));
   }
 
+  // Splits a language file into exact texts and patterns for the entries with {n} parts.
   function compile(texts) {
     const dict = new Map(), pats = [];
     for (const [k, v] of Object.entries(texts || {})) {
@@ -72,6 +78,7 @@
     return { dict, pats };
   }
 
+  // The translation of one white-space-normalised text, or the text itself; results are cached.
   function core(c) {
     if (st.filled.has(c)) return c;          // already translated by t(), with names filled in
     if (st.cache.has(c)) return st.cache.get(c);
@@ -99,6 +106,7 @@
   }
 
   // Translates a text, keeping the white space around it.
+  // The {n} parts are replaced by the arguments as they are: nothing is HTML-escaped.
   function t(text, ...args) {
     let s = String(text);
     if (st.dict && /[A-Za-z]/.test(s)) {
@@ -116,11 +124,13 @@
   }
 
   // ---------- DOM ----------
+  // True when the node, or an ancestor, matches the selector of content that is not translated.
   function skipped(node, sel = SKIP) {
     const p = node.nodeType === 3 ? node.parentElement : node;
     return !p || !!p.closest(sel);
   }
 
+  // Translates one text node, remembering the original so a later pass starts from it.
   function doText(node) {
     const rec = nodeRec.get(node);
     let orig = node.nodeValue;
@@ -131,6 +141,7 @@
     if (out !== orig) nodeRec.set(node, { o: orig, s: out }); else if (rec) nodeRec.delete(node);
   }
 
+  // Translates the title, placeholder, aria-label and alt attributes of one element.
   function doAttrs(elm) {
     if (elm.nodeType !== 1) return;
     let recs = attrRec.get(elm);
@@ -148,6 +159,7 @@
     }
   }
 
+  // Translates a node and everything below it.
   function doTree(root) {
     if (!root) return;
     if (root.nodeType === 3) return doText(root);
@@ -157,6 +169,7 @@
     for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? doText(n) : doAttrs(n);
   }
 
+  // Translates the whole page and its title in the current language.
   function apply() {
     busy = true;
     try {
@@ -168,8 +181,10 @@
     } finally { busy = false; if (observer) observer.takeRecords(); }
   }
 
+  // Watches the page and translates what is added or changed later; does nothing when already watching or before there is a body.
   function start() {
     if (observer || !document.body) return;
+    // Translates the changed text, attributes and added nodes, dropping the changes this makes itself.
     observer = new MutationObserver(list => {
       if (busy || !st.dict) return;
       busy = true;
@@ -185,6 +200,7 @@
   }
 
   // ---------- languages ----------
+  // Makes a language current and empties the caches; English or a missing file turns translation off.
   function useDict(code, texts) {
     st.lang = code;
     st.cache.clear();
@@ -193,6 +209,7 @@
     else { const c = compile(texts); st.dict = c.dict; st.pats = c.pats; }
   }
 
+  // The language to use: the chosen one, else the first of the browser's languages that is English or in the list, else English.
   function resolve(choice, list) {
     if (choice && choice !== "auto") return choice;
     const have = new Set(list.map(l => l.code));
@@ -205,14 +222,17 @@
     return "en";
   }
 
+  // Fetches JSON; throws when the answer is not ok.
   async function fetchJson(url) {
     const r = await fetch(url, { cache: "no-cache" });
     if (!r.ok) throw new Error(String(r.status));
     return r.json();
   }
 
+  // Calls every language-change listener; a listener that throws does not stop the others.
   function notify() { for (const f of st.listeners) { try { f(st.lang); } catch { /* listener failed */ } } }
 
+  // The texts of a language from the host, cached in localStorage; the cached copy when that fails, null for English.
   async function load(code) {
     if (code === "en") return null;
     try {
@@ -222,6 +242,7 @@
     try { return JSON.parse(lsGet(DICT_KEY + code)); } catch { return null; }
   }
 
+  // Applies the cached language at once, then fetches the list and the dictionary again and applies them.
   async function init() {
     // Quick start from the cache, so the page is not shown in English first.
     let list = [];
@@ -230,6 +251,7 @@
     const choice = lsGet(CHOICE_KEY) || "auto";
     let code = resolve(choice, list);
     if (code !== "en") { try { useDict(code, JSON.parse(lsGet(DICT_KEY + code))); } catch { /* none cached */ } }
+    // Starts watching and translates the page.
     const go = () => { start(); apply(); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
     // Then the fresh list and dictionary from the host.
@@ -244,6 +266,7 @@
     notify();
   }
 
+  // Stores the choice ("auto" or a language code) and translates the page with it.
   async function setLanguage(choice) {
     lsSet(CHOICE_KEY, choice);
     const code = resolve(choice, st.list);
@@ -268,9 +291,13 @@
   window.t = t;
   window.I18N = {
     t, ready, setLanguage, keep,
+    // The stored language choice.
     choice: () => lsGet(CHOICE_KEY) || "auto",
+    // The language code in use.
     current: () => st.lang,
+    // A copy of the list of available languages.
     languages: () => st.list.slice(),
+    // Adds a listener that is called with the language code after a change.
     onChange: f => st.listeners.push(f),
     // For checking: visible texts that were not translated (same in both languages, or missing).
     untranslated() {

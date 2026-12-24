@@ -174,8 +174,10 @@ const BOARDS = [
 const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.4.5/bundle.js";
 const UF2_MAGIC0 = 0x0A324655, UF2_MAGIC1 = 0x9E5D5157, UF2_FAMILY_FLAG = 0x2000, NRF52840_FAMILY = 0xADA52840;
 
+// The element with this id.
 const $ = id => document.getElementById(id);
 const logBox = $("log");
+// Appends one line to the progress log as plain text and scrolls to the end.
 function log(msg, cls) {
   const line = document.createElement("div");
   if (cls) line.className = cls;
@@ -200,6 +202,7 @@ for (const b of BOARDS) {
   $("boards").append(l);
 }
 
+// Shows the cards, notes and hints for the chosen board, and disables the buttons while busy, without a file, or when erasing is ticked and the file cannot carry it out.
 function refresh() {
   const esp = board.kind === "esp";
   $("esp-card").classList.toggle("hidden", !esp);
@@ -223,6 +226,7 @@ function refresh() {
 }
 refresh();
 
+// The 32-bit little-endian number at offset o.
 const rd32 = (u, o) => (u[o] | u[o + 1] << 8 | u[o + 2] << 16 | u[o + 3] << 24) >>> 0;
 
 // "Erase everything" on the nRF52840. The UF2 bootloader refuses blocks for the
@@ -253,6 +257,7 @@ function uf2Wipe(u) {
 // no SoftDevice under it. A board that still has one starts apps at 0x26000 or
 // 0x27000, and its serial DFU would write the file there, where it cannot run.
 const NRF_GUARD = 0x1000;
+// The lowest target address of the blocks in a UF2 file.
 const uf2Start = u => { let lo = Infinity; for (let o = 0; o < u.length; o += 512) lo = Math.min(lo, rd32(u, o + 12)); return lo; };
 // Seen to run with two firmware slots (asked before the bootloader was started).
 let nrfSlots = false;
@@ -316,6 +321,7 @@ function check(name, u) {
   return null;
 }
 
+// Reads the chosen firmware file, checks it against the board and keeps it in `image`; shows its name and size, or why it was refused.
 $("file").onchange = async e => {
   const f = e.target.files[0];
   image = null;
@@ -332,6 +338,7 @@ $("file").onchange = async e => {
   refresh();
 };
 
+// Marks a flash action as running or done and updates the buttons.
 function setBusy(b) { busy = b; refresh(); }
 
 // Erasing is off again after it has been done once, so that the next radio is not erased by mistake.
@@ -339,6 +346,7 @@ function erased() { $("erase").checked = false; }
 $("erase").onchange = refresh;
 // Runs a flash action; when it erases, only after a second, separate yes.
 let confirmed = null;
+// Runs action(erase) when a firmware file is loaded; with the erase box ticked, only after the erase dialog has been answered with yes.
 function guarded(action) {
   if (!image) return;
   if (!$("erase").checked) return action(false);
@@ -354,6 +362,7 @@ const FORGET = "It is a new radio now, with the Bluetooth code 123456. If a phon
 // chosen board, and the file picker stays as the other way. Served by
 // maarse-host there is no firmware/ folder, and only the picker is shown.
 let release = null;
+// Loads the chosen board's file of the latest release from firmware/ next to the page, if that folder exists, and makes it the current image; a failure is shown on the page.
 async function loadRelease() {
   if (release === null) {
     try {
@@ -398,6 +407,7 @@ function trimmed(u) {
 // The partition table sits at 0x8000: 32-byte entries starting with 0xAA 0x50.
 // Returns the NVS partition (type data, subtype nvs) of an image, or null.
 const PARTITION_TABLE = 0x8000, PARTITION_TABLE_LEN = 0xC00;
+// Start and end of the NVS partition in a merged image, read from its partition table; null when there is none or it does not end inside the file.
 function nvsArea(u) {
   for (let o = PARTITION_TABLE; o + 32 <= Math.min(u.length, PARTITION_TABLE + PARTITION_TABLE_LEN); o += 32) {
     if (u[o] !== 0xAA || u[o + 1] !== 0x50) break;
@@ -423,12 +433,15 @@ async function samePartitions(loader, u) {
   }
 }
 
+// The bytes as a string with one character per byte, built in 32 KB chunks; the form given to esptool-js writeFlash here.
 function toBinaryString(u) {
   let s = "";
   for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
   return s;
 }
 
+// Flashes an ESP32-S3 board over Web Serial with esptool-js (loaded from the CDN): erases the whole chip first when asked,
+// and leaves a gateway board's NVS alone when its partition table equals the image's.
 $("esp-go").onclick = () => guarded(async wipe => {
   setBusy(true);
   $("bar").value = 0;
@@ -438,6 +451,7 @@ $("esp-go").onclick = () => guarded(async wipe => {
     log("Loading esptool-js ...");
     const { ESPLoader, Transport } = await import(ESPTOOL);
     transport = new Transport(port, false);
+    // Sends the output of esptool-js to the progress log.
     const terminal = { clean() {}, writeLine: t => log(t), write: t => { if (t.trim()) log(t); } };
     const loader = new ESPLoader({ transport, baudrate: 921600, romBaudrate: 115200, terminal, debugLogging: false });
     const chip = await loader.main();
@@ -469,6 +483,7 @@ $("esp-go").onclick = () => guarded(async wipe => {
       fileArray: parts.map(part => ({ data: toBinaryString(part.data), address: part.address })),
       flashSize: "keep", flashMode: "keep", flashFreq: "keep",
       eraseAll: false, compress: true,
+      // Moves the progress bar over all parts together.
       reportProgress: (i, written, size) => {
         const before = parts.slice(0, i).reduce((sum, part) => sum + part.data.length, 0);
         $("bar").value = (before + written / size * parts[i].data.length) / total;
@@ -521,7 +536,7 @@ $("nrf-boot").onclick = async () => {
 
 // ---------- nRF52840: serial DFU (Adafruit bootloader) ----------
 // nrfutil-web (BSD-3-Clause, github.com/takkaO/nrfutil-web) speaks the
-// bootloader's serial DFU. It wants the ZIP that `adafruit-nrfutil dfu genpkg`
+// bootloader's serial DFU. It wants the ZIP that "adafruit-nrfutil dfu genpkg"
 // makes; we build the same ZIP here from the UF2, so one file serves both ways.
 const NRFUTIL_WEB = "https://cdn.jsdelivr.net/npm/nrfutil-web@1.0.0/+esm";
 const JSZIP = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm";
@@ -566,6 +581,7 @@ function initPacket(bin) {
   return new Uint8Array(p.buffer);
 }
 
+// The DFU ZIP (manifest.json, app.bin, app.dat) for a flat image, built in memory with JSZip from the CDN.
 async function dfuZip(bin) {
   const { default: JSZip } = await import(JSZIP);
   const zip = new JSZip();
@@ -578,6 +594,7 @@ async function dfuZip(bin) {
   return zip.generateAsync({ type: "arraybuffer" });
 }
 
+// Sends the firmware to the bootloader by serial DFU, only for a slot A/B file and a board this page has seen to have two slots.
 $("nrf-dfu").onclick = () => guarded(async wipe => {
   if (uf2Start(image.bytes) !== NRF_GUARD || !nrfSlots) {
     log("Not sent: this page has not seen that the board has two firmware slots, and a serial DFU could then write the file to the wrong address. Use Write to USB drive (always right, and needed the first time).", "bad");
@@ -592,6 +609,7 @@ $("nrf-dfu").onclick = () => guarded(async wipe => {
     const [{ performDfu }, zip] = await Promise.all([import(NRFUTIL_WEB), dfuZip(bin)]);
     let last = "";
     await performDfu(port, zip, {
+      // Shows the DFU progress and logs each new message once.
       onProgress: ({ percent, message }) => {
         $("bar").value = percent / 100;
         if (message !== last) { log(message); last = message; }
@@ -615,6 +633,7 @@ $("nrf-dfu").onclick = () => guarded(async wipe => {
   }
 });
 
+// Writes the UF2 file to the bootloader's USB drive after reading INFO_UF2.TXT and checking that the file fits that board.
 $("nrf-write").onclick = () => guarded(async wipe => {
   if (!window.showDirectoryPicker) { log("This browser cannot write to a drive. Use Save the file instead.", "bad"); return; }
   setBusy(true);
@@ -646,6 +665,7 @@ $("nrf-write").onclick = () => guarded(async wipe => {
   }
 });
 
+// Downloads the UF2 file for dragging onto the drive; a file that erases gets -ERASE in its name.
 $("nrf-save").onclick = () => guarded(wipe => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([wipe ? uf2Wipe(image.bytes) : image.bytes]));
