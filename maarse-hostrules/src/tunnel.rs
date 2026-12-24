@@ -210,13 +210,15 @@ pub fn l4_checksum(p: &[u8], next_header: u8) -> u16 {
     !(sum as u16)
 }
 
-/// Ping reply: if `p` is an ICMPv6 echo request to `me`, the reply is returned.
+/// Ping reply: if `p` is an ICMPv6 echo request to `me`, the reply is returned. The sender picks
+/// the payload length field, so a value too short for an echo message gives no reply.
 pub fn echo_reply(p: &[u8], me: &[u8; 16]) -> Option<Vec<u8>> {
     if p.len() < 48 || p[0] >> 4 != 6 || p[6] != 58 || &p[24..40] != me || p[40] != 128 {
         return None;
     }
     let plen = u16::from_be_bytes([p[4], p[5]]) as usize;
-    if p.len() < 40 + plen {
+    // An ICMPv6 echo message has 8 header bytes; the reply is cut to `plen` and then written into.
+    if plen < 8 || p.len() < 40 + plen {
         return None;
     }
     let mut r = p[..40 + plen].to_vec();
@@ -327,6 +329,19 @@ mod tests {
 
     fn a(n: u8) -> Address {
         Address([n; 16])
+    }
+
+    /// A payload length field below the echo header gives no reply instead of a panic.
+    #[test]
+    fn a_ping_with_a_short_length_field_is_ignored() {
+        let (me, peer) = ([1; 16], [2; 16]);
+        let mut p = ping(peer, me, b"hello");
+        for plen in 0..8u16 {
+            p[4..6].copy_from_slice(&plen.to_be_bytes());
+            assert!(echo_reply(&p, &me).is_none(), "length {plen}");
+        }
+        p[4..6].copy_from_slice(&8u16.to_be_bytes());
+        assert_eq!(echo_reply(&p, &me).unwrap().len(), 48);
     }
 
     #[test]
