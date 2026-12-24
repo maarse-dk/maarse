@@ -59,6 +59,7 @@ import kotlin.math.sin
 private val USED_COLOUR = Color(0xFF1F6F5C)
 private val UNUSED_COLOUR = Color(0xFF8A928D)
 
+/** Plain word for the GPS accuracy from its HDOP times ten. */
 private fun accuracyWord(hdopX10: Int) = when {
     hdopX10 <= 0 -> "no value"
     hdopX10 <= 10 -> "excellent"
@@ -150,6 +151,7 @@ fun GpsPage() {
     }
 }
 
+/** A small tile with a title, a value and a line under it on the GPS page. */
 @Composable
 private fun GpsTile(title: String, value: String, sub: String, modifier: Modifier) {
     Column(
@@ -161,9 +163,11 @@ private fun GpsTile(title: String, value: String, sub: String, modifier: Modifie
     }
 }
 
+/** Paints the theme's surface container colour as the background. */
 @Composable
 private fun Modifier.androidBg(): Modifier = this.then(Modifier.background(MaterialTheme.colorScheme.surfaceContainer))
 
+/** Draws the sky plot: satellites by azimuth and elevation with north up, filled when used in the fix. */
 @Composable
 private fun SkyPlot(sats: List<GpsSat>) {
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -195,7 +199,9 @@ private fun SkyPlot(sats: List<GpsSat>) {
     }
 }
 
+/** A text size in sp as pixels for a native Paint. */
 private fun Int.sp(): Float = this * android.content.res.Resources.getSystem().displayMetrics.scaledDensity
+/** A Compose colour as an Android ARGB integer. */
 private fun Color.toArgb(): Int = android.graphics.Color.argb((alpha * 255).toInt(), (red * 255).toInt(), (green * 255).toInt(), (blue * 255).toInt())
 
 // ---------- spectrum ----------
@@ -208,6 +214,7 @@ private fun dbm(raw: Int): Float? = if (raw >= 248) null else -raw / 2f
 /** Colours from quiet to strong; the steps are dB above the noise floor, so small differences show on any band. */
 private val SCALE = listOf(-2f to Color(0xFF14201A), 3f to Color(0xFF1F4D36), 8f to Color(0xFF1F6F5C), 14f to Color(0xFF7FD1A5), 22f to Color(0xFFF2D16B), 32f to Color(0xFFE8833A))
 
+/** The waterfall colour of a value by its dB above the noise floor; null counts as the floor. */
 private fun colourOf(d: Float?, floor: Float): Color {
     val x = (d ?: floor) - floor
     if (x <= SCALE.first().first) return SCALE.first().second
@@ -428,7 +435,9 @@ private fun SpectrumLine(rows: List<dk.maarse.app.Ev.Sweep>, shownRow: dk.maarse
             detectHorizontalDragGestures { change, _ -> onProbe(binAt(change.position.x, size.width.toFloat(), n)); change.consume() }
         }.pointerInput(n) { detectTapGestures { onProbe(binAt(it.x, size.width.toFloat(), n)) } },
     ) {
+        /** Vertical position of a dBm value, clamped to -120 to -60. */
         fun y(d: Float) = size.height - ((d.coerceIn(-120f, -60f) + 120f) / 60f) * size.height
+        /** Horizontal position of frequency step [i]. */
         fun x(i: Int) = i / (n - 1f) * size.width
         listOf(-60f, -80f, -100f, -120f).forEach { drawLine(grid, Offset(0f, y(it)), Offset(size.width, y(it)), 1.dp.toPx()) }
         val p = Path().apply { smooth.forEachIndexed { i, d -> if (i == 0) moveTo(x(i), y(d)) else lineTo(x(i), y(d)) } }

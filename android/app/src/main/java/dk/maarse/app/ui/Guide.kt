@@ -356,11 +356,15 @@ fun ChannelGuide(onOpen: (String) -> Unit, onClose: () -> Unit) {
     val ask = PrivateGroups.parseAsk(invitation)
     val scan = rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { r -> r.contents?.let { invitation = it } }
     val (at, of) = steps.position(step)
+    /** Goes one step back in the Channel or group guide, or closes it from the first step. */
     fun back() { steps.back(step)?.let { step = it } ?: onClose() }
     val detailsOk = when (kind) {
         ChannelKind.CHANNEL, ChannelKind.GROUP -> name.isNotBlank()
         ChannelKind.INVITATION -> invite != null || (ask != null && Node.hasMemberGroups())
     }
+    /**
+     * Joins the channel, creates the private or member group or joins with the invitation, and moves to the done step.
+     */
     fun finish() {
         when (kind) {
             ChannelKind.CHANNEL -> { Node.joinChannel(name); opened = null }

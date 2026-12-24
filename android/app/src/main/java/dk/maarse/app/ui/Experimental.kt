@@ -79,7 +79,9 @@ private fun TimeChart(
             ticks.sortedDescending().forEach { Text("%.0f".format(it), style = MaterialTheme.typography.labelSmall, color = ink) }
         }
         Canvas(Modifier.fillMaxWidth().height(height.dp).padding(start = 6.dp)) {
+            /** Horizontal canvas position of time [t] within the chart's time window. */
             fun x(t: Long) = ((t - from).toFloat() / (to - from).coerceAtLeast(1)) * size.width
+            /** Vertical canvas position of value [v], clamped to the chart's value range. */
             fun y(v: Float) = size.height - ((v.coerceIn(yMin, yMax) - yMin) / (yMax - yMin)) * size.height
             low?.let { drawRect(lowColor, Offset(0f, y(it)), androidx.compose.ui.geometry.Size(size.width, size.height - y(it))) }
             ticks.forEach { drawLine(grid, Offset(0f, y(it)), Offset(size.width, y(it)), 1.dp.toPx()) }
@@ -102,11 +104,13 @@ private fun TimeChart(
     }
 }
 
+/** The row of time-range chips of a chart. */
 @Composable
 private fun RangeChips(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     ChipRow(labels, selected, onSelect)
 }
 
+/** A number of hours as rough text: days and hours, hours, or "under an hour". */
 private fun hoursText(h: Double): String {
     val total = h.toInt()
     return if (total >= 48) "about ${total / 24} d ${total % 24} h" else if (total >= 1) "about $total h" else "under an hour"
@@ -114,6 +118,10 @@ private fun hoursText(h: Double): String {
 
 // ---------- battery and temperature ----------
 
+/**
+ * Experimental page about the radio's power: battery, time left, what uses power, and battery and chip temperature
+ * history.
+ */
 @Composable
 fun PowerPage() {
     val stats by Node.stats.collectAsState()
@@ -222,6 +230,7 @@ fun PowerPage() {
 
 // ---------- signal per neighbour ----------
 
+/** Experimental page with signal over time for the five most heard neighbours and a row with the trend of each. */
 @Composable
 fun NeighbourSignalPage() {
     val hist by History.links.collectAsState()
@@ -265,6 +274,7 @@ fun NeighbourSignalPage() {
     }
 }
 
+/** Asks the radio for its neighbours and keeps the fast poll on while the page is shown. */
 @Composable
 private fun LaunchedNeighbours() {
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -274,6 +284,7 @@ private fun LaunchedNeighbours() {
     }
 }
 
+/** A duration as short text in seconds, minutes or hours. */
 private fun ago(ms: Long): String {
     val s = ms / 1000
     return if (s < 90) "$s s" else if (s < 5400) "${s / 60} min" else "${s / 3600} h"

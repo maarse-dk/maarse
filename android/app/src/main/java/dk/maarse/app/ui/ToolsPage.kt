@@ -127,6 +127,7 @@ fun ToolsPage(onGo: (MePage) -> Unit, troubleFirst: Boolean = false) {
     }
 }
 
+/** One tool card with its drawing, name and line; a warning dot when it needs a radio. */
 @Composable
 private fun ToolTile(c: ToolCard, modifier: Modifier, needs: Boolean, onClick: () -> Unit) {
     val p = Palette.c
@@ -153,6 +154,7 @@ private fun ToolArtDrawing(art: Art, modifier: Modifier) {
     val bg = Palette.c.accentContainer
     Canvas(modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
         val w = size.width; val h = size.height; val st = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round)
+        /** Draws a line through points given as fractions of the canvas. */
         fun line(vararg pts: Pair<Float, Float>) {
             val path = Path(); pts.forEachIndexed { i, (x, y) -> if (i == 0) path.moveTo(x * w, y * h) else path.lineTo(x * w, y * h) }; drawPath(path, a, style = st)
         }
@@ -183,6 +185,7 @@ private fun ToolArtDrawing(art: Art, modifier: Modifier) {
     }
 }
 
+/** Draws the letters SOS in the circle. */
 private fun sosText(d: DrawScope, w: Float, h: Float, c: Color) = with(d) {
     // The letters SOS in the circle (mockup).
     drawContext.canvas.nativeCanvas.drawText("SOS", w / 2, h / 2 + h * .12f, android.graphics.Paint().apply {

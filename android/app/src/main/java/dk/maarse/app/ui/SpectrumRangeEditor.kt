@@ -114,6 +114,7 @@ private fun MhzField(label: String, khz: Long, enabled: Boolean, modifier: Modif
     var text by remember(khz) { mutableStateOf(SpectrumRange.mhz(khz)) }
     var focused by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    /** Takes over the typed frequency when it can be read and differs, then shows the value in use. */
     fun take() {
         val v = SpectrumRange.parseMhz(text)
         if (v != null && v != khz) onDone(v)

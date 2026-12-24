@@ -71,26 +71,32 @@ import kotlinx.coroutines.delay
 // "Are you OK?" and "A message's journey" (You > Tools). One sentence, one big button, details folded away.
 // The same pages and words as the web client.
 
+/** The intro line of a trip tool. */
 @Composable
 private fun TripLead(text: String) = PageIntro(text)
 
+/** A translated note line. */
 @Composable
 private fun TripMuted(text: String) = PageNote(tr(text))
 
+/** A warning note. */
 @Composable
 private fun TripWarn(text: String) = GuideNote(text, bad = true)
 
+/** A large centred heading of a trip tool. */
 @Composable
 private fun TripHead(text: String, colour: Color = Color.Unspecified) = Text(
     text, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), color = if (colour == Color.Unspecified) Palette.c.text else colour, fontSize = 28.sp, lineHeight = 34.sp,
     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
 )
 
+/** The primary button of the trip tools. */
 @Composable
 private fun TripButton(text: String, enabled: Boolean = true, height: Int = 60, onClick: () -> Unit) {
     PrimaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).heightIn(min = height.dp), enabled = enabled)
 }
 
+/** The secondary button of the trip tools. */
 @Composable
 private fun TripSecond(text: String, onClick: () -> Unit) {
     SecondaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
@@ -129,6 +135,7 @@ internal fun NodePickerSheet(chosen: String, onDismiss: () -> Unit, repeatersOnl
     }
 }
 
+/** A searchable list of people to pick one from, optionally only contacts. */
 @Composable
 private fun People(chosen: String = "", contactsOnly: Boolean = false, onPick: (String) -> Unit) {
     val nodes by Node.nodes.collectAsState()
@@ -154,6 +161,7 @@ private fun People(chosen: String = "", contactsOnly: Boolean = false, onPick: (
     if (shown.isEmpty()) TripMuted("No contacts yet. Write to somebody first, or add them under Contacts.")
 }
 
+/** A duration as minutes and seconds, with hours when long. */
 private fun mmss(ms: Long): String {
     val s = (ms.coerceAtLeast(0) + 999) / 1000
     return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
@@ -202,6 +210,7 @@ private fun PhoneChecks() {
     }
 }
 
+/** The line that says it is not an emergency service. */
 @Composable
 private fun HonestNote() {
     // Mockup: one plain line, not a banner. What it needs to work is under Details.
@@ -219,6 +228,7 @@ private fun alarmState(t: CheckInRules.Trip): String {
     }
 }
 
+/** The Are you OK? page: choose who gets the alarm and how often, or follow and end a running trip. */
 @Composable
 fun AreYouOkPage() {
     val context = LocalContext.current
@@ -310,6 +320,7 @@ fun AreYouOkPage() {
     }
 }
 
+/** A title that opens and closes more content. */
 @Composable
 internal fun Fold2(title: String, content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -345,23 +356,27 @@ fun CheckInDialog() {
 
 // ---------- a message's journey ----------
 
+/** One leg of a journey in words. */
 private fun legText(leg: JourneyRules.Leg, sf: Int): String = when {
     leg.internet -> tr("over the internet")
     leg.worst == null -> tr("by radio, signal not known")
     else -> tr("by radio: {0}", tr(SignalRules.word(SignalRules.percent(leg.worst!!, sf))))
 }
 
+/** The name of a stop on a journey. */
 private fun stopName(way: JourneyRules.Way, i: Int): String = when {
     i == 0 -> tr("You")
     else -> way.stops[i].name?.let { friendlyName(it) } ?: tr("Unknown stop")
 }
 
+/** How many stops the way goes through. */
 private fun summary(way: JourneyRules.Way): String = when (val between = way.stops.size - 2) {
     0 -> tr("Straight to them")
     1 -> tr("Through 1 stop")
     else -> tr("Through {0} stops", between)
 }
 
+/** The way to a contact: summary, map and stops with their legs. */
 @Composable
 private fun WayView(v: Journey.View, way: JourneyRules.Way) {
     val radio by Node.radio.collectAsState()
@@ -398,9 +413,11 @@ private fun WayView(v: Journey.View, way: JourneyRules.Way) {
     }
 }
 
+/** Small grey text. */
 @Composable
 private fun TextSmall(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+/** The journey tool: asks which way a message to a contact takes right now. */
 @Composable
 fun JourneyPage() {
     val context = LocalContext.current

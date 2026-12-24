@@ -35,10 +35,12 @@ fun SceneArt(scene: Scene, modifier: Modifier = Modifier) {
     Canvas(modifier.size(170.dp, 120.dp).clearAndSetSemantics { }) {
         val s = size.width / 170f
         val stroke = Stroke(width = 2.5f * s, cap = StrokeCap.Round)
+        /** Draws a rounded rectangle of a scene illustration, filled when a fill colour is given. */
         fun bubble(x: Float, y: Float, w: Float, h: Float, c: Color, filled: Color?) {
             filled?.let { drawRoundRect(it, Offset(x * s, y * s), Size(w * s, h * s), CornerRadius(14 * s)) }
             drawRoundRect(c, Offset(x * s, y * s), Size(w * s, h * s), CornerRadius(14 * s), style = stroke)
         }
+        /** Draws a horizontal line of a scene illustration. */
         fun bar(x: Float, y: Float, w: Float, c: Color) = drawLine(c, Offset(x * s, y * s), Offset((x + w) * s, y * s), 2.5f * s, StrokeCap.Round)
         when (scene) {
             Scene.CHATS -> {
@@ -177,6 +179,7 @@ fun SceneArt(scene: Scene, modifier: Modifier = Modifier) {
     }
 }
 
+/** Draws the upper half of a circle: the shoulders of a drawn person. */
 private fun arc(d: DrawScope, cx: Float, bottom: Float, r: Float, c: Color, s: Float, stroke: Stroke) =
     d.drawArc(c, 180f, 180f, false, Offset((cx - r) * s, (bottom - r) * s), Size(2 * r * s, 2 * r * s), style = stroke)
 

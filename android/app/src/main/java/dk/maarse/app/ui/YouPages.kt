@@ -167,7 +167,9 @@ internal fun ChoiceList(options: List<Pair<String, String>>, chosen: String, raw
 
 /** The pages opened last from You, as shortcuts on its front page. */
 object RecentPages {
+    /** The names of the recently opened pages, stored in preferences. */
     val list = mutableStateListOf<String>().apply { addAll(runCatching { Node.prefs.recentPages }.getOrDefault(emptyList())) }
+    /** Puts a page first among the recent ones and keeps at most six. */
     fun add(p: MePage) {
         list.remove(p.name); list.add(0, p.name)
         while (list.size > 6) list.removeAt(list.lastIndex)
@@ -188,6 +190,7 @@ fun MePage.category(): Category = when (this) {
     else -> Category.APP
 }
 
+/** The icon of a page, by its category. */
 fun MePage.icon(): ImageVector = when (this.category()) {
     Category.RADIO -> Icons.Outlined.Radio
     Category.NETWORK -> Icons.Outlined.Hub
@@ -220,6 +223,7 @@ private fun themeName(v: String) = when (v) { "dark" -> "Dark theme"; "light" ->
 
 // ---------- You: the front page ----------
 
+/** One searchable setting or tool: title, icon, category, where it is, search words and what opens it. */
 private class YouEntry(
     val title: String, val icon: ImageVector, val category: Category, val crumb: String, val words: String,
     val advanced: Boolean = false, val open: () -> Unit,
@@ -245,6 +249,7 @@ fun YouScreen(nav: Nav) {
     var showCard by remember { mutableStateOf(false) }
     val card = contactCard(Node.me.value?.addr, myKey) // later: the account address (needs the person key in the card format)
     if (showCard && card != null) ContactCardSheet(card) { showCard = false }
+    /** A click handler that opens a page. */
     fun page(x: MePage): () -> Unit = { nav.go(Screen.Page(x)) }
     val online = conn.state == Conn.State.ONLINE && !off
 
@@ -263,6 +268,7 @@ fun YouScreen(nav: Nav) {
 
     val index = remember(advanced) {
         val radio = tr("Radio"); val net = tr("Network"); val tools = tr("Tools"); val acct = tr("Profile and account")
+        /** A search entry for a page. */
         fun p(t: String, x: MePage, crumb: String, words: String, adv: Boolean = false) = YouEntry(t, x.icon(), x.category(), crumb, words, adv, page(x))
         listOf(
             p("Radio", MePage.RADIOHOME, tr("You"), "connection bluetooth usb battery gps"),
@@ -363,6 +369,7 @@ private val ROOT_PAGES = setOf(MePage.RADIOHOME, MePage.SENSORS, MePage.NETHOME,
 /** Pages only the Advanced view shows. */
 internal val ADVANCED_PAGES = setOf(MePage.X_GPS, MePage.ADMINS, MePage.HOST, MePage.X_NEIGHBOURS, MePage.TRAFFIC, MePage.X_CRAWL, MePage.X_DHT, MePage.X_AIM, MePage.X_SPECTRUM, MePage.X_RECORDINGS, MePage.BATCH, MePage.APPS, MePage.ATAK, MePage.APRS, MePage.MQTT, MePage.SATELLITE)
 
+/** Chips of the recently opened pages. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecentChips(pages: List<MePage>, onOpen: (MePage) -> Unit) {
@@ -424,6 +431,7 @@ internal fun ContactCardSheet(link: String, onDismiss: () -> Unit) {
     }
 }
 
+/** The QR bitmap as a Compose image. */
 private fun android.graphics.Bitmap.asImageBitmapCompat() = this.asImageBitmap()
 
 /** One line for the Notifications row: which kinds notify, and who makes the sound. */
@@ -485,6 +493,7 @@ internal fun ProfilePage(go: (MePage) -> Unit) {
         Group {
             if (sh == null) ListRow("Fetching…", trailing = Trailing.None)
             else {
+                /** Sends the position sharing settings with the given changes and reads them back. */
                 fun set(prec: Int = sh.prec, telemetry: Boolean = sh.telemetry, moves: Boolean = sh.moves, carry: Boolean = sh.carry) {
                     Node.send(dk.maarse.app.Cmd.setSharing(prec, (sh.lat * 1e7).toInt(), (sh.lon * 1e7).toInt(), telemetry, moves, carry)); Node.send(dk.maarse.app.Cmd.getSharing())
                 }
@@ -589,6 +598,7 @@ private fun NameSheet(current: String, radio: Boolean, account: Boolean, unchose
     }
 }
 
+/** The text of the question about which name to use. */
 internal fun questionText(q: AccountName.Question) =
     if (q.differ) "Your devices have different names. Choose the one others should see. It will be used on all your devices, also on MeshCore."
     else "Choose the name others should see. It will be used on all your devices, also on MeshCore."
@@ -627,6 +637,7 @@ internal fun OwnNameSheet() {
     }
 }
 
+/** The word for a precision step. */
 private fun positionName(prec: Int) = when (prec) { 0 -> "Off"; 1, 2 -> "Approximate"; else -> "Exact" }
 
 /** Share my position: off, approximate or exact, and whether the phone's GPS may be used. */
@@ -637,6 +648,7 @@ private fun PositionSheet(prec: Int, onDismiss: () -> Unit) {
         if (r.values.any { it }) Node.updatePosition(ctx)
     }
     var phoneGps by remember { mutableStateOf(Node.prefs.usePhoneGps) }
+    /** Sets the precision and asks for the location permission when needed. */
     fun choose(i: Int) {
         Node.setPrecision(i)
         if (i > 0 && !Node.hasLocation(ctx)) ask.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
@@ -758,6 +770,7 @@ internal fun ChainCard(items: List<Pair<ImageVector, String>>, modifier: Modifie
     }
 }
 
+/** One node of a chain picture: an icon in a circle or tile with its label. */
 @Composable
 internal fun HeroNode(icon: ImageVector, label: String, dim: Boolean, size: Dp = 48.dp, filled: Boolean = false, dashed: Boolean = false, width: Dp = 96.dp, maxLines: Int = 1) {
     val p = Palette.c
@@ -793,6 +806,7 @@ object SoundPlace {
     /** Called when the radio has told its tones: carries out a choice that had to wait. */
     fun radioConnected() { if (pending) { pending = false; set(value) } }
 
+    /** Stores the choice and silences or restores the radio's message tones; it waits when no radio is connected. */
     fun set(v: String) {
         value = v; Node.prefs.soundWhere = v
         val kinds = dk.maarse.app.Tones.state.value.kinds
@@ -883,6 +897,7 @@ internal fun lookLine(): String {
     return if (follows) tr("Follows the phone") + " · " + language.replaceFirstChar { it.lowercase() } + ", " + theme else "$language, $theme"
 }
 
+/** The Appearance page: language and theme. */
 @Composable
 internal fun AppearancePage() {
     val ctx = LocalContext.current
@@ -906,6 +921,7 @@ internal fun AppearancePage() {
 
 // ---------- Help and about ----------
 
+/** The help page: version, web page, welcome again, Android Auto and licences. */
 @Composable
 internal fun HelpPage(onWelcome: () -> Unit, onLicences: () -> Unit) {
     val ctx = LocalContext.current
@@ -955,6 +971,7 @@ internal fun LicencesPage() {
 
 // ---------- Bluetooth and administrators ----------
 
+/** The Bluetooth page: the radio's own code and name. */
 @Composable
 internal fun BluetoothPage() {
     val conn by Node.conn.collectAsState()
@@ -978,6 +995,7 @@ internal fun BluetoothPage() {
     }
 }
 
+/** Sends a frame to the radio, directly or past the host. */
 private fun radioSend(frame: ByteArray) { if (Node.conn.value.mode == Mode.BLE) Node.send(frame) else ModemBridge.send(frame) }
 
 /** Mockup sheet ble-code: a new 6-digit code, twice. */

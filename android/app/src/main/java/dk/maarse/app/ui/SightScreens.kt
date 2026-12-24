@@ -111,27 +111,34 @@ import kotlin.math.sin
 // Sight (You > Tools): the camera bearing view. Four steps on one page: all around me, one radio,
 // take a bearing, where it is. docs/user/sight.md.
 
+/** Accent colour of the sight view. */
 private val ACCENT = Color(0xFF7FD1A5)
 private val ROUGH = Color(0xFFF0A93A)
 private val PANEL = Color(0xD9111412)
 private val PANEL_TEXT = Color(0xFFE2E6E3)
 private val PANEL_MUTED = Color(0xFFB4BCB7)
 
+/** The intro line of a sight page. */
 @Composable
 private fun Lead(text: String) = PageIntro(text)
 
+/** A translated note line. */
 @Composable
 private fun Muted(text: String) = PageNote(tr(text))
 
+/** A warning note. */
 @Composable
 private fun Warn(text: String) = GuideNote(text, bad = true)
 
+/** A full width primary button. */
 @Composable
 private fun Big(text: String, enabled: Boolean = true, onClick: () -> Unit) = PrimaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), enabled = enabled)
 
+/** A full width secondary button. */
 @Composable
 private fun Second(text: String, onClick: () -> Unit) = SecondaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
 
+/** One name and value row. */
 @Composable
 private fun Fact(name: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -140,25 +147,30 @@ private fun Fact(name: String, value: String) {
     }
 }
 
+/** One row that can be picked, with a note. */
 @Composable
 private fun Pick(title: String, note: String, onClick: () -> Unit) = Group(Modifier.padding(vertical = 3.dp)) {
     ListRow(title, raw = true, trailing = Trailing.Value(note), onClick = onClick)
 }
 
+/** The activity behind a context, or null. */
 private tailrec fun Context.activity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.activity()
     else -> null
 }
 
+/** The friendly name of a device. */
 private fun nameOf(addr: String) = friendlyName(Node.label(addr))
 
+/** The distance in words; vague positions give no number. */
 private fun distanceWords(s: SightRules.Seen): String = when {
     s.vague -> tr("somewhere near you")
     s.spot.radiusM > 0 -> tr("about {0}", SignalRules.distanceText(s.distM))
     else -> SignalRules.distanceText(s.distM)
 }
 
+/** Which way to turn to face the target, in words. */
 private fun turnWords(t: SightRules.Turn) = when (t.side) {
     SightRules.Side.ON -> tr("On target")
     SightRules.Side.LEFT -> tr("{0}° left", t.deg)
@@ -208,6 +220,7 @@ private fun CompassStrip(heading: Double, fov: Double, width: Float, modifier: M
     }
 }
 
+/** The label over one seen device; a rough position gets a dashed edge. */
 @Composable
 private fun MarkerBox(name: String, distance: String, rough: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val colour = if (rough) ROUGH else ACCENT
@@ -226,6 +239,7 @@ private fun MarkerBox(name: String, distance: String, rough: Boolean, modifier: 
     }
 }
 
+/** Width of a marker label in dp. */
 private const val MARKER_DP = 140
 
 /**
@@ -336,6 +350,7 @@ private const val SIDE_DP = 270
 @Composable
 private fun Note(text: String) = Text(text, Modifier.padding(top = 6.dp).clip(RoundedCornerShape(12.dp)).background(PANEL).padding(10.dp), color = ROUGH, fontSize = 13.sp)
 
+/** A small rounded button over the camera. */
 @Composable
 private fun Small(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, main: Boolean = false, onClick: () -> Unit) {
     Box(modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(if (main) ACCENT else Color(0xFF243B30))
@@ -345,6 +360,7 @@ private fun Small(text: String, modifier: Modifier = Modifier, enabled: Boolean 
     }
 }
 
+/** A toggle chip over the camera. */
 @Composable
 private fun Toggle(text: String, on: Boolean, onClick: () -> Unit) {
     Box(Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).background(if (on) Color(0xFF1F4D36) else Color.Transparent)
@@ -352,6 +368,7 @@ private fun Toggle(text: String, on: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center) { Text((if (on) "✓ " else "") + tr(text), color = PANEL_TEXT, fontSize = 14.sp) }
 }
 
+/** One name and value line over the camera. */
 @Composable
 private fun Line(name: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -360,8 +377,10 @@ private fun Line(name: String, value: String) {
     }
 }
 
+/** A last heard time in words. */
 private fun timeWords(ms: Long): String = if (ms <= 0) tr("not heard by this phone") else time(ms)
 
+/** How precise a position is, in words. */
 private fun positionWords(spot: SightRules.Spot, publicMap: Boolean) = when {
     spot.radiusM >= 10_000 -> tr("Rough: within about 10 km")
     spot.radiusM >= 1_000 -> tr("Rough: within about 1 km")
@@ -369,6 +388,10 @@ private fun positionWords(spot: SightRules.Spot, publicMap: Boolean) = when {
     else -> tr("Precise, shared by the radio")
 }
 
+/**
+ * The Sight tool: points out radios around this phone through the camera and compass, or lists them, and finds radios
+ * without a position by turning.
+ */
 @Composable
 fun SightPage(go: (MePage) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -581,6 +604,7 @@ fun SightPage(go: (MePage) -> Unit, onBack: () -> Unit) {
     }
 }
 
+/** The step that measures a bearing by turning slowly with the radio and saves it. */
 @Composable
 private fun SweepStep(target: String, sweep: SignalTools.SweepView?, note: String, facing: Sight.Facing?, here: CarMap.Geo?, hasCompass: Boolean, go: (String) -> Unit) {
     val context = LocalContext.current
@@ -673,6 +697,7 @@ private fun Slices(v: SignalTools.SweepView, heading: Double?) {
     Muted("North is at the top. The line is where you face; a cross means no answer from that way.")
 }
 
+/** The saved bearings of one radio: where they cross on a map, and more or delete. */
 @Composable
 private fun WhereStep(target: String, saved: List<SightRules.Bearing>, here: CarMap.Geo?, choose: (String) -> Unit, go: (String) -> Unit) {
     val context = LocalContext.current

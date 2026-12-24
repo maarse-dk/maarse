@@ -54,6 +54,7 @@ object Tokens {
 
     /** WCAG relative luminance of an ARGB colour (alpha ignored). */
     fun luminance(argb: Long): Double {
+        /** One colour channel linearised for the luminance formula. */
         fun ch(v: Long): Double {
             val c = v / 255.0
             return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
@@ -143,6 +144,7 @@ object Type {
 object ThemeChoice {
     private val state = androidx.compose.runtime.mutableStateOf(runCatching { dk.maarse.app.Node.prefs.theme }.getOrDefault(""))
     val value: String get() = state.value
+    /** Changes and saves the theme choice. */
     fun set(v: String) { state.value = v; dk.maarse.app.Node.prefs.theme = v }
 }
 

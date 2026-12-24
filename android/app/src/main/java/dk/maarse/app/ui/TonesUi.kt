@@ -95,9 +95,11 @@ private fun Progress(key: String, total: Int, idle: String, modifier: Modifier =
 
 /** The tune being edited: [cells] is null for one the simple grid cannot show. */
 private data class Draft(val id: Int?, val name: String, val cells: List<Int>?, val step: Int, val imported: List<ToneRules.Note>) {
+    /** The notes of the tune: from the grid when it fits, else as imported. */
     fun notes() = if (cells != null) ToneRules.fromCells(cells, step) else imported
 }
 
+/** A tune to edit, shown in the grid when it fits one. */
 private fun draft(id: Int?, name: String, notes: List<ToneRules.Note>): Draft {
     val grid = ToneRules.toGrid(notes)
     return Draft(id, name, grid?.cells, grid?.step ?: 160, notes)
@@ -255,6 +257,7 @@ private fun ToneEditor(d: Draft, onChange: (Draft) -> Unit, onDelete: (Int) -> U
     val own = d.id != null && (phone || d.id >= ToneRules.OWN)
     val cells = d.cells
 
+    /** Saves the tune on the phone or the radio and shows the result. */
     fun save() {
         if (notes.isEmpty()) { message = "Tap at least one square first"; return }
         if (phone) {
@@ -395,7 +398,7 @@ internal fun PhoneTonesPage() {
     if (bring) BringTune(onDone = { bring = false }) { tune -> bring = false; edit = draft(null, ToneRules.name(tr(tune.name)), tune.notes); Tones.play(tune.notes, "draft") }
 }
 
-/** Eight columns of the tune across the whole width; swipe for the others. */
+/** The tune grid, one page of columns across the whole width; swipe for the others. */
 @Composable
 private fun ToneGrid(cells: List<Int>, steps: Int, page: Int, playing: Int, onTurn: (Int) -> Unit, onTap: (Int, Int) -> Unit) {
     val colours = MaterialTheme.colorScheme

@@ -136,6 +136,7 @@ sealed interface Screen {
 
 /** One screen as text ("kind:argument", with ; and newlines escaped), for [Nav.save]. */
 internal fun encodeScreen(s: Screen): String {
+    /** URL encodes a screen argument. */
     fun e(x: String) = java.net.URLEncoder.encode(x, "UTF-8")
     return when (s) {
         Screen.Home -> "home"
@@ -160,7 +161,9 @@ internal fun encodeScreen(s: Screen): String {
     }
 }
 
+/** Reads a screen back from its saved text; unknown text gives null. */
 internal fun decodeScreen(t: String): Screen? {
+    /** URL decodes a screen argument. */
     fun d(x: String) = java.net.URLDecoder.decode(x, "UTF-8")
     val arg = t.substringAfter(":", "")
     return when (t.substringBefore(":")) {
@@ -200,6 +203,7 @@ object PageNav { var open: (MePage) -> Unit = {} }
 /** Opens a sensor from pages that have no callback for it. Set by the shell. */
 object SensorNav { var open: (String) -> Unit = {} }
 
+/** The app's navigation: the shown tab, one screen stack per tab, the first-start screens and the open sheets. */
 class Nav(start: Screen) {
     private val stacks = Tab.entries.associateWith { mutableStateListOf<Screen>() }
     var tab by mutableStateOf(Tab.CHATS)
@@ -216,7 +220,12 @@ class Nav(start: Screen) {
     /** A MeshCore conversation is open on the Chats place: it is a screen without the bar. */
     val mcChatOpen: Boolean get() = welcome == null && tab == Tab.CHATS && stacks.getValue(tab).isEmpty() && McNav.open != null
     val canGoBack get() = mcChatOpen || stacks.getValue(tab).isNotEmpty() || tab != Tab.CHATS
+    /** Empties the screen stack of Chats. */
     fun clearChats() = stacks.getValue(Tab.CHATS).clear()
+    /**
+     * Opens a screen: a chat goes to the person's address; first-start screens, Pages and You switch place, others are
+     * pushed on the tab's stack.
+     */
     fun go(screen: Screen) {
         // One address per person: a chat opened on a device address opens on the person's address.
         val s = if (screen is Screen.Chat) Screen.Chat(Node.canonConv(screen.conv)) else screen
@@ -234,6 +243,7 @@ class Nav(start: Screen) {
             else -> stacks.getValue(tab).add(s)
         }
     }
+    /** Goes back one step: pops the screen, else closes the MeshCore chat, else returns to Chats. */
     fun back() {
         val st = stacks.getValue(tab)
         if (st.isNotEmpty()) st.removeAt(st.lastIndex)
@@ -258,6 +268,10 @@ class Nav(start: Screen) {
     }
     /** To a place's top (and leave the first-start screens). */
     fun home(t: Tab? = null) { welcome = null; t?.let { tab = it }; stacks.getValue(tab).clear() }
+    /**
+     * Switches to a tab; with reset its stack is emptied, and a tap on the tab already at its top counts as
+     * reselected.
+     */
     fun select(t: Tab, reset: Boolean = true) {
         if (reset) {
             if (t == tab && stacks.getValue(t).isEmpty()) reselected++
@@ -267,6 +281,7 @@ class Nav(start: Screen) {
     }
 }
 
+/** The whole app: global dialogs, the shown screen in narrow or wide layout, sheets and overlays. */
 @Composable
 fun AppShell(nav: Nav) {
     ConnectNav.open = { nav.sheet = true }
@@ -308,6 +323,7 @@ fun AppShell(nav: Nav) {
     var askFirmware by androidx.compose.runtime.remember { mutableStateOf(!dk.maarse.app.Node.prefs.firmwareAsked) }
     if (askFirmware && nav.welcome == null && dk.maarse.app.Node.prefs.onboarded) {
         val ctx = androidx.compose.ui.platform.LocalContext.current
+        /** Saves the answer to the firmware question and fetches the firmware when wanted. */
         fun answer(keep: Boolean) {
             dk.maarse.app.Node.prefs.keepFirmware = keep
             askFirmware = false
@@ -534,6 +550,7 @@ private fun Modifier.paneTouched(nav: Nav, list: Boolean) = pointerInput(list) {
     }
 }
 
+/** The hint shown in the empty pane. */
 @Composable
 private fun PaneHint(text: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -578,6 +595,7 @@ private fun TabIcon(t: Tab) {
             }) { Icon(icon, null) } else Icon(icon, null)
 }
 
+/** A sub-page with its top bar. */
 @Composable
 private fun SubPage(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -594,6 +612,7 @@ fun MeAvatar(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     Box(Modifier.clip(CircleShape).clickable(onClick = onClick)) { Avatar(name, me?.addr ?: "me", size) }
 }
 
+/** The root of a tab with its top bar and content. */
 @Composable
 private fun Home(nav: Nav) {
     // Chats draws its own top bar (it shrinks with the list) and its one banner.

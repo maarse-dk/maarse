@@ -104,8 +104,11 @@ fun RecordBar(go: (MePage) -> Unit, enabled: Boolean = true) {
 
 // ---------- the Recordings page ----------
 
+/** Seconds as minutes:seconds. */
 private fun clock(s: Double): String { val n = Math.round(s).toInt(); return "%02d:%02d".format(n / 60, n % 60) }
+/** Kilohertz as MHz with two decimals. */
 private fun mhz(khz: Long) = "%.2f".format(khz / 1000.0)
+/** A byte count as B or KB. */
 private fun size(n: Int) = if (n >= 1024) "%.1f KB".format(n / 1024.0) else "$n B"
 
 /** Record on a radio itself: the one connected to this phone, or a repeater over LoRa. It sends the finished file back. */
@@ -211,8 +214,10 @@ private val GROUND = Color(0xFF0A1220)
 private val SPEEDS = listOf(1, 5, 10, 30, 60)
 private const val MARSE_KHZ = 869_525L
 
+/** A bin or a range of bins as text in MHz. */
 private fun freq(r: SweepRec.Recording, b0: Int, b1: Int) = if (b0 == b1) "${mhz(r.khz(b0))} MHz" else "${mhz(r.khz(b0))}–${mhz(r.khz(b1 + 1))} MHz"
 
+/** The name of a kind of signal found in a recording. */
 private fun label(g: SweepRec.Group) = when (g.kind) {
     SweepRec.Kind.Constant -> "Constant carrier"
     SweepRec.Kind.Periodic -> "Periodic burst, every ${Math.round(g.intervalMs / 1000.0)} s"
@@ -222,6 +227,7 @@ private fun label(g: SweepRec.Group) = when (g.kind) {
     SweepRec.Kind.Single -> "Single pulse"
 }
 
+/** A sentence describing a group of events in a recording and what it may be. */
 private fun describe(r: SweepRec.Recording, g: SweepRec.Group): String {
     val air = clock(g.airMs / 1000.0); val first = clock(g.firstMs / 1000.0)
     return when (g.kind) {
@@ -234,6 +240,10 @@ private fun describe(r: SweepRec.Recording, g: SweepRec.Group): String {
     }
 }
 
+/**
+ * The player of one recording: picture over time, activity, the spectrum at the chosen moment, the findings and
+ * statistics.
+ */
 @Composable
 private fun RecordingPlayer(r: SweepRec.Recording, name: String) {
     val total = r.lengthMs / 1000.0
@@ -317,6 +327,7 @@ private fun RecordingPlayer(r: SweepRec.Recording, name: String) {
         val peak = IntArray(SweepRec.BINS) { b -> (0..k).maxOf { q -> r.cell(b, q) } }
         val line = MaterialTheme.colorScheme.outlineVariant
         Canvas(Modifier.fillMaxWidth().height(120.dp)) {
+            /** Vertical position of a dBm value, clamped to -120 to -60. */
             fun y(d: Float) = size.height - ((d.coerceIn(-120f, -60f) + 120f) / 60f) * size.height
             val pw = size.width / SweepRec.BINS
             listOf(-60f, -80f, -100f, -120f).forEach { drawLine(line, Offset(0f, y(it)), Offset(size.width, y(it)), 1.dp.toPx()) }

@@ -60,6 +60,7 @@ fun SharePagesPage() {
     var newName by remember { mutableStateOf("") }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var note by remember { mutableStateOf("") }
+    /** Shows how an import went and reloads the list. */
     fun report(r: dk.maarse.app.PagesImport.Result) {
         note = (if (r.copied > 0) tr("{0} files added.", r.copied) + " " else "") + r.skipped.take(3).joinToString("; ") { tr(it) }
         reload++

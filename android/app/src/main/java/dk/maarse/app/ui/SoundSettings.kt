@@ -51,9 +51,11 @@ internal fun SoundPickers() {
 /** Bumped when sounds change elsewhere (Reset all), so the rows read their value again. */
 internal object SoundRows {
     var rev by androidx.compose.runtime.mutableIntStateOf(0)
+    /** Tells the sound rows to read their value again. */
     fun bump() { rev++ }
 }
 
+/** One row showing the tone of a kind of notification; opens the dialog to change it. */
 @Composable
 internal fun SoundRow(kind: String, label: String, last: Boolean = false, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, meshcore: Boolean = false) {
     val ctx = LocalContext.current
@@ -72,6 +74,7 @@ internal fun SoundRow(kind: String, label: String, last: Boolean = false, icon: 
 internal fun SoundDialog(kind: String, label: String, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     var spec by remember { mutableStateOf(Node.prefs.sound(kind)) }
+    /** Stores and shows the chosen tone. */
     fun choose(s: String) { spec = s; Node.prefs.setSound(kind, s) }
     val system = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == Activity.RESULT_OK) {
@@ -88,7 +91,9 @@ internal fun SoundDialog(kind: String, label: String, onDismiss: () -> Unit) {
     val mine by dk.maarse.app.PhoneTones.list.collectAsState()
     LaunchedEffect(Unit) { dk.maarse.app.PhoneTones.load() }
     Sheet(label, onDismiss) {
+        /** The length of a tone in seconds as text. */
         fun length(notes: List<dk.maarse.app.ToneRules.Note>) = tr("{0} s", "%.1f".format(dk.maarse.app.ToneRules.total(notes) / 1000.0))
+        /** One selectable tone, with a play button when asked. */
         @Composable fun option(name: String, value: String, raw: Boolean = false, sub: String? = null, play: Boolean = false) {
             ListRow(name, sub = sub, raw = raw, trailing = if (!play) Trailing.Radio(spec == value) else Trailing.Custom {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -28,6 +28,7 @@ private val LEVELS = listOf(
     Triple("detailed", "Detailed", "Streets and buildings in towns."),
 )
 
+/** The translated title of a map level. */
 private fun levelName(level: String) = tr(LEVELS.firstOrNull { it.first == level }?.second ?: level)
 
 /** The page: what is installed, the guide to download, and the online map switch. */

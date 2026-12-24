@@ -69,6 +69,7 @@ fun WarDriveStartStop(modifier: Modifier = Modifier, details: Boolean = true, st
         if (granted.values.any { it }) warn = true else problem = "Wardriving needs a position: allow location, or use a radio with GPS."
     }
 
+    /** Stops a running trip, or starts the warning, asking for what is missing. */
     fun press() {
         problem = ""
         if (trip.active) Mapping.stop()
@@ -254,6 +255,7 @@ private fun WarSharing() {
     var deleting by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { WarSync.due(context) }
 
+    /** Shows the problem of a request, or the given success text. */
     fun done(problem: WarUpload.Problem?, ok: String) { message = problem?.text ?: ok }
 
     // Mockup order: one line, the upload, the nickname, the top list, the key and server (Advanced), then deleting.
@@ -295,6 +297,7 @@ private fun WarSharing() {
     }
     if (deleting) {
         val latest = Mapping.store(context).all().lastOrNull()?.trip
+        /** Deletes the data on the phone and the server and closes the dialog. */
         fun delete(trip: String?) { deleting = false; WarSync.delete(context, trip) { done(it, "Deleted") } }
         AlertDialog(
             onDismissRequest = { deleting = false },

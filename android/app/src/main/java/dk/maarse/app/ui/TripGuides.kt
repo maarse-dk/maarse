@@ -110,6 +110,7 @@ fun OkGuide(onClose: () -> Unit) {
         refused = !CheckIn.notificationsAllowed(context)
         if (!refused) { CheckIn.start(context, contact, every); onClose() }
     }
+    /** Asks for the missing permissions before the check-in starts. */
     fun startTrip() {
         val wanted = buildList {
             if (android.os.Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
@@ -234,11 +235,13 @@ fun WarFirstTripGuide(onClose: () -> Unit, onStart: () -> Unit) {
         Triple("Magnetic antenna on the roof", "Best in a car", WarDrive.Antenna.MAGNETIC to WarDrive.Placement.ROOF),
         Triple("By the window", "Indoors", WarDrive.Antenna.STICK to WarDrive.Placement.INSIDE),
     )
+    /** Stores the chosen equipment; "Something else" keeps the earlier one. */
     fun saveEquipment() {
         if (choice !in choices.indices) return
         val pair = choices[choice].third
         Node.prefs.equipment = WarDrive.Equipment(null, pair.first, gain.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in -10.0..30.0 }, pair.second, Node.prefs.equipment?.note ?: "")
     }
+    /** Remembers that the wardriving guide was finished. */
     fun finish() { Node.prefs.warGuideDone = true }
     GuideScaffold(
         "First wardriving trip", order.indexOf(step), order.size,

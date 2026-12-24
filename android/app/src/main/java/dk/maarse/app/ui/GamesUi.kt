@@ -147,6 +147,7 @@ fun gameEventLine(text: String, mine: Boolean, who: String?): String {
 /** Peers whose last move or invite did not go out; set by [GameStrip], read by [status] so the list and the board say so. */
 private val sendFailedPeers = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
 
+/** The status words of a game, or "Not sent" for an offer or waiting game whose last message did not go out. */
 private fun status(g: Game) =
     if ((g.status == "offered" || g.status == "waiting") && sendFailedPeers[g.peer] == true) tr("Not sent · Send again")
     else g.statusWords(peerName(g.peer)) { text, who -> tr(text, who) }
@@ -169,8 +170,10 @@ private object GameFx {
     var back: (() -> Unit)? = null
 }
 
+/** The kind of turn state a game's chip shows. */
 private enum class Chip { MINE, WAIT, WON, DONE }
 
+/** Maps a game to its chip kind: your turn, won, done or waiting. */
 private fun chipKind(g: Game) = when {
     g.mine && !g.finished -> Chip.MINE
     g.status == "won" -> Chip.WON
@@ -216,6 +219,7 @@ private val GAME_ICON_PATHS = mapOf(
     "rps" to RPS_PATHS.getValue("s"),
     "words" to listOf("M6.500 4h11a2.500 2.500 0 0 1 2.500 2.500v11a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-11A2.500 2.500 0 0 1 6.500 4z", "M8.500 17l3.500-9.500 3.500 9.500", "M9.800 14h4.400"),
 )
+/** Turns one path string into a Path and whether it is filled (starts with "!"). */
 private fun parseIcon(d: String) = PathParser().parsePathString(d.removePrefix("!")).toPath() to d.startsWith("!")
 private val rpsPaths: Map<String, List<Path>> by lazy { RPS_PATHS.mapValues { e -> e.value.map { PathParser().parsePathString(it).toPath() } } }
 private val gameIconPaths: Map<String, List<Pair<Path, Boolean>>> by lazy { GAME_ICON_PATHS.mapValues { e -> e.value.map(::parseIcon) } }
@@ -264,6 +268,7 @@ private fun PlayerSide(name: String, avatarTitle: String, key: String, score: In
     }
 }
 
+/** The two scores of a game for Tilewords and rock paper scissors, else null. */
 private fun scores(g: Game): Pair<Int, Int>? = when (g.game) {
     "words" -> g.board.optJSONArray("score")?.let { it.getInt(0) to it.getInt(1) }
     "rps" -> if (g.board.has("mine")) g.board.getInt("mine") to g.board.getInt("theirs") else null
@@ -342,6 +347,7 @@ fun GameEventLine(text: String, mine: Boolean, status: String, peer: String, onO
 }
 
 private val RPS = listOf("r" to "Rock", "p" to "Paper", "s" to "Scissors")
+/** The translated name of a rock, paper or scissors choice. */
 private fun rpsName(c: String) = tr(RPS.firstOrNull { it.first == c }?.second ?: "")
 
 /** Three big cards, one hand drawn on each. */
@@ -434,6 +440,7 @@ private val BounceEasing = androidx.compose.animation.core.Easing { x ->
     }
 }
 
+/** A Connect Four disc: falls into place, can carry a last-move ring and a winning border. */
 @Composable
 private fun Disc(kind: Char, modifier: Modifier, ring: Boolean = false, win: Boolean = false, fall: Int = 0, label: String) {
     val cs = MaterialTheme.colorScheme
@@ -466,6 +473,7 @@ private fun boardMax() = (LocalBoardHeight.current - 8.dp).coerceAtLeast(200.dp)
 @Composable
 private fun halfHeight() = ((LocalBoardHeight.current - 30.dp) / 2).coerceIn(96.dp, 184.dp)
 
+/** The Connect Four board with tappable columns, legend and hint. */
 @Composable
 private fun FourBoard(g: Game, board: JSONObject, can: Boolean, move: (String) -> Unit) {
     val cs = MaterialTheme.colorScheme
@@ -515,6 +523,7 @@ private fun FourBoard(g: Game, board: JSONObject, can: Boolean, move: (String) -
     }
 }
 
+/** The rock paper scissors screen: table of rounds, the waiting state and the hand choices. */
 @Composable
 private fun RpsBoard(g: Game, board: JSONObject, can: Boolean, move: (String) -> Unit) {
     val who = peerName(g.peer)
@@ -606,6 +615,7 @@ private class GameTokens(
     val squareLight: Color, val squareDark: Color, val whiteEdge: Color, val blackEdge: Color,
 )
 
+/** The game colours for the light or dark theme. */
 @Composable
 private fun gameTokens() = if (isSystemInDarkTheme()) GameTokens(
     Color(0xFF5CC0A0), Color(0xFF08130F), Color(0xFF2F6B58), Color(0xFFDFF3EA), Color(0xFF7D9389), Color(0xFF0A100E), Color(0xFF3A4D45), Color(0xFFD3E0DA),
@@ -630,6 +640,7 @@ private val PIECE_DETAIL = mapOf('b' to "M21 20.500l3.500-5.500", 'n' to "M24 10
 private val piecePathParts: Map<Char, List<Path>> by lazy { PIECE_PARTS.mapValues { e -> e.value.map { PathParser().parsePathString(it).toPath() } } }
 private val pieceDetailPaths: Map<Char, Path> by lazy { PIECE_DETAIL.mapValues { PathParser().parsePathString(it.value).toPath() } }
 
+/** Draws one chess piece; an upper case letter is white. */
 @Composable
 private fun Piece(c: Char, modifier: Modifier) {
     val white = c.isUpperCase()
@@ -660,6 +671,7 @@ private class PieceDrag {
     val dragging get() = from != null
 }
 
+/** The chess board: tap or drag a piece, pick a promotion, offer or accept a draw and send the move. */
 @Composable
 private fun ColumnScope.ChessBoard(g: Game, board: JSONObject, can: Boolean, move: (String) -> Unit, error: (String?) -> Unit) {
     val ui = remember(g.peer, g.id, board.toString()) { PickUi() }
@@ -668,6 +680,7 @@ private fun ColumnScope.ChessBoard(g: Game, board: JSONObject, can: Boolean, mov
     val cs = MaterialTheme.colorScheme
     val tk = gameTokens()
     val density = androidx.compose.ui.platform.LocalDensity.current
+    /** How far above the finger a dragged chess piece is drawn. */
     fun lift() = GameBoards.lift(d.rect.width / 8f, with(density) { 36.dp.toPx() }, with(density) { 56.dp.toPx() })
     var origin by remember { mutableStateOf(Offset.Zero) }
     val moves = GameBoards.chessMoves(board)
@@ -679,21 +692,26 @@ private fun ColumnScope.ChessBoard(g: Game, board: JSONObject, can: Boolean, mov
     val sel = ui.sel
     val pieceNames = mapOf('p' to "pawn", 'r' to "rook", 'n' to "knight", 'b' to "bishop", 'q' to "queen", 'k' to "king")
 
+    /** The rectangle of square [i] in root coordinates. */
     fun squareRect(i: Int): androidx.compose.ui.geometry.Rect {
         val w = d.rect.width / 8f
         return androidx.compose.ui.geometry.Rect(d.rect.left + (i % 8) * w, d.rect.top + (i / 8) * w, d.rect.left + (i % 8 + 1) * w, d.rect.top + (i / 8 + 1) * w)
     }
+    /** The legal target square under a finger position, allowing for the lift. */
     fun find(p: Offset): Int? {
         val c = Offset(p.x, p.y - lift())
         val r = d.rect
         val q = GameBoards.squareAt(c.x, c.y, r.left, r.top, r.width, r.height, 1f, 0f, 0f, 8)
         return if (q != null && q in d.targets) q else null
     }
+    /** Starts dragging the piece on square [i] and marks where it may land. */
     fun begin(i: Int, at: Offset) {
         d.targets = moves.filter { it.from == i }.map { it.to }.toSet()
         d.piece = cells[i]; d.pointer = at; d.from = i; d.hover = find(at)
     }
+    /** Moves the dragged piece and updates the square under it. */
     fun moveTo(at: Offset) { d.pointer = at; val h = find(at); if (h != d.hover) d.hover = h }
+    /** Ends a drag and, on a legal square, previews the move or asks for the promotion piece. */
     fun finish(cancelled: Boolean) {
         val from = d.from; val h = d.hover
         d.from = null; d.hover = null; d.targets = emptySet()
@@ -849,6 +867,7 @@ private fun Checker(mine: Boolean, modifier: Modifier, count: Int = 0, ring: Boo
     }
 }
 
+/** The backgammon board: tap or drag checkers step by step, show the dice and send the turn. */
 @Composable
 private fun ColumnScope.BackgammonBoard(g: Game, board: JSONObject, can: Boolean, move: (String) -> Unit, error: (String?) -> Unit) {
     val ui = remember(g.peer, g.id, board.toString()) { PickUi() }
@@ -875,6 +894,7 @@ private fun ColumnScope.BackgammonBoard(g: Game, board: JSONObject, can: Boolean
         val s = GameBoards.stepTo(steps, from, to) ?: return
         ui.preview(g, ui.parts + GameBoards.stepPart(s), error)
     }
+    /** The legal target point under a finger position; 0 means the taken-off area. */
     fun find(p: Offset): Int? {
         val c = Offset(p.x, p.y - lift)
         val r = d.rect
@@ -883,8 +903,11 @@ private fun ColumnScope.BackgammonBoard(g: Game, board: JSONObject, can: Boolean
         val o = offRect.inflate(with(density) { 10.dp.toPx() })
         return if (0 in d.targets && (o.contains(c) || o.contains(p))) 0 else null
     }
+    /** Starts dragging a checker from [point] and marks its targets. */
     fun begin(point: Int, at: Offset) { d.targets = steps.filter { it.from == point }.map { it.to }.toSet(); d.from = point; d.pointer = at; d.hover = find(at) }
+    /** Moves the dragged checker and updates the point under it. */
     fun moveTo(at: Offset) { d.pointer = at; val h = find(at); if (h != d.hover) d.hover = h  }
+    /** Ends a drag and makes the step when it lands on a target. */
     fun finish(cancelled: Boolean) {
         val from = d.from; val h = d.hover
         d.from = null; d.hover = null; d.targets = emptySet()
@@ -894,6 +917,7 @@ private fun ColumnScope.BackgammonBoard(g: Game, board: JSONObject, can: Boolean
     val tri = cs.onSurface
     val boardBg = cs.surfaceContainer
 
+    /** One point or bar column: triangle, checkers, highlights, tap and drag. */
     @Composable
     fun Spot(point: Int, mine: Int, theirs: Int, low: Boolean, modifier: Modifier) {
         val to = sel != null && GameBoards.stepTo(steps, sel, point) != null && point in 1..24
@@ -943,6 +967,7 @@ private fun ColumnScope.BackgammonBoard(g: Game, board: JSONObject, can: Boolean
         }
     }
 
+    /** One half of the board: six points, the bar and six points. */
     @Composable
     fun Half(range: IntProgression, low: Boolean, barMine: Int, barTheirs: Int, barPoint: Int) {
         Row(Modifier.fillMaxWidth().height(halfHeight())) {
@@ -1028,9 +1053,11 @@ internal class ZoomState {
     val side get() = BoardZoom.fitSide(view.width.toFloat(), view.height.toFloat())
     val level get() = BoardZoom.zoomedLevel(start)
 
+    /** Keeps a pan inside what the viewport allows at zoom [z]. */
     fun clamp(o: Offset, z: Float = zoom): Offset =
         BoardZoom.clampPan(o.x to o.y, view.width.toFloat(), view.height.toFloat(), side, z).let { Offset(it.first, it.second) }
 
+    /** Cancels a running pan or zoom animation. */
     fun stop() { job?.cancel(); job = null }
 
     /** Sets the view at once. */
@@ -1157,6 +1184,7 @@ internal fun ZoomBox(modifier: Modifier, state: ZoomState = remember { ZoomState
     }
 }
 
+/** The row of buttons under a board. */
 @Composable
 private fun ActionRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), content = content)
@@ -1197,6 +1225,7 @@ private class WordsUi(key: String, val zoom: ZoomState) {
     var rackRect = androidx.compose.ui.geometry.Rect.Zero
     val slotRects = HashMap<Int, androidx.compose.ui.geometry.Rect>()
 
+    /** Shows the board with these parts of a word move made, or clears the preview. */
     fun preview(g: Game, next: List<String>, onError: (String?) -> Unit) {
         val error = if (next.isEmpty()) null else Games.call("preview", g.peer, id = g.id, choice = GameBoards.join(next))
         val board = Games.preview
@@ -1206,6 +1235,7 @@ private class WordsUi(key: String, val zoom: ZoomState) {
     }
 }
 
+/** The tile and board colours of the word game for the light or dark theme. */
 @Composable
 private fun WordColors() = if (isSystemInDarkTheme())
     listOf(Color(0xFFE3EBE7), Color(0xFF7F948B), Color(0xFF0F1513), Color(0xFF1F2B27), Color(0xFF2C3B35))
@@ -1229,6 +1259,10 @@ private fun ZoomHint(modifier: Modifier) {
     }
 }
 
+/**
+ * The word tile game: the zoomable board, the rack, dragging tiles, the blank letter choice and the move buttons,
+ * handed to [frame] as board, dock and overlay.
+ */
 @Composable
 private fun WordsBoard(
     g: Game, board: JSONObject, can: Boolean, move: (String) -> Unit, error: (String?) -> Unit,
@@ -1248,6 +1282,7 @@ private fun WordsBoard(
     val cells = b.getJSONArray("cells").let { a -> (0 until a.length()).map { a.getString(it) } }
     val premium = board.getString("premium")
     val values = board.getJSONObject("values")
+    /** The points printed on a tile letter, empty when the letter has none. */
     fun value(letter: String) = if (values.has(letter)) values.get(letter).toString() else ""
     val rack = board.getJSONArray("rack").let { a -> (0 until a.length()).map { a.getString(it) } }
     val left = GameBoards.wordsLeft(rack, ui.parts)
@@ -1257,6 +1292,7 @@ private fun WordsBoard(
     val lastCells = if (ui.parts.isEmpty()) board.optJSONObject("last")?.optJSONArray("cells")?.let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() } ?: emptySet() else emptySet()
     val sel = ui.sel
     val density = androidx.compose.ui.platform.LocalDensity.current
+    /** How far above the finger a dragged tile is drawn. */
     fun lift() = GameBoards.lift(cellHalf(ui.boardRect, size, ui.zoom) * 2f, with(density) { 32.dp.toPx() }, with(density) { 56.dp.toPx() })
     var origin by remember { mutableStateOf(Offset.Zero) }
 
@@ -1289,6 +1325,7 @@ private fun WordsBoard(
         } else zoom.saved?.let { zoom.saved = null; zoom.goTo(it.first, Offset(it.second, it.third)) }
     }
 
+    /** Puts the rack tile [idx] on square [pos], or waits for the letter of a blank. */
     fun place(pos: Int, idx: Int) {
         val tile = shown.getOrNull(idx) ?: return
         val part = GameBoards.wordsPart(pos, size, tile, ui.letter)
@@ -1296,12 +1333,14 @@ private fun WordsBoard(
         ui.letter = null
         ui.preview(g, ui.parts + part, error)
     }
+    /** A tap on a square: zooms in if too small, takes back a tile placed this turn, else places the selected tile. */
     fun tap(pos: Int) {
         // A square that is too small to hit: the first tap zooms in to it (as Wordfeud does), the next one places the tile.
         if (BoardZoom.tooSmall(zoom.side / size, zoom.zoom, comfortPx) && (pos !in placed)) { zoom.zoomToCell(pos, size, comfy()); return }
         if (pos in placed) { ui.preview(g, GameBoards.wordsWithout(ui.parts, pos, size), error); return }
         place(pos, sel ?: return)
     }
+    /** Stores the person's rack order and clears the selection. */
     fun setOrder(next: List<String>) { ui.order = next; GameFx.orders[key] = next; ui.sel = null }
 
     // Where a dragged tile would land: a square (centre of the lifted tile) or a rack slot (finger or tile over the rack).
@@ -1314,11 +1353,14 @@ private fun WordsBoard(
         if (rr.contains(p) || rr.contains(c)) return null to GameBoards.slotAt((0 until 7).map { (ui.slotRects[it] ?: androidx.compose.ui.geometry.Rect.Zero).center.x }, p.x)
         return null to null
     }
+    /** Starts dragging a tile from a rack slot or a board square. */
     fun begin(tile: String, valueText: String, slot: Int?, pos: Int?, at: Offset) {
         ui.dragTile = tile; ui.dragValue = valueText; ui.fromSlot = slot; ui.fromPos = pos; ui.pointer = at; ui.dragging = true
         val (p, s) = find(at); ui.hoverPos = p; ui.hoverSlot = s
     }
+    /** Moves the dragged tile and updates the square or slot under it. */
     fun moveTo(at: Offset) { ui.pointer = at; val (p, s) = find(at); if (p != ui.hoverPos) ui.hoverPos = p; if (s != ui.hoverSlot) ui.hoverSlot = s }
+    /** Ends a drag: places, reorders, moves or takes back the tile. */
     fun finish(cancelled: Boolean) {
         val p = ui.hoverPos; val s = ui.hoverSlot; val slot = ui.fromSlot; val from = ui.fromPos
         val lifted = Offset(ui.pointer.x, ui.pointer.y - lift())

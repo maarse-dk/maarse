@@ -89,6 +89,7 @@ import java.util.Locale
  * MeshCore is only a marker: a violet tag (NetworkTag), a violet section title and a violet unread badge (see Kit.kt, Mc).
  */
 
+/** Where the MeshCore pages are: the open conversation or node, the filter and the repeater login and scan state. */
 object McNav {
     var open by mutableStateOf<Node.McConversation?>(null)
     var node by mutableStateOf<String?>(null)
@@ -104,6 +105,7 @@ object McNav {
     var advertNote by mutableStateOf("")
 }
 
+/** Builds the backbone command for a verb on one conversation; the Public channel has its own command names. */
 private fun payload(c: Node.McConversation, verb: String, argument: String = ""): String = when {
     c.kind == "public" -> if (argument.isEmpty()) "public-history" else "public-$verb:$argument"
     else -> {
@@ -115,6 +117,7 @@ private fun payload(c: Node.McConversation, verb: String, argument: String = "")
 /** The conversation name the backbone uses for areas: "public" or "channel-<name>" (null for a direct chat). */
 private fun scopeKey(c: Node.McConversation) = if (c.kind == "public") "public" else "channel-${c.id}"
 
+/** The command that asks for the message history of a conversation. */
 private fun historyPayload(c: Node.McConversation) = if (c.kind == "public") "public-history" else payload(c, "history")
 
 private val zone: ZoneId get() = ZoneId.systemDefault()
@@ -132,12 +135,14 @@ private fun listTime(seconds: Long): String {
     }
 }
 
+/** The clock time of a Unix time as hours and minutes, empty without a time. */
 private fun clock(seconds: Long): String {
     if (seconds <= 0) return ""
     val moment = Instant.ofEpochSecond(seconds).atZone(zone)
     return "%02d:%02d".format(moment.hour, moment.minute)
 }
 
+/** The day heading of a message: today, yesterday or the date, with the year when it is over 300 days old. */
 private fun dayName(seconds: Long): String {
     val date = Instant.ofEpochSecond(seconds).atZone(zone).toLocalDate()
     val days = ChronoUnit.DAYS.between(date, LocalDate.now(zone))
@@ -148,6 +153,7 @@ private fun dayName(seconds: Long): String {
     }
 }
 
+/** How long ago a node was heard, in words. */
 private fun ago(seen: Long): String {
     if (seen <= 0) return "not heard yet"
     val s = (System.currentTimeMillis() / 1000 - seen).coerceAtLeast(0)
@@ -159,10 +165,13 @@ private fun ago(seen: Long): String {
     }
 }
 
+/** The SNR of a heard node as text with its sign. */
 private fun snrText(n: Node.McNode) = "SNR ${if (n.snr > 0) "+" else ""}${Math.round(n.snr)}"
+/** A number of hops in words. */
 private fun hops(n: Int) = plural(n, "hop")
 private val mcTypes = listOf("Node", "Contact", "Repeater", "Room", "Sensor")
 
+/** The icon of a node type: repeater, room, sensor or chat. */
 private fun nodeIcon(type: Int): ImageVector = when (type) {
     2 -> Icons.Default.Router
     3 -> Icons.Default.Home
@@ -186,6 +195,7 @@ private fun NodeIcon(type: Int, size: Int = 46) {
     }
 }
 
+/** The picture of a node: an icon for repeaters, rooms and sensors, a round avatar for the others. */
 @Composable
 private fun NodeAvatar(n: Node.McNode, size: Int = 46) {
     val name = mcName(n.name, n.key, n.type)
@@ -396,6 +406,7 @@ fun McChatScreen(c: Node.McConversation, onBack: () -> Unit) {
                 leading = { Tile(Icons.Outlined.FilterList) }) { menuOpen = false; filterOpen = true }
         }
         if (filterOpen) Sheet("Show messages from", { filterOpen = false }) {
+            /** One choice in the message filter; choosing it stores the filter and closes the sheet. */
             @Composable fun option(v: String?, label: String) = ListRow(label, raw = true, trailing = Trailing.Radio(areaFilter == v)) {
                 filterRaw = when (v) { null -> null; "" -> "-"; else -> v }
                 Node.prefs.setAreaFilter(prefKey, filterRaw)
@@ -443,6 +454,7 @@ private fun McDetails(c: Node.McConversation, m: Node.McMessage) {
     val access by Node.meshcoreAccess.collectAsState()
     // The heard nodes give the repeaters their names.
     LaunchedEffect(m.id) { if (access.nodes.isEmpty()) Node.mcAsk("nodes") }
+    /** The name of the repeater behind a path hash, marked when unknown or when several nodes match. */
     fun name(hash: String): String {
         val found = access.nodes.filter { it.key.startsWith(hash) && it.type >= 2 }
         if (found.isEmpty()) return tr("unknown") + " ($hash)"
@@ -525,6 +537,7 @@ fun McChips(link: Node.McLink, marseOn: Boolean, onMarse: () -> Unit, mcOn: Bool
 
 private val NODE_FILTERS = listOf("all" to "All", "fav" to "Favourites", "2" to "Repeaters", "1" to "Contacts", "3" to "Rooms", "4" to "Sensors")
 
+/** The MeshCore node list with advert and scan buttons and filters; shows the page of a chosen node instead. */
 @Composable
 fun MeshCoreNodes(onChat: () -> Unit = {}) {
     val mc by Node.meshcoreAccess.collectAsState()
@@ -609,6 +622,7 @@ private fun ScanStatus(mc: Node.MeshCoreAccess) {
     }
 }
 
+/** One node in the list: avatar, name, type, hops, age, signal and the favourite star. */
 @Composable
 private fun McNodeRow(n: Node.McNode) {
     val name = mcName(n.name, n.key, n.type)
@@ -631,6 +645,10 @@ private fun McNodeRow(n: Node.McNode) {
 
 // ------------------------------------------------------------------ One node
 
+/**
+ * The page of one MeshCore node: its facts and a button to send a message or log in; shows the repeater view when
+ * logged in.
+ */
 @Composable
 private fun McNodeScreen(n: Node.McNode, mc: Node.MeshCoreAccess, onChat: () -> Unit) {
     val name = mcName(n.name, n.key, n.type)
@@ -707,6 +725,7 @@ private fun McNodeScreen(n: Node.McNode, mc: Node.MeshCoreAccess, onChat: () -> 
     )
 }
 
+/** The sheet that logs in to a repeater with its password, which is not saved. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LoginSheet(n: Node.McNode, name: String, onDone: () -> Unit) {

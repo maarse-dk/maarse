@@ -52,11 +52,13 @@ private val KINDS = mapOf(
 )
 private val FILTERS = listOf("all" to "Everything", "packets" to "Packets in and out", "mine" to "My messages", "search" to "Route searches and DHT", "router" to "Router decisions", "log" to "Log")
 
+/** The colour of an event kind. */
 private fun kindColor(k: String) = when (k) {
     "rx" -> Color(0xFF3B82F6); "tx" -> Color(0xFFF59E0B); "send", "ack" -> Color(0xFF10B981); "dht" -> Color(0xFF14B8A6)
     "remote" -> Color(0xFFEC4899); else -> Color(0xFF64748B)
 }
 
+/** A duration in ms or seconds as text. */
 private fun ms(v: Long) = if (v < 1000) "$v ms" else String.format(Locale.ROOT, if (v < 10_000) "%.1f s" else "%.0f s", v / 1000.0)
 /** A name for an address: a channel we are in by its name, else the contact's name (never translated). */
 private fun who(h: String): String {
@@ -64,7 +66,9 @@ private fun who(h: String): String {
     val a = h.lowercase()
     return Node.channels.value[a]?.let { "#$it" } ?: Node.label(a)
 }
+/** A string field of the event, empty when missing. */
 private fun JSONObject.s(k: String) = if (has(k) && !isNull(k)) optString(k) else ""
+/** A number field of the event, or null when missing. */
 private fun JSONObject.l(k: String): Long? = if (has(k) && !isNull(k)) optLong(k) else null
 
 /** An acknowledgement or a route reply is addressed to a one-time token, not to a node. */
@@ -91,8 +95,10 @@ private fun eventText(e: JSONObject): String = when (e.s("kind")) {
     else -> e.s("op").ifEmpty { e.s("action").ifEmpty { e.s("text") } }
 }
 
+/** The link an event belongs to, for the kinds that have one. */
 private fun eventLink(e: JSONObject) = when (e.s("kind")) { "rx", "ack", "remote", "router" -> e.s("link"); else -> "" }
 
+/** Whether an event passes the chosen filter and search text. */
 private fun matches(e: JSONObject, f: String, q: String): Boolean {
     val k = e.s("kind")
     var ok = when (f) {
@@ -175,6 +181,7 @@ fun TrafficPage() {
     }
 }
 
+/** One event row, expandable to its full data. */
 @Composable
 private fun EventRow(e: JSONObject, open: Boolean, onClick: () -> Unit, time: String? = null) {
     val k = e.s("kind")
@@ -206,6 +213,7 @@ private fun EventRow(e: JSONObject, open: Boolean, onClick: () -> Unit, time: St
     }
 }
 
+/** The events of one message in order with what happened to it. */
 @Composable
 private fun Journey(id: String) {
     val events by Traffic.events.collectAsState()
@@ -238,6 +246,7 @@ private fun Journey(id: String) {
     }
 }
 
+/** The links now and how each contact is reached. */
 @Composable
 private fun LinksAndContacts(snap: JSONObject?) {
     var q by rememberSaveable { mutableStateOf("") }
@@ -264,6 +273,7 @@ private fun LinksAndContacts(snap: JSONObject?) {
     OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp), singleLine = true, placeholder = { Text("Filter") })
     val arr = snap.optJSONArray("contacts")
     val contacts = (0 until (arr?.length() ?: 0)).map { arr!!.getJSONObject(it) }
+    /** Sort key of a contact by how it is reached. */
     fun rank(c: JSONObject): Int { val r = c.optJSONObject("reach") ?: return 3; return if (!r.isNull("route")) 0 else if (!r.isNull("heard")) 1 else if (!r.isNull("dht")) 2 else 3 }
     val shown = contacts.filter { c -> q.isBlank() || c.optString("name").contains(q, true) || c.optString("addr").contains(q, true) || Node.label(c.optString("addr")).contains(q, true) }
         .sortedWith(compareBy<JSONObject> { rank(it) }.thenBy { it.optString("name") }).take(300)
@@ -278,10 +288,12 @@ private fun LinksAndContacts(snap: JSONObject?) {
     if (total > contacts.size) Hint(tr("Showing {0} of {1} contacts.", contacts.size, total))
 }
 
+/** What the host and the radios are waiting for. */
 @Composable
 private fun Waiting(snap: JSONObject?) {
     val w = snap?.optJSONObject("waiting")
     if (w == null) { Hint("Fetching …"); return }
+    /** The entries of one waiting list. */
     fun list(k: String) = w.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
     GroupTitle("Messages and route searches")
     val router = list("router")
@@ -311,6 +323,7 @@ private fun Waiting(snap: JSONObject?) {
     if (radios.isEmpty()) Hint("No radio is attached to this host (or it has not answered yet).")
     else for (r in radios) Card2 {
         RawText(r.s("link"), style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
+        /** A radio counter as text, a dash when missing. */
         fun v(k: String) = r.l(k)?.toString() ?: "–"
         Text(tr("Send queue: {0}", v("tx_queue")), style = MaterialTheme.typography.bodySmall)
         Text(tr("Airtime used: {0}", r.l("duty_used_permille")?.let { String.format(Locale.ROOT, "%.1f %%", it / 10.0) } ?: "–"), style = MaterialTheme.typography.bodySmall)

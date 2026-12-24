@@ -75,6 +75,7 @@ fun agoText(ms: Long): String {
     }
 }
 
+/** What a Må:rse node is shown as. */
 enum class NodeKind { PERSON, REPEATER, UNKNOWN }
 
 /**
@@ -89,8 +90,10 @@ fun kindOf(n: NodeEntry): NodeKind = when {
     else -> NodeKind.UNKNOWN
 }
 
+/** The translated word for a node's kind. */
 fun kindLabel(n: NodeEntry): String = tr(when (kindOf(n)) { NodeKind.PERSON -> "Person"; NodeKind.REPEATER -> "Repeater"; NodeKind.UNKNOWN -> "Node" })
 
+/** True when the node counts as a person. */
 fun isPerson(n: NodeEntry): Boolean = kindOf(n) == NodeKind.PERSON
 
 /** Signal in dB to a node we hear directly, from the neighbour list (null when not a neighbour). */

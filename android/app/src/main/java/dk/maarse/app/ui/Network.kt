@@ -225,6 +225,7 @@ private fun NetHero(state: String, dot: Dot, via: String, nb: List<dk.maarse.app
             val c = androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.55f)
             val r = 20.dp.toPx()
             val label = androidx.compose.ui.text.TextStyle(color = p.textSub, fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp))
+            /** Draws one node of the picture with its initial and a label under it. */
             fun node(at: androidx.compose.ui.geometry.Offset, text: String, color: Color, initial: String) {
                 drawCircle(p.surface, 14.dp.toPx(), at); drawCircle(color, 14.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
                 val t = measurer.measure(initial, label.copy(color = p.text, fontWeight = FontWeight.Bold))
@@ -260,6 +261,7 @@ private fun NetHero(state: String, dot: Dot, via: String, nb: List<dk.maarse.app
     }
 }
 
+/** A small pill with a number and what it counts. */
 @Composable
 private fun HeroPill(value: String, label: String) {
     val p = Palette.c
@@ -350,6 +352,7 @@ internal fun MeshCoreCard() {
     }
 }
 
+/** A card with a title, a large value and a line under it. */
 @Composable
 private fun Tile(modifier: Modifier, title: String, value: String, sub: String) {
     Column(
@@ -362,6 +365,7 @@ private fun Tile(modifier: Modifier, title: String, value: String, sub: String) 
     }
 }
 
+/** Shows the content of one network page. */
 @Composable
 fun NetPageContent(p: NetPage) {
     when (p) {
@@ -376,6 +380,7 @@ fun NetPageContent(p: NetPage) {
     }
 }
 
+/** The neighbours page: the scan card and the radios heard directly, named ones first, with their signal. */
 @Composable
 private fun NeighboursPage() {
     val nb by Node.neighbors.collectAsState()
@@ -456,6 +461,7 @@ internal fun ScanCard(neighbours: Boolean = true) {
     if (neighbours) GroupTitle("Heard directly")
 }
 
+/** The word for a scanned radio's role. */
 private fun roleName(role: Int) = when (role) { 1 -> "Repeater"; 2 -> if (SettingsView.advanced) "Relay" else "Helper"; 3 -> if (SettingsView.advanced) "Anchor" else "Main repeater"; else -> if (SettingsView.advanced) "Node" else "Radio" }
 
 /** All numbers (mockup): the LoRa radio, the data through the radio, then the raw counters as one block of text. */
@@ -480,6 +486,7 @@ private fun AllStats() {
     }
 }
 
+/** The alerts page: sensor alarms and official alerts. */
 @Composable
 private fun AlertsPage() {
     val list by Node.alerts.collectAsState()
@@ -505,6 +512,7 @@ private fun AlertsPage() {
     }
 }
 
+/** The log page, newest line first, translated when shown. */
 @Composable
 private fun LogView() {
     val l by Node.log.collectAsState()
@@ -521,6 +529,7 @@ private fun LogView() {
 /** The backbone opened from the Network screen (its link id). */
 private var selectedBackbone = 0
 
+/** The host part of an internet link's name. */
 private fun backboneAddress(b: dk.maarse.app.Ev.Backbone) =
     b.name.removePrefix("tcp out ").removePrefix("tcp in ").substringBeforeLast(":")
 
@@ -528,6 +537,7 @@ private fun backboneAddress(b: dk.maarse.app.Ev.Backbone) =
 private fun backboneName(b: dk.maarse.app.Ev.Backbone, index: Int = 0, count: Int = 1): String =
     if (SettingsView.advanced) backboneAddress(b) else tr("Må:rse server") + if (count > 1) " ${index + 1}" else ""
 
+/** A connection age as rough text in seconds, minutes, hours or days. */
 private fun upFor(s: Long) = when {
     s < 120 -> "$s s"
     s < 7200 -> "${s / 60} min"
@@ -535,6 +545,7 @@ private fun upFor(s: Long) = when {
     else -> "${s / 86400} days"
 }
 
+/** The one line under an internet server: kind, post office, relay and how long it has been connected. */
 private fun backboneSummary(b: dk.maarse.app.Ev.Backbone) = buildList {
     if (SettingsView.advanced) add(tr(if (b.flags and 1 != 0) "server" else "host"))
     if (b.flags and 4 != 0) add(tr("post office"))
@@ -558,6 +569,9 @@ private fun BackbonesPage() {
 /** Lets a network sub-page open another one (set by the shell). */
 object NetNav { var open: (NetPage) -> Unit = {} }
 
+/**
+ * The page of one internet server: facts, response time and, behind Details or in Advanced view, call and speed tests.
+ */
 @Composable
 private fun BackbonePage() {
     val bbs by Node.backbones.collectAsState()
@@ -627,12 +641,14 @@ private fun BackbonePage() {
     }
 }
 
+/** A plain verdict on a speed test from its share of lost packets. */
 private fun verdict(lossPct: Double) = when {
     lossPct < 1 -> "Good connection"
     lossPct < 5 -> "Fair: calls may crackle now and then"
     else -> "Poor: calls will break up"
 }
 
+/** One label and value row of the numbers overview. */
 @Composable
 private fun OverviewRow(label: String, value: String, divider: Boolean = false) {
     ListRow(label, trailing = Trailing.Value(value))

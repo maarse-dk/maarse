@@ -44,6 +44,7 @@ private fun foundName(addr: String): String {
     return own ?: known.firstOrNull { it.addr == addr }?.name?.takeIf { it.isNotBlank() } ?: friendlyName(Node.label(addr))
 }
 
+/** One found repeater with its points, best signal and farthest distance. */
 @Composable
 private fun FoundRow(f: WarFound.Found, isNew: Boolean) {
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -75,6 +76,7 @@ fun WarFoundCard(onAll: () -> Unit) {
     }
 }
 
+/** One figure of the trip statistics. */
 @Composable
 private fun RowScope.Stat(value: String, label: String) {
     Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(vertical = 12.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {

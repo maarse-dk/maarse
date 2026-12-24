@@ -191,9 +191,11 @@ internal fun WarMap(
     }
 }
 
+/** A small heading in the panel. */
 @Composable
 private fun Heading(text: String) = Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 
+/** A filter chip on a raised surface over the map. */
 @Composable
 private fun FloatingChip(on: Boolean, press: () -> Unit, name: String) {
     Surface(shape = RoundedCornerShape(8.dp), shadowElevation = 3.dp, color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -202,6 +204,7 @@ private fun FloatingChip(on: Boolean, press: () -> Unit, name: String) {
     }
 }
 
+/** A round button over the map, highlighted when active. */
 @Composable
 private fun RoundButton(press: () -> Unit, active: Boolean = false, content: @Composable () -> Unit) {
     Surface(onClick = press, modifier = Modifier.size(48.dp), shape = CircleShape, shadowElevation = 4.dp,
@@ -224,6 +227,7 @@ private fun Figures(trip: Mapping.State, spots: List<History.Spot>, now: Long) {
     }
 }
 
+/** One figure with its unit under it. */
 @Composable
 private fun Figure(value: String, label: String) {
     Column {
@@ -244,6 +248,7 @@ private fun LastHeard(trip: Mapping.State, now: Long, expanded: Boolean, press: 
     }
 }
 
+/** One repeater heard: signal bars, name, signal and how long ago. */
 @Composable
 private fun HeardRow(addr: String, snr: Int, at: Long, now: Long) {
     val minutes = (now - at).coerceAtLeast(0) / 60_000

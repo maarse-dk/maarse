@@ -51,6 +51,7 @@ import dk.maarse.app.Node
 import dk.maarse.app.PingTest
 import dk.maarse.app.tr
 
+/** A signal value as dB text in Advanced view, else as a word; a dash when unknown. */
 private fun snr(v: Int?) = if (v == null) "–" else if (SettingsView.advanced) (if (v > 0) "+" else "") + v + " dB" else tr(signalWord(v))
 
 /** The link choices in plain words in the Simple view (the stored values stay the same). */
@@ -73,6 +74,7 @@ fun PingPage() {
 
     var sheet by remember { mutableStateOf<String?>(null) }
     var find by remember { mutableStateOf("") }
+    /** Shares the ping run as CSV text through the system share sheet. */
     fun export() {
         val r = run ?: return
         val i = Intent(Intent.ACTION_SEND).apply {
@@ -228,6 +230,7 @@ private fun Track(r: PingTest.Run) {
     Canvas(Modifier.fillMaxWidth().height(200.dp).padding(top = 8.dp)) {
         val pad = 14.dp.toPx()
         val w = size.width - 2 * pad; val h = size.height - 2 * pad
+        /** Canvas position of ping [i] in the track drawing. */
         fun at(i: Int) = Offset(pad + ((xs[i] - minX) / span * w).toFloat(), pad + ((ys[i] - minY) / span * h).toFloat())
         for (i in 1 until pts.size) drawLine(line, at(i - 1), at(i), strokeWidth = 2f)
         for (i in pts.indices) drawCircle(if (pts[i].state == PingTest.State.OK) ok else bad, radius = 5.dp.toPx(), center = at(i))

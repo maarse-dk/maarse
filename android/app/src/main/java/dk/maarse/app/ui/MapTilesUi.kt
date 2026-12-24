@@ -66,6 +66,7 @@ fun rememberPhoneTiles(onTap: (CarMap.View, Float, Float) -> Unit): PhoneTiles {
         map.onReady = { library ->
             tiles.library = library
             val follow = CameraFollow<CarMap.View>()
+            /** The part of the world the map shows now, or null without a camera target. */
             fun read(): CarMap.View? {
                 val position = library.cameraPosition
                 val target = position.target ?: return null
@@ -120,10 +121,13 @@ fun rememberPhoneTiles(onTap: (CarMap.View, Float, Float) -> Unit): PhoneTiles {
     return tiles
 }
 
+/** A byte count as text in MB or GB. */
 internal fun megabytes(b: Long) = if (b >= 10_000_000_000) "%.0f GB".format(b / 1e9) else if (b >= 1_000_000_000) "%.1f GB".format(b / 1e9) else if (b >= 100_000_000) "${b / 1_000_000} MB" else "%.1f MB".format(b / 1e6)
 
+/** An 8 digit build date as year-month-day, anything else unchanged. */
 internal fun builtOn(build: String) = if (build.length == 8) "${build.take(4)}-${build.substring(4, 6)}-${build.drop(6)}" else build
 
+/** Turns a map download error into a plain sentence. */
 internal fun plainError(e: String) = when {
     Regex("(?i)sha|hash|checksum|size|damaged").containsMatchIn(e) -> "The downloaded file was damaged and has been thrown away. Press Download to try again."
     Regex("(?i)resolve|connect|network|timed? ?out|unreachable|HTTP|map list").containsMatchIn(e) -> "The map server could not be reached. Check the internet connection and try again."

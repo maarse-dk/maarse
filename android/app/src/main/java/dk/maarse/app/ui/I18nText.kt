@@ -57,6 +57,7 @@ fun Icon(
     androidx.compose.material3.Icon(imageVector, contentDescription?.let { tr(it) }, modifier, tint)
 }
 
+/** Material's `Icon` for a painter, with the description translated like all other text. */
 @Composable
 fun Icon(
     painter: androidx.compose.ui.graphics.painter.Painter,

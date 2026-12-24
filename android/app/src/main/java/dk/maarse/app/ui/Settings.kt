@@ -534,12 +534,17 @@ private fun parseSettings(t: String): List<Pair<String, String?>> = t.lines().ma
     if (i < 0) l to null else l.substring(0, i) to l.substring(i).trim()
 }
 
+/**
+ * The host settings form, for the phone node, the server or one gateway, edited as settings.txt text and saved with a
+ * node restart.
+ */
 @Composable
 internal fun HostSection(server: Boolean, only: String? = null) {
     val ctx = LocalContext.current
     // [only] shows one gateway's fields (mqtt, aprs, satellite) as its own page under Connected apps.
     // A gateway page in the mockup's order: the few things most people need first, the rest under "For the technical".
     fun arranged(key: String, all: List<Field>): List<Field> {
+        /** The field with a flag, or null. */
         fun field(flag: String) = all.firstOrNull { it.flag == flag }
         val tech = Field("tech", Kind.HEADING, "For the technical")
         return when (key) {
@@ -552,6 +557,7 @@ internal fun HostSection(server: Boolean, only: String? = null) {
     var raw by remember { mutableStateOf(HostFiles.readSettings(ctx, server)) }
     var saved by remember { mutableStateOf<String?>(null) }
     val lines = parseSettings(raw)
+    /** Replaces the lines of one flag in the settings text; an empty list removes it. */
     fun set(flag: String, values: List<String?>) {
         val others = lines.filter { it.first != flag }
         raw = (others + values.map { flag to it }).joinToString("\n") { (f, v) -> if (v.isNullOrEmpty()) f else "$f $v" }
@@ -644,6 +650,7 @@ internal fun HostSection(server: Boolean, only: String? = null) {
                 val n = v.toInt()
                 set("--public-map", if (n >= 1) listOf(null) else emptyList())
                 val after = parseSettings(raw)
+                /** The settings lines with one flag without a value switched on or off. */
                 fun keep(f: String, on: Boolean) = (after.filter { it.first != f } + if (on) listOf(f to null) else emptyList())
                 var l2 = keep("--public-traffic", n == 2)
                 l2 = l2.filter { it.first != "--share-open-channels" } + if (n == 2) listOf("--share-open-channels" to null) else emptyList()
@@ -716,6 +723,7 @@ private fun gatewayStatus(key: String, s: org.json.JSONObject?): String? {
 
 // ---------- the app ----------
 
+/** The notification settings: message and channel switches, the ongoing notice and the sounds. */
 @Composable
 internal fun AppSection() {
     val ctx = LocalContext.current

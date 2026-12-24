@@ -291,7 +291,7 @@ fun MapScreen(onNode: (String) -> Unit, onSensor: (String) -> Unit = {}, onMessa
     }
 }
 
-/** "dk_oe_hjermits" → "Hjermits": a raw node id from the shared list, made readable. */
+/** Makes a raw underscore node id from the shared list readable: short leading parts are dropped and the first letter is raised. */
 internal fun prettyNodeName(name: String): String {
     if (!Regex("[a-z0-9_\\-]+").matches(name) || !name.contains('_')) return name
     val parts = name.split('_', '-').filter { it.isNotEmpty() }
@@ -299,6 +299,7 @@ internal fun prettyNodeName(name: String): String {
     return words.joinToString(" ").replaceFirstChar { it.uppercase() }
 }
 
+/** Great circle distance between two map points in kilometres (haversine). */
 private fun distKm(a: MapPoint, b: MapPoint): Double {
     val r = 6371.0
     val dLat = Math.toRadians(b.lat - a.lat); val dLon = Math.toRadians(b.lon - a.lon)
@@ -306,6 +307,7 @@ private fun distKm(a: MapPoint, b: MapPoint): Double {
     return 2 * r * kotlin.math.asin(kotlin.math.sqrt(h))
 }
 
+/** A distance as text in metres below 1 km, else kilometres with one decimal (comma in Danish). */
 private fun distText(km: Double) = if (km < 1) tr("{0} m", (km * 1000).toInt()) else tr("{0} km", String.format(java.util.Locale.US, "%.1f", km).let { if (dk.maarse.app.I18n.active == "da") it.replace('.', ',') else it })
 
 /** The colour of a point's pin: the category colours of the design. */
@@ -410,6 +412,7 @@ private fun MapRecord(onSetUp: () -> Unit, modifier: Modifier = Modifier) {
     WarDriveStartStop(modifier, radioLine = true, pill = true, startLabel = "Record", stopLabel = "Stop recording", onSetUp = onSetUp)
 }
 
+/** A round button that floats over the map. */
 @Composable
 private fun MapRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     val p = Palette.c
@@ -420,20 +423,26 @@ private fun MapRound(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
 
 /** Where a place is on the screen. */
 private interface Placement {
+    /** Screen x of a longitude. */
     fun x(lon: Double): Float
+    /** Screen y of a latitude. */
     fun y(lat: Double): Float
 }
 
 /** Where the points are in kilometres from a middle point, and how big a square of the grid is. */
 private class View(val lat0: Double, val lon0: Double, val kmPerPx: Double, val step: Double, val w: Float, val h: Float) : Placement {
     private val kx = 111.32 * cos(Math.toRadians(lat0))
+    /** Screen x of a longitude in the plain grid view. */
     override fun x(lon: Double) = (w / 2 + (lon - lon0) * kx / kmPerPx).toFloat()
+    /** Screen y of a latitude in the plain grid view. */
     override fun y(lat: Double) = (h / 2 - (lat - lat0) * 110.57 / kmPerPx).toFloat()
 }
 
 /** The same on map tiles: the map view says what it shows. */
 private fun placement(tiles: CarMap.View) = object : Placement {
+    /** Screen x of a longitude as the tile view shows it. */
     override fun x(lon: Double) = tiles.x(lon)
+    /** Screen y of a latitude as the tile view shows it. */
     override fun y(lat: Double) = tiles.y(lat)
 }
 
@@ -468,6 +477,10 @@ internal class MapControl {
     var following by mutableStateOf(true)
 }
 
+/**
+ * The map with its markers: the tile map when one is installed or allowed, else the plain grid; handles bubbles,
+ * following and fitting.
+ */
 @Composable
 internal fun MapArea(all: List<MapPoint>, shown: List<MapPoint>, selected: String?, onSelect: (String?) -> Unit, modifier: Modifier, spots: List<History.Spot>, trail: List<CarMap.Geo> = emptyList(), follow: Boolean = false, cells: Boolean = true, showRoute: Boolean = true, dots: List<Pair<CarMap.Geo, Color>> = emptyList(), legs: List<Triple<CarMap.Geo, CarMap.Geo, JourneyRules.Line>> = emptyList(), control: MapControl? = null, shared: Boolean = false) {
     val offline by OfflineMap.state.collectAsState()
@@ -527,6 +540,7 @@ internal fun MapArea(all: List<MapPoint>, shown: List<MapPoint>, selected: Strin
     }
     val showing = remember(tiles.changes) { tiles.map.showing }
     if (control != null) {
+        /** Moves the tile map to [at] at the given metres per pixel. */
         fun look(at: CarMap.Geo, scale: Double) = tiles.map.look(CarMap.View(at, scale, box.width / 2f, box.height / 2f), 0f, 0f, 0f, 0f)
         control.available = tiles.ready && showing
         control.zoom = { closer ->
@@ -562,6 +576,7 @@ private class Bubble(val ids: List<String>, val at: Offset, val draw: Offset)
 /** Where each pin stands, which pins are gathered into bubbles, and which are only faint dots (filtered away). */
 private class Layout(val spots: Map<String, Offset>, val bubbles: List<Bubble>)
 
+/** Places the pins and gathers those that stand closer than a pin apart into bubbles, spreading an open ring. */
 private fun Density.layout(all: List<MapPoint>, shown: List<MapPoint>, selected: String?, ring: List<String>, place: Placement): Layout {
     val gap = PIN_GAP.toPx()
     val spots = all.associate { it.id to Offset(place.x(it.lon), place.y(it.lat)) }.toMutableMap()
@@ -591,8 +606,10 @@ private fun Density.markerAt(all: List<MapPoint>, shown: List<MapPoint>, selecte
     val l = layout(all, shown, selected, ring, place)
     val up = PIN_GAP.toPx()
     val inBubble = l.bubbles.flatMap { it.ids }.toSet()
+    /** Distance from the tap to a pin's head in pixels. */
     fun dist(p: MapPoint) = l.spots.getValue(p.id).let { hypot(it.x - tap.x, it.y - (if (p.id == "me") 0f else up) - tap.y) }
     val pin = shown.filter { it.id !in inBubble }.minByOrNull { dist(it) }?.takeIf { dist(it) < reach }
+    /** Distance from the tap to where a bubble is drawn. */
     fun dist(b: Bubble) = hypot(b.draw.x - tap.x, b.draw.y - tap.y)
     val bubble = l.bubbles.minByOrNull { dist(it) }?.takeIf { dist(it) < 28.dp.toPx() }
     return if (bubble != null && (pin == null || dist(bubble) <= dist(pin))) Hit(bubble = bubble.ids) else Hit(id = pin?.id)
@@ -617,6 +634,7 @@ private fun BubbleList(all: List<MapPoint>, ids: List<String>, onClose: () -> Un
     }
 }
 
+/** The plain grid view that fits the points, ignoring APRS stations and far outliers. */
 private fun makeView(points: List<MapPoint>, w: Float, h: Float): View {
     // APRS stations come from all over the world: they never decide where the map looks.
     val points = points.filter { it.kind != PKind.APRS && !(it.lat == 0.0 && it.lon == 0.0) }.let { ps ->
@@ -641,8 +659,13 @@ private fun makeView(points: List<MapPoint>, w: Float, h: Float): View {
     return View(lat0, lon0, kmPerPx, step, w, h)
 }
 
+/** A grid distance as text in metres or kilometres. */
 private fun kmText(km: Double) = if (km < 1) "${(km * 1000).toInt()} m" else if (km == floor(km)) "${km.toInt()} km" else "$km km"
 
+/**
+ * Draws the map layers on a canvas (grid or over tiles): route, shared and own coverage hexagons, journey legs, walk
+ * dots, rough position circles, bubbles, pins and names; without tiles it also handles taps.
+ */
 @Composable
 private fun MapCanvas(
     all: List<MapPoint>, shown: List<MapPoint>, selected: String?, onSelect: (String?) -> Unit, modifier: Modifier = Modifier,
@@ -716,6 +739,7 @@ private fun MapCanvas(
         val stepPx = if (tiles != null) 0f else (view.step / view.kmPerPx).toFloat()
         if (stepPx > 4f) {
             val kx = 111.32 * cos(Math.toRadians(view.lat0))
+            /** A remainder that is never negative. */
             fun pm(v: Double, m: Double) = ((v % m) + m) % m
             val offX = pm(view.lon0 * kx, view.step) / view.kmPerPx
             val offY = pm(view.lat0 * 110.57, view.step) / view.kmPerPx
@@ -959,6 +983,7 @@ private fun MapCanvas(
     }
 }
 
+/** The card of the chosen point on the map, with buttons to write to or open the node; APRS stations are read only. */
 @Composable
 internal fun PointCard(p: MapPoint, onNode: (String) -> Unit, onSensor: (String) -> Unit, onMessage: ((String) -> Unit)?) {
     if (p.kind == PKind.APRS) {
@@ -999,6 +1024,7 @@ internal fun PointCard(p: MapPoint, onNode: (String) -> Unit, onSensor: (String)
     }
 }
 
+/** The legend under the map: coverage keys when on, and the kinds of markers. */
 @Composable
 internal fun Legend(coverage: Boolean = false, aprs: Boolean = false) {
     FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1011,6 +1037,7 @@ internal fun Legend(coverage: Boolean = false, aprs: Boolean = false) {
     }
 }
 
+/** One entry of the map legend: a round or square colour mark and its name. */
 @Composable
 private fun LegendItem(color: Color, round: Boolean, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1050,6 +1077,7 @@ private fun TripStatus(trip: Mapping.State, spots: List<History.Spot>) {
 private fun hull(spots: List<History.Spot>): List<History.Spot> {
     val pts = spots.distinctBy { it.latE6 to it.lonE6 }.sortedWith(compareBy({ it.lonE6 }, { it.latE6 }))
     if (pts.size < 3) return pts
+    /** Cross product of the turn o, a, b, used to build the hull. */
     fun cross(o: History.Spot, a: History.Spot, b: History.Spot) =
         (a.lonE6 - o.lonE6).toLong() * (b.latE6 - o.latE6) - (a.latE6 - o.latE6).toLong() * (b.lonE6 - o.lonE6)
     val lower = ArrayList<History.Spot>()

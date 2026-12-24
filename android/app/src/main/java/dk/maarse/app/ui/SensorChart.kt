@@ -76,7 +76,9 @@ internal fun SensorHistoryChart(
         }
         Canvas(Modifier.fillMaxWidth().height(240.dp).clip(Radius.field).background(pal.surface2).pointerInput(pts, lo0, hi0) {
             val pl = 46.dp.toPx(); val pr = 12.dp.toPx()
+            /** The time under a horizontal position of the chart. */
             fun timeAt(x: Float) = lo0 + (x - pl) / maxOf(1f, size.width - pl - pr) * (hi0 - lo0)
+            /** The index of the reading closest in time to a horizontal position. */
             fun nearest(x: Float): Int {
                 val v = timeAt(x); var best = 0
                 for (i in 1 until pts.size) if (kotlin.math.abs(pts[i].first - v) < kotlin.math.abs(pts[best].first - v)) best = i
@@ -126,7 +128,9 @@ internal fun SensorHistoryChart(
             for (l in lines) { if (l < mn) mn = l; if (l > mx) mx = l }
             val pad = if (mx - mn < 1e-9) maxOf(kotlin.math.abs(mx) * .02, .5) else (mx - mn) * .12
             val lo = mn - pad; val hi = mx + pad
+            /** Horizontal position of a time. */
             fun x(t: Double) = (pl + (t - lo0) / maxOf(1.0, hi0 - lo0) * (w - pl - pr)).toFloat()
+            /** Vertical position of a value. */
             fun y(v: Double) = (pt + (1 - (v - lo) / (hi - lo)) * (h - pt - pb)).toFloat()
 
             // Values on the left.
@@ -196,6 +200,7 @@ internal fun SensorHistoryChart(
     }
 }
 
+/** An axis value as text with up to three decimals and the language's decimal sign. */
 private fun tickText(v: Double): String {
     val s = String.format(Locale.ROOT, "%.3f", v).trimEnd('0').trimEnd('.')
     val sym = java.text.DecimalFormatSymbols.getInstance(Locale.forLanguageTag(I18n.active)).decimalSeparator
@@ -233,6 +238,7 @@ private fun timeTicks(from: Double, to: Double, want: Int): List<Pair<Double, St
     return out
 }
 
+/** The time of a reading for the read-out: with the date when the period is long. */
 private fun whenText(t: Double, span: Double): String {
     val d = Date((t * 1000).toLong())
     return SimpleDateFormat(if (span > 20 * 3600) "d MMM HH:mm" else "HH:mm:ss", Locale.getDefault()).format(d)

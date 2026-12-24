@@ -73,6 +73,7 @@ internal fun ValueRow(label: String, value: String, last: Boolean = false, leadi
     if (!last) RowDivider()
 }
 
+/** A thin divider between two rows of a group. */
 @Composable
 internal fun RowDivider() = HorizontalDivider(Modifier.padding(start = 16.dp), thickness = 1.dp, color = Palette.c.line)
 

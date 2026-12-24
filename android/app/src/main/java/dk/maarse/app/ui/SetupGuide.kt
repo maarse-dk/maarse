@@ -128,6 +128,7 @@ internal fun guideLinkOffers(role: String, canWifi: Boolean): List<String> =
 
 private class Item(val text: String, state: String = "wait") { var state by mutableStateOf(state); var note by mutableStateOf("") }
 
+/** The answers and progress of one run of the radio setup guide. */
 private class Guide {
     var step by mutableStateOf(Step.HAS)
     /** Whether the radio already has Må:rse; "no" leads to the cable guide. */
@@ -187,15 +188,25 @@ private class Guide {
     val roleCode get() = when (role) { "repeater" -> 1; "relay" -> 2; "auto" -> 4; else -> 0 }
     /** A radio that is carried around: no mast, and it may be the phone's antenna. */
     val carried get() = role == "own" || role == "auto"
+    /** The typed latitude as a number, accepting a comma. */
     fun latV() = lat.replace(',', '.').toDoubleOrNull()
+    /** The typed longitude as a number, accepting a comma. */
     fun lonV() = lon.replace(',', '.').toDoubleOrNull()
+    /** True when a valid position other than 0,0 is typed. */
     fun placeSet() = latV()?.let { it in -90.0..90.0 } == true && lonV()?.let { it in -180.0..180.0 } == true && (latV() != 0.0 || lonV() != 0.0)
+    /** True when the place step is complete: hidden, or a valid position. */
     fun placeOk() = place == "hidden" || placeSet()
+    /** The typed antenna height in metres. */
     fun htV() = ht.replace(',', '.').toDoubleOrNull()
+    /** The typed antenna gain. */
     fun gainV() = gain.replace(',', '.').toDoubleOrNull()
+    /** True when height and gain are in range. */
     fun mastOk() = (htV()?.let { it > 0 && it <= 6553 } == true) && (gainV()?.let { it in -64.0..63.0 } == true)
+    /** The owner line saved on the radio: the person's name or the typed one, with the contact. */
     fun ownerText(): String = (if (who == "me") meName else owner).trim() + (if (contact.isNotBlank()) ", " + contact.trim() else "")
+    /** True when the step was not skipped. */
     fun has(s: Step) = s !in skipped
+    /** The state and message of the Bluetooth code fields. */
     fun codeState(own: Boolean?): Pair<String, String> = when {
         keep -> "bad" to (if (own == true) "" else "Anyone nearby who knows the factory code can use this radio.")
         b1.isEmpty() -> "muted" to ""
@@ -206,6 +217,7 @@ private class Guide {
         b1 != b2 -> "bad" to "The two codes are not the same."
         else -> "ok" to "Code accepted."
     }
+    /** Whether the answers of a step allow Continue. */
     fun need(s: Step, wifi: Ev.Wifi?, own: Boolean?): Boolean = when (s) {
         Step.NAME -> name.isNotBlank() && name.trim().toByteArray().size <= 24
         Step.OWNER -> (if (who == "me") meName.isNotBlank() else owner.isNotBlank()) && ownerText().toByteArray().size <= 40
@@ -219,6 +231,7 @@ private class Guide {
 
 private class AdminRow(val addr: String, val title: String, val sub: String)
 
+/** The devices that can be chosen as administrators: own linked devices and current administrators. */
 private fun adminRows(g: Guide): List<AdminRow> {
     val own = Node.prefs.ownDevices
     val radio = Node.me.value?.addr
@@ -232,16 +245,20 @@ private fun adminRows(g: Guide): List<AdminRow> {
     return rows
 }
 
+/** The chosen administrators as one line for the review. */
 private fun adminText(g: Guide): String {
     val rows = adminRows(g)
     if (rows.isEmpty()) return tr("Not changed")
     return rows.filter { g.admins[it.addr] == true }.joinToString(", ") { if (it.title == tr("Another device") || it.title == tr("Another administrator")) it.title + " " + it.addr.take(8) + "…" else it.title }.ifEmpty { tr("None") }
 }
 
+/** The displayed name of a region code. */
 internal fun regionTitle(r: String) = when (r) { "sjaelland" -> "Sjælland"; "dk" -> "Denmark"; else -> r.replaceFirstChar { it.uppercase() } }
 
+/** The plain name of a place precision choice. */
 private fun placeText(p: String) = when (p) { "exact" -> "Exact spot"; "around" -> "Around here (about 1 km)"; else -> "Hidden" }
 
+/** The radio setup guide in a full screen window; closing is ignored while the setup runs. */
 @Composable
 fun SetupGuideDialog(onConnect: () -> Unit = {}, onFlash: () -> Unit = {}, onClose: () -> Unit) {
     val ready = Node.conn.value.let { it.mode == Mode.BLE && it.state == Conn.State.ONLINE }
@@ -250,6 +267,7 @@ fun SetupGuideDialog(onConnect: () -> Unit = {}, onFlash: () -> Unit = {}, onClo
     AppWindow({ if (!g.running) onClose() }, DialogProperties(dismissOnClickOutside = false), fullScreen = true, background = MaterialTheme.colorScheme.background) { SetupGuide(g, onClose, onConnect, onFlash) }
 }
 
+/** The screens of the radio setup guide: one step at a time with the choices and the run. */
 @Composable
 private fun SetupGuide(g: Guide, onClose: () -> Unit, onConnect: () -> Unit = {}, onFlash: () -> Unit = {}) {
     val ctx = LocalContext.current
@@ -283,6 +301,7 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit, onConnect: () -> Unit = {}
     val flow = g.step in g.order
     val at = g.order.indexOf(g.step)
     val phase = if (g.step in listOf(Step.RUN, Step.DONE, Step.FAIL)) 4 else when (g.step) { Step.HAS, Step.CONNECT, Step.ROLE, Step.MOBILE -> 0; Step.NAME, Step.OWNER -> 1; Step.PLACE, Step.MAST, Step.REGION -> 2; Step.LINK, Step.WIFI -> 3; else -> 4 }
+    /** Moves the guide to the next step and forgets that it was skipped. */
     fun nextStep() { g.skipped.remove(g.step); g.step = g.order[at + 1] }
     val primary: String? = when (g.step) {
         Step.REVIEW -> "Set up the radio"; Step.RUN -> null
@@ -418,6 +437,7 @@ private fun SetupGuide(g: Guide, onClose: () -> Unit, onConnect: () -> Unit = {}
     }
 }
 
+/** A small status line, with a dot when it is good or bad. */
 @Composable
 private fun SgLive(kind: String, text: String) = Row(Modifier.padding(top = 2.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     val p = Palette.c
@@ -426,6 +446,7 @@ private fun SgLive(kind: String, text: String) = Row(Modifier.padding(top = 2.dp
     Text(text, color = c, style = Type.rowSub)
 }
 
+/** A wrapping row of choice chips; suggested ones are marked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SgChips(labels: List<String>, selected: Set<Int>, suggested: Set<Int>, raw: Boolean = false, onClick: (Int) -> Unit) {
@@ -444,6 +465,10 @@ private fun SgChips(labels: List<String>, selected: Set<Int>, suggested: Set<Int
     }
 }
 
+/**
+ * The owner step: who looks after the radio, an optional public contact and who may manage it from a distance, at most
+ * 4.
+ */
 @Composable
 private fun OwnerStep(g: Guide) {
     SgHeading("Who looks after it?", "Shown on the radio's page, so people know who to ask.", Scene.PEOPLE)
@@ -468,6 +493,9 @@ private fun OwnerStep(g: Guide) {
     if (rows.isEmpty()) SgHint("No other device of yours is known yet. Make an account under You › Profile and account; your devices then show here, and the radio's administrators stay as they are.")
 }
 
+/**
+ * The regions step: preselects the region of the chosen place until the person touches the chips, at most 8 regions.
+ */
 @Composable
 private fun RegionStep(g: Guide) {
     val ctx = LocalContext.current
@@ -499,6 +527,7 @@ private fun RegionStep(g: Guide) {
 }
 
 
+/** The heading of a guide step, with an optional picture. */
 @Composable
 private fun SgHeading(title: String, sub: String, scene: Scene? = null) = Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     // As GuideQuestion, without its side margin (the steps have their own).
@@ -507,15 +536,18 @@ private fun SgHeading(title: String, sub: String, scene: Scene? = null) = Column
     Text(sub, style = Type.body, color = Palette.c.textSub)
 }
 
+/** A grey hint line. */
 @Composable
 private fun SgHint(text: String) = Text(text, style = Type.rowSub, color = Palette.c.textSub, modifier = Modifier.padding(horizontal = 4.dp))
 
+/** A note box, red when bad. */
 @Composable
 private fun SgNote(text: String, bad: Boolean = false) {
     val p = Palette.c
     Box(Modifier.fillMaxWidth().clip(Radius.field).background(if (bad) p.badContainer else p.surface).padding(horizontal = 14.dp, vertical = 12.dp)) { RawText(tr(text), style = Type.rowSub, color = p.text) }
 }
 
+/** One choice card with an optional tag. */
 @Composable
 private fun SgOption(icon: ImageVector, title: String, text: String, on: Boolean, tag: String? = null, onClick: () -> Unit) {
     Box {
@@ -524,6 +556,7 @@ private fun SgOption(icon: ImageVector, title: String, text: String, on: Boolean
     }
 }
 
+/** The review rows; a row opens its step again. */
 @Composable
 private fun SgSummary(rows: List<Triple<String, String, Step>>, onChange: (Step) -> Unit) {
     Group {
@@ -534,9 +567,11 @@ private fun SgSummary(rows: List<Triple<String, String, Step>>, onChange: (Step)
     }
 }
 
+/** The job list of the setup run. */
 @Composable
 private fun SgChecks(g: Guide) = GuideChecks(g.items.map { Triple(it.text, it.state, it.note) })
 
+/** The result screen of the run; the mark is not used. */
 @Composable
 private fun SgBig(mark: String, bad: Boolean, title: String, sub: String) = GuideResult(!bad, title, sub)
 
@@ -546,6 +581,7 @@ private fun WifiStep(g: Guide, wifi: dk.maarse.app.Ev.Wifi?) {
     val ctx = LocalContext.current
     var nets by remember { mutableStateOf(listOf<Pair<String, Boolean>>()) }
     var ask by remember { mutableStateOf(false) }
+    /** Scans and keeps the strongest network names, each marked when it is 2.4 GHz. */
     fun scan() {
         runCatching {
             val wm = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
@@ -591,15 +627,19 @@ private const val MAP_LON1 = 15.3
 private const val MAP_LAT0 = 54.5
 private const val MAP_LAT1 = 57.85
 
+/** The projection of the small map of Denmark into a drawing area of a given size. */
 private class MapFit(val w: Float, val h: Float) {
     private val k = cos(56 * PI / 180)
     private val s = min(w / ((MAP_LON1 - MAP_LON0) * k), h / (MAP_LAT1 - MAP_LAT0)).toFloat()
     private val ox = (w - ((MAP_LON1 - MAP_LON0) * k * s).toFloat()) / 2
     private val oy = (h - ((MAP_LAT1 - MAP_LAT0) * s).toFloat()) / 2
+    /** The screen point of a position. */
     fun xy(lat: Double, lon: Double) = Offset(ox + ((lon - MAP_LON0) * k * s).toFloat(), oy + ((MAP_LAT1 - lat) * s).toFloat())
+    /** The position of a screen point. */
     fun latLon(p: Offset) = (MAP_LAT1 - (p.y - oy) / s) to (MAP_LON0 + (p.x - ox) / (k * s))
 }
 
+/** The outline of Denmark with region borders and the chosen place; a tap sets the place. */
 @Composable
 private fun DenmarkMap(g: Guide, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(400f / 330f)) {
     val ctx = LocalContext.current
@@ -651,6 +691,7 @@ private fun PlaceMap(g: Guide) {
         SgHint(outline)
         return
     }
+    /** A coordinate as text with five decimals. */
     fun fmt(v: Double) = "%.5f".format(java.util.Locale.ROOT, v)
     var tapped by remember { mutableStateOf("") }
     val ref = remember { arrayOfNulls<PhoneTiles>(1) }
@@ -713,6 +754,7 @@ private fun PlaceMap(g: Guide) {
     )
 }
 
+/** The place step: map, use this phone's position, who can see the place and typed coordinates. */
 @Composable
 private fun PlaceStep(g: Guide) {
     val ctx = LocalContext.current
@@ -743,6 +785,7 @@ private fun PlaceStep(g: Guide) {
 /** What the guide sends, as plain data (also used by the checks after the restart). */
 private class Plan(val role: Int, val name: String, val prec: Int, val lat: Int, val lon: Int, val heightDm: Int, val gainHdb: Int, val owner: String, val regions: String, val admins: List<String>?, val pin: Int?, val moves: Boolean)
 
+/** Turns the guide's answers into the values to send. */
 private fun planOf(g: Guide): Plan {
     val mast = !g.carried && !g.moves && g.has(Step.MAST)
     val rows = adminRows(g)
@@ -755,6 +798,7 @@ private fun planOf(g: Guide): Plan {
     )
 }
 
+/** True when an event of this type arrived at or after the time. */
 private fun seenSince(type: Class<*>, t0: Long) = (Node.seen[type.simpleName] ?: 0L) >= t0
 
 /** The values the radio reports after the setup, against what was sent. Only answers that came after [t0] count. */
@@ -788,10 +832,13 @@ private suspend fun runSetup(g: Guide) {
         listOf(tr("Checking what the radio kept")) + (if (wifi) listOf(tr("Joining Wi-Fi “%1\$s”", g.ssid), tr("Connecting to the Må:rse network")) else emptyList())
     g.items.clear(); labels.forEach { g.items.add(Item(it)) }
     var k = 0
+    /** Marks a job as running and shows the run screen. */
     fun run(i: Int) { g.items.getOrNull(i)?.state = "run"; g.step = Step.RUN }
+    /** Marks a job as failed and shows the fail screen. */
     fun fail(i: Int, msg: String, hint: String, join: Boolean = false) { g.items.getOrNull(i)?.state = "bad"; g.msg = msg; g.hint = hint; g.joinFail = join; g.running = false; g.step = Step.FAIL }
     try {
         run(k)
+        /** Sends one command and waits a moment. */
         suspend fun send(c: ByteArray) { Node.send(c); delay(400) }
         send(Cmd.setRole(p.role))
         send(Cmd.setName(p.name))

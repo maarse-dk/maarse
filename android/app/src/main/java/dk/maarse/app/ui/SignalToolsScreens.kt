@@ -63,32 +63,40 @@ import kotlinx.coroutines.delay
 // Antenna aiming, range walk and fox hunt (You > Tools). One sentence, one big button, details folded away.
 // The same pages and words as the web client.
 
+/** Green of the signal tools. */
 private val GREEN = Color(0xFF1D9E57)
 private val YELLOW = Color(0xFFE8B500)
 private val RED = Color(0xFFD33A2C)
 private val BLUE = Color(0xFF3F72D0)
 
+/** The colour of a map dot quality. */
 private fun dotColour(q: SignalRules.Dot) = when (q) {
     SignalRules.Dot.GREEN -> GREEN; SignalRules.Dot.YELLOW -> YELLOW; SignalRules.Dot.RED -> RED
 }
 
+/** The intro line of a tool. */
 @Composable
 private fun Lead(text: String) = PageIntro(text)
 
+/** A translated note line. */
 @Composable
 private fun Muted(text: String, modifier: Modifier = Modifier) = PageNote(tr(text), modifier)
 
+/** A warning note. */
 @Composable
 private fun Warn(text: String) = GuideNote(text, bad = true)
 
+/** The primary button of the tools, red for stop. */
 @Composable
 private fun BigButton(text: String, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) =
     PrimaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), enabled = enabled, color = if (danger) Palette.c.bad else Color.Unspecified)
 
+/** The secondary button of the tools. */
 @Composable
 private fun SecondButton(text: String, enabled: Boolean = true, onClick: () -> Unit) =
     SecondaryButton(text, onClick, Modifier.padding(horizontal = 16.dp, vertical = 2.dp), enabled = enabled)
 
+/** A bar showing a percentage, coloured by how good it is. */
 @Composable
 private fun Meter(pct: Int, height: Int = 34, modifier: Modifier = Modifier) {
     val colour = if (pct >= 45) GREEN else if (pct >= 22) YELLOW else RED
@@ -97,6 +105,7 @@ private fun Meter(pct: Int, height: Int = 34, modifier: Modifier = Modifier) {
     }
 }
 
+/** One radio row with a tile and a note. */
 @Composable
 private fun NameRow(addr: String, note: String, last: Boolean, onClick: () -> Unit) {
     val (title, code) = listName(Node.label(addr))
@@ -122,10 +131,12 @@ private fun Blocked(problem: String) {
     if (line == null) Warn(problem) else PrerequisiteLine(tr(line), tr("Connect radio"), { PageNav.open(MePage.RADIOHOME) })
 }
 
+/** The friendly name of the radio being measured. */
 @Composable
 private fun TargetName(addr: String) =
     RawText(friendlyName(Node.label(addr)), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
 
+/** A title that opens and closes more content. */
 @Composable
 private fun Fold(title: String, content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -151,9 +162,11 @@ private fun FoundRepeaters(foundAt: Long, onFind: () -> Unit, enabled: Boolean, 
     if (!scan.scanning && hits.isEmpty()) Muted(scan.note ?: "No repeater answered here.")
 }
 
+/** A sound toggle row. */
 @Composable
 private fun SoundSwitch(text: String, on: Boolean, set: (Boolean) -> Unit) = Group(Modifier.padding(vertical = 4.dp)) { ListRow(text, trailing = Trailing.Toggle(on, set)) }
 
+/** The preferences that hold the tool sound choices. */
 private fun soundPrefs(context: android.content.Context) = context.getSharedPreferences("maarse-ui", android.content.Context.MODE_PRIVATE)
 
 /** The live meter of antenna aiming and fox hunt. */
@@ -162,6 +175,7 @@ private fun MeterBody(v: SignalTools.MeterView) {
     val aim = v.kind == SignalRules.Kind.AIM
     val r = v.reading
     TargetName(v.target)
+    /** The large centred state word of the meter. */
     @Composable
     fun head(text: String, colour: Color = Color.Unspecified) =
         Text(text, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), color = colour, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -184,6 +198,7 @@ private fun MeterBody(v: SignalTools.MeterView) {
         Meter(r.pct, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp))
         Text(SignalRules.word(r.pct), Modifier.fillMaxWidth().padding(top = 6.dp), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         if (aim) {
+            /** One direction row with its bar. */
             @Composable
             fun way(text: String, snr: Int?) = Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(text, Modifier.width(120.dp))
@@ -229,12 +244,14 @@ private fun MeterFoot(v: SignalTools.MeterView, sound: Boolean, setSound: (Boole
     }
 }
 
+/** The activity behind a context, or null. */
 private tailrec fun Context.activity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.activity()
     else -> null
 }
 
+/** The page frame of a tool: keeps the screen on and locks the orientation while open. */
 @Composable
 private fun Screen(content: @Composable () -> Unit) {
     val view = LocalView.current
@@ -253,6 +270,7 @@ private fun Screen(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) { content() }
 }
 
+/** The antenna aiming tool: picks a repeater from a scan and shows the live meter for both directions. */
 @Composable
 fun AimPage() {
     val context = LocalContext.current
@@ -280,6 +298,7 @@ fun AimPage() {
     }
 }
 
+/** The fox hunt tool: picks a radio and shows whether walking brings it closer. */
 @Composable
 fun FoxHuntPage() {
     val context = LocalContext.current
@@ -318,10 +337,12 @@ fun FoxHuntPage() {
     }
 }
 
+/** The position of a repeater from the live node list or the known list, or null. */
 private fun repeaterAt(addr: String): CarMap.Geo? =
     Node.nodes.value[addr]?.let { n -> if (n.lat != null && n.lon != null) CarMap.Geo(n.lat, n.lon) else null }
         ?: KnownNodes.list.value.firstOrNull { it.addr == addr }?.let { CarMap.Geo(it.lat, it.lon) }
 
+/** The range walk result as one sentence with the dot counts. */
 private fun summaryText(s: SignalRules.Summary): String {
     val far = s.farM?.let {
         tr(if (s.fromRepeater) "Furthest green dot: {0} from the repeater." else "Furthest green dot: {0} from where you started.", SignalRules.distanceText(it))
@@ -329,6 +350,10 @@ private fun summaryText(s: SignalRules.Summary): String {
     return far + " " + tr("{0} green, {1} yellow, {2} red.", s.green, s.yellow, s.red)
 }
 
+/**
+ * The range walk tool: walks or drives away from a repeater, marks on a map where it was reached, and saves or exports
+ * the walk.
+ */
 @Composable
 fun RangeWalkPage() {
     val context = LocalContext.current
