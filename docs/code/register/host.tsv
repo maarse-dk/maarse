@@ -3694,6 +3694,7 @@ maarse-host/src/node/person.rs	Node::sibling_done	1	function	8486c80307cb	ce6eb5
 maarse-host/src/node/person.rs	Node::sibling_file_peer	1	function	bde079552224	702b21281cee	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::sibling_seen	1	function	26f37e1fb35e	a3af1414edd8	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Node::tell_if_removed	1	function	3b4b331edd84	91747e02269d	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	Node::to_person	1	function	3072074aaa24	18d9d1d7f83d	listed
 maarse-host/src/node/person.rs	Node::try_open_inbox	1	function	55d06aebd337	31111680934e	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	OpenedInbox	1	type	a956970d00a1	752f16dd01d3	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	PIECE	1	const	493b191d403b	62d54d59ab00	checked	hostD	checker-hostQ	not needed
@@ -3711,6 +3712,8 @@ maarse-host/src/node/person.rs	RELINK_FOR	1	const	438c6c30321b	02798e7f7fa8	chec
 maarse-host/src/node/person.rs	RESTORE_FILE	1	const	642b12195ca4	a2e77830b79a	checked	hostD	checker-hostQ	not needed
 maarse-host/src/node/person.rs	Relink	1	type	1332915581ee	ad2333ca70dc	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	Waiting	1	type	f27b371cb64b	1cc5cb989d1d	checked	hostD	checker-hostQ	comment
+maarse-host/src/node/person.rs	claim_tests	1	module	689d5ef00531	8cc56f39fcda	listed
+maarse-host/src/node/person.rs	claim_tests::a_claim_does_not_turn_a_node_into_a_person	1	function	4f86d8130f68	e09eb7153fc3	listed
 maarse-host/src/node/person.rs	history_key_of	1	function	ae783e667228	d7e9262732c7	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	impl Member	1	type	7b5633e5b0ca	bb2e4695e618	checked	hostD	checker-hostQ	not needed
 maarse-host/src/node/person.rs	impl Node	1	type	46ac6e894b33	a0b945f845d1	checked	hostD	checker-hostQ	not needed
@@ -3720,6 +3723,8 @@ maarse-host/src/node/person.rs	next_version	1	function	7d1aa750f1d0	bfb8aa72b27e
 maarse-host/src/node/person.rs	order_tests	1	module	9570c91b669e	8cc56f39fcda	read	hostC		not needed	Tests of the order of linking messages
 maarse-host/src/node/person.rs	order_tests::a_late_removal_list_does_not_use_up_a_new_grant	1	function	4e862a4b55b0	9e01b8963d8a	checked	hostC	checker-hostQ	not needed
 maarse-host/src/node/person.rs	order_tests::a_link_whose_messages_overtake_one_another_still_links	1	function	d93665fc6511	7ee36d07f5d5	read	hostC		not needed	Overtaking linking messages still link
+maarse-host/src/node/person.rs	order_tests::a_strangers_link_or_list_is_not_taken	1	function	716daea082d6	38ad613804ce	listed
+maarse-host/src/node/person.rs	order_tests::grant	1	function	74b167ec43ac	c4fa3d689740	listed
 maarse-host/src/node/person.rs	parse_hex_addr	1	function	63cd84050182	87947bf77e7e	checked	hostD	checker-hostQ	comment
 maarse-host/src/node/person.rs	person_of_tests	1	module	50069eaf74c8	8cc56f39fcda	checked	hostC	checker-hostQ	not needed
 maarse-host/src/node/person.rs	person_of_tests::identity	1	function	15ff0029b28c	bf7e34658c5c	checked	reader-hostfix	checker-hostT	unknown

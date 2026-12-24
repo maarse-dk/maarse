@@ -526,6 +526,7 @@ maarse-client/index.html	RP	1	const	474a711cc02d	b37465ee498e	checked	reader-web
 maarse-client/index.html	RT_MINUTES	1	const	9fd91f1af338	0a9a1b514a28	checked	reader-webH	checker-webI	comment
 maarse-client/index.html	SA	1	const	49a215510909	a2f0630764ea	checked	reader-webH	checker-webI	comment
 maarse-client/index.html	SAFETY_CONTEXT	1	const	394da86139f4	c21d8b6aa1b0	checked	reader-webB	checker-webC	not needed
+maarse-client/index.html	SAFE_FILE_TYPES	1	const	14a9a381c523	a1c9ca7ecf1a	listed
 maarse-client/index.html	SCAN_ROLES	1	const	0279a54f98a4	282b28a7b248	checked	reader-webA	checker-webA	not needed
 maarse-client/index.html	SHORTCUTS	1	const	d68288c6b46a	26fe880970c8	checked	reader-webD	checker-webF	not needed
 maarse-client/index.html	SHORT_STATS	1	const	ffd6b6edbdab	c07942546552	checked	reader-webA	checker-webB	comment
@@ -1323,7 +1324,7 @@ maarse-client/index.html	legacyRow	1	function	1db277dfcd21	6b316daa286e	checked	
 maarse-client/index.html	limitAnswer	1	function	0360a04296a7	08b057fe701f	checked	reader-webA	checker-webB	not needed
 maarse-client/index.html	limitNotice	1	function	c95fb3f98487	73be2b1c90ca	checked	reader-webA	checker-webB	not needed
 maarse-client/index.html	limitWaiters	1	const	71c278842a1a	15c860418f1a	checked	reader-webA	checker-webB	comment
-maarse-client/index.html	linkAddr	1	function	27f28588aac2	ebe817c3f807	checked	reader-webB	checker-webD	comment
+maarse-client/index.html	linkCode	1	function	f11d70d2b622	29a69a57f2b3	listed
 maarse-client/index.html	linkify	1	function	2029c0da793e	999a5c0ad8c8	checked	reader-webA	checker-webA	not needed
 maarse-client/index.html	linkify::a.onclick	1	function	f4e25aef5396	94d1873e13d6	checked	reader-webA	checker-webA	not needed
 maarse-client/index.html	listName	1	function	0805e1b415af	09b95c5cfb6b	checked	reader-webA	checker-webA	comment
@@ -2272,6 +2273,7 @@ maarse-client/index.html	saLeave	1	function	0bb1e2437d80	560c4e05dca8	checked	re
 maarse-client/index.html	saLoad	1	function	efa1647e2ab6	cd734ab9dd8d	checked	reader-webD	checker-webE	comment
 maarse-client/index.html	saSet	1	function	2beafed428f7	e0bc1b81b91c	checked	reader-webD	checker-webE	comment
 maarse-client/index.html	saSize	1	function	b85d743de3a3	667be64d72d1	checked	reader-webD	checker-webE	not needed
+maarse-client/index.html	safeFileType	1	function	31aa72e9c6ed	421421ac3d85	listed
 maarse-client/index.html	safetyFingerprint	1	function	1b5f6ac63fc4	ad6d0c9056e5	checked	reader-webB	checker-webC	comment
 maarse-client/index.html	safetyNumber	1	function	2da6e81a9048	0a88674038d6	checked	reader-webB	checker-webC	comment
 maarse-client/index.html	save	1	function	c3eeffc02579	61c02bf10eb0	checked	reader-webA	checker-webA	comment

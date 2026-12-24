@@ -1093,6 +1093,9 @@ android/app/src/main/java/dk/maarse/app/Links.kt	isRandomStatic	1	function	fbd11
 android/app/src/main/java/dk/maarse/app/Links.kt	pairingBroke	1	function	5cfd43089b7f	d0ea28e0a158	checked	reader-andA	checker-andC	comment
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	<top>	1	top	6700cb57a163	030c6bdc633e	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity	1	type	d75ddec8e704	917ea905af7d	checked	reader-andI	checker-andJ	unknown
+android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::ANSWER_ACTIVITY	1	const	4d0a4a64187e	4aae7c33e587	listed
+android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::Companion	1	type	6c1bff21c9b9	0ecc3dacec34	listed
+android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::answersCall	1	function	3049520ae476	7a8d5b9521e1	listed
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::handle	1	function	c737f0c175e1	711374b88cd9	checked	reader-andI	checker-andJ	unknown
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::onCreate	1	function	c3ff1082498f	fc12e05550f9	checked	reader-andA	checker-andC	not needed
 android/app/src/main/java/dk/maarse/app/MainActivity.kt	MainActivity::onNewIntent	1	function	5bbeca319ac8	596e2fc3b237	checked	reader-andA	checker-andC	not needed
@@ -2874,7 +2877,7 @@ android/app/src/main/java/dk/maarse/app/ui/Account.kt	ProfileSlots	1	type	8a572b
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	WordChips	1	function	adf3258786c4	68bd6f7e3362	checked	reader-andI	checker-andJ	comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	contactCard	1	function	30ab63efb165	7460cdec6c63	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	copy	1	function	9c65126045c6	76c6d6a325c5	checked	andB	checker-andD	not needed
-android/app/src/main/java/dk/maarse/app/ui/Account.kt	linkAddr	1	function	2040bad3c00c	d4e9f185c6a7	checked	andB	checker-andD	comment
+android/app/src/main/java/dk/maarse/app/ui/Account.kt	linkCode	1	function	ff96a273e9bb	41f4dd30da59	listed
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	qrBitmap	1	function	749c9ffff84b	fe4db902adcf	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/Account.kt	shownAddress	1	function	0a0b2c05abe2	7298165a73c1	checked	andB	checker-andD	comment
 android/app/src/main/java/dk/maarse/app/ui/AnnouncesScreen.kt	<top>	1	top	b2b5b4a36ed0	27f3132adab5	checked	andB	checker-andD	not needed
@@ -4398,6 +4401,11 @@ android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::framesMa
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::readsOneAddressPerLine	1	function	43d9d2f4b255	37113d8290fe	read	reader-andD		not needed	Test: reads one address per line.
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::refusesALineThatIsNotAnAddress	1	function	71483175b638	d30b23636340	read	reader-andD		not needed	Test: refuses aline that is not an address.
 android/app/src/test/java/dk/maarse/app/AdminListTest.kt	AdminListTest::refusesMoreThanFour	1	function	e5efb2cc9a65	59e5b7e85106	read	reader-andD		not needed	Test: refuses more than four.
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	<top>	1	top	0ea66fc7a005	9e2fee0ab0cd	listed
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest	1	type	f28419934c2c	f13fcad866ce	listed
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::answer	1	function	be3a826ee9ea	6d98f8fb4b46	listed
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::onlyTheAliasAnswers	1	function	5203c2e7669a	7919a06e0b90	listed
+android/app/src/test/java/dk/maarse/app/AnswerCallTest.kt	AnswerCallTest::theAliasIsNotExported	1	function	37fd0df996bf	964d5464ff5e	listed
 android/app/src/test/java/dk/maarse/app/AreasTest.kt	<top>	1	top	5200de7167bd	99c739aeedd5	read	reader-andD		not needed	Package line and imports.
 android/app/src/test/java/dk/maarse/app/AreasTest.kt	AreasTest	1	type	9d990cb45957	709bb284c0b2	read	reader-andD		not needed	Tests of areas.
 android/app/src/test/java/dk/maarse/app/AreasTest.kt	AreasTest::filterOptions	1	function	dcb0d2f34859	3d578fdf9cd2	read	reader-andD		not needed	Test: filter options.

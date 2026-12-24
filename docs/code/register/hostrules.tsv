@@ -478,6 +478,7 @@ maarse-hostrules/src/games/words.rs	word_list_fingerprint	1	function	6aef7346d4e
 maarse-hostrules/src/games/words/tests.rs	<top>	1	top	438d38b8af66	5d9f812e6d69	checked	reader-F	checker-J	not needed
 maarse-hostrules/src/games/words/tests.rs	CTX	1	const	436d06210b00	196414bd4e6d	read	reader-F		not needed	Test context.
 maarse-hostrules/src/games/words/tests.rs	a_different_word_list_blocks_the_accept	1	function	a74aeaa38cd7	d6671e6a6f84	read	reader-F		not needed	Different word lists block accept.
+maarse-hostrules/src/games/words/tests.rs	a_letter_byte_out_of_range_is_refused	1	function	e124a12ee362	74368a02d6ca	listed
 maarse-hostrules/src/games/words/tests.rs	a_tile_that_was_never_in_the_rack_is_caught_at_the_reveal	1	function	bc145b91bde1	89313d733a22	read	reader-F		not needed	A tile never held is caught at the reveal.
 maarse-hostrules/src/games/words/tests.rs	a_whole_game_ends_with_a_reveal_and_both_sides_agree	1	function	edf792a269b9	7e4f1bc921cb	read	reader-F		not needed	A whole game ends with a reveal.
 maarse-hostrules/src/games/words/tests.rs	a_wrong_seed_in_a_reveal_is_refused	1	function	6bd4e54e5122	c4f245a4b594	read	reader-F		not needed	A wrong seed is refused.
@@ -487,6 +488,7 @@ maarse-hostrules/src/games/words/tests.rs	board_with	1	function	bccc78e1da9a	bd2
 maarse-hostrules/src/games/words/tests.rs	both_bags_are_separate_and_the_draw_depends_on_both_secrets	1	function	7e74a6e60229	d8ccfca7cc89	read	reader-F		not needed	Separate bags and draws from both secrets.
 maarse-hostrules/src/games/words/tests.rs	every_language_has_one_hundred_tiles_and_the_right_letters	1	function	5e41876ada06	1c4490fe73a5	read	reader-F		not needed	Each language has 100 tiles.
 maarse-hostrules/src/games/words/tests.rs	greedy	1	function	f35b11a176f2	175149239b78	read	reader-F		not needed	Plays best moves to the end.
+maarse-hostrules/src/games/words/tests.rs	more_tiles_than_the_rack_holds_are_refused	1	function	54ffa83ef8ee	6e3a643a8caf	listed
 maarse-hostrules/src/games/words/tests.rs	moves_that_break_the_rules_are_ignored_and_change_nothing	1	function	fa039b334171	7337a60cd32c	read	reader-F		not needed	Bad moves change nothing.
 maarse-hostrules/src/games/words/tests.rs	passing_six_times_ends_the_game_and_swapping_is_checked_at_the_end	1	function	27f764306fef	aebbe00ea68c	read	reader-F		not needed	Six scoreless turns end the game.
 maarse-hostrules/src/games/words/tests.rs	put	1	function	74df77faa7cb	2d6f22fd3746	read	reader-F		not needed	Tiles of a word.
@@ -748,6 +750,7 @@ maarse-hostrules/src/tunnel.rs	nack_due	1	function	c55fa1d6b216	cde48aeb5de7	che
 maarse-hostrules/src/tunnel.rs	pieces	1	function	2143ef0ca962	32442b74478e	checked	reader-H	checker-J	comment
 maarse-hostrules/src/tunnel.rs	tests	1	module	b7d4551d8533	8cc56f39fcda	read	reader-H		not needed	Tests of the tunnel rules.
 maarse-hostrules/src/tunnel.rs	tests::a	1	function	837385215a39	55febe4d8eaf	read	reader-H		not needed	Test helper: an address of one repeated byte.
+maarse-hostrules/src/tunnel.rs	tests::a_ping_with_a_short_length_field_is_ignored	1	function	2f2b6c104a04	6fbe3287d8dd	listed
 maarse-hostrules/src/tunnel.rs	tests::address_is_ula_from_the_maarse_address	1	function	6cc3f30fe4c5	8132115e6509	read	reader-H		not needed	Tests the IPv6 address made from a Må:rse address and reading a destination.
 maarse-hostrules/src/tunnel.rs	tests::answers_ping_with_valid_checksum	1	function	2cd250b38182	fa58e32b5afb	read	reader-H		not needed	Tests the ping reply and that another address gets none.
 maarse-hostrules/src/tunnel.rs	tests::compression_roundtrips_and_saves	1	function	cc9ad15a5f40	ace7941f2d70	read	reader-H		not needed	Tests that compression round trips for ICMP, UDP, foreign addresses, hop limit and flow label.

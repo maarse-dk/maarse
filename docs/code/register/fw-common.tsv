@@ -566,6 +566,7 @@ firmware/common/src/node/sensor.rs	FwNode::test_finish_sleeps	1	function	fa3974f
 firmware/common/src/node/sensor.rs	FwNode::test_late_ack	1	function	5173273a9bbf	1d93581f24c1	read	fwc-C		comment	Test helper: a late acknowledgement
 firmware/common/src/node/sensor.rs	FwNode::test_out_on	1	function	70ea49f4fb1a	da4c467160d4	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	FwNode::test_out_tick	1	function	43b2bf71a5a0	ef013b0cb6fa	read	fwc-C		not needed	Test helper: runs the output timer
+firmware/common/src/node/sensor.rs	FwNode::test_owner_device	1	function	b8e21699e453	4e289690032c	listed
 firmware/common/src/node/sensor.rs	FwNode::test_owners	1	function	8fa12ce263c7	8d361da7e67c	read	fwc-C		not needed	Test helper: number of owners
 firmware/common/src/node/sensor.rs	FwNode::test_relay_program	1	function	2f81d55d443c	2095ec445b2d	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::test_relay_report	1	function	9f47353070ad	58a25c52e479	read	fwc-C		comment	Test helper: one cycle's report to a server
@@ -608,6 +609,7 @@ firmware/common/src/node/sensor.rs	impl Owner	1	type	6d3509d24db5	6f603a83551e	c
 firmware/common/src/node/sensor.rs	impl Sensor	1	type	e889659245b0	0722fc661512	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	mono_s	1	function	8ab266da1100	a0cc31832e4e	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	out_until	1	function	5a15cce3a624	00ae332625c7	checked	fwc-C	checker-fwV	comment
+firmware/common/src/node/sensor.rs	owner_only	1	function	aaaa48af5b88	53553bf76d00	listed
 firmware/common/src/node/sensor.rs	significant	1	function	e398dcc8e49e	247c04557cb9	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node/sensor.rs	slot	1	function	5823eea7463d	3c9ad558cf61	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	tests	1	module	cd76c327d46d	0abdc17b274e	read	fwc-C		not needed	Tests of the sensor cycle helpers
@@ -706,8 +708,9 @@ firmware/common/src/node/tests.rs	one_too_many	1	function	8fa7164105a2	537ab5ed0
 firmware/common/src/node/tests.rs	only_an_administrator_gets_the_report	1	function	adaae54b5d1a	25ed10cef861	read	reader-fwc-D		not needed	Test: an update starter who is not an administrator gets no report
 firmware/common/src/node/tests.rs	relay	1	module	4a23c469a3ba	5da048b4c1da	read	reader-fwc-D		not needed	Tests of the relay output of a sensor node
 firmware/common/src/node/tests.rs	relay::a_stranger_and_a_replayed_command_change_nothing	1	function	b55c52114891	84879048fdb7	read	reader-fwc-D		not needed	Test: a stranger, a replayed counter and bad data change nothing
-firmware/common/src/node/tests.rs	relay::an_administrator_switches_the_relay_on_for_its_default_time	1	function	892f4ae7ade1	4a0761058f84	read	reader-fwc-D		not needed	Test: a relay switched on without seconds goes off after the default time
+firmware/common/src/node/tests.rs	relay::an_administrator_who_is_not_an_owner_is_refused	1	function	3278e03fac81	68ec71059e70	listed
 firmware/common/src/node/tests.rs	relay::an_owner_comes_in_two_pieces_and_a_known_person_keeps_their_slot	1	function	7b4aa392b56a	1c5b69368485	read	reader-fwc-D		not needed	Test: an owner sent in two pieces is added once and a repeat keeps the slot
+firmware/common/src/node/tests.rs	relay::an_owner_switches_the_relay_on_for_its_default_time	1	function	d26d3a0dd7bf	c2313e834398	listed
 firmware/common/src/node/tests.rs	relay::no_deep_sleep_while_an_output_is_on_and_the_state_is_reported	1	function	518fcb2e3009	72a82344ca14	read	reader-fwc-D		not needed	Test: an active output keeps the node awake and the change is reported
 firmware/common/src/node/tests.rs	relay::relay_node	1	function	4cd0ba260be7	226a0f4bbbc1	read	reader-fwc-D		not needed	Helper: a sensor node with one relay and one administrator
 firmware/common/src/node/tests.rs	relay::seconds_in_the_command_override_the_default	1	function	691958f5275c	80f4c4dbcf51	read	reader-fwc-D		not needed	Test: seconds in the command override the default and off works before the time
