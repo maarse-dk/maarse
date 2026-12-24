@@ -70,8 +70,8 @@ pub fn api(method: &str, path: &str, query: &str, body: &[u8], caller: &Caller) 
 }
 
 /// Handles one `/api/connected/` request. The caller has passed the gate in `access.rs`; every route that names a
-/// backbone asks again for the person's rights on that backbone, and rename and disconnect (also the refused ones)
-/// and connect are written to the audit log.
+/// backbone asks again for the person's rights on that backbone. The audit log gets every connect that was tried,
+/// each rename or disconnect that was made, and one refused for lack of the right to manage the backbone.
 pub fn api_at(hub: &Arc<Hub>, method: &str, path: &str, query: &str, body: &[u8], caller: &Caller, now: u64) -> (u16, Value) {
     let json_body: Value = if method == "POST" { serde_json::from_slice(body).unwrap_or(Value::Null) } else { Value::Null };
     if method == "POST" && !json_body.is_object() {

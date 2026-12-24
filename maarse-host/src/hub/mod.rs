@@ -434,7 +434,7 @@ impl Hub {
 
     // ---- connecting ----
 
-    /// Connects a backbone from a pairing code. Does the pairing (pinned TLS), stores the credential sealed and pulls
+    /// Connects a backbone from a pairing code. Does the pairing (pinned TLS), stores the token sealed and pulls
     /// the first feed. A wrong pin sends nothing, so the code stays usable.
     pub fn connect(&self, code_text: &str, name: Option<&str>, by: &str, now: u64) -> Result<Value, Failure> {
         let code = client::parse_code(code_text).map_err(|m| failure("bad_code", m))?;

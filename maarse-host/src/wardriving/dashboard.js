@@ -1,7 +1,7 @@
 // maarse-server puts this script at the end of the dashboard page.
 
 // Wardriving: the dashboard's page (Network > Wardriving) for the contributors and the four wardriving settings.
-// It adds to what server.html defines: PAGES, FIELDS, DS (the shared parts), show, render and table.
+// It adds to PAGES and FIELDS, wraps show and render, and uses DS (the shared parts), all from server.html.
 (() => {
   "use strict";
   PAGES.wardriving = "Wardriving";

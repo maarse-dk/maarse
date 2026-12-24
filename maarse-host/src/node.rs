@@ -4253,7 +4253,7 @@ impl Node {
         }
     }
 
-    /// A `MailSync` heard over the radio. Passes it to `person_mail_sync`; when we hold mail for the asker or it
+    /// A `MailSync` the router delivered. Passes it to `person_mail_sync`; when we hold mail for the asker or it
     /// named us its home post office, delivers what we hold, and if it named us also asks the replicas.
     fn on_mail_sync(&mut self, asker: Address, payload: &[u8]) {
         let (home, have) = maarse_core::mail::parse_sync(payload);
