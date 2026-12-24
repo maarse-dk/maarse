@@ -14,8 +14,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The link between Må:rse and ATAK on the same phone: UDP to ATAK's input on 127.0.0.1, and a TCP server for what
- * ATAK sends, which closes connections that are not from loopback (ATAK binds the UDP port of an output itself, so
- * UDP would collide).
+ * ATAK sends, which closes connections that are not from loopback.
  *
  *  - Må:rse to ATAK: contacts (with a position, favourites and nicknamed) appear on ATAK's map and in its contact
  *    list; a direct message that arrives shows up in ATAK as a chat message from that contact.

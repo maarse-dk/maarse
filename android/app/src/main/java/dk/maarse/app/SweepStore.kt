@@ -145,8 +145,8 @@ object SweepRecording {
 /**
  * A spectrum recording made by a radio itself: the radio connected to this phone, or a repeater reached over LoRa
  * (Tools > Recordings > Record on a radio). The radio records on its own, then sends the finished file back; it
- * arrives as an incoming file with [MIME] and is saved in [SweepStore]. The radio sweeps back to back and hears no
- * messages meanwhile.
+ * arrives as an incoming file with [MIME] and is saved in [SweepStore]. The radio records 10 sweeps a second and
+ * hears no messages meanwhile.
  */
 object RadioRec {
     const val MIME = "application/x-maarse-msr"
@@ -171,7 +171,7 @@ object RadioRec {
         Node.send(if (to.isEmpty()) inner else Cmd.remote(Node.req(), to, inner))
     }
 
-    /** The radio sweeps back to back, 10 a second, and hears and sends nothing until it is done (`durationS` at most 600). */
+    /** The radio records 10 sweeps a second and hears and sends nothing until it is done (`durationS` at most 600). */
     fun start(durationS: Int) {
         state.value = null
         waiting = true
