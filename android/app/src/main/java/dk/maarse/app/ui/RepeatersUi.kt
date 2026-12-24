@@ -106,6 +106,7 @@ internal fun repeaterSub(r: RepeaterItem): String = listOfNotNull(
     r.code,
 ).joinToString(" · ")
 
+/** A repeater's row: star, name, subtitle, "You control" tag, state dot and signal. */
 @Composable
 internal fun RepeaterRow(r: RepeaterItem, last: Boolean, onOpen: (RepeaterItem) -> Unit) {
     val mine = r.state == RepeaterAccess.State.CONTROL

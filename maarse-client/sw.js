@@ -8,11 +8,13 @@ const MAP_CACHE = "maarse-map-v1";
 const MAP_NOCACHE = ["/map/denmark.pmtiles", "/map/installed.json"];
 const SHELL = ["./", "index.html", "i18n.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
+// Stores the app shell; the new version then waits for the user to reload.
 self.addEventListener("install", e => {
   // No skipWaiting here: the new version waits until the user presses "reload".
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))));
 });
 
+// Removes the caches of older versions and takes over the open pages.
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith("maarse-") && k !== VERSION && k !== MAP_CACHE).map(k => caches.delete(k))))
@@ -21,6 +23,7 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("message", e => { if (e.data === "skipWaiting") self.skipWaiting(); });
 
+// Answers only same-origin GET requests: the API is never cached, map files network first, pages fall back to the cached shell.
 self.addEventListener("fetch", e => {
   const req = e.request;
   const url = new URL(req.url);
@@ -46,6 +49,7 @@ self.addEventListener("fetch", e => {
 // Click on a notification: bring the window to the front.
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  // Focuses an open window or opens one.
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const c of list) if ("focus" in c) return c.focus();
     return self.clients.openWindow("./");

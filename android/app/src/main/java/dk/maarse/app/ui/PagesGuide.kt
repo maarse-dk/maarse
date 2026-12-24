@@ -19,8 +19,13 @@ import kotlinx.coroutines.delay
 
 // The guide "Get started with Pages" (Explore): what a Page is, the Pages servers nearby, fetching one, and the result.
 
+/** The steps of the Pages guide. */
 private enum class ReadStep { WHAT, WHICH, FETCH, OPEN, FAILED }
 
+/**
+ * The guide "Get started with Pages": what a Page is, choosing a Pages server heard nearby, fetching its front page
+ * for up to 90 s, and the result.
+ */
 @Composable
 internal fun PagesReadGuide(onClose: () -> Unit) {
     Pages.version.collectAsState().value
@@ -28,6 +33,7 @@ internal fun PagesReadGuide(onClose: () -> Unit) {
     var chosen by rememberSaveable { mutableStateOf(Pages.sharing.firstOrNull() ?: "") }
     var checks by rememberSaveable { mutableStateOf(listOf("run", "wait", "wait")) }
     val order = listOf(ReadStep.WHAT, ReadStep.WHICH, ReadStep.FETCH, ReadStep.OPEN)
+    /** The title a Pages server is shown with: its announced title, else its site name, else "Unnamed". */
     fun name(a: String) = Pages.siteTitle(a).ifEmpty { Pages.siteName(a).ifEmpty { tr("Unnamed") } }
     val servers = Pages.sharing.toList()
 

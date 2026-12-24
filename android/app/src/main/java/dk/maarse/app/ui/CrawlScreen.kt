@@ -29,6 +29,7 @@ import dk.maarse.app.Crawl
 import dk.maarse.app.Node
 import dk.maarse.app.tr
 
+/** A signal value as text with a plus sign for positive values, or a dash when unknown. */
 private fun snr(v: Int?) = if (v == null) "–" else (if (v > 0) "+" else "") + v + " dB"
 
 /** Experimental > Network crawl: asks the repeaters you administer who they hear, one by one, and lists every link. */

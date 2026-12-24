@@ -51,8 +51,10 @@ import dk.maarse.app.tr
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
+/** The objects of a JSON array under [key]; empty when the object or the array is missing. */
 private fun list(d: JSONObject?, key: String): List<JSONObject> = d?.optJSONArray(key).let { a -> (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) } }
 
+/** The words for how a device is connected (USB, Wi-Fi, Bluetooth), else the kind as given. */
 private fun kindName(kind: String) = when (kind) { "usb-modem" -> "USB"; "wifi-modem" -> "Wi-Fi"; "ble-modem" -> "Bluetooth"; else -> kind }
 
 private val WHY = mapOf(
@@ -121,6 +123,7 @@ fun FirmwareSection() {
     } else FlowScreen(f, d)
 }
 
+/** A choice card of one row, with a radio button when [chosen] is given. */
 @Composable
 private fun Choice(title: String, status: String, chosen: Boolean? = null, open: Boolean = true, onClick: () -> Unit) {
     Group(Modifier.padding(vertical = 6.dp)) {
@@ -128,6 +131,10 @@ private fun Choice(title: String, status: String, chosen: Boolean? = null, open:
     }
 }
 
+/**
+ * The home of the firmware section: one "Update firmware" row with its status, asking "My radio or a repeater?" when
+ * both are possible.
+ */
 @Composable
 private fun Home(d: JSONObject) {
     val own by Firmware.own.collectAsState()
@@ -162,11 +169,13 @@ private fun Home(d: JSONObject) {
     }
 }
 
+/** The title of one step of the update guide, with an optional line and scene. */
 @Composable
 private fun Title(title: String, sub: String? = null, scene: Scene? = null) {
     GuideQuestion(scene, title, sub)
 }
 
+/** One translated note line. */
 @Composable
 private fun Line(text: String) = PageNote(tr(text))
 
@@ -179,6 +188,7 @@ private fun Buttons(primary: String, onPrimary: () -> Unit, back: String? = "Bac
     }
 }
 
+/** A centred text button at least 48 dp high. */
 @Composable
 private fun Quiet(text: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
@@ -186,9 +196,14 @@ private fun Quiet(text: String, onClick: () -> Unit) {
     }
 }
 
+/** The step dots of the update guide. */
 @Composable
 private fun Dots(at: Int, count: Int) = StepDots(at, count)
 
+/**
+ * The running update guide: one screen per step (which, check, outcome, ready, progress, result, trial), with Back
+ * going one step back except during progress.
+ */
 @Composable
 private fun FlowScreen(f: Firmware.Flow, d: JSONObject) {
     val rep = f.repeater
@@ -296,6 +311,7 @@ private fun FlowScreen(f: Firmware.Flow, d: JSONObject) {
     }
 }
 
+/** The text under the progress bar: getting ready, restarting, or the minutes left from the rate so far. */
 private fun timeLeft(f: Firmware.Flow, sent: Long, total: Long): String {
     if (sent == 0L) return tr("Getting ready…")
     if (sent >= total) return tr("Almost done. Restarting…")
@@ -306,11 +322,16 @@ private fun timeLeft(f: Firmware.Flow, sent: Long, total: Long): String {
     return if (mins == 1) tr("About 1 minute left") else tr("About {0} minutes left", mins)
 }
 
+/**
+ * The repeater choice of the update guide: repeaters heard directly first, the others behind "Show repeaters further
+ * away".
+ */
 @Composable
 private fun WhichRepeater(f: Firmware.Flow) {
     val nodes by Node.nodes.collectAsState()
     val neighbors by Node.neighbors.collectAsState()
     val hits by Firmware.hits.collectAsState()
+    /** The signal of a repeater in dB: from the firmware check's hits, else from the neighbour list, else null. */
     fun snr(addr: String) = hits[addr] ?: neighbors.firstOrNull { addr.startsWith(it.prefix) }?.snr
     Title("Which repeater?")
     val known = nodes.values.filter { kindOf(it) == NodeKind.REPEATER }.map { it.addr }

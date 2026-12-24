@@ -123,6 +123,7 @@ fun avatarColor(key: String): Color {
 @Composable
 fun senderColor(key: String): Color = avatarColor(key).let { if (Palette.c.dark) androidx.compose.ui.graphics.lerp(it, Color.White, 0.45f) else it }
 
+/** One or two letters for an avatar: "#" for a channel, "?" when there is nothing to take them from. */
 fun initials(title: String): String {
     val t = title.trim().removePrefix("~")
     if (t.startsWith("#")) return "#"
@@ -157,6 +158,7 @@ fun ConvTile(icon: ImageVector, size: Dp = 48.dp, meshcore: Boolean = false) {
 
 // ---------- the connection ----------
 
+/** The name of a connection mode as shown on screen. */
 fun modeName(m: Mode) = when (m) {
     Mode.PHONE -> "Phone node"
     Mode.BLE -> "Radio over Bluetooth"
@@ -302,6 +304,7 @@ sealed interface Trailing {
 /** A small tag after a row title. */
 enum class TagKind { MESHCORE, NEUTRAL, NEW, ADVANCED }
 
+/** A small rounded tag in the colours of its kind. */
 @Composable
 fun TagPill(text: String, kind: TagKind = TagKind.NEUTRAL, modifier: Modifier = Modifier) {
     val p = Palette.c
@@ -316,8 +319,10 @@ fun TagPill(text: String, kind: TagKind = TagKind.NEUTRAL, modifier: Modifier = 
     }
 }
 
+/** The three states of a status dot. */
 enum class Dot { OK, WARN, BAD }
 
+/** A small round dot in the OK, warning or bad colour. */
 @Composable
 fun StatusDot(d: Dot, size: Dp = 8.dp) {
     val c = when (d) { Dot.OK -> Palette.c.ok; Dot.WARN -> Palette.c.warn; Dot.BAD -> Palette.c.bad }
@@ -413,6 +418,7 @@ fun Card2(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> 
 
 // ---------- banner and prerequisite line ----------
 
+/** The three kinds of banner: alarm, warning and information. */
 enum class BannerKind { ALARM, WARN, INFO }
 
 /**
@@ -618,6 +624,7 @@ object UndoBar {
         private set
     /** [text] is English (translated when shown). */
     fun show(text: String, undo: (() -> Unit)? = null) { item = Item(text, undo) }
+    /** Takes the line away. */
     fun hide() { item = null }
 }
 
@@ -792,6 +799,7 @@ fun BareSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit
     SheetShell(onDismiss) { Column(Modifier.weight(1f, fill = false).aboveSystemBars().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), content = content) }
 }
 
+/** The shell of both sheets: a modal bottom sheet that opens fully, under the status bar, with a grab handle. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SheetShell(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {

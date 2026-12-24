@@ -131,6 +131,7 @@ internal fun MembersDialog(id: String, onLeft: () -> Unit, onDone: () -> Unit) {
         )
         return
     }
+    /** A member's name, "You" for this device. */
     @Composable
     fun name(a: String) = if (a == me?.addr) Text("You") else RawText(friendlyName(Node.label(a)))
     Sheet(g.name, onDone, rawTitle = true) {

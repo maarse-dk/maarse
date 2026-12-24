@@ -85,6 +85,10 @@ internal data class MuSettings(
     val grid: Int = 0, val ticker: String? = null, val lock: Int = 0, val lockedMe: String? = null,
 )
 
+/**
+ * Reads the page-wide `@` settings of a MU page (colours, font, grid width, ticker, lock), skipping fenced code; the
+ * grid width is held to 20-132.
+ */
 internal fun muSettings(markup: String): MuSettings {
     var s = MuSettings()
     var fence = false
@@ -106,6 +110,7 @@ internal fun muSettings(markup: String): MuSettings {
 }
 
 private val HEX = Regex("^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+/** A named colour's text and fill values for light and dark pages. */
 private class Pal(val fgL: Long, val bgL: Long, val fgD: Long, val bgD: Long)
 private val PAL = mapOf(
     "red" to Pal(0xFFB3261E, 0xFFFBDAD6, 0xFFFF8A80, 0xFF4A1D1A), "orange" to Pal(0xFFB55400, 0xFFFDE2C8, 0xFFFFB46B, 0xFF4A2C10),
@@ -116,6 +121,7 @@ private val PAL = mapOf(
     "black" to Pal(0xFF000000, 0xFF000000, 0xFF000000, 0xFF000000),
 )
 
+/** A `#` colour of 3, 4, 6 or 8 hex digits (alpha last) as a colour, else null. */
 private fun hexColour(s: String): Color? {
     if (!HEX.matches(s)) return null
     var h = s.substring(1)
@@ -127,33 +133,52 @@ private fun hexColour(s: String): Color? {
 /** How colours are read on this page: light or dark palette, the page's text and link colours. */
 internal class MuCtx(val light: Boolean, val ink: Color, val link: Color, val font: FontFamily?, val base: Pages.Url,
                      val clock: String, val onAnchor: (String) -> Unit, val grid: Boolean) {
+    /** A text colour by hex or name for this page's light or dark palette, else null. */
     fun fg(name: String?): Color? = name?.let { hexColour(it) ?: PAL[if (it == "gray") "grey" else it.lowercase()]?.let { p -> Color(if (light) p.fgL else p.fgD) } }
+    /** A fill colour by hex or name for this page's light or dark palette, else null. */
     fun bg(name: String?): Color? = name?.let { hexColour(it) ?: PAL[if (it == "gray") "grey" else it.lowercase()]?.let { p -> Color(if (light) p.bgL else p.bgD) } }
 }
 
 // ---------- blocks ----------
 
+/** One block of a parsed MU page. */
 internal sealed class MuBlock {
+    /** A paragraph, possibly centred or starting with a drop capital. */
     data class Para(val text: String, val centre: Boolean = false, val drop: Boolean = false) : MuBlock()
+    /** A heading with its level and the anchor name links can jump to. */
     data class Heading(val level: Int, val text: String, val centre: Boolean, val slug: String) : MuBlock()
+    /** A list item. */
     data class Item(val text: String) : MuBlock()
+    /** A quote or boxed note with its colour and effects. */
     data class Quote(val lines: List<String>, val colour: String?, val fx: String, val boxed: Boolean) : MuBlock()
+    /** A fenced code block. */
     data class Code(val text: String) : MuBlock()
+    /** A picture with caption, source and display words. */
     data class Pic(val caption: String, val src: String, val words: String) : MuBlock()
+    /** A table. */
     data class Table(val t: Block.Table) : MuBlock()
+    /** A horizontal line, single or double. */
     data class Rule(val double: Boolean) : MuBlock()
+    /** Columns, each a list of blocks. */
     data class Cols(val parts: List<List<MuBlock>>) : MuBlock()
+    /** A grid of cards, each with its width and blocks. */
     data class Cards(val n: Int, val cards: List<Pair<Int, List<MuBlock>>>) : MuBlock()
+    /** A notice board: style, the path to post to and the notes. */
     data class Board(val style: String, val path: String?, val notes: List<Triple<Long, String, String>>) : MuBlock()
+    /** One row of a text screen page. */
     data class GridRow(val text: String) : MuBlock()
 }
 
 private val PIC = Regex("""^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)\s*$""")
 private val QUOTE = Regex("""^>(?:!([#a-zA-Z0-9]*)(?:\s*\[([a-z0-9 ,.\-]*)\])?(?=\s|$))?\s?(.*)$""")
 private val CENTRE = Regex("""^->\s*(.*?)\s*<-\s*$""")
+/** The anchor name of a heading: lower case, markup removed, other runs of characters turned into dashes. */
 internal fun muSlug(s: String) = s.lowercase().replace(Regex("""<-|->|\{[^:{}]*:|[{}*`~]"""), "").trim()
     .replace(Regex("[^a-z0-9æøå]+"), "-").trim('-')
 
+/**
+ * Parses the lines of a MU page into blocks; columns and cards call it again for each part, with no limit on how deep.
+ */
 internal fun muParse(lines: List<String>, grid: Boolean): List<MuBlock> {
     val out = mutableListOf<MuBlock>()
     val para = StringBuilder()
@@ -161,6 +186,7 @@ internal fun muParse(lines: List<String>, grid: Boolean): List<MuBlock> {
     var quote: MutableList<String>? = null
     var qColour: String? = null; var qFx = ""; var qBoxed = false
     var drop = false
+    /** Ends the paragraph, table and quote being collected and adds them as blocks. */
     fun flush() {
         if (para.isNotEmpty()) { out += MuBlock.Para(para.toString(), drop = drop); drop = false; para.clear() }
         table?.let { out += MuBlock.Table(parseTable(it)); table = null }
@@ -271,15 +297,21 @@ internal data class MuWidget(val kind: String, val colour: Color, val value: Str
 
 private val SIMPLE = Regex("""`([^`]+)`|\*\*(.+?)\*\*|~~(.+?)~~|\*([^*\s](?:[^*]*[^*\s])?)\*|\[([^\]]+)\]\(([^)\s]+)\)""")
 
+/** The index of the brace that closes the one at [i], or -1. */
 private fun closeBrace(t: String, i: Int): Int {
     var d = 0
     for (j in i until t.length) { if (t[j] == '{') d++ else if (t[j] == '}') { d--; if (d == 0) return j } }
     return -1
 }
 
+/**
+ * Appends a line of MU to the string with links, colours, effects and widgets; nesting deeper than 6 is appended as
+ * plain text.
+ */
 internal fun AnnotatedString.Builder.mu(text: String, c: MuCtx, widgets: MutableList<MuWidget>, depth: Int = 0) {
     if (depth > 6) { append(text); return }
     var last = 0
+    /** Appends the text between braces with code, bold, strike, italic and links. */
     fun simple(s: String) {
         var l = 0
         for (m in SIMPLE.findAll(s)) {
@@ -311,6 +343,7 @@ internal fun AnnotatedString.Builder.mu(text: String, c: MuCtx, widgets: Mutable
     simple(text.substring(last))
 }
 
+/** A link: `#name` scrolls to a heading, a Pages address opens the page, a web address is only shown as text. */
 private fun AnnotatedString.Builder.link(label: String, target: String, c: MuCtx, widgets: MutableList<MuWidget>, depth: Int) {
     val style = TextLinkStyles(SpanStyle(color = c.link, textDecoration = TextDecoration.Underline))
     if (target.startsWith("#")) { withLink(LinkAnnotation.Clickable(target, style) { c.onAnchor(muSlug(target.drop(1))) }) { mu(label, c, widgets, depth + 1) }; return }
@@ -323,6 +356,7 @@ private fun AnnotatedString.Builder.link(label: String, target: String, c: MuCtx
 }
 
 private val BRACE_NAMES = setOf("big", "huge", "small", "outline", "flash", "blink", "tilt", "right", "glow", "gradient", "marker", "hand", "stamp", "spark", "ring", "compass", "signal")
+/** Whether the inside of a brace is a clock, live dot, effect or colour that is drawn. */
 private fun knownBrace(body: String): Boolean {
     if (body == "clock" || body == "live") return true
     val k = body.indexOf(':'); if (k < 0) return false
@@ -340,6 +374,7 @@ private fun AnnotatedString.Builder.brace(body: String, c: MuCtx, widgets: Mutab
     val head = body.substring(0, k).trim(); val txt = body.substring(k + 1)
     if (!Regex("""^[!#a-zA-Z0-9 .\-]{1,60}$""").matches(head)) return false
     val w = head.split(Regex("\\s+")); val name = w[0].lowercase()
+    /** Applies a style to the text inside the brace. */
     fun inner(st: SpanStyle) = withStyle(st) { mu(txt, c, widgets, depth + 1) }
     when (name) {
         "big" -> inner(SpanStyle(fontSize = 1.8.em, fontWeight = FontWeight.ExtraBold))
@@ -375,6 +410,7 @@ private fun widgetContent(widgets: List<MuWidget>): Map<String, InlineTextConten
     "w$i" to InlineTextContent(Placeholder(pw, ph, PlaceholderVerticalAlign.TextCenter)) { MuWidgetView(w) }
 }.toMap()
 
+/** Draws one inline widget: spark line, ring, compass, signal bars or live dot. */
 @Composable
 private fun MuWidgetView(w: MuWidget) {
     when (w.kind) {
@@ -431,6 +467,7 @@ internal fun MuText(text: String, c: MuCtx, style: TextStyle, modifier: Modifier
 
 // ---------- the page ----------
 
+/** The page background from `@bg`: one colour or a vertical gradient `a..b`; null when not given or not a colour. */
 private fun muBrush(bg: String?, c: (String) -> Color?): Brush? {
     val w = bg?.split(Regex("\\s+"))?.filter { it.isNotEmpty() } ?: return null
     if (w.isEmpty()) return null
@@ -498,8 +535,10 @@ private fun MuGrid(blocks: List<MuBlock>, c: MuCtx, cols: Int, version: Int) {
     }
 }
 
+/** The dither style of a picture from its words: grey, dots or colour; grey by default. */
 private fun picStyle(words: String) = Regex("""\b(grey|dots|colour|color)!?""").find(words.lowercase())?.groupValues?.get(1) ?: "grey"
 
+/** Draws the blocks of a page one under the other. */
 @Composable
 private fun MuBlocks(blocks: List<MuBlock>, c: MuCtx, version: Int, anchors: HashMap<String, Float>) {
     val body = MaterialTheme.typography.bodyLarge
@@ -527,6 +566,7 @@ private fun MuBlocks(blocks: List<MuBlock>, c: MuCtx, version: Int, anchors: Has
     }
 }
 
+/** A quote or boxed note with its effects: tilt, shadow, rules, frame or coloured bar. */
 @Composable
 private fun MuQuote(b: MuBlock.Quote, c: MuCtx) {
     val text = b.lines.joinToString("\n")
@@ -549,6 +589,7 @@ private fun MuQuote(b: MuBlock.Quote, c: MuCtx) {
     Box(m) { MuText(text, c, body, Modifier.fillMaxWidth(), if (rules) TextAlign.Center else null) }
 }
 
+/** A code block with a copy button in its corner. */
 @Composable
 private fun MuCode(t: String, c: MuCtx) {
     val cb = LocalClipboardManager.current

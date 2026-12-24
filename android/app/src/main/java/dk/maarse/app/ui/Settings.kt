@@ -70,12 +70,18 @@ import dk.maarse.app.Nus
 import dk.maarse.app.PRECISION
 import dk.maarse.app.UsbRadio
 
+/** The permissions a Bluetooth scan needs on this Android version. */
 private fun blePerms() = if (Build.VERSION.SDK_INT >= 31)
     arrayOf(android.Manifest.permission.BLUETOOTH_SCAN, android.Manifest.permission.BLUETOOTH_CONNECT)
 else arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION)
 
+/** Whether every scan permission is granted. */
 private fun hasPerms(ctx: Context) = blePerms().all { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
+/**
+ * A sheet that lists radios on the USB cable and over Bluetooth and hands the chosen address and name to the caller,
+ * or nulls when closed.
+ */
 @SuppressLint("MissingPermission")
 @Composable
 internal fun BlePicker(onDone: (String?, String?) -> Unit) {
@@ -111,6 +117,7 @@ internal fun BlePicker(onDone: (String?, String?) -> Unit) {
         val sc = adapter?.bluetoothLeScanner
         if (adapter == null || !adapter.isEnabled || sc == null) { error = "Turn on Bluetooth and try again"; return@DisposableEffect onDispose {} }
         val cb = object : ScanCallback() {
+            /** Adds a radio seen for the first time to the list. */
             override fun onScanResult(type: Int, r: ScanResult) {
                 val a = r.device.address
                 if (found.any { it.first == a }) return
@@ -170,8 +177,8 @@ internal fun BlePicker(onDone: (String?, String?) -> Unit) {
 
 // ---------- the node (radio, phone host or remote host) ----------
 
-@Composable
 /** Role, regions and the radio (Radio). */
+@Composable
 internal fun NodeSection(radioPart: Boolean = true) {
     val ctx = LocalContext.current
     val me by Node.me.collectAsState()
@@ -248,6 +255,7 @@ internal fun NodeSection(radioPart: Boolean = true) {
     if (edit == "regions") Sheet("Regions", { edit = null }) {
         val cur = regions?.names?.trim() ?: ""
         var reg by remember(regions) { mutableStateOf(cur) }
+        /** Sends the regions to the node and asks for them again. */
         fun save(v: String) { Node.send(Cmd.setRegions(regions?.strict ?: false, v.trim())); Node.send(Cmd.getRegions()) }
         Text("Regions decide where your channel messages travel. It is not the radio frequency.", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = Type.rowSub, color = Palette.c.textSub)
         Group(Modifier.padding(top = 8.dp)) {
@@ -304,6 +312,7 @@ internal class CodeInput {
     }
 }
 
+/** The two hidden fields for a new Bluetooth code and why it was refused. */
 @Composable
 internal fun CodeFields(input: CodeInput) {
     val keys = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword)
@@ -371,7 +380,7 @@ internal fun PairingFailedDialog() {
         dismissButton = { TextButton(onClick = later) { Text("Not now") } })
 }
 
-/** Who may manage the connected node from a distance. */
+/** Who may manage the node from a distance: up to four addresses, one per line. */
 @Composable
 internal fun AdminSection() {
     val admins by Node.admins.collectAsState()
@@ -441,7 +450,7 @@ internal fun hostRole(ctx: Context, server: Boolean): String {
     return if (server) "anchor" else "client"
 }
 
-/** Saves the role in the node's settings, then restarts the node. */
+/** Writes the role into the node's settings and restarts the node. */
 private fun setHostRole(ctx: Context, server: Boolean, role: String) {
     val lines = HostFiles.readSettings(ctx, server).lines()
         .filter { it.trim().isNotEmpty() && it.trim() != "--repeater-role" && !it.trim().startsWith("--role ") }
@@ -453,6 +462,7 @@ private fun setHostRole(ctx: Context, server: Boolean, role: String) {
 
 /** HEADING starts a group (label = title; flag is "" or the status key), MORE hides the fields after it until the person asks. */
 private enum class Kind { BOOL, BOOL_OFF, TEXT, LIST, SECRET, SELECT, HEADING, MORE }
+/** One setting of the phone's host: its flag, kind, label, help and choices. */
 private data class Field(val flag: String, val kind: Kind, val label: String, val help: String = "", val choices: List<Pair<String, String>> = emptyList())
 
 private val HOST_FIELDS = listOf(

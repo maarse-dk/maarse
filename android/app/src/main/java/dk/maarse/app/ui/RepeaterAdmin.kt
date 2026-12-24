@@ -115,6 +115,7 @@ object Rep {
     var clockText by mutableStateOf("")
     var busy by mutableStateOf(0)
 
+    /** Forgets everything read from the repeater and returns to the first segment. */
     fun reset() { tab = 0; tool = null; status.clear(); telemetry.clear(); acl.clear(); statusNote = ""; telemetryNote = ""; clockText = "" }
 
     /** Sends a CLI command and returns the repeater's text answer, or an "ERROR ..." text. */
@@ -157,10 +158,13 @@ object Rep {
     }
 }
 
+/** A repeater's answer without the "> " prompt. */
 private fun reply(text: String) = text.removePrefix("> ").trim()
+/** Whether an answer is an error or says that a login is required. */
 private fun failed(text: String) = text.startsWith("ERROR") || text.startsWith("Error") || text.startsWith("Administrator login required") ||
     text.startsWith("Login required")
 
+/** Seconds as "s", "min", "h" or "d ago". */
 private fun ago(seconds: Long): String = when {
     seconds < 90 -> "${seconds} s ago"
     seconds < 5400 -> "${(seconds + 30) / 60} min ago"
@@ -168,6 +172,7 @@ private fun ago(seconds: Long): String = when {
     else -> "${seconds / 86400} d ago"
 }
 
+/** Seconds as days, hours, minutes and seconds. */
 private fun duration(seconds: Long): String {
     val d = seconds / 86400; val h = seconds % 86400 / 3600; val m = seconds % 3600 / 60; val s = seconds % 60
     return "$d days ${h}h ${m}m ${s}s"
@@ -185,6 +190,10 @@ private val TOOL_SEGMENT = mapOf(
     "access" to 3, "adminpw" to 3, "guestpw" to 3, "identity" to 3, "console" to 3,
 )
 
+/**
+ * The admin screen of a logged-in MeshCore repeater: status hero, the four segments, one tool at a time, and the log
+ * out and restart confirms; a guest gets status only.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RepeaterAdminScreen(n: dk.maarse.app.Node.McNode, name: String, mc: Node.MeshCoreAccess, admin: Boolean, onLogout: () -> Unit) {
@@ -273,9 +282,11 @@ private fun AdvancedTab(key: String, mc: Node.MeshCoreAccess, admin: Boolean, on
 
 // ------------------------------------------------------------------ Status
 
+/** The status tiles and packet counters of the repeater, asked for when nothing is known yet. */
 @Composable
 private fun StatusTab(key: String, admin: Boolean) {
     val scope = rememberCoroutineScope()
+    /** Asks for the status, stores the fields and the signal values, and the clock when logged in as administrator. */
     fun refresh() = scope.launch {
         Rep.statusNote = ""
         val text = Rep.request(key, "status")
@@ -317,6 +328,7 @@ private fun StatusTab(key: String, admin: Boolean) {
     SecondaryButton(tr("Ask again"), { refresh() }, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), enabled = Rep.busy == 0)
 }
 
+/** A label over a value. */
 @Composable
 private fun Item(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -337,12 +349,17 @@ private fun StatTile(label: String, value: String, sub: String, modifier: Modifi
 
 // ------------------------------------------------------------------ Command line
 
+/** The console of a MeshCore repeater: quick command buttons, the log of commands and answers, and a command field. */
 @Composable
 private fun TerminalTab(key: String) {
     val scope = rememberCoroutineScope()
     var command by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(McNav.log.size) { if (McNav.log.isNotEmpty()) listState.scrollToItem(McNav.log.size - 1) }
+    /**
+     * Adds a typed command to the console log and sends it; the answer is added when it comes. Blank text does
+     * nothing.
+     */
     fun run(text: String) {
         if (text.isBlank()) return
         McNav.log.add(true to text.trim())
@@ -375,13 +392,18 @@ private fun TerminalTab(key: String) {
 
 // ------------------------------------------------------------------ Settings
 
+/** How a repeater setting is edited: text, number, on/off, loop level or password. */
 private enum class RKind { TEXT, NUMBER, ONOFF, LOOP, PASSWORD }
 
+/** One repeater setting: its label, the command that reads it, the command that writes a value and how it is edited. */
 private class RField(val label: String, val get: String?, val set: (String) -> String, val kind: RKind = RKind.TEXT, val note: String = "")
+/** One button of a tool: the command it sends, with an optional confirm question. */
 private class RAction(val label: String, val command: String, val confirm: String? = null, val danger: Boolean = false)
+/** One tool of the repeater admin screen: its row texts, icon, settings and buttons. */
 private class RToolDef(val id: String, val title: String, val subtitle: String, val icon: ImageVector,
                       val fields: List<RField> = emptyList(), val actions: List<RAction> = emptyList())
 
+/** The repeater admin tools with the MeshCore CLI commands behind them. */
 private val tools = listOf(
     RToolDef("owner", "Owner Info", "Add public contact details.", Icons.Default.Person,
         fields = listOf(RField("Owner info", "get owner.info", { "set owner.info $it" }, note = "Shown to anyone who asks the repeater. Up to about 45 characters."))),
@@ -420,11 +442,13 @@ private val tools = listOf(
         actions = listOf(RAction("Show firmware version", "ver"))),
 )
 
+/** A section heading. */
 @Composable
 private fun Section(title: String) {
     Text(title, Modifier.padding(horizontal = 20.dp, vertical = 14.dp), fontSize = 18.sp)
 }
 
+/** A rounded card for a few lines. */
 @Composable
 private fun Card(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp),
@@ -438,7 +462,9 @@ private fun FieldRow(key: String, f: RField) {
     var value by remember(key, f.label) { mutableStateOf("") }
     var message by remember(key, f.label) { mutableStateOf("") }
     var busy by remember(key, f.label) { mutableStateOf(false) }
+    /** Reads the setting from the repeater into the field, or shows the error. */
     fun load() { if (f.get == null) return; scope.launch { busy = true; val r = Rep.command(key, f.get); busy = false; if (failed(r)) message = r.removePrefix("ERROR ") else { value = reply(r); message = "" } } }
+    /** Sends the new value and shows the answer or the error. */
     fun apply() = scope.launch {
         busy = true
         val r = Rep.command(key, f.set(value.trim())); busy = false
@@ -482,6 +508,7 @@ private fun RadioCard(key: String) {
     var power by remember(key) { mutableStateOf("") }
     var message by remember(key) { mutableStateOf("") }
     var confirm by remember(key) { mutableStateOf(false) }
+    /** Reads the radio settings and transmit power into the fields. */
     fun load() = scope.launch {
         val r = reply(Rep.command(key, "get radio")).split(',')
         if (r.size >= 4) { freq = r[0]; bw = r[1]; sf = r[2]; cr = r[3]; message = "" } else message = "Could not read the radio settings."
@@ -522,6 +549,7 @@ private fun RadioCard(key: String) {
 
 // ------------------------------------------------------------------ One tool
 
+/** The screen of one tool: its settings and buttons, its own panel, and the confirm for a button that asks. */
 @Composable
 private fun ToolScreen(id: String, n: dk.maarse.app.Node.McNode, name: String, mc: Node.MeshCoreAccess) {
     val def = tools.firstOrNull { it.id == id }
@@ -552,9 +580,11 @@ private fun ToolScreen(id: String, n: dk.maarse.app.Node.McNode, name: String, m
     }
 }
 
+/** The repeater's sensor readings, one card each, fetched when shown. */
 @Composable
 private fun TelemetryPanel(key: String) {
     val scope = rememberCoroutineScope()
+    /** Asks for telemetry and fills the list, or notes the error or that there are no readings. */
     fun load() = scope.launch {
         Rep.telemetryNote = ""
         val text = Rep.request(key, "telemetry")
@@ -576,17 +606,20 @@ private fun TelemetryPanel(key: String) {
     }
 }
 
+/** The known name of the MeshCore node with this key prefix, else the prefix shortened. */
 private fun nameOf(prefix: String, mc: Node.MeshCoreAccess): String {
     val p = prefix.lowercase()
     return mc.nodes.firstOrNull { it.key.startsWith(p) }?.name?.ifEmpty { null } ?: (p.take(8) + "…")
 }
 
+/** The repeater's access list with a Remove button per user, and a form to add one by public key. */
 @Composable
 private fun AccessPanel(key: String, mc: Node.MeshCoreAccess) {
     val scope = rememberCoroutineScope()
     var note by remember { mutableStateOf("") }
     var newKey by remember { mutableStateOf("") }
     var perm by remember { mutableStateOf("1") }
+    /** Asks for the access list. */
     fun load() = scope.launch {
         val text = Rep.request(key, "acl")
         Rep.acl.clear()
@@ -622,11 +655,13 @@ private fun AccessPanel(key: String, mc: Node.MeshCoreAccess) {
     }
 }
 
+/** The repeater's regions as text, with add, remove, allow, deny and save. */
 @Composable
 private fun RegionsPanel(key: String) {
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
+    /** Sends a region command and shows the answer. */
     fun run(cmd: String) = scope.launch { text = reply(Rep.command(key, cmd)).removePrefix("ERROR ") }
     LaunchedEffect(key) { run("region") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -643,10 +678,12 @@ private fun RegionsPanel(key: String) {
     }
 }
 
+/** The repeater's neighbours with when they were heard and their signal. */
 @Composable
 private fun NeighboursPanel(key: String, mc: Node.MeshCoreAccess) {
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
+    /** Asks for the neighbour list. */
     fun load() = scope.launch { text = reply(Rep.command(key, "neighbors")).removePrefix("ERROR ") }
     LaunchedEffect(key) { load() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

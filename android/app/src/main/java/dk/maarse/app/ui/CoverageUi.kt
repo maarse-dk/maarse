@@ -24,6 +24,7 @@ internal object MapLayer {
 
 private val Violet = Color(0xFFA25CFF)
 
+/** The colour of a map square for its fill class; a node fill gets the hue of that node. */
 @Composable
 internal fun coverageColor(fill: Coverage.Fill, node: String? = null): Color {
     val cs = MaterialTheme.colorScheme

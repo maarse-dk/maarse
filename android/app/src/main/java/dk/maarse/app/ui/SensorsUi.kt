@@ -115,6 +115,7 @@ object SensorsNav {
     var mains: Boolean? = null
 }
 
+/** The objects of a JSON array. */
 private fun JSONArray.objs(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 /** A reading with its unit: volts keep three decimals (3,927 V, the same as the PC client), everything else one. */
 private fun fmtU(v: Double?, unit: String): String {
@@ -134,6 +135,7 @@ private fun fmt(v: Double?): String {
     val lang = I18n.active
     return if (lang == "en" || java.text.DecimalFormatSymbols.getInstance(java.util.Locale.forLanguageTag(lang)).decimalSeparator == '.') s else s.replace('.', java.text.DecimalFormatSymbols.getInstance(java.util.Locale.forLanguageTag(lang)).decimalSeparator)
 }
+/** How long ago in words: just now, minutes, hours or days. */
 private fun ago(s: Long): String = when {
     s < 90 -> "just now"; s < 5400 -> "${s / 60} min ago"; s < 129600 -> "${s / 3600} h ago"; else -> "${s / 86400} days ago"
 }
@@ -146,13 +148,16 @@ private fun SCard(content: @Composable () -> Unit) = Column(
     Modifier.fillMaxWidth().clip(Radius.card).background(Palette.c.surface).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
 
+/** A rounded card for rows, without padding of its own. */
 @Composable
 private fun SGroup(content: @Composable () -> Unit) = Column(
     Modifier.fillMaxWidth().clip(Radius.card).background(Palette.c.surface)) { content() }
 
+/** A group title in capitals. */
 @Composable
 private fun STitle(t: String) = Text(tr(t).uppercase(), style = Type.groupTitle, color = Palette.c.textSub, modifier = Modifier.padding(start = 4.dp, top = 10.dp))
 
+/** One tappable word of a rule sentence, coloured by its role. */
 @Composable
 private fun Chip(text: String, kind: Int, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
@@ -171,10 +176,12 @@ private fun Chip(text: String, kind: Int, onClick: () -> Unit) {
     }
 }
 
+/** A full-width small label in capitals; nothing calls it now. */
 @Composable
 private fun Kw(t: String) = Text(tr(t).uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold,
     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
 
+/** A dialog that picks one of the options with radio buttons; a tap picks and closes. */
 @Composable
 private fun PickDialog(title: String, options: List<Pair<String, String>>, current: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, confirmButton = {}, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
@@ -187,6 +194,7 @@ private fun PickDialog(title: String, options: List<Pair<String, String>>, curre
         })
 }
 
+/** A dialog for a number with its unit; a comma is accepted and text that is not a number does nothing. */
 @Composable
 private fun NumberDialog(title: String, initial: Double, unit: String, onOk: (Double) -> Unit, onDismiss: () -> Unit) {
     var t by remember { mutableStateOf(fmt(initial)) }
@@ -196,6 +204,7 @@ private fun NumberDialog(title: String, initial: Double, unit: String, onOk: (Do
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
 }
 
+/** A dialog for a short text of up to 40 characters, passed on trimmed. */
 @Composable
 private fun TextDialog(title: String, initial: String, onOk: (String) -> Unit, onDismiss: () -> Unit, confirm: String = "Save") {
     var t by remember { mutableStateOf(initial) }
@@ -219,7 +228,9 @@ private fun LineChart(points: List<Pair<Double, Double?>>, modifier: Modifier = 
         val t0 = from ?: points.first().first; val t1 = to ?: points.last().first
         var lo = ys.min(); var hi = ys.max(); if (hi - lo < 1) { lo -= .5; hi += .5 }
         val pad = 8.dp.toPx()
+        /** The x position of a time on the chart. */
         fun x(t: Double) = (pad + (t - t0) / maxOf(1.0, t1 - t0) * (size.width - 2 * pad)).toFloat()
+        /** The y position of a value on the chart. */
         fun y(v: Double) = (pad + (1 - (v - lo) / (hi - lo)) * (size.height - 2 * pad)).toFloat()
         for ((a, b) in bands) drawRect(span, Offset(x(a), pad), androidx.compose.ui.geometry.Size(maxOf(2f, x(b) - x(a)), size.height - 2 * pad))
         for (l in lines) drawLine(amber, Offset(pad, y(l)), Offset(size.width - pad, y(l)), 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f)))
@@ -253,7 +264,7 @@ private fun LineChart(points: List<Pair<Double, Double?>>, modifier: Modifier = 
 
 // ---------- the Sensors segment of Nodes ----------
 
-/** Your sensors, favourites first: a summary line, then cards. Alarms and quiet sensors stand out. */
+/** Your sensors: intro, filter chips, a card each with an Acknowledge button for alarms, and the way to add one. */
 @Composable
 fun SensorsPanel(onOpen: (String) -> Unit, onNew: () -> Unit) {
     // A new guide starts at its first step, "Turn the sensor on".
@@ -293,7 +304,7 @@ fun SensorsPanel(onOpen: (String) -> Unit, onNew: () -> Unit) {
     }
 }
 
-/** "1 alarm · 2 quiet · 4 fine" with the status colours: red, amber, green. */
+/** "1 alarm, 2 quiet, 4 fine" with the status colours; nothing calls it now. */
 @Composable
 private fun SensorSummary(alarm: Int, quiet: Int, fine: Int) {
     Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -306,6 +317,7 @@ private fun SensorSummary(alarm: Int, quiet: Int, fine: Int) {
     }
 }
 
+/** The empty state of the sensor list with the button that starts the guide. */
 @Composable
 private fun SensorsEmpty(onNew: () -> Unit) {
     EmptyScene(Scene.SENSOR, tr("No sensors yet"), tr("The guide takes you from switching on to the first alarm and a test."), button = tr("Start the guide: Set up a sensor"), onButton = onNew)
@@ -342,6 +354,7 @@ private fun StatePill(alarm: Boolean, text: String) {
     }
 }
 
+/** One sensor as a card: name, state and age, the leading value, the alarm or quiet text, else the last 24 hours. */
 @Composable
 private fun SensorCard(s: SensorInfo, onClick: () -> Unit) {
     val pal = Palette.c
@@ -379,6 +392,10 @@ private fun SensorCard(s: SensorInfo, onClick: () -> Unit) {
 private fun outputsSummary(s: SensorInfo): String =
     s.outputs.joinToString(" · ") { o -> dk.maarse.app.outputName(o.name, o.output) + ": " + tr(if (o.waiting) "waiting" else when (o.on) { true -> "on"; false -> "off"; null -> "not heard yet" }) }
 
+/**
+ * The page of one sensor: value and alarm, the graphs, outputs, owners, setup, history, and the red remove and forget
+ * actions.
+ */
 @Composable
 fun SensorDetailScreen(node: String, onBack: () -> Unit, onEdit: (String) -> Unit, onOutputs: (String) -> Unit = {}, onOwners: (String) -> Unit = {}, onAlarms: (String) -> Unit = {}) {
     val list by Sensors.list.collectAsState()
@@ -549,6 +566,7 @@ private fun AreaChartCard(node: String, lead: SensorChan?, range: Long, rangeIx:
             val vals = pts.mapNotNull { it.second }
             val unit = lead?.unit.orEmpty()
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                /** A small label over a value. */
                 @Composable fun stat(label: String, value: String) = Column {
                     Text(label, style = Type.rowSub, color = pal.textSub)
                     RawText(value, style = Type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = pal.text)
@@ -567,6 +585,7 @@ private fun AreaChartCard(node: String, lead: SensorChan?, range: Long, rangeIx:
 
 /** What a switch stays on for: the sensor's usual time, or a time chosen here. Times above the sensor's longest are left out. */
 private fun onTimes(o: SensorOutput): List<Pair<String, String>> {
+    /** A number of seconds in hours, minutes or seconds. */
     fun label(sec: Int) = when { sec % 3600 == 0 -> "${sec / 3600} " + tr(if (sec == 3600) "hour" else "hours"); sec % 60 == 0 -> "${sec / 60} " + tr(if (sec == 60) "minute" else "minutes"); else -> "$sec " + tr("seconds") }
     val list = mutableListOf("" to tr("Usual time ({0})", if (o.defaultS > 0) label(o.defaultS) else tr("until switched off")))
     for (sec in listOf(30, 60, 300, 900, 3600)) if (o.maxS == 0 || sec <= o.maxS) list.add(sec.toString() to label(sec))
@@ -661,6 +680,7 @@ private fun ColumnScope.OwnersPage(node: String) {
     }
 }
 
+/** One further reading of a sensor: its value and its graph. */
 @Composable
 private fun ChannelCard(node: String, c: SensorChan, range: Long, alarmed: Boolean = false) {
     var pts by remember(node, c.chan, range) { mutableStateOf<List<Pair<Double, Double?>>>(emptyList()) }
@@ -678,6 +698,7 @@ private fun ChannelCard(node: String, c: SensorChan, range: Long, alarmed: Boole
 
 // ---------- start, designer, rule, send ----------
 
+/** The icon of a sensor starting point, by its key. */
 private fun templateIcon(key: String) = when (key) {
     "climate" -> Icons.Default.Thermostat
     "frost" -> Icons.Default.AcUnit
@@ -691,8 +712,8 @@ private fun templateIcon(key: String) = when (key) {
 }
 
 /**
- * Set up a sensor: the USB card first (a new board is claimed over USB from the phone or a computer), then the starting points as a grid.
- * `onUsb`, when given, opens the USB claim as a page of its own; without it the page opens inside this screen.
+ * The sensor guide's start: first the power step, then the starting points as a grid, and the ways to start from a USB
+ * claim, a shared link or an own sensor.
  */
 @Composable
 fun SensorStartScreen(onPick: (String) -> Unit, onImported: () -> Unit, onUsb: (() -> Unit)? = null) {
@@ -861,9 +882,13 @@ fun SensorUsbScreen(onBack: (() -> Unit)? = null, onDone: (() -> Unit)? = onBack
 }
 
 
+/** The sources of a setup that are inputs (not outputs). */
 private fun readable(setup: JSONObject) = setup.getJSONArray("sources").objs().filter { it.getJSONObject("input").getString("type") != "gpio_out" }
+/** The output sources of a setup. */
 private fun outputs(setup: JSONObject) = setup.getJSONArray("sources").objs().filter { it.getJSONObject("input").getString("type") == "gpio_out" }
+/** The name of the source on a channel, or "?". */
 private fun srcName(setup: JSONObject, chan: Int) = setup.getJSONArray("sources").objs().firstOrNull { it.getInt("chan") == chan }?.optString("name") ?: "?"
+/** The unit of the source on a channel, or empty. */
 private fun unitOf(setup: JSONObject, chan: Int): String {
     val k = setup.getJSONArray("sources").objs().firstOrNull { it.getInt("chan") == chan }?.optString("kind") ?: return ""
     return Sensors.unitOf(k)
@@ -873,6 +898,7 @@ private val OPS = listOf("<" to "is below", ">" to "is above", "<=" to "is at mo
 /** A name inside a sentence: "temperature", but "CO₂" stays. */
 private fun midName(s: String) = if (s.length > 1 && s[1].isLowerCase()) s.replaceFirstChar { it.lowercase() } else s
 
+/** A rule as one sentence: its condition and what it then does. */
 private fun ruleSummary(setup: JSONObject, r: JSONObject): String {
     val w = r.getJSONObject("when")
     val head = when (w.getString("type")) {
@@ -945,7 +971,7 @@ private fun FitBar(d: SensorDesign, @Suppress("UNUSED_PARAMETER") rev: Int) {
     }
 }
 
-/** Setup, Rules, Test and send. Tap a step to jump to it. */
+/** The head of a designer step: step dots and the title; the steps cannot be tapped. */
 @Composable
 private fun Stepper(step: Int, onStep: (Int) -> Unit) {
     // One step per screen (mockup): the guide's island and dots; the starting point is step 1 of 4.
@@ -957,6 +983,7 @@ private fun Stepper(step: Int, onStep: (Int) -> Unit) {
     }
 }
 
+/** The sensor designer: the Setup, Rules and Test and send steps, the fit bar and Send, and the dialogs they open. */
 @Composable
 fun SensorDesignScreen(onRule: (Int) -> Unit, onSend: () -> Unit) {
     val rev = Sensors.rev.collectAsState().value
@@ -1156,6 +1183,7 @@ private fun QuietDialog(setup: JSONObject, onDismiss: () -> Unit) {
 
 private val I2C_TYPES = setOf("bme280", "i2c", "i2c_custom")
 
+/** The board's pins that no source uses; the I2C pins are left out once an I2C sensor is there. */
 private fun freePins(setup: JSONObject, board: String): List<Pair<Int, String>> {
     val srcs = setup.getJSONArray("sources").objs()
     val used = srcs.mapNotNull { it.getJSONObject("input").optInt("pin", -1).takeIf { p -> p >= 0 } }.toSet()
@@ -1163,6 +1191,7 @@ private fun freePins(setup: JSONObject, board: String): List<Pair<Int, String>> 
     return Sensors.pins(board).filter { it.first !in used && it.first !in i2c }
 }
 
+/** The lowest channel number no source has. */
 private fun nextChan(setup: JSONObject): Int { var c = 1; val a = setup.getJSONArray("sources").objs(); while (a.any { it.getInt("chan") == c }) c++; return c }
 
 /** A free analogue connection: a pin of the board, else a channel of an ADS1115 on I2C. */
@@ -1173,6 +1202,7 @@ private fun freeAnalog(setup: JSONObject, board: String): JSONObject? {
     return null
 }
 
+/** A number as 0x hex. */
 private fun hex(n: Int) = "0x" + n.toString(16)
 
 /** The plain title of a sensor; when two different chips share it, the chip name tells them apart. */
@@ -1182,6 +1212,7 @@ private fun sensorLabel(x: JSONObject): String {
     return if (same && x.optString("bus") == "i2c") t + " (" + x.optString("name") + ")" else t
 }
 
+/** How a source is connected, in words. */
 private fun inputText(inp: JSONObject, board: String): String = when (inp.getString("type")) {
     "i2c" -> (Sensors.sensorByDevice(inp.optString("device"))?.let { sensorLabel(it) } ?: inp.optString("device")) + " · " + tr("sensor port")
     "i2c_custom" -> tr("your own sensor") + " · " + tr("sensor port")
@@ -1229,8 +1260,11 @@ private fun AddSensorPage(setup: JSONObject, board: String, onCustom: () -> Unit
         else -> "Pins"
     }
     val all = (builtin + Sensors.catalogSensors() + own).sortedBy { listOf("Grove and I²C", "Pins", "Advanced").indexOf(grp(it)) }
+    /** Whether a choice matches the search text. */
     fun matches(x: JSONObject) = q.isBlank() || (sensorLabel(x) + " " + x.optString("name") + " " + x.optString("grove") + " " + x.optString("note")).contains(q.trim(), ignoreCase = true)
+    /** The line under a choice: its Grove name or chip, and the note. */
     fun sub(x: JSONObject): String = listOf(x.optString("grove").ifBlank { if (x.getString("bus") == "i2c") "Chip " + x.optString("name") else "" }, x.optString("note")).filter { it.isNotBlank() }.joinToString(" · ")
+    /** Whether this board can take a choice. */
     fun usable(x: JSONObject) = when (x.getString("bus")) {
         "i2c", "custom" -> hasI2c
         "analog" -> Sensors.adcPins(board).isNotEmpty() || hasI2c
@@ -1238,12 +1272,14 @@ private fun AddSensorPage(setup: JSONObject, board: String, onCustom: () -> Unit
         "digital_out" -> Sensors.boardOutputs(board) && freePins(setup, board).isNotEmpty()
         else -> freePins(setup, board).isNotEmpty()
     }
+    /** Why a choice cannot be taken on this board. */
     fun why(x: JSONObject) = when (x.getString("bus")) {
         "i2c", "custom" -> "This board has no sensor port."
         "analog" -> "This board cannot read analogue sensors."
         "digital_out" -> if (!Sensors.boardOutputs(board)) "This board cannot switch things on yet." else "No free pin: remove one first."
         else -> "No free pin: remove one first."
     }
+    /** The short connection tag of a choice. */
     fun tag(x: JSONObject) = when (x.getString("bus")) {
         "i2c", "custom" -> "I²C"
         "analog" -> if (Sensors.adcPins(board).isNotEmpty()) "analog pin" else "needs ADS1115"
@@ -1263,6 +1299,7 @@ private fun AddSensorPage(setup: JSONObject, board: String, onCustom: () -> Unit
                     (if (Sensors.adcPins(board).isEmpty() && hasI2c) ". " + tr("Analog sensors need an ADS1115.") else "."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            /** The choices by group as tappable rows; a tap adds the sensor or opens the builder. */
             @Composable fun Items(items: List<JSONObject>) {
                 for (g in items.map { grp(it) }.distinct()) {
                     val rows = items.filter { grp(it) == g && matches(it) }
@@ -1307,9 +1344,14 @@ private fun AddSensorPage(setup: JSONObject, board: String, onCustom: () -> Unit
 }
 
 
+/**
+ * Adds the sources of a catalog choice to the setup, on free channels, pins or I2C inputs, up to eight in all; does
+ * nothing when there is no room.
+ */
 private fun addSensor(setup: JSONObject, board: String, x: JSONObject) {
     val arr = setup.getJSONArray("sources")
     val room = { n: Int -> arr.length() + n <= 8 }
+    /** Appends one source on the next free channel. */
     fun add(kind: String, name: String, input: JSONObject, preset: String? = null, map: JSONObject? = null) {
         val o = JSONObject().put("chan", nextChan(setup)).put("kind", kind).put("name", name).put("input", input)
         if (preset != null) o.put("preset", preset)
@@ -1429,6 +1471,7 @@ private fun SourceExtras(setup: JSONObject, s: JSONObject, board: String, first:
     }
 }
 
+/** A dialog for one calibration point: the millivolts read and the value to show. */
 @Composable
 private fun CalibrateDialog(inMv: Double, out: Double, unit: String, onOk: (Double, Double) -> Unit, onDismiss: () -> Unit) {
     var a by remember { mutableStateOf(fmt(inMv)) }
@@ -1470,6 +1513,7 @@ private fun CustomSensorDialog(setup: JSONObject, src: JSONObject?, onDismiss: (
     var kindPick by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     val max = Sensors.catalog.value?.optJSONObject("custom_i2c")?.optInt("max", 2) ?: 2
+    /** One labelled text field of the form, with help text. */
     @Composable fun field(label: String, v: String, set: (String) -> Unit, help: String? = null, number: Boolean = false) {
         OutlinedTextField(v, set, Modifier.fillMaxWidth(), label = { Text(label) }, supportingText = help?.let { { Text(it) } }, singleLine = number,
             keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default)
@@ -1538,6 +1582,7 @@ private fun ThresholdSheet(title: String, value: Double, unit: String, clear: Do
     var v by remember { mutableStateOf(value) }
     val gap = kotlin.math.abs(clear - value).takeIf { it > 0 } ?: 2.0
     var auto by remember { mutableStateOf(clear != value) }
+    /** Rounds to the step size. */
     fun snap(x: Double) = Math.round(x / step) * step
     BareSheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1562,6 +1607,7 @@ private fun ThresholdSheet(title: String, value: Double, unit: String, clear: Do
     }
 }
 
+/** The page of one rule: its trigger, what it compares and what it then does, each row changed through a dialog. */
 @Composable
 fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
     Sensors.rev.collectAsState().value
@@ -1574,6 +1620,7 @@ fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
     var dialog by remember { mutableStateOf<String?>(null) }
     var actionIdx by remember { mutableStateOf(0) }
     val readableSrc = readable(setup).map { it.getInt("chan").toString() to tr(it.optString("name")) }
+    /** Applies a change and marks the design changed. */
     fun set(f: () -> Unit) { f(); Sensors.changed() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1673,6 +1720,7 @@ fun SensorRuleScreen(index: Int, onBack: () -> Unit) {
     }
 }
 
+/** A labelled bar that turns amber above 90 percent. */
 @Composable
 private fun Meter(label: String, text: String, frac: Float) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

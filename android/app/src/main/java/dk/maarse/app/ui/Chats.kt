@@ -326,6 +326,10 @@ private fun ChatsBanner(onAlerts: () -> Unit, onSensor: (String) -> Unit, onConn
     }
 }
 
+/**
+ * The Chats root screen: top bar, banner, the list of conversations and the long press options; asks the host for the
+ * MeshCore overview every 15 s while shown.
+ */
 @Composable
 fun ChatsScreen(reselected: Int, onOpen: (String) -> Unit, onSearch: () -> Unit, onNew: () -> Unit, onAlerts: () -> Unit, onSensor: (String) -> Unit, onConnect: () -> Unit) {
     val items = chatItems()
@@ -358,7 +362,7 @@ fun ChatsScreen(reselected: Int, onOpen: (String) -> Unit, onSearch: () -> Unit,
     options?.let { ChatOptionsSheet(it, onDismiss = { options = null }) }
 }
 
-/** Long press on a chat: mark it as read, or delete it (with a confirm). */
+/** Long press on a chat: pin it, mute it for 8 hours, mark it as read, or delete it (with a confirm). */
 @Composable
 private fun ChatOptionsSheet(item: ChatItem, onDismiss: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
@@ -504,6 +508,7 @@ fun ChatSearchScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onMcNode: (St
 // New chat (the + in Chats): Scan QR, Channel or group (a guide), Link or address, My contact card, then people
 // ---------------------------------------------------------------------------------------------------
 
+/** The first run of 32 hex characters in a text, in lower case, taken as an address. */
 private fun addressIn(text: String): String? = Regex("[0-9a-fA-F]{32}").find(text)?.value?.lowercase()
 
 /** One round quick action at the top of New chat. */
@@ -572,8 +577,10 @@ fun NewChatSheet(onDismiss: () -> Unit, onOpen: (String) -> Unit, onGuide: () ->
     }
 }
 
+/** How a shared position is described for its precision: 3 exact, 2 about 1 km, else about 10 km. */
 private fun sharedHowText(prec: Int) = when (prec) { 3 -> tr("Their exact position"); 2 -> tr("Roughly where they are (about 1 km)"); else -> tr("Roughly where they are (about 10 km)") }
 
+/** When a person was last heard, or in plain words how many stops away they are. */
 private fun peopleReach(n: NodeEntry): String = when (n.hops) {
     null -> if (n.lastHeard > 0) tr("Heard {0}", time(n.lastHeard)) else tr("Not heard yet")
     else -> hopsPlain(n.hops)
@@ -624,6 +631,10 @@ private fun reachText(conv: String): String {
     }
 }
 
+/**
+ * One conversation: top bar and menu, game strip, the messages with area filter, day pills and folded game events, and
+ * the composer for text, voice, files and pictures; sets `Node.openConv` while shown and marks the conversation read.
+ */
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, onRoute: () -> Unit = {}, onJourney: () -> Unit = {}) {
@@ -716,6 +727,7 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
         }
         if (deleting) DeleteChatDialog(conv, onDismiss = { deleting = false }) { onBack() }
         if (filterOpen) Sheet("Show messages from", { filterOpen = false }) {
+            /** One choice of the area filter sheet; stores it for this chat and closes the sheet. */
             @Composable fun option(v: String?, label: String) = ListRow(label, raw = true, trailing = Trailing.Radio(areaFilter == v)) {
                 filterRaw = when (v) { null -> null; "" -> "-"; else -> v }
                 Node.prefs.setAreaFilter(conv, filterRaw)
@@ -759,6 +771,10 @@ fun ChatScreen(conv: String, onBack: () -> Unit, onContact: (String) -> Unit, on
                 val keep = HashSet<Long>()
                 val dayOf = { ts: Long -> SimpleDateFormat("yyyyMMdd", Locale.US).format(Date(ts)) }
                 val run = ArrayList<Msg>()
+                /**
+                 * Closes a run of game events: keeps its newest and the open invitations, and folds the others under
+                 * one line when there are at least two.
+                 */
                 fun flush() {
                     if (run.isNotEmpty()) {
                         keep.add(run.last().id)
@@ -1195,11 +1211,17 @@ private fun FullImage(path: String, mime: String, onClose: () -> Unit) {
     }
 }
 
+/** Calls [f] with the size of the composable whenever it changes. */
 private fun Modifier.androidx_onSize(f: (androidx.compose.ui.unit.IntSize) -> Unit) = this.onSizeChanged(f)
 
+/** Scales and moves the composable. */
 private fun Modifier.androidx_transform(scale: Float, offset: androidx.compose.ui.geometry.Offset) =
     this.graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y)
 
+/**
+ * Opens Android's share chooser for a stored attachment, giving the chosen app read access through the FileProvider;
+ * errors from starting it are swallowed.
+ */
 private fun shareFile(ctx: android.content.Context, path: String, mime: String) {
     val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", java.io.File(path))
     val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime.ifBlank { "*/*" })
@@ -1208,6 +1230,10 @@ private fun shareFile(ctx: android.content.Context, path: String, mime: String) 
     runCatching { ctx.startActivity(android.content.Intent.createChooser(i, "Share")) }
 }
 
+/**
+ * Opens a stored attachment in an app the person picks, with the MIME type the message carries and read access through
+ * the FileProvider; errors from starting it are swallowed.
+ */
 private fun openFile(ctx: android.content.Context, path: String, mime: String) {
     val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", java.io.File(path))
     val i = android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(uri, mime.ifBlank { "*/*" })
@@ -1426,6 +1452,7 @@ private const val LORA_FILE = 8192
 /** How a picture goes over LoRa: colour, grey or dots, each with its real size and air time. */
 @Composable
 private fun PictureChoice(bytes: ByteArray, mime: String, onCancel: () -> Unit, onPick: (ByteArray, String, String) -> Unit) {
+    /** One version of a picture to send: title, note, bytes, MIME type and file ending. */
     class Opt(val title: String, val sub: String, val data: ByteArray, val mime: String, val ext: String)
     var opts by remember { mutableStateOf<List<Opt>?>(null) }
     LaunchedEffect(bytes) {
@@ -1464,6 +1491,7 @@ private fun PictureChoice(bytes: ByteArray, mime: String, onCancel: () -> Unit, 
 // The contact page: the name first, how far you can trust it, the route, the address behind a button
 // ---------------------------------------------------------------------------------------------------
 
+/** One rounded tile with an icon over a label, used for the actions on contact pages. */
 @Composable
 internal fun ActionTile(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
@@ -1513,6 +1541,10 @@ fun ContactPage(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onMa
     else ContactBody(addr, onBack, onChat, onJourney) { safety = true }
 }
 
+/**
+ * The contact page of an address: header with Write and Call or Trace, nickname and type, trust, route, position and
+ * address.
+ */
 @Composable
 private fun ContactBody(addr: String, onBack: () -> Unit, onChat: (String) -> Unit, onJourney: () -> Unit, onSafety: () -> Unit) {
     val nodes by Node.nodes.collectAsState()
@@ -1605,6 +1637,7 @@ private fun SafetyNumberPage(addr: String, onBack: () -> Unit) {
                 PageIntro(tr("Ask {0} to read out the numbers while you are together or on a call where you know the voice. If they match, you are talking to {0} and nobody is listening in.", title))
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(Radius.card).background(p.surface).padding(vertical = 16.dp, horizontal = 8.dp),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    /** One avatar with a label, for either side of the number comparison. */
                     @Composable fun side(label: String) = Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Box(Modifier.size(40.dp).clip(CircleShape).background(p.accentContainer), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Person, null, tint = p.accent) }
                         Text(label, style = Type.rowSub, color = p.text)

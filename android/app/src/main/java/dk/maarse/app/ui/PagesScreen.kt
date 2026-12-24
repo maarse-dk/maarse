@@ -126,10 +126,10 @@ object PageView {
     var barHidden by mutableStateOf(false)
 }
 
-/** maarse:// pages, like a small web browser: a toolbar (back, forward,
- *  reload, an address pill with the page's title, bookmark star, home), a
- *  loading bar, the page, and a status bar at the bottom. With no page open
- *  it shows a start page: bookmarks, nodes sharing pages, recently visited. */
+/**
+ * The maarse:// page browser: the bar over a page (hidden while scrolling down or in full screen), loading bar, the
+ * page as far as it has come, and the start page when none is open.
+ */
 @Composable
 fun PagesPage(onExit: () -> Unit = {}) {
     // Read here, so every change in Pages redraws this screen.
@@ -202,6 +202,7 @@ private fun BrowserBar(cur: Pages.Url?, onExit: () -> Unit, @Suppress("UNUSED_PA
     var input by remember(cur) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(full, androidx.compose.ui.text.TextRange(0, full.length))) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     val title = cur?.let { u -> Pages.markup(u)?.let { Pages.title(it) } }?.ifEmpty { null }
+    /** Opens the typed address and leaves editing; blank text does nothing. */
     fun go() { if (input.text.isNotBlank()) { Pages.open(input.text); editing = false } }
     Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 2.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -353,6 +354,7 @@ internal fun PageSendSheet(title: String, link: String, onClose: () -> Unit) {
     val want = search.trim().lowercase()
     val found = chats.filter { want.isEmpty() || it.title.lowercase().contains(want) }.sortedBy { isUnnamed(it.title) }
     var ask by remember { mutableStateOf<ChatItem?>(null) }
+    /** Sends the Page's title and address to a conversation, closes the sheet and says how it went. */
     fun sendTo(c: ChatItem) {
         val err = Node.sendText(c.key, pageMessage(title, link, Node.maxText(c.key)))
         onClose()
@@ -488,6 +490,7 @@ private fun PageThumb(title: String, addr: String, size: androidx.compose.ui.uni
     }
 }
 
+/** A favourite Page as a card; tap opens it, a long press shows its actions. */
 @Composable
 private fun FavCard(title: String, host: String, addr: String, onClick: () -> Unit) {
     val p = Palette.c
@@ -504,6 +507,7 @@ private fun FavCard(title: String, host: String, addr: String, onClick: () -> Un
     }
 }
 
+/** A row for a Page with picture, host line and star; tap opens it, a long press shows its actions. */
 @Composable
 private fun PageRow(title: String, sub: String, addr: String, last: Boolean, onClick: () -> Unit) {
     var actions by remember { mutableStateOf(false) }
@@ -643,15 +647,21 @@ private val PIC_LINE = Regex("""^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"(grey|dots|colou
 
 /** One block of a page, parsed from the markup. */
 internal sealed class Block {
+    /** A paragraph of a page, possibly centred. */
     data class Para(val text: String, val centre: Boolean = false) : Block()
+    /** A heading with its level. */
     data class Heading(val level: Int, val text: String, val centre: Boolean) : Block()
+    /** A list item. */
     data class Item(val text: String) : Block()
     /** Quote lines in a row; with a colour it is a callout box (`>!red …`). */
     data class Quote(val lines: List<String>, val colour: String?) : Block()
+    /** A code block. */
     data class Code(val text: String) : Block()
+    /** A picture with its caption, source, style and whether the style was forced. */
     data class Pic(val caption: String, val src: String, val style: String, val forced: Boolean) : Block()
     /** A pipe table; `aligns` is 0 left, 1 centre, 2 right per column. */
     data class Table(val head: List<String>?, val aligns: List<Int>, val rows: List<List<String>>) : Block()
+    /** A horizontal line. */
     data object Rule : Block()
 }
 
@@ -677,10 +687,12 @@ private val PAGE_COLOURS = mapOf(
     "purple" to PageColour(0xFF7A3DB0, 0xFFEBDCF7, 0xFFCDA2FF, 0xFF34234A),
     "grey" to PageColour(0xFF5F6B66, 0xFFE4E9E6, 0xFFA3AFA9, 0xFF2B3430),
 )
+/** The colours for a colour name ("gray" counts as grey), or null. */
 private fun pageColour(name: String?): PageColour? = PAGE_COLOURS[if (name == "gray") "grey" else name]
 
 /** Splits pipe-table lines into a header (when the second row is `|---|:--:|`), alignments and rows. */
 internal fun parseTable(lines: List<String>): Block.Table {
+    /** The cells of one pipe-table line, with `\ */
     fun cells(l: String): List<String> {
         var s = l.trim().removePrefix("|")
         if (s.endsWith("|") && !s.endsWith("\\|")) s = s.dropLast(1)
@@ -695,17 +707,19 @@ internal fun parseTable(lines: List<String>): Block.Table {
         rows = rows.drop(2)
     }
     val n = minOf(20, maxOf(head?.size ?: 0, rows.maxOfOrNull { it.size } ?: 0)).coerceAtLeast(1)
+    /** A row padded or cut to the table's number of columns. */
     fun fit(r: List<String>) = List(n) { r.getOrElse(it) { "" } }
     return Block.Table(head?.let(::fit), List(n) { aligns.getOrElse(it) { 0 } }, rows.map(::fit))
 }
 
-/** Splits markup into blocks (the same rules as the web client's renderMarkup). */
+/** Splits page markup into blocks; only the unused `Markup` renderer calls it (pages are drawn by `muParse`). */
 private fun parseMarkup(markup: String): List<Block> {
     val out = mutableListOf<Block>()
     val para = StringBuilder()
     var table: MutableList<String>? = null
     var quote: MutableList<String>? = null
     var quoteColour: String? = null
+    /** Ends the paragraph, table and quote being collected and adds them as blocks. */
     fun flush() {
         if (para.isNotEmpty()) { out += Block.Para(para.toString()); para.clear() }
         table?.let { out += parseTable(it); table = null }
@@ -755,7 +769,7 @@ private fun parseMarkup(markup: String): List<Block> {
     return out
 }
 
-/** The page's markup as Compose: headings, paragraphs, lists, quotes, callouts, tables, code, rules and pictures. */
+/** The older page renderer: draws the blocks of `parseMarkup`; nothing calls it now. */
 @Composable
 private fun Markup(markup: String, base: Pages.Url, version: Int) {
     // Read here too: a child given an unchanged-looking version may be skipped.
@@ -787,6 +801,7 @@ private fun Markup(markup: String, base: Pages.Url, version: Int) {
     }
 }
 
+/** Whether the theme's surface is dark. */
 @Composable
 private fun pageDark() = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
@@ -842,6 +857,10 @@ internal fun PageTable(t: Block.Table, base: Pages.Url, cell: (@Composable (Stri
     }
 }
 
+/**
+ * A code or ASCII art block: the font shrinks to fit the longest line, down to a minimum, then the block scrolls
+ * sideways.
+ */
 @Composable
 internal fun CodeBlock(t: String) {
     // ASCII art and tables keep their lines: the font shrinks so the longest
@@ -864,6 +883,10 @@ internal fun CodeBlock(t: String) {
 private val INLINE = Regex("""`([^`]+)`|\*\*(.+?)\*\*|~~(.+?)~~|\*([^*\s](?:[^*]*[^*\s])?)\*|\{(!?)([a-z]+):([^{}]+)\}|\[([^\]]+)\]\(([^)\s]+)\)""")
 private val LINK_OUT = Regex("^https?://", RegexOption.IGNORE_CASE)
 
+/**
+ * Appends a line of the older inline markup with styles and page links; nesting deeper than 4 is appended as plain
+ * text.
+ */
 private fun AnnotatedString.Builder.inline(text: String, base: Pages.Url, accent: Color, ink: Color, dark: Boolean, depth: Int = 0) {
     if (depth > 4) { append(text); return }
     var last = 0
@@ -920,6 +943,7 @@ private val PIC_CHOICES = listOf(
 
 /** The host's preview `~WxH:<24 chars>`: the picture's size and 4×3 colours. */
 private class Preview(val w: Int, val h: Int, val colours: List<Color>)
+/** Reads the preview hint `~WxH:` plus 24 characters into the size and 12 colours; null when there is no hint. */
 private fun preview(hint: String): Preview? {
     val m = Regex("""~(\d+)x(\d+):([A-Za-z0-9_-]{24})""").find(hint) ?: return null
     val a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
@@ -944,6 +968,7 @@ internal fun Picture(caption: String, src: String, style: String, base: Pages.Ur
     val pv = remember(words) { preview(words) }
     val choices = if (forced) emptyList() else PIC_CHOICES.filter { !(it.net && lora) }
     val all = listOf("first copy" to path) + choices.map { it.name to "${it.id}/$rel" }
+    /** The state of one copy of this picture. */
     fun pic(c: Pair<String, String>) = Pages.picture("${base.addr}/${c.second}")
     val got = all.mapNotNull { c -> (pic(c) as? Pages.Pic.Got)?.let { c to it } }.maxByOrNull { it.second.at }
     val busy = all.firstNotNullOfOrNull { c -> (pic(c) as? Pages.Pic.Busy)?.let { c to it } }

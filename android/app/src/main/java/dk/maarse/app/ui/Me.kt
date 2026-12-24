@@ -135,6 +135,7 @@ private fun shortText(m: Mode) = when (m) {
 private val SERVER_CHOICE = ModeChoice(Mode.SERVER, Icons.Outlined.Dns, "Server on this phone",
     "An old phone on Wi-Fi and a charger as a backbone node and post office. Stops when Wi-Fi or power goes.")
 
+/** A connection way as a choice card. */
 @Composable
 private fun ModeCard(c: ModeChoice, on: Boolean, onClick: () -> Unit) = ChoiceCard(c.icon, c.title, c.text, on, inset = false, onClick = onClick)
 
@@ -265,6 +266,7 @@ private fun PairComputer(address: String, key: String, advanced: Boolean, onAddr
     val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
     DisposableEffect(Unit) { Pairing.start(ctx); onDispose { Pairing.stop() } }
     val paired = key.contains('.') && address.isNotBlank()
+    /** Enrolls this phone with the computer using the six-digit code and shows how it went. */
     fun link(host: String, c: String) {
         busy = true; message = null
         Pairing.enroll(host, c, android.os.Build.MODEL ?: "Phone") { r ->
@@ -321,6 +323,7 @@ private fun PairComputer(address: String, key: String, advanced: Boolean, onAddr
     }
 }
 
+/** The bottom sheet with the connection choices. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConnectionSheet(onDismiss: () -> Unit) {
@@ -339,6 +342,7 @@ fun ConnectionSheet(onDismiss: () -> Unit) {
 object SettingsView {
     var advanced by mutableStateOf(Node.prefs.settingsAdvanced)
         private set
+    /** Chooses the Simple or Advanced view and saves it. */
     fun set(v: Boolean) { advanced = v; Node.prefs.settingsAdvanced = v }
 }
 
@@ -438,6 +442,7 @@ private fun RepeaterSheet(onNode: () -> Unit, nodes: List<Node.McNode>, onDismis
     }
 }
 
+/** The content of one page under You and Settings, chosen by [p]. */
 @Composable
 fun MePageContent(p: MePage, onNet: (NetPage) -> Unit = {}, onConnect: () -> Unit = {}, onRepeaterNode: () -> Unit = {}, onWelcome: () -> Unit = {}, onBack: () -> Unit = {}, go: (MePage) -> Unit = {}) {
     val conn by Node.conn.collectAsState()
@@ -531,11 +536,12 @@ private fun sendNameWhenReady(name: String) {
     }
 }
 
-/** Three short steps: welcome, what to call you, how this phone connects (the recommended choice is chosen). */
+/** The first three steps of the first start: welcome and language, what to call you, and how this phone connects. */
 @Composable
 fun Welcome(nav: Nav) {
     var step by remember { mutableIntStateOf(0) }
     var name by remember { mutableStateOf("") }
+    /** Marks the first start as done and goes to the home tab. */
     fun finish() {
         Node.prefs.onboarded = true
         nav.home()
@@ -587,6 +593,9 @@ fun Welcome(nav: Nav) {
 /** The steps of the first start: welcome, name, how, account, statistics, radio, protect the radio. */
 private const val WELCOME_STEPS = 7
 
+/**
+ * The first-start account step: waits for the node, asks for a name if it has none, then creates or links the account.
+ */
 @Composable
 fun WelcomeAccount(nav: Nav) {
     val me by Node.me.collectAsState()
@@ -681,7 +690,10 @@ private fun WelcomeProtect(nav: Nav) {
     }
 }
 
-/** Last step of the first start: is there a radio? Yes opens the radio guide (over Bluetooth); not now goes to the chats. */
+/**
+ * Asks whether there is a radio: yes uses it as this phone's LoRa modem and goes on to protect it (Bluetooth only);
+ * not now opens the app.
+ */
 @Composable
 fun WelcomeRadio(nav: Nav) {
     val ctx = LocalContext.current

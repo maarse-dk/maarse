@@ -39,7 +39,7 @@ val Green = Color(0xFF256B43)
 val Amber = Color(0xFFB7791F)
 val Red = Color(0xFFC0392B)
 
-/** Always-visible line: how we are connected, and what the node is doing. */
+/** A line with how we are connected and what the node is doing; nothing calls it now. */
 @Composable
 fun StatusStrip() {
     val c by Node.conn.collectAsState()
@@ -65,6 +65,7 @@ fun StatusStrip() {
     }
 }
 
+/** The day of a date as yyyyMMdd, to compare two days. */
 private fun day(d: Date) = SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(d)
 
 /** The day it is now. A state, so that lists that show times are drawn again once the date has changed. */
@@ -73,6 +74,7 @@ private val today = mutableStateOf(day(Date()))
 /** Called when the app comes back to the screen. */
 fun refreshDay() { today.value = day(Date()) }
 
+/** The time of [ms] as text: HH:mm today, else day, month and time. */
 fun time(ms: Long): String {
     val d = Date(ms)
     val today = today.value == day(d)
@@ -106,6 +108,10 @@ fun statusText(s: String, channel: Boolean = false, sentAt: Long = 0, group: Boo
 fun readableTone(c: Color?): Color? =
     if (c == null) null else if (androidx.compose.foundation.isSystemInDarkTheme()) androidx.compose.ui.graphics.lerp(c, Color.White, 0.5f) else c
 
+/**
+ * A card for one official alert: status, event, severity, text, who sent it and how it was verified; grey once ended,
+ * cancelled or replaced.
+ */
 @Composable
 fun AlertCard(a: Ev.Alert, onHide: (() -> Unit)? = null) {
     val over = Node.alertCancelledOrUpdated(a)
@@ -142,7 +148,7 @@ fun AlertCard(a: Ev.Alert, onHide: (() -> Unit)? = null) {
     }
 }
 
-/** Live alerts on top of every screen until hidden. */
+/** At most the three newest loud alerts not yet hidden, each as a card with Hide; nothing calls it now. */
 @Composable
 fun AlertBar() {
     val list by Node.alerts.collectAsState()
@@ -151,9 +157,11 @@ fun AlertBar() {
     Column { live.forEach { a -> AlertCard(a) { Node.dismissAlert(a) } } }
 }
 
+/** A group title under its older name. */
 @Composable
 fun SectionTitle(t: String) = GroupTitle(t)
 
+/** One line of explanation in the small grey style, inset like the rows. */
 @Composable
 fun Hint(t: String) {
     Text(t, style = Type.rowSub, color = Palette.c.textSub, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))

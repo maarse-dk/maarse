@@ -58,6 +58,7 @@ private val STAT_NAMES: Map<Int, Pair<String, (Int) -> String>> = mapOf(
     126 to ("Firmware slots" to Int::toString),
 )
 
+/** Seconds as "h min" from one hour up, else "min s". */
 private fun duration(v: Int): String { val h = v / 3600; val m = v % 3600 / 60; return if (h > 0) "$h h $m min" else "$m min ${v % 60} s" }
 
 private val PRESETS = listOf(
@@ -213,13 +214,19 @@ internal fun AskState(asked: Long?, idle: String, waiting: String) {
     else Text(dk.maarse.app.tr(waiting) + " (" + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(asked)) + ")", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
 }
 
+/** The name of the node whose address starts with the neighbour's prefix, else the prefix. */
 private fun neighbourWho(n: Neighbor): String = Node.nodes.value.entries.firstOrNull { it.key.startsWith(n.prefix) }?.key?.let { friendlyName(Node.label(it)) } ?: n.prefix
 
+/** A neighbour's signal, how long ago it was heard and the packet count, as one line. */
 private fun neighbourLine(n: Neighbor): String {
     val ago = when { n.ageS < 60 -> tr("{0} s ago", n.ageS); n.ageS < 3600 -> tr("{0} min ago", n.ageS / 60); else -> tr("{0} h ago", n.ageS / 3600) }
     return "SNR ${if (n.snr > 0) "+" else ""}${n.snr} dB" + (if (n.rssi != 0) " · ${n.rssi} dBm" else "") + " · $ago · " + plural(n.count, "packet")
 }
 
+/**
+ * The radio tab of a repeater: its settings, a sheet to edit them and a confirmation before they are tried on the
+ * node.
+ */
 @Composable
 private fun RadioPart(addr: String) {
     val radio by RemoteAdmin.radio.collectAsState()

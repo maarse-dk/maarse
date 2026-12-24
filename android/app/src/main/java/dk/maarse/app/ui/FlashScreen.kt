@@ -62,6 +62,10 @@ fun FlashSection(onClose: () -> Unit) {
     LaunchedEffect(Unit) { FirmwareLibrary.refresh(ctx) }
     LaunchedEffect(state.done) { if (state.done) erase = false }
 
+    /**
+     * Reads the person's own firmware file, if one was chosen, and starts writing the board; an unreadable file is
+     * only flagged.
+     */
     fun install() {
         val uri = own
         val bytes = uri?.let { runCatching { ctx.contentResolver.openInputStream(it)!!.use { s -> s.readBytes() } }.getOrNull() }
@@ -189,6 +193,7 @@ private fun boardSub(b: FlashBoard): String? = when {
     else -> null
 }
 
+/** A centred text button at least 48 dp high. */
 @Composable
 private fun Quiet(text: String, onClick: () -> Unit) {
     androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
@@ -196,6 +201,10 @@ private fun Quiet(text: String, onClick: () -> Unit) {
     }
 }
 
+/**
+ * The "Without internet" group: the switch that keeps the newest firmware on this phone, what is kept, and a button to
+ * look again.
+ */
 @Composable
 internal fun FirmwareKept() {
     val ctx = LocalContext.current
