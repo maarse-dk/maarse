@@ -4810,7 +4810,8 @@ function onEvent(ev) {
       else if (ev.ok) {
         const buf = new Uint8Array(m.size);
         for (const [o, d] of m.parts) buf.set(d, o);
-        m.url = URL.createObjectURL(new Blob([buf], { type: m.mime || "application/octet-stream" }));
+        m.mime = safeFileType(m.mime);
+        m.url = URL.createObjectURL(new Blob([buf], { type: m.mime }));
         m.text = m.mime?.startsWith("image/") ? "" : `${m.name} (${Math.ceil(m.size / 1024)} KB)`;
         if (m.mime === VOICE_MIME) { m.text = "Voice message – decoding…"; voiceReceived(m); }
         if (m.xpDivert) xpRecordingReceived(m, buf);
@@ -6477,8 +6478,10 @@ Compress the picture to 8 KB and send it over LoRa now?`)) {
   const req = state.nextReq++ & 0xffff;
   // A spectrum recording is recognised by its MIME type on the other side, whatever the browser says.
   if (/\.msr$/i.test(name) && blob.type !== XP_MSR_MIME) blob = new Blob([blob], { type: XP_MSR_MIME });
-  const m = { mine: true, name, mime: blob.type, url: URL.createObjectURL(blob), progress: 0,
-              text: blob.type.startsWith("image/") ? "" : `${name} (${Math.ceil(data.length / 1024)} KB)`,
+  // Our own copy gets the same limit as a received file: it may be a file somebody else gave us.
+  const shownType = safeFileType(blob.type);
+  const m = { mine: true, name, mime: shownType, url: URL.createObjectURL(new Blob([data], { type: shownType })), progress: 0,
+              text: shownType.startsWith("image/") ? "" : `${name} (${Math.ceil(data.length / 1024)} KB)`,
               time: now(), status: "preparing…", kind: "file" };
   if (voice) { m.voice = true; m.url = voice.voiceUrl; m.text = `Voice message, ${voice.secs} s (${data.length} bytes)`; }
   state.pending.set(req, m);
@@ -14224,7 +14227,8 @@ async function pageDone(ev, m) {
     for (const [o, d] of m.parts) buf.set(d, o);
     if (!ev.ok) pages.pics.set(m.key, { error: ev.text });
     else if (m.mime === PAGE_MIME) pages.pics.set(m.key, { error: "missing on the device" });
-    else pages.pics.set(m.key, { url: URL.createObjectURL(new Blob([buf], { type: m.mime })), size: m.size, mime: m.mime, at: Date.now() });
+    else if (!safeFileType(m.mime).startsWith("image/")) pages.pics.set(m.key, { error: "not a picture that can be shown" });
+    else pages.pics.set(m.key, { url: URL.createObjectURL(new Blob([buf], { type: safeFileType(m.mime) })), size: m.size, mime: safeFileType(m.mime), at: Date.now() });
     nextPicture();
     if (state.view === "pages") renderChat();
     return;
@@ -19427,6 +19431,17 @@ function histMsg(ev) {
   else { m.hops = ev.hops; m.region = ev.region; if (ev.st === 6) { m.unproven = true; m.proofId = ev.msgId; } }
   return m;
 }
+// The types a file may keep on this page: pictures, sound and video that the browser shows without running
+// anything, and our own voice and spectrum formats.
+const SAFE_FILE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/avif", "image/heic",
+  "audio/wav", "audio/x-wav", "audio/mpeg", "audio/ogg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/webm", "audio/flac", "audio/x-codec2",
+  "video/mp4", "video/webm", "video/ogg", "video/quicktime", "application/x-maarse-msr"]);
+// The type to give a file's blob URL. The sender chooses the type, and a blob URL has this page's origin, so
+// script in an HTML or SVG file could read the access key: everything not listed is a plain download.
+function safeFileType(mime) {
+  const type = String(mime || "").toLowerCase();
+  return SAFE_FILE_TYPES.has(type) ? type : "application/octet-stream";
+}
 // A received file that the host still has: shown as a picture or a download link, like one that came in live.
 async function histFileLoad(m, convHex) {
   if (!m.name || /^_.*\//.test(m.name)) return; // page files belong to Pages
@@ -19435,7 +19450,8 @@ async function histFileLoad(m, convHex) {
     const q = `conv=${convHex}&name=${encodeURIComponent(m.name)}&mime=${encodeURIComponent(m.mime || "")}`;
     const r = await fetch(`${base}/api/files/received?${q}`, { headers, cache: "no-store" });
     if (!r.ok) return; // the host does not have it (any more): the line about the history stays
-    m.url = URL.createObjectURL(await r.blob());
+    m.mime = safeFileType(m.mime);
+    m.url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: m.mime }));
     m.text = m.mime?.startsWith("image/") ? "" : `${m.name} (${Math.ceil(m.size / 1024)} KB)`;
     renderChat();
   } catch {}
