@@ -255,7 +255,7 @@ firmware/common/src/node.rs	FwNode::next_deadline	1	function	dab71235b99f	4e21ac
 firmware/common/src/node.rs	FwNode::no_copy_left	1	function	472af536f79d	cc8a4e4ab80d	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::note_chain	1	function	81fa4ce76b1d	ed33a8b8aba0	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::offer_deposit	1	function	cbf384a188cd	793de249bfef	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::on_control	1	function	aa23f2c6d86a	e48cd7b92240	read	reader-relay		comment
+firmware/common/src/node.rs	FwNode::on_control	1	function	aa23f2c6d86a	e48cd7b92240	checked	reader-relay	sonnet-second-reader-c693	comment
 firmware/common/src/node.rs	FwNode::on_data	1	function	f8194c5e5a39	c81e06060d8b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_deliver	1	function	6336b62f72d6	0a0ba8a1823e	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_deliver_in	1	function	0940894ec4c3	4abc23e6c1e7	checked	fwc-A	checker-fwT	comment
@@ -540,7 +540,7 @@ firmware/common/src/node/sensor.rs	FwNode::sensor_calib	1	function	187927af19a5	
 firmware/common/src/node/sensor.rs	FwNode::sensor_command	1	function	b6af1299f5ea	44a81a74f126	checked	reader-fix1	checker-fix1	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_drive_outputs	1	function	2c6664e57c4d	e9221b4c5fd8	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_emit	1	function	6025be303e18	cd04edcedd75	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/sensor.rs	FwNode::sensor_exec	1	function	8fc824205152	5d97fd0381d3	read	reader-relay		comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_exec	1	function	8fc824205152	5d97fd0381d3	checked	reader-relay	sonnet-second-reader-c693	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_finish	1	function	36f19ea93679	b3b2a5b79cfb	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_in_flight	1	function	4213e8afba5d	a60bbe721d02	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	FwNode::sensor_load	1	function	3633e42515bc	40f4b5e05cbb	checked	fwc-C	checker-fwV	comment
@@ -611,7 +611,7 @@ firmware/common/src/node/sensor.rs	impl Owner	1	type	6d3509d24db5	6f603a83551e	c
 firmware/common/src/node/sensor.rs	impl Sensor	1	type	e889659245b0	0722fc661512	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	mono_s	1	function	8ab266da1100	a0cc31832e4e	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	out_until	1	function	5a15cce3a624	00ae332625c7	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/sensor.rs	owner_only	1	function	2c6f6c33136b	7f164a5d72b2	read	reader-relay		commit:f4e19ff
+firmware/common/src/node/sensor.rs	owner_only	1	function	2c6f6c33136b	7f164a5d72b2	checked	reader-relay	sonnet-second-reader-c693	commit:f4e19ff
 firmware/common/src/node/sensor.rs	significant	1	function	e398dcc8e49e	247c04557cb9	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node/sensor.rs	slot	1	function	5823eea7463d	3c9ad558cf61	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	tests	1	module	cd76c327d46d	0abdc17b274e	read	fwc-C		not needed	Tests of the sensor cycle helpers
