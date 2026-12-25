@@ -706,6 +706,8 @@ pub struct Engine {
     forgot: Vec<bool>,
     relearned: Vec<HashSet<u32>>,
     held: Vec<Vec<usize>>,
+    /// Answers people are going to write: (when, from, to).
+    replies_due: Vec<(u64, usize, usize)>,
     /// Announce schedule as in the firmware: after a start every 15 min until
     /// a repeater or anchor is heard (`settled`), then every `announce_s`.
     /// `next_ann` is the one valid scheduled announce per node.
@@ -1050,6 +1052,7 @@ impl Engine {
             forgot: Vec::new(),
             relearned: Vec::new(),
             held: Vec::new(),
+            replies_due: Vec::new(),
             settled: Vec::new(),
             asleep: Vec::new(),
             sleepy: Vec::new(),
@@ -2039,6 +2042,13 @@ impl Engine {
                     let from = self.msgs[i].from;
                     if self.knows(node, from) {
                         self.msgs[i].shown_ms = Some(self.now);
+                        // The app opened it: the router learns the way back.
+                        let sender = self.nodes[from].router.addr;
+                        self.nodes[node].router.learn_sender(sender, id);
+                        if self.sc.reply_share > 0.0 && self.nodes[node].kind.is_user() && self.rng.gen_bool(self.sc.reply_share.min(1.0)) {
+                            let at = self.now + self.rng.gen_range(10_000..60_000);
+                            self.replies_due.push((at, node, from));
+                        }
                         self.pin(node, from);
                     } else if self.sc.features.hold_unknown {
                         self.held[node].push(i);
@@ -2353,6 +2363,12 @@ impl Engine {
         }
         let users = self.users();
         let k = day_factor(tr.day_start_h, t);
+        while let Some(i) = self.replies_due.iter().position(|r| r.0 <= self.now) {
+            let (_, from, to) = self.replies_due.swap_remove(i);
+            if self.nodes[from].alive() {
+                self.send_message(from, to);
+            }
+        }
         if users.len() >= 2 {
             for _ in 0..self.poisson_count(tr.direct_per_min * k / 60.0) {
                 let from = users[self.rng.gen_range(0..users.len())];

@@ -2580,6 +2580,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                     self.remember(rid, proof, o.format != Format::Ratchet);
                     self.guard.opened(o.from);
                     self.mailkeys.want(o.from);
+                    // It came with a path request: that trail is the way back.
+                    self.router.learn_sender(o.from, rid);
                     self.acknowledge(rid, proof);
                     // Mail from a post office: a bundle, or a form only a
                     // post office delivers (the weekly key, or a static

@@ -31,6 +31,8 @@ const PEER_LEN: usize = 16 + 35;
 pub const STORED_LEN: usize = 1 + INBOX_STATE_LEN + 1 + PEERS * PEER_LEN;
 /// Weeks of keys kept back after the current one.
 const KEEP_WEEKS: u16 = 2;
+/// How often a week's key may be deleted on time heard from neighbours.
+const ONE_WEEK: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// A message may name a week at most this far after the chain we hold.
 const MAX_AHEAD: u16 = 8;
 /// Wait between tries to store a chain whose old weeks were deleted.
@@ -59,6 +61,8 @@ pub(super) struct MailKeys {
     due: heapless::Vec<Address, 4>,
     /// Old weeks were deleted but flash still holds them: try again then.
     unsaved: Option<Instant>,
+    /// When weeks were last deleted on time heard from neighbours.
+    advanced: Option<Instant>,
 }
 
 impl MailKeys {
@@ -150,6 +154,23 @@ impl MailKeys {
 }
 
 #[cfg(test)]
+impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
+    /// Gives the node a chain of weekly keys that starts `behind` weeks ago,
+    /// with the time heard from a neighbour, runs a step and says which week the
+    /// chain starts at then, counted from the old start.
+    pub(super) fn test_weeks_deleted(&mut self, behind: u16) -> u16 {
+        const NOW_S: u32 = 1_800_000_000;
+        self.router.clock.set(NOW_S, super::now_ms(), 2);
+        let start = pc::week_of(NOW_S) - behind;
+        self.mailkeys.chain = Some(InboxChain::new(&mut self.rng, 1, start));
+        self.mailkeys.advanced = None;
+        self.mailkey_step();
+        self.mailkey_step();
+        self.mailkeys.chain.as_ref().map_or(0, |c| c.week - start)
+    }
+}
+
+#[cfg(test)]
 impl MailKeys {
     pub(super) fn key_for_test(&self, peer: &Address) -> Option<InboxPublic> {
         self.peers.iter().find(|e| e.0 == *peer).map(|e| e.1)
@@ -171,10 +192,20 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     /// Periodic: delete old weeks and send our key to those who need it.
     pub(super) fn mailkey_step(&mut self) {
         let Some(week) = self.mail_week() else { return };
-        let keep_from = week.saturating_sub(KEEP_WEEKS);
+        let mut keep_from = week.saturating_sub(KEEP_WEEKS);
+        // Time heard from neighbours is not signed, and a deleted key cannot be
+        // made again: on such time one week goes per week, however far the
+        // clock says we are. Time set by a phone or PC counts in full.
+        let heard_time = self.boot_unix.is_none();
+        let waiting = heard_time && self.mailkeys.advanced.is_some_and(|t| t.elapsed() < ONE_WEEK);
         if let Some(c) = &self.mailkeys.chain
             && c.week < keep_from
+            && !waiting
         {
+            if heard_time {
+                keep_from = c.week + 1;
+                self.mailkeys.advanced = Some(Instant::now());
+            }
             self.mailkeys.chain = c.at(keep_from);
             self.mailkeys.unsaved = Some(Instant::now());
         }

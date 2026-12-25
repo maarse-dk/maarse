@@ -2683,6 +2683,8 @@ impl Node {
                 }
                 // Opened: now the sender may hear that it arrived.
                 let proof = self.proof_to(&o.from, &payload);
+                // It came with a path request: that trail is the way back.
+                self.router.learn_sender(o.from, rid);
                 self.acknowledge(rid, proof);
                 // Mail from a post office: tell the sender it arrived. A
                 // message too long for a bundle comes as ordinary data.

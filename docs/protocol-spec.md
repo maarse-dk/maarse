@@ -525,6 +525,13 @@ in `RING_RETRY_MS` = 10 s, the full search follows. "Heard" comes from
 announces and hellos and counts for `HEARD_WINDOW_MS` = 13 h, or 10 minutes for
 a node that said it moves; 64 entries, the farthest dropped first.
 
+**The way back** (since 0.9.54). When the message in a path request is opened,
+the target takes the reversed trail as its route to the sender, so the answer
+needs no search. Only if no anchor cut the trail, its last hop was not weak,
+neither end moves and no route is known. An answer on such a route that is not
+acknowledged within 3 s + 3 s per hop is followed by an ordinary search, which
+does not count as one of the two resends.
+
 ### 5.3 Floods
 
 A forwarder that hears the target itself passes a path request on after a
@@ -649,6 +656,13 @@ the same answer. A message the recipient cannot open is not acknowledged and
 gets no path reply, also for senders without proofs; a message from a sender
 whose key is unknown gets a plain acknowledgement, and the proof when it has
 been opened.
+
+Since 0.9.54 a `PathResponse` that lacks the expected proof does not close the
+search: its route is used, but a later reply to the same token that carries the
+proof still counts and replaces it (4 such requests remembered). An anchor,
+which cannot check proofs, passes back up to two different acknowledgements
+for a message it forwarded, so that a forged first one does not stop the real
+one.
 
 Mixed networks: an anchor from before proofs drops the bytes after the path in
 a reply; the sender then sends the message once more along the route and gets
@@ -1483,7 +1497,10 @@ delivered days later may fall outside the skipped-key window). Two forms:
     only while it knows the time (section on time in hellos). The time in
     hellos is not authenticated (a jump over 10 minutes needs two neighbours
     that agree), and a clock far ahead makes a radio delete old weeks early:
-    mail waiting for those weeks can then not be opened.
+    mail waiting for those weeks can then not be opened. Since 0.9.54 a radio
+    on such heard time (no phone or PC has set it) deletes at most one week of
+    keys per week it runs; one that was off for long keeps its older keys until
+    a client sets the time.
 * **Static seal** (everything else: the recipient has not told us a key, the
   key is older than a week, the message is too long for the inbox format, or
   one side runs an older version): no forward secrecy against a later

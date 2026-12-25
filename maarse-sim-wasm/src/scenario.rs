@@ -235,6 +235,8 @@ pub struct Scenario {
     pub request_fwd_permille: u16,
     /// Wait before a path request is repeated (s), all nodes; 0 = the default.
     pub path_retry_s: u32,
+    /// Share of shown messages the recipient answers 10-60 s later (0 = traffic goes one way only).
+    pub reply_share: f64,
     /// Record the event trace (needed for follow / reach / animation).
     #[serde(default = "yes")]
     pub trace: bool,
@@ -313,6 +315,7 @@ impl Default for Scenario {
             dm_overhead: 0,
             request_fwd_permille: 0,
             path_retry_s: 0,
+            reply_share: 0.0,
             trace: true,
         }
     }

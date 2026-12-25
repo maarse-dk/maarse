@@ -1265,6 +1265,12 @@ fn a_report_that_is_still_tried_is_not_sent_again_as_a_new_message() {
 }
 
 #[test]
+fn time_heard_from_neighbours_deletes_one_week_of_mail_keys_at_a_time() {
+    let _alone = alone();
+    assert_eq!(node().test_weeks_deleted(30), 1);
+}
+
+#[test]
 fn the_wait_between_offers_to_a_post_office_doubles_up_to_an_hour() {
     let minutes: Vec<u64> = (0..7).map(|n| deposit_wait(n).as_secs() / 60).collect();
     assert_eq!(minutes, [3, 6, 12, 24, 48, 60, 60]);

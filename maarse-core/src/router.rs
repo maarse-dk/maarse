@@ -335,6 +335,14 @@ const NO_STOP_MARK: [u8; 2] = *b"NQ";
 pub const HEARD_WINDOW_MS: u64 = 13 * 60 * 60 * 1000;
 /// The same for a node that said it moves.
 pub const HEARD_MOBILE_MS: u64 = 10 * 60 * 1000;
+/// Requests answered without proof that we still listen for.
+const MAX_UNPROVEN: usize = 4;
+/// Routes remembered as guessed.
+const MAX_GUESSES: usize = 16;
+/// How long an answer is awaited on a guessed route before the search: a base
+/// and so much per hop (ms), never longer than the usual wait.
+const GUESS_WAIT_MS: u64 = 3_000;
+const GUESS_HOP_MS: u64 = 3_000;
 /// Reply tokens remembered as answered.
 const MAX_ANSWERED: usize = 16;
 /// Next hops we remember as dead (see "Local repair").
@@ -530,6 +538,12 @@ struct PendingReply {
     reply_at_ms: u64,
     /// The message in the request that the app must open before the reply.
     message: Option<u64>,
+    /// The ID of the message in the request (0 = none).
+    data_id: u64,
+    /// Who sent it, once the app has opened it (see `Router::learn_sender`).
+    sender: Option<Address>,
+    /// The best trail starts at the requester: no anchor cut it.
+    whole: bool,
 }
 
 /// A leg an anchor remembers: replies to `key` (reply token or
@@ -547,6 +561,9 @@ struct Anchored {
     /// No further acknowledgement is passed back (until a copy of the message is
     /// forwarded again): one went back, or none came in time.
     done: bool,
+    /// The packet ID of the first acknowledgement passed back. The anchor cannot
+    /// check a proof, so one more, different one may follow.
+    first_ack: Option<u64>,
     /// Copies of the message we have forwarded again (see `ANCHOR_REPEATS`).
     repeats: u8,
 }
@@ -575,6 +592,9 @@ struct AwaitAck {
     /// Counts as delivered only with this (see [`Router::expect_proof`]).
     proof: Option<Proof>,
     pace: Pace,
+    /// Sent on a route learned from the recipient's own message and not yet
+    /// used: its number of hops.
+    guess: Option<u8>,
 }
 
 /// How a message came (or, for ours, how its acknowledgement did).
@@ -790,6 +810,9 @@ pub struct Router<const R: usize, const D: usize> {
     /// Reply tokens of path requests we have heard answered: copies of those
     /// requests are no longer forwarded.
     answered: heapless::Vec<Address, MAX_ANSWERED>,
+    /// Requests whose reply lacked the expected proof: (reply token, message
+    /// ID, target).
+    unproven: heapless::Vec<(Address, u64, Address), MAX_UNPROVEN>,
     /// Tidsslot for flood-ventetid (ms).
     pub slot_ms: u32,
     /// Wait for the implicit per-hop acknowledgement (ms).
@@ -941,6 +964,8 @@ pub struct Router<const R: usize, const D: usize> {
     /// search is used only for a target heard within the ring, the way AODV
     /// starts from the last known hop count.
     heard_hops: heapless::Vec<(Address, u8, u64), 64>,
+    /// Destinations whose route is a guess: the trail their message came with.
+    guesses: heapless::Vec<Address, MAX_GUESSES>,
     /// An anchor drops its route to a target when a message it forwarded
     /// there was not acknowledged (the target moved or went away).
     pub drop_unacked_routes: bool,
@@ -978,6 +1003,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.replies.clear();
         self.flood_pending.clear();
         self.answered.clear();
+        self.unproven.clear();
+        self.guesses.clear();
         self.traces.clear();
     }
 
@@ -1009,6 +1036,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
             replies: heapless::Vec::new(),
             flood_pending: heapless::Vec::new(),
             answered: heapless::Vec::new(),
+            unproven: heapless::Vec::new(),
             slot_ms: DEFAULT_SLOT_MS,
             hop_timeout_ms: DEFAULT_HOP_TIMEOUT_MS,
             suppress_after: 1,
@@ -1068,6 +1096,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
             request_fwd_permille: REQUEST_FWD_PERMILLE,
             weak_hop_penalty: false,
             heard_hops: heapless::Vec::new(),
+            guesses: heapless::Vec::new(),
             drop_unacked_routes: false,
             load_control: false,
             hold_direct: false,
@@ -2126,7 +2155,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         let fwd = self.forwards.iter().map(|f| f.deadline_ms);
         let req = self.pending.iter().map(|p| p.retry_at_ms);
         let t = self.ack_timeout_ms as u64;
-        let ack = self.awaiting.iter().filter(|a| a.pace != Pace::HELD).map(|a| a.sent_ms + t);
+        let ack = self.awaiting.iter().filter(|a| a.pace != Pace::HELD).map(|a| a.sent_ms + guess_wait(a.guess, t));
         let rep = self.replies.iter().map(|r| r.reply_at_ms);
         let carry = (!self.carried.is_empty() || !self.carry_done.is_empty()).then_some(self.next_carry_ms);
         let hello = self.hello.then(|| if self.is_quiet() { self.quiet_deadline() } else { self.hello_at_ms });
@@ -2170,6 +2199,11 @@ impl<const R: usize, const D: usize> Router<R, D> {
             if let Some(p) = proof {
                 let _ = payload.extend_from_slice(&p);
             }
+            if let Some(sender) = r.sender
+                && r.whole && r.best_snr >= self.weak_snr_db
+            {
+                self.guess_route(sender, reversed(&r.best), now_ms);
+            }
             let header = Header::new(PacketType::PathResponse, r.token).with_path(reversed(&r.best));
             self.emit_routed(&header, &payload, 0, now_ms, &mut out);
         }
@@ -2178,7 +2212,26 @@ impl<const R: usize, const D: usize> Router<R, D> {
         let timeout = self.ack_timeout_ms as u64;
         let mut i = 0;
         while i < self.awaiting.len() {
-            if self.awaiting[i].pace == Pace::HELD || self.awaiting[i].sent_ms + timeout > now_ms {
+            if self.awaiting[i].pace == Pace::HELD || self.awaiting[i].sent_ms + guess_wait(self.awaiting[i].guess, timeout) > now_ms {
+                i += 1;
+                continue;
+            }
+            if self.awaiting[i].guess.take().is_some() {
+                // The guessed route failed: search as for a first send. It does
+                // not count as one of the resends.
+                let a = &mut self.awaiting[i];
+                a.sent_ms = now_ms;
+                let (ptype, dest, payload, msg_id) = (a.ptype, a.dest, a.payload.clone(), a.msg_id);
+                self.guesses.retain(|g| *g != dest);
+                self.routes.remove(&dest);
+                let mut token = [0u8; 16];
+                token[..8].copy_from_slice(&(msg_id ^ now_ms.rotate_left(17)).to_le_bytes());
+                token[8] = E2E_RETRIES + 1;
+                if let Ok((_, more)) = self.send_stamped(ptype, dest, &payload, token, now_ms) {
+                    for m in more {
+                        let _ = out.push(m);
+                    }
+                }
                 i += 1;
                 continue;
             }
@@ -2363,7 +2416,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
             let i = self.awaiting.iter().position(|a| a.pace == Pace::OFF).unwrap_or(0);
             self.stop_awaiting(i);
         }
-        let _ = self.awaiting.push(AwaitAck { msg_id, ptype, dest, payload, sent_ms: now_ms, tries: 0, proof, pace });
+        let _ = self.awaiting.push(AwaitAck { msg_id, ptype, dest, payload, sent_ms: now_ms, tries: 0, proof, pace, guess: None });
     }
 
     /// When may the waiting paced message `awaiting[i]` be sent? `None`:
@@ -3539,6 +3592,11 @@ impl<const R: usize, const D: usize> Router<R, D> {
             let payload = Buf::from_slice(payload).unwrap_or_default();
             self.await_new(msg_id, ptype, dest, payload, now_ms, Pace::OFF);
         }
+        if self.guesses.contains(&dest)
+            && let Some(a) = self.awaiting.iter_mut().find(|a| a.msg_id == msg_id)
+        {
+            a.guess = Some(path.len() as u8);
+        }
         let header = Header::new(ptype, dest).with_path(path);
         self.emit_routed(&header, payload, 0, now_ms, out);
     }
@@ -3680,6 +3738,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         let (mine, theirs) = if self.weak_hop_penalty { (pkt.header.hops as usize, r.best_hops as usize) } else { (path.len(), r.best.len()) };
         if score(snr_db, mine) < score(r.best_snr, theirs) {
             r.best_hops = pkt.header.hops;
+            r.whole = pkt.header.hops as usize == path.len();
             r.best = path;
             r.best_snr = snr_db;
         }
@@ -3730,6 +3789,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
             if self.replies.is_full() {
                 self.replies.remove(0);
             }
+            let data = &stamp::strip(PacketType::PathRequest, pkt.payload)[16..];
+            let data_id = if data.is_empty() { 0 } else { packet_id(PacketType::Data, &self.addr, data) };
+            let trail_len = record.len();
             let clear = h.hops == 0 && record.is_empty() && snr_db >= self.weak_snr_db;
             let slots = if clear { CLEAR_REPLY_SLOTS } else { RESPONSE_WAIT_SLOTS };
             let _ = self.replies.push(PendingReply {
@@ -3738,6 +3800,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
                 best_snr: snr_db,
                 best_hops: h.hops,
                 reply_at_ms: now_ms + (slots * self.slot_ms) as u64,
+                data_id,
+                sender: None,
+                whole: h.hops as usize == trail_len,
                 message,
             });
             return;
@@ -3907,7 +3972,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
                     .iter()
                     .position(|p| p.token == h.dest || p.old_tokens.iter().any(|t| t.0 == h.dest))
                 else {
-                    self.anchor_path_response(pkt, id, now_ms, out);
+                    if !self.proven_reply(pkt, id, now_ms, out) {
+                        self.anchor_path_response(pkt, id, now_ms, out);
+                    }
                     return;
                 };
                 if !self.dedup.insert(id) {
@@ -3922,22 +3989,18 @@ impl<const R: usize, const D: usize> Router<R, D> {
                     if req.token == h.dest { req.carries } else { req.old_tokens.contains(&(h.dest, true)) }
                 });
                 // Without the expected proof the message stays queued and goes
-                // along the route just learned.
-                if let Some(msg_id) = carried
-                    && self.proven(msg_id, pkt.payload.get(1 + 2 * forward.len()..).unwrap_or_default())
-                {
-                    if let Some(a) = self.awaiting.iter().find(|a| a.msg_id == msg_id) {
-                        let (dest, tries) = (a.dest, a.tries);
-                        self.note_acked(&dest, tries);
+                // along the route just learned. Anyone can send such a reply, so
+                // one that carries the proof is still listened for.
+                let rest = pkt.payload.get(1 + 2 * forward.len()..).unwrap_or_default();
+                if let Some(msg_id) = carried {
+                    if self.proven(msg_id, rest) {
+                        self.request_delivered(msg_id, req.target, rest, now_ms, out);
+                    } else {
+                        if self.unproven.is_full() {
+                            self.unproven.remove(0);
+                        }
+                        let _ = self.unproven.push((h.dest, msg_id, req.target));
                     }
-                    self.awaiting.retain(|a| a.msg_id != msg_id);
-                    // The message arrived with the request: remove it from the queue.
-                    let target = req.target;
-                    self.queue
-                        .retain(|q| packet_id(q.ptype, &target, &q.payload) != msg_id);
-                    self.delivered(msg_id);
-                    let _ = out.push(Action::Acked { msg_id });
-                    self.carry_delivered_notice(msg_id, false, pkt.payload.get(1 + 2 * forward.len()..), now_ms, out);
                 }
                 self.learn_route(req.target, forward, now_ms, out);
             }
@@ -3962,6 +4025,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
                 self.dedup.insert(id);
                 let a = self.awaiting.remove(i);
                 self.routes.confirm(&a.dest, now_ms);
+                self.guesses.retain(|g| *g != a.dest);
                 self.note_acked(&a.dest, a.tries);
                 self.drop_unsent(a.dest, msg_id);
                 self.delivered(msg_id);
@@ -4092,7 +4156,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         // is suspect (it is looked for again next time).
         // Only with `drop_unacked_routes` (or when we answer from routes).
         let dead: heapless::Vec<Address, MAX_ANCHORED> =
-            if self.proxy_reply || self.drop_unacked_routes { self.anchored.iter().filter(|a| a.forward && !a.done && a.until_ms <= now_ms).map(|a| a.target).collect() } else { heapless::Vec::new() };
+            if self.proxy_reply || self.drop_unacked_routes { self.anchored.iter().filter(|a| a.forward && !a.done && a.first_ack.is_none() && a.until_ms <= now_ms).map(|a| a.target).collect() } else { heapless::Vec::new() };
         // Each is judged once.
         self.anchored.iter_mut().filter(|a| a.forward && a.until_ms <= now_ms).for_each(|a| a.done = true);
         for t in dead {
@@ -4107,11 +4171,48 @@ impl<const R: usize, const D: usize> Router<R, D> {
                 .anchored
                 .iter()
                 .position(|a| a.until_ms <= now_ms)
-                .or_else(|| self.anchored.iter().position(|a| a.done))
+                .or_else(|| self.anchored.iter().position(|a| a.done || a.first_ack.is_some()))
                 .unwrap_or(0);
             self.anchored.remove(i);
         }
-        let _ = self.anchored.push(Anchored { key, target, back, until_ms: now_ms + self.anchor_ttl_ms, forward, done: false, repeats: 0 });
+        let _ = self.anchored.push(Anchored { key, target, back, until_ms: now_ms + self.anchor_ttl_ms, forward, done: false, first_ack: None, repeats: 0 });
+    }
+
+    /// The message that went with a path request has arrived, as its reply
+    /// says: take it off the queue and tell the app. `rest` is what follows the
+    /// path in the reply (the proof).
+    fn request_delivered(&mut self, msg_id: u64, target: Address, rest: &[u8], now_ms: u64, out: &mut Actions) {
+        if let Some(a) = self.awaiting.iter().find(|a| a.msg_id == msg_id) {
+            let (dest, tries) = (a.dest, a.tries);
+            self.note_acked(&dest, tries);
+        }
+        self.awaiting.retain(|a| a.msg_id != msg_id);
+        self.queue.retain(|q| packet_id(q.ptype, &target, &q.payload) != msg_id);
+        self.delivered(msg_id);
+        let _ = out.push(Action::Acked { msg_id });
+        self.carry_delivered_notice(msg_id, false, Some(rest), now_ms, out);
+    }
+
+    /// A later reply to a request that was first answered without proof: if this
+    /// one carries it, it is the recipient's, and its route replaces the other.
+    fn proven_reply(&mut self, pkt: &Packet, id: u64, now_ms: u64, out: &mut Actions) -> bool {
+        let Some(i) = self.unproven.iter().position(|u| u.0 == pkt.header.dest) else {
+            return false;
+        };
+        let (_, msg_id, target) = self.unproven[i];
+        if !self.dedup.insert(id) {
+            return true;
+        }
+        let Some(forward) = parse_path(pkt.payload) else {
+            return true;
+        };
+        let rest = pkt.payload.get(1 + 2 * forward.len()..).unwrap_or_default();
+        if self.proven(msg_id, rest) {
+            self.unproven.remove(i);
+            self.request_delivered(msg_id, target, rest, now_ms, out);
+            self.learn_route(target, forward, now_ms, out);
+        }
+        true
     }
 
     /// Reply to a request we split: learn the onward route to the target and send
@@ -4155,7 +4256,11 @@ impl<const R: usize, const D: usize> Router<R, D> {
         let Some(a) = self.anchored.iter_mut().find(|a| a.key == h.dest && a.until_ms > now_ms && !a.done) else {
             return;
         };
-        a.done = true;
+        match a.first_ack {
+            Some(first) if first == id => return,
+            Some(_) => a.done = true,
+            None => a.first_ack = Some(id),
+        }
         let (key, target, back, forward) = (a.key, a.target, a.back.clone(), a.forward);
         self.dedup.insert(id);
         if forward {
@@ -4216,10 +4321,36 @@ impl<const R: usize, const D: usize> Router<R, D> {
         });
     }
 
+    /// Takes `path` as a route to `target` until it is tried: an unanswered send
+    /// on it is followed by a search. A route we already know stays.
+    fn guess_route(&mut self, target: Address, path: Path, now_ms: u64) {
+        if target == self.addr || self.has_route(&target) || self.mobile || self.is_mobile_dest(&target, now_ms) {
+            return;
+        }
+        self.add_route(target, path, now_ms);
+        if !self.guesses.contains(&target) {
+            if self.guesses.is_full() {
+                self.guesses.remove(0);
+            }
+            let _ = self.guesses.push(target);
+        }
+    }
+
+    /// The app opened message `msg_id` and knows it is from `sender`. If it
+    /// came with a path request, the trail of that request is the way back, so
+    /// an answer to it needs no search of its own. Not used when the last hop
+    /// of that trail was weak or an anchor had cut it.
+    pub fn learn_sender(&mut self, sender: Address, msg_id: u64) {
+        if let Some(r) = self.replies.iter_mut().find(|r| r.data_id == msg_id && msg_id != 0) {
+            r.sender = Some(sender);
+        }
+    }
+
     /// Stores a route a path request found, reports it, and sends the traces and queued messages that waited for
     /// it.
     fn learn_route(&mut self, target: Address, path: Path, now_ms: u64, out: &mut Actions) {
         let hops = path.len() as u8;
+        self.guesses.retain(|g| *g != target);
         self.routes.upsert(Route {
             dest: target,
             cost: hops as u16,
@@ -4297,6 +4428,12 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.stats.forwarded += 1;
         self.emit_flood(&header, pkt.payload, delay, out);
     }
+}
+
+/// How long to wait for the answer to a message: `usual`, or less when the
+/// route is a guess of `guess` hops.
+fn guess_wait(guess: Option<u8>, usual: u64) -> u64 {
+    guess.map_or(usual, |hops| (GUESS_WAIT_MS + GUESS_HOP_MS * u64::from(hops)).min(usual))
 }
 
 /// Does an announce say its sender is mobile (role flags in the app data,
@@ -5659,6 +5796,71 @@ mod tests {
     }
 
     #[test]
+    fn the_answer_to_a_first_message_goes_back_the_way_it_came() {
+        let mut a = node(1, Role::Client);
+        let mut b = node(4, Role::Client);
+        let mut r = node(3, Role::Repeater);
+        let request = transmits(&a.send_direct(b.addr, b"hi", [5; 16], 0).unwrap().1);
+        let onward = transmits(&r.on_receive(&request[0], 5, 10));
+        let got = b.on_receive(&onward[0], 5, 20);
+        let id = got
+            .iter()
+            .find_map(|x| match x {
+                Action::Deliver { ptype: PacketType::Data, payload, .. } => Some(packet_id(PacketType::Data, &b.addr, payload)),
+                _ => None,
+            })
+            .expect("delivered");
+        b.learn_sender(a.addr, id);
+        b.tick(1_000_000);
+        let answer = transmits(&b.send_direct(a.addr, b"hello", [6; 16], 1_000_001).unwrap().1);
+        let answer = Packet::decode(&answer[0]).unwrap();
+        assert_eq!(answer.header.ptype, PacketType::Data, "no search");
+        assert_eq!(answer.header.path.unwrap().as_slice(), &[r.id]);
+    }
+
+    #[test]
+    fn a_guessed_route_that_fails_is_followed_by_a_search() {
+        let mut a = node(1, Role::Client);
+        let dest = Address([0x44; 16]);
+        a.guess_route(dest, Path::from_slice(&[7]).unwrap(), 0);
+        a.send_direct(dest, b"hello", [6; 16], 0).unwrap();
+        let wait = guess_wait(Some(1), u64::from(a.ack_timeout_ms));
+        assert!(wait < u64::from(a.ack_timeout_ms));
+        let again = transmits(&a.tick(wait + 1));
+        assert!(again.iter().any(|b| Packet::decode(b).unwrap().header.ptype == PacketType::PathRequest));
+        assert!(!a.has_route(&dest));
+    }
+
+    #[test]
+    fn a_reply_without_the_proof_does_not_close_the_search() {
+        let mut a = node(1, Role::Client);
+        let dest = Address([0x44; 16]);
+        let (id, out) = a.send_direct(dest, b"hi", [5; 16], 0).unwrap();
+        a.expect_proof(id, [9; 8]);
+        let request = transmits(&out);
+        let token = Address::from_slice(Packet::decode(&request[0]).unwrap().payload).unwrap();
+        let reply = |payload: &[u8]| encode(&Header::new(PacketType::PathResponse, token).with_path(Path::new()), payload).unwrap();
+        let forged = a.on_receive(&reply(&[0]), 5, 10);
+        assert!(!forged.iter().any(|x| matches!(x, Action::Acked { .. })));
+        let mut genuine = vec![0u8];
+        genuine.extend_from_slice(&[9; 8]);
+        let real = a.on_receive(&reply(&genuine), 5, 20);
+        assert!(real.iter().any(|x| matches!(x, Action::Acked { msg_id } if *msg_id == id)), "the real reply counts");
+    }
+
+    #[test]
+    fn an_anchor_passes_on_one_more_different_acknowledgement() {
+        let mut anchor = node(3, Role::Anchor);
+        let key = Address([7; 16]);
+        anchor.remember_anchor(key, Address([0x44; 16]), Path::from_slice(&[9]).unwrap(), 0);
+        let ack = |proof: &[u8]| encode(&Header::new(PacketType::Ack, key).with_path(Path::new()), proof).unwrap();
+        assert_eq!(transmits(&anchor.on_receive(&ack(&[1; 8]), 5, 10)).len(), 1);
+        assert!(transmits(&anchor.on_receive(&ack(&[1; 8]), 5, 20)).is_empty(), "the same again");
+        assert_eq!(transmits(&anchor.on_receive(&ack(&[2; 8]), 5, 30)).len(), 1, "a different one");
+        assert!(transmits(&anchor.on_receive(&ack(&[3; 8]), 5, 40)).is_empty(), "no third");
+    }
+
+    #[test]
     fn carry_hands_off_and_delivers() {
         let mut a = node(1, Role::Relay);
         let mut b = node(4, Role::Relay);
@@ -5900,7 +6102,7 @@ mod tests {
         assert_eq!(Packet::decode(&transmits(&again)[0]).unwrap().payload, &signature);
 
         // The post office.
-        let _ = office.awaiting.push(AwaitAck { msg_id: id, ptype: PacketType::Deposit, dest: dest.addr, payload: body.clone(), sent_ms: 100, tries: 0, proof: None, pace: Pace::OFF });
+        let _ = office.awaiting.push(AwaitAck { msg_id: id, ptype: PacketType::Deposit, dest: dest.addr, payload: body.clone(), sent_ms: 100, tries: 0, proof: None, pace: Pace::OFF, guess: None });
         office.expect_signature(id);
         for forged in [&[][..], &[0; PROOF_LEN]] {
             let header = Header::new(PacketType::Ack, ack_token(id)).with_path(Path::new());
