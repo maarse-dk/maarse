@@ -969,6 +969,7 @@ maarse-core/src/router.rs	EXPIRED	1	const	6e73f0c452da	17c07081205b	checked	read
 maarse-core/src/router.rs	Energy	1	type	69b0662e298d	6bdeabc34082	checked	reader-core-E	checker-M	comment
 maarse-core/src/router.rs	Energy::penalty_ms	1	function	74292a5ac17a	fc1f16986f6d	checked	reader-core-E	checker-M	comment
 maarse-core/src/router.rs	FIXED_WINDOW_MS	1	const	6b451da7fbae	107a45049feb	checked	reader-core-E	checker-L	comment
+maarse-core/src/router.rs	FULL_ANNOUNCE_MS	1	const	031425bb0b3c	9bdc44ca7d72	listed
 maarse-core/src/router.rs	Forward	1	type	da19486b0895	54d1f753dda6	checked	reader-core-E	checker-M	comment
 maarse-core/src/router.rs	GUESS_HOP_MS	1	const	3c9be2fb377a	b76f888b8070	listed
 maarse-core/src/router.rs	GUESS_WAIT_MS	1	const	00b2f4d0e8c1	b76f888b8070	listed
@@ -1132,6 +1133,7 @@ maarse-core/src/router.rs	Router::note_acked	1	function	a55f8eccb05e	331e36e301b
 maarse-core/src/router.rs	Router::note_airtime	1	function	d2973da93abe	f2215e55af8b	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::note_bridge	1	function	e0141a20085e	6688d0a9788a	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::note_coverage	1	function	c18b542e2f9a	750e0a6bfb04	checked	reader-core-G	checker-M	comment
+maarse-core/src/router.rs	Router::note_full_announce	1	function	c914bcb8d4f9	fa61a2a03696	listed
 maarse-core/src/router.rs	Router::note_heard_hops	1	function	d476965bb5d8	7a6840560fe5	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::note_hello_fields	1	function	121f129204f8	4bed3624da67	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::note_mail_waiting	1	function	88bfd81699ce	7c434569a72c	checked	reader-core-G	checker-M	comment
@@ -1145,6 +1147,7 @@ maarse-core/src/router.rs	Router::on_duplicate_flood	1	function	060a4eecdbc4	8bb
 maarse-core/src/router.rs	Router::on_flood	1	function	d3e390cb0a90	b2a8e7ce9e18	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::on_hello	1	function	7279b434c6c4	d666ac433d58	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::on_path_request	1	function	1a24572e3ff0	49bda4bcc016	checked	reader-core-G	checker-M	comment
+maarse-core/src/router.rs	Router::on_presence	1	function	e85681170c1b	881780490e6f	listed
 maarse-core/src/router.rs	Router::on_receive	1	function	9dfa8eed42cf	04adac0673c6	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::on_scan	1	function	a64d46d12ce8	bca82b422c84	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::on_source_routed	1	function	18b166c37aa3	bb25a03781bd	checked	reader-core-G	checker-M	comment
@@ -1155,6 +1158,7 @@ maarse-core/src/router.rs	Router::paced_room	1	function	bdf683bf6680	a4d2b16ecbf
 maarse-core/src/router.rs	Router::plan_answer	1	function	754bf057f127	b0afd9e5a377	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::post_office_holds	1	function	c67d96ede79c	c9b01a755272	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::post_office_silent	1	function	31d96dca88e4	91a1925d2c95	checked	reader-core-G	checker-M	comment
+maarse-core/src/router.rs	Router::presence	1	function	deedafe3a989	39088217b05d	listed
 maarse-core/src/router.rs	Router::proven	1	function	c1e41a488a5f	48e3042fabd1	checked	reader-core-G	checker-M	comment
 maarse-core/src/router.rs	Router::proven_reply	1	function	0049a472e046	f472d6d945e9	listed
 maarse-core/src/router.rs	Router::quiet_deadline	1	function	2216ec966f8b	c26d50e61d26	checked	reader-core-G	checker-M	comment
@@ -1310,6 +1314,7 @@ maarse-core/src/router.rs	tests::answer	1	function	796226fcd581	ac906acdef32	rea
 maarse-core/src/router.rs	tests::answers_stop_when_somebody_keeps_asking	1	function	1c4cd837318f	fa78ab12fd3d	read	reader-core-I		not needed	Answers to an asker that keeps asking are limited to the refill rate and resume after a quiet spell.
 maarse-core/src/router.rs	tests::app_sends_a_carried_message_again	1	function	b9e7b353783d	c01ce6a9287a	read	reader-core-I		not needed	Test helper: the app sends the same bytes again just before the carry time ends and that copy is lost.
 maarse-core/src/router.rs	tests::at_most_a_window_of_messages_is_on_its_way	1	function	8497f96cae82	c023ee9f6ebc	read	reader-core-I		not needed	At most PACE_WINDOW paced messages are on their way.
+maarse-core/src/router.rs	tests::between_full_announces_a_short_one_keeps_the_distance_known	1	function	d50ab0429f51	4f491d4f1f4e	listed
 maarse-core/src/router.rs	tests::boundary_lets_a_repeated_inward_request_through	1	function	decca0669fef	fc6a7daf33ae	read	reader-core-I		not needed	A boundary relay drops an inward path request once and lets the repeated one through.
 maarse-core/src/router.rs	tests::carry_hands_off_and_delivers	1	function	a4cebec1ee35	e4982615e5f8	read	reader-core-I		not needed	A carried message is handed to another relay, delivered once and expires.
 maarse-core/src/router.rs	tests::channel_delivered_to_subscribers_and_limited_in_scope	1	function	e14e9df8b921	647e3baacf83	read	reader-core-G		not needed	A channel message reaches subscribers and stops at its hop limit.

@@ -272,6 +272,7 @@ firmware/common/src/node.rs	FwNode::ota_remember	1	function	1f8e14891c8b	6075606
 firmware/common/src/node.rs	FwNode::ota_report	1	function	c39560cb3933	97b88769b324	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::ota_store	1	function	c48f28bc1039	8c0b9a14cf95	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ota_timer	1	function	2b2b8fe25f5a	5d37d93eab2c	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::periodic_announce	1	function	29a400cc3236	ab591a5fb06a	listed
 firmware/common/src/node.rs	FwNode::pin	1	function	4c2ac1e34b63	5088e47f5cf4	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::post_office_has	1	function	9579130fb775	aea909795d1b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::proof_from	1	function	00313bebf975	55d53178d969	checked	fwc-A	checker-fwT	comment

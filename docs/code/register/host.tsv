@@ -3767,6 +3767,7 @@ maarse-host/src/node/quiet.rs	Node::on_scan_answer	1	function	3f8c86339b90	ccbdb
 maarse-host/src/node/quiet.rs	Node::passed_on_recently	1	function	6b2038bac129	a6664a917fce	checked	reader-hostfix	checker-hostT	unknown
 maarse-host/src/node/quiet.rs	Node::periodic_announce	1	function	b67e56e28972	d131cd12fd97	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::radio_announced	1	function	6b753425576d	d6fd5ad75734	checked	hostD	checker-hostR	comment
+maarse-host/src/node/quiet.rs	Node::radio_presence	1	function	b140cf0d1fe5	6f1ca2de5ec6	listed
 maarse-host/src/node/quiet.rs	Node::scan	1	function	d48b27b08a41	14163719f3fc	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::scan_radio	1	function	c901b2427335	5ab7d01df01f	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::send_interval	1	function	935b2409eeeb	33f64a4cbbd0	checked	hostD	checker-hostR	comment
@@ -3789,6 +3790,7 @@ maarse-host/src/node/quiet.rs	tests::of_type	1	function	319e131233e4	3f57424e6f0
 maarse-host/src/node/quiet.rs	tests::only_the_first_of_the_periodic_announces_goes_on_the_radio	1	function	bad55cb8a35b	2818a7082aa6	read	hostD		not needed	Test: only the first periodic announce goes on the radio.
 maarse-host/src/node/quiet.rs	tests::scans_travel_by_radio_only	1	function	1ac80da891ab	9b6bd4172d28	read	hostD		not needed	Test: scans travel by radio only.
 maarse-host/src/node/quiet.rs	tests::somebody_asks	1	function	29a60639e74a	4831feaf5150	checked	hostD	checker-hostR	not needed
+maarse-host/src/node/quiet.rs	tests::with_a_repeater_in_reach_the_radio_mostly_gets_still_here	1	function	b04e6af6ffb6	f75fa1a6f60b	listed
 maarse-host/src/node/radio_hello.rs	<top>	1	top	6c3f3697884c	741e5b8544ce	checked	hostD	checker-hostR	not needed
 maarse-host/src/node/radio_hello.rs	AWAY	1	const	c85b647b3328	88e7f9183971	checked	hostD	checker-hostR	comment
 maarse-host/src/node/radio_hello.rs	Node::radio_answered	1	function	9fcd40e4c58f	28623eddd61d	checked	hostD	checker-hostR	comment
