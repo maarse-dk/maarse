@@ -69,6 +69,8 @@
 - A drop in national and outage scenarios was bisected to a host mail change and is
   a likely model gap; it has not been fixed.
 
+Not yet released: [airtime rounds 1 and 2](airtime-2026-12-25.md), test status and open points.
+
 ## Documentation checks
 
 `tools/docs_check.py` runs in CI (`.github/workflows/docs.yml`) and locally:
