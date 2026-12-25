@@ -133,7 +133,7 @@ Fixed header length `FIXED_HEADER = 18`. The full header length is
 | 2 | `Announce` | none | signed announce + stamp (section 4) | destination = announcing address; flooded |
 | 3 | `PathRequest` | record route | reply token (16) \| optional `Data` payload \| stamp (5) | flooded |
 | 4 | `PathResponse` | source path (reverse of record) | count (1) \| count × PathId (BE) | destination = reply token |
-| 5 | `Control` | – | – | defined, not sent by current code (see Notes) |
+| 5 | `Presence` | none, `dest` = sender | `role (1) \| flags (1) \| chosen bridge (u16 BE) \| number (u32 BE)` + stamp (5) | "still here" (section 4.1.1); flooded with the scope of an announce |
 | 6 | `Fragment` | source path | file chunk (section 7.3) | acknowledged end to end |
 | 7 | `Probe` | source path | trace route (section 5.13) | |
 | 8 | `Channel` | none | sealed channel message (section 6.4) | flooded, optional region |
@@ -306,6 +306,33 @@ settings (`RadioConfig::announce_interval_s`; 0 means the default: 12 h
 (`DEFAULT_ANNOUNCE_S`) for a client, 6 h (`FORWARDER_ANNOUNCE_S`) for a node
 that forwards), each time ±10 % at random (`firmware/common/src/node.rs`).
 
+#### 4.1.1 "Still here" (`Presence`, since 0.9.54)
+
+Most announces due by the clock repeat what the last one said. On the radio,
+such a node sends a `Presence` packet (31 bytes) instead of the announce
+(about 170 bytes), at the same times. It sends a full announce when
+
+* none was sent for `FULL_ANNOUNCE_MS` = 48 h,
+* the app data differs from the last full one (name, position, role, flags;
+  shared telemetry includes the uptime, so a node that shares telemetry always
+  sends full announces),
+* it has not yet heard anyone that forwards (after a start, or when alone), or
+* something asks for one (a key request, a radio or link coming back, "Announce
+  now").
+
+A `Presence` carries no keys or name and is not signed; the stamp only makes a
+flood of them cost something. A receiver uses it for nothing but what may steer
+a first search: how many hops away the sender is (section 5.2), and, heard
+directly, the role and bridge choice a hello would have told. The number makes
+each one a new packet to the duplicate filter.
+
+A host sends it on radio links only: internet links get the full announce as
+before (they cost no airtime), and a trunk carries it only for the host itself.
+
+A node that joins the network therefore hears the names and keys of others
+later than before (up to 48 h); a message to an address it does not know yet
+asks for the key with a `KeyRequest` as before.
+
 ### 4.2 App data fields
 
 Source: `maarse-core/src/appdata.rs`.
@@ -414,8 +441,8 @@ names that look alike.
 
 Source: `maarse-core/src/stamp.rs`.
 
-Announces, path requests, key requests, mail syncs and deposits must end
-with a stamp:
+Announces, path requests, key requests, mail syncs, deposits and "still
+here" packets must end with a stamp:
 
 ```text
 ... payload ... | stamp version (1) | nonce (u32 BE)
@@ -431,7 +458,7 @@ has at least `D` leading zero bits. Binding:
 
 * `Announce`: payload bytes 64..68 (the timestamp).
 * `PathRequest`: payload bytes 0..16 (the reply token).
-* `KeyRequest`, `MailSync`, `Deposit`: the whole payload before the stamp
+* `KeyRequest`, `MailSync`, `Deposit`, `Presence`: the whole payload before the stamp
   (all small), so a stamp cannot be moved to another request. A deposit is
   stamped before its message ID is computed, so the end-to-end ack covers
   the stamp. Difficulty 8 bits, as a path request: nothing for one message,
@@ -442,7 +469,7 @@ has at least `D` leading zero bits. Binding:
 | `STAMP_VERSION` | 1 |
 | `STAMP_LEN` | 5 |
 | `ANNOUNCE_BITS` | 12 (version 1) |
-| `PATH_REQUEST_BITS` | 8 (version 1; also key requests, mail syncs, deposits) |
+| `PATH_REQUEST_BITS` | 8 (version 1; also key requests, mail syncs, deposits, "still here") |
 
 The difficulty is looked up by `(version, type)` in `difficulty()`; an
 unknown version is rejected. Nodes drop announces and path requests with a
@@ -903,10 +930,10 @@ first byte of an encoded packet (lower goes first):
 | Priority | Constant | Packets |
 | --- | --- | --- |
 | 0 | `PRIO_CONTROL` | `Ack`, `PathResponse`, `Carry` without path (delivered notice) |
-| 1 | `PRIO_DIRECT` | `Data`, `Datagram`, `Carry` handoff, `Deposit`, `Control`; channel messages to the bulletin channel (`priority_with`); anything that is not a version-0 packet |
+| 1 | `PRIO_DIRECT` | `Data`, `Datagram`, `Carry` handoff, `Deposit`; channel messages to the bulletin channel (`priority_with`); anything that is not a version-0 packet |
 | 2 | `PRIO_CHANNEL` | `Channel`, `Hello`, `Summary` |
 | 3 | `PRIO_BULK` | `Fragment` |
-| 4 | `PRIO_FLOOD` | `PathRequest`, `Announce`, `Probe`, `KeyRequest`, `MailSync` |
+| 4 | `PRIO_FLOOD` | `PathRequest`, `Announce`, `Probe`, `KeyRequest`, `MailSync`, `Presence` |
 
 Radio nodes size the flood slot from their radio settings: `qos::slot_ms` (the
 airtime of a 24-byte packet, clamped to 20–2000 ms), and they scale the ack,
@@ -2555,8 +2582,8 @@ Status as of the documentation review of 2026-11-27.
    (host) and 900 s (firmware).
 4. **Path request retry in `stamp.rs`.** *Fixed:* the module doc now says 20 s
    (`PATH_RETRY_MS` is 20 000 ms; it was 45 000 ms until 2026-11-26).
-5. **Packet type 5 `Control`.** *Documented:* the doc comment in `packet.rs`
-   now says it is reserved and never sent; remote control uses content type
+5. **Packet type 5.** *Changed (0.9.54):* it was reserved as `Control` and never
+   sent; it is now `Presence` (section 4.1.1). Remote control uses content type
    `0x02` inside an encrypted `Data` message.
 6. **Packet type 7 `Probe`.** *Fixed:* the doc comment in `packet.rs` now says
    it is used for trace route only.

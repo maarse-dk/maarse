@@ -84,7 +84,7 @@ pub enum StampError {
 
 /// Does the packet type require a stamp?
 pub fn required(ptype: PacketType) -> bool {
-    matches!(ptype, PacketType::Announce | PacketType::PathRequest | PacketType::KeyRequest | PacketType::MailSync | PacketType::Deposit)
+    matches!(ptype, PacketType::Announce | PacketType::PathRequest | PacketType::KeyRequest | PacketType::MailSync | PacketType::Deposit | PacketType::Presence)
 }
 
 /// Required zero bits for `ptype` in stamp version `version`.
@@ -95,7 +95,7 @@ pub fn difficulty(version: u8, ptype: PacketType) -> Option<u32> {
         // The same cost as a path request: a few hundred hashes, nothing for
         // one message, a lot for someone flooding requests or filling post
         // offices.
-        (1, PacketType::KeyRequest | PacketType::MailSync | PacketType::Deposit) => Some(PATH_REQUEST_BITS),
+        (1, PacketType::KeyRequest | PacketType::MailSync | PacketType::Deposit | PacketType::Presence) => Some(PATH_REQUEST_BITS),
         _ => None,
     }
 }
@@ -107,7 +107,7 @@ fn binding(ptype: PacketType, body: &[u8]) -> Option<&[u8]> {
         PacketType::PathRequest => body.get(..16),
         // The whole (small) request or deposit: the stamp cannot be moved
         // to another one.
-        PacketType::KeyRequest | PacketType::MailSync | PacketType::Deposit => Some(body),
+        PacketType::KeyRequest | PacketType::MailSync | PacketType::Deposit | PacketType::Presence => Some(body),
         _ => None,
     }
 }

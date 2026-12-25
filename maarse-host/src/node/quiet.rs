@@ -46,11 +46,29 @@ impl Node {
         interval(self.send_every_s, self.router.role)
     }
 
-    /// The announce that is due by the clock: internet links every time, the radio at its own interval.
+    /// The announce that is due by the clock: internet links every time, the radio at its own interval. While
+    /// nothing in it has changed, the radio mostly gets the short "still here" instead.
     pub(super) fn periodic_announce(&mut self) {
-        let only = if Instant::now() >= self.next_radio_announce { Only::All } else { Only::Backbone };
-        self.announce_on(only);
+        if Instant::now() < self.next_radio_announce || self.radio_presence() {
+            self.announce_on(Only::Backbone);
+        } else {
+            self.announce_on(Only::All);
+        }
         self.hello_to_internet();
+    }
+
+    /// Sends "still here" on the radio in place of the announce, if `Router::presence` allows it and a node that
+    /// forwards is in reach (a lonely node has to be found). False when a full announce is due.
+    fn radio_presence(&mut self) -> bool {
+        if !self.router.neighbors.iter().any(|n| n.role.is_some_and(Role::forwards)) {
+            return false;
+        }
+        let app = self.app_data();
+        let now = self.now_ms();
+        let Some((packet, _)) = self.router.presence(&app, now) else { return false };
+        self.send_links_only(&packet, Only::Radio);
+        self.radio_announced();
+        true
     }
 
     /// Our neighbours on the internet hear from us as often as before (mail waiting, post office, time): there it
@@ -200,6 +218,27 @@ mod tests {
         // One heard on the radio is forwarded as before.
         n.rx_link = Some(2);
         assert!(!n.passed_on_recently(&from(b"b", 4)));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn with_a_repeater_in_reach_the_radio_mostly_gets_still_here() {
+        let (mut n, net, radio, dir) = host("presence");
+        let mut repeater = maarse_core::Router::<32, 64>::new(Address([0x2a; 16]), Role::Repeater);
+        let hello = repeater.hello_payload(1_000);
+        let hello = encode(&Header::new(PacketType::Hello, repeater.addr), &hello).unwrap();
+        let now = n.now_ms();
+        n.router.on_receive(&hello, 5, now);
+        // The full one says that we hear a repeater.
+        n.periodic_announce();
+        let _ = (net.try_iter().count(), radio.try_iter().count());
+        // Due again on the radio, and nothing has changed.
+        n.next_radio_announce = Instant::now();
+        n.periodic_announce();
+        assert_eq!(of_type(&net, PacketType::Announce), 1, "the internet gets the full one");
+        let sent: Vec<_> = radio.try_iter().filter_map(|p| Header::decode(&p).ok()).map(|(h, _)| h.ptype).collect();
+        assert_eq!(sent, [PacketType::Presence]);
+        assert!(n.next_radio_announce > Instant::now(), "the next one is planned");
         let _ = std::fs::remove_dir_all(dir);
     }
 

@@ -514,6 +514,12 @@ hops). How often:
   (2026-11-30; earlier software: 12 hours for all, and every 10 minutes for an
   edge bridge). The first announce after a start is always sent, and a node
   that becomes an edge bridge announces soon.
+- **"Still here" instead of the announce** (since 0.9.54): on the radio, an
+  announce that is due but would say nothing new goes out as a 31-byte packet
+  instead (protocol-spec section 4.1.1). The full announce, with keys and name,
+  goes out at least every 48 hours, after a start and when something changed.
+  In the Denmark simulator this halved the airtime of a network that had run
+  for two and a half days (four seeds; delivery 97.6 % before, 97.9 % after).
 - **A host** (`maarse-host`, `maarse-server`, the phone node) announces on
   internet links every 10 minutes, and on its radio at its own interval
   (`--send-every <hours>`, 0.25 to 64, **Send by itself every** under Settings;

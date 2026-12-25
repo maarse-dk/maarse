@@ -51,9 +51,12 @@ pub enum PacketType {
     PathRequest = 3,
     /// Reply with the route found.
     PathResponse = 4,
-    /// Reserved: defined but never sent. Remote control of repeaters uses content
-    /// type `0x02` inside an encrypted `Data` message.
-    Control = 5,
+    /// "Still here": the short, unsigned announce sent between full ones (see
+    /// `Router::presence`). A flood with the scope of an announce; `dest` is
+    /// the sender's address, payload `role (1) | flags (1) | chosen bridge
+    /// (PathId, u16 BE, 0xFFFF = none) | number (u32 BE)` and a stamp. It
+    /// carries no keys or name and may only steer a first search.
+    Presence = 5,
     /// Fragment of a larger message or resource.
     Fragment = 6,
     /// Trace route: collects the hops and their SNR (not used for map coverage).
@@ -106,7 +109,7 @@ impl TryFrom<u8> for PacketType {
             2 => Announce,
             3 => PathRequest,
             4 => PathResponse,
-            5 => Control,
+            5 => Presence,
             6 => Fragment,
             7 => Probe,
             8 => Channel,

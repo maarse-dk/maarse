@@ -335,6 +335,9 @@ const NO_STOP_MARK: [u8; 2] = *b"NQ";
 pub const HEARD_WINDOW_MS: u64 = 13 * 60 * 60 * 1000;
 /// The same for a node that said it moves.
 pub const HEARD_MOBILE_MS: u64 = 10 * 60 * 1000;
+/// How often a node sends its full announce, with keys and name; the announces
+/// due in between are the short "still here" (see `Router::presence`).
+pub const FULL_ANNOUNCE_MS: u64 = 48 * 60 * 60 * 1000;
 /// Requests answered without proof that we still listen for.
 const MAX_UNPROVEN: usize = 4;
 /// Routes remembered as guessed.
@@ -966,6 +969,8 @@ pub struct Router<const R: usize, const D: usize> {
     heard_hops: heapless::Vec<(Address, u8, u64), 64>,
     /// Destinations whose route is a guess: the trail their message came with.
     guesses: heapless::Vec<Address, MAX_GUESSES>,
+    /// When we last sent a full announce, and what it said (0 = never).
+    full_announce: (u64, u64),
     /// An anchor drops its route to a target when a message it forwarded
     /// there was not acknowledged (the target moved or went away).
     pub drop_unacked_routes: bool,
@@ -1097,6 +1102,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
             weak_hop_penalty: false,
             heard_hops: heapless::Vec::new(),
             guesses: heapless::Vec::new(),
+            full_announce: (0, 0),
             drop_unacked_routes: false,
             load_control: false,
             hold_direct: false,
@@ -1501,6 +1507,55 @@ impl<const R: usize, const D: usize> Router<R, D> {
                 self.uncovered.remove(0);
             }
             let _ = self.uncovered.push(addr);
+        }
+    }
+
+    /// A full announce with the app data `app` has just been sent: until it
+    /// says something else, the ones due by the clock may be short.
+    pub fn note_full_announce(&mut self, app: &[u8], now_ms: u64) {
+        self.full_announce = (now_ms.max(1), packet_id(PacketType::Announce, &self.addr, app));
+    }
+
+    /// The announce that is due by the clock, as the short "still here": the
+    /// packet and its ID. `None` when a full announce is due instead, because
+    /// none was sent within `FULL_ANNOUNCE_MS` or `app` differs from what the
+    /// last one told.
+    pub fn presence(&mut self, app: &[u8], now_ms: u64) -> Option<(Buf, u64)> {
+        let (at, said) = self.full_announce;
+        if at == 0 || said != packet_id(PacketType::Announce, &self.addr, app) || now_ms.saturating_sub(at) >= FULL_ANNOUNCE_MS {
+            return None;
+        }
+        let hello = self.hello_payload_with(now_ms, false);
+        let mut payload = Buf::new();
+        let _ = payload.extend_from_slice(hello.get(..4)?);
+        // A number of its own, or the flood would pass for one already heard.
+        self.key_nonce = self.key_nonce.wrapping_add(1);
+        let number = (now_ms as u32) ^ u32::from(self.key_nonce).rotate_left(16);
+        let _ = payload.extend_from_slice(&number.to_be_bytes());
+        if !stamp::append(PacketType::Presence, &self.addr, &mut payload) {
+            return None;
+        }
+        let id = packet_id(PacketType::Presence, &self.addr, &payload);
+        let packet = encode(&Header::new(PacketType::Presence, self.addr), &payload).ok()?;
+        self.stats.originated += 1;
+        Some((Buf::from_slice(&packet).ok()?, id))
+    }
+
+    /// Another node is still there: how far away, and, when heard directly,
+    /// what a hello would have said about it.
+    fn on_presence(&mut self, pkt: &Packet, now_ms: u64) {
+        let h = &pkt.header;
+        let body = stamp::strip(PacketType::Presence, pkt.payload);
+        if h.dest == self.addr || body.len() < 4 {
+            return;
+        }
+        self.note_heard_hops(h.dest, h.hops, now_ms);
+        let mobile = body[1] & crate::appdata::ROLE_MOBILE != 0;
+        self.note_mobile(h.dest, mobile, now_ms);
+        if h.hops == 0
+            && let Some(role) = Role::from_u8(body[0])
+        {
+            self.note_hello_fields(h.dest, role, body[1], u16::from_be_bytes([body[2], body[3]]), None, now_ms);
         }
     }
 
@@ -2659,7 +2714,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
                 .checked_sub(1)
                 .and_then(|i| p.get(i))
                 .map(|id| (*id, None)),
-            (PacketType::Announce, None) if h.hops == 0 => Some((h.dest.path_id(), Some(h.dest))),
+            (PacketType::Announce | PacketType::Presence, None) if h.hops == 0 => Some((h.dest.path_id(), Some(h.dest))),
             _ => None,
         };
         if let Some((id, addr)) = from
@@ -4388,6 +4443,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
         if h.ptype == PacketType::Announce {
             self.note_heard_hops(h.dest, h.hops, now_ms);
         }
+        if h.ptype == PacketType::Presence {
+            self.on_presence(pkt, now_ms);
+        }
         // Key requests too: the app knows whether it can answer.
         if h.dest == self.addr
             || self.channels.contains(&h.dest)
@@ -4400,7 +4458,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
         let local = matches!(
             h.ptype,
-            PacketType::Channel | PacketType::Announce | PacketType::Probe | PacketType::KeyRequest | PacketType::MailSync
+            PacketType::Channel | PacketType::Announce | PacketType::Probe | PacketType::KeyRequest | PacketType::MailSync | PacketType::Presence
         );
         // On low battery only the most important things are forwarded.
         let allowed = match self.energy {
@@ -4414,6 +4472,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
             // A moving node's key is needed far ahead of it: its announces
             // keep the full local scope.
             if announce_is_mobile(pkt.payload) { LOCAL_SCOPE } else { self.announce_scope }
+        } else if h.ptype == PacketType::Presence {
+            if pkt.payload.get(1).is_some_and(|f| f & crate::appdata::ROLE_MOBILE != 0) { LOCAL_SCOPE } else { self.announce_scope }
         } else if local {
             LOCAL_SCOPE
         } else {
@@ -5858,6 +5918,26 @@ mod tests {
         assert!(transmits(&anchor.on_receive(&ack(&[1; 8]), 5, 20)).is_empty(), "the same again");
         assert_eq!(transmits(&anchor.on_receive(&ack(&[2; 8]), 5, 30)).len(), 1, "a different one");
         assert!(transmits(&anchor.on_receive(&ack(&[3; 8]), 5, 40)).is_empty(), "no third");
+    }
+
+    #[test]
+    fn between_full_announces_a_short_one_keeps_the_distance_known() {
+        let mut a = node(2, Role::Repeater);
+        assert!(a.presence(b"app", 1_000).is_none(), "nothing announced yet");
+        a.note_full_announce(b"app", 1_000);
+        assert!(a.presence(b"new", 2_000).is_none(), "it says something new");
+        assert!(a.presence(b"app", 1_000 + FULL_ANNOUNCE_MS).is_none(), "too long ago");
+        let (first, id) = a.presence(b"app", 2_000).unwrap();
+        assert!(first.len() < 40, "{} bytes", first.len());
+        assert_ne!(a.presence(b"app", 2_000).unwrap().1, id, "each has its own number");
+        let mut r = node(3, Role::Repeater);
+        let onward = transmits(&r.on_receive(&first, 5, 3_000));
+        assert_eq!(onward.len(), 1, "flooded on");
+        assert_eq!(r.heard_hops_to(&a.addr, 3_000), Some(0));
+        assert!(r.neighbors.iter().any(|n| n.addr == Some(a.addr) && n.role == Some(Role::Repeater)));
+        let mut far = node(4, Role::Repeater);
+        far.on_receive(&onward[0], 5, 3_100);
+        assert_eq!(far.heard_hops_to(&a.addr, 3_100), Some(1));
     }
 
     #[test]

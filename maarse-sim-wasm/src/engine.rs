@@ -841,7 +841,7 @@ fn ptype_name(p: PacketType) -> &'static str {
         PacketType::Summary => "Summary",
         PacketType::Datagram => "Datagram",
         PacketType::Deposit => "Deposit",
-        PacketType::Control => "Control",
+        PacketType::Presence => "Presence",
         PacketType::Probe => "Probe",
     }
 }
@@ -1556,7 +1556,9 @@ impl Engine {
                     return;
                 }
                 self.stats.periodic_announces += 1;
-                self.announce(node);
+                if !self.presence(node) {
+                    self.announce(node);
+                }
                 self.announced[node] = true;
                 if !self.settled[node] && self.found(node) {
                     self.settled[node] = true;
@@ -1586,6 +1588,9 @@ impl Engine {
                         if self.now >= self.host_radio_next[node] {
                             let iv = self.interval_s(node) * 1000.0 * self.rng.gen_range(0.9..1.1);
                             self.host_radio_next[node] = self.now + iv as u64;
+                            // The radio gets "still here" when that is enough;
+                            // the internet links the full announce.
+                            self.radio_hold = self.presence(node);
                         } else {
                             self.radio_hold = true;
                         }
@@ -1733,7 +1738,7 @@ impl Engine {
                     // Backbone: a host sends every packet to all its links too
                     // (maarse-host), filtered by the peer's regions.
                     // Scans stay on the radio, as in maarse-host.
-                    if self.sc.features.backbone && !maarse_core::scan::is_scan(&packet) {
+                    if self.sc.features.backbone && !maarse_core::scan::is_scan(&packet) && p.header.ptype != PacketType::Presence {
                         let region = p.header.region;
                         let dht = self.sc.features.dht_backbone;
                         let directed = dht && p.header.ptype == PacketType::PathRequest;
@@ -4003,13 +4008,8 @@ impl Engine {
         self.phones.attached.get(&node).map(|p| p.name.clone()).filter(|n| !n.is_empty())
     }
 
-    pub fn announce(&mut self, node: usize) -> u64 {
-        let addr = self.nodes[node].router.addr;
-        let mut body: heapless::Vec<u8, { maarse_core::MAX_PACKET }> = heapless::Vec::new();
-        let mut keys = [0u8; 64];
-        self.rng.fill(&mut keys[..]);
-        let _ = body.extend_from_slice(&keys);
-        let _ = body.extend_from_slice(&((self.now / 1000) as u32 + 1_700_000_000).to_be_bytes());
+    /// The app data a node's announce carries now.
+    fn app_bytes(&self, node: usize) -> heapless::Vec<u8, { maarse_core::MAX_PACKET }> {
         // App data as the firmware/host sends it: a name (a host's site name,
         // or the phone's name), the role field (forwarders read the mobile
         // flag from it) and the capabilities (CAP_PAGES for a host with pages).
@@ -4039,6 +4039,38 @@ impl Engine {
             let pages = if self.site(node).is_some() { CAP_PAGES } else { 0 };
             push_caps(&mut app, MY_CAPS | CAP_SEQ | CAP_CALL_DG | CAP_FILE_PULL | pages);
         }
+        let mut bytes = heapless::Vec::new();
+        let _ = bytes.extend_from_slice(&app);
+        bytes
+    }
+
+    /// Sends "still here" on the radio in place of a node's announce, as the
+    /// firmware and host do once the others are found. False when a full one is
+    /// due.
+    fn presence(&mut self, node: usize) -> bool {
+        if !self.quiet() || !self.settled[node] {
+            return false;
+        }
+        let app = self.app_bytes(node);
+        let now = self.now;
+        let Some((packet, id)) = self.nodes[node].router.presence(&app, now) else { return false };
+        self.apply(node, vec![Action::Transmit { packet, delay_ms: 0, id }], None);
+        if !self.radio_hold {
+            let more = self.nodes[node].router.after_announce(now);
+            self.apply(node, more.into_iter().collect(), None);
+        }
+        true
+    }
+
+    /// Sends a node's full announce, on every link it has.
+    pub fn announce(&mut self, node: usize) -> u64 {
+        let addr = self.nodes[node].router.addr;
+        let mut body: heapless::Vec<u8, { maarse_core::MAX_PACKET }> = heapless::Vec::new();
+        let mut keys = [0u8; 64];
+        self.rng.fill(&mut keys[..]);
+        let _ = body.extend_from_slice(&keys);
+        let _ = body.extend_from_slice(&((self.now / 1000) as u32 + 1_700_000_000).to_be_bytes());
+        let app = self.app_bytes(node);
         let _ = body.push(app.len() as u8);
         let _ = body.extend_from_slice(&app);
         let _ = body.extend_from_slice(&[0u8; 64]);
@@ -4046,6 +4078,9 @@ impl Engine {
         let header = Header::new(PacketType::Announce, addr);
         let Ok(packet) = encode(&header, &body) else { return 0 };
         let pid = packet_id(PacketType::Announce, &addr, &body);
+        if !self.radio_hold {
+            self.nodes[node].router.note_full_announce(&app, self.now);
+        }
         self.announces.push((node, pid, self.now));
         self.tr(format!("{{\"t\":{},\"ev\":\"announce\",\"n\":{node},\"pid\":\"{pid:016x}\"}}", self.now));
         if self.nodes[node].alive() {

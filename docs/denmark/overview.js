@@ -22,7 +22,7 @@
   const DEFAULT_COLLECTOR = "https://nj01.dk.eu.maarse.dk";
   const MIN = 60000, HOUR = 3600000, DAY = 86400000;
   const ROLE_COLOR = { Repeater: "#60a5fa", Anchor: "#a78bfa", Relay: "#34d399", Client: "#fbbf24", Host: "#f87171" };
-  const KIND_COLOR = { Announce: "#22c55e", Data: "#f59e0b", Ack: "#38bdf8", Channel: "#3b82f6", PathRequest: "#a855f7", PathResponse: "#14b8a6", Fragment: "#ec4899", Probe: "#94a3b8", Hello: "#64748b", Control: "#94a3b8", Deposit: "#f97316", Datagram: "#84cc16", Carry: "#eab308", KeyRequest: "#a855f7", MailSync: "#f97316", Summary: "#64748b" };
+  const KIND_COLOR = { Announce: "#22c55e", Data: "#f59e0b", Ack: "#38bdf8", Channel: "#3b82f6", PathRequest: "#a855f7", PathResponse: "#14b8a6", Fragment: "#ec4899", Probe: "#94a3b8", Hello: "#64748b", Presence: "#86efac", Deposit: "#f97316", Datagram: "#84cc16", Carry: "#eab308", KeyRequest: "#a855f7", MailSync: "#f97316", Summary: "#64748b" };
   const TRANSPORTS = ["radio", "trunk", "backbone"];
   const hosts = () => {
     try { const v = JSON.parse(localStorage.getItem(STORE) || "[]"); if (Array.isArray(v) && v.length) return v; } catch { /* storage blocked */ }

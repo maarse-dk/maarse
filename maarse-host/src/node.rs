@@ -1346,7 +1346,7 @@ impl Node {
                     && p.header.hops == 0
                 {
                     match p.header.ptype {
-                        PacketType::Hello | PacketType::Announce => {
+                        PacketType::Hello | PacketType::Announce | PacketType::Presence => {
                             self.trunk_peers.entry(link).or_default().insert(p.header.dest);
                         }
                         PacketType::Summary if p.payload.len() >= maarse_core::bloom::BYTES => {
@@ -1512,7 +1512,7 @@ impl Node {
     fn learn_pid_link(&mut self, data: &[u8], link: LinkId) {
         let Ok((h, _)) = Header::decode(data) else { return };
         let pid = match (&h.path, h.ptype) {
-            (None, PacketType::Hello | PacketType::Announce) if h.hops == 0 => Some(h.dest.path_id()),
+            (None, PacketType::Hello | PacketType::Announce | PacketType::Presence) if h.hops == 0 => Some(h.dest.path_id()),
             // A route search records its forwarders: the last one sent it to us.
             (Some(p), PacketType::PathRequest) => p.last().copied(),
             // Source routed: `hops` is the next forwarder's index, so the
@@ -1621,7 +1621,7 @@ impl Node {
             };
         }
         match h.ptype {
-            PacketType::Hello | PacketType::Announce => h.dest == self.addr,
+            PacketType::Hello | PacketType::Announce | PacketType::Presence => h.dest == self.addr,
             PacketType::Channel => h.dest == bulletin::channel(),
             PacketType::PathRequest | PacketType::KeyRequest => {
                 // TCP reaches the other end: stay off the trunk.
@@ -1689,6 +1689,11 @@ impl Node {
     /// (companion command 0x20, `via`) keeps its path request and probe on that kind of
     /// link for a minute; everything else goes where it always went.
     fn forced_only(&mut self, packet: &[u8], only: Only) -> Only {
+        // "Still here" tells how far away we are by radio, so it stays there;
+        // the internet links get full announces.
+        if only == Only::All && Header::decode(packet).is_ok_and(|(h, _)| h.ptype == PacketType::Presence) {
+            return Only::Radio;
+        }
         if only != Only::All || self.ext.forced.is_empty() {
             return only;
         }
@@ -2054,6 +2059,7 @@ impl Node {
         }
         self.note_self(payload.to_vec());
         if only != Only::Backbone {
+            self.router.note_full_announce(&app, self.now_ms());
             self.radio_announced();
         }
     }
@@ -2999,7 +3005,7 @@ impl Node {
     /// the latest) so it does not collide with chunks and acks.
     fn defer_beacon(&mut self, packet: &[u8], id: u64, only: Only) -> bool {
         let Ok((h, _)) = Header::decode(packet) else { return false };
-        if !matches!(h.ptype, PacketType::Hello | PacketType::Announce) || h.dest != self.addr || h.hops != 0 {
+        if !matches!(h.ptype, PacketType::Hello | PacketType::Announce | PacketType::Presence) || h.dest != self.addr || h.hops != 0 {
             return false;
         }
         if !self.lora_file_busy() {

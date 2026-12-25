@@ -1193,7 +1193,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             self.auto_role_step();
         }
         if Instant::now() >= self.next_announce {
-            self.announce();
+            self.periodic_announce();
             self.announced = true;
             let every = if self.announce_settled {
                 self.radio.announce_interval_s(self.router.role.forwards())
@@ -1248,10 +1248,21 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         let Some(payload) = self.identity.announce(ts, &app) else {
             return;
         };
+        self.router.note_full_announce(&app, now_ms());
         // The stamp is computed in the background by `run` (see `stamp_step`). A new
         // announce replaces one that is not finished yet.
         if let Some(search) = StampSearch::new(PacketType::Announce, &self.addr, &payload) {
             self.stamping = Some((payload, search));
+        }
+    }
+
+    /// The announce that is due by the clock: the short "still here" while
+    /// `Router::presence` allows it and we have found the others, else a full one.
+    fn periodic_announce(&mut self) {
+        let app = self.app_data();
+        match self.announce_settled.then(|| self.router.presence(&app, now_ms())).flatten() {
+            Some((packet, id)) => self.transmit(packet, 0, id),
+            None => self.announce(),
         }
     }
 

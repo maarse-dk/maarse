@@ -92,7 +92,7 @@ pub fn allowed(packet: &[u8], urgent_channel: &maarse_core::Address, own: &maars
     use maarse_core::packet::{Header, PacketType};
     let Ok((h, _)) = Header::decode(packet) else { return false };
     match h.ptype {
-        PacketType::Announce | PacketType::Hello => return h.dest == *own,
+        PacketType::Announce | PacketType::Hello | PacketType::Presence => return h.dest == *own,
         // A route search we start ourselves (hops 0) is one message; the answer comes back routed.
         // A search passing through from the other side is a flood and stays off.
         PacketType::PathRequest | PacketType::KeyRequest => return h.hops <= 1,

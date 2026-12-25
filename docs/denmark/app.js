@@ -13,17 +13,17 @@
   const KIND_COLOR = { handheld: "#60a5fa", relay: "#a78bfa", repeater: "#fb923c", anchor: "#f87171", host: "#2dd4bf", wifi: "#facc15", mobile: "#f472b6", server: "#94a3b8", app: "#e8930c" };
   const KIND_R = { handheld: 3, relay: 3.5, repeater: 5, anchor: 7, host: 6, wifi: 5, mobile: 5, server: 6, app: 3 };
   const PTYPES = ["PathRequest", "PathResponse", "Data", "Ack", "Datagram", "Channel", "Bulletin", "Announce", "Carry",
-    "Fragment", "Hello", "KeyRequest", "MailSync", "Summary", "Deposit", "Control", "Probe", "Backbone", "Trunk"];
+    "Fragment", "Hello", "KeyRequest", "MailSync", "Summary", "Deposit", "Presence", "Probe", "Backbone", "Trunk"];
   const PCOLOR = { Satellite: "#d97706", Announce: "#a3a3a3", PathRequest: "#f59e0b", PathResponse: "#10b981", Data: "#3b82f6",
     Ack: "#22c55e", Channel: "#8b5cf6", Bulletin: "#ef4444", Carry: "#ec4899", Fragment: "#0ea5e9", Datagram: "#eab308",
     Hello: "#a3a3a3", KeyRequest: "#a78bfa", MailSync: "#f472b6", Summary: "#94a3b8", Deposit: "#db2777",
-    Control: "#f97316", Probe: "#d946ef", Lookup: "#eab308", Backbone: "#14b8a6", Trunk: "#38bdf8", Drop: "#dc2626", Event: "#64748b", DHT: "#14b8a6" };
+    Presence: "#86efac", Probe: "#d946ef", Lookup: "#eab308", Backbone: "#14b8a6", Trunk: "#38bdf8", Drop: "#dc2626", Event: "#64748b", DHT: "#14b8a6" };
   const PEXPLAIN = {
     PathRequest: "flood to find a route (carries the first message)", PathResponse: "the route back to the sender (carries the ack)", Data: "a message along a known route",
-    Ack: "end-to-end acknowledgement", Channel: "channel message (flood)", Bulletin: "signed alert (flood, high priority)", Announce: "a node says it exists (flood)",
+    Ack: "end-to-end acknowledgement", Channel: "channel message (flood)", Bulletin: "signed alert (flood, high priority)", Announce: "a node says it exists (flood)", Presence: "a node says it is still there, without keys or name (flood)",
     Carry: "store-carry-forward handoff", Datagram: "home routing lookup (question or answer)", Fragment: "piece of a file", Backbone: "copy over TCP / Wi-Fi between hosts", Trunk: "copy over a dedicated LoRa link",
   };
-  const FLOODS = new Set(["PathRequest", "Announce", "Channel", "Bulletin"]);
+  const FLOODS = new Set(["PathRequest", "Announce", "Presence", "Channel", "Bulletin"]);
   const FEATURES = [["carry", "Carry (store-carry-forward)"], ["local_repair", "Local repair"], ["backbone", "Backbone links"], ["dht_backbone", "DHT backbone: path requests only to the host that can reach the destination (experimental)"], ["home_routing", "Home routing: fixed infrastructure, home repeaters and a location lookup (model)"], ["persist_known", "Contacts survive a reboot (stored in flash)"], ["hold_unknown", "Keep messages from unknown senders until their announce"], ["auto_relay", "Automatic forest mode: handhelds without a repeater in range become relays"], ["regions", "Regions"], ["sf_slot", "SF-sized flood slot"], ["scale_timeouts", "Scaled timeouts"], ["load_control", "Load control"], ["area_scope", "Area scope for alerts (sim layer)"], ["guard", "Guard on internet links: rate limits and bans (as every host)"], ["duty_bands", "EU sub-band duty limits (1 % or 0.1 % outside 869.4-869.65 MHz)"], ["hold_direct", "A node whose phone is away does not acknowledge direct messages; they go to the post office (firmware)"]];
 
   let Engine = null, sim = null, scenario = null;

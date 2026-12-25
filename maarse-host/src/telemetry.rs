@@ -71,7 +71,7 @@ pub fn type_index(p: Option<PacketType>) -> usize {
 /// The display name of a statistics slot, `?` outside the table.
 pub fn type_name(i: usize) -> &'static str {
     const N: [&str; TYPES] = [
-        "Data", "Ack", "Announce", "PathRequest", "PathResponse", "Control", "Fragment", "Probe", "Channel", "Deposit", "Datagram", "Carry",
+        "Data", "Ack", "Announce", "PathRequest", "PathResponse", "Presence", "Fragment", "Probe", "Channel", "Deposit", "Datagram", "Carry",
         "Hello", "KeyRequest", "MailSync", "Summary", "invalid",
     ];
     N.get(i).copied().unwrap_or("?")
