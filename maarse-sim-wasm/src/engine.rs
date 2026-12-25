@@ -4048,7 +4048,7 @@ impl Engine {
     /// firmware and host do once the others are found. False when a full one is
     /// due.
     fn presence(&mut self, node: usize) -> bool {
-        if !self.quiet() || !self.settled[node] {
+        if !self.quiet() || !self.settled[node] || !self.nodes[node].router.hears_repeater(self.now) {
             return false;
         }
         let app = self.app_bytes(node);
@@ -4058,6 +4058,13 @@ impl Engine {
         if !self.radio_hold {
             let more = self.nodes[node].router.after_announce(now);
             self.apply(node, more.into_iter().collect(), None);
+        }
+        // As the firmware: the Wi-Fi backbone gets the full one all the same.
+        // (A host's caller sends it.)
+        if self.nodes[node].kind != Kind::Host && self.has_internet(node) {
+            self.radio_hold = true;
+            self.announce(node);
+            self.radio_hold = false;
         }
         true
     }
@@ -4504,6 +4511,7 @@ impl Engine {
                     self.told_choice[i] = c;
                     let soon = self.now + 5_000 + self.rng.gen_range(0..30_000);
                     if soon < self.next_ann[i] {
+                        self.nodes[i].router.want_full_announce();
                         self.plan_announce(i, soon);
                     }
                 }
@@ -4518,6 +4526,7 @@ impl Engine {
                     // announce soon after the switch.
                     let soon = self.now + 5_000 + self.rng.gen_range(0..30_000);
                     if soon < self.next_ann[i] {
+                        self.nodes[i].router.want_full_announce();
                         self.plan_announce(i, soon);
                     }
                 }

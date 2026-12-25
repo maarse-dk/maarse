@@ -316,18 +316,23 @@ such a node sends a `Presence` packet (31 bytes) instead of the announce
 * the app data differs from the last full one (name, position, role, flags;
   shared telemetry includes the uptime, so a node that shares telemetry always
   sends full announces),
-* it has not yet heard anyone that forwards (after a start, or when alone), or
-* something asks for one (a key request, a radio or link coming back, "Announce
-  now").
+* it does not hear a repeater or anchor by radio (after a start, or when
+  alone; a host also counts a relay), or
+* something asks for one (a key request, a session it cannot read, a new role
+  or bridge choice, a radio or link coming back, "Announce now").
 
 A `Presence` carries no keys or name and is not signed; the stamp only makes a
 flood of them cost something. A receiver uses it for nothing but what may steer
 a first search: how many hops away the sender is (section 5.2), and, heard
-directly, the role and bridge choice a hello would have told. The number makes
-each one a new packet to the duplicate filter.
+directly, what a hello would have told (role, bridge choice, moving). Further
+away it only refreshes a node the receiver already knows the distance to, so
+made-up addresses sent from further off cannot fill that list (within radio
+range they can, as with a hello). The number makes each one a new packet
+to the duplicate filter.
 
-A host sends it on radio links only: internet links get the full announce as
-before (they cost no airtime), and a trunk carries it only for the host itself.
+It is sent on radio only: internet links, a radio's Wi-Fi backbone included,
+get the full announce as before (they cost no airtime), one that arrives over
+the internet is dropped, and a trunk carries it only for the host itself.
 
 A node that joins the network therefore hears the names and keys of others
 later than before (up to 48 h); a message to an address it does not know yet
@@ -1570,7 +1575,9 @@ node keeps the message in its outbox and goes on sending it directly until its
 post office acknowledges the `STORE`; only then does it stop and report
 `Deposited`. An unacknowledged `STORE` is sent again after 180 s (since 0.9.54 the wait
 doubles for every unanswered offer, up to 1 h, and a route straight to a post
-office still heard is kept: a full box answers nothing), until the
+office still heard is kept: a full box answers nothing; only an office that
+leaves the first offer unanswered for 60 s is left for another one, and the
+count of unanswered offers goes with the message), until the
 message is given up after 10 minutes (from 0.9.23: after the 4 h of
 5.10; a radio whose message no post office has confirmed reports `Held` once, after
 the resends). (Since 0.9.15; radios up to 0.9.14 hand over without waiting and never report `Deposited`.)

@@ -208,16 +208,17 @@ firmware/common/src/health.rs	tests::late_only_after_the_announced_wait_and_the_
 firmware/common/src/health.rs	tests::reporting_again_moves_the_deadline	1	function	757577ccd6bc	d6b6d8f88f04	read	fwc-A		not needed	Test: reporting again moves the deadline
 firmware/common/src/lib.rs	<top>	1	top	f6b3f008d432	a358ea254834	checked	fwc-A	checker-fwT	not needed
 firmware/common/src/node.rs	<top>	1	top	66711d433e8a	81de0461dc47	checked	fwc-A	checker-fwT	not needed
-firmware/common/src/node.rs	<top>	2	top	06d7a645be87	6c1aa41293cf	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	<top>	2	top	c630ff4e5ccd	6c1aa41293cf	checked	reader-airtime	checker-airtime	not needed
 firmware/common/src/node.rs	CLIENT_GONE_S	1	const	6f758c6ec478	27e14362c970	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	DEPOSIT_AGAIN	1	const	5742734423dc	3cc042692023	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	DEPOSIT_AGAIN_MAX	1	const	cb96c6de26c9	39db2b447066	listed
+firmware/common/src/node.rs	DEPOSIT_AGAIN	1	const	01a1a33d7a7e	3cc042692023	checked	reader-airtime	checker-airtime	comment
+firmware/common/src/node.rs	DEPOSIT_AGAIN_MAX	1	const	cb96c6de26c9	39db2b447066	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	DEPOSIT_SILENT	1	const	b5b43e1d18da	bbaa24ff5f7c	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	DISPLAY	1	const	61dde488b596	a22ec9f1c313	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode	1	type	00038350b92b	6cc7306846c4	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode	1	type	44932c3d58f1	9766dea4bda6	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::acknowledge	1	function	e537875c897e	d62fa0c5cd34	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::acting_modem	1	function	5b0e6875e376	baa0b5d8020b	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::announce	1	function	03eee3acf826	af9bc1ab3861	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::announce	1	function	505553c8d989	2987db76c3d9	checked	reader-airtime	checker-airtime	comment
+firmware/common/src/node.rs	FwNode::announce_in	1	function	221bbed4b126	3857bbbfb0b3	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::answer_bundles	1	function	c7477f052945	0863430d5733	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::answer_stores	1	function	ef810d2fca1e	c6997ebfc975	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::apply	1	function	8ca877544949	9f58c5f51e2a	checked	fix4-fwc	checker-fwW	comment
@@ -226,10 +227,10 @@ firmware/common/src/node.rs	FwNode::apply_regions	1	function	75a519e5eeae	999ff3
 firmware/common/src/node.rs	FwNode::apply_role	1	function	47c150fa070e	e686717a1d2b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::apply_role_value	1	function	eb631db71476	8774c1e75be5	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ask_key	1	function	cfd4ab9525d3	8e655c3eca08	checked	fix4-fwc	checker-fwW	comment
-firmware/common/src/node.rs	FwNode::auto_role_step	1	function	8e2e1505196e	f303402d9866	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::auto_role_step	1	function	464ada936464	1e17d19c83c3	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::ble_name_text	1	function	9e1cbf3eb723	569b3d2075f1	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::cancel_offers	1	function	bdf8619d2925	40e1083cc117	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::check_settled	1	function	b7b8346a1828	ac201386b5a3	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::cancel_offers	1	function	e6dacf8a7ee7	071a77bfcc4c	checked	reader-airtime	checker-airtime	comment
+firmware/common/src/node.rs	FwNode::check_settled	1	function	1b05e11a311e	a081296f82dd	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::client_present	1	function	3bc25bdbab24	46d9dbbc57a6	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::confirm_chain	1	function	bc55261cea5c	d79760e01ffe	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::confirm_radio	1	function	71dc7f9a8bab	2295ca2d08fb	checked	fwc-A	checker-fwT	comment
@@ -244,37 +245,37 @@ firmware/common/src/node.rs	FwNode::join	1	function	768d116531ed	602e50d5a105	ch
 firmware/common/src/node.rs	FwNode::join_key	1	function	c8bd2680a9b2	995b39e28187	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::join_private	1	function	d0b28e07b0c5	f9915ec68788	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::keep_bond	1	function	9995b062913f	7a006aece79e	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::mail_step	1	function	49642e6b21d1	0d17c1833d96	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::mail_step	1	function	78034c4bdaa9	b3dbc35cc7ba	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::mail_sync	1	function	749f267282be	1f6732ab5c42	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::mark_fs	1	function	f214c6600b1a	b3d5bc89a625	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::mobile_step	1	function	8752137107bf	26d605080e57	checked	fix4-fwc	checker-fwW	comment
-firmware/common/src/node.rs	FwNode::modem_fallback_step	1	function	db257f8d85b9	1f2a992c124a	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::modem_fallback_step	1	function	3da67f8c7c0a	ce2c9b6c899f	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::more_stats	1	function	e5ce07bd6dad	64507064ce7c	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::new	1	function	99d2a30e5f93	a273e42f2f6b	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::new_in	1	function	ea3ed312b128	86e3eecfaf28	checked	fix4-fwc	checker-fwW	comment
+firmware/common/src/node.rs	FwNode::new_in	1	function	cefe7cfccd59	99c3cb4b01c4	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::next_deadline	1	function	dab71235b99f	4e21ac5f14e6	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::no_copy_left	1	function	472af536f79d	cc8a4e4ab80d	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::note_chain	1	function	81fa4ce76b1d	ed33a8b8aba0	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::offer_deposit	1	function	cbf384a188cd	793de249bfef	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::offer_deposit	1	function	c799f9f9d5ba	087610fe3943	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::on_control	1	function	aa23f2c6d86a	e48cd7b92240	checked	reader-relay	sonnet-second-reader-c693	comment
-firmware/common/src/node.rs	FwNode::on_data	1	function	f8194c5e5a39	c81e06060d8b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_data	1	function	07ff43da3d7e	067c957709f8	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::on_deliver	1	function	6336b62f72d6	0a0ba8a1823e	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::on_deliver_in	1	function	0940894ec4c3	4abc23e6c1e7	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_deliver_in	1	function	ba288acf6214	225c50cbd488	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::on_display_cmd	1	function	de477503415b	b64e69022d28	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_fast_up	1	function	9bdad40d940b	637912fe269d	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_frame	1	function	8b2079dcd7b1	1c1ab3b98c4e	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_net	1	function	b86ad287a870	cf23338a4824	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::on_radio	1	function	707fd190deb6	ddae9aee6363	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::on_timer	1	function	02cc26ef5562	402a774e3274	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::on_timer	1	function	5c30f86940c8	a1cdf761a6cc	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::open_pending	1	function	a97a51da63b6	63a936538519	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ota_boot	1	function	85d48fa73726	c0c9681a6001	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ota_remember	1	function	1f8e14891c8b	6075606be49b	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ota_report	1	function	c39560cb3933	97b88769b324	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node.rs	FwNode::ota_store	1	function	c48f28bc1039	8c0b9a14cf95	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::ota_timer	1	function	2b2b8fe25f5a	5d37d93eab2c	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::periodic_announce	1	function	29a400cc3236	ab591a5fb06a	listed
+firmware/common/src/node.rs	FwNode::periodic_announce	1	function	3951aa174dda	609dbc691b04	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::pin	1	function	4c2ac1e34b63	5088e47f5cf4	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::post_office_has	1	function	9579130fb775	aea909795d1b	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::post_office_has	1	function	3654d048c836	b6e4aa2bb648	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::proof_from	1	function	00313bebf975	55d53178d969	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::proof_to	1	function	32bd0f7465e6	594e9209fb39	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::push_net_stats	1	function	cffa843635f9	ee71b2d738b5	checked	fwc-A	checker-fwT	comment
@@ -295,15 +296,16 @@ firmware/common/src/node.rs	FwNode::send_deposit	1	function	50996e60a040	2a0f444
 firmware/common/src/node.rs	FwNode::send_plain	1	function	7cbba7ee27a5	a83dd92e38c4	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::set_ble_code	1	function	1bffc5854cb8	aec93d964f05	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::set_ble_name	1	function	38fbbe426399	80192d3a7b20	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::set_modem	1	function	9c282ab99944	2393fb607bff	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::set_modem	1	function	d34d54e33622	16b3280e31b2	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::set_role	1	function	666b1e58ece4	5a9179fd426e	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::stamp_step	1	function	a988311b5276	52aabc66d2fe	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::stamp_announce	1	function	942c1da19f51	ac241c986491	checked	reader-airtime	checker-airtime	comment
+firmware/common/src/node.rs	FwNode::stamp_step	1	function	40d128010cf6	5dae0711327c	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::start_radio_trial	1	function	058aef275e69	ee8a57f60ef1	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::stats	1	function	716c41133ee3	afc7fdd40405	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::stats_for	1	function	53df3f00d59f	8f2974809b81	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::still_tried	1	function	7a942125bd10	afd2681163e9	listed
+firmware/common/src/node.rs	FwNode::still_tried	1	function	7a942125bd10	afd2681163e9	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::toggle_radio	1	function	2fddb141a663	526f769b7d0d	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	FwNode::transmit	1	function	891a38cfe066	7d9af04310f7	checked	fwc-A	checker-fwT	comment
+firmware/common/src/node.rs	FwNode::transmit	1	function	285b1375a1cf	262d16eaa655	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	FwNode::unix_now	1	function	11c41bb976f1	f7dcf313edbb	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::update_display_info	1	function	491a38fe9dfd	0fded737e436	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	FwNode::use_radio	1	function	48aae564c3a4	cbbaaca688ce	checked	fwc-A	checker-fwT	comment
@@ -382,11 +384,11 @@ firmware/common/src/node.rs	Settings::save_update_starter	1	function	9c3c656a492
 firmware/common/src/node.rs	Settings::save_wifi	1	function	5d1e967c4336	a1d9981705cb	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	UNREADABLE_NOTICE	1	const	5513e34b550f	f535de6b4098	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	WIFI	1	const	20ac94205ae0	7614acff4498	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	deposit_wait	1	function	a2787011b7fe	d5e663af6deb	listed
+firmware/common/src/node.rs	deposit_wait	1	function	a2787011b7fe	d5e663af6deb	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node.rs	display_cmd	1	function	9ffaed6f9f8b	971f2444e2b2	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	emit	1	function	cbcee883dad3	3c369d25c15a	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	err	1	function	c841e0fceb59	6c6d99afcda0	checked	fwc-A	checker-fwT	comment
-firmware/common/src/node.rs	impl FwNode	1	type	f14b52dab405	596b5c199a2b	checked	fwc-A	checker-fwT	not needed
+firmware/common/src/node.rs	impl FwNode	1	type	d2e6674efb33	596b5c199a2b	checked	reader-airtime	checker-airtime	not needed
 firmware/common/src/node.rs	log	1	function	b886786ebea4	17f2138578d8	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	log_bad_stamp	1	function	b07551940d3b	5886d8c4664f	checked	fwc-A	checker-fwT	comment
 firmware/common/src/node.rs	net_rx	1	function	eb8d22d2794a	32172c3b0f99	checked	fwc-A	checker-fwT	comment
@@ -478,18 +480,18 @@ firmware/common/src/node/guard.rs	impl Guard	1	type	659081ac5ccf	b9aa750c81c2	ch
 firmware/common/src/node/identity.rs	<top>	1	top	e25ac4ce9b90	d51cb0d45a60	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/identity.rs	FwNode::set_identity	1	function	977aba4f8930	22f98d67dc3f	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/identity.rs	impl FwNode	1	type	0469656b60c6	596b5c199a2b	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/mailkey.rs	<top>	1	top	0a24335fdd81	7b15a26e4a10	checked	fwc-C	checker-fwV	comment
+firmware/common/src/node/mailkey.rs	<top>	1	top	98995de294ee	7b15a26e4a10	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/mailkey.rs	FwNode::mail_open	1	function	ffc518e25439	753d84134933	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/mailkey.rs	FwNode::mail_seal_to_key	1	function	9aa0e1c6ff90	931f6c02ab12	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/mailkey.rs	FwNode::mail_week	1	function	ca6e504e444e	a651952f9000	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/mailkey.rs	FwNode::mailkey_step	1	function	da0c9e60794f	9f0dfd8075f7	checked	fwc-C	checker-fwV	comment
+firmware/common/src/node/mailkey.rs	FwNode::mailkey_step	1	function	91a1a334d81f	364e95c67d5d	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/mailkey.rs	FwNode::mailkey_tell	1	function	8472a68467d7	74f951f88bc4	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/mailkey.rs	FwNode::on_device_inbox	1	function	c92dc772653e	d6546ce9661c	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/mailkey.rs	FwNode::save_mail_keys	1	function	5c362f0e30ed	dfb2337f53e6	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/mailkey.rs	FwNode::test_weeks_deleted	1	function	5b988a053986	b712fb06ee70	listed
+firmware/common/src/node/mailkey.rs	FwNode::test_weeks_deleted	1	function	5b988a053986	b712fb06ee70	read	reader-airtime		comment	Test helper: gives the node a key chain some weeks old on heard time, runs two steps and says how many weeks were deleted.
 firmware/common/src/node/mailkey.rs	KEEP_WEEKS	1	const	5f16a0df1732	d4354101fae8	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/mailkey.rs	MAX_AHEAD	1	const	3f08b309e23b	b6ef8525210d	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/mailkey.rs	MailKeys	1	type	273c5dd1196f	9eab6551191e	checked	fwc-C	checker-fwV	comment
+firmware/common/src/node/mailkey.rs	MailKeys	1	type	797988be9671	bf1cac7b73f4	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/mailkey.rs	MailKeys::acked	1	function	ad14965f16a5	039b3f5971e0	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/mailkey.rs	MailKeys::key_for_test	1	function	71b9e869edda	57ffe83eaa9b	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/mailkey.rs	MailKeys::load	1	function	1bbf6946e3a3	d0b998dbea73	checked	fwc-C	checker-fwV	not needed
@@ -498,15 +500,15 @@ firmware/common/src/node/mailkey.rs	MailKeys::set_capable	1	function	f2b3f70a6be
 firmware/common/src/node/mailkey.rs	MailKeys::should_tell	1	function	982ffb7f077b	7bb7579cdf2b	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/mailkey.rs	MailKeys::to_bytes	1	function	e0ff12774c0f	5b4d70eee03e	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/mailkey.rs	MailKeys::want	1	function	6f0da35a7fc5	0a99ca82cb8c	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/mailkey.rs	ONE_WEEK	1	const	2effc3c8b5cd	7a2ef7fbfdfc	listed
+firmware/common/src/node/mailkey.rs	ONE_WEEK	1	const	2effc3c8b5cd	7a2ef7fbfdfc	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/mailkey.rs	PEERS	1	const	4bc11e2e579d	697665f2756b	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/mailkey.rs	PEER_LEN	1	const	5ed0d11fec3c	87505caa8ade	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/mailkey.rs	RETRY	1	const	84a1406b8da5	1e73a6d836fe	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/mailkey.rs	SAVE_RETRY	1	const	820cb8e126b2	5a7edbe78929	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/mailkey.rs	STORED_LEN	1	const	7233a82de4ac	03970ddc74f0	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/mailkey.rs	Told	1	type	b8c584f707c7	8c0746193e41	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/mailkey.rs	impl FwNode	1	type	07e4b9f8a166	596b5c199a2b	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/mailkey.rs	impl FwNode	2	type	07e4b9f8a166	596b5c199a2b	listed
+firmware/common/src/node/mailkey.rs	impl FwNode	1	type	a2b012ecc01b	25e09e92adc5	read	reader-airtime		not needed	Test-only methods of the node for the weekly mail keys.
+firmware/common/src/node/mailkey.rs	impl FwNode	2	type	07e4b9f8a166	596b5c199a2b	checked	reader-airtime	checker-airtime	not needed
 firmware/common/src/node/mailkey.rs	impl MailKeys	1	type	181224621b42	1e6df40de11a	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/mailkey.rs	impl MailKeys	2	type	c89efcef803b	413c08a725e6	read	fwc-C		not needed	Method block: impl MailKeys in mailkey.rs
 firmware/common/src/node/power_report.rs	<top>	1	top	32654c50de53	c498bee1a515	checked	fwc-C	checker-fwV	comment
@@ -543,14 +545,14 @@ firmware/common/src/node/sensor.rs	CHUNK	1	const	57a86f1290e8	1cb0383b88af	check
 firmware/common/src/node/sensor.rs	DAY	1	const	881f5db8e141	dacb6fd5d7f9	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::owners_event	1	function	faa703c1b00d	0872b257f6d5	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	FwNode::sensor_add_owner	1	function	8a280af77963	819612e3e075	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/sensor.rs	FwNode::sensor_backed_up	1	function	23e573e463ce	0d75e9352529	listed
+firmware/common/src/node/sensor.rs	FwNode::sensor_backed_up	1	function	23e573e463ce	0d75e9352529	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_calib	1	function	187927af19a5	07147d7f96dc	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	FwNode::sensor_command	1	function	b6af1299f5ea	44a81a74f126	checked	reader-fix1	checker-fix1	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_drive_outputs	1	function	2c6664e57c4d	e9221b4c5fd8	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_emit	1	function	6025be303e18	cd04edcedd75	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	FwNode::sensor_exec	1	function	8fc824205152	5d97fd0381d3	checked	reader-relay	sonnet-second-reader-c693	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_finish	1	function	36f19ea93679	b3b2a5b79cfb	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/sensor.rs	FwNode::sensor_in_flight	1	function	4213e8afba5d	a60bbe721d02	checked	fwc-C	checker-fwV	not needed
+firmware/common/src/node/sensor.rs	FwNode::sensor_in_flight	1	function	b48669dbfcf5	4bbda0a1a45d	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_load	1	function	3633e42515bc	40f4b5e05cbb	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_on_ack	1	function	bd04212d2b90	a394be970d81	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_outputs_step	1	function	016a2de775c5	fca10749003f	checked	fwc-C	checker-fwV	comment
@@ -563,12 +565,12 @@ firmware/common/src/node/sensor.rs	FwNode::sensor_samples	1	function	9c607f4533c
 firmware/common/src/node/sensor.rs	FwNode::sensor_save	1	function	766678503d39	502caef724a6	checked	fix4-fwc	checker-fwW	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_save_owners	1	function	7fac4cadda05	d1b7df81a674	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	FwNode::sensor_send	1	function	4f31c3ccdaa7	a94bbe71572c	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/sensor.rs	FwNode::sensor_send_all	1	function	0b618b6a0abf	a1a996b55b6b	checked	fwc-C	checker-fwV	comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_send_all	1	function	331e7e863a01	4a559af367a2	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_server_fallback	1	function	de26f75d8632	2c52950d76d9	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_set_output	1	function	03564211afe7	10b870cb69af	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	FwNode::sensor_status	1	function	5c7e5d4019a0	13349f257e88	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	FwNode::sensor_tick	1	function	d1d6fc2b6832	4abfbaa23379	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/sensor.rs	FwNode::sensor_track	1	function	5867c16fce8b	7040d9937855	checked	fwc-C	checker-fwV	comment
+firmware/common/src/node/sensor.rs	FwNode::sensor_track	1	function	eb19a657796c	f94eeac819d3	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/sensor.rs	FwNode::test_admin	1	function	a777ff64b632	c7b5ff73d468	read	fwc-C		not needed	Test helper: makes a node an administrator
 firmware/common/src/node/sensor.rs	FwNode::test_finish_sleeps	1	function	fa3974f873f7	9655f3d1b4bc	read	fwc-C		comment	Test helper: whether the end of a cycle sleeps
 firmware/common/src/node/sensor.rs	FwNode::test_has_server	1	function	746021228ef3	0c06a48716bc	read	reader-fix2		comment	Test helper: whether a report server is set.
@@ -583,7 +585,7 @@ firmware/common/src/node/sensor.rs	FwNode::test_relay_report	1	function	03fe1d42
 firmware/common/src/node/sensor.rs	FwNode::test_remote	1	function	f71ff4a518e5	d668d76c394a	read	fwc-C		comment	Test helper: a remote sensor command
 firmware/common/src/node/sensor.rs	FwNode::test_server_report	1	function	b03a4d217d1b	0e985e57b902	read	reader-fix1		comment	Test helper: the recipients of a report before and after the server stays silent.
 firmware/common/src/node/sensor.rs	FwNode::test_sleep	1	function	7dfaf9244667	0363247ff5b5	read	fwc-C		not needed	Test helper: puts a sleeping sensor node in place
-firmware/common/src/node/sensor.rs	FwNode::test_still_tried	1	function	162ba1918682	8950fddd3bd6	listed
+firmware/common/src/node/sensor.rs	FwNode::test_still_tried	1	function	162ba1918682	8950fddd3bd6	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/sensor.rs	MAIL_EVERY	1	const	f089a8b54bd8	1e73a6d836fe	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	MIN_AWAKE	1	const	28ff307b0843	a36a4ea372b9	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	MIN_SLEEP_S	1	const	10a90f535636	03548167e356	checked	fwc-C	checker-fwV	comment
@@ -602,7 +604,7 @@ firmware/common/src/node/sensor.rs	SAMPLE_WAIT	1	const	adee4e3ae242	bf839307e267
 firmware/common/src/node/sensor.rs	SERVER	1	const	7463eb246be4	97cca2a5125c	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	SERVER_BIT	1	const	01a49080fa89	240fd21f72d0	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	SERVER_WAIT	1	const	b1e6a01bf924	f589b31aabf2	checked	fwc-C	checker-fwV	comment
-firmware/common/src/node/sensor.rs	Sensor	1	type	31f610e22af2	bca5f955ac80	checked	fwc-C	checker-fwV	not needed
+firmware/common/src/node/sensor.rs	Sensor	1	type	475a049575cd	de1e06c7c518	checked	reader-airtime	checker-airtime	comment
 firmware/common/src/node/sensor.rs	Sensor::any_output_on	1	function	8d49ad0a3c4e	590e10b45aea	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	Sensor::deadline	1	function	a6b5969a35ee	fbcdcbf38015	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	Sensor::has_outputs	1	function	8e03799c8e56	072d2cfaf046	checked	fwc-C	checker-fwV	not needed
@@ -614,8 +616,8 @@ firmware/common/src/node/sensor.rs	Sensor::owner_count	1	function	38e18bdcb699	e
 firmware/common/src/node/sensor.rs	Sensor::owner_person	1	function	d135beec48e2	f7393e801c71	checked	fwc-C	checker-fwV	comment
 firmware/common/src/node/sensor.rs	Sensor::owners_blob	1	function	b344208c4930	9de24194adbd	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	Sensor::parsed	1	function	0b7076c5baca	30ea79b1ef39	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/sensor.rs	impl FwNode	1	type	e8934379a0d8	596b5c199a2b	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/sensor.rs	impl FwNode	2	type	949c6dec5514	fd1734d5b320	read	reader-relay		not needed	Test-only helpers of the node for the sensor tests.
+firmware/common/src/node/sensor.rs	impl FwNode	1	type	90388ea2351f	596b5c199a2b	checked	reader-airtime	checker-airtime	not needed
+firmware/common/src/node/sensor.rs	impl FwNode	2	type	87bdc5cd1efc	fd1734d5b320	read	reader-airtime		not needed	Test-only helpers of the sensor on a node, used by the sensor tests in node/tests.rs.
 firmware/common/src/node/sensor.rs	impl Owner	1	type	6d3509d24db5	6f603a83551e	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	impl Sensor	1	type	e889659245b0	0722fc661512	checked	fwc-C	checker-fwV	not needed
 firmware/common/src/node/sensor.rs	mono_s	1	function	8ab266da1100	a0cc31832e4e	checked	fwc-C	checker-fwV	not needed
@@ -626,7 +628,7 @@ firmware/common/src/node/sensor.rs	slot	1	function	5823eea7463d	3c9ad558cf61	che
 firmware/common/src/node/sensor.rs	tests	1	module	cd76c327d46d	0abdc17b274e	read	fwc-C		not needed	Tests of the sensor cycle helpers
 firmware/common/src/node/sensor.rs	tests::the_count_past_a_limit_survives_a_sleep	1	function	04ebb680b765	92b7bef1409f	read	fwc-C		not needed	Test: the limit count is written to flash, the sequence number is not
 firmware/common/src/node/sensor.rs	tests::timed_reports_need_nothing_remembered_through_a_sleep	1	function	f24f243d9756	9be231f4e985	checked	fwc-C	checker-fwV	not needed
-firmware/common/src/node/tests.rs	<top>	1	top	e24f45391fc6	3625f47dcf0f	checked	fwc-C	checker-fwV	not needed
+firmware/common/src/node/tests.rs	<top>	1	top	b10b0252f69c	3625f47dcf0f	read	reader-airtime		comment	Tests of two radio nodes on the PC, with packets handed over and the clock moved by hand.
 firmware/common/src/node/tests.rs	Air	1	type	675d74d8b9cb	28cef5765056	read	fwc-C		not needed	Two nodes and the simulated air between them
 firmware/common/src/node/tests.rs	Air::acked	1	function	a3d1c3e0adae	649e8ce6cd4d	read	fwc-C		not needed	Whether an ack event arrived for a message
 firmware/common/src/node/tests.rs	Air::collect	1	function	806109064904	98c4342dfcee	read	fwc-C		not needed	Moves a node's packets and events, with chosen losses
@@ -676,7 +678,7 @@ firmware/common/src/node/tests.rs	a_file_goes_one_chunk_at_a_time	1	function	637
 firmware/common/src/node/tests.rs	a_file_the_recipient_cancels_is_reported_failed	1	function	2dd4268274a0	5ad405103eeb	read	fwc-C		not needed	Test: a file the recipient cancels is reported failed
 firmware/common/src/node/tests.rs	a_file_the_recipient_lost_is_not_reported_delivered	1	function	d5e026a07355	f624858ee554	read	fwc-C		not needed	Test: a file the recipient lost is reported failed
 firmware/common/src/node/tests.rs	a_full_outbox_does_not_give_up_a_message_that_is_still_being_sent	1	function	c45ac218c58d	10cae7dddbea	read	fwc-C		not needed	Test: a full outbox keeps a message still being sent
-firmware/common/src/node/tests.rs	a_late_acknowledgement_still_counts_for_a_sensor_report	1	function	53d479cda79e	976fcb67d14d	read	fwc-C		not needed	Test: a late acknowledgement still counts
+firmware/common/src/node/tests.rs	a_late_acknowledgement_still_counts_for_a_sensor_report	1	function	b39ef2809472	5168c70bc7f1	read	reader-airtime		not needed	Test: a sensor report acknowledged after its cycle ended stops waiting.
 firmware/common/src/node/tests.rs	a_lost_report_is_sent_again	1	function	da549daea8db	9dfd126a13c6	read	reader-fwc-D		not needed	Test: a lost trial report is sent again until the administrator answers
 firmware/common/src/node/tests.rs	a_message_at_a_post_office_is_shown_once_also_when_this_radio_carries_it	1	function	3f1f68612c30	83164543c928	read	fwc-C		not needed	Test: a message held by a post office is shown once
 firmware/common/src/node/tests.rs	a_modem_keeps_reading_its_sensor	1	function	2f1bc1f2e465	df9b22f296b9	read	fwc-C		not needed	Scenario: a modem still reads its sensor
@@ -686,7 +688,7 @@ firmware/common/src/node/tests.rs	a_post_office_without_room_does_not_take_a_mes
 firmware/common/src/node/tests.rs	a_question_is_answered_when_every_report_was_lost	1	function	5b735431c27d	ef185e89f5f3	read	reader-fwc-D		not needed	Test: after all reports were lost a status question with a new session is still answered
 firmware/common/src/node/tests.rs	a_radio_said_to_move_counts_as_moving_and_so_does_one_whose_position_moves	1	function	6cc37f5eaf69	28985c0cb3d5	read	fwc-C		not needed	Test: moving radios are marked mobile and stop after a while
 firmware/common/src/node/tests.rs	a_received_channel_message_carries_the_area_it_was_sent_to	1	function	599feb351b49	03b8cb510f49	read	reader-fwc-D		not needed	Test: a received channel message is reported with the region it was sent to
-firmware/common/src/node/tests.rs	a_report_that_is_still_tried_is_not_sent_again_as_a_new_message	1	function	c95e6d0b4a9a	3e5b74e9a90d	listed
+firmware/common/src/node/tests.rs	a_report_that_is_still_tried_is_not_sent_again_as_a_new_message	1	function	c95e6d0b4a9a	3e5b74e9a90d	read	reader-airtime		not needed	Test: a report the radio still tries to deliver is not sent again, and no further plain report goes to that owner.
 firmware/common/src/node/tests.rs	a_restart_that_was_no_update_tells_nothing_and_forgets_the_starter	1	function	9eb08e4f720c	74442b703242	read	reader-fwc-D		not needed	Test: a restart without an update sends nothing and forgets the starter
 firmware/common/src/node/tests.rs	a_rollback_is_reported_once_the_old_firmware_is_back	1	function	5ae3775096ba	5e6e9068d754	read	reader-fwc-D		not needed	Test: after a rollback the administrator is told and the starter is forgotten
 firmware/common/src/node/tests.rs	a_sensor_reports_to_its_server_and_to_its_owner_when_that_is_silent	1	function	38daebcd5d50	cd8018fd4dfa	read	fwc-C		not needed	Scenario: sensor report to the server with fallback to the owner
@@ -748,8 +750,8 @@ firmware/common/src/node/tests.rs	the_app_of_the_sender_can_stop_a_file	1	functi
 firmware/common/src/node/tests.rs	the_node_lets_the_other_tasks_run_between_commands	1	function	2156d3d31588	74f9435141ca	read	fwc-C		not needed	Test: the node yields between commands
 firmware/common/src/node/tests.rs	the_route_stored_before_the_radio_switch_outlives_the_one_in_the_router	1	function	98799de84543	ab2b5ff835fa	read	reader-fwc-D		not needed	Test: the stored route to the update starter is kept when the router forgets it
 firmware/common/src/node/tests.rs	the_sender_hears_not_delivered_yet_also_when_its_post_office_is_out_of_reach	1	function	84ccb434c826	0eafa04a114d	read	fwc-C		not needed	Test: held notice also when the post office is out of reach
-firmware/common/src/node/tests.rs	the_wait_between_offers_to_a_post_office_doubles_up_to_an_hour	1	function	cc5f141e2afd	463d52002d07	listed
-firmware/common/src/node/tests.rs	time_heard_from_neighbours_deletes_one_week_of_mail_keys_at_a_time	1	function	87d4d60f7b4d	6149fdd49a45	listed
+firmware/common/src/node/tests.rs	the_wait_between_offers_to_a_post_office_doubles_up_to_an_hour	1	function	cc5f141e2afd	463d52002d07	read	reader-airtime		not needed	Test: the wait between offers of a message to a post office doubles from 3 minutes to at most an hour.
+firmware/common/src/node/tests.rs	time_heard_from_neighbours_deletes_one_week_of_mail_keys_at_a_time	1	function	87d4d60f7b4d	6149fdd49a45	read	reader-airtime		not needed	Test: on time heard from a neighbour, a chain 30 weeks behind loses only one week of keys.
 firmware/common/src/node/tests.rs	turn	1	function	dedaafd3a9cd	001e4dec954c	read	fwc-C		not needed	Polls the node loop once
 firmware/common/src/node/tests.rs	two_radios_post_office_mail_receipts_replays_and_forged_packets	1	function	ada73b8cf36f	a69c2598d4f6	read	fwc-C		not needed	Test: post office mail, receipts, replays and forged packets, then further scenarios
 firmware/common/src/node/tests.rs	updated	1	function	f14f1b888fcd	2357cb6bddf4	read	reader-fwc-D		not needed	Helper: the second radio restarts as after an update the first one started

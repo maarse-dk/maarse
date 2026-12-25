@@ -78,16 +78,18 @@ impl<T: SatModem + ?Sized> SatModem for Box<T> {
 ///
 /// * acknowledgements, path responses and carry "delivered" notices
 ///   ([`qos::PRIO_CONTROL`]);
-/// * direct messages that are already routed (they have a path, so they
-///   are meant for one next hop, not flooded), carried messages and mailbox
-///   deposits ([`qos::PRIO_DIRECT`]);
+/// * direct messages, carried messages and mailbox deposits that are already
+///   routed (they have a path, so they are meant for one next hop, not
+///   flooded; [`qos::PRIO_DIRECT`]);
 /// * signed alerts on the bulletin channel (`urgent_channel`);
-/// * our own announce (`own`), so the other end learns our key and route;
+/// * our own announce, hello and "still here" (`own`), so the other end
+///   learns our key and that we are there;
 /// * a route search or key request we start ourselves or that a node on our own side (a phone behind this host) started (hops 0 or 1), so a first message can find
 ///   its way; the answer comes back routed.
 ///
 /// Everything else stays off: file chunks and other bulk, channel chatter,
-/// path requests and other floods, trace routes, scans and IP tunnel datagrams.
+/// other floods, trace routes and IP tunnel datagrams. Our own scan is a hello
+/// and passes here; the caller keeps it on the local radios.
 pub fn allowed(packet: &[u8], urgent_channel: &maarse_core::Address, own: &maarse_core::Address) -> bool {
     use maarse_core::packet::{Header, PacketType};
     let Ok((h, _)) = Header::decode(packet) else { return false };

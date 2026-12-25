@@ -1,5 +1,5 @@
 //! Proof of work ("stamp") on announces, path requests, key requests, mail
-//! syncs and deposits.
+//! syncs, deposits and "still here" packets.
 //!
 //! Inspired by Reticulum 1.6. A stamp is a nonce such that
 //!
@@ -25,8 +25,8 @@
 //! * `PathRequest`: the destination (the target) and the reply token (the payload's
 //!   first 16 bytes, random per request). The sender is not in
 //!   the packet, so it cannot be bound.
-//! * `KeyRequest`, `MailSync`, `Deposit`: the destination and the whole payload
-//!   before the stamp.
+//! * `KeyRequest`, `MailSync`, `Deposit`, `Presence`: the destination and the
+//!   whole payload before the stamp.
 //!
 //! The difficulty is a constant per packet type and stamp version. The version
 //! is in the stamp, so it can be raised later: a new version gets a higher
@@ -42,8 +42,8 @@
 //! cycles, i.e. about 13,000–16,000 attempts/s.
 //!
 //! * `Announce`: 12 bits = 4,096 attempts on average ≈ 0.3 s on an nRF52840
-//!   (an ESP32-S3 at 240 MHz is faster). Announces are sent every 10–15
-//!   minutes (600 s on the host, 900 s on the firmware), so it is free for an honest node, but an attacker on the same
+//!   (an ESP32-S3 at 240 MHz is faster). Announces are rare (by default
+//!   every 6 or 12 hours once a repeater is heard, 15 minutes before that), so it is free for an honest node, but an attacker on the same
 //!   hardware can make at most about 3 fake identities per second.
 //! * `PathRequest`: 8 bits = 256 attempts on average ≈ 20 ms on an nRF52840. They
 //!   are made more often (every new recipient, repeats after 20 s) and computed in

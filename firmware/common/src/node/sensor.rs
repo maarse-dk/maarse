@@ -991,7 +991,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     }
 
     /// Remembers a message that waits for its acknowledgement. When there is no
-    /// room, the oldest one of an earlier cycle is forgotten.
+    /// room, one of an earlier cycle is forgotten, first one that is no longer
+    /// tried.
     fn sensor_track(&mut self, id: u64, slot: usize, uid: u8) {
         if self.sensor.pending.is_full()
             && let Some(i) = (self.sensor.pending.iter().position(|p| p.late && !self.still_tried(p.id)))
@@ -1002,7 +1003,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         let _ = self.sensor.pending.push(Pending { id, owner: slot as u8, uid, late: false });
     }
 
-    /// Sends what is waiting to the owners, once per message in flight.
+    /// Sends what is waiting to the owners, once per message in flight. A plain
+    /// report is held back while `sensor_backed_up`; alarms always go out.
     fn sensor_send_all(&mut self) {
         // As the host's modem the node sends nothing of its own; what waits is sent afterwards.
         if self.host_routes() || self.sensor.program.is_empty() {

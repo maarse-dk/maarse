@@ -2863,7 +2863,7 @@ maarse-host/src/node.rs	Node::acknowledge	1	function	8c4331cf3acb	236620474a5a	c
 maarse-host/src/node.rs	Node::address	1	function	4b6be6633551	14564f36c78c	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::admins_event	1	function	af328a051b5d	5d1d6e213b4f	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::announce	1	function	24a538c5f658	60281b70b9c7	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::announce_on	1	function	3ab2e7e61ac3	52d9dd1fa278	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	Node::announce_on	1	function	8619b23fa025	e2ef138537f9	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node.rs	Node::answer_key_request	1	function	d99fa7e34257	ab5185c72eab	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::apply	1	function	3f123883a1b8	b7cfb6b225de	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::apply_channel	1	function	8e1e6c9d5af0	b3e738f3575c	checked	hostC	checker-hostQ	comment
@@ -2879,7 +2879,7 @@ maarse-host/src/node.rs	Node::cancel_file	1	function	58ad4e8a7aee	d28a963a2763	c
 maarse-host/src/node.rs	Node::chunk_acked	1	function	fa1ac0a7aa31	51ce782ead36	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::command	1	function	f485e5e8ef69	10211d361551	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::confirm_chain	1	function	8416bcceb6a4	9ea65aa52332	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::defer_beacon	1	function	970fa0093f2a	ffffcb829bc9	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	Node::defer_beacon	1	function	816a9925d02b	1f27a6c76db3	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node.rs	Node::deposit_file	1	function	4e2569177f62	44b4919357c2	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::dht_can_lookup	1	function	272de9ae31e8	33f82da37f2e	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::dht_closest	1	function	f253a2628fed	4268e44bffa3	checked	hostC	checker-hostQ	comment
@@ -2908,10 +2908,10 @@ maarse-host/src/node.rs	Node::fits_deposit	1	function	9a66ffb5bc6c	130f2729a88a	
 maarse-host/src/node.rs	Node::flush_filebox	1	function	6ca5844afe3e	c7d5f10e3202	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::flush_mailbox	1	function	bc80762979be	9fc4e4dcd9d3	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::flush_observations	1	function	1122e6967962	762bfa5ff3d8	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::forced_only	1	function	fd67e7d03708	d71c10814302	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	Node::forced_only	1	function	c4929ea894a4	1672cef21945	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node.rs	Node::forget_node	1	function	7a9274137a42	8dd5cff2fe17	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::greet	1	function	416b21771573	7ac40444a955	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::handle	1	function	a215607f2534	f55372a3ee9c	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	Node::handle	1	function	1970116047cf	7df1b17cff8c	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node.rs	Node::housekeeping	1	function	6d6211feb092	e8d2223d5645	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::info	1	function	0c9e49a0abf6	76767cd013f1	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::issuer_public	1	function	9ee6876d6a1e	1fdfc970c8c2	checked	hostC	checker-hostQ	comment
@@ -2920,7 +2920,7 @@ maarse-host/src/node.rs	Node::join_key	1	function	1f2effca53e2	985a29064d03	chec
 maarse-host/src/node.rs	Node::join_private_channel	1	function	df8efe360ab7	7fa60d71428d	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::keep_for_sender	1	function	967d7d36ebad	f4ad6a9531ec	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::keep_send_state	1	function	0b27df19d590	93dddb2862d3	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::learn_pid_link	1	function	2bdf08e3fb80	56b4feacf33d	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	Node::learn_pid_link	1	function	63a8c99f6e7b	d470eb11f3b7	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node.rs	Node::load_mailbox	1	function	4700d26ef851	68b229c1a042	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::log	1	function	52a43b0c461a	ea618c6803b5	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::lookup_sender_name	1	function	eab73f2fbe3e	17120cdb3734	checked	hostC	checker-hostQ	comment
@@ -2950,7 +2950,7 @@ maarse-host/src/node.rs	Node::on_mail_sync	1	function	f1519a9262d0	410c6bc3e9b8	
 maarse-host/src/node.rs	Node::on_sealed_request	1	function	9e6ecbf5ce4d	bbc50c682a8a	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::on_signed_ack	1	function	4a9b09cf8eae	e361ccd0e5d7	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::open_channel_name	1	function	c9b03af5a0ae	a6cf22142f76	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::open_direct	1	function	d0db91df5808	e592f07bf02b	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	Node::open_direct	1	function	630a5536ffbe	d64b93f3e24c	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node.rs	Node::original_of	1	function	43f986c24a96	f10bcd225f9e	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::path_kind	1	function	59e1756f07a6	2688f9688a53	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::proof_from	1	function	b59a72e4556e	237a75d0fde9	checked	hostC	checker-hostQ	comment
@@ -2986,7 +2986,7 @@ maarse-host/src/node.rs	Node::send_file_bytes	1	function	903f43d8e1cf	5ec1adf530
 maarse-host/src/node.rs	Node::send_file_bytes_noted	1	function	edeef6a80c17	b6f7f0084d77	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::send_links	1	function	f4a0c9d78126	01f45981f3dd	read	hostC		not needed	Sends a packet on all links in tests
 maarse-host/src/node.rs	Node::send_links_only	1	function	7b10553b2aa0	a2c24c572762	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::send_links_why	1	function	09c464e7285b	bf9e9bc99e24	checked	hostC	checker-hostQ	comment
+maarse-host/src/node.rs	Node::send_links_why	1	function	8cb62b91df15	17a5c597dd8d	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node.rs	Node::send_pull_request	1	function	5d99df307621	80fdb6bf8359	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::send_receipt	1	function	b903701f3fd5	50ad33708828	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::send_sealed	1	function	38bfb07070d6	b575fdcd37e7	checked	hostC	checker-hostQ	comment
@@ -3004,7 +3004,7 @@ maarse-host/src/node.rs	Node::store_mail	1	function	0b53f9155f16	c2a1f83e35f1	ch
 maarse-host/src/node.rs	Node::store_mail_local	1	function	7415cd7d708a	6ef545b1c078	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::takes_files_from	1	function	e6e7ff943666	c6721a41616d	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::telemetry_upkeep	1	function	a5f372f89cc5	19ae98057451	checked	hostC	checker-hostQ	comment
-maarse-host/src/node.rs	Node::trunk_allows	1	function	d943adc4068e	66ef7f28cc38	checked	reader-hostfix	checker-hostT	unknown
+maarse-host/src/node.rs	Node::trunk_allows	1	function	9256e79de66a	7bbef2654248	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node.rs	Node::update_tim	1	function	cd25dcf2c899	0cfd78449dfe	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::valid_mail_size	1	function	6aa799edf2f0	ea596f1c5374	checked	hostC	checker-hostQ	comment
 maarse-host/src/node.rs	Node::via_satellite	1	function	28f53a789045	8ca24d0fff89	checked	hostC	checker-hostQ	comment
@@ -3765,17 +3765,17 @@ maarse-host/src/node/quiet.rs	Node::hello_to_internet	1	function	acf946571594	78
 maarse-host/src/node/quiet.rs	Node::moved_to	1	function	bb103a5de70e	508dfa9ce2d7	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::on_scan_answer	1	function	3f8c86339b90	ccbdb86aa768	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::passed_on_recently	1	function	6b2038bac129	a6664a917fce	checked	reader-hostfix	checker-hostT	unknown
-maarse-host/src/node/quiet.rs	Node::periodic_announce	1	function	b67e56e28972	d131cd12fd97	checked	hostD	checker-hostR	comment
+maarse-host/src/node/quiet.rs	Node::periodic_announce	1	function	d02b2196efd7	f0489888283b	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node/quiet.rs	Node::radio_announced	1	function	6b753425576d	d6fd5ad75734	checked	hostD	checker-hostR	comment
-maarse-host/src/node/quiet.rs	Node::radio_presence	1	function	b140cf0d1fe5	6f1ca2de5ec6	listed
+maarse-host/src/node/quiet.rs	Node::radio_presence	1	function	6697d81c543c	22e15e8c38f5	checked	reader-airtime	checker-airtime	comment
 maarse-host/src/node/quiet.rs	Node::scan	1	function	d48b27b08a41	14163719f3fc	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::scan_radio	1	function	c901b2427335	5ab7d01df01f	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	Node::send_interval	1	function	935b2409eeeb	33f64a4cbbd0	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	announce_says	1	function	e3ff548293f4	6aa0f675181f	checked	hostD	checker-hostR	comment
-maarse-host/src/node/quiet.rs	impl Node	1	type	51f6b2865363	a0b945f845d1	checked	hostD	checker-hostR	not needed
+maarse-host/src/node/quiet.rs	impl Node	1	type	6c1d3c9c4865	a0b945f845d1	checked	reader-airtime	checker-airtime	not needed
 maarse-host/src/node/quiet.rs	interval	1	function	f7b313494c2f	f95ce20eb7be	checked	hostD	checker-hostR	comment
 maarse-host/src/node/quiet.rs	local_radio	1	function	aa964828528a	5caccbd0d8cb	checked	hostD	checker-hostR	comment
-maarse-host/src/node/quiet.rs	tests	1	module	a5f39d104d16	40ae4c32702b	checked	hostD	checker-hostR	not needed
+maarse-host/src/node/quiet.rs	tests	1	module	35975e237b92	40ae4c32702b	read	reader-airtime		not needed	Tests of the quiet behaviour of the host: announces, "still here", internet hellos and scans.
 maarse-host/src/node/quiet.rs	tests::a_direct_probe_goes_out_once_on_our_own_radio_only	1	function	d998e3b2c286	d779ef336e3c	read	hostD		not needed	Test: a direct probe goes out on our radio only.
 maarse-host/src/node/quiet.rs	tests::a_host_heard_over_the_internet_is_not_a_radio_neighbour	1	function	bcfe8fa03b63	88f51ec0a9db	read	hostD		not needed	Test: a host over the internet is not a radio neighbour.
 maarse-host/src/node/quiet.rs	tests::a_scan_answer_reaches_the_clients_and_an_unknown_name_is_asked_once	1	function	0c74c2490f99	bfa45c8acc69	read	hostD		not needed	Test: a scan answer reaches the clients.
@@ -3790,7 +3790,7 @@ maarse-host/src/node/quiet.rs	tests::of_type	1	function	319e131233e4	3f57424e6f0
 maarse-host/src/node/quiet.rs	tests::only_the_first_of_the_periodic_announces_goes_on_the_radio	1	function	bad55cb8a35b	2818a7082aa6	read	hostD		not needed	Test: only the first periodic announce goes on the radio.
 maarse-host/src/node/quiet.rs	tests::scans_travel_by_radio_only	1	function	1ac80da891ab	9b6bd4172d28	read	hostD		not needed	Test: scans travel by radio only.
 maarse-host/src/node/quiet.rs	tests::somebody_asks	1	function	29a60639e74a	4831feaf5150	checked	hostD	checker-hostR	not needed
-maarse-host/src/node/quiet.rs	tests::with_a_repeater_in_reach_the_radio_mostly_gets_still_here	1	function	b04e6af6ffb6	f75fa1a6f60b	listed
+maarse-host/src/node/quiet.rs	tests::with_a_repeater_in_reach_the_radio_mostly_gets_still_here	1	function	9f8b113fdf30	174e77f1e931	read	reader-airtime		comment	With a repeater heard on the radio, not just over the internet, the due radio announce is the short "still here" and the internet gets the full one.
 maarse-host/src/node/radio_hello.rs	<top>	1	top	6c3f3697884c	741e5b8544ce	checked	hostD	checker-hostR	not needed
 maarse-host/src/node/radio_hello.rs	AWAY	1	const	c85b647b3328	88e7f9183971	checked	hostD	checker-hostR	comment
 maarse-host/src/node/radio_hello.rs	Node::radio_answered	1	function	9fcd40e4c58f	28623eddd61d	checked	hostD	checker-hostR	comment
@@ -4649,7 +4649,7 @@ maarse-host/src/telemetry.rs	tests::delivery_and_route_times_are_matched	1	funct
 maarse-host/src/telemetry.rs	tests::entries_saved_with_a_port_are_joined_and_long_silent_ones_dropped	1	function	1d9774654a11	1d93d5496813	read	hostF		not needed	Test: entries saved with a port are joined and long silent ones dropped
 maarse-host/src/telemetry.rs	tests::one_wifi_modem_stays_one_entry_across_reconnects	1	function	b59dfdcb453c	2ceda25102f1	read	hostF		not needed	Test: one wifi modem stays one entry across reconnects
 maarse-host/src/telemetry.rs	type_index	1	function	1ee0653f21af	871132743e34	checked	hostF	checker-hostR	comment
-maarse-host/src/telemetry.rs	type_name	1	function	7fc7e0391eee	660acc992c00	checked	hostF	checker-hostR	comment
+maarse-host/src/telemetry.rs	type_name	1	function	3984b9e29258	bfb02d492a4f	checked	reader-airtime	checker-airtime	not needed
 maarse-host/src/totp.rs	<top>	1	top	6957c2cfe974	e3b0c44298fc	checked	hostF	checker-hostR	comment
 maarse-host/src/totp.rs	B32	1	const	7a8d788739ce	e2486b45e2d8	checked	hostF	checker-hostR	not needed
 maarse-host/src/totp.rs	DIGITS	1	const	3552e451bb7f	4587674385b5	checked	hostF	checker-hostR	not needed

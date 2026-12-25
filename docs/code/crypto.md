@@ -267,6 +267,6 @@ maarse-crypto/src/alert.rs::verify_cert@8fa714273a00, maarse-crypto/src/alert.rs
 maarse-crypto/src/bulletin.rs::verify@89ecd516cc36, maarse-crypto/src/sealed_box.rs::seal@cf6bcd3268cb, maarse-crypto/src/sealed_box.rs::open@2f7f004d3e36,
 maarse-crypto/src/ota.rs::Manifest::parse@eebd02edf0be, maarse-crypto/src/ota.rs::Manifest::check@f341b765a3d4, maarse-crypto/src/ota.rs::valid_release_key@9ecb5be2b905,
 maarse-crypto/src/ota.rs::Receiver::begin@ac3f4b154c10, maarse-crypto/src/ota.rs::Receiver::chunk@612d2f4b4a5b, maarse-crypto/src/ota.rs::Receiver::finish@0d16e8dc4f54,
-maarse-host/src/node.rs::Node::open_direct@d0db91df5808, maarse-host/src/node/person.rs::Node::try_open_inbox@55d06aebd337, firmware/common/src/node.rs::FwNode::on_data@f8194c5e5a39,
+maarse-host/src/node.rs::Node::open_direct@630a5536ffbe, maarse-host/src/node/person.rs::Node::try_open_inbox@55d06aebd337, firmware/common/src/node.rs::FwNode::on_data@07ff43da3d7e,
 firmware/common/src/node/mailkey.rs::FwNode::mail_open@ffc518e25439
 -->

@@ -343,7 +343,8 @@ const MAX_UNPROVEN: usize = 4;
 /// Routes remembered as guessed.
 const MAX_GUESSES: usize = 16;
 /// How long an answer is awaited on a guessed route before the search: a base
-/// and so much per hop (ms), never longer than the usual wait.
+/// and so much per hop (ms), stretched with the radio settings, never longer
+/// than the usual wait.
 const GUESS_WAIT_MS: u64 = 3_000;
 const GUESS_HOP_MS: u64 = 3_000;
 /// Reply tokens remembered as answered.
@@ -545,7 +546,8 @@ struct PendingReply {
     data_id: u64,
     /// Who sent it, once the app has opened it (see `Router::learn_sender`).
     sender: Option<Address>,
-    /// The best trail starts at the requester: no anchor cut it.
+    /// The best trail has as many entries as the copy had hops: no anchor cut
+    /// it (and no weak-hop penalty was added), so it starts at the requester.
     whole: bool,
 }
 
@@ -562,7 +564,7 @@ struct Anchored {
     /// comes back before `until_ms` and it was not confirmed lately.
     forward: bool,
     /// No further acknowledgement is passed back (until a copy of the message is
-    /// forwarded again): one went back, or none came in time.
+    /// forwarded again): two different ones went back, or the time ran out.
     done: bool,
     /// The packet ID of the first acknowledgement passed back. The anchor cannot
     /// check a proof, so one more, different one may follow.
@@ -891,7 +893,7 @@ pub struct Router<const R: usize, const D: usize> {
     hello_at_ms: u64,
     hello_sig: u32,
     hello_seed: u32,
-    /// Destinations that said they move (hello or announce flag), with when.
+    /// Destinations that said they move (hello, announce or "still here" flag), with when.
     mobile_dests: heapless::Vec<(Address, u64), MAX_MOBILE>,
     /// Boundary mode: inward path requests dropped for an unknown
     /// destination; a repeat within `INWARD_REPEAT_MS` goes through.
@@ -963,7 +965,7 @@ pub struct Router<const R: usize, const D: usize> {
     /// picks among trails (a cheap stand-in for ETX: weak links cost
     /// retransmissions and lost acks).
     pub weak_hop_penalty: bool,
-    /// How far away nodes were heard lately (announces, hellos): the ring
+    /// How far away nodes were heard lately (announces, hellos, "still here"): the ring
     /// search is used only for a target heard within the ring, the way AODV
     /// starts from the last known hop count.
     heard_hops: heapless::Vec<(Address, u8, u64), 64>,
@@ -995,8 +997,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
     }
 
     /// Changes the node's address (new identity, see `Command::SetIdentity`).
-    /// Routes, pending sends and acknowledgements belonged to the old
-    /// address and are forgotten; channels, regions, role and neighbours are kept.
+    /// Routes, path requests, queued sends, waits for acknowledgements and
+    /// forwards of the old address are forgotten. Channels, regions, role and
+    /// neighbours are kept, as are owed acknowledgements and carried messages.
     pub fn set_address(&mut self, addr: Address) {
         self.addr = addr;
         self.id = addr.path_id();
@@ -1378,6 +1381,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
 
     /// A path reply for `token` was heard: the search is over, so our waiting
     /// copy of the request is cancelled and later copies are not forwarded.
+    /// Not for a token marked `NO_STOP_MARK`.
     fn stop_flood(&mut self, token: Address, out: &mut Actions) {
         if token.0[13..15] == NO_STOP_MARK {
             return;
@@ -1510,6 +1514,12 @@ impl<const R: usize, const D: usize> Router<R, D> {
         }
     }
 
+    /// The next announce due by the clock is a full one: somebody needs our
+    /// keys, or to hear something new from us.
+    pub fn want_full_announce(&mut self) {
+        self.full_announce = (0, 0);
+    }
+
     /// A full announce with the app data `app` has just been sent: until it
     /// says something else, the ones due by the clock may be short.
     pub fn note_full_announce(&mut self, app: &[u8], now_ms: u64) {
@@ -1541,17 +1551,16 @@ impl<const R: usize, const D: usize> Router<R, D> {
         Some((Buf::from_slice(&packet).ok()?, id))
     }
 
-    /// Another node is still there: how far away, and, when heard directly,
-    /// what a hello would have said about it.
+    /// Another node is still there: refreshes how far away it is, if we know it
+    /// already, and, when heard directly, takes what a hello would have said
+    /// about it (also adding it to the nodes heard).
     fn on_presence(&mut self, pkt: &Packet, now_ms: u64) {
         let h = &pkt.header;
         let body = stamp::strip(PacketType::Presence, pkt.payload);
         if h.dest == self.addr || body.len() < 4 {
             return;
         }
-        self.note_heard_hops(h.dest, h.hops, now_ms);
-        let mobile = body[1] & crate::appdata::ROLE_MOBILE != 0;
-        self.note_mobile(h.dest, mobile, now_ms);
+        self.refresh_heard_hops(h.dest, h.hops, now_ms);
         if h.hops == 0
             && let Some(role) = Role::from_u8(body[0])
         {
@@ -2037,7 +2046,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.heard_hops.iter().find(|(a, _, t)| a == addr && now_ms.saturating_sub(*t) < window).map(|(_, h, _)| *h)
     }
 
-    /// `addr` was heard `hops` away (announce or hello). A full list keeps the
+    /// `addr` was heard `hops` away (announce, hello or "still here"). A full list keeps the
     /// nodes nearby: only they are ever searched for with a narrow search.
     fn note_heard_hops(&mut self, addr: Address, hops: u8, now_ms: u64) {
         if let Some(e) = self.heard_hops.iter_mut().find(|e| e.0 == addr) {
@@ -2054,6 +2063,15 @@ impl<const R: usize, const D: usize> Router<R, D> {
             self.heard_hops.remove(drop);
         }
         let _ = self.heard_hops.push((addr, hops, now_ms));
+    }
+
+    /// As `note_heard_hops`, but only for a node already in the list: a "still
+    /// here" is not signed, so it must not fill the list with made-up addresses.
+    fn refresh_heard_hops(&mut self, addr: Address, hops: u8, now_ms: u64) {
+        if let Some(e) = self.heard_hops.iter_mut().find(|e| e.0 == addr) {
+            e.1 = hops;
+            e.2 = now_ms;
+        }
     }
 
     /// A destination said whether it moves (hello or announce flag).
@@ -2221,7 +2239,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
 
     /// Called when `next_deadline` is reached. Sends due hellos, scan answers and path replies, carries on, resends
     /// unacknowledged messages and path requests (or gives them up), retransmits hops not heard forwarded (local
-    /// repair after `HOP_RETRIES`) and sends paced messages.
+    /// repair after `HOP_RETRIES`) and sends paced messages. A message unanswered on a guessed route is sent with a
+    /// new search, which does not count as a resend.
     pub fn tick(&mut self, now_ms: u64) -> Actions {
         let mut out = Actions::new();
         if self.hello {
@@ -2704,7 +2723,7 @@ impl<const R: usize, const D: usize> Router<R, D> {
     }
 
     /// Remembers the neighbour that sent the packet, if that can be seen: the previous hop in
-    /// a source path or a trail, or the sender of an announce with no hops.
+    /// a source path or a trail, or the sender of an announce or "still here" with no hops.
     fn note_neighbor(&mut self, pkt: &Packet, snr_db: i8, now_ms: u64) {
         let h = &pkt.header;
         let from = match (&h.ptype, &h.path) {
@@ -2816,6 +2835,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
     /// The recipient has acknowledged: nothing to send again.
     fn delivered(&mut self, msg_id: u64) {
         self.wanted.retain(|id| *id != msg_id);
+        // No later reply is listened for: once no proof is expected any more,
+        // a forged one would pass for the recipient's.
+        self.unproven.retain(|u| u.1 != msg_id);
         if let Some(i) = self.carried.iter().position(|c| c.id == msg_id && c.retry_from_ms != 0) {
             if self.carried[i].tokens == 0 {
                 self.carried.swap_remove(i);
@@ -3527,7 +3549,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
 
     /// Sends one path request and records it as pending: under load control it may be held until the next minute,
     /// the first attempt may be a ring search, and the first queued message is sent along when it fits (except at
-    /// attempt `BARE_ATTEMPT`).
+    /// attempt `BARE_ATTEMPT`). The last attempt's token is marked so that a reply does not stop its flood
+    /// (`NO_STOP_MARK`).
     #[allow(clippy::too_many_arguments)]
     fn emit_request(
         &mut self,
@@ -3620,7 +3643,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
         self.emit(&header, &payload, 0, out);
     }
 
-    /// Sends a packet along `path` and awaits its end-to-end acknowledgement (not for `Datagram`).
+    /// Sends a packet along `path` and awaits its end-to-end acknowledgement (not for `Datagram`). On a guessed
+    /// route the wait is the shorter one of `guess_wait`.
     fn send_routed_on(
         &mut self,
         ptype: PacketType,
@@ -4304,8 +4328,9 @@ impl<const R: usize, const D: usize> Router<R, D> {
     }
 
     /// Acknowledgement for a message we forwarded as an anchor: send it back.
-    /// Once for each time the message was forwarded, so a repeated
-    /// acknowledgement (the same bytes) goes back after a resend.
+    /// Each time the message was forwarded, up to two different ones go back
+    /// (we cannot check a proof), and the same bytes once, so a repeated
+    /// acknowledgement goes back after a resend.
     fn anchor_relay_back(&mut self, pkt: &Packet, id: u64, now_ms: u64, out: &mut Actions) {
         let h = &pkt.header;
         let Some(a) = self.anchored.iter_mut().find(|a| a.key == h.dest && a.until_ms > now_ms && !a.done) else {
@@ -4436,7 +4461,8 @@ impl<const R: usize, const D: usize> Router<R, D> {
     }
 
     /// A flood heard for the first time: delivers it to the app when it is for us, one of our channels, or an
-    /// announce, key request or mail sync, and forwards it within its hop limit, region and battery level.
+    /// announce, key request or mail sync, and forwards it within its hop limit, region and battery level. A
+    /// "still here" is noted by `on_presence`.
     fn on_flood(&mut self, pkt: &Packet, snr_db: i8, now_ms: u64, out: &mut Actions) {
         let h = &pkt.header;
         // Announces always go to the app, so it can verify and remember the key.
@@ -4493,7 +4519,11 @@ impl<const R: usize, const D: usize> Router<R, D> {
 /// How long to wait for the answer to a message: `usual`, or less when the
 /// route is a guess of `guess` hops.
 fn guess_wait(guess: Option<u8>, usual: u64) -> u64 {
-    guess.map_or(usual, |hops| (GUESS_WAIT_MS + GUESS_HOP_MS * u64::from(hops)).min(usual))
+    guess.map_or(usual, |hops| {
+        let base = GUESS_WAIT_MS + GUESS_HOP_MS * u64::from(hops);
+        // Slower radio settings stretch this wait as they stretch the usual one.
+        (base * usual / u64::from(DEFAULT_ACK_TIMEOUT_MS)).max(base).min(usual)
+    })
 }
 
 /// Does an announce say its sender is mobile (role flags in the app data,
@@ -5935,9 +5965,18 @@ mod tests {
         assert_eq!(onward.len(), 1, "flooded on");
         assert_eq!(r.heard_hops_to(&a.addr, 3_000), Some(0));
         assert!(r.neighbors.iter().any(|n| n.addr == Some(a.addr) && n.role == Some(Role::Repeater)));
+        // Further away it only refreshes what a full announce told: it is not
+        // signed, so it adds nothing.
         let mut far = node(4, Role::Repeater);
         far.on_receive(&onward[0], 5, 3_100);
-        assert_eq!(far.heard_hops_to(&a.addr, 3_100), Some(1));
+        assert_eq!(far.heard_hops_to(&a.addr, 3_100), None);
+        far.note_heard_hops(a.addr, 3, 3_200);
+        let (later, _) = a.presence(b"app", 4_000).unwrap();
+        let onward = transmits(&r.on_receive(&later, 5, 4_100));
+        far.on_receive(&onward[0], 5, 4_200);
+        assert_eq!(far.heard_hops_to(&a.addr, 4_200), Some(1));
+        a.want_full_announce();
+        assert!(a.presence(b"app", 5_000).is_none(), "somebody asked for it");
     }
 
     #[test]

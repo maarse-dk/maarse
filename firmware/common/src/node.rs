@@ -321,7 +321,9 @@ pub struct FwNode<R: RngCore + CryptoRng, S: Settings> {
     outbox: heapless::Vec<(u64, Address, heapless::Vec<u8, 255>, Instant), OUTBOX>,
     posted: heapless::Vec<Posted, POSTED>,
     /// Messages of `outbox` offered to a post office and not yet acknowledged
-    /// by it: the offer's packet ID, the message ID and when it was sent.
+    /// by it: the offer's packet ID, the message ID, when it was sent and how
+    /// many earlier offers of the message got no answer. A packet ID of 0 is an
+    /// offer withdrawn to try another office: only its count still matters.
     offered: heapless::Vec<(u64, u64, Instant, u8), OUTBOX>,
     /// Messages of `outbox` the app has been told are not delivered yet.
     waiting_told: heapless::Vec<u64, OUTBOX>,
@@ -400,6 +402,8 @@ pub struct FwNode<R: RngCore + CryptoRng, S: Settings> {
     mail_delivered: u32,
     /// Announce whose proof of work is being computed (see `run`).
     stamping: Option<(maarse_crypto::AnnounceBuf, StampSearch)>,
+    /// The announce being stamped goes to the Wi-Fi backbone only.
+    stamp_net_only: bool,
     region_names: RegionNames,
     /// Pictures and files (see [`files`]).
     files: files::Files,
@@ -665,6 +669,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             mail_inflight: FnvIndexMap::new(),
             mail_delivered: 0,
             stamping: None,
+            stamp_net_only: false,
             region_names: RegionNames::new(),
             files: files::Files::new(),
             ext: ext::Ext::new(),
@@ -947,7 +952,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// One slice of the stamp search. Sends the announce when the stamp is found.
+    /// One slice of the stamp search. Sends the announce when the stamp is found; with `stamp_net_only` to the
+    /// Wi-Fi backbone only.
     #[inline(never)] // inlined into `run`, its router actions stayed on the node task's stack for good (4.4 KB on ESP32)
     fn stamp_step(&mut self) {
         let Some((payload, search)) = self.stamping.as_mut() else {
@@ -961,6 +967,13 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         if payload.extend_from_slice(&stamp).is_ok()
             && let Ok(pkt) = encode(&Header::new(PacketType::Announce, self.addr), &payload)
         {
+            if core::mem::take(&mut self.stamp_net_only) {
+                #[cfg(feature = "wifi")]
+                if crate::bus::WIFI_STATE.load(Relaxed) == maarse_core::companion::wifi_state::LINKED as u32 {
+                    let _ = crate::bus::NET_TX.try_send((pkt, 0));
+                }
+                return;
+            }
             self.transmit(pkt, 0, 0);
             // A post office with mail waiting says so after its announce.
             let actions = self.router.after_announce(now_ms());
@@ -1057,7 +1070,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             self.router.hello = true;
             crate::bus::MODEM_FALLBACK.store(true, Relaxed);
             // Tell the neighbours soon who we are (5-35 s, as after a start).
-            self.next_announce = Instant::now() + Duration::from_millis(5000 + self.rng.next_u64() % 30_000);
+            let wait = 5000 + self.rng.next_u64() % 30_000;
+            self.announce_in(wait);
             log("Wi-Fi link down for 60 s: working as an ordinary node until it is back");
         }
     }
@@ -1109,7 +1123,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         self.update_display_info();
     }
 
-    /// The timer work: screen, radio trial, modem fallback, router, files, power, sensor, scans, mail, roles, announces and updates; as the host's modem only counters, sensor, power and updates.
+    /// The timer work: screen, radio trial, modem fallback, router, files, power, sensor, scans, mail, roles, announces and updates. As the host's modem: modem exit checks first, then only power, updates and either the counters (Wi-Fi modem) or the sensor cycle (USB, Bluetooth).
     fn on_timer(&mut self) {
         if DISPLAY {
             self.update_display_info();
@@ -1141,7 +1155,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             if self.acting_modem() {
                 self.push_net_stats();
             } else {
-                // A USB or Bluetooth modem still runs its sensor setup (readings, rules, outputs); nothing is sent.
+                // A USB or Bluetooth modem still runs its sensor cycle (sampling, rules, outputs); nothing is sent.
                 self.sensor_tick();
             }
             self.power_tick();
@@ -1184,8 +1198,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         // bridge announces itself soon.
         let bridge = self.router.is_edge_bridge(now_ms());
         if bridge && !self.was_bridge {
-            let soon = Instant::now() + Duration::from_millis(5_000 + self.rng.next_u64() % 30_000);
-            self.next_announce = self.next_announce.min(soon);
+            let wait = 5_000 + self.rng.next_u64() % 30_000;
+            self.announce_in(wait);
         }
         self.was_bridge = bridge;
         if self.auto_role && Instant::now() >= self.next_auto_check {
@@ -1219,15 +1233,17 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// Queues a packet for the radio (and at once for the Wi-Fi backbone when linked, unless it is a scan); counted as dropped if the radio queue is full.
+    /// Queues a packet for the radio (and at once for the Wi-Fi backbone when linked, unless it is a scan or a "still here"); counted as dropped if the radio queue is full.
     fn transmit(&self, packet: Pkt, delay_ms: u32, id: u64) {
         // The backbone link gets every packet at once; flood delays and
         // cancellation only matter on the shared radio channel.
         #[cfg(feature = "wifi")]
         {
             let linked = crate::bus::WIFI_STATE.load(Relaxed) == maarse_core::companion::wifi_state::LINKED as u32;
-            // A scan is for radios in direct reach: never over the backbone.
-            if !self.wifi_modem() && linked && !maarse_core::scan::is_scan(&packet) {
+            // A scan is for radios in direct reach, and "still here" tells how far
+            // away a node is by radio: neither goes over the backbone.
+            let radio_only = maarse_core::scan::is_scan(&packet) || Header::decode(&packet).is_ok_and(|(h, _)| h.ptype == PacketType::Presence);
+            if !self.wifi_modem() && linked && !radio_only {
                 let _ = crate::bus::NET_TX.try_send((packet.clone(), 0));
             }
         }
@@ -1241,29 +1257,54 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
         }
     }
 
-    /// Builds our announce; it is sent by `stamp_step` when its proof-of-work stamp is found.
+    /// Builds our announce and notes it as the last full one; it is sent by `stamp_step` when its proof-of-work
+    /// stamp is found.
     fn announce(&mut self) {
-        let ts = self.unix_now().unwrap_or((now_ms() / 1000) as u32);
         let app = self.app_data();
-        let Some(payload) = self.identity.announce(ts, &app) else {
-            return;
-        };
-        self.router.note_full_announce(&app, now_ms());
-        // The stamp is computed in the background by `run` (see `stamp_step`). A new
-        // announce replaces one that is not finished yet.
-        if let Some(search) = StampSearch::new(PacketType::Announce, &self.addr, &payload) {
-            self.stamping = Some((payload, search));
+        if self.stamp_announce(&app) {
+            self.router.note_full_announce(&app, now_ms());
+            self.stamp_net_only = false;
         }
     }
 
+    /// Signs an announce with the app data `app` and starts its stamp search. False when it cannot be signed or stamped.
+    fn stamp_announce(&mut self, app: &[u8]) -> bool {
+        let ts = self.unix_now().unwrap_or((now_ms() / 1000) as u32);
+        let Some(payload) = self.identity.announce(ts, app) else {
+            return false;
+        };
+        // The stamp is computed in the background by `run` (see `stamp_step`). A new
+        // announce replaces one that is not finished yet.
+        let search = StampSearch::new(PacketType::Announce, &self.addr, &payload);
+        let started = search.is_some();
+        if let Some(search) = search {
+            self.stamping = Some((payload, search));
+        }
+        started
+    }
+
     /// The announce that is due by the clock: the short "still here" while
-    /// `Router::presence` allows it and we have found the others, else a full one.
+    /// `Router::presence` allows it and a repeater or anchor is in reach, else a
+    /// full one. The Wi-Fi backbone costs no airtime and gets a full one either way.
     fn periodic_announce(&mut self) {
         let app = self.app_data();
-        match self.announce_settled.then(|| self.router.presence(&app, now_ms())).flatten() {
-            Some((packet, id)) => self.transmit(packet, 0, id),
+        let reachable = self.announce_settled && self.router.hears_repeater(now_ms());
+        match reachable.then(|| self.router.presence(&app, now_ms())).flatten() {
+            Some((packet, id)) => {
+                self.transmit(packet, 0, id);
+                #[cfg(feature = "wifi")]
+                if !self.wifi_modem() && self.stamping.is_none() && self.stamp_announce(&app) {
+                    self.stamp_net_only = true;
+                }
+            }
             None => self.announce(),
         }
+    }
+
+    /// Plans a full announce at most `ms` from now: somebody needs our keys, or to hear what is new.
+    fn announce_in(&mut self, ms: u64) {
+        self.router.want_full_announce();
+        self.next_announce = self.next_announce.min(Instant::now() + Duration::from_millis(ms));
     }
 
     /// Carries out what the router asks for: transmit, cancel, deliver, routes, scan answers and acknowledgements.
@@ -1468,8 +1509,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             // The chosen bridge learns from our announce that it is needed.
             self.told_choice = choice;
             if self.announced {
-                let soon = Instant::now() + Duration::from_millis(5000 + self.rng.next_u64() % 30_000);
-                self.next_announce = self.next_announce.min(soon);
+                let wait = 5000 + self.rng.next_u64() % 30_000;
+                self.announce_in(wait);
             }
         }
     }
@@ -1486,8 +1527,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                 // Someone needs our key: announce soon (at most every 30 s).
                 if self.key_answered.is_none_or(|t| t.elapsed() >= Duration::from_secs(30)) {
                     self.key_answered = Some(Instant::now());
-                    let soon = Instant::now() + Duration::from_millis(500 + self.rng.next_u64() % 2500);
-                    self.next_announce = self.next_announce.min(soon);
+                    let wait = 500 + self.rng.next_u64() % 2500;
+                    self.announce_in(wait);
                     log("Asked for our key: announcing");
                 }
             }
@@ -1622,6 +1663,10 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
     /// Starts or ends modem mode. `host`: the host's address from the modem
     /// command (may be empty), shown on the display as the ID in use.
     fn set_modem(&mut self, on: bool, host: &[u8]) {
+        // On our own again: the next announce says who we are in full.
+        if self.modem && !on {
+            self.router.want_full_announce();
+        }
         self.modem = on;
         // A modem listens: a sleeping sensor node wakes its radio.
         if on && self.sensor.sleeping {
@@ -2698,7 +2743,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                             && self.lost_session_announce.is_none_or(|t| t.elapsed() > Duration::from_secs(30))
                         {
                             self.lost_session_announce = Some(Instant::now());
-                            self.next_announce = Instant::now() + Duration::from_millis(1000);
+                            self.announce_in(1000);
                         }
                     }
                     Err(CryptoError::Malformed) => log("Message could not be read (malformed)"),
@@ -2873,7 +2918,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
 
     /// Post offices, the client side (see `maarse_core::mail`): keep our home
     /// post office up to date (the best one our neighbors' hellos name),
-    /// drop unacknowledged messages there after 45 s, and ask for our mail
+    /// offer it unacknowledged messages after 45 s (again after a doubling
+    /// wait, see `deposit_wait`), give up the old ones, and ask for our mail
     /// when we start, when the home office changes (then also ask the
     /// previous one), when its hello says mail is waiting, and every 6 hours.
     fn mail_step(&mut self) {
@@ -2904,12 +2950,21 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             self.mail_sync();
         }
         // Our post office does not answer: move to another one and offer again.
+        let mut moving = false;
         if let Some((po, _)) = self.home_po
-            && self.offered.iter().any(|o| o.2.elapsed() >= DEPOSIT_SILENT)
+            // Only a first offer moves us: two offices that both say nothing
+            // would otherwise be tried in turn every minute.
+            && self.offered.iter().any(|o| o.0 != 0 && o.3 == 0 && o.2.elapsed() >= DEPOSIT_SILENT)
             && self.router.post_office_silent(po, now)
         {
-            while let Some(&(_, msg_id, _, _)) = self.offered.first() {
-                self.cancel_offers(msg_id);
+            // Withdrawn but still counted: the next step, which takes the other
+            // office as ours, offers them there at once.
+            moving = true;
+            for o in self.offered.iter_mut() {
+                if o.0 != 0 {
+                    self.router.give_up(o.0);
+                    o.0 = 0;
+                }
             }
             log("Post office not answering: trying another one");
         }
@@ -2919,7 +2974,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             self.give_up_uncopied(msg_id);
         }
         // Unacknowledged messages go to the post office.
-        let home = self.home_po.and_then(|h| h.1);
+        // While moving, `home_po` is still the silent office.
+        let home = self.home_po.and_then(|h| h.1).filter(|_| !moving);
         let mut i = 0;
         while i < self.outbox.len() {
             let (msg_id, dest, _, sent) = &self.outbox[i];
@@ -2946,7 +3002,7 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
                 && age >= Duration::from_millis(maarse_core::mail::DEPOSIT_AFTER_MS)
                 && let Some(po) = home
                 && po != *dest
-                && !self.offered.iter().any(|o| o.1 == msg_id && o.2.elapsed() < deposit_wait(o.3))
+                && !self.offered.iter().any(|o| o.0 != 0 && o.1 == msg_id && o.2.elapsed() < deposit_wait(o.3))
             {
                 self.offer_deposit(po, i);
             }
@@ -3181,8 +3237,8 @@ impl<R: RngCore + CryptoRng, S: Settings> FwNode<R, S> {
             log(why.text());
             // Neighbors learn our role (and whether we bridge) only from
             // announces, which are 12 h apart once settled: tell them soon.
-            let soon = Instant::now() + Duration::from_millis(5000 + self.rng.next_u64() % 30_000);
-            self.next_announce = self.next_announce.min(soon);
+            let wait = 5000 + self.rng.next_u64() % 30_000;
+            self.announce_in(wait);
         }
     }
 

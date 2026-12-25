@@ -55,7 +55,9 @@ pub enum PacketType {
     /// `Router::presence`). A flood with the scope of an announce; `dest` is
     /// the sender's address, payload `role (1) | flags (1) | chosen bridge
     /// (PathId, u16 BE, 0xFFFF = none) | number (u32 BE)` and a stamp. It
-    /// carries no keys or name and may only steer a first search.
+    /// carries no keys or name: a receiver takes from it how far away a sender
+    /// it already knows is and, when heard directly, its role, bridge choice
+    /// and whether it moves.
     Presence = 5,
     /// Fragment of a larger message or resource.
     Fragment = 6,

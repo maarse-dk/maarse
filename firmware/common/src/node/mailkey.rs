@@ -9,7 +9,8 @@
 //! * A radio has a key only while it knows the time (a phone, a PC or the
 //!   hellos of its neighbours, see `maarse_core::clock`) and can save it. A
 //!   clock that is far ahead makes it delete old weeks early: mail waiting
-//!   for those weeks can then not be opened.
+//!   for those weeks can then not be opened. On time heard from neighbours it
+//!   deletes at most one week of keys per week.
 //! * The chain and the keys of [`PEERS`] contacts are stored; with more
 //!   contacts, the oldest entry gives way and that mail gets the static seal.
 

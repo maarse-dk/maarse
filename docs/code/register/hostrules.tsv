@@ -690,7 +690,7 @@ maarse-hostrules/src/satlink.rs	SimSky::modem	1	function	b9358c5e91ae	cbb4ed04d6
 maarse-hostrules/src/satlink.rs	SimSky::new	1	function	5b76e4b9b000	861aca35ca2f	checked	reader-H	checker-J	not needed
 maarse-hostrules/src/satlink.rs	SkyConfig	1	type	023f9b82930f	7d28a18a6779	checked	reader-H	checker-J	comment
 maarse-hostrules/src/satlink.rs	SkyState	1	type	8b7b89f6e06f	6cedb17270c4	checked	reader-H	checker-J	not needed
-maarse-hostrules/src/satlink.rs	allowed	1	function	3f5d879a4126	e01318bb60ac	checked	reader-H	checker-J	comment
+maarse-hostrules/src/satlink.rs	allowed	1	function	b8f313735a69	8b4de1552539	checked	reader-airtime	checker-airtime	comment
 maarse-hostrules/src/satlink.rs	fragment	1	function	dfec7e463993	e3450c89fa9b	checked	reader-H	checker-J	not needed
 maarse-hostrules/src/satlink.rs	impl PassSchedule	1	type	50916b5928d0	f199894c9ef9	checked	reader-H	checker-J	not needed
 maarse-hostrules/src/satlink.rs	impl SatLink	1	type	3c56ef10fb79	efa6b317362d	checked	reader-H	checker-J	not needed

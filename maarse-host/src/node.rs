@@ -1274,6 +1274,11 @@ impl Node {
                 {
                     return;
                 }
+                // "Still here" tells how far away a node is by radio: one that
+                // came over the internet would mislead and is dropped.
+                if !self.rx_radio && Header::decode(&data).is_ok_and(|(h, _)| h.ptype == PacketType::Presence) {
+                    return;
+                }
                 self.radio_answered(link);
                 if self.links.get(&link).is_some_and(|(n, _)| quiet::local_radio(n)) && deaf_to_direct(&data) {
                     return;
@@ -1600,7 +1605,7 @@ impl Node {
     // internet a third more messages across the water, with losses near zero; letting every flood across saturates it.
 
     /// Whether a packet may cross a trunk. With a path (not a path request): only when the next hop is at the far
-    /// end, or the path is used up and the trunk has a peer. Hellos and announces: only our own. Channel packets:
+    /// end, or the path is used up and the trunk has a peer. Hellos, announces and "still here": only our own. Channel packets:
     /// only the bulletin channel. Path and key requests: never when a backbone link is up and a peer of this trunk
     /// was heard over TCP; else, with a far end summary younger than 30 minutes, when the destination is in it,
     /// and without one when the destination was not heard by radio on a link that is not a trunk or this one;
@@ -1687,7 +1692,8 @@ impl Node {
 
     /// A trace route asked to use only the radio or only the internet links
     /// (companion command 0x20, `via`) keeps its path request and probe on that kind of
-    /// link for a minute; everything else goes where it always went.
+    /// link for a minute. "Still here" for all links goes on the radio links
+    /// only; everything else goes where it always went.
     fn forced_only(&mut self, packet: &[u8], only: Only) -> Only {
         // "Still here" tells how far away we are by radio, so it stays there;
         // the internet links get full announces.
@@ -1762,7 +1768,7 @@ impl Node {
             let mut skip = |why: &str| skipped.push((name.clone(), why.to_string()));
             // A satellite link is very slow and costs money per message: only priority traffic crosses it.
             if crate::satellite::is_satellite(name) && !maarse_hostrules::satlink::allowed(packet, &urgent, &own) {
-                skip("satellite: only acknowledgements, routed direct messages, alerts and our own announce cross it");
+                skip("satellite: only acknowledgements, routed direct messages, alerts and our own announce, hello and \"still here\" cross it");
                 continue;
             }
             if only == Only::LocalRadio && !quiet::local_radio(name) {
@@ -2042,7 +2048,8 @@ impl Node {
         self.announce_on(Only::All);
     }
 
-    /// Makes and sends a new announce on the links that `only` allows.
+    /// Makes and sends a new announce on the links that `only` allows. Unless that is the internet links only,
+    /// it counts as the last full one on the radio (see `Router::presence`).
     fn announce_on(&mut self, only: Only) {
         let app = self.app_data();
         let Some(payload) = self.identity.announce(unix_now(), &app) else {
@@ -3000,7 +3007,7 @@ impl Node {
             })
     }
 
-    /// Our own Hello or Announce while a LoRa file transfer is going on:
+    /// Our own Hello, Announce or "still here" while a LoRa file transfer is going on:
     /// put it off (checked again in 10 s, sent after BEACON_DEFER_MAX at
     /// the latest) so it does not collide with chunks and acks.
     fn defer_beacon(&mut self, packet: &[u8], id: u64, only: Only) -> bool {

@@ -46,8 +46,8 @@ impl Node {
         interval(self.send_every_s, self.router.role)
     }
 
-    /// The announce that is due by the clock: internet links every time, the radio at its own interval. While
-    /// nothing in it has changed, the radio mostly gets the short "still here" instead.
+    /// The announce that is due by the clock: internet links every time, the radio at its own interval. While nothing in it has changed and a neighbour
+    /// that forwards is heard by radio, the radio mostly gets the short "still here" instead.
     pub(super) fn periodic_announce(&mut self) {
         if Instant::now() < self.next_radio_announce || self.radio_presence() {
             self.announce_on(Only::Backbone);
@@ -57,14 +57,17 @@ impl Node {
         self.hello_to_internet();
     }
 
-    /// Sends "still here" on the radio in place of the announce, if `Router::presence` allows it and a node that
-    /// forwards is in reach (a lonely node has to be found). False when a full announce is due.
+    /// Sends "still here" on the radio in place of the announce, if `Router::presence` allows it and a neighbour that
+    /// forwards has been heard by radio (a lonely node has to be found). False when a full announce is due.
     fn radio_presence(&mut self) -> bool {
-        if !self.router.neighbors.iter().any(|n| n.role.is_some_and(Role::forwards)) {
+        let now = self.now_ms();
+        let in_reach = self.radio_neighbors_heard.iter().any(|(id, (at, _, _))| {
+            now.saturating_sub(*at) < maarse_core::router::FIXED_WINDOW_MS && self.router.neighbors.get(*id).is_some_and(|n| n.role.is_some_and(Role::forwards))
+        });
+        if !in_reach {
             return false;
         }
         let app = self.app_data();
-        let now = self.now_ms();
         let Some((packet, _)) = self.router.presence(&app, now) else { return false };
         self.send_links_only(&packet, Only::Radio);
         self.radio_announced();
@@ -227,9 +230,17 @@ mod tests {
         let mut repeater = maarse_core::Router::<32, 64>::new(Address([0x2a; 16]), Role::Repeater);
         let hello = repeater.hello_payload(1_000);
         let hello = encode(&Header::new(PacketType::Hello, repeater.addr), &hello).unwrap();
-        let now = n.now_ms();
-        n.router.on_receive(&hello, 5, now);
+        // Heard over the internet it does not count.
+        n.handle(In::Packet { data: hello.to_vec(), snr: 5, link: 1, open_channel: None });
+        n.periodic_announce();
+        n.next_radio_announce = Instant::now();
+        let _ = (net.try_iter().count(), radio.try_iter().count());
+        n.periodic_announce();
+        assert_eq!(of_type(&radio, PacketType::Announce), 1);
+        // Heard on the radio.
+        n.handle(In::Packet { data: hello.to_vec(), snr: 5, link: 2, open_channel: None });
         // The full one says that we hear a repeater.
+        n.next_radio_announce = Instant::now();
         n.periodic_announce();
         let _ = (net.try_iter().count(), radio.try_iter().count());
         // Due again on the radio, and nothing has changed.
