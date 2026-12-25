@@ -52,7 +52,7 @@ Back to the [documentation index](../index.md) · How-to: [run a host or server]
 | `--dashboard-tls <on|off>` | maarse-server: the dashboard port also answers https://, with a certificate from the server's own authority (default on) |
 | `--dashboard-proxy <ip>` | the reverse proxy when it runs on another machine (with --dashboard-https) |
 | `--no-post-office` | do not keep mail for others (told to the backbone, so no one picks this host as a replica) |
-| `--modem-key <passphrase>` | Wi-Fi LoRa modems must prove this key (set the same passphrase in the modem); maarse-server accepts no Wi-Fi modem without it (at least 12 characters) |
+| `--modem-key <passphrase>` | Wi-Fi LoRa modems must prove this key (set the same passphrase in the modem); no modem that connects from another machine is accepted without it (at least 12 characters) |
 | `--modem-tcp <host:port> a LoRa modem as a plain byte stream over TCP (the` | serial modem protocol; the Android app bridges it to a radio over Bluetooth). Key in modem-tcp-key.txt. |
 | `--modem-ip <host:port> connect to a Wi-Fi LoRa modem that listens at this` | address (its host set to listen:<port>); can be repeated |
 | `--block <ip|net|node> never accept this IP address, network (a.b.c.d/24) or` | node address (32 hex); can be repeated; the dashboard keeps its own list in blocked.txt |
